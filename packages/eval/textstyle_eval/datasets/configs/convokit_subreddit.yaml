@@ -3,7 +3,7 @@
 # compressed size before downloading and skip any that is large.
 dataset: convokit_subreddit
 source: data/raw/convokit   # holds subreddit-<Name>/utterances.jsonl
-source_rights_decision_id: null
+source_rights_decision_id: convokit_subreddit-limited-2026-11-23
 dataset_version: null
 # Candidate subreddits with distinct topics (size and activity not yet checked).
 subreddits: [Cooking, gardening, personalfinance, buildapc, running, books, photography, boardgames]

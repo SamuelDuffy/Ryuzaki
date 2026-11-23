@@ -1,6 +1,6 @@
 # Dataset card: convokit_subreddit
 
-Status: PENDING USER APPROVAL (approved | limited | rejected)
+Status: LIMITED (user decision 2026-11-23)
 
 Prepared by W1-F on 2026-11-23 from public documentation only. Nothing from this
 dataset has been downloaded. "unknown" means the public sources checked do not say.
@@ -99,3 +99,13 @@ negatives. Results count accounts, not people.
 6. Reddit Public Content Policy: https://support.reddithelp.com/hc/en-us/articles/26410290525844-Public-Content-Policy (fetch returned HTTP 403; content not verified)
 7. LUAR-CRUD model card: https://huggingface.co/rrivera1849/LUAR-CRUD (seen in search-result summary only, not fetched)
 8. Huertas-Tato, Martín, Camacho (2023), STAR: https://arxiv.org/abs/2310.11081 (search-result summary only, not fetched)
+
+## Rights decision
+- decision_id: `convokit_subreddit-limited-2026-11-23`
+- status: **limited**, decided by the project owner on 2026-11-23
+- conditions:
+  - Local research use only. Raw data stays in `data/` (gitignored) and is never
+    redistributed or committed.
+  - LUAR/STAR results on this dataset carry the label "possible pretraining overlap".
+    The char n-gram (E0) and stylometry (E1) baselines are the reference.
+  - Results are not presented as external generalization.

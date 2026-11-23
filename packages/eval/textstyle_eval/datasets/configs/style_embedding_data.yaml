@@ -2,7 +2,7 @@
 # approved and source_rights_decision_id is filled in.
 dataset: style_embedding_data
 source: data/raw/style_embedding_data   # directory with the upstream *.tsv files
-source_rights_decision_id: null
+source_rights_decision_id: style_embedding_data-limited-2026-11-23
 # Hugging Face repo sha seen 2026-11-23 via the public API; re-check before download.
 dataset_version: fea267127c95dff0f600c99dc8c53c2978fd2696
 seed: 13
