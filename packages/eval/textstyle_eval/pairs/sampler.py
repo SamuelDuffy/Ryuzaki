@@ -37,14 +37,12 @@ STRATA: tuple[Stratum, ...] = (
     "negative_same_topic",
     "negative_length_matched",
 )
-# PairDifficulty has no length-matched member; those pairs are random-author
-# negatives and the stratum keeps the distinction.
 STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
     "positive_same_topic": "positive_same_topic",
     "positive_cross_topic": "positive_cross_topic",
     "negative_random": "random",
     "negative_same_topic": "same_topic",
-    "negative_length_matched": "random",
+    "negative_length_matched": "length_matched",
 }
 
 

@@ -649,6 +649,18 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "N Windows"
+          },
+          "n_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Messages"
           }
         },
         "additionalProperties": false,
@@ -1091,6 +1103,54 @@
           "sufficient": {
             "type": "boolean",
             "title": "Sufficient"
+          },
+          "n_total_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Total Messages"
+          },
+          "unique_words": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unique Words"
+          },
+          "n_conversations": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Conversations"
+          },
+          "time_span_seconds": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Span Seconds"
           }
         },
         "additionalProperties": false,

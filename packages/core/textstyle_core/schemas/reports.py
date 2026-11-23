@@ -28,6 +28,11 @@ class QualityReport(BaseModel):
     excluded_reason_counts: dict[str, int] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     sufficient: bool
+    # Optional corpus statistics (outline 06.5); None when not computed.
+    n_total_messages: int | None = Field(default=None, ge=0)
+    unique_words: int | None = Field(default=None, ge=0)
+    n_conversations: int | None = Field(default=None, ge=0)
+    time_span_seconds: float | None = Field(default=None, ge=0.0)
 
 
 class ComponentScore(BaseModel):
@@ -38,6 +43,8 @@ class ComponentScore(BaseModel):
     raw_score: float | None
     score_semantics: ScoreSemantics
     n_windows: int = Field(ge=0)
+    """Windows scored; 0 for corpus-level scorers, which set n_messages instead."""
+    n_messages: int | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _components_are_uncalibrated(self) -> ComponentScore:

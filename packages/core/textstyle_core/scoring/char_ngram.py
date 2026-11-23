@@ -128,4 +128,5 @@ class CharNgramTfidf:
             raw_score=raw,
             score_semantics="uncalibrated_similarity",
             n_windows=0,  # corpus-level document: no windows are used
+            n_messages=len(corpus_a.messages) + len(corpus_b.messages),
         )

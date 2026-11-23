@@ -122,4 +122,5 @@ class StylometricDistance:
             raw_score=raw,
             score_semantics="uncalibrated_distance",
             n_windows=0,  # this scorer works on whole corpora, not windows
+            n_messages=len(corpus_a.messages) + len(corpus_b.messages),
         )
