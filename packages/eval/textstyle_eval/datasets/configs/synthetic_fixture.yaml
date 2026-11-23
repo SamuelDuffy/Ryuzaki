@@ -1,0 +1,13 @@
+# Synthetic fixture: 40 personas x 8 topics x 6 messages. CI-safe.
+dataset: synthetic_fixture
+source: tests/fixtures/synthetic_only/messages.jsonl
+seed: 13
+audit:
+  min_messages: 20
+split_fractions: {train: 0.7, val: 0.15, test: 0.15}
+pairs:
+  # Each persona has only 6 messages per topic, so k=10 cannot produce
+  # same-topic positives; the shortfall is recorded in the pair manifest.
+  messages_per_side: [3, 10]
+  positives_per_author: 1
+  negatives_per_author: 1

@@ -1,0 +1,18 @@
+# GATED: do not download or run until docs/dataset_cards/convokit_subreddit.md is
+# approved and source_rights_decision_id is filled in. Check each corpus's
+# compressed size before downloading and skip any that is large.
+dataset: convokit_subreddit
+source: data/raw/convokit   # holds subreddit-<Name>/utterances.jsonl
+source_rights_decision_id: null
+dataset_version: null
+# Candidate subreddits with distinct topics (size and activity not yet checked).
+subreddits: [Cooking, gardening, personalfinance, buildapc, running, books, photography, boardgames]
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 400
+split_fractions: {train: 0.7, val: 0.15, test: 0.15}
+pairs:
+  messages_per_side: [10, 25]
+  positives_per_author: 1
+  negatives_per_author: 1
