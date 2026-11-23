@@ -1,0 +1,305 @@
+"""/v1 routes (outline 12.1, minus presign and cancel). Comparisons run synchronously."""
+
+from __future__ import annotations
+
+import logging
+import uuid
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
+
+from .demo import demo_examples
+from .errors import ApiError, error_responses, not_found
+from .log_redaction import SafeStr
+from .parsing import ChatParser, ParsedChat, ParseError
+from .scoring import MOCK_PROFILE, ModelProfile, build_corpus, compare
+from .sessions import Job, SessionStore
+from .settings import Settings
+from .transport import (
+    ChatFormat,
+    DemoExamplesResponse,
+    HealthResponse,
+    JobStatusResponse,
+    ModelProfileOut,
+    ModelsResponse,
+    ParsePreviewResponse,
+    ReportResponse,
+    SpeakerSummary,
+    Stage,
+)
+
+log = logging.getLogger("textstyle_api.routes")
+
+SESSION_COOKIE = "textstyle_session"
+_SUFFIXES: dict[str, ChatFormat] = {".txt": "txt", ".json": "json"}
+_MEDIA_TYPES = {"", "text/plain", "application/json", "text/json", "application/octet-stream"}
+
+
+@dataclass
+class Services:
+    settings: Settings
+    store: SessionStore
+    parser: ChatParser
+    profiles: dict[str, ModelProfile]
+
+
+def services(request: Request) -> Services:
+    svc: Services = request.app.state.services
+    return svc
+
+
+Svc = Annotated[Services, Depends(services)]
+
+
+def session_id(
+    response: Response,
+    svc: Svc,
+    textstyle_session: Annotated[str | None, Cookie()] = None,
+) -> str:
+    """Resolve or issue the caller's session (opaque cookie) and refresh its TTL."""
+    sid = svc.store.resolve_session(textstyle_session)
+    response.set_cookie(
+        SESSION_COOKIE,
+        sid,
+        max_age=int(svc.settings.session_ttl.total_seconds()),
+        httponly=True,
+        samesite="lax",
+        secure=svc.settings.cookie_secure,
+    )
+    return sid
+
+
+Session = Annotated[str, Depends(session_id)]
+
+router = APIRouter(prefix="/v1")
+
+
+@router.get("/health/live", response_model=HealthResponse, tags=["health"])
+def health_live() -> HealthResponse:
+    return HealthResponse(status="ok")
+
+
+@router.get(
+    "/health/ready",
+    response_model=HealthResponse,
+    responses=error_responses(503),
+    tags=["health"],
+)
+def health_ready(svc: Svc) -> HealthResponse:
+    if not svc.profiles:
+        raise ApiError(503, "unavailable", "No model profile is loaded.")
+    return HealthResponse(status="ready")
+
+
+@router.get("/models", response_model=ModelsResponse, tags=["models"])
+def list_models(svc: Svc) -> ModelsResponse:
+    return ModelsResponse(
+        models=[
+            ModelProfileOut(
+                model_profile=p.model_profile,
+                model_version=p.model_version,
+                is_mock=p.is_mock,
+                description=p.description,
+                score_semantics="uncalibrated_similarity",
+                calibrated=False,
+                calibration_population=None,
+            )
+            for p in svc.profiles.values()
+        ]
+    )
+
+
+async def _read_upload(file: UploadFile, field: str, svc: Svc) -> tuple[bytes, ChatFormat]:
+    name = (file.filename or "").lower()
+    fmt = next((f for s, f in _SUFFIXES.items() if name.endswith(s)), None)
+    media = (file.content_type or "").split(";")[0].strip().lower()
+    if fmt is None or media not in _MEDIA_TYPES:
+        raise ApiError(415, "unsupported_media_type", f"{field}: use a .txt or .json chat export.")
+    limit = svc.settings.max_file_bytes
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise ApiError(413, "payload_too_large", f"{field} exceeds {limit} bytes.")
+    return data, fmt
+
+
+def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParsedChat:
+    try:
+        parsed = svc.parser.parse(data, fmt)
+    except ParseError as e:
+        raise ApiError(422, "unusable_content", f"{field}: {e.reason}.") from None
+    if not parsed.messages:
+        raise ApiError(422, "unusable_content", f"{field}: no messages could be read.")
+    return parsed
+
+
+@router.post(
+    "/parse-preview",
+    response_model=ParsePreviewResponse,
+    responses=error_responses(400, 413, 415, 422),
+    tags=["comparisons"],
+    summary="Parse one chat export and list its speakers (no message text is returned)",
+)
+async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParsePreviewResponse:
+    data, fmt = await _read_upload(file, "file", svc)
+    parsed = _parse(svc, data, fmt, "file")
+    per_speaker: dict[str, list[int]] = {}
+    for m in parsed.messages:
+        counts = per_speaker.setdefault(m.speaker, [0, 0])
+        counts[0] += 1
+        counts[1] += len(m.text.split())
+    speakers = sorted(
+        (SpeakerSummary(speaker=s, n_messages=n, n_tokens=t) for s, (n, t) in per_speaker.items()),
+        key=lambda s: (-s.n_messages, s.speaker),
+    )
+    return ParsePreviewResponse(
+        format=parsed.format,
+        parser_version=svc.parser.version,
+        n_messages=len(parsed.messages),
+        n_unparsed_lines=parsed.n_unparsed_lines,
+        excluded_reason_counts=parsed.excluded_reason_counts,
+        speakers=speakers,
+        warnings=["Temporary parser: only plain TXT and JSON chat formats are read."],
+    )
+
+
+def _status(job: Job) -> JobStatusResponse:
+    return JobStatusResponse(
+        job_id=job.job_id,
+        status=job.status,
+        stages_completed=job.stages_completed,
+        model_profile=job.model_profile,
+        model_version=job.model_version,
+        created_at=job.created_at,
+        expires_at=job.expires_at,
+        warnings=job.warnings,
+    )
+
+
+@router.post(
+    "/comparisons",
+    status_code=201,
+    response_model=JobStatusResponse,
+    responses=error_responses(400, 413, 415, 422, 500),
+    tags=["comparisons"],
+    summary="Compare one speaker from each file (synchronous for now)",
+)
+async def create_comparison(
+    response: Response,
+    svc: Svc,
+    sid: Session,
+    file_a: Annotated[UploadFile, File()],
+    file_b: Annotated[UploadFile, File()],
+    speaker_a: Annotated[str, Form(min_length=1, max_length=200)],
+    speaker_b: Annotated[str, Form(min_length=1, max_length=200)],
+    model_profile: Annotated[str, Form(max_length=100)] = MOCK_PROFILE,
+) -> JobStatusResponse:
+    profile = svc.profiles.get(model_profile)
+    if profile is None:
+        raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
+    data_a, fmt_a = await _read_upload(file_a, "file_a", svc)
+    data_b, fmt_b = await _read_upload(file_b, "file_b", svc)
+    parsed_a = _parse(svc, data_a, fmt_a, "file_a")
+    parsed_b = _parse(svc, data_b, fmt_b, "file_b")
+    job_id = str(uuid.uuid4())
+    corpus_a = build_corpus(job_id, "A", speaker_a, parsed_a.messages)
+    corpus_b = build_corpus(job_id, "B", speaker_b, parsed_b.messages)
+    for corpus, field in ((corpus_a, "speaker_a"), (corpus_b, "speaker_b")):
+        if not corpus.messages:
+            # Do not echo the requested name back.
+            raise ApiError(422, "speaker_not_found", f"{field} has no messages in its file.")
+
+    try:
+        report = compare(
+            profile,
+            svc.parser.version,
+            corpus_a,
+            parsed_a.excluded_reason_counts,
+            corpus_b,
+            parsed_b.excluded_reason_counts,
+        )
+    except Exception as e:
+        log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
+        raise ApiError(500, "internal_error", "Scoring failed.") from None
+
+    stages: list[Stage] = ["VALIDATED", "PREPROCESSED"]
+    if report.components:
+        stages.append("SCORED")
+    stages.append("REPORTED")
+    now = svc.store.now()
+    job = Job(
+        job_id=job_id,
+        owner=sid,
+        status="INCONCLUSIVE" if report.decision == "INCONCLUSIVE" else "COMPLETED",
+        stages_completed=stages,
+        model_profile=profile.model_profile,
+        model_version=profile.model_version,
+        created_at=now,
+        expires_at=svc.store.job_expiry(),
+        warnings=["Mock model profile: not a trained or calibrated model."]
+        if profile.is_mock
+        else [],
+        report=report,
+    )
+    svc.store.add_job(job)
+    log.info(
+        "comparison created job=%s decision=%s n_a=%d n_b=%d",
+        SafeStr(job_id),
+        SafeStr(report.decision),
+        len(corpus_a.messages),
+        len(corpus_b.messages),
+    )
+    response.headers["Location"] = f"/v1/comparisons/{job_id}"
+    return _status(job)
+
+
+_NOT_FOUND = error_responses(400, 404)
+
+
+@router.get(
+    "/comparisons/{job_id}",
+    response_model=JobStatusResponse,
+    responses=_NOT_FOUND,
+    tags=["comparisons"],
+)
+def get_comparison(job_id: str, svc: Svc, sid: Session) -> JobStatusResponse:
+    job = svc.store.get_job(job_id, sid)
+    if job is None:
+        raise not_found()
+    return _status(job)
+
+
+@router.get(
+    "/comparisons/{job_id}/report",
+    response_model=ReportResponse,
+    responses=_NOT_FOUND,
+    tags=["comparisons"],
+)
+def get_report(job_id: str, svc: Svc, sid: Session) -> ReportResponse:
+    job = svc.store.get_job(job_id, sid)
+    if job is None:
+        raise not_found()
+    return ReportResponse(
+        job_id=job.job_id,
+        status=job.status,
+        generated_at=job.created_at,
+        deletion_deadline=job.expires_at,
+        report=job.report,
+    )
+
+
+@router.delete(
+    "/comparisons/{job_id}",
+    status_code=204,
+    responses=_NOT_FOUND,
+    tags=["comparisons"],
+)
+def delete_comparison(job_id: str, svc: Svc, sid: Session) -> None:
+    if not svc.store.delete_job(job_id, sid):
+        raise not_found()
+    log.info("comparison deleted job=%s", SafeStr(job_id))
+
+
+@router.get("/demo/examples", response_model=DemoExamplesResponse, tags=["demo"])
+def list_demo_examples() -> DemoExamplesResponse:
+    return DemoExamplesResponse(examples=list(demo_examples()))

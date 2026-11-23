@@ -1,0 +1,112 @@
+"""HTTP request/response envelopes. Domain records come from textstyle_core.schemas."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+from textstyle_core.schemas import ComparisonReport, ScoreSemantics
+
+# Outline 12.5 job states.
+JobStatus = Literal[
+    "CREATED",
+    "UPLOADED",
+    "QUEUED",
+    "VALIDATING",
+    "PREPROCESSING",
+    "ENCODING",
+    "SCORING",
+    "REPORTING",
+    "COMPLETED",
+    "FAILED_PERMANENT",
+    "FAILED_RETRY_EXHAUSTED",
+    "INCONCLUSIVE",
+    "CANCELLED",
+    "EXPIRED",
+]
+Stage = Literal["VALIDATED", "PREPROCESSED", "ENCODED", "SCORED", "REPORTED"]
+ChatFormat = Literal["txt", "json"]
+
+
+class _Out(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class HealthResponse(_Out):
+    status: Literal["ok", "ready"]
+
+
+class ModelProfileOut(_Out):
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    description: str
+    score_semantics: ScoreSemantics
+    calibrated: bool
+    calibration_population: str | None
+
+
+class ModelsResponse(_Out):
+    models: list[ModelProfileOut]
+
+
+class SpeakerSummary(_Out):
+    speaker: str
+    n_messages: int
+    n_tokens: int
+
+
+class ParsePreviewResponse(_Out):
+    format: ChatFormat
+    parser_version: str
+    n_messages: int
+    n_unparsed_lines: int
+    excluded_reason_counts: dict[str, int]
+    speakers: list[SpeakerSummary]
+    warnings: list[str]
+
+
+class JobStatusResponse(_Out):
+    """Outline 12.3."""
+
+    job_id: str
+    status: JobStatus
+    stages_completed: list[Stage]
+    model_profile: str
+    model_version: str
+    created_at: datetime
+    expires_at: datetime
+    warnings: list[str]
+
+
+class ReportResponse(_Out):
+    """Job metadata around the shared ComparisonReport contract."""
+
+    job_id: str
+    status: JobStatus
+    generated_at: datetime
+    deletion_deadline: datetime
+    report: ComparisonReport
+
+
+class DemoFile(_Out):
+    filename: str
+    media_type: str
+    content: str
+
+
+class DemoExample(_Out):
+    example_id: str
+    title: str
+    description: str
+    run_category: Literal["DEMO_FIXTURE"]
+    file_a: DemoFile
+    speaker_a: str
+    file_b: DemoFile
+    speaker_b: str
+    model_profile: str
+
+
+class DemoExamplesResponse(_Out):
+    examples: list[DemoExample]

@@ -1,0 +1,108 @@
+"""Application factory. Everything stateful (clock, store, parser, scorers) is injectable."""
+
+from __future__ import annotations
+
+import logging
+import time
+from typing import Any
+
+from fastapi import FastAPI
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from .body_limit import BodySizeLimitMiddleware
+from .errors import install_error_handlers
+from .log_redaction import SafeStr, install_log_redaction
+from .parsing import ChatParser, TemporaryChatParser
+from .request_id import RequestIdMiddleware, current_request_id
+from .routes import Services, router
+from .scoring import ModelProfile, default_profiles
+from .sessions import SessionStore
+from .settings import Clock, Settings, utc_now
+
+API_VERSION = "0.1.0"
+log = logging.getLogger("textstyle_api.access")
+
+
+class AccessLogMiddleware:
+    """One line per request: method, route template, status, duration. No bodies, no queries."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        start = time.perf_counter()
+        status = 500
+
+        async def capture(message: Message) -> None:
+            nonlocal status
+            if message["type"] == "http.response.start":
+                status = message["status"]
+            await send(message)
+
+        try:
+            await self.app(scope, receive, capture)
+        finally:
+            route = scope.get("route")
+            path = getattr(route, "path", "<unmatched>")
+            log.info(
+                "request id=%s method=%s route=%s status=%d ms=%.1f",
+                SafeStr(current_request_id()),
+                SafeStr(scope["method"]),
+                SafeStr(path),
+                status,
+                (time.perf_counter() - start) * 1000,
+            )
+
+
+def _strip_default_validation_responses(schema: dict[str, Any]) -> dict[str, Any]:
+    """FastAPI documents a 422 HTTPValidationError we never send (validation errors are 400)."""
+    for path in schema.get("paths", {}).values():
+        for op in path.values():
+            resp = op.get("responses", {}).get("422")
+            if resp is not None and "HTTPValidationError" in str(resp):
+                del op["responses"]["422"]
+    comps = schema.get("components", {}).get("schemas", {})
+    comps.pop("HTTPValidationError", None)
+    comps.pop("ValidationError", None)
+    return schema
+
+
+def create_app(
+    settings: Settings | None = None,
+    clock: Clock = utc_now,
+    parser: ChatParser | None = None,
+    profiles: dict[str, ModelProfile] | None = None,
+) -> FastAPI:
+    install_log_redaction()
+    settings = settings or Settings()
+    app = FastAPI(
+        title="TextStyle API",
+        version=API_VERSION,
+        description=(
+            "Writing-style consistency comparison (authorship verification, not identity "
+            "detection). Current build runs a MOCK scorer; see /v1/models."
+        ),
+    )
+    app.state.services = Services(
+        settings=settings,
+        store=SessionStore(clock, settings.session_ttl, settings.job_ttl),
+        parser=parser or TemporaryChatParser(),
+        profiles=default_profiles() if profiles is None else profiles,
+    )
+    install_error_handlers(app)
+    app.include_router(router)
+    # Added last = outermost: request id wraps everything, so every response carries it.
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
+    app.add_middleware(AccessLogMiddleware)
+    app.add_middleware(RequestIdMiddleware)
+
+    def openapi() -> dict[str, Any]:
+        if app.openapi_schema is None:
+            app.openapi_schema = _strip_default_validation_responses(FastAPI.openapi(app))
+        return app.openapi_schema
+
+    app.openapi = openapi  # type: ignore[method-assign]
+    return app
