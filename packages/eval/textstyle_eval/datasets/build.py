@@ -1,0 +1,70 @@
+"""Build a dataset's audit, split, pair and dataset manifests from a YAML config.
+
+    uv run python -m textstyle_eval.datasets <config.yaml> [--out data/derived]
+
+Writes to <out>/<dataset_id>/seed-<seed>/. Prints counts only, never text.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from textstyle_eval.datasets.audit import AuditConfig
+from textstyle_eval.datasets.base import BaseAdapter
+from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
+from textstyle_eval.datasets.style_embedding_data import StyleEmbeddingDataAdapter
+from textstyle_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
+
+# Real datasets stay locked until the user approves their dataset card.
+GATED_DATASETS = frozenset({"convokit_subreddit", "style_embedding_data"})
+
+
+def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
+    name = cfg["dataset"]
+    audit = AuditConfig(**cfg.get("audit", {}))
+    source = base_dir / cfg["source"]
+    if name == "synthetic_fixture":
+        return SyntheticFixtureAdapter(source, audit_config=audit)
+    if name not in GATED_DATASETS:
+        raise ValueError(f"unknown dataset {name!r}")
+    decision = cfg.get("source_rights_decision_id")
+    if not decision:
+        raise PermissionError(
+            f"{name} needs an approved dataset card (source_rights_decision_id) before use"
+        )
+    common: dict[str, Any] = {
+        "audit_config": audit,
+        "dataset_version": cfg.get("dataset_version"),
+        "source_rights_decision_id": decision,
+    }
+    if name == "convokit_subreddit":
+        return ConvoKitSubredditAdapter(source, cfg["subreddits"], **common)
+    files = sorted(source.glob("*.tsv")) if source.is_dir() else [source]
+    return StyleEmbeddingDataAdapter(files, **common)
+
+
+def build(config_path: Path, out_root: Path, base_dir: Path) -> dict[str, Path]:
+    cfg = yaml.safe_load(config_path.read_text())
+    adapter = make_adapter(cfg, base_dir)
+    seed = int(cfg["seed"])
+    adapter.build_corpora(cfg, seed)
+    return adapter.write_manifests(out_root / adapter.dataset_id / f"seed-{seed}")
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config", type=Path)
+    parser.add_argument("--out", type=Path, default=Path("data/derived"))
+    parser.add_argument("--base-dir", type=Path, default=Path.cwd())
+    args = parser.parse_args(argv)
+    paths = build(args.config, args.out, args.base_dir)
+    manifest = json.loads(paths["dataset_manifest"].read_text())
+    print(json.dumps(manifest, indent=1, sort_keys=True))
+    for kind, path in paths.items():
+        print(f"{kind}: {path}")

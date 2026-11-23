@@ -1,0 +1,356 @@
+"""Pair sampler that works inside one split at a time (CLAUDE.md rule 1).
+
+Positives: same author, disjoint message sets, same-topic or cross-topic, and
+side B prefers conversations side A does not use. Negatives: random,
+same-topic (same subreddit/topic) and length-matched different-author pairs.
+Pairs store message IDs only; `materialize_pair` builds the shared `Pair`
+record (which rejects shared message IDs and cross-split messages).
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any, Literal
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from textstyle_core.schemas import Corpus, Message, Pair, PairDifficulty, Split
+
+from textstyle_eval.splits import SPLITS, LeakageError, SplitManifest, canonical_hash
+
+SAMPLER_VERSION = "1"
+
+Stratum = Literal[
+    "positive_same_topic",
+    "positive_cross_topic",
+    "negative_random",
+    "negative_same_topic",
+    "negative_length_matched",
+]
+STRATA: tuple[Stratum, ...] = (
+    "positive_same_topic",
+    "positive_cross_topic",
+    "negative_random",
+    "negative_same_topic",
+    "negative_length_matched",
+)
+# PairDifficulty has no length-matched member; those pairs are random-author
+# negatives and the stratum keeps the distinction.
+STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
+    "positive_same_topic": "positive_same_topic",
+    "positive_cross_topic": "positive_cross_topic",
+    "negative_random": "random",
+    "negative_same_topic": "same_topic",
+    "negative_length_matched": "random",
+}
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class PairSamplerConfig(_Frozen):
+    messages_per_side: tuple[int, ...] = Field(default=(10,), min_length=1)
+    positives_per_author: int = Field(default=1, ge=0)
+    negatives_per_author: int = Field(default=1, ge=0)
+    length_tolerance: float = Field(default=0.15, gt=0)
+    length_match_attempts: int = Field(default=20, ge=1)
+    strata: tuple[Stratum, ...] = STRATA
+
+
+class PairRecord(_Frozen):
+    pair_id: str
+    split: Split
+    messages_per_side: int = Field(ge=1)
+    stratum: Stratum
+    difficulty: PairDifficulty
+    label: Literal[0, 1]
+    author_a: str
+    author_b: str
+    message_ids_a: tuple[str, ...]
+    message_ids_b: tuple[str, ...]
+    topics_a: tuple[str, ...]
+    topics_b: tuple[str, ...]
+
+    @model_validator(mode="after")
+    def _check(self) -> PairRecord:
+        for side in (self.message_ids_a, self.message_ids_b):
+            if len(side) != self.messages_per_side or len(set(side)) != len(side):
+                raise ValueError(f"pair {self.pair_id}: side has wrong size or repeated IDs")
+        if set(self.message_ids_a) & set(self.message_ids_b):
+            raise LeakageError(f"pair {self.pair_id}: sides share message IDs")
+        if (self.author_a == self.author_b) != (self.label == 1):
+            raise ValueError(f"pair {self.pair_id}: label does not match authors")
+        if STRATUM_DIFFICULTY[self.stratum] != self.difficulty:
+            raise ValueError(f"pair {self.pair_id}: difficulty does not match stratum")
+        return self
+
+
+class PairManifest(_Frozen):
+    dataset_id: str
+    sampler_version: str
+    seed: int
+    split_manifest_hash: str
+    config: PairSamplerConfig
+    pairs: tuple[PairRecord, ...]
+    shortfalls: dict[str, int]
+    manifest_hash: str
+
+    @model_validator(mode="after")
+    def _check(self) -> PairManifest:
+        ids = [p.pair_id for p in self.pairs]
+        if len(ids) != len(set(ids)):
+            raise ValueError("pair manifest has duplicate pair_id values")
+        body = self.model_dump(mode="json", exclude={"manifest_hash"})
+        if self.manifest_hash != canonical_hash(body):
+            raise ValueError("pair manifest hash does not match its contents")
+        return self
+
+    def pairs_per_split(self) -> dict[Split, int]:
+        counts: dict[Split, int] = dict.fromkeys(SPLITS, 0)
+        for p in self.pairs:
+            counts[p.split] += 1
+        return counts
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.model_dump(mode="json"), indent=1, sort_keys=True) + "\n")
+
+    @classmethod
+    def load(cls, path: Path) -> PairManifest:
+        return cls.model_validate(json.loads(path.read_text()))
+
+
+def check_pairs_within_splits(manifest: PairManifest, split_manifest: SplitManifest) -> None:
+    a2s = split_manifest.author_to_split()
+    for p in manifest.pairs:
+        for author in (p.author_a, p.author_b):
+            if a2s.get(author) != p.split:
+                raise LeakageError(f"pair {p.pair_id}: author is not in split {p.split}")
+
+
+def materialize_pair(
+    record: PairRecord, messages_by_id: Mapping[str, Message], source_dataset: str
+) -> Pair:
+    def corpus(slot: Literal["A", "B"], ids: tuple[str, ...]) -> Corpus:
+        return Corpus(
+            corpus_id=f"{record.pair_id}/{slot}",
+            author_slot=slot,
+            messages=tuple(messages_by_id[i] for i in ids),
+            source_dataset=source_dataset,
+        )
+
+    return Pair(
+        pair_id=record.pair_id,
+        corpus_a=corpus("A", record.message_ids_a),
+        corpus_b=corpus("B", record.message_ids_b),
+        label=record.label,
+        difficulty=record.difficulty,
+        split=record.split,
+    )
+
+
+Window = tuple[list[Message], list[Message]]
+
+
+class _SplitSampler:
+    """Draws pairs for one split and one window size."""
+
+    def __init__(
+        self,
+        messages: Sequence[Message],
+        k: int,
+        config: PairSamplerConfig,
+        rng: np.random.Generator,
+    ) -> None:
+        self.k = k
+        self.cfg = config
+        self.rng = rng
+        self.by_author: dict[str, list[Message]] = defaultdict(list)
+        for m in sorted(messages, key=lambda x: x.message_id):
+            self.by_author[m.author_id].append(m)
+        self.by_author_topic: dict[str, dict[str, list[Message]]] = {}
+        for a, msgs in self.by_author.items():
+            topics: dict[str, list[Message]] = defaultdict(list)
+            for m in msgs:
+                if m.topic is not None:
+                    topics[m.topic].append(m)
+            self.by_author_topic[a] = dict(topics)
+        self.authors = sorted(self.by_author)
+
+    def _sample(self, pool: Sequence[Message], n: int) -> list[Message]:
+        idx = self.rng.choice(len(pool), size=n, replace=False)
+        return [pool[i] for i in sorted(idx)]
+
+    def _sample_avoiding(
+        self, pool: Sequence[Message], n: int, side_a: list[Message]
+    ) -> list[Message]:
+        """Pick n from pool, excluding side A, preferring conversations A does not use."""
+        used = {m.message_id for m in side_a}
+        convs = {m.conversation_id for m in side_a if m.conversation_id is not None}
+        cands = [m for m in pool if m.message_id not in used]
+        keys = self.rng.random(len(cands))
+        order = sorted(
+            range(len(cands)),
+            key=lambda i: (cands[i].conversation_id in convs, float(keys[i])),
+        )
+        return sorted((cands[i] for i in order[:n]), key=lambda m: m.message_id)
+
+    def positive_same_topic(self, a: str) -> Window | None:
+        topics = sorted(t for t, ms in self.by_author_topic[a].items() if len(ms) >= 2 * self.k)
+        if not topics:
+            return None
+        pool = self.by_author_topic[a][topics[int(self.rng.integers(len(topics)))]]
+        side_a = self._sample(pool, self.k)
+        return side_a, self._sample_avoiding(pool, self.k, side_a)
+
+    def positive_cross_topic(self, a: str) -> Window | None:
+        topics = self.by_author_topic[a]
+        names = sorted(topics)
+        if len(names) < 2:
+            return None
+        for _ in range(5):
+            order = [names[i] for i in self.rng.permutation(len(names))]
+            pool_a: list[Message] = []
+            cut = 0
+            while cut < len(order) - 1 and len(pool_a) < self.k:
+                pool_a.extend(topics[order[cut]])
+                cut += 1
+            pool_b = [m for t in order[cut:] for m in topics[t]]
+            if len(pool_a) >= self.k and len(pool_b) >= self.k:
+                side_a = self._sample(sorted(pool_a, key=lambda m: m.message_id), self.k)
+                pool_b.sort(key=lambda m: m.message_id)
+                return side_a, self._sample_avoiding(pool_b, self.k, side_a)
+        return None
+
+    def _other_authors(self, a: str) -> list[str]:
+        others = [b for b in self.authors if b != a and len(self.by_author[b]) >= self.k]
+        return [others[i] for i in self.rng.permutation(len(others))]
+
+    def negative_random(self, a: str) -> tuple[str, Window] | None:
+        if len(self.by_author[a]) < self.k:
+            return None
+        others = self._other_authors(a)
+        if not others:
+            return None
+        b = others[0]
+        return b, (self._sample(self.by_author[a], self.k), self._sample(self.by_author[b], self.k))
+
+    def negative_same_topic(self, a: str) -> tuple[str, Window] | None:
+        topics = sorted(t for t, ms in self.by_author_topic[a].items() if len(ms) >= self.k)
+        for ti in self.rng.permutation(len(topics)):
+            t = topics[ti]
+            others = [
+                b
+                for b in self.authors
+                if b != a and len(self.by_author_topic[b].get(t, ())) >= self.k
+            ]
+            if others:
+                b = others[int(self.rng.integers(len(others)))]
+                return b, (
+                    self._sample(self.by_author_topic[a][t], self.k),
+                    self._sample(self.by_author_topic[b][t], self.k),
+                )
+        return None
+
+    def negative_length_matched(self, a: str) -> tuple[str, Window] | None:
+        if len(self.by_author[a]) < self.k:
+            return None
+        side_a = self._sample(self.by_author[a], self.k)
+        target = sum(len(m.text) for m in side_a)
+        for b in self._other_authors(a):
+            best: list[Message] | None = None
+            best_gap = float("inf")
+            for _ in range(self.cfg.length_match_attempts):
+                cand = self._sample(self.by_author[b], self.k)
+                gap = abs(sum(len(m.text) for m in cand) - target)
+                if gap < best_gap:
+                    best, best_gap = cand, gap
+            if best is not None and best_gap <= self.cfg.length_tolerance * max(target, 1):
+                return b, (side_a, best)
+        return None
+
+
+def _topics(msgs: Sequence[Message]) -> tuple[str, ...]:
+    return tuple(sorted({m.topic for m in msgs if m.topic is not None}))
+
+
+def sample_pairs(
+    messages: Sequence[Message],
+    split_manifest: SplitManifest,
+    config: PairSamplerConfig,
+    seed: int,
+) -> PairManifest:
+    """Sample pairs within each split. `messages` must carry their split."""
+    a2s = split_manifest.author_to_split()
+    per_split: dict[Split, list[Message]] = defaultdict(list)
+    for m in messages:
+        if m.split is None or a2s.get(m.author_id) != m.split:
+            raise LeakageError(f"message {m.message_id!r} split disagrees with the split manifest")
+        per_split[m.split].append(m)
+
+    records: list[PairRecord] = []
+    shortfalls: dict[str, int] = {}
+    for si, split in enumerate(SPLITS):
+        for k in config.messages_per_side:
+            rng = np.random.default_rng([seed, si, k])
+            sampler = _SplitSampler(per_split.get(split, []), k, config, rng)
+            for stratum in config.strata:
+                positive = stratum.startswith("positive_")
+                reps = config.positives_per_author if positive else config.negatives_per_author
+                n_made = 0
+                n_missing = 0
+                for a in sampler.authors:
+                    for _ in range(reps):
+                        if positive:
+                            win = (
+                                sampler.positive_same_topic(a)
+                                if stratum == "positive_same_topic"
+                                else sampler.positive_cross_topic(a)
+                            )
+                            got = (a, win) if win is not None else None
+                        elif stratum == "negative_random":
+                            got = sampler.negative_random(a)
+                        elif stratum == "negative_same_topic":
+                            got = sampler.negative_same_topic(a)
+                        else:
+                            got = sampler.negative_length_matched(a)
+                        if got is None:
+                            n_missing += 1
+                            continue
+                        b, (side_a, side_b) = got
+                        records.append(
+                            PairRecord(
+                                pair_id=f"{split_manifest.dataset_id}:{split}:k{k}:{stratum}:{n_made:05d}",
+                                split=split,
+                                messages_per_side=k,
+                                stratum=stratum,
+                                difficulty=STRATUM_DIFFICULTY[stratum],
+                                label=1 if positive else 0,
+                                author_a=a,
+                                author_b=b,
+                                message_ids_a=tuple(m.message_id for m in side_a),
+                                message_ids_b=tuple(m.message_id for m in side_b),
+                                topics_a=_topics(side_a),
+                                topics_b=_topics(side_b),
+                            )
+                        )
+                        n_made += 1
+                if n_missing:
+                    shortfalls[f"{split}:k{k}:{stratum}"] = n_missing
+
+    body: dict[str, Any] = {
+        "dataset_id": split_manifest.dataset_id,
+        "sampler_version": SAMPLER_VERSION,
+        "seed": seed,
+        "split_manifest_hash": split_manifest.manifest_hash,
+        "config": config.model_dump(mode="json"),
+        "pairs": [r.model_dump(mode="json") for r in records],
+        "shortfalls": shortfalls,
+    }
+    manifest = PairManifest.model_validate({**body, "manifest_hash": canonical_hash(body)})
+    check_pairs_within_splits(manifest, split_manifest)
+    return manifest

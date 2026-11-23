@@ -1,0 +1,3 @@
+	Anchor (A)	Utterance 1 (U1)	Utterance 2 (U2)	ID A	ID U1	ID U2	Author A	Author U1	Author U2	Conversation ID A	Conversation ID U1	Conversation ID U2	Subreddit A	Subreddit U1	Subreddit U2	Same Author Label
+0	pretend anchor about a fictional kite	another invented note on kites	an unrelated synthetic remark	s1	s2	s3	quill_amar	quill_amar	tavo_rendi	k1	k1	k1	synthkites	synthkites	synthkites	1
+1	pretend anchor about a fictional kite	a second made up kite comment	yet another synthetic remark	s1	s4	s5	quill_amar	quill_amar	tavo_rendi	k1	k2	k1	synthkites	synthkites	synthkites	1

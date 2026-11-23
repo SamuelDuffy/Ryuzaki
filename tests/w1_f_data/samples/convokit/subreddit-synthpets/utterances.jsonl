@@ -1,0 +1,9 @@
+{"id": "p1", "speaker": "zorvak_lun", "conversation_id": "p1", "reply_to": null, "timestamp": 1514764800, "text": "", "meta": {"score": 3}}
+{"id": "c1", "speaker": "melo_quint", "conversation_id": "p1", "reply_to": "p1", "timestamp": 1514764860, "text": "my synthetic gecko naps on the warm rock all afternoon", "meta": {"score": 1}}
+{"id": "c2", "user": "zorvak_lun", "conversation_id": "p1", "reply_to": "c1", "timestamp": "1514764920", "text": "ha same with the made up tortoise at my place", "meta": {}}
+{"id": "c2", "speaker": "zorvak_lun", "conversation_id": "p1", "reply_to": "c1", "timestamp": 1514764920, "text": "ha same with the made up tortoise at my place", "meta": {}}
+{"id": "c3", "speaker": "[deleted]", "conversation_id": "p1", "reply_to": "c1", "timestamp": 1514764980, "text": "[deleted]", "meta": {}}
+{"id": "c4", "speaker": "AutoModerator", "conversation_id": "p1", "reply_to": "p1", "timestamp": 1514765040, "text": "synthetic reminder please follow the pretend rules", "meta": {}}
+{"id": "c5", "speaker": "remind_bot", "conversation_id": "p1", "reply_to": "c2", "timestamp": 1514765100, "text": "fictional reminder set for tomorrow", "meta": {}}
+{"id": "c6", "conversation_id": "p1", "reply_to": "c2", "timestamp": 1514765160, "text": "line without a speaker field", "meta": {}}
+{"id": "c7", "speaker": "melo_quint", "conversation_id": "p1", "reply_to": "c2", "timestamp": null, "text": "[removed]", "meta": {}}
