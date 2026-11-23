@@ -1,0 +1,5 @@
+[2026-02-01 10:00:00] SYSTEM: Sami Tirpa joined the chat
+[2026-02-01 10:00:03] ReminderBot: [bot] Reminder: meeting at 3pm
+[2026-02-01 10:00:06] Kavo Lenri: <Media omitted>
+[2026-02-01 10:00:09] Kavo Lenri: ok see u there
+[2026-02-01 10:00:12] Sami Tirpa: This message was deleted

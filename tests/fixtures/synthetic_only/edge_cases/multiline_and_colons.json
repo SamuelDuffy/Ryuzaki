@@ -1,0 +1,20 @@
+[
+ {
+  "speaker": "Kavo Lenri",
+  "content": "line one\nline two: still me",
+  "timestamp": "2026-02-01T10:00:00Z",
+  "conversation_id": "edge_json"
+ },
+ {
+  "speaker": "Sami Tirpa",
+  "content": "time is 10:30: ok?",
+  "timestamp": null,
+  "conversation_id": "edge_json"
+ },
+ {
+  "speaker": "Kavo Lenri",
+  "content": "   ",
+  "timestamp": null,
+  "conversation_id": "edge_json"
+ }
+]

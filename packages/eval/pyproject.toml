@@ -2,7 +2,15 @@
 name = "textstyle-eval"
 version = "0.0.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["textstyle-core"]
+dependencies = [
+    "datasketch>=1.6",
+    "pandas>=2.2",
+    "pyarrow>=16",
+    "pyyaml>=6",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+    "textstyle-core",
+]
 
 [build-system]
 requires = ["hatchling"]

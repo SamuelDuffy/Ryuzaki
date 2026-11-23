@@ -1,0 +1,2 @@
+﻿[2026-02-01 10:00:00] Kavo Lenri: this line ends with crlf
+[2026-02-01 10:00:05] Sami Tirpa: and the file starts with a BOM

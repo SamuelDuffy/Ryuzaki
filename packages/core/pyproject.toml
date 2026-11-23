@@ -2,7 +2,19 @@
 name = "textstyle-core"
 version = "0.0.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["pydantic>=2.7,<3", "numpy>=1.26"]
+dependencies = [
+    "pydantic>=2.7,<3",
+    "numpy>=1.26",
+    "scikit-learn>=1.5",
+]
+
+[project.optional-dependencies]
+models = [
+    "huggingface-hub>=0.24",
+    "safetensors>=0.4",
+    "torch>=2.3",
+    "transformers>=4.44",
+]
 
 [build-system]
 requires = ["hatchling"]

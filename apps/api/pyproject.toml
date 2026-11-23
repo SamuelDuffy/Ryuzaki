@@ -2,7 +2,12 @@
 name = "textstyle-api"
 version = "0.0.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["textstyle-core", "fastapi>=0.110"]
+dependencies = [
+    "textstyle-core",
+    "fastapi>=0.110",
+    "python-multipart>=0.0.9",
+    "uvicorn>=0.30",
+]
 
 [build-system]
 requires = ["hatchling"]

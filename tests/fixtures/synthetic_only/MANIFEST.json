@@ -1,0 +1,18 @@
+{
+ "generator_version": "1",
+ "seed": 0,
+ "n_personas": 40,
+ "n_messages": 1920,
+ "n_conversations": 80,
+ "topics": [
+  "cooking",
+  "gaming",
+  "hiking",
+  "movies",
+  "music",
+  "pets",
+  "weather",
+  "work"
+ ],
+ "synthetic_only": true
+}

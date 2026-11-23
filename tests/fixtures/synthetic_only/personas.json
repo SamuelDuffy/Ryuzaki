@@ -1,0 +1,402 @@
+[
+ {
+  "persona_id": "p00",
+  "display_name": "Vone Kamofi",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p01",
+  "display_name": "Pamo Saka",
+  "casing": "lower",
+  "terminal": "exclaim",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 14,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p02",
+  "display_name": "Lenmo Tirpa",
+  "casing": "lower",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 14,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p03",
+  "display_name": "Tirquo Nelen",
+  "casing": "shouty",
+  "terminal": "none",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.3,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p04",
+  "display_name": "Tirfi Vofipa",
+  "casing": "sentence",
+  "terminal": "none",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.9,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p05",
+  "display_name": "Druri Fivo",
+  "casing": "sentence",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p06",
+  "display_name": "Druquo Sari",
+  "casing": "sentence",
+  "terminal": "period",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.0,
+  "mean_words": 8,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p07",
+  "display_name": "Lenmo Drunene",
+  "casing": "lower",
+  "terminal": "none",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p08",
+  "display_name": "Mosa Vodru",
+  "casing": "sentence",
+  "terminal": "period",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p09",
+  "display_name": "Lenquo Tirvosa",
+  "casing": "shouty",
+  "terminal": "period",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p10",
+  "display_name": "Lenfi Druvomo",
+  "casing": "lower",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.3,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p11",
+  "display_name": "Quolen Nepa",
+  "casing": "shouty",
+  "terminal": "none",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p12",
+  "display_name": "Fidru Drutir",
+  "casing": "lower",
+  "terminal": "exclaim",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p13",
+  "display_name": "Sasa Fifiri",
+  "casing": "sentence",
+  "terminal": "none",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.0,
+  "mean_words": 14,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p14",
+  "display_name": "Tirdru Drumo",
+  "casing": "lower",
+  "terminal": "none",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p15",
+  "display_name": "Druquo Tirpafi",
+  "casing": "sentence",
+  "terminal": "exclaim",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p16",
+  "display_name": "Pari Voka",
+  "casing": "sentence",
+  "terminal": "period",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p17",
+  "display_name": "Kasa Tirzel",
+  "casing": "lower",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p18",
+  "display_name": "Tirdru Drune",
+  "casing": "shouty",
+  "terminal": "none",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p19",
+  "display_name": "Rifi Kazeldru",
+  "casing": "sentence",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.3,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p20",
+  "display_name": "Lenvo Mosa",
+  "casing": "shouty",
+  "terminal": "period",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.3,
+  "mean_words": 14,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p21",
+  "display_name": "Saka Pafifi",
+  "casing": "sentence",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.9,
+  "mean_words": 4,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p22",
+  "display_name": "Zelne Nepa",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.0,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p23",
+  "display_name": "Rine Paneri",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.9,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p24",
+  "display_name": "Quoquo Tirvo",
+  "casing": "sentence",
+  "terminal": "period",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p25",
+  "display_name": "Lenvo Salen",
+  "casing": "shouty",
+  "terminal": "none",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.3,
+  "mean_words": 14,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p26",
+  "display_name": "Quori Drulensa",
+  "casing": "lower",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p27",
+  "display_name": "Quopa Quosari",
+  "casing": "lower",
+  "terminal": "exclaim",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.0,
+  "mean_words": 14,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p28",
+  "display_name": "Satir Quoka",
+  "casing": "sentence",
+  "terminal": "none",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p29",
+  "display_name": "Savo Vopatir",
+  "casing": "sentence",
+  "terminal": "exclaim",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.9,
+  "mean_words": 14,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p30",
+  "display_name": "Volen Saka",
+  "casing": "sentence",
+  "terminal": "exclaim",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p31",
+  "display_name": "Rilen Pamo",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.9,
+  "mean_words": 14,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p32",
+  "display_name": "Lenlen Drulen",
+  "casing": "shouty",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p33",
+  "display_name": "Lenri Movo",
+  "casing": "shouty",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.3,
+  "mean_words": 4,
+  "filler_rate": 0.3
+ },
+ {
+  "persona_id": "p34",
+  "display_name": "Druri Quoka",
+  "casing": "shouty",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.1,
+  "abbreviation_rate": 0.3,
+  "mean_words": 8,
+  "filler_rate": 0.0
+ },
+ {
+  "persona_id": "p35",
+  "display_name": "Kafi Vone",
+  "casing": "sentence",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.3,
+  "mean_words": 4,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p36",
+  "display_name": "Quosa Quoquo",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 14,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p37",
+  "display_name": "Momo Papa",
+  "casing": "lower",
+  "terminal": "exclaim",
+  "emoji_rate": 0.0,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p38",
+  "display_name": "Sasa Pari",
+  "casing": "lower",
+  "terminal": "period",
+  "emoji_rate": 0.4,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.7
+ },
+ {
+  "persona_id": "p39",
+  "display_name": "Quopa Mofi",
+  "casing": "sentence",
+  "terminal": "ellipsis",
+  "emoji_rate": 0.8,
+  "abbreviation_rate": 0.9,
+  "mean_words": 8,
+  "filler_rate": 0.7
+ }
+]

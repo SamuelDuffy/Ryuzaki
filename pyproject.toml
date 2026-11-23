@@ -2,21 +2,33 @@
 name = "textstyle"
 version = "0.0.0"
 requires-python = ">=3.11,<3.12"
-dependencies = ["textstyle-core", "textstyle-eval", "textstyle-api"]
+dependencies = ["textstyle-core", "textstyle-eval", "textstyle-api", "textstyle-workers"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/core", "packages/eval", "apps/api"]
+members = ["packages/core", "packages/eval", "packages/workers", "apps/api"]
 
 [tool.uv.sources]
 textstyle-core = { workspace = true }
 textstyle-eval = { workspace = true }
 textstyle-api = { workspace = true }
+textstyle-workers = { workspace = true }
 
 [dependency-groups]
-dev = ["ruff>=0.6", "mypy>=1.11", "pytest>=8"]
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "httpx>=0.27",
+    "pandas-stubs",
+    "types-PyYAML",
+    "boto3-stubs[s3,sqs,dynamodb]",
+    "aws-cdk-lib>=2.150",
+    "constructs>=10",
+]
 
 [tool.ruff]
 target-version = "py311"
@@ -38,5 +50,9 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "packages", "apps/api"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --import-mode=importlib"
 markers = ["slow: loads real models or data; excluded from make check"]
+
+[tool.ruff.lint.per-file-ignores]
+# Markdown table embedded as a string.
+"packages/core/textstyle_core/fixtures/generator.py" = ["E501"]
