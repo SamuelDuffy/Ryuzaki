@@ -1,53 +1,27 @@
-import type { InputFormat, SpeakerSummary } from "./api/types";
+import type { InputFormat } from "./api/types";
 
-/** Speaker name used for TXT input: one message per line, single corpus-level author. */
-export const TXT_SPEAKER = "txt_author";
+/** Per-file limit enforced by the API (larger files get 413). */
+export const MAX_INPUT_BYTES = 2 * 1024 * 1024;
+export const MAX_INPUT_LABEL = "2 MiB";
 
-export const MAX_INPUT_BYTES = 1_000_000;
+export type PanelValue = { format: InputFormat; content: string };
 
-export type LocalParse =
-  | { ok: true; speakers: SpeakerSummary[] }
-  | { ok: false; error: string };
+export const EMPTY_PANEL: PanelValue = { format: "txt", content: "" };
+
+/** Client-side check before upload. Never echoes input content (CLAUDE.md rule 4). */
+export function inputProblem(v: PanelValue): string | null {
+  if (v.content.trim() === "") return "No input yet.";
+  if (new Blob([v.content]).size > MAX_INPUT_BYTES) {
+    return `Input is larger than the ${MAX_INPUT_LABEL} per-file limit.`;
+  }
+  return null;
+}
 
 /**
- * Client-side speaker listing (outline 06.2 step 5: show speakers on the user's device).
- * Only counts messages per speaker; the server's parse-preview is authoritative for quality.
- * Error messages never echo input content (CLAUDE.md rule 4).
+ * The panel as a multipart file. The API picks the parser from the file extension,
+ * so pasted text is named after the selected format.
  */
-export function listSpeakers(format: InputFormat, content: string): LocalParse {
-  if (content.trim() === "") return { ok: false, error: "No input yet." };
-  if (new Blob([content]).size > MAX_INPUT_BYTES) {
-    return { ok: false, error: "Input is larger than the 1 MB limit for this form." };
-  }
-  if (format === "txt") {
-    const n = content.split(/\r?\n/).filter((l) => l.trim() !== "").length;
-    return { ok: true, speakers: [{ speaker: TXT_SPEAKER, n_messages: n }] };
-  }
-  let data: unknown;
-  try {
-    data = JSON.parse(content);
-  } catch {
-    return { ok: false, error: "Not valid JSON." };
-  }
-  if (!Array.isArray(data)) {
-    return { ok: false, error: "JSON must be an array of {speaker, content} objects." };
-  }
-  const counts = new Map<string, number>();
-  for (const item of data) {
-    if (
-      typeof item !== "object" ||
-      item === null ||
-      typeof (item as { speaker?: unknown }).speaker !== "string" ||
-      typeof (item as { content?: unknown }).content !== "string"
-    ) {
-      return { ok: false, error: "Every JSON item needs string `speaker` and `content` fields." };
-    }
-    const speaker = (item as { speaker: string }).speaker;
-    counts.set(speaker, (counts.get(speaker) ?? 0) + 1);
-  }
-  if (counts.size === 0) return { ok: false, error: "JSON array is empty." };
-  return {
-    ok: true,
-    speakers: [...counts].map(([speaker, n_messages]) => ({ speaker, n_messages })),
-  };
+export function panelFile(slot: "A" | "B", v: PanelValue): File {
+  const type = v.format === "json" ? "application/json" : "text/plain";
+  return new File([v.content], `collection_${slot.toLowerCase()}.${v.format}`, { type });
 }

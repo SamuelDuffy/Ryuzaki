@@ -1,31 +1,34 @@
-import type {
-  ComparisonReport,
-  ComparisonRequest,
-  JobStatus,
-  ParsePreviewRequest,
-  ParsePreviewResponse,
-} from "./types";
+import type { ComparisonInput, ErrorResponse, JobState, JobStatus, ParsePreviewResponse, ReportResponse } from "./types";
 
-/** The subset of API routes (outline 12.1) the compare flow uses. */
+/** The API routes (apps/api/openapi.json) the compare flow uses. */
 export interface ApiClient {
-  parsePreview(req: ParsePreviewRequest): Promise<ParsePreviewResponse>;
-  createComparison(req: ComparisonRequest): Promise<JobStatus>;
+  parsePreview(file: File): Promise<ParsePreviewResponse>;
+  createComparison(input: ComparisonInput): Promise<JobStatus>;
   getStatus(jobId: string): Promise<JobStatus>;
-  getReport(jobId: string): Promise<ComparisonReport>;
+  getReport(jobId: string): Promise<ReportResponse>;
   deleteComparison(jobId: string): Promise<void>;
 }
 
+/** An `ErrorResponse` from the API (or a network failure, status 0). */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly code: string | null = null,
+    readonly requestId: string | null = null,
   ) {
     super(message);
   }
 }
 
+/** User-facing text for any error: the API's message plus its request ID for support. */
+export function errorText(e: unknown, fallback: string): string {
+  if (!(e instanceof ApiError)) return fallback;
+  return e.requestId ? `${e.message} (request ID: ${e.requestId})` : e.message;
+}
+
 /** Terminal job states (outline 12.5). */
-export const TERMINAL_STATES = new Set<JobStatus["status"]>([
+export const TERMINAL_STATES = new Set<JobState>([
   "COMPLETED",
   "INCONCLUSIVE",
   "FAILED_PERMANENT",
@@ -34,54 +37,71 @@ export const TERMINAL_STATES = new Set<JobStatus["status"]>([
   "EXPIRED",
 ]);
 
-export const REPORT_STATES = new Set<JobStatus["status"]>(["COMPLETED", "INCONCLUSIVE"]);
+export const REPORT_STATES = new Set<JobState>(["COMPLETED", "INCONCLUSIVE"]);
 
 export function apiBaseUrl(): string {
   return process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 }
 
+function isErrorResponse(x: unknown): x is ErrorResponse {
+  return (
+    typeof x === "object" &&
+    x !== null &&
+    typeof (x as ErrorResponse).message === "string" &&
+    typeof (x as ErrorResponse).code === "string"
+  );
+}
+
 export class HttpApiClient implements ApiClient {
   constructor(private readonly baseUrl: string = apiBaseUrl()) {}
 
-  private async request<T>(method: string, path: string, body?: unknown, headers?: HeadersInit): Promise<T> {
+  private async request<T>(method: string, path: string, body?: FormData): Promise<T> {
     let res: Response;
     try {
-      res = await fetch(`${this.baseUrl}${path}`, {
-        method,
-        headers: body === undefined ? headers : { "Content-Type": "application/json", ...headers },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
+      // The session is an HttpOnly cookie (textstyle_session), so every call sends credentials.
+      res = await fetch(`${this.baseUrl}${path}`, { method, body, credentials: "include" });
     } catch {
       throw new ApiError(0, `Could not reach the API at ${this.baseUrl}.`);
     }
     if (!res.ok) {
-      // Error bodies are server-controlled; show only the `detail` string, never request content.
-      let detail = res.statusText;
+      // Error bodies are server-controlled ErrorResponse objects that never echo request content.
+      let data: unknown = null;
       try {
-        const data = (await res.json()) as { detail?: unknown };
-        if (typeof data.detail === "string") detail = data.detail;
+        data = await res.json();
       } catch {
         /* non-JSON error body */
       }
-      throw new ApiError(res.status, `API error ${res.status}: ${detail}`);
+      const headerId = res.headers.get("X-Request-ID");
+      if (isErrorResponse(data)) {
+        throw new ApiError(res.status, data.message, data.code, data.request_id ?? headerId);
+      }
+      throw new ApiError(res.status, `API error ${res.status} ${res.statusText}`.trim(), null, headerId);
     }
     if (res.status === 204) return undefined as T;
     return (await res.json()) as T;
   }
 
-  parsePreview(req: ParsePreviewRequest): Promise<ParsePreviewResponse> {
-    return this.request("POST", "/v1/parse-preview", req);
+  parsePreview(file: File): Promise<ParsePreviewResponse> {
+    const form = new FormData();
+    form.append("file", file);
+    return this.request("POST", "/v1/parse-preview", form);
   }
 
-  createComparison(req: ComparisonRequest): Promise<JobStatus> {
-    return this.request("POST", "/v1/comparisons", req, { "Idempotency-Key": req.client_request_id });
+  /** Synchronous on the API: answers 201 with the finished job's status. */
+  createComparison(input: ComparisonInput): Promise<JobStatus> {
+    const form = new FormData();
+    form.append("file_a", input.file_a);
+    form.append("file_b", input.file_b);
+    form.append("speaker_a", input.speaker_a);
+    form.append("speaker_b", input.speaker_b);
+    return this.request("POST", "/v1/comparisons", form);
   }
 
   getStatus(jobId: string): Promise<JobStatus> {
     return this.request("GET", `/v1/comparisons/${encodeURIComponent(jobId)}`);
   }
 
-  getReport(jobId: string): Promise<ComparisonReport> {
+  getReport(jobId: string): Promise<ReportResponse> {
     return this.request("GET", `/v1/comparisons/${encodeURIComponent(jobId)}/report`);
   }
 
