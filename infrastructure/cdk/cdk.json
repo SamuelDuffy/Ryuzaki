@@ -1,0 +1,8 @@
+{
+  "app": "uv run python app.py",
+  "context": {
+    "budget_usd": 10,
+    "api_desired_count": 0,
+    "worker_desired_count": 0
+  }
+}
