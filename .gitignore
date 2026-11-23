@@ -26,3 +26,6 @@ next-env.d.ts
 .vscode/
 .env
 .env.*
+
+# Claude Code local state and agent worktrees
+.claude/
