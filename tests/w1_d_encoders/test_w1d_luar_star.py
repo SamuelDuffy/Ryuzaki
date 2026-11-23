@@ -1,0 +1,74 @@
+"""W1-D: real-model adapters. Fast tests never import torch; the slow test loads LUAR.
+
+The slow test is gated on user approval of the LUAR remote-code audit
+(docs/notes/W1-D.md). It does not run remote code itself (native port), but it does
+download/load the real weights and run inference, so it must not run before approval.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+from textstyle_core.encoders import LuarEncoder, StarEncoder
+from textstyle_core.encoders.luar import plan_episode_batches
+from textstyle_core.schemas import Encoder, Message, Window
+
+from .w1d_helpers import fixed_windows, make_corpus
+
+
+def _w(i: int, n: int) -> Window:
+    return Window(
+        window_id=f"w{i}",
+        corpus_id="c",
+        message_ids=tuple(f"m{i}_{j}" for j in range(n)),
+        n_tokens=0,
+    )
+
+
+def test_importing_adapters_does_not_import_torch() -> None:
+    code = (
+        "import sys, textstyle_core.encoders, textstyle_core.scoring;"
+        "sys.exit(1 if 'torch' in sys.modules or 'transformers' in sys.modules else 0)"
+    )
+    assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+
+
+def test_adapters_satisfy_encoder_protocol_without_loading() -> None:
+    luar = LuarEncoder()
+    star = StarEncoder()
+    assert isinstance(luar, Encoder) and isinstance(star, Encoder)
+    assert len(luar.revision) == 40 and len(star.revision) == 40
+    assert luar.device == "cpu" and star.device == "cpu"
+    assert luar.encode([], {}).shape == (0, 512)
+    assert star.encode([], {}).shape == (0, 1024)
+
+
+def test_episode_batches_group_equal_lengths() -> None:
+    windows = [_w(0, 3), _w(1, 5), _w(2, 3), _w(3, 3), _w(4, 5), _w(5, 1)]
+    batches = plan_episode_batches(windows, max_episodes=2)
+    assert batches == [[5], [0, 2], [3], [1, 4]]
+    for b in batches:
+        assert len({len(windows[i].message_ids) for i in b}) == 1
+    assert sorted(i for b in batches for i in b) == list(range(len(windows)))
+    with pytest.raises(ValueError):
+        plan_episode_batches(windows, max_episodes=0)
+
+
+@pytest.mark.slow
+def test_luar_real_model_shape_dtype_determinism(by_author: dict[str, list[Message]]) -> None:
+    """Requires `uv sync --all-extras` and user approval (docs/notes/W1-D.md)."""
+    msgs = by_author["p07"][:20] + by_author["p08"][:13]
+    msgmap = {m.message_id: m for m in msgs}
+    windows = fixed_windows(make_corpus(msgs, "c"), size=4)  # mixed episode lengths (4 and 1)
+    enc = LuarEncoder(max_episodes_per_batch=3)
+    e1 = enc.encode(windows, msgmap)
+    assert e1.shape == (len(windows), 512)
+    assert e1.dtype == np.float32
+    assert np.isfinite(e1).all()
+    e2 = LuarEncoder(max_episodes_per_batch=16).encode(windows, msgmap)
+    np.testing.assert_allclose(e1, e2, rtol=1e-4, atol=1e-5)  # batching-invariant
+    e3 = enc.encode(list(reversed(windows)), msgmap)
+    np.testing.assert_allclose(e1, e3[::-1], rtol=1e-4, atol=1e-5)
