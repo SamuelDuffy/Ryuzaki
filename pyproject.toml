@@ -42,7 +42,7 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 python_version = "3.11"
 plugins = ["pydantic.mypy"]
 warn_unused_configs = true
-files = ["packages", "apps/api", "tests"]
+files = ["packages", "apps/api", "tests", "infrastructure"]
 
 [[tool.mypy.overrides]]
 module = ["textstyle_core", "textstyle_core.*"]
