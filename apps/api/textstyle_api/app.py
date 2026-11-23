@@ -1,4 +1,4 @@
-"""Application factory. Everything stateful (clock, store, parser, scorers) is injectable."""
+"""Application factory. Everything stateful (clock, store, scorers) is injectable."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ import time
 from typing import Any
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .body_limit import BodySizeLimitMiddleware
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
-from .parsing import ChatParser, TemporaryChatParser
 from .request_id import RequestIdMiddleware, current_request_id
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
@@ -73,7 +73,6 @@ def _strip_default_validation_responses(schema: dict[str, Any]) -> dict[str, Any
 def create_app(
     settings: Settings | None = None,
     clock: Clock = utc_now,
-    parser: ChatParser | None = None,
     profiles: dict[str, ModelProfile] | None = None,
 ) -> FastAPI:
     install_log_redaction()
@@ -89,7 +88,6 @@ def create_app(
     app.state.services = Services(
         settings=settings,
         store=SessionStore(clock, settings.session_ttl, settings.job_ttl),
-        parser=parser or TemporaryChatParser(),
         profiles=default_profiles() if profiles is None else profiles,
     )
     install_error_handlers(app)
@@ -98,6 +96,15 @@ def create_app(
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
+    # Outermost: preflights are answered first and every response (errors too) gets CORS headers.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(settings.cors_origins),
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Content-Type", "X-Request-ID"],
+        expose_headers=["X-Request-ID", "Location"],
+    )
 
     def openapi() -> dict[str, Any]:
         if app.openapi_schema is None:

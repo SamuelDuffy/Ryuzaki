@@ -87,7 +87,7 @@ def create_job() -> Callable[[TestClient], str]:
     """POST a sufficient comparison and return its job_id."""
 
     def go(c: TestClient) -> str:
-        chat = make_chat({"Alpha Synth": 12, "Beta Synth": 12})
+        chat = make_chat({"Alpha Synth": 48, "Beta Synth": 48})
         r = c.post(
             "/v1/comparisons",
             files=comparison_files(chat, chat),

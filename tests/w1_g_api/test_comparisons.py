@@ -20,7 +20,7 @@ FilesFn = Callable[..., Any]
 def test_create_comparison(
     client: TestClient, make_chat: MakeChat, comparison_files: FilesFn
 ) -> None:
-    chat = make_chat({"Alpha Synth": 12, "Beta Synth": 12})
+    chat = make_chat({"Alpha Synth": 48, "Beta Synth": 48})
     r = client.post(
         "/v1/comparisons",
         files=comparison_files(chat, chat),
@@ -133,7 +133,7 @@ def test_422_speaker_not_found_does_not_echo(
     make_chat: MakeChat,
     comparison_files: FilesFn,
 ) -> None:
-    chat = make_chat({"Alpha Synth": 12})
+    chat = make_chat({"Alpha Synth": 48})
     r = client.post(
         "/v1/comparisons",
         files=comparison_files(chat, chat),
@@ -149,7 +149,7 @@ def test_422_unknown_model_profile(
     make_chat: MakeChat,
     comparison_files: FilesFn,
 ) -> None:
-    chat = make_chat({"Alpha Synth": 12})
+    chat = make_chat({"Alpha Synth": 48})
     r = client.post(
         "/v1/comparisons",
         files=comparison_files(chat, chat),
@@ -218,7 +218,7 @@ def test_scorer_failure_is_500_error_schema(
     make_client: Callable[..., TestClient], make_chat: MakeChat, comparison_files: FilesFn
 ) -> None:
     c = make_client(profiles=broken_profiles())
-    chat = make_chat({"Alpha Synth": 12})
+    chat = make_chat({"Alpha Synth": 48})
     r = c.post(
         "/v1/comparisons",
         files=comparison_files(chat, chat),
