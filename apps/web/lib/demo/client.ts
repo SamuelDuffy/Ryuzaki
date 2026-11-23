@@ -1,93 +1,132 @@
-// In-browser mock of the API for explicit demo mode (/demo/*) only.
-// Accepts only the bundled synthetic examples so no user text enters demo mode.
+// In-browser mock of the API for explicit demo mode (/demo/*) only. It speaks the same
+// request/response types as the real API (apps/api/openapi.json) but accepts only the
+// bundled synthetic example files, so no user text enters demo mode.
 import { ApiError, type ApiClient } from "../api/client";
 import type {
-  ComparisonReport,
-  ComparisonRequest,
+  ComparisonInput,
+  DemoExample,
+  DemoFile,
   JobStatus,
-  ParsePreviewRequest,
   ParsePreviewResponse,
   QualityReport,
+  ReportResponse,
 } from "../api/types";
-import { TXT_SPEAKER, listSpeakers } from "../parse";
-import { DEMO_EXAMPLES, DEMO_MODEL_VERSIONS, demoQuality, demoReport } from "./fixtures";
+import { DEMO_EXAMPLES, DEMO_MODEL_PROFILE, DEMO_MODEL_VERSION, demoQuality, demoReport, type DemoMessage } from "./fixtures";
 
-type Upload = { exampleId: string; texts: string[] };
+const JOB_TTL_MS = 60 * 60 * 1000;
 
-const uploads = new Map<string, Upload>();
-const jobs = new Map<string, { a: QualityReport; b: QualityReport; exampleId: string }>();
+type DemoJob = { exampleId: string; a: QualityReport; b: QualityReport; createdAt: Date };
+const jobs = new Map<string, DemoJob>();
 
-function messagesFor(req: ParsePreviewRequest, speaker: string): string[] {
-  if (req.format === "txt") return req.content.split(/\r?\n/).filter((l) => l.trim() !== "");
-  return (JSON.parse(req.content) as { speaker: string; content: string }[])
-    .filter((m) => m.speaker === speaker)
-    .map((m) => m.content);
+/** Finds the bundled fixture file whose content matches the upload exactly. */
+async function fixtureFor(file: File, field: string): Promise<{ example: DemoExample; demoFile: DemoFile }> {
+  const text = await file.text();
+  for (const example of DEMO_EXAMPLES) {
+    for (const demoFile of [example.file_a, example.file_b]) {
+      if (demoFile.content === text) return { example, demoFile };
+    }
+  }
+  throw new ApiError(422, `${field}: demo mode only accepts the bundled synthetic examples.`, "unusable_content");
 }
 
-function status(jobId: string, exampleId: string): JobStatus {
+/** Parses the two chat formats used by the bundled fixtures (they are written to be parseable). */
+function parseFixture(f: DemoFile): DemoMessage[] {
+  if (f.filename.endsWith(".json")) {
+    return (JSON.parse(f.content) as { speaker: string; content: string; timestamp?: string }[]).map((m) => ({
+      speaker: m.speaker,
+      content: m.content,
+      timestamp: m.timestamp ?? null,
+    }));
+  }
+  return f.content.split("\n").map((line) => {
+    const m = /^\[([^\]]+)\] ([^:]+): (.*)$/.exec(line);
+    if (!m) throw new Error("demo fixture TXT line is malformed");
+    return { timestamp: `${m[1].replace(" ", "T")}Z`, speaker: m[2], content: m[3] };
+  });
+}
+
+function status(jobId: string, job: DemoJob): JobStatus {
   return {
     job_id: jobId,
-    status: "COMPLETED",
-    stages_completed: ["VALIDATED", "PREPROCESSED", "ENCODED", "SCORED", "REPORTED"],
-    model_version: `${DEMO_MODEL_VERSIONS.scorer}:${exampleId}`,
-    created_at: new Date(0).toISOString(),
-    expires_at: new Date(0).toISOString(),
+    status: "INCONCLUSIVE",
+    stages_completed: ["VALIDATED", "PREPROCESSED", "REPORTED"],
+    model_profile: DEMO_MODEL_PROFILE,
+    model_version: DEMO_MODEL_VERSION,
+    created_at: job.createdAt.toISOString(),
+    expires_at: new Date(job.createdAt.getTime() + JOB_TTL_MS).toISOString(),
     warnings: ["DEMO FIXTURE: no model was run."],
   };
 }
 
 export class DemoApiClient implements ApiClient {
-  async parsePreview(req: ParsePreviewRequest): Promise<ParsePreviewResponse> {
-    const example = DEMO_EXAMPLES.find(
-      (e) =>
-        (e.content_a === req.content && e.format_a === req.format) ||
-        (e.content_b === req.content && e.format_b === req.format),
-    );
-    if (!example) throw new ApiError(422, "Demo mode only accepts the bundled synthetic examples.");
-    const parsed = listSpeakers(req.format, req.content);
-    if (!parsed.ok) throw new ApiError(422, parsed.error);
-    const speaker = req.selected_speaker ?? (req.format === "txt" ? TXT_SPEAKER : null);
-    if (speaker !== null && !parsed.speakers.some((s) => s.speaker === speaker)) {
-      throw new ApiError(422, "Selected speaker is not present in this input.");
+  async parsePreview(file: File): Promise<ParsePreviewResponse> {
+    const { demoFile } = await fixtureFor(file, "file");
+    const messages = parseFixture(demoFile);
+    const counts = new Map<string, { n: number; t: number }>();
+    for (const m of messages) {
+      const c = counts.get(m.speaker) ?? { n: 0, t: 0 };
+      c.n += 1;
+      c.t += m.content.split(/\s+/).filter(Boolean).length;
+      counts.set(m.speaker, c);
     }
-    const upload_id = `demo-upload-${uploads.size + 1}`;
-    let quality: QualityReport | null = null;
-    if (speaker !== null) {
-      const texts = messagesFor(req, speaker);
-      uploads.set(upload_id, { exampleId: example.example_id, texts });
-      quality = demoQuality(example.example_id, texts);
-    }
-    return { upload_id, speakers: parsed.speakers, selected_speaker: speaker, quality };
+    return {
+      format: demoFile.filename.endsWith(".json") ? "json" : "txt",
+      parser_version: "demo-fixture-parser-0",
+      n_messages: messages.length,
+      n_unparsed_lines: 0,
+      excluded_reason_counts: {},
+      speakers: [...counts]
+        .map(([speaker, c]) => ({ speaker, n_messages: c.n, n_tokens: c.t }))
+        .sort((x, y) => y.n_messages - x.n_messages || x.speaker.localeCompare(y.speaker)),
+      warnings: ["DEMO FIXTURE: parsed in this browser; nothing was sent to the API."],
+    };
   }
 
-  async createComparison(req: ComparisonRequest): Promise<JobStatus> {
-    const a = uploads.get(req.dataset_a.upload_id);
-    const b = uploads.get(req.dataset_b.upload_id);
-    if (!a || !b) throw new ApiError(404, "Upload not found.");
-    const jobId = `demo-${a.exampleId}-${jobs.size + 1}`;
-    jobs.set(jobId, {
-      exampleId: a.exampleId,
-      a: demoQuality(a.exampleId, a.texts),
-      b: demoQuality(b.exampleId, b.texts),
-    });
-    return status(jobId, a.exampleId);
+  async createComparison(input: ComparisonInput): Promise<JobStatus> {
+    const a = await fixtureFor(input.file_a, "file_a");
+    const b = await fixtureFor(input.file_b, "file_b");
+    const msgsA = parseFixture(a.demoFile);
+    const msgsB = parseFixture(b.demoFile);
+    if (!msgsA.some((m) => m.speaker === input.speaker_a)) {
+      throw new ApiError(422, "speaker_a has no messages in its file.", "speaker_not_found");
+    }
+    if (!msgsB.some((m) => m.speaker === input.speaker_b)) {
+      throw new ApiError(422, "speaker_b has no messages in its file.", "speaker_not_found");
+    }
+    const exampleId = a.example.example_id;
+    const jobId = `demo-${exampleId}-${jobs.size + 1}`;
+    const job: DemoJob = {
+      exampleId,
+      a: demoQuality(exampleId, msgsA, input.speaker_a),
+      b: demoQuality(b.example.example_id, msgsB, input.speaker_b),
+      createdAt: new Date(),
+    };
+    jobs.set(jobId, job);
+    return status(jobId, job);
   }
 
-  private job(jobId: string) {
+  private job(jobId: string): DemoJob {
     const job = jobs.get(jobId);
     if (!job) {
-      throw new ApiError(404, "Demo report not found. Demo jobs live only in this browser tab; start again.");
+      throw new ApiError(404, "Demo report not found. Demo jobs live only in this browser tab; start again.", "not_found");
     }
     return job;
   }
 
   async getStatus(jobId: string): Promise<JobStatus> {
-    return status(jobId, this.job(jobId).exampleId);
+    return status(jobId, this.job(jobId));
   }
 
-  async getReport(jobId: string): Promise<ComparisonReport> {
+  async getReport(jobId: string): Promise<ReportResponse> {
     const job = this.job(jobId);
-    return demoReport(job.exampleId, job.a, job.b);
+    const s = status(jobId, job);
+    return {
+      job_id: jobId,
+      status: s.status,
+      generated_at: s.created_at,
+      deletion_deadline: s.expires_at,
+      report: demoReport(job.exampleId, job.a, job.b),
+    };
   }
 
   async deleteComparison(jobId: string): Promise<void> {

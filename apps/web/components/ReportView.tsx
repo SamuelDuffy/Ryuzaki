@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ApiError } from "@/lib/api/client";
-import type { ComparisonReport } from "@/lib/api/types";
+import { errorText } from "@/lib/api/client";
+import type { ReportResponse } from "@/lib/api/types";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { DECISION_DISPLAY, SEMANTICS_LABEL } from "@/lib/semantics";
 import { QualityCard } from "./QualityCard";
@@ -11,7 +11,7 @@ import { QualityCard } from "./QualityCard";
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
-  | { kind: "ready"; report: ComparisonReport }
+  | { kind: "ready"; response: ReportResponse }
   | { kind: "deleted" };
 
 export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
@@ -23,10 +23,8 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
   useEffect(() => {
     let cancelled = false;
     client.getReport(jobId).then(
-      (report) => !cancelled && setState({ kind: "ready", report }),
-      (e: unknown) =>
-        !cancelled &&
-        setState({ kind: "error", message: e instanceof ApiError ? e.message : "Could not load the report." }),
+      (response) => !cancelled && setState({ kind: "ready", response }),
+      (e: unknown) => !cancelled && setState({ kind: "error", message: errorText(e, "Could not load the report.") }),
     );
     return () => {
       cancelled = true;
@@ -39,7 +37,7 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
       await client.deleteComparison(jobId);
       setState({ kind: "deleted" });
     } catch (e) {
-      setDeleteError(e instanceof ApiError ? e.message : "Delete failed. Please try again.");
+      setDeleteError(errorText(e, "Delete failed. Please try again."));
     }
   }
 
@@ -66,14 +64,14 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
       <>
         <p role="status" className="status ok">
           <span aria-hidden="true">✓ </span>
-          Uploads and report deleted.
+          Report deleted.
         </p>
         {startAgain}
       </>
     );
   }
 
-  const r = state.report;
+  const { report: r, ...meta } = state.response;
   const decision = DECISION_DISPLAY[r.decision];
   const isDemo = mode === "demo";
 
@@ -83,6 +81,19 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
       <p className="hint">
         This compares writing style only. It does not identify anyone. Report schema v{r.schema_version}.
       </p>
+      <dl className="facts">
+        <dt>Job</dt>
+        <dd>
+          {meta.job_id} ({meta.status})
+        </dd>
+        <dt>Generated</dt>
+        <dd>{new Date(meta.generated_at).toLocaleString()}</dd>
+        <dt>Deleted automatically by</dt>
+        <dd>
+          {new Date(meta.deletion_deadline).toLocaleString()}
+          {isDemo && " (demo jobs live only in this browser tab)"}
+        </dd>
+      </dl>
 
       <section className={`card decision decision-${r.decision.toLowerCase()}`} aria-labelledby="decision-h">
         <h3 id="decision-h">Decision</h3>
@@ -130,9 +141,15 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
                 <th scope="col">Raw score</th>
                 <th scope="col">Meaning</th>
                 <th scope="col">Windows</th>
+                <th scope="col">Messages</th>
               </tr>
             </thead>
             <tbody>
+              {r.components.length === 0 && (
+                <tr>
+                  <td colSpan={6}>No component was scored for this comparison (see the reason above).</td>
+                </tr>
+              )}
               {r.components.map((c) => (
                 <tr key={`${c.name}@${c.version}`}>
                   <th scope="row">{c.name}</th>
@@ -149,6 +166,7 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
                   </td>
                   <td>{SEMANTICS_LABEL[c.score_semantics]}</td>
                   <td>{c.n_windows}</td>
+                  <td>{c.n_messages ?? "unavailable"}</td>
                 </tr>
               ))}
             </tbody>
@@ -158,6 +176,12 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
 
       <section aria-labelledby="quality-h">
         <h3 id="quality-h">Input quality</h3>
+        {isDemo && (
+          <p className="hint">
+            DEMO FIXTURE: message, token, unique-word and time-span figures are counted from the synthetic text;
+            windows, sufficiency and warnings are fixture values.
+          </p>
+        )}
         <div className="grid-2">
           <QualityCard title="Collection A" quality={r.quality_a} />
           <QualityCard title="Collection B" quality={r.quality_b} />
@@ -189,11 +213,11 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
         <h3 id="delete-h">Delete</h3>
         {!confirming ? (
           <button type="button" className="danger" onClick={() => setConfirming(true)}>
-            Delete uploads and report
+            Delete report
           </button>
         ) : (
           <div role="group" aria-label="Confirm deletion">
-            <p>This permanently deletes both uploads and this report. Continue?</p>
+            <p>This permanently deletes this report. The API does not keep your uploaded files. Continue?</p>
             <div className="button-row">
               <button type="button" className="danger" onClick={onDelete} autoFocus>
                 Yes, delete permanently

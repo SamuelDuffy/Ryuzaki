@@ -1,20 +1,8 @@
 "use client";
 
-import { useId, useMemo, useState, type ChangeEvent } from "react";
+import { useId, useState, type ChangeEvent } from "react";
 import type { InputFormat } from "@/lib/api/types";
-import { MAX_INPUT_BYTES, TXT_SPEAKER, listSpeakers } from "@/lib/parse";
-
-export type PanelValue = { format: InputFormat; content: string; speaker: string | null };
-
-export const EMPTY_PANEL: PanelValue = { format: "txt", content: "", speaker: null };
-
-/** Speaker selected for submission, or null when the user still has to choose. */
-export function effectiveSpeaker(v: PanelValue): string | null {
-  const parsed = listSpeakers(v.format, v.content);
-  if (!parsed.ok) return null;
-  if (parsed.speakers.length === 1) return parsed.speakers[0].speaker;
-  return parsed.speakers.some((s) => s.speaker === v.speaker) ? v.speaker : null;
-}
+import { MAX_INPUT_BYTES, MAX_INPUT_LABEL, inputProblem, type PanelValue } from "@/lib/parse";
 
 export function InputPanel({
   slot,
@@ -29,26 +17,32 @@ export function InputPanel({
 }) {
   const id = useId();
   const [fileError, setFileError] = useState<string | null>(null);
-  const parsed = useMemo(() => listSpeakers(value.format, value.content), [value.format, value.content]);
+  const problem = inputProblem(value);
 
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     setFileError(null);
     if (!file) return;
-    if (file.size > MAX_INPUT_BYTES) {
-      setFileError("File is larger than the 1 MB limit for this form.");
+    const name = file.name.toLowerCase();
+    const format: InputFormat | null = name.endsWith(".json") ? "json" : name.endsWith(".txt") ? "txt" : null;
+    if (!format) {
+      setFileError("Only .txt or .json chat exports are accepted.");
       return;
     }
-    const format: InputFormat = file.name.toLowerCase().endsWith(".json") ? "json" : "txt";
-    onChange({ format, content: await file.text(), speaker: null });
+    if (file.size > MAX_INPUT_BYTES) {
+      setFileError(`File is larger than the ${MAX_INPUT_LABEL} per-file limit.`);
+      return;
+    }
+    onChange({ format, content: await file.text() });
   }
 
   return (
     <fieldset className="card panel" aria-describedby={`${id}-help`}>
       <legend>Collection {slot}</legend>
       <p id={`${id}-help`} className="hint">
-        Paste or upload UTF-8 TXT (one message per line, one author) or JSON (array of{" "}
-        <code>{"{speaker, content}"}</code>). Maximum 1 MB.
+        Paste or upload a UTF-8 chat export: TXT (for example{" "}
+        <code>[YYYY-MM-DD HH:MM:SS] Speaker: message</code> per line) or JSON (array of <code>{"{speaker, content, timestamp?}"}</code>). Maximum {MAX_INPUT_LABEL}. The API lists
+        the speakers in the next step.
       </p>
 
       <div className="radio-row" role="radiogroup" aria-label={`Format for collection ${slot}`}>
@@ -60,7 +54,7 @@ export function InputPanel({
               value={f}
               checked={value.format === f}
               disabled={readOnly}
-              onChange={() => onChange({ ...value, format: f, speaker: null })}
+              onChange={() => onChange({ ...value, format: f })}
             />{" "}
             {f.toUpperCase()}
           </label>
@@ -73,7 +67,7 @@ export function InputPanel({
         rows={8}
         value={value.content}
         readOnly={readOnly}
-        onChange={(e) => onChange({ ...value, content: e.target.value, speaker: null })}
+        onChange={(e) => onChange({ ...value, content: e.target.value })}
       />
 
       {!readOnly && (
@@ -88,39 +82,11 @@ export function InputPanel({
         </>
       )}
 
-      {value.content.trim() !== "" && !parsed.ok && (
+      {value.content.trim() !== "" && problem && (
         <p role="alert" className="error">
           <span aria-hidden="true">⚠ </span>
-          {parsed.error}
+          {problem}
         </p>
-      )}
-
-      {parsed.ok && parsed.speakers.length === 1 && (
-        <p className="hint">
-          {parsed.speakers[0].speaker === TXT_SPEAKER
-            ? `TXT input: ${parsed.speakers[0].n_messages} non-empty lines, treated as one author.`
-            : `Single speaker "${parsed.speakers[0].speaker}" (${parsed.speakers[0].n_messages} messages).`}
-        </p>
-      )}
-
-      {parsed.ok && parsed.speakers.length > 1 && (
-        <>
-          <label htmlFor={`${id}-speaker`}>Speaker to compare in collection {slot} (required)</label>
-          <select
-            id={`${id}-speaker`}
-            value={value.speaker ?? ""}
-            onChange={(e) => onChange({ ...value, speaker: e.target.value || null })}
-            aria-required="true"
-          >
-            <option value="">Select one speaker…</option>
-            {parsed.speakers.map((s) => (
-              <option key={s.speaker} value={s.speaker}>
-                {s.speaker} ({s.n_messages} messages)
-              </option>
-            ))}
-          </select>
-          <p className="hint">Only the selected speaker&apos;s messages are used; other participants are excluded.</p>
-        </>
       )}
     </fieldset>
   );

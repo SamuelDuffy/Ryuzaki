@@ -11,7 +11,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health_live"];
+        /** Health Live */
+        get: operations["health_live_v1_health_live_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -27,7 +28,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["health_ready"];
+        /** Health Ready */
+        get: operations["health_ready_v1_health_ready_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -43,7 +45,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_models"];
+        /** List Models */
+        get: operations["list_models_v1_models_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -61,7 +64,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["parse_preview"];
+        /** Parse one chat export and list its speakers (no message text is returned) */
+        post: operations["parse_preview_v1_parse_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -77,7 +81,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["create_comparison"];
+        /** Compare one speaker from each file (synchronous for now) */
+        post: operations["create_comparison_v1_comparisons_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -91,10 +96,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_comparison"];
+        /** Get Comparison */
+        get: operations["get_comparison_v1_comparisons__job_id__get"];
         put?: never;
         post?: never;
-        delete: operations["delete_comparison"];
+        /** Delete Comparison */
+        delete: operations["delete_comparison_v1_comparisons__job_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -107,25 +114,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get_report"];
+        /** Get Report */
+        get: operations["get_report_v1_comparisons__job_id__report_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/comparisons/{job_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["cancel_comparison"];
         delete?: never;
         options?: never;
         head?: never;
@@ -139,7 +131,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_demo_examples"];
+        /** List Demo Examples */
+        get: operations["list_demo_examples_v1_demo_examples_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -152,104 +145,275 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        Decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
-        /** @enum {string} */
-        ScoreSemantics: "uncalibrated_similarity" | "uncalibrated_distance" | "calibrated_probability";
-        QualityReport: {
-            eligible_messages: number;
-            total_tokens: number;
-            n_windows: number;
-            languages?: {
-                [key: string]: number;
-            };
-            excluded_reason_counts?: {
-                [key: string]: number;
-            };
-            warnings?: string[];
-            sufficient: boolean;
+        /** Body_create_comparison_v1_comparisons_post */
+        Body_create_comparison_v1_comparisons_post: {
+            /** File A */
+            file_a: string;
+            /** File B */
+            file_b: string;
+            /** Speaker A */
+            speaker_a: string;
+            /** Speaker B */
+            speaker_b: string;
+            /**
+             * Model Profile
+             * @default mock
+             */
+            model_profile: string;
         };
-        ComponentScore: {
-            name: string;
-            version: string;
-            raw_score: number | null;
-            score_semantics: components["schemas"]["ScoreSemantics"];
-            n_windows: number;
+        /** Body_parse_preview_v1_parse_preview_post */
+        Body_parse_preview_v1_parse_preview_post: {
+            /** File */
+            file: string;
         };
+        /** ComparisonReport */
         ComparisonReport: {
-            /** @default 1 */
+            /**
+             * Schema Version
+             * @default 1
+             */
             schema_version: string;
-            decision: components["schemas"]["Decision"];
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Abstention Reason */
             abstention_reason?: string | null;
+            /** Components */
             components: components["schemas"]["ComponentScore"][];
+            /** Calibrated Score */
             calibrated_score?: number | null;
+            /** Calibration Population */
             calibration_population?: string | null;
             quality_a: components["schemas"]["QualityReport"];
             quality_b: components["schemas"]["QualityReport"];
+            /** Model Versions */
             model_versions: {
                 [key: string]: string;
             };
+            /** Limitations */
             limitations: string[];
         };
-        /** @enum {string} */
-        InputFormat: "txt" | "json";
-        ParsePreviewRequest: {
-            format: components["schemas"]["InputFormat"];
-            /** @description Raw text. Never logged; retained only for the upload's retention window. */
+        /** ComponentScore */
+        ComponentScore: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Raw Score */
+            raw_score: number | null;
+            /**
+             * Score Semantics
+             * @enum {string}
+             */
+            score_semantics: "uncalibrated_similarity" | "uncalibrated_distance" | "calibrated_probability";
+            /** N Windows */
+            n_windows: number;
+            /** N Messages */
+            n_messages?: number | null;
+        };
+        /** DemoExample */
+        DemoExample: {
+            /** Example Id */
+            example_id: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /**
+             * Run Category
+             * @constant
+             */
+            run_category: "DEMO_FIXTURE";
+            file_a: components["schemas"]["DemoFile"];
+            /** Speaker A */
+            speaker_a: string;
+            file_b: components["schemas"]["DemoFile"];
+            /** Speaker B */
+            speaker_b: string;
+            /** Model Profile */
+            model_profile: string;
+        };
+        /** DemoExamplesResponse */
+        DemoExamplesResponse: {
+            /** Examples */
+            examples: components["schemas"]["DemoExample"][];
+        };
+        /** DemoFile */
+        DemoFile: {
+            /** Filename */
+            filename: string;
+            /** Media Type */
+            media_type: string;
+            /** Content */
             content: string;
-            selected_speaker: string | null;
         };
-        SpeakerSummary: {
-            speaker: string;
-            n_messages: number;
+        /** ErrorDetail */
+        ErrorDetail: {
+            /** Loc */
+            loc: (string | number)[];
+            /** Type */
+            type: string;
         };
-        ParsePreviewResponse: {
-            upload_id: string;
-            speakers: components["schemas"]["SpeakerSummary"][];
-            selected_speaker: string | null;
-            quality: components["schemas"]["QualityReport"] | null;
+        /** ErrorResponse */
+        ErrorResponse: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Request Id */
+            request_id: string;
+            /** Details */
+            details?: components["schemas"]["ErrorDetail"][] | null;
         };
-        DatasetSelection: {
-            upload_id: string;
-            selected_speaker: string;
+        /** HealthResponse */
+        HealthResponse: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ready";
         };
-        ComparisonRequest: {
-            dataset_a: components["schemas"]["DatasetSelection"];
-            dataset_b: components["schemas"]["DatasetSelection"];
-            /** @enum {string} */
-            mode?: "authorship_verification";
-            model_profile?: string | null;
-            retain_report?: boolean;
-            client_request_id: string;
-        };
-        /** @enum {string} */
-        JobState: "CREATED" | "UPLOADED" | "QUEUED" | "VALIDATING" | "PREPROCESSING" | "ENCODING" | "SCORING" | "REPORTING" | "COMPLETED" | "FAILED_PERMANENT" | "FAILED_RETRY_EXHAUSTED" | "INCONCLUSIVE" | "CANCELLED" | "EXPIRED";
-        JobStatus: {
+        /**
+         * JobStatusResponse
+         * @description Outline 12.3.
+         */
+        JobStatusResponse: {
+            /** Job Id */
             job_id: string;
-            status: components["schemas"]["JobState"];
-            stages_completed: string[];
-            model_version: string | null;
-            /** Format: date-time */
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "CREATED" | "UPLOADED" | "QUEUED" | "VALIDATING" | "PREPROCESSING" | "ENCODING" | "SCORING" | "REPORTING" | "COMPLETED" | "FAILED_PERMANENT" | "FAILED_RETRY_EXHAUSTED" | "INCONCLUSIVE" | "CANCELLED" | "EXPIRED";
+            /** Stages Completed */
+            stages_completed: ("VALIDATED" | "PREPROCESSED" | "ENCODED" | "SCORED" | "REPORTED")[];
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-            /** Format: date-time */
+            /**
+             * Expires At
+             * Format: date-time
+             */
             expires_at: string;
+            /** Warnings */
             warnings: string[];
         };
-        ModelInfo: {
-            name: string;
-            version: string;
+        /** ModelProfileOut */
+        ModelProfileOut: {
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Description */
+            description: string;
+            /**
+             * Score Semantics
+             * @enum {string}
+             */
+            score_semantics: "uncalibrated_similarity" | "uncalibrated_distance" | "calibrated_probability";
+            /** Calibrated */
+            calibrated: boolean;
+            /** Calibration Population */
+            calibration_population: string | null;
         };
-        /** @description Synthetic-only example input. */
-        DemoExample: {
-            example_id: string;
-            title: string;
-            format_a: components["schemas"]["InputFormat"];
-            content_a: string;
-            format_b: components["schemas"]["InputFormat"];
-            content_b: string;
+        /** ModelsResponse */
+        ModelsResponse: {
+            /** Models */
+            models: components["schemas"]["ModelProfileOut"][];
         };
-        ErrorResponse: {
-            detail: string;
+        /** ParsePreviewResponse */
+        ParsePreviewResponse: {
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json";
+            /** Parser Version */
+            parser_version: string;
+            /** N Messages */
+            n_messages: number;
+            /** N Unparsed Lines */
+            n_unparsed_lines: number;
+            /** Excluded Reason Counts */
+            excluded_reason_counts: {
+                [key: string]: number;
+            };
+            /** Speakers */
+            speakers: components["schemas"]["SpeakerSummary"][];
+            /** Warnings */
+            warnings: string[];
+        };
+        /** QualityReport */
+        QualityReport: {
+            /** Eligible Messages */
+            eligible_messages: number;
+            /** Total Tokens */
+            total_tokens: number;
+            /** N Windows */
+            n_windows: number;
+            /** Languages */
+            languages?: {
+                [key: string]: number;
+            };
+            /** Excluded Reason Counts */
+            excluded_reason_counts?: {
+                [key: string]: number;
+            };
+            /** Warnings */
+            warnings?: string[];
+            /** Sufficient */
+            sufficient: boolean;
+            /** N Total Messages */
+            n_total_messages?: number | null;
+            /** Unique Words */
+            unique_words?: number | null;
+            /** N Conversations */
+            n_conversations?: number | null;
+            /** Time Span Seconds */
+            time_span_seconds?: number | null;
+        };
+        /**
+         * ReportResponse
+         * @description Job metadata around the shared ComparisonReport contract.
+         */
+        ReportResponse: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "CREATED" | "UPLOADED" | "QUEUED" | "VALIDATING" | "PREPROCESSING" | "ENCODING" | "SCORING" | "REPORTING" | "COMPLETED" | "FAILED_PERMANENT" | "FAILED_RETRY_EXHAUSTED" | "INCONCLUSIVE" | "CANCELLED" | "EXPIRED";
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /**
+             * Deletion Deadline
+             * Format: date-time
+             */
+            deletion_deadline: string;
+            report: components["schemas"]["ComparisonReport"];
+        };
+        /** SpeakerSummary */
+        SpeakerSummary: {
+            /** Speaker */
+            speaker: string;
+            /** N Messages */
+            n_messages: number;
+            /** N Tokens */
+            n_tokens: number;
         };
     };
     responses: never;
@@ -260,7 +424,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_live: {
+    health_live_v1_health_live_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -269,16 +433,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Alive */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
             };
         };
     };
-    health_ready: {
+    health_ready_v1_health_ready_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -287,14 +453,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Ready */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HealthResponse"];
+                };
             };
-            /** @description Error */
+            /** @description unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -305,7 +473,7 @@ export interface operations {
             };
         };
     };
-    list_models: {
+    list_models_v1_models_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -314,18 +482,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Models */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModelInfo"][];
+                    "application/json": components["schemas"]["ModelsResponse"];
                 };
             };
         };
     };
-    parse_preview: {
+    parse_preview_v1_parse_preview_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -334,11 +502,11 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ParsePreviewRequest"];
+                "multipart/form-data": components["schemas"]["Body_parse_preview_v1_parse_preview_post"];
             };
         };
         responses: {
-            /** @description Preview */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -347,7 +515,7 @@ export interface operations {
                     "application/json": components["schemas"]["ParsePreviewResponse"];
                 };
             };
-            /** @description Error */
+            /** @description malformed_request */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -356,7 +524,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
+            /** @description payload_too_large */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -365,7 +533,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
+            /** @description unsupported_media_type */
             415: {
                 headers: {
                     [name: string]: unknown;
@@ -374,7 +542,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
+            /** @description unusable_content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -385,31 +553,31 @@ export interface operations {
             };
         };
     };
-    create_comparison: {
+    create_comparison_v1_comparisons_post: {
         parameters: {
             query?: never;
-            header?: {
-                "Idempotency-Key"?: string;
-            };
+            header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                textstyle_session?: string | null;
+            };
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ComparisonRequest"];
+                "multipart/form-data": components["schemas"]["Body_create_comparison_v1_comparisons_post"];
             };
         };
         responses: {
-            /** @description Accepted */
-            202: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobStatus"];
+                    "application/json": components["schemas"]["JobStatusResponse"];
                 };
             };
-            /** @description Error */
+            /** @description malformed_request */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -418,8 +586,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
-            409: {
+            /** @description payload_too_large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -427,7 +595,16 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -436,17 +613,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            503: {
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -456,27 +624,38 @@ export interface operations {
             };
         };
     };
-    get_comparison: {
+    get_comparison_v1_comparisons__job_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 job_id: string;
             };
-            cookie?: never;
+            cookie?: {
+                textstyle_session?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
-            /** @description Status */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["JobStatus"];
+                    "application/json": components["schemas"]["JobStatusResponse"];
                 };
             };
-            /** @description Error */
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -487,25 +666,36 @@ export interface operations {
             };
         };
     };
-    delete_comparison: {
+    delete_comparison_v1_comparisons__job_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 job_id: string;
             };
-            cookie?: never;
+            cookie?: {
+                textstyle_session?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
-            /** @description Deleted */
+            /** @description Successful Response */
             204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Error */
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -516,28 +706,30 @@ export interface operations {
             };
         };
     };
-    get_report: {
+    get_report_v1_comparisons__job_id__report_get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 job_id: string;
             };
-            cookie?: never;
+            cookie?: {
+                textstyle_session?: string | null;
+            };
         };
         requestBody?: never;
         responses: {
-            /** @description Report */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComparisonReport"];
+                    "application/json": components["schemas"]["ReportResponse"];
                 };
             };
-            /** @description Error */
-            404: {
+            /** @description malformed_request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -545,8 +737,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Error */
-            409: {
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -556,47 +748,7 @@ export interface operations {
             };
         };
     };
-    cancel_comparison: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                job_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Cancel requested */
-            202: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobStatus"];
-                };
-            };
-            /** @description Error */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Error */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_demo_examples: {
+    list_demo_examples_v1_demo_examples_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -605,13 +757,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Synthetic examples */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DemoExample"][];
+                    "application/json": components["schemas"]["DemoExamplesResponse"];
                 };
             };
         };
