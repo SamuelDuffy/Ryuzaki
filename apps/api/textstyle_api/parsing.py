@@ -1,117 +1,148 @@
-"""TEMPORARY chat parser. Replace with the W1-B parser once it lands.
+"""Upload parsing, speaker preview and corpus preparation via core (W1-B).
 
-Swap point: `ChatParser` (one method). Routes only call `parser.parse(...)`.
-This stand-in handles just the two synthetic fixture formats:
-- TXT: one `[YYYY-MM-DD HH:MM:SS] Speaker: text` per line.
-- JSON: array of `{speaker, content, timestamp?, conversation_id?}`.
-It does NOT handle multiline TXT messages, system/bot/media/quote lines, other
-timestamp formats or language detection. Lines it can't read are only counted.
+The upload format is picked by file extension:
+- `.txt`  -> core `txt_chat` (`[YYYY-MM-DD HH:MM:SS] Speaker: text`, multi-line messages).
+- `.json` -> core `json_chat` (`[{speaker, content, timestamp?, conversation_id?}]`).
+Core `txt_single` is not exposed: the request shapes have no field to name its speaker.
+
+Speakers are exact parsed names and are never merged. Eligibility (system/bot/quote/
+forward/empty/media) is core `classify`, the same rule set `prepare_corpus` applies.
+Errors carry a fixed reason code plus the core message, which holds positions only.
 """
 
 from __future__ import annotations
 
-import json
-import re
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
-from typing import Protocol
+from collections import Counter
+from dataclasses import dataclass
+
+from textstyle_core.ingest import (
+    ParseConfig,
+    ParseError,
+    ParseResult,
+    list_speakers,
+    parse,
+    prepare_corpus,
+)
+from textstyle_core.ingest.parsers import ChatFormat as CoreFormat
+from textstyle_core.normalize import EXCLUSION_REASONS, classify
+from textstyle_core.quality import QualityConfig
+from textstyle_core.schemas import AuthorSlot, Corpus, QualityReport
+from textstyle_core.windows import TOKENIZER_NAME, count_tokens
 
 from .transport import ChatFormat
 
+# Core has no parser version constant; bump this when the core ingest behaviour changes.
+PARSER_VERSION = f"textstyle-core-ingest-1+{TOKENIZER_NAME}"
 
-class ParseError(Exception):
-    """Unusable contents. `reason` is a fixed code, never user content."""
+_CORE_FORMAT: dict[ChatFormat, CoreFormat] = {"txt": "txt_chat", "json": "json_chat"}
 
-    def __init__(self, reason: str) -> None:
+# Core ParseError message prefix -> stable API reason code.
+_REASONS = (
+    ("unsupported encoding", "not_utf8"),
+    ("invalid JSON", "invalid_json"),
+    ("top-level JSON", "json_not_array"),
+    ("item ", "invalid_json_item"),
+    ("input contains NUL", "binary_content"),
+    ("input exceeds max_bytes", "too_large"),
+    ("input exceeds max_messages", "too_many_messages"),
+)
+
+
+class UnusableUpload(Exception):
+    """Unusable contents. `reason` is a fixed code; `detail` holds positions only."""
+
+    def __init__(self, reason: str, detail: str) -> None:
         super().__init__(reason)
         self.reason = reason
+        self.detail = detail
+
+
+def parse_upload(data: bytes, fmt: ChatFormat, *, source_id: str, max_bytes: int) -> ParseResult:
+    try:
+        return parse(
+            data, _CORE_FORMAT[fmt], source_id=source_id, config=ParseConfig(max_bytes=max_bytes)
+        )
+    except ParseError as e:
+        detail = str(e)
+        reason = next((code for p, code in _REASONS if detail.startswith(p)), "unreadable")
+        raise UnusableUpload(reason, detail) from None
 
 
 @dataclass(frozen=True)
-class ParsedMessage:
+class SpeakerCounts:
     speaker: str
-    text: str = field(repr=False)
-    timestamp_utc: datetime | None
+    n_messages: int
+    """Eligible messages."""
+    n_tokens: int
 
 
 @dataclass(frozen=True)
-class ParsedChat:
-    format: ChatFormat
-    messages: list[ParsedMessage]
-    n_unparsed_lines: int
+class Preview:
+    n_messages: int
+    speakers: list[SpeakerCounts]
     excluded_reason_counts: dict[str, int]
 
 
-class ChatParser(Protocol):
-    version: str
+def preview(parsed: ParseResult) -> Preview:
+    """Eligible message/token counts per exact speaker name, plus exclusions over all speakers.
 
-    def parse(self, data: bytes, fmt: ChatFormat) -> ParsedChat: ...
+    Speakers with no eligible message (e.g. SYSTEM, bots) are left out of `speakers`; their
+    messages show up in `excluded_reason_counts`. Order: most messages first, then first
+    appearance in the file.
+    """
+    n_msgs: Counter[str] = Counter()
+    n_toks: Counter[str] = Counter()
+    reasons: Counter[str] = Counter()
+    for raw in parsed.messages:
+        result = classify(raw.text, raw.speaker)
+        if result.reason is not None:
+            reasons[result.reason] += 1
+            continue
+        n_msgs[raw.speaker] += 1
+        n_toks[raw.speaker] += count_tokens(result.text)
+    speakers = [
+        SpeakerCounts(s.name, n_msgs[s.name], n_toks[s.name])
+        for s in list_speakers(parsed)
+        if n_msgs[s.name]
+    ]
+    speakers.sort(key=lambda s: -s.n_messages)  # stable: ties keep first-appearance order
+    return Preview(
+        n_messages=sum(n_msgs.values()),
+        speakers=speakers,
+        excluded_reason_counts={r: reasons[r] for r in EXCLUSION_REASONS if reasons[r]},
+    )
 
 
-_TXT_LINE = re.compile(r"^\[(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\] ([^:]+?): (.*)$")
+def has_speaker(parsed: ParseResult, speaker: str) -> bool:
+    return any(m.speaker == speaker for m in parsed.messages)
 
 
-def _parse_ts(value: object, fmt: str) -> datetime | None:
-    if not isinstance(value, str):
-        return None
-    try:
-        return datetime.strptime(value, fmt).replace(tzinfo=UTC)
-    except ValueError:
-        return None
-
-
-class TemporaryChatParser:
-    version = "api-temp-parser-0"
-
-    def parse(self, data: bytes, fmt: ChatFormat) -> ParsedChat:
-        try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            raise ParseError("not_utf8") from None
-        text = text.replace("\r\n", "\n")
-        return self._parse_json(text) if fmt == "json" else self._parse_txt(text)
-
-    def _parse_txt(self, text: str) -> ParsedChat:
-        messages: list[ParsedMessage] = []
-        unparsed = 0
-        excluded: dict[str, int] = {}
-        for line in text.split("\n"):
-            if not line.strip():
-                continue
-            m = _TXT_LINE.match(line)
-            if m is None:
-                unparsed += 1
-                continue
-            ts, speaker, body = m.groups()
-            if not body.strip():
-                excluded["empty"] = excluded.get("empty", 0) + 1
-                continue
-            messages.append(ParsedMessage(speaker, body, _parse_ts(ts, "%Y-%m-%d %H:%M:%S")))
-        return ParsedChat("txt", messages, unparsed, excluded)
-
-    def _parse_json(self, text: str) -> ParsedChat:
-        if not text.strip():
-            return ParsedChat("json", [], 0, {})
-        try:
-            rows = json.loads(text)
-        except json.JSONDecodeError:
-            raise ParseError("invalid_json") from None
-        if not isinstance(rows, list):
-            raise ParseError("json_not_array")
-        messages: list[ParsedMessage] = []
-        unparsed = 0
-        excluded: dict[str, int] = {}
-        for row in rows:
-            if not isinstance(row, dict):
-                unparsed += 1
-                continue
-            speaker, content = row.get("speaker"), row.get("content")
-            if not isinstance(speaker, str) or not speaker or not isinstance(content, str):
-                unparsed += 1
-                continue
-            if not content.strip():
-                excluded["empty"] = excluded.get("empty", 0) + 1
-                continue
-            ts = _parse_ts(row.get("timestamp"), "%Y-%m-%dT%H:%M:%SZ")
-            messages.append(ParsedMessage(speaker, content, ts))
-        return ParsedChat("json", messages, unparsed, excluded)
+def prepare_side(
+    parsed: ParseResult,
+    speaker: str,
+    *,
+    corpus_id: str,
+    author_slot: AuthorSlot,
+    quality_config: QualityConfig,
+) -> tuple[Corpus, QualityReport]:
+    """Style-view corpus of exactly `speaker` and its quality report with corpus stats filled."""
+    prepared = prepare_corpus(
+        parsed,
+        speaker,
+        corpus_id=corpus_id,
+        author_slot=author_slot,
+        author_id=speaker,
+        platform="upload",
+        quality_config=quality_config,
+    )
+    q, st = prepared.quality, prepared.stats
+    quality = QualityReport.model_validate(
+        {
+            **q.model_dump(),
+            "n_total_messages": q.eligible_messages + sum(q.excluded_reason_counts.values()),
+            "unique_words": st.unique_words,
+            "n_conversations": st.n_conversations,
+            "time_span_seconds": st.time_span_seconds,
+        }
+    )
+    return prepared.corpus, quality

@@ -41,7 +41,7 @@ def test_no_message_text_in_logs(
 ) -> None:
     caplog.set_level(logging.DEBUG)  # everything, every logger
     chat = make_chat(
-        {"Alpha Synth": 12, f"Speaker {MARKER}": 12}, words=f"some text {MARKER} here and there"
+        {"Alpha Synth": 48, f"Speaker {MARKER}": 48}, words=f"some text {MARKER} here and there"
     )
     json_chat = f'[{{"speaker": "Alpha Synth", "content": "{MARKER}"}}]'
     c = make_client()

@@ -74,3 +74,45 @@ one-method `ChatParser` protocol (`create_app(parser=...)`).
 - The quality-gate thresholds (10 messages, 50 tokens, 8 messages per window) are
   placeholders, not tuned values.
 - Starlette prints a deprecation warning about `httpx` in its TestClient. It is harmless.
+
+## Integration (INT-API)
+Supersedes the "TEMPORARY: parser" section and the placeholder quality-gate limit above.
+
+- **Parser**: `TemporaryChatParser`, the `ChatParser` protocol and `create_app(parser=...)` are
+  gone. `textstyle_api/parsing.py` is now a thin adapter over core: `.txt` -> `txt_chat`,
+  `.json` -> `json_chat` (`ingest.parse`, `ParseConfig.max_bytes` = the API file limit).
+  `txt_single` is not exposed because the current request shapes have no field to name its
+  speaker. Reported parser version: `textstyle-core-ingest-1+regex-v1` (`PARSER_VERSION`;
+  core has no version constant, so the API owns it).
+- **Errors**: core `ParseError` -> 422 `unusable_content`, message `"<field>: <reason> (<core
+  detail>)."`. Reasons: `not_utf8`, `invalid_json`, `json_not_array`, `invalid_json_item`,
+  `binary_content`, `too_large`, `too_many_messages`, `unreadable`. Core details hold
+  positions only. JSON items with a bad shape now reject the file (core behaviour) instead of
+  being counted as unparsed.
+- **Preview**: per-speaker counts use core `classify` (the rule set `prepare_corpus` uses) and
+  `count_tokens` (`regex-v1`). `n_messages` and speaker counts are ELIGIBLE messages;
+  `excluded_reason_counts` cover all speakers. Speakers come from `list_speakers` (exact names,
+  never merged); speakers with no eligible message (SYSTEM, bots) are left out. Order: most
+  messages first, ties in first-appearance order. A warning is added when timestamps fail to parse.
+- **Comparisons**: speaker must match a parsed name exactly (else 422 `speaker_not_found`).
+  Each side goes through `prepare_corpus` (style view); the `QualityReport` comes from core
+  `assess_quality` with `n_total_messages`, `unique_words`, `n_conversations`,
+  `time_span_seconds` filled from `CorpusStats`. A speaker whose messages are all excluded
+  gets an INCONCLUSIVE (`insufficient_input`) report rather than an error. Quality warnings are
+  now core codes (`very_few_messages`, ...; text in core `WARNING_TEXT`).
+- **Quality gate config**: `Settings.quality` (core `QualityConfig`, defaults 20 messages /
+  256 tokens / 2 windows: provisional, not validation-selected). The API's own 10/50/8
+  placeholders are gone. The mock scorer is corpus-level: `n_windows=0`, `n_messages` set.
+- **Demo**: examples now use personas p01/p02 (p00 writes too little to pass the core gate).
+- **CORS**: `Settings.cors_origins` (default `http://localhost:3000`), credentials allowed,
+  methods GET/POST/DELETE, `X-Request-ID` and `Location` exposed. Outermost middleware.
+- **Tests**: `tests/w1_g_api/test_edge_cases.py` runs every W1-A edge-case fixture through
+  `/v1/parse-preview` (exclusion counts, exact speakers incl. the three `Rina Vell` variants),
+  checks comparisons never merge name variants, the new quality stats, and CORS. Existing
+  tests that need a sufficient corpus now use 48 messages per speaker (core thresholds).
+- `openapi.json` did not change.
+
+### Known limits (integration)
+- Form-field speaker names are matched as sent; JSON speaker names are NFC-normalized by core.
+  A client sending a non-NFC name will get `speaker_not_found`.
+- The masked view and `known_names` masking are not used by the API yet (style view only).

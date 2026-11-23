@@ -8,12 +8,20 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
+from textstyle_core.ingest import ParseResult
 
 from .demo import demo_examples
 from .errors import ApiError, error_responses, not_found
 from .log_redaction import SafeStr
-from .parsing import ChatParser, ParsedChat, ParseError
-from .scoring import MOCK_PROFILE, ModelProfile, build_corpus, compare
+from .parsing import (
+    PARSER_VERSION,
+    UnusableUpload,
+    has_speaker,
+    parse_upload,
+    prepare_side,
+    preview,
+)
+from .scoring import MOCK_PROFILE, ModelProfile, compare
 from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
@@ -40,7 +48,6 @@ _MEDIA_TYPES = {"", "text/plain", "application/json", "text/json", "application/
 class Services:
     settings: Settings
     store: SessionStore
-    parser: ChatParser
     profiles: dict[str, ModelProfile]
 
 
@@ -123,11 +130,12 @@ async def _read_upload(file: UploadFile, field: str, svc: Svc) -> tuple[bytes, C
     return data, fmt
 
 
-def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParsedChat:
+def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParseResult:
     try:
-        parsed = svc.parser.parse(data, fmt)
-    except ParseError as e:
-        raise ApiError(422, "unusable_content", f"{field}: {e.reason}.") from None
+        parsed = parse_upload(data, fmt, source_id=field, max_bytes=svc.settings.max_file_bytes)
+    except UnusableUpload as e:
+        # e.detail comes from core and carries positions only, never content.
+        raise ApiError(422, "unusable_content", f"{field}: {e.reason} ({e.detail}).") from None
     if not parsed.messages:
         raise ApiError(422, "unusable_content", f"{field}: no messages could be read.")
     return parsed
@@ -143,23 +151,21 @@ def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParsedChat:
 async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParsePreviewResponse:
     data, fmt = await _read_upload(file, "file", svc)
     parsed = _parse(svc, data, fmt, "file")
-    per_speaker: dict[str, list[int]] = {}
-    for m in parsed.messages:
-        counts = per_speaker.setdefault(m.speaker, [0, 0])
-        counts[0] += 1
-        counts[1] += len(m.text.split())
-    speakers = sorted(
-        (SpeakerSummary(speaker=s, n_messages=n, n_tokens=t) for s, (n, t) in per_speaker.items()),
-        key=lambda s: (-s.n_messages, s.speaker),
-    )
+    p = preview(parsed)
+    warnings = []
+    if parsed.n_bad_timestamps:
+        warnings.append(f"{parsed.n_bad_timestamps} timestamp(s) could not be read.")
     return ParsePreviewResponse(
-        format=parsed.format,
-        parser_version=svc.parser.version,
-        n_messages=len(parsed.messages),
+        format=fmt,
+        parser_version=PARSER_VERSION,
+        n_messages=p.n_messages,
         n_unparsed_lines=parsed.n_unparsed_lines,
-        excluded_reason_counts=parsed.excluded_reason_counts,
-        speakers=speakers,
-        warnings=["Temporary parser: only plain TXT and JSON chat formats are read."],
+        excluded_reason_counts=p.excluded_reason_counts,
+        speakers=[
+            SpeakerSummary(speaker=s.speaker, n_messages=s.n_messages, n_tokens=s.n_tokens)
+            for s in p.speakers
+        ],
+        warnings=warnings,
     )
 
 
@@ -201,23 +207,33 @@ async def create_comparison(
     data_b, fmt_b = await _read_upload(file_b, "file_b", svc)
     parsed_a = _parse(svc, data_a, fmt_a, "file_a")
     parsed_b = _parse(svc, data_b, fmt_b, "file_b")
-    job_id = str(uuid.uuid4())
-    corpus_a = build_corpus(job_id, "A", speaker_a, parsed_a.messages)
-    corpus_b = build_corpus(job_id, "B", speaker_b, parsed_b.messages)
-    for corpus, field in ((corpus_a, "speaker_a"), (corpus_b, "speaker_b")):
-        if not corpus.messages:
-            # Do not echo the requested name back.
+    for parsed, speaker, field in (
+        (parsed_a, speaker_a, "speaker_a"),
+        (parsed_b, speaker_b, "speaker_b"),
+    ):
+        if not has_speaker(parsed, speaker):
+            # Exact name match only. Do not echo the requested name back.
             raise ApiError(422, "speaker_not_found", f"{field} has no messages in its file.")
+    job_id = str(uuid.uuid4())
+    # A speaker whose messages are all excluded still gets a report: the quality gate
+    # marks it insufficient and the result is INCONCLUSIVE.
+    corpus_a, quality_a = prepare_side(
+        parsed_a,
+        speaker_a,
+        corpus_id=f"{job_id}-A",
+        author_slot="A",
+        quality_config=svc.settings.quality,
+    )
+    corpus_b, quality_b = prepare_side(
+        parsed_b,
+        speaker_b,
+        corpus_id=f"{job_id}-B",
+        author_slot="B",
+        quality_config=svc.settings.quality,
+    )
 
     try:
-        report = compare(
-            profile,
-            svc.parser.version,
-            corpus_a,
-            parsed_a.excluded_reason_counts,
-            corpus_b,
-            parsed_b.excluded_reason_counts,
-        )
+        report = compare(profile, corpus_a, quality_a, corpus_b, quality_b)
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Scoring failed.") from None

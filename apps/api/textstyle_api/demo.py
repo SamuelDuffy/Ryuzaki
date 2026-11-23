@@ -61,13 +61,14 @@ def demo_examples() -> tuple[DemoExample, ...]:
         media_type="text/plain",
         content=chat_txt(lines(_TOPICS_B)[:6]),
     )
-    p0, p1 = names["p00"], names["p01"]
+    # p01 and p02 write enough text per side to pass the core quality gate; p00 does not.
+    p0, p1 = names["p01"], names["p02"]
     short_speaker = lines(_TOPICS_B)[0][1]
     return (
         _example(
             example_id="same-persona-cross-topic",
             title="Same synthetic persona, different topics",
-            description="Persona p00 in chats about four topics vs four other topics.",
+            description="Persona p01 in chats about four topics vs four other topics.",
             file_a=a,
             speaker_a=p0,
             file_b=b,
@@ -76,7 +77,7 @@ def demo_examples() -> tuple[DemoExample, ...]:
         _example(
             example_id="different-persona-cross-topic",
             title="Different synthetic personas, different topics",
-            description="Persona p00 vs persona p01, each on a different set of topics.",
+            description="Persona p01 vs persona p02, each on a different set of topics.",
             file_a=a,
             speaker_a=p0,
             file_b=b,
