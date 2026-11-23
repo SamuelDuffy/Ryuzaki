@@ -72,3 +72,18 @@ def test_luar_real_model_shape_dtype_determinism(by_author: dict[str, list[Messa
     np.testing.assert_allclose(e1, e2, rtol=1e-4, atol=1e-5)  # batching-invariant
     e3 = enc.encode(list(reversed(windows)), msgmap)
     np.testing.assert_allclose(e1, e3[::-1], rtol=1e-4, atol=1e-5)
+
+
+@pytest.mark.slow
+def test_star_real_model_shape_dtype_determinism(by_author: dict[str, list[Message]]) -> None:
+    """Requires `uv sync --all-packages --all-extras`; approved by the user 2026-11-23."""
+    msgs = by_author["p07"][:12] + by_author["p08"][:9]
+    msgmap = {m.message_id: m for m in msgs}
+    windows = fixed_windows(make_corpus(msgs, "c"), size=4)
+    enc = StarEncoder(batch_size=2)
+    e1 = enc.encode(windows, msgmap)
+    assert e1.shape[0] == len(windows)
+    assert e1.dtype == np.float32
+    assert np.isfinite(e1).all()
+    e2 = StarEncoder(batch_size=8).encode(windows, msgmap)
+    np.testing.assert_allclose(e1, e2, rtol=1e-4, atol=1e-4)  # batching-invariant

@@ -97,3 +97,13 @@ No real model has been run. Before the first run, the user must approve:
 - Install the extras with `uv sync --all-packages --all-extras`. Plain
   `uv sync --all-extras` at the workspace root does not install textstyle-core's
   `models` extra.
+
+## Gate outcome (2026-11-23)
+- The user approved both models. LUAR ran through the native port; no remote code was executed.
+  STAR's `pytorch_model.bin` was downloaded, its SHA256 matched
+  `5fa20a4f7f3117ca90d8e91bb439053a15ae46a99d1b500483244cc176ca36e8`, and it was
+  loaded with `weights_only=True`.
+- Slow tests pass on CPU: `test_luar_real_model_shape_dtype_determinism` and the
+  orchestrator-added `test_star_real_model_shape_dtype_determinism` (shape,
+  float32, finite, batching-invariant).
+- Installing the model extra takes `uv sync --all-packages --all-extras`.
