@@ -107,3 +107,13 @@ No real model has been run. Before the first run, the user must approve:
   orchestrator-added `test_star_real_model_shape_dtype_determinism` (shape,
   float32, finite, batching-invariant).
 - Installing the model extra takes `uv sync --all-packages --all-extras`.
+
+## STAR pooling correction (2026-11-23)
+- `pooler_output` (the model card's suggestion) was a random, untrained projection: the
+  checkpoint's pooler is an HF random init (weight std 0.01997, bias all zeros), and
+  roberta-large ships no pooler.
+- The adapter now uses a masked mean of `last_hidden_state` (the authors' training-code
+  pooling, minus the unexported Linear head) and joins messages with `"\n\n\n"`.
+- The encoder name is now `star+masked-mean-v1`, so any embedding cache keyed on name +
+  revision invalidates.
+- Details: docs/references/star.md.

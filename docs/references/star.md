@@ -32,7 +32,7 @@ appendix were not read.
 - **Reddit test (abstract):** with 8 support documents of 512 tokens, it identifies authors
   among up to 1,616 candidates with at least 80% accuracy. That is attribution, not our metric.
 
-## ⚠ Discrepancy to resolve: pooling
+## Pooling discrepancy (RESOLVED 2026-11-23)
 - **The paper (§4.3)** says the embedding is a **weighted average of token embeddings, then a
   dense layer with no activation**.
 - **Our adapter (`encoders/star.py`)** follows the **model card** and uses RoBERTa's
@@ -40,14 +40,24 @@ appendix were not read.
   and the adapter refuses to load if they are missing.
 - These are different operations. The published checkpoint and its card may differ from the
   paper's description, for example a later revision.
-- **Action (before W2-B uses STAR):** check the training code in jahuerta92/star to see which
-  output the published weights were trained on. Record the answer and its source in
-  `docs/notes/W1-D.md`.
+- **What the checks found:**
+  - **The pooler is an untouched random init.** The published `pooler.dense` weight has std
+    0.01997 (HF init is 0.02), and its bias is exactly zero. roberta-large ships no pooler
+    weights, so STAR training never updated the pooler, and `pooler_output` is a random
+    projection of `<s>`.
+  - **The authors' code** (jahuerta92/star@a045458, `model.py`) defines
+    `SupervisedContrastiveNoPoolerLast`: a masked mean of `last_hidden_state`, then
+    `Linear(1024, 1024)`. `run.py` imports it, but instantiates a class name that doesn't
+    exist at HEAD, so the code alone doesn't settle it.
+  - **The Linear head is not in the published checkpoint.**
+- **Fix:** the adapter now uses a masked mean of `last_hidden_state` (`POOLING = "masked-mean-v1"`,
+  encoder name `star+masked-mean-v1`) and joins messages with `"\n\n\n"`.
+  - The missing Linear head means cosine on the mean-pooled states only approximates the
+    trained space. Treat E3 as "STAR backbone, mean-pooled".
 
 ## Implications for TextStyle
-1. **Use a triple line break to join messages.** STAR packed tweets into 512-token chunks with
-   `\n\n\n` between them. Our adapter joins messages with `\n`.
-   **Action (W2):** switch to `"\n\n\n"` to match training, or justify `\n`. Record it either way.
+1. **Triple line break (done).** STAR packed tweets into 512-token chunks with `\n\n\n`
+   between them, and the adapter now joins messages the same way.
 2. **Use the full 512 tokens.** Training documents were full 512-token chunks, so our windows
    should be near 512 STAR tokens, not much less. Our windowing K (W1-B, default 128 regex
    tokens) is not the same unit. Pick STAR's window size in STAR tokens.

@@ -1,17 +1,19 @@
 """STAR adapter for AIDA-UPM/star, pinned by revision.
 
-Verified from the model card at REVISION (no remote code in the repo):
-  - architecture: stock RobertaModel (roberta-large, hidden 1024);
-  - tokenizer: roberta-large BPE (the repo ships the same vocab/merges files);
-  - embedding: `pooler_output` (RoBERTa pooler = dense + tanh on the <s> token),
-    NOT sentence-transformers mean pooling and no L2 normalisation.
-Caveat: the authors' training repo (jahuerta92/star, model.py) also defines a
-mean-pooling + linear-head variant. The card is authoritative for this checkpoint,
-and loading fails loudly if pooler weights are missing (i.e. would be random-init).
+Checkpoint: stock RobertaModel (roberta-large, hidden 1024) with the roberta-large BPE
+tokenizer. No remote code in the repo.
 
-Mapping to TextStyle: one Window -> one sequence (messages joined with "\\n"),
-truncated at 512 tokens (STAR's CHUNK_SIZE). That joining is OUR convention; STAR
-was trained on individual posts, so per-window inputs are out of its training shape.
+Pooling: MASKED MEAN of last_hidden_state, not `pooler_output`.
+  - The model card suggests `pooler_output`, but the checkpoint's pooler is an untouched
+    random init: weight std 0.01997 (HF init 0.02) and bias exactly zero. roberta-large
+    ships no pooler, so STAR training never updated it.
+    (Orchestrator check 2026-11-23; see docs/references/star.md.)
+  - The authors' training code (jahuerta92/star, model.py `SupervisedContrastiveNoPoolerLast`)
+    uses a masked mean followed by Linear(1024, 1024). That Linear head is not in the
+    published checkpoint, so masked mean is the closest reproducible output.
+
+Mapping to TextStyle: one Window -> one sequence, messages joined with a triple line
+break (as STAR packed tweets in training, paper §4.1), truncated at 512 tokens.
 
 Weights are only published as pytorch_model.bin (pickle). transformers loads it
 with torch.load(weights_only=True), which refuses arbitrary objects.
@@ -42,13 +44,15 @@ _ALLOW = (
     "merges.txt",
 )
 MAX_TOKENS = 512
+JOINER = "\n\n\n"
+POOLING = "masked-mean-v1"
 DIM = 1024
 
 
 class StarEncoder:
-    """Window -> 1024-d STAR pooler_output embedding (float32)."""
+    """Window -> 1024-d STAR masked-mean embedding (float32)."""
 
-    name = "star"
+    name = f"star+{POOLING}"
     revision = REVISION
 
     def __init__(
@@ -75,7 +79,7 @@ class StarEncoder:
             REPO_ID, REVISION, self.cache_dir, _ALLOW, local_files_only=self.local_files_only
         )
         model, info = transformers.RobertaModel.from_pretrained(
-            str(path), add_pooling_layer=True, output_loading_info=True
+            str(path), add_pooling_layer=False, output_loading_info=True
         )
         if info.get("missing_keys"):
             raise RuntimeError(f"STAR checkpoint is missing weights: {info['missing_keys']}")
@@ -86,7 +90,7 @@ class StarEncoder:
     def encode(
         self, windows: Sequence[Window], messages: Mapping[str, Message]
     ) -> npt.NDArray[np.float32]:
-        texts = ["\n".join(window_texts(w, messages)) for w in windows]
+        texts = [JOINER.join(window_texts(w, messages)) for w in windows]
         if not windows:
             return np.zeros((0, DIM), dtype=np.float32)
         self._load()
@@ -101,5 +105,7 @@ class StarEncoder:
                     return_tensors="pt",
                 ).to(self.device)
                 res = self._model(input_ids=tok["input_ids"], attention_mask=tok["attention_mask"])
-                out[s : s + self.batch_size] = res.pooler_output.float().cpu().numpy()
+                mask = tok["attention_mask"].unsqueeze(-1).to(res.last_hidden_state.dtype)
+                pooled = (res.last_hidden_state * mask).sum(1) / mask.sum(1).clamp(min=1.0)
+                out[s : s + self.batch_size] = pooled.float().cpu().numpy()
         return out

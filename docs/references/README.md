@@ -9,9 +9,8 @@ recall. Each digest marks what was and wasn't read.
 
 ## Action items for Wave 2 (from the digests)
 1. LUAR: cap episodes at 16 messages per window and record the policy (luar.md §1).
-2. STAR: settle the pooling discrepancy between the paper and the model card
-   (pooler_output vs weighted mean + dense), using the authors' code (star.md ⚠).
-3. STAR: join messages with "\n\n\n" and size windows in STAR tokens, near 512 (star.md §1–2).
+2. ~~STAR pooling~~ DONE 2026-11-23: masked mean; the pooler was an untouched random init (star.md).
+3. STAR: ~~join with "\n\n\n"~~ (done); size windows in STAR tokens, near 512 (star.md §2).
 4. W2-B: add a same-conversation different-author negative slice (wegmann2022.md §1).
 5. W2-B: consider a temporal split and a word-level TF-IDF topic baseline (luar.md §3–4).
 6. Never compare our TPR@FPR with these papers' R@8/MRR/AUC/attribution accuracy.
