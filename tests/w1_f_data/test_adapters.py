@@ -158,3 +158,39 @@ def test_synthetic_manifest_build_is_reproducible(tmp_path: Path) -> None:
     for path in p1.values():
         body = path.read_text()
         assert not any(t in body for t in long_texts), path.name
+
+
+def test_convokit_date_range_filters_while_streaming(convokit_root: Callable[..., Path]) -> None:
+    from datetime import UTC, datetime
+
+    from textstyle_eval.datasets.build import _utc, make_adapter
+
+    root = convokit_root()
+    # synthA timestamps start 2017-07-14T02:40Z; synthB/C start a day or more later.
+    adapter = ConvoKitSubredditAdapter(
+        root,
+        ["synthA", "synthB", "synthC"],
+        audit_config=AuditConfig(min_messages=10),
+        date_to=datetime(2017, 7, 15, tzinfo=UTC),
+    )
+    msgs = list(adapter._read_raw())
+    assert msgs and {m.topic for m in msgs} == {"synthA"}
+    assert any("outside the configured date range" in w for w in adapter._read_warnings)
+    with pytest.raises(ValueError, match="before"):
+        ConvoKitSubredditAdapter(
+            root,
+            ["synthA"],
+            date_from=datetime(2018, 1, 1, tzinfo=UTC),
+            date_to=datetime(2017, 1, 1, tzinfo=UTC),
+        )
+    assert _utc("2018-01-01") == datetime(2018, 1, 1, tzinfo=UTC)
+    cfg = {
+        "dataset": "convokit_subreddit",
+        "source": str(root),
+        "subreddits": ["synthA", "synthB"],
+        "source_rights_decision_id": "test-ok",
+        "date_range": {"to": "2017-07-15"},
+    }
+    built = make_adapter(cfg, Path("/"))
+    assert isinstance(built, ConvoKitSubredditAdapter)
+    assert built.date_to == datetime(2017, 7, 15, tzinfo=UTC)

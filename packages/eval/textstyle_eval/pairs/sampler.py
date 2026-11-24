@@ -21,7 +21,7 @@ from textstyle_core.schemas import Corpus, Message, Pair, PairDifficulty, Split
 
 from textstyle_eval.splits import SPLITS, LeakageError, SplitManifest, canonical_hash
 
-SAMPLER_VERSION = "1"
+SAMPLER_VERSION = "2"  # 2: + negative_same_conversation
 
 Stratum = Literal[
     "positive_same_topic",
@@ -29,6 +29,7 @@ Stratum = Literal[
     "negative_random",
     "negative_same_topic",
     "negative_length_matched",
+    "negative_same_conversation",
 ]
 STRATA: tuple[Stratum, ...] = (
     "positive_same_topic",
@@ -36,6 +37,7 @@ STRATA: tuple[Stratum, ...] = (
     "negative_random",
     "negative_same_topic",
     "negative_length_matched",
+    "negative_same_conversation",
 )
 STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
     "positive_same_topic": "positive_same_topic",
@@ -43,6 +45,7 @@ STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
     "negative_random": "random",
     "negative_same_topic": "same_topic",
     "negative_length_matched": "length_matched",
+    "negative_same_conversation": "same_conversation",
 }
 
 
@@ -178,6 +181,14 @@ class _SplitSampler:
                     topics[m.topic].append(m)
             self.by_author_topic[a] = dict(topics)
         self.authors = sorted(self.by_author)
+        # conversation -> author -> messages, for same-conversation negatives.
+        self.conv_authors: dict[str, dict[str, list[Message]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
+        for a, msgs in self.by_author.items():
+            for m in msgs:
+                if m.conversation_id is not None:
+                    self.conv_authors[m.conversation_id][a].append(m)
 
     def _sample(self, pool: Sequence[Message], n: int) -> list[Message]:
         idx = self.rng.choice(len(pool), size=n, replace=False)
@@ -271,6 +282,26 @@ class _SplitSampler:
                 return b, (side_a, best)
         return None
 
+    def negative_same_conversation(self, a: str) -> tuple[str, Window] | None:
+        """Both sides drawn ONLY from conversations both authors posted in.
+
+        The strongest topic control (Wegmann et al. 2022, docs/references/wegmann2022.md).
+        """
+        convs = sorted(c for c, by_a in self.conv_authors.items() if a in by_a)
+        cands = sorted({b for c in convs for b in self.conv_authors[c] if b != a})
+        for i in self.rng.permutation(len(cands)):
+            b = cands[i]
+            shared = [c for c in convs if b in self.conv_authors[c]]
+            pool_a = sorted(
+                (m for c in shared for m in self.conv_authors[c][a]), key=lambda m: m.message_id
+            )
+            pool_b = sorted(
+                (m for c in shared for m in self.conv_authors[c][b]), key=lambda m: m.message_id
+            )
+            if len(pool_a) >= self.k and len(pool_b) >= self.k:
+                return b, (self._sample(pool_a, self.k), self._sample(pool_b, self.k))
+        return None
+
 
 def _topics(msgs: Sequence[Message]) -> tuple[str, ...]:
     return tuple(sorted({m.topic for m in msgs if m.topic is not None}))
@@ -314,6 +345,8 @@ def sample_pairs(
                             got = sampler.negative_random(a)
                         elif stratum == "negative_same_topic":
                             got = sampler.negative_same_topic(a)
+                        elif stratum == "negative_same_conversation":
+                            got = sampler.negative_same_conversation(a)
                         else:
                             got = sampler.negative_length_matched(a)
                         if got is None:

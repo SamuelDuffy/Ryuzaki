@@ -41,7 +41,13 @@ PREDICTION_COLUMNS = (
     "score",
     "score_semantics",
 )
-NEGATIVE_SLICES = ("all", "negative_same_topic", "negative_random", "negative_length_matched")
+NEGATIVE_SLICES = (
+    "all",
+    "negative_same_topic",
+    "negative_same_conversation",
+    "negative_random",
+    "negative_length_matched",
+)
 PRIMARY = {
     "metric_id_prefix": "tpr_at_fpr_0p05",
     "negatives": "negative_same_topic",

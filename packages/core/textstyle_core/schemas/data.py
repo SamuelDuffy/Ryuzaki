@@ -15,6 +15,7 @@ PairDifficulty = Literal[
     "same_community",
     "model_mined",
     "length_matched",
+    "same_conversation",
     "positive_same_topic",
     "positive_cross_topic",
 ]

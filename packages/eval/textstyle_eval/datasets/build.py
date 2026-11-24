@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections.abc import Mapping, Sequence
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,18 @@ from textstyle_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
 
 # Real datasets stay locked until the user approves their dataset card.
 GATED_DATASETS = frozenset({"convokit_subreddit", "style_embedding_data"})
+
+
+def _utc(value: Any) -> datetime | None:
+    """YAML date/datetime/ISO string -> aware UTC datetime (dates = midnight UTC)."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day, tzinfo=UTC)
+    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
@@ -44,7 +57,14 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
         "source_rights_decision_id": decision,
     }
     if name == "convokit_subreddit":
-        return ConvoKitSubredditAdapter(source, cfg["subreddits"], **common)
+        rng = cfg.get("date_range") or {}
+        return ConvoKitSubredditAdapter(
+            source,
+            cfg["subreddits"],
+            date_from=_utc(rng.get("from")),
+            date_to=_utc(rng.get("to")),
+            **common,
+        )
     files = sorted(source.glob("*.tsv")) if source.is_dir() else [source]
     return StyleEmbeddingDataAdapter(files, **common)
 

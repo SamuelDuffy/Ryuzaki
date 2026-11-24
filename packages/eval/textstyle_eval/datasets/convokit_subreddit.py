@@ -49,7 +49,18 @@ class ConvoKitSubredditAdapter(BaseAdapter):
         audit_config: AuditConfig | None = None,
         dataset_version: str | None = None,
         source_rights_decision_id: str | None = None,
+        date_from: datetime | None = None,
+        date_to: datetime | None = None,
     ) -> None:
+        """date_from (inclusive) / date_to (exclusive), UTC: optional streaming filter.
+
+        Applied while reading, before the audit, to bound memory on large subreddits.
+        Utterances without a timestamp are dropped when a range is set (and counted).
+        """
+        if date_from is not None and date_to is not None and date_from >= date_to:
+            raise ValueError("date_from must be before date_to")
+        self.date_from = date_from
+        self.date_to = date_to
         if len(set(subreddits)) != len(subreddits) or not subreddits:
             raise ValueError("subreddits must be a non-empty list of distinct names")
         super().__init__(
@@ -67,6 +78,8 @@ class ConvoKitSubredditAdapter(BaseAdapter):
         seen: set[str] = set()
         n_dup_ids = 0
         n_bad = 0
+        n_out_of_range = 0
+        ranged = self.date_from is not None or self.date_to is not None
         for sub in self.subreddits:
             path = self.corpus_dir(sub) / "utterances.jsonl"
             if not path.is_file():
@@ -82,6 +95,14 @@ class ConvoKitSubredditAdapter(BaseAdapter):
                         n_bad += 1
                         continue
                     uid = str(uid)
+                    ts = _parse_timestamp(rec.get("timestamp"))
+                    if ranged and (
+                        ts is None
+                        or (self.date_from is not None and ts < self.date_from)
+                        or (self.date_to is not None and ts >= self.date_to)
+                    ):
+                        n_out_of_range += 1
+                        continue
                     if uid in seen:
                         n_dup_ids += 1
                         continue
@@ -92,10 +113,14 @@ class ConvoKitSubredditAdapter(BaseAdapter):
                         author_id=str(speaker),
                         conversation_id=str(conv) if conv else None,
                         platform="reddit",
-                        timestamp_utc=_parse_timestamp(rec.get("timestamp")),
+                        timestamp_utc=ts,
                         text=rec["text"],
                         topic=sub,
                     )
+        if n_out_of_range:
+            self._read_warnings.append(
+                f"dropped {n_out_of_range} utterances outside the configured date range"
+            )
         if n_dup_ids:
             self._read_warnings.append(f"skipped {n_dup_ids} repeated utterance IDs")
         if n_bad:

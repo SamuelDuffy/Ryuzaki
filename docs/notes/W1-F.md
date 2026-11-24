@@ -80,3 +80,13 @@ and a no-text-in-outputs check.
   Header spellings and fields must be confirmed on the first approved download.
 - Real-data manifests wait for the dataset-card gate.
 - The cross-topic positive split is greedy over topics and records a shortfall when it can't fit.
+
+## Additions for W2-B (2026-11-23)
+- New stratum `negative_same_conversation` (sampler version 2; `PairDifficulty` gains
+  `same_conversation`). Both sides are drawn only from conversations both authors posted in,
+  which is the strongest topic control (docs/references/wegmann2022.md). It is appended
+  after the existing strata, so pairs from earlier strata are unchanged for a given seed.
+  Shortfalls are recorded as usual.
+- ConvoKit adapter: optional `date_range: {from, to}` (from inclusive, to exclusive, UTC).
+  It filters while streaming, before the audit, to bound memory. Utterances without a
+  timestamp are dropped when a range is set, and are counted in the read warnings.
