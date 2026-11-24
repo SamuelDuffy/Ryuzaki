@@ -167,7 +167,7 @@ def test_pair_with_author_from_other_split_detected(messages: list[Message]) -> 
     )
     neg = next(p for p in pm.pairs if p.label == 0 and p.split == "train")
     outsider = m.authors["test"][0]
-    body = pm.model_dump(mode="json", exclude={"manifest_hash"})
+    body = pm.hash_body()  # canonical body, so the forged hash is valid
     for p in body["pairs"]:
         if p["pair_id"] == neg.pair_id:
             p["author_b"] = outsider

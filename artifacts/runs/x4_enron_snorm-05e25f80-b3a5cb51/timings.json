@@ -1,0 +1,42 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x4_enron_snorm-05e25f80-b3a5cb51",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 6,
+     "misses": 1150
+    }
+   ],
+   "n_pairs": 578,
+   "p50_ms": 118.87304158881307,
+   "p95_ms": 207.78997680172324,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2asn": {
+   "cache": [
+    {
+     "hits": 1199,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 578,
+   "p50_ms": 0.2407914726063609,
+   "p95_ms": 0.5343454307876527,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2sn": {
+   "cache": [
+    {
+     "hits": 1156,
+     "misses": 43
+    }
+   ],
+   "n_pairs": 578,
+   "p50_ms": 0.30099996365606785,
+   "p95_ms": 0.6316294544376432,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

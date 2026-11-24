@@ -64,6 +64,11 @@ class PairSamplerConfig(_Frozen):
     length_tolerance: float = Field(default=0.15, gt=0)
     length_match_attempts: int = Field(default=20, ge=1)
     strata: tuple[Stratum, ...] = STRATA
+    questioned_sizes: tuple[int, ...] = Field(default=())
+    """Forensic-style asymmetric pairs: for each sampled pair with k messages per side, also
+    emit derived pairs whose side B (the questioned text) is a random q-message subset,
+    for each q < k. Side A (the known writing) keeps k. Empty = off. Derived pairs use their
+    own RNG stream, so the symmetric pairs are unchanged."""
 
 
 class PairRecord(_Frozen):
@@ -79,11 +84,16 @@ class PairRecord(_Frozen):
     message_ids_b: tuple[str, ...]
     topics_a: tuple[str, ...]
     topics_b: tuple[str, ...]
+    questioned_size: int | None = Field(default=None, ge=1)
+    """Asymmetric pair: side B (questioned) has this many messages; None = symmetric."""
 
     @model_validator(mode="after")
     def _check(self) -> PairRecord:
-        for side in (self.message_ids_a, self.message_ids_b):
-            if len(side) != self.messages_per_side or len(set(side)) != len(side):
+        size_b = self.questioned_size or self.messages_per_side
+        if self.questioned_size is not None and self.questioned_size >= self.messages_per_side:
+            raise ValueError(f"pair {self.pair_id}: questioned_size must be < messages_per_side")
+        for side, n in ((self.message_ids_a, self.messages_per_side), (self.message_ids_b, size_b)):
+            if len(side) != n or len(set(side)) != len(side):
                 raise ValueError(f"pair {self.pair_id}: side has wrong size or repeated IDs")
         if set(self.message_ids_a) & set(self.message_ids_b):
             raise LeakageError(f"pair {self.pair_id}: sides share message IDs")
@@ -109,10 +119,17 @@ class PairManifest(_Frozen):
         ids = [p.pair_id for p in self.pairs]
         if len(ids) != len(set(ids)):
             raise ValueError("pair manifest has duplicate pair_id values")
-        body = self.model_dump(mode="json", exclude={"manifest_hash"})
-        if self.manifest_hash != canonical_hash(body):
+        if self.manifest_hash != canonical_hash(self.hash_body()):
             raise ValueError("pair manifest hash does not match its contents")
         return self
+
+    def hash_body(self) -> dict[str, Any]:
+        """Canonical body for hashing and saving. Optional fields that are off are omitted, so
+        manifests written before they existed keep identical hashes and files."""
+        body = self.model_dump(mode="json", exclude={"manifest_hash", "config", "pairs"})
+        body["config"] = _dump_config(self.config)
+        body["pairs"] = [_dump_record(r) for r in self.pairs]
+        return body
 
     def pairs_per_split(self) -> dict[Split, int]:
         counts: dict[Split, int] = dict.fromkeys(SPLITS, 0)
@@ -122,7 +139,8 @@ class PairManifest(_Frozen):
 
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(self.model_dump(mode="json"), indent=1, sort_keys=True) + "\n")
+        body = {**self.hash_body(), "manifest_hash": self.manifest_hash}
+        path.write_text(json.dumps(body, indent=1, sort_keys=True) + "\n")
 
     @classmethod
     def load(cls, path: Path) -> PairManifest:
@@ -319,6 +337,48 @@ def _topics(msgs: Sequence[Message]) -> tuple[str, ...]:
     return tuple(sorted({m.topic for m in msgs if m.topic is not None}))
 
 
+def _dump_config(config: PairSamplerConfig) -> dict[str, Any]:
+    d = config.model_dump(mode="json")
+    if not d["questioned_sizes"]:
+        del d["questioned_sizes"]  # keep pre-existing manifest hashes byte-identical
+    return d
+
+
+def _dump_record(r: PairRecord) -> dict[str, Any]:
+    d = r.model_dump(mode="json")
+    if d["questioned_size"] is None:
+        del d["questioned_size"]  # keep pre-existing manifest hashes byte-identical
+    return d
+
+
+def _questioned_pairs(
+    base: Sequence[PairRecord],
+    sizes: Sequence[int],
+    by_id: Mapping[str, Message],
+    rng_key: list[int],
+) -> list[PairRecord]:
+    out: list[PairRecord] = []
+    for q in sorted(set(sizes)):
+        rng = np.random.default_rng([*rng_key, 1_000_003, q])
+        for r in base:
+            if q >= r.messages_per_side:
+                continue
+            idx = sorted(rng.choice(len(r.message_ids_b), size=q, replace=False))
+            ids_b = tuple(r.message_ids_b[i] for i in idx)
+            out.append(  # model_validate (not model_copy) so the validator runs
+                PairRecord.model_validate(
+                    {
+                        **r.model_dump(),
+                        "pair_id": f"{r.pair_id}:q{q}",
+                        "message_ids_b": ids_b,
+                        "topics_b": _topics([by_id[i] for i in ids_b]),
+                        "questioned_size": q,
+                    }
+                )
+            )
+    return out
+
+
 def sample_pairs(
     messages: Sequence[Message],
     split_manifest: SplitManifest,
@@ -335,6 +395,7 @@ def sample_pairs(
 
     records: list[PairRecord] = []
     shortfalls: dict[str, int] = {}
+    by_id = {m.message_id: m for m in messages}
     for si, split in enumerate(SPLITS):
         for k in config.messages_per_side:
             rng = np.random.default_rng([seed, si, k])
@@ -385,14 +446,28 @@ def sample_pairs(
                         n_made += 1
                 if n_missing:
                     shortfalls[f"{split}:k{k}:{stratum}"] = n_missing
+            records.extend(
+                _questioned_pairs(
+                    [
+                        r
+                        for r in records
+                        if r.split == split
+                        and r.messages_per_side == k
+                        and r.questioned_size is None
+                    ],
+                    config.questioned_sizes,
+                    by_id,
+                    [seed, si, k],
+                )
+            )
 
     body: dict[str, Any] = {
         "dataset_id": split_manifest.dataset_id,
         "sampler_version": SAMPLER_VERSION,
         "seed": seed,
         "split_manifest_hash": split_manifest.manifest_hash,
-        "config": config.model_dump(mode="json"),
-        "pairs": [r.model_dump(mode="json") for r in records],
+        "config": _dump_config(config),
+        "pairs": [_dump_record(r) for r in records],
         "shortfalls": shortfalls,
     }
     manifest = PairManifest.model_validate({**body, "manifest_hash": canonical_hash(body)})

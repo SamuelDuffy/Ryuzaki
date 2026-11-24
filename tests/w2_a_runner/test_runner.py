@@ -318,3 +318,28 @@ def test_snorm_matches_hand_computation() -> None:
         assert got == pytest.approx(0.5 * ((s - ma) / sa + (s - mb) / sb), rel=1e-4)
     with pytest.raises(ValueError, match="at least 5"):
         SNormScorer(inner, cohort[:3], None)
+
+
+def test_asymmetric_slices_end_to_end(tmp_path: Path) -> None:
+    import yaml
+
+    cfg = yaml.safe_load((ROOT / DATASET).read_text())
+    cfg["source"] = str(ROOT / cfg["source"])
+    cfg["pairs"]["questioned_sizes"] = [1, 2]
+    p = tmp_path / "asym.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    res = run_benchmark(
+        _config(
+            run_name="asym", dataset_config=str(p), comparators=[{"id": "E1", "kind": "stylometry"}]
+        ),
+        base_dir=ROOT,
+        artifacts_root=tmp_path,
+        cache_dir=tmp_path,
+    )
+    assert verify_run(res.run_dir) == []
+    names = {s["slice"] for s in json.loads((res.run_dir / "slices.json").read_text())["slices"]}
+    assert {"mps=3vs1|neg=all", "mps=3vs2|neg=all", "mps=10vs1|neg=all", "mps=3|neg=all"} <= names
+    df = pd.read_parquet(res.run_dir / "predictions.parquet")
+    allslice = json.loads((res.run_dir / "slices.json").read_text())["slices"]
+    n_all = next(s["n_pairs"] for s in allslice if s["slice"] == "mps=all|neg=all")
+    assert n_all == int(df["questioned_size"].isna().sum())  # "all" pools symmetric pairs only

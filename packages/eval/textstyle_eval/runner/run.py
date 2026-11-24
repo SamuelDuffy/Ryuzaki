@@ -129,6 +129,7 @@ def run_benchmark(
                     "stratum": rec.stratum,
                     "difficulty": rec.difficulty,
                     "messages_per_side": rec.messages_per_side,
+                    "questioned_size": rec.questioned_size,
                     "label": rec.label,
                     "author_a": hash_author(rec.author_a, salt),
                     "author_b": hash_author(rec.author_b, salt),

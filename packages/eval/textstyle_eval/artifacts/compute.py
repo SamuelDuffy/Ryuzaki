@@ -34,6 +34,7 @@ PREDICTION_COLUMNS = (
     "stratum",
     "difficulty",
     "messages_per_side",
+    "questioned_size",
     "label",
     "author_a",
     "author_b",
@@ -59,11 +60,38 @@ def slice_name(mps: int | str, neg: str) -> str:
     return f"mps={mps}|neg={neg}"
 
 
+LEGACY_PREDICTION_COLUMNS = tuple(c for c in PREDICTION_COLUMNS if c != "questioned_size")
+
+
+def _size_label(k: int, q: Any) -> str:
+    return str(k) if q is None or pd.isna(q) else f"{k}vs{int(q)}"
+
+
 def _slices(df: pd.DataFrame) -> list[tuple[str, pd.DataFrame]]:
+    """Slices by size (k, or k-known vs q-questioned) x negative stratum.
+
+    "all" pools only SYMMETRIC pairs, so pre-existing runs keep identical slices.
+    """
     out: list[tuple[str, pd.DataFrame]] = []
-    mps_values: list[int | str] = ["all", *sorted(int(x) for x in df["messages_per_side"].unique())]
-    for mps in mps_values:
-        sub = df if mps == "all" else df[df["messages_per_side"] == mps]
+    if "questioned_size" not in df.columns:
+        df = df.assign(questioned_size=None)
+    q = df["questioned_size"]
+    sym = df[q.isna()]
+    labels = sorted(
+        {(int(k), None) for k in sym["messages_per_side"].unique()}
+        | {
+            (int(k), int(v))
+            for k, v in df.loc[q.notna(), ["messages_per_side", "questioned_size"]].itertuples(
+                index=False
+            )
+        },
+        key=lambda t: (t[0], -1 if t[1] is None else t[1]),
+    )
+    groups: list[tuple[str, pd.DataFrame]] = [("all", sym)]
+    for k, qq in labels:
+        mask = (df["messages_per_side"] == k) & (q.isna() if qq is None else q == qq)
+        groups.append((_size_label(k, qq), df[mask]))
+    for mps, sub in groups:
         pos = sub[sub["label"] == 1]
         for neg in NEGATIVE_SLICES:
             negs = sub[sub["label"] == 0]

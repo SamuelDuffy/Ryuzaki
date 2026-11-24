@@ -24,6 +24,17 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### X4: cohort normalization on LUAR, no measurable gain (`experiments/notes/X4.md`)
+- On Enron, LUAR already scores 0.95–1.00 with 10–25 messages a side, so there's little room.
+  S-norm's small gains were within noise. Plain LUAR is kept (rule 8).
+- Next: test it where it could matter, a short questioned text vs a suspect's known writing.
+
+### Asymmetric "questioned vs known" pairs added
+- The forensic scenario: the assailant's text (1, 3 or 5 messages) vs the suspect's known
+  writing (10 or 25 messages).
+- It's opt-in. Existing pair manifests are byte-identical (hash checked), and all 8 committed
+  runs still verify.
+
 ### Forensic direction set (`docs/backlog/forensic-scope.md`)
 - Goal: forensic use, framed the way forensic science does it.
   - Verify a specific suspect hypothesis.

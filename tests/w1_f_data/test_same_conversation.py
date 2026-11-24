@@ -87,3 +87,49 @@ def test_positive_random_is_opt_in_and_disjoint() -> None:
         assert r.label == 1 and r.difficulty == "positive_random"
         assert r.author_a == r.author_b
         assert not set(r.message_ids_a) & set(r.message_ids_b)
+
+
+def test_questioned_pairs_are_subsets_and_opt_in() -> None:
+    msgs = _msgs()
+    sm = assign_authors(
+        ["a", "b", "c"], dataset_id="x", seed=0, fractions={"train": 0.0, "val": 1.0, "test": 0.0}
+    )
+    base_cfg = PairSamplerConfig(messages_per_side=(3,), strata=("positive_random",))
+    base = sample_pairs(msgs, sm, base_cfg, seed=0)
+    asym = sample_pairs(
+        msgs, sm, base_cfg.model_copy(update={"questioned_sizes": (1, 2, 5)}), seed=0
+    )
+    sym = [r for r in asym.pairs if r.questioned_size is None]
+    assert [r.model_dump() for r in sym] == [r.model_dump() for r in base.pairs]  # unchanged
+    derived = [r for r in asym.pairs if r.questioned_size is not None]
+    assert {r.questioned_size for r in derived} == {1, 2}  # 5 >= k=3 is skipped
+    by_id = {r.pair_id: r for r in base.pairs}
+    for r in derived:
+        parent = by_id[r.pair_id.rsplit(":q", 1)[0]]
+        assert r.message_ids_a == parent.message_ids_a  # known side untouched
+        assert set(r.message_ids_b) <= set(parent.message_ids_b)
+        assert len(r.message_ids_b) == r.questioned_size and r.label == parent.label
+    assert "questioned_size" not in base.hash_body()["pairs"][0]  # off => old hash format
+
+
+def test_questioned_size_must_be_smaller_than_k() -> None:
+    import pytest
+    from pydantic import ValidationError
+    from textstyle_eval.pairs import PairRecord
+
+    with pytest.raises(ValidationError, match="questioned_size"):
+        PairRecord(
+            pair_id="p",
+            split="val",
+            messages_per_side=2,
+            stratum="positive_random",
+            difficulty="positive_random",
+            label=1,
+            author_a="a",
+            author_b="a",
+            message_ids_a=("1", "2"),
+            message_ids_b=("3", "4"),
+            topics_a=(),
+            topics_b=(),
+            questioned_size=2,
+        )

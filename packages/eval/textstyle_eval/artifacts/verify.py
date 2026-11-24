@@ -9,7 +9,7 @@ from typing import Any
 import pandas as pd
 from textstyle_core.schemas import MetricRecord, RunManifest
 
-from .compute import PREDICTION_COLUMNS, compute_all
+from .compute import LEGACY_PREDICTION_COLUMNS, PREDICTION_COLUMNS, compute_all
 from .io import canonical_json, check_checksums, sha256_file
 
 FORBIDDEN_COLUMNS = ("text", "content", "message", "message_text")
@@ -27,7 +27,7 @@ def verify_run(run_dir: Path) -> list[str]:
     preds_path = run_dir / "predictions.parquet"
     preds = pd.read_parquet(preds_path)
 
-    if list(preds.columns) != list(PREDICTION_COLUMNS):
+    if list(preds.columns) not in (list(PREDICTION_COLUMNS), list(LEGACY_PREDICTION_COLUMNS)):
         problems.append(f"unexpected prediction columns {list(preds.columns)}")
     if any(c in preds.columns for c in FORBIDDEN_COLUMNS):
         problems.append("predictions contain a text-like column")
