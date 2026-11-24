@@ -1,0 +1,26 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 200,
+ "n_pairs": 6192,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_same_conversation": 200,
+  "test:k10:positive_cross_topic": 192,
+  "test:k25:negative_same_conversation": 200,
+  "test:k25:positive_cross_topic": 194,
+  "test:k25:positive_same_topic": 62,
+  "train:k10:negative_same_conversation": 936,
+  "train:k10:positive_cross_topic": 903,
+  "train:k25:negative_same_conversation": 936,
+  "train:k25:negative_same_topic": 1,
+  "train:k25:positive_cross_topic": 925,
+  "train:k25:positive_same_topic": 265,
+  "val:k10:negative_same_conversation": 200,
+  "val:k10:positive_cross_topic": 194,
+  "val:k25:negative_same_conversation": 200,
+  "val:k25:negative_same_topic": 1,
+  "val:k25:positive_cross_topic": 198,
+  "val:k25:positive_same_topic": 59
+ },
+ "run_id": "w3a_reddit_val-6999bac0-728df6a3",
+ "split": "val"
+}

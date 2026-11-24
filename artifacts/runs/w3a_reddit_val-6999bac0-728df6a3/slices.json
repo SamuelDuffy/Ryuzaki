@@ -1,0 +1,1356 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w3a_reddit_val-6999bac0-728df6a3",
+ "slices": [
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 1199,
+   "n_pairs": 1548,
+   "n_positive": 349,
+   "n_scored": 1548,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 399,
+   "n_pairs": 748,
+   "n_positive": 349,
+   "n_scored": 748,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 349,
+   "n_positive": 349,
+   "n_scored": 349,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=all"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E0",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 1199,
+   "n_pairs": 1548,
+   "n_positive": 349,
+   "n_scored": 1548,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 399,
+   "n_pairs": 748,
+   "n_positive": 349,
+   "n_scored": 748,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 349,
+   "n_positive": 349,
+   "n_scored": 349,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=all"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E1",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 1199,
+   "n_pairs": 1548,
+   "n_positive": 349,
+   "n_scored": 1548,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 399,
+   "n_pairs": 748,
+   "n_positive": 349,
+   "n_scored": 748,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 349,
+   "n_positive": 349,
+   "n_scored": 349,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 400,
+   "n_pairs": 749,
+   "n_positive": 349,
+   "n_scored": 749,
+   "n_unscored": 0,
+   "slice": "mps=all|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 600,
+   "n_pairs": 806,
+   "n_positive": 206,
+   "n_scored": 806,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 0,
+   "n_pairs": 206,
+   "n_positive": 206,
+   "n_scored": 206,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 406,
+   "n_positive": 206,
+   "n_scored": 406,
+   "n_unscored": 0,
+   "slice": "mps=10vs5|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs1|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs3|neg=negative_length_matched"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 599,
+   "n_pairs": 742,
+   "n_positive": 143,
+   "n_scored": 742,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=all"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 199,
+   "n_negative": 199,
+   "n_pairs": 342,
+   "n_positive": 143,
+   "n_scored": 342,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_topic"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 142,
+   "n_negative": 0,
+   "n_pairs": 143,
+   "n_positive": 143,
+   "n_scored": 143,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_same_conversation"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_random"
+  },
+  {
+   "comparator": "E2",
+   "n_authors": 200,
+   "n_negative": 200,
+   "n_pairs": 343,
+   "n_positive": 143,
+   "n_scored": 343,
+   "n_unscored": 0,
+   "slice": "mps=25vs5|neg=negative_length_matched"
+  }
+ ]
+}

@@ -24,6 +24,15 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### Ready for the next session (2026-11-24)
+- **Disguise datasets approved:** Riddell-Juola (CC0; downloaded, checksum verified) and
+  Brennan-Greenstadt (limited; not downloaded yet). People wrote normally, then tried to hide
+  their style or imitate a novelist. Classic stylometry drops to about 20% under disguise; LUAR
+  is untested. Card: `docs/dataset_cards/adversarial_stylometry.md`.
+- **All W3-A component runs are done** (Reddit train/val, SMS val). Next: the likelihood-ratio
+  calibration for Reddit and SMS, then the persona-shift test (Wikipedia, 80 shards downloaded),
+  then the disguise test.
+
 ### X6: LUAR also works on text messages (`experiments/notes/X6.md`)
 - On NUS SMS (47 unseen texters), LUAR beats both baselines at every size.
 - ROC-AUC: 0.92 at 10 vs 10 texts, 0.99 at 25 vs 25. One message: 0.71.
