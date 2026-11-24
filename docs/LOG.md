@@ -24,6 +24,14 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### X5: how much assailant text is needed? (`experiments/notes/X5.md`)
+- Forensic setup: questioned text (1/3/5 emails) vs a suspect's known writing (10/25 emails).
+- **1 message is close to useless:** LUAR catches only 8–26% of true matches at a 5%
+  false-positive rate. 3–5 messages start to work (ROC-AUC 0.81–0.96).
+- Cohort normalization helps separate the suspect from random people when the questioned
+  text is short (+0.06 ROC-AUC), but not from people in the same thread.
+- Product implication: a single short message should return INCONCLUSIVE.
+
 ### X4: cohort normalization on LUAR, no measurable gain (`experiments/notes/X4.md`)
 - On Enron, LUAR already scores 0.95–1.00 with 10–25 messages a side, so there's little room.
   S-norm's small gains were within noise. Plain LUAR is kept (rule 8).

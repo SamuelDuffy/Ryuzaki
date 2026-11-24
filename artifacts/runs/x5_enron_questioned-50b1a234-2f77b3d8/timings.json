@@ -1,0 +1,42 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x5_enron_questioned-50b1a234-2f77b3d8",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 2900,
+     "misses": 1724
+    }
+   ],
+   "n_pairs": 2312,
+   "p50_ms": 15.378812444396317,
+   "p95_ms": 23.042881197761744,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2asn": {
+   "cache": [
+    {
+     "hits": 4667,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 2312,
+   "p50_ms": 0.16993691679090261,
+   "p95_ms": 0.42433950584381785,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2sn": {
+   "cache": [
+    {
+     "hits": 4667,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 2312,
+   "p50_ms": 0.17370854038745165,
+   "p95_ms": 0.449537660460919,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

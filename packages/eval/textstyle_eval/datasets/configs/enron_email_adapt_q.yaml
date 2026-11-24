@@ -1,0 +1,21 @@
+# Enron email (CMU, May 2015 version). Approved 2026-11-23 (docs/dataset_cards/enron_email.md).
+# ADAPTATION split: train = community background (unlabelled text only, for refitting
+# IDF/scalers), val = evaluation, test = sealed. Labels on train are never used.
+dataset: enron_email
+source: data/raw/enron
+source_rights_decision_id: enron_email-approved-2026-11-23
+dataset_version: cmu-20150507+adapter-2  # adapter-2: per-author signature stripping
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 400
+split_fractions: {train: 0.34, val: 0.33, test: 0.33}
+pairs:
+  # Email has no topic labels: positives are positive_random (disjoint samples, side B
+  # avoiding side A's threads); same-conversation negatives use shared subject threads.
+  strata: [positive_random, negative_random, negative_length_matched, negative_same_conversation]
+  messages_per_side: [10, 25]
+  positives_per_author: 2
+  negatives_per_author: 2
+  # Forensic-style asymmetric pairs: questioned side cut to 1/3/5 messages.
+  questioned_sizes: [1, 3, 5]
