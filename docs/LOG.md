@@ -24,6 +24,18 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### X6: LUAR also works on text messages (`experiments/notes/X6.md`)
+- On NUS SMS (47 unseen texters), LUAR beats both baselines at every size.
+- ROC-AUC: 0.92 at 10 vs 10 texts, 0.99 at 25 vs 25. One message: 0.71.
+- That's three genres now (Reddit → email → SMS). SMS needs more messages than email.
+
+### Cleanup and prep
+- Removed 10 merged agent worktrees (7.9 GB freed).
+- Added a real README with links to verified runs.
+- Million Authors Corpus (Wikipedia) adapter built for the persona-shift test: the same
+  editor's article prose vs their talk-page posts.
+  - English shards fetched by range-reading the 24 GB zip, without downloading it all.
+
 ### W3-A first real results: likelihood ratios on Enron (`experiments/notes/W3A.md`)
 - **Run 1 failed its own target, which was caught.** One calibration shared across all text
   sizes gave 16–35% false SUPPORTS on 25-vs-25 pairs, hidden by a fine-looking overall rate.
