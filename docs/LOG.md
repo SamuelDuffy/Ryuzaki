@@ -24,6 +24,16 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### Forensic direction set (`docs/backlog/forensic-scope.md`)
+- Goal: forensic use, framed the way forensic science does it.
+  - Verify a specific suspect hypothesis.
+  - Report a calibrated likelihood ratio with its population.
+  - State validated error rates; a human examiner decides.
+- Not built: search-a-population unmasking. Base rates make most hits innocent (about 100
+  false matches per 10,000 accounts at 1% FPR), and it would also unmask whistleblowers and
+  others.
+- W3-A will add calibrated likelihood ratios and Cllr.
+
 ### X3: simple community adaptation didn't help (`experiments/notes/X3.md`)
 - Refitting char n-grams and stylometry on Enron's own text (about 40 background people) was
   no better than the Reddit fit, and slightly worse for char n-grams.

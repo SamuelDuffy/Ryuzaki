@@ -273,3 +273,45 @@ def test_comparison_rejects_different_pairs(run_dir: Path, tmp_path: Path) -> No
     )
     with pytest.raises(ValueError, match="pair manifest"):
         write_comparison([run_dir, other.run_dir], [("E0", "E1")], tmp_path)
+
+
+def test_snorm_matches_hand_computation() -> None:
+    from textstyle_core.encoders import MockEncoder
+    from textstyle_core.encoders.pooling import pool
+    from textstyle_core.schemas import Corpus
+    from textstyle_core.scoring import EmbeddingCosineScorer
+    from textstyle_eval.runner.comparators import SNormScorer, _windower
+
+    msgs = [Message.model_validate_json(line) for line in _fixture_lines()]
+
+    def corpus(author: str, slot: Any = "A", n: int = 12) -> Corpus:
+        ms = tuple(m for m in msgs if m.author_id == author)[:n]
+        return Corpus(
+            corpus_id=f"{author}{slot}",
+            author_slot=slot,
+            messages=ms,
+            source_dataset="synthetic_fixture",
+        )
+
+    inner = EmbeddingCosineScorer(MockEncoder(), _windower({"window_tokens": 32}))
+    cohort = [corpus(f"p{i:02d}") for i in range(10, 20)]
+    a, b = corpus("p01"), corpus("p02", "B")
+    for top_k in (None, 3):
+        sn = SNormScorer(inner, cohort, top_k)
+        got = sn.score(a, b).raw_score
+        unit = lambda v: v / np.linalg.norm(v)  # noqa: E731
+        va = unit(pool(inner._embed(a), "mean"))
+        vb = unit(pool(inner._embed(b), "mean"))
+        coh = np.stack([unit(pool(inner._embed(c), "mean")) for c in cohort])
+        s = float(va @ vb)
+
+        def stats(v: Any, coh: Any = coh, top_k: int | None = top_k) -> tuple[float, float]:
+            sims = coh @ v
+            if top_k:
+                sims = np.sort(sims)[-top_k:]
+            return float(sims.mean()), float(sims.std())
+
+        (ma, sa), (mb, sb) = stats(va), stats(vb)
+        assert got == pytest.approx(0.5 * ((s - ma) / sa + (s - mb) / sb), rel=1e-4)
+    with pytest.raises(ValueError, match="at least 5"):
+        SNormScorer(inner, cohort[:3], None)

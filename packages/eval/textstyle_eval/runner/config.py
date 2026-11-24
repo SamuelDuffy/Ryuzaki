@@ -9,7 +9,9 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from textstyle_core.schemas import RunCategory, Split
 
-ComparatorKind = Literal["char_ngram", "stylometry", "luar", "star", "mock"]
+ComparatorKind = Literal[
+    "char_ngram", "stylometry", "luar", "star", "luar_snorm", "star_snorm", "mock"
+]
 
 
 class _Strict(BaseModel):
