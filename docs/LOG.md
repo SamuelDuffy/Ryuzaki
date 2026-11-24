@@ -24,6 +24,21 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### W3-A started: fusion, likelihood ratios, decision policy
+- New core modules:
+  - `calibration/`: raw score → calibrated log10 likelihood ratio (Platt or isotonic), plus
+    Cllr, the forensic calibration cost.
+  - `fusion/`: regularized logistic regression over the models' scores.
+  - `decision/`: SUPPORTS / INCONSISTENT / INCONCLUSIVE from validated thresholds and minimum
+    text gates.
+- Tests check the LR against the known true answer on synthetic data.
+- `scripts/run_fusion.py`:
+  - fits fusion on train pairs
+  - calibrates the LR and picks thresholds on half of the validation authors
+  - reports deployable error rates on the other half
+  - test stays sealed
+- Running now: component scores on Enron train and val pairs, and X5 on Reddit.
+
 ### X5: how much assailant text is needed? (`experiments/notes/X5.md`)
 - Forensic setup: questioned text (1/3/5 emails) vs a suspect's known writing (10/25 emails).
 - **1 message is close to useless:** LUAR catches only 8–26% of true matches at a 5%
