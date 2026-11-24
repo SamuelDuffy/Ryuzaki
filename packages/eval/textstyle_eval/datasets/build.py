@@ -20,13 +20,20 @@ from textstyle_eval.datasets.audit import AuditConfig
 from textstyle_eval.datasets.base import BaseAdapter
 from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
 from textstyle_eval.datasets.enron_email import EnronEmailAdapter
+from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter
 from textstyle_eval.datasets.nus_sms import NusSmsAdapter
 from textstyle_eval.datasets.style_embedding_data import StyleEmbeddingDataAdapter
 from textstyle_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
 
 # Real datasets stay locked until the user approves their dataset card.
 GATED_DATASETS = frozenset(
-    {"convokit_subreddit", "style_embedding_data", "enron_email", "nus_sms_corpus"}
+    {
+        "convokit_subreddit",
+        "style_embedding_data",
+        "enron_email",
+        "nus_sms_corpus",
+        "million_authors_corpus",
+    }
 )
 
 
@@ -73,6 +80,8 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
         return EnronEmailAdapter(source, **common)
     if name == "nus_sms_corpus":
         return NusSmsAdapter(source, **common)
+    if name == "million_authors_corpus":
+        return MillionAuthorsAdapter(source, shard_list=cfg.get("shard_list"), **common)
     files = sorted(source.glob("*.tsv")) if source.is_dir() else [source]
     return StyleEmbeddingDataAdapter(files, **common)
 

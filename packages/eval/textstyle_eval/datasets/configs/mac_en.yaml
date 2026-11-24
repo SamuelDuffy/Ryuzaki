@@ -1,0 +1,20 @@
+# Million Authors Corpus, English (Zenodo 15538126, CC BY 4.0). Approved 2026-11-23
+# (docs/dataset_cards/million_authors_corpus.md). A seeded sample of 80 of 812 English shards
+# (en_shard_sample_seed13.txt), fetched by HTTP range reads.
+# Persona-shift test: topic = article prose vs talk-page discussion. positive_cross_topic =
+# the same editor across the two registers. RoBERTa saw Wikipedia text in pretraining (label).
+dataset: million_authors_corpus
+source: data/raw/mac
+shard_list: en_shard_sample_seed13.txt
+source_rights_decision_id: million_authors_corpus-approved-2026-11-23
+dataset_version: mac-v1.2-en-sample80-seed13
+seed: 13
+audit:
+  min_messages: 20
+  min_tokens: 1000
+split_fractions: {train: 0.5, val: 0.25, test: 0.25}
+pairs:
+  strata: [positive_same_topic, positive_cross_topic, negative_random, negative_same_topic]
+  messages_per_side: [3, 5, 10]
+  positives_per_author: 1
+  negatives_per_author: 1
