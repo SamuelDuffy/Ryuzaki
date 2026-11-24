@@ -227,3 +227,49 @@ def test_cross_domain_fit_dataset(tmp_path: Path) -> None:
     assert same.run_id != res.run_id
     m2 = json.loads((same.run_dir / "manifest.json").read_text())
     assert m2["fit_split_manifest_hash"] == m2["split_manifest_hash"]
+
+
+def test_paired_comparison_artifact(run_dir: Path, tmp_path: Path) -> None:
+    from textstyle_eval.artifacts.compare import verify_comparison, write_comparison
+
+    runs_root = tmp_path / "runs"
+    runs_root.mkdir()
+    local = runs_root / run_dir.name
+    local.mkdir()
+    for p in run_dir.iterdir():
+        (local / p.name).write_bytes(p.read_bytes())
+    out = write_comparison([local], [("E0", "E1"), ("E0", "E0")], tmp_path, n_resamples=20)
+    assert verify_comparison(out, runs_root) == []
+    body = json.loads((out / "comparison.json").read_text())
+    same = [r for r in body["results"] if r["a"] == r["b"] and r["record"]["value"] is not None]
+    assert same and all(r["record"]["value"] == 0.0 for r in same)  # A - A == 0
+    assert {r["verdict"] for r in body["results"]} <= {
+        "A_better",
+        "B_better",
+        "inconclusive",
+        "insufficient",
+        "no_ci",
+    }
+    # Tampering with a result is caught by recomputation even after re-checksumming.
+    body["results"][0]["record"]["warnings"] = ["edited"]
+    (out / "comparison.json").write_text(json.dumps(body))
+    write_checksums(out)
+    assert any("does not match" in p for p in verify_comparison(out, runs_root))
+
+
+def test_comparison_rejects_different_pairs(run_dir: Path, tmp_path: Path) -> None:
+    import yaml
+    from textstyle_eval.artifacts.compare import write_comparison
+
+    other_cfg = tmp_path / "seed7.yaml"
+    cfg = yaml.safe_load((ROOT / DATASET).read_text())
+    cfg["seed"], cfg["source"] = 7, str(ROOT / cfg["source"])
+    other_cfg.write_text(yaml.safe_dump(cfg))
+    other = run_benchmark(
+        _config(run_name="other", dataset_config=str(other_cfg)),
+        base_dir=ROOT,
+        artifacts_root=tmp_path,
+        cache_dir=tmp_path,
+    )
+    with pytest.raises(ValueError, match="pair manifest"):
+        write_comparison([run_dir, other.run_dir], [("E0", "E1")], tmp_path)
