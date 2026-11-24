@@ -1,0 +1,30 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "r0_val_neural-1c1fdcc1-a64970ba",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 0,
+     "misses": 3096
+    }
+   ],
+   "n_pairs": 1548,
+   "p50_ms": 77.25193805526942,
+   "p95_ms": 168.63926716614515,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E3": {
+   "cache": [
+    {
+     "hits": 165,
+     "misses": 7208
+    }
+   ],
+   "n_pairs": 1548,
+   "p50_ms": 1521.03166654706,
+   "p95_ms": 3781.1091583571397,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

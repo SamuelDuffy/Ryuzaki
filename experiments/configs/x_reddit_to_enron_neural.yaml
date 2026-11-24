@@ -1,0 +1,14 @@
+# X2: LUAR (E2) and STAR (E3) on the same Enron val pairs as X1b (same dataset config).
+# Neither model was trained on Enron: the real generalization test for R0's near-perfect
+# Reddit scores (which carry "possible pretraining overlap").
+run_name: x_reddit_to_enron_neural
+run_category: EXPLORE
+hypothesis_id: X2
+dataset_config: packages/eval/textstyle_eval/datasets/configs/enron_email.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml
+eval_split: val
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+  - {id: E3, kind: star, params: {window_tokens: 384, min_window_fraction: 0.25}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

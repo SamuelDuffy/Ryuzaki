@@ -1,0 +1,4899 @@
+{
+ "artifact_schema_version": "1",
+ "primary": {
+  "definition": "TPR at FPR <= 5% on same-topic different-author pairs (CLAUDE.md)",
+  "metric_id_prefix": "tpr_at_fpr_0p05",
+  "negatives": "negative_same_topic"
+ },
+ "records": [
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 1548.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": 349.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.22545219638242894,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9579207041705761,
+    "ci_upper": 0.9786807153763413,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9692413209670906,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9091797839095509,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.09742120343839544,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.7478753541076487,
+    "ci_upper": 0.8788928124621656,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": 283.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8108882521489972,
+    "warnings": [
+     "achieved_fpr=0.0492077 (fp=59, n_neg=1199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 1548,
+    "numerator": 178.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.5100286532951289,
+    "warnings": [
+     "achieved_fpr=0.00917431 (fp=11, n_neg=1199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 748.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": 349.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.46657754010695185,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9158360765526795,
+    "ci_upper": 0.9621468563255459,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.941759843735413,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9356608701165031,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.14285714285714285,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.4956753319191731,
+    "ci_upper": 0.8205128205128205,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": 256.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.7335243553008596,
+    "warnings": [
+     "achieved_fpr=0.047619 (fp=19, n_neg=399)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 748,
+    "numerator": 167.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.4785100286532951,
+    "warnings": [
+     "achieved_fpr=0.0075188 (fp=3, n_neg=399)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": 349.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 349,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 749.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 349.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.465954606141522,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9733745251684826,
+    "ci_upper": 0.992228091543582,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9845988538681948,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.981513649856659,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.065,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8154761904761905,
+    "ci_upper": 0.9650171198047326,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 313.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8968481375358166,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=20, n_neg=400)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 268.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.7679083094555874,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=4, n_neg=400)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 749.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 349.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.465954606141522,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9679354353925934,
+    "ci_upper": 0.9911561152973576,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9812965616045846,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9768313460831859,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.0625,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.7908049166645155,
+    "ci_upper": 0.9649609439463117,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 323.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9255014326647565,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=20, n_neg=400)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 349.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 749,
+    "numerator": 218.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.6246418338108882,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=4, n_neg=400)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 806.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": 206.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.2555831265508685,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9745031211364119,
+    "ci_upper": 0.9934967429078704,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9859466019417477,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9573495471957543,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.06333333333333334,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8606766890186748,
+    "ci_upper": 0.975609756097561,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": 188.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.912621359223301,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=30, n_neg=600)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 806,
+    "numerator": 152.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.7378640776699029,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=6, n_neg=600)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 406.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 206.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5073891625615764,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9431156208090501,
+    "ci_upper": 0.9890464713644586,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9715776699029127,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9690917852076011,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.08737864077669899,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.6029394173937517,
+    "ci_upper": 0.9455512607911036,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 181.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8786407766990292,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 122.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.5922330097087378,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": 206.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 206,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 406.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 206.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5073891625615764,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9900751235374969,
+    "ci_upper": 0.9994122438500044,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9960436893203884,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9961180137992555,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.029126213592232997,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8964758939974458,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 201.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9757281553398058,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 181.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8786407766990292,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 406.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 206.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5073891625615764,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9750087042771545,
+    "ci_upper": 0.9981844276700337,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9902184466019418,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.988793671892306,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.045,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8894230769230769,
+    "ci_upper": 0.9951690821256038,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 200.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.970873786407767,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 206.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 185.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8980582524271845,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 742.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.192722371967655,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9977515011955079,
+    "ci_upper": 0.9999706954316803,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9992294850391679,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.996876750074985,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.01335559265442404,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9858130699088146,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 1.0,
+    "warnings": [
+     "achieved_fpr=0.048414 (fp=29, n_neg=599)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.986013986013986,
+    "warnings": [
+     "achieved_fpr=0.00834725 (fp=5, n_neg=599)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 342.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41812865497076024,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9967215835036144,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9989457778402502,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9985927259456917,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.01507537688442211,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.971830985915493,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 142.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.993006993006993,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 136.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.951048951048951,
+    "warnings": [
+     "achieved_fpr=0.00502513 (fp=1, n_neg=199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 343.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41690962099125367,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.99638081051847,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9993706293706294,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9990768445149785,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.006993006993006978,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 1.0,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 1.0,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 1.0,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 343.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41690962099125367,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9970755242549914,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9993706293706294,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9991102624347261,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.013986013986013957,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9853987762988408,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 1.0,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E2",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.986013986013986,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 1536.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": 346.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.22526041666666666,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9726497202392965,
+    "ci_upper": 0.9874175656442234,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9807572740078689,
+    "warnings": [
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9433978872936121,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.07514450867052025,
+    "warnings": [
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8199613095238095,
+    "ci_upper": 0.9325660250289844,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": 308.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8901734104046243,
+    "warnings": [
+     "achieved_fpr=0.0495798 (fp=59, n_neg=1190)",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 1536,
+    "numerator": 245.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.708092485549133,
+    "warnings": [
+     "achieved_fpr=0.0092437 (fp=11, n_neg=1190)",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 741.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": 346.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.4669365721997301,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9424863580201429,
+    "ci_upper": 0.975608481367295,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9610668032487012,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9574925615109793,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.10982658959537572,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.7105074107683,
+    "ci_upper": 0.8837460625963407,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": 280.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8092485549132948,
+    "warnings": [
+     "achieved_fpr=0.0481013 (fp=19, n_neg=395)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 741,
+    "numerator": 189.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.546242774566474,
+    "warnings": [
+     "achieved_fpr=0.00759494 (fp=3, n_neg=395)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": 346.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 346,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 742.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 346.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.46630727762803237,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9838388998441422,
+    "ci_upper": 0.9968387710357576,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9920520231213873,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9907773721905777,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.049132947976878616,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9002930462607882,
+    "ci_upper": 0.9883381924198251,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 329.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9508670520231214,
+    "warnings": [
+     "achieved_fpr=0.0479798 (fp=19, n_neg=396)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 304.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8786127167630058,
+    "warnings": [
+     "achieved_fpr=0.00757576 (fp=3, n_neg=396)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 745.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": 346.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.46442953020134226,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9804750505133976,
+    "ci_upper": 0.9948909072842274,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9890405203760847,
+    "warnings": [
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9871969250346156,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.05780346820809246,
+    "warnings": [
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8260743174924166,
+    "ci_upper": 0.9796541033741094,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": 323.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9335260115606936,
+    "warnings": [
+     "achieved_fpr=0.047619 (fp=19, n_neg=399)",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 346.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 745,
+    "numerator": 255.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.7369942196531792,
+    "warnings": [
+     "achieved_fpr=0.0075188 (fp=3, n_neg=399)",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 794.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": 203.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.25566750629722923,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9702782894328734,
+    "ci_upper": 0.9899973245323591,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9813541380143866,
+    "warnings": [
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9502163557506507,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.08629441624365482,
+    "warnings": [
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.7999754901960785,
+    "ci_upper": 0.9317073170731708,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": 178.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8768472906403941,
+    "warnings": [
+     "achieved_fpr=0.0490694 (fp=29, n_neg=591)",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 794,
+    "numerator": 140.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.6896551724137931,
+    "warnings": [
+     "achieved_fpr=0.00846024 (fp=5, n_neg=591)",
+     "12 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 399.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": 203.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5087719298245614,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9322467162900708,
+    "ci_upper": 0.9791185767681919,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9579521463757916,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.959824730910342,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.12315270935960587,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.6169051586726562,
+    "ci_upper": 0.895,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": 158.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.7783251231527094,
+    "warnings": [
+     "achieved_fpr=0.0459184 (fp=9, n_neg=196)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 399,
+    "numerator": 119.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.5862068965517241,
+    "warnings": [
+     "achieved_fpr=0.00510204 (fp=1, n_neg=196)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": 203.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 198,
+    "n_pairs": 203,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "3 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 399.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": 203.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5087719298245614,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9863738884141204,
+    "ci_upper": 0.999010877403517,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9946717603297476,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9948175812902984,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.04081632653061224,
+    "warnings": [
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9019607843137255,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": 197.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9704433497536946,
+    "warnings": [
+     "achieved_fpr=0.0459184 (fp=9, n_neg=196)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 199,
+    "n_pairs": 399,
+    "numerator": 181.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8916256157635468,
+    "warnings": [
+     "achieved_fpr=0.00510204 (fp=1, n_neg=196)",
+     "7 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 402.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": 203.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.5049751243781094,
+    "warnings": [
+     "descriptive statistic; direction not meaningful",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9797133289891901,
+    "ci_upper": 0.998179707160068,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9912864816694309,
+    "warnings": [
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9909825071755975,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.04522613065326633,
+    "warnings": [
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8145884897272618,
+    "ci_upper": 0.9953124999999999,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": 194.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9556650246305419,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 203.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 199,
+    "n_pairs": 402,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.6945812807881774,
+    "warnings": [
+     "achieved_fpr=0.00502513 (fp=1, n_neg=199)",
+     "4 unscored pair(s)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 742.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.192722371967655,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9895740529091668,
+    "ci_upper": 0.9987879325908523,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.995061699569212,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9817608746098827,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.028380634390651086,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9439935064935066,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.986013986013986,
+    "warnings": [
+     "achieved_fpr=0.048414 (fp=29, n_neg=599)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 742,
+    "numerator": 131.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.916083916083916,
+    "warnings": [
+     "achieved_fpr=0.00834725 (fp=5, n_neg=599)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 342.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41812865497076024,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9741060987287329,
+    "ci_upper": 0.9984255531552761,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9898091857890853,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9859340440358811,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.04895104895104896,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.8799798657718121,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 136.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.951048951048951,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 117.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8181818181818182,
+    "warnings": [
+     "achieved_fpr=0.00502513 (fp=1, n_neg=199)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 1.0,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 142,
+    "n_pairs": 143,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 343.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41690962099125367,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9938087557603688,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9979020979020979,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9971812112515243,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.013986013986013957,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9647887323943662,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 142.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.993006993006993,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.986013986013986,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "base_rate",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.base_rate@w1e-1",
+    "denominator": 343.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "Positive pair base rate",
+    "metric_id": "base_rate",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 143.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.41690962099125367,
+    "warnings": [
+     "descriptive statistic; direction not meaningful"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": 0.9936260538259238,
+    "ci_upper": 0.9997671178036485,
+    "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "ROC-AUC",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9974475524475525,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "pr_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.pr_auc@w1e-1",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "PR-AUC (average precision)",
+    "metric_id": "pr_auc",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.9966487055742554,
+    "warnings": [
+     "PR-AUC depends on positive prevalence; show it with base_rate"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "eer",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.eer@w1e-1",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": null,
+    "human_title": "Equal error rate",
+    "metric_id": "eer",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.025,
+    "warnings": []
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": 0.9342710527604957,
+    "ci_upper": 1.0,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 141.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.986013986013986,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  {
+   "comparator": "E3",
+   "key": "tpr_at_fpr_0p01",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 143.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.01",
+    "metric_id": "tpr_at_fpr_0p01",
+    "n_authors": 200,
+    "n_pairs": 343,
+    "numerator": 133.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": "c5c35b7aec8110e46d38f921f971df0e95fa1bbeb6d28683cbd23a12e7184c75",
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9300699300699301,
+    "warnings": [
+     "achieved_fpr=0.01 (fp=2, n_neg=200)"
+    ]
+   }
+  }
+ ],
+ "run_id": "r0_val_neural-1c1fdcc1-a64970ba"
+}

@@ -1,0 +1,34 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  },
+  {
+   "id": "E3",
+   "kind": "star",
+   "params": {
+    "min_window_fraction": 0.25,
+    "window_tokens": 384
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml",
+ "eval_split": "val",
+ "hypothesis_id": "R0-H2",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "VALIDATE",
+ "run_name": "r0_val_neural"
+}
