@@ -275,6 +275,10 @@ def test_comparison_rejects_different_pairs(run_dir: Path, tmp_path: Path) -> No
         write_comparison([run_dir, other.run_dir], [("E0", "E1")], tmp_path)
 
 
+def _unit(v: Any) -> Any:
+    return v / np.linalg.norm(v)
+
+
 def test_snorm_matches_hand_computation() -> None:
     from textstyle_core.encoders import MockEncoder
     from textstyle_core.encoders.pooling import pool
@@ -299,10 +303,9 @@ def test_snorm_matches_hand_computation() -> None:
     for top_k in (None, 3):
         sn = SNormScorer(inner, cohort, top_k)
         got = sn.score(a, b).raw_score
-        unit = lambda v: v / np.linalg.norm(v)  # noqa: E731
-        va = unit(pool(inner._embed(a), "mean"))
-        vb = unit(pool(inner._embed(b), "mean"))
-        coh = np.stack([unit(pool(inner._embed(c), "mean")) for c in cohort])
+        va = _unit(pool(inner._embed(a), "mean"))
+        vb = _unit(pool(inner._embed(b), "mean"))
+        coh = np.stack([_unit(pool(inner._embed(c), "mean")) for c in cohort])
         s = float(va @ vb)
 
         def stats(v: Any, coh: Any = coh, top_k: int | None = top_k) -> tuple[float, float]:
