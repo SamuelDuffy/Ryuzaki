@@ -30,6 +30,7 @@ Stratum = Literal[
     "negative_same_topic",
     "negative_length_matched",
     "negative_same_conversation",
+    "positive_random",
 ]
 STRATA: tuple[Stratum, ...] = (
     "positive_same_topic",
@@ -46,7 +47,10 @@ STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
     "negative_same_topic": "same_topic",
     "negative_length_matched": "length_matched",
     "negative_same_conversation": "same_conversation",
+    "positive_random": "positive_random",
 }
+# Opt-in strata (not in the default STRATA, so existing pair manifests are unchanged).
+# positive_random: for corpora without topic labels (e.g. email).
 
 
 class _Frozen(BaseModel):
@@ -216,6 +220,14 @@ class _SplitSampler:
         side_a = self._sample(pool, self.k)
         return side_a, self._sample_avoiding(pool, self.k, side_a)
 
+    def positive_random(self, a: str) -> Window | None:
+        """Two disjoint k-message samples of one author, side B avoiding A's conversations."""
+        pool = self.by_author[a]
+        if len(pool) < 2 * self.k:
+            return None
+        side_a = self._sample(pool, self.k)
+        return side_a, self._sample_avoiding(pool, self.k, side_a)
+
     def positive_cross_topic(self, a: str) -> Window | None:
         topics = self.by_author_topic[a]
         names = sorted(topics)
@@ -335,11 +347,12 @@ def sample_pairs(
                 for a in sampler.authors:
                     for _ in range(reps):
                         if positive:
-                            win = (
-                                sampler.positive_same_topic(a)
-                                if stratum == "positive_same_topic"
-                                else sampler.positive_cross_topic(a)
-                            )
+                            if stratum == "positive_same_topic":
+                                win = sampler.positive_same_topic(a)
+                            elif stratum == "positive_random":
+                                win = sampler.positive_random(a)
+                            else:
+                                win = sampler.positive_cross_topic(a)
                             got = (a, win) if win is not None else None
                         elif stratum == "negative_random":
                             got = sampler.negative_random(a)

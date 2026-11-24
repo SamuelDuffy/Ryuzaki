@@ -18,6 +18,7 @@ PairDifficulty = Literal[
     "same_conversation",
     "positive_same_topic",
     "positive_cross_topic",
+    "positive_random",
 ]
 
 

@@ -1,0 +1,20 @@
+# Enron email (CMU, May 2015 version). Approved 2026-11-23 (docs/dataset_cards/enron_email.md).
+# Used as an EXTERNAL cross-domain evaluation set: nothing is trained on Enron.
+# Authors are split 0/50/50: val is for cross-domain exploration; test is held back for a
+# future sealed external test (rule 2).
+dataset: enron_email
+source: data/raw/enron
+source_rights_decision_id: enron_email-approved-2026-11-23
+dataset_version: cmu-20150507
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 400
+split_fractions: {train: 0.0, val: 0.5, test: 0.5}
+pairs:
+  # Email has no topic labels: positives are positive_random (disjoint samples, side B
+  # avoiding side A's threads); same-conversation negatives use shared subject threads.
+  strata: [positive_random, negative_random, negative_length_matched, negative_same_conversation]
+  messages_per_side: [10, 25]
+  positives_per_author: 2
+  negatives_per_author: 2

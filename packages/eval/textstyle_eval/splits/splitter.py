@@ -114,7 +114,11 @@ def assign_authors(
     n_test = round(n * fr["test"])
     n_train = n - n_val - n_test
     if n_train < 0:
-        raise ValueError("fractions leave no room for the train split")
+        # Independent rounding of val and test can overshoot n (e.g. 0/0.5/0.5 with an odd
+        # count). Take the excess from test. This only triggers on overflow, so every split
+        # that was valid before keeps exactly the same assignment.
+        n_test += n_train
+        n_train = 0
     authors: dict[Split, tuple[str, ...]] = {
         "train": tuple(sorted(shuffled[:n_train])),
         "val": tuple(sorted(shuffled[n_train : n_train + n_val])),

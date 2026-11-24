@@ -90,3 +90,16 @@ and a no-text-in-outputs check.
 - ConvoKit adapter: optional `date_range: {from, to}` (from inclusive, to exclusive, UTC).
   It filters while streaming, before the audit, to bound memory. Utterances without a
   timestamp are dropped when a range is set, and are counted in the read warnings.
+
+## Enron adapter and fixes (2026-11-23)
+- `enron_email` adapter: sent folders only, kept when From = the mailbox owner's most
+  frequent address, quoted and forwarded blocks stripped (Outlook, Lotus, inline headers,
+  `>`), thread = normalized subject. Gated by its dataset card (approved 2026-11-23).
+- Splitter bug fixed: independent rounding of val and test could overshoot the author count
+  (e.g. 0/0.5/0.5 with an odd count) and raise. The excess now comes out of test. This only
+  triggers on overflow, so earlier splits are unchanged (regression test: 1336 authors →
+  936/200/200).
+- New opt-in stratum `positive_random` (difficulty `positive_random`) for corpora without
+  topic labels. It is not in the default STRATA, so existing pair manifests are unchanged.
+- First Enron build: 148 mailboxes, 123 eligible, split 0/62/61. 627 val pairs, including
+  88 same-conversation negatives at k=10 (via shared subject threads).

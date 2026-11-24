@@ -54,3 +54,36 @@ def test_same_conversation_pairs_share_conversations() -> None:
         assert ca <= shared and cb <= shared
         assert "c9" not in ca  # a's unshared conversation never used
     assert any(k.endswith("negative_same_conversation") for k in pm.shortfalls)  # c has no partner
+
+
+def test_splitter_zero_train_odd_count_does_not_overflow() -> None:
+    authors = [f"a{i}" for i in range(131)]
+    sm = assign_authors(
+        authors, dataset_id="x", seed=0, fractions={"train": 0.0, "val": 0.5, "test": 0.5}
+    )
+    sizes = {k: len(v) for k, v in sm.authors.items()}
+    assert sizes["train"] == 0 and sizes["val"] + sizes["test"] == 131
+    assert abs(sizes["val"] - sizes["test"]) <= 1
+
+
+def test_splitter_unchanged_for_normal_fractions() -> None:
+    authors = [f"a{i}" for i in range(1336)]
+    sm = assign_authors(authors, dataset_id="x", seed=13)
+    assert {k: len(v) for k, v in sm.authors.items()} == {"train": 936, "val": 200, "test": 200}
+
+
+def test_positive_random_is_opt_in_and_disjoint() -> None:
+    from textstyle_eval.pairs import STRATA
+
+    assert "positive_random" not in STRATA  # default manifests (e.g. R0) unchanged
+    msgs = _msgs()
+    sm = assign_authors(
+        ["a", "b", "c"], dataset_id="x", seed=0, fractions={"train": 0.0, "val": 1.0, "test": 0.0}
+    )
+    cfg = PairSamplerConfig(messages_per_side=(3,), strata=("positive_random",))
+    pm = sample_pairs(msgs, sm, cfg, seed=0)
+    assert {r.author_a for r in pm.pairs} == {"a", "c"}  # b has only 4 messages < 2k
+    for r in pm.pairs:
+        assert r.label == 1 and r.difficulty == "positive_random"
+        assert r.author_a == r.author_b
+        assert not set(r.message_ids_a) & set(r.message_ids_b)
