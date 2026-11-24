@@ -1,6 +1,6 @@
 # Dataset card: million_authors_corpus (MAC)
 
-Status: PENDING USER APPROVAL (approved | limited | rejected)
+Status: APPROVED (user decision 2026-11-23)
 
 Sources were checked on 2026-11-23. Nothing has been downloaded.
 
@@ -46,3 +46,9 @@ Wikipedia Dataset for Authorship Verification." Findings of ACL 2025, pp. 25997â
 [1] https://aclanthology.org/2025.findings-acl.1335/
 [2] https://zenodo.org/records/15538126 (license and file list read via the Zenodo API, 2026-11-23)
 [3] https://huggingface.co/datasets/Blablablab/MAC (license read via the HF API, 2026-11-23)
+
+## Rights decision
+- decision_id: `million_authors_corpus-approved-2026-11-23`
+- status: **approved** by the project owner on 2026-11-23
+- CLAUDE.md rules still apply: raw data stays in `data/` (gitignored); no text in logs,
+  artifacts or commits; results are reported as aggregates.

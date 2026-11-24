@@ -1,6 +1,6 @@
 # Dataset card: blog_authorship_corpus
 
-Status: PENDING USER APPROVAL (approved | limited | rejected)
+Status: APPROVED (user decision 2026-11-23)
 
 Sources were checked on 2026-11-23. Nothing has been downloaded.
 
@@ -35,3 +35,10 @@ The blogger ID is one blog. One person could run several blogs; that is unknown.
 ## Sources
 [1] https://u.cs.biu.ac.il/~koppel/BlogCorpus.htm
 [2] https://huggingface.co/datasets/blog_authorship_corpus
+
+## Rights decision
+- decision_id: `blog_authorship_corpus-approved-2026-11-23`
+- status: **approved** by the project owner on 2026-11-23
+- CLAUDE.md rules still apply: raw data stays in `data/` (gitignored); no text in logs,
+  artifacts or commits; results are reported as aggregates.
+- STAR results on this dataset stay labelled "trained on this dataset" (scientific validity, independent of rights).

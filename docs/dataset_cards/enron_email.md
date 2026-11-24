@@ -1,6 +1,6 @@
 # Dataset card: enron_email
 
-Status: PENDING USER APPROVAL (approved | limited | rejected)
+Status: APPROVED (user decision 2026-11-23)
 
 Sources were checked on 2026-11-23. Nothing has been downloaded.
 
@@ -48,3 +48,9 @@ management of Enron**. Download: `enron_mail_20150507.tar.gz`, about 1.7 GB. [1]
 [1] https://www.cs.cmu.edu/~enron/
 [2] https://en.wikipedia.org/wiki/Enron_Corpus
 [3] https://wstyler.ucsd.edu/enronsent/ ; https://huggingface.co/datasets/intellekthq/enron-ferc-pst
+
+## Rights decision
+- decision_id: `enron_email-approved-2026-11-23`
+- status: **approved** by the project owner on 2026-11-23
+- CLAUDE.md rules still apply: raw data stays in `data/` (gitignored); no text in logs,
+  artifacts or commits; results are reported as aggregates.
