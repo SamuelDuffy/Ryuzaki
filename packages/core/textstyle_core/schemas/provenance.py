@@ -36,6 +36,10 @@ class RunManifest(BaseModel):
     torch_version: str | None = None
     hardware_summary: str | None = None
     dataset_source: str | None = None
+    # Cross-domain runs: where comparators were FIT (train split), when it differs from
+    # dataset_source (where pairs were evaluated).
+    fit_dataset_source: str | None = None
+    fit_split_manifest_hash: str | None = None
     dataset_version: str | None = None
     source_rights_decision_id: str | None = None
     raw_data_hash_or_approved_fingerprint: str | None = None

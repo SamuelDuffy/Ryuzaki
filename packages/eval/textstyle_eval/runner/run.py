@@ -64,6 +64,13 @@ def _torch_version() -> str | None:
     return str(getattr(mod, "__version__", None)) if mod else None
 
 
+def _build_dataset(path: Path, base_dir: Path) -> tuple[Any, Any]:
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    adapter = make_adapter(cfg, base_dir)
+    adapter.build_corpora(cfg, int(cfg["seed"]))
+    return adapter, adapter.build_result
+
+
 def run_benchmark(
     config: RunConfig,
     *,
@@ -71,22 +78,31 @@ def run_benchmark(
     artifacts_root: Path,
     cache_dir: Path,
 ) -> RunResult:
-    ds_cfg_path = base_dir / config.dataset_config
-    ds_cfg = yaml.safe_load(ds_cfg_path.read_text(encoding="utf-8"))
-    adapter = make_adapter(ds_cfg, base_dir)
-    seed = int(ds_cfg["seed"])
-    adapter.build_corpora(ds_cfg, seed)
-    built = adapter.build_result
+    adapter, built = _build_dataset(base_dir / config.dataset_config, base_dir)
+    seed = built.split_manifest.seed
     pm, sm = built.pair_manifest, built.split_manifest
+    if config.fit_dataset_config is not None:
+        fit_adapter, fit_built = _build_dataset(base_dir / config.fit_dataset_config, base_dir)
+    else:
+        fit_adapter, fit_built = adapter, built
 
     cfg_hash = hashlib.sha256(config.model_dump_json().encode()).hexdigest()
-    run_id = f"{config.run_name}-{cfg_hash[:8]}-{pm.manifest_hash[:8]}"
+    # Same-dataset runs keep the original ID scheme (pair manifest hash), so earlier runs
+    # stay reproducible; cross-domain runs also hash the fit dataset's split manifest.
+    data_hash = (
+        pm.manifest_hash
+        if config.fit_dataset_config is None
+        else hashlib.sha256(
+            (pm.manifest_hash + fit_built.split_manifest.manifest_hash).encode()
+        ).hexdigest()
+    )
+    run_id = f"{config.run_name}-{cfg_hash[:8]}-{data_hash[:8]}"
     run_dir = artifacts_root / "runs" / run_id
     if run_dir.exists():
         raise FileExistsError(f"run {run_id} already exists; runs are immutable")
 
     by_id = {m.message_id: m for m in built.messages}
-    train = [m for m in built.messages if m.split == "train"]
+    train = [m for m in fit_built.messages if m.split == "train"]
     records = [r for r in pm.pairs if r.split == config.eval_split]
     salt = pm.manifest_hash
 
@@ -94,7 +110,7 @@ def run_benchmark(
     timings: dict[str, Any] = {}
     revisions: dict[str, str] = {}
     for ccfg in config.comparators:
-        comp = build_comparator(ccfg, train, adapter.dataset_id, cache_dir)
+        comp = build_comparator(ccfg, train, fit_adapter.dataset_id, cache_dir)
         revisions.update(comp.revisions)
         revisions[ccfg.id] = comp.version
         lat: list[float] = []
@@ -171,6 +187,8 @@ def run_benchmark(
         torch_version=_torch_version(),
         hardware_summary=f"{platform.system()} {platform.machine()}",
         dataset_source=adapter.dataset_id,
+        fit_dataset_source=fit_adapter.dataset_id,
+        fit_split_manifest_hash=fit_built.split_manifest.manifest_hash,
         dataset_version=adapter.dataset_version,
         source_rights_decision_id=adapter.source_rights_decision_id,
         raw_data_hash_or_approved_fingerprint=sm.input_fingerprint or None,

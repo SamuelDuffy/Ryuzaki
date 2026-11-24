@@ -36,6 +36,9 @@ class RunConfig(_Strict):
     hypothesis_id: str | None = None
     dataset_config: Path
     """A W1-F dataset config (datasets/configs/*.yaml), resolved against base_dir."""
+    fit_dataset_config: Path | None = None
+    """Cross-domain: fit comparators on THIS dataset's train split instead (e.g. Reddit),
+    then evaluate pairs from `dataset_config`. None = fit and evaluate on the same dataset."""
     eval_split: Split = "val"
     comparators: tuple[ComparatorConfig, ...] = Field(min_length=1)
     max_fprs: tuple[float, ...] = (0.05, 0.01)

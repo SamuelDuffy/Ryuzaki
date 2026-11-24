@@ -204,3 +204,26 @@ def test_real_encoders_through_runner(tmp_path: Path) -> None:
     assert all(t["cache"][0]["misses"] == 0 for t in t2.values())
     a = pd.read_parquet(res2.run_dir / "predictions.parquet")
     pd.testing.assert_frame_equal(a, df)
+
+
+def test_cross_domain_fit_dataset(tmp_path: Path) -> None:
+    """Comparators fit on another dataset's train split; pairs come from dataset_config."""
+    import yaml
+
+    other = tmp_path / "synthetic_seed7.yaml"
+    cfg = yaml.safe_load((ROOT / DATASET).read_text())
+    cfg["seed"] = 7
+    cfg["source"] = str(ROOT / cfg["source"])
+    other.write_text(yaml.safe_dump(cfg))
+    run = _config(run_name="xdom", fit_dataset_config=str(other))
+    res = run_benchmark(run, base_dir=ROOT, artifacts_root=tmp_path, cache_dir=tmp_path)
+    assert verify_run(res.run_dir) == []
+    m = json.loads((res.run_dir / "manifest.json").read_text())
+    assert m["fit_dataset_source"] == "synthetic_fixture"
+    assert m["fit_split_manifest_hash"] != m["split_manifest_hash"]  # different seed
+    same = run_benchmark(
+        _config(run_name="xdom"), base_dir=ROOT, artifacts_root=tmp_path, cache_dir=tmp_path
+    )
+    assert same.run_id != res.run_id
+    m2 = json.loads((same.run_dir / "manifest.json").read_text())
+    assert m2["fit_split_manifest_hash"] == m2["split_manifest_hash"]
