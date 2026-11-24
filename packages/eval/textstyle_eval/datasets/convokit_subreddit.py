@@ -112,6 +112,7 @@ class ConvoKitSubredditAdapter(BaseAdapter):
                         message_id=uid,
                         author_id=str(speaker),
                         conversation_id=str(conv) if conv else None,
+                        reply_to_id=str(rec["reply_to"]) if rec.get("reply_to") else None,
                         platform="reddit",
                         timestamp_utc=ts,
                         text=rec["text"],

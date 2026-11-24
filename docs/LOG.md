@@ -24,9 +24,18 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
-### In progress
-- **X3:** community adaptation. Refit E0/E1 on Enron's own unlabelled text and compare with
-  Reddit-fit models on identical Enron pairs.
+### X3: simple community adaptation didn't help (`experiments/notes/X3.md`)
+- Refitting char n-grams and stylometry on Enron's own text (about 40 background people) was
+  no better than the Reddit fit, and slightly worse for char n-grams.
+- Likely cause: too little community text to re-estimate thousands of weights.
+- Next adaptation to try: cohort normalization on LUAR scores.
+
+### Data model documented (`docs/DATA_MODEL.md`)
+- One canonical message record for every platform. Adapters are the only platform-specific
+  code, and models are swappable.
+- Added `reply_to_id` (reply structure) to the contract; it is filled in for Reddit.
+- Per-platform cleaning checklist covers email, Reddit, Discord, SMS and Wikipedia, including
+  why replies matter and the autocorrect caveat for phones.
 
 ### Rule-8 model comparisons (`artifacts/comparisons/cmp-983ecd149455`)
 - New tool `scripts/compare_runs.py`: a paired bootstrap on identical pairs, written as a

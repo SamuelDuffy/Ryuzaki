@@ -1,0 +1,1825 @@
+{
+ "comparison_id": "cmp-80c16882fd1b",
+ "results": [
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.10900974025974028,
+    "ci_upper": 0.11249999999999999,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 578,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.0,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.059991087378191824,
+    "ci_upper": -0.0074416074859072565,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 578,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.03227848101265818,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1587618670886075,
+    "ci_upper": 0.29025042975464915,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=996; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 250,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.120253164556962,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.06518608167012681,
+    "ci_upper": 0.053475939882189905,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 250,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.004471656576774952,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1125591216216215,
+    "ci_upper": 0.08336038961038962,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.025316455696202556,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.05705820369501778,
+    "ci_upper": -0.0064043209876544155,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.03214726767520837,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.15385802469135804,
+    "ci_upper": 0.09259259259259267,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03164556962025311,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.0740187795129656,
+    "ci_upper": -0.019154386735493783,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.04800864464340848,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.3414634146341463,
+    "ci_upper": -0.02439024390243899,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 300,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.18292682926829268,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.1123279114405797,
+    "ci_upper": -0.036635663916251664,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 300,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.07456925486686072,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 82,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 82,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.2926829268292683,
+    "ci_upper": 0.1515243902439019,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=984; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 136,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.09756097560975613,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.11101872002048198,
+    "ci_upper": 0.012646895787139734,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=998; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 136,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.04855465221318889,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.40243902439024387,
+    "ci_upper": -0.04878048780487809,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.2926829268292683,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.12358472400513497,
+    "ci_upper": -0.03002244609402636,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.07436049970255787,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.3536585365853659,
+    "ci_upper": 0.08536585365853658,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.2682926829268293,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.13158553398493544,
+    "ci_upper": -0.0497363535854389,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.09190957763236163,
+    "warnings": []
+   },
+   "verdict": "B_better"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1578947368421053,
+    "ci_upper": 0.13888888888888884,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 278,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.0,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.031218232157538484,
+    "ci_upper": 0.016879454057617812,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 278,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.0052110474205318,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 76,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 76,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=830; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 114,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.052631578947368474,
+    "warnings": [
+     "no CI: only 830/1000 replicates estimable (< min_valid_fraction 0.95)"
+    ]
+   },
+   "verdict": "no_ci"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=949; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 114,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.021468144044321513,
+    "warnings": [
+     "no CI: only 949/1000 replicates estimable (< min_valid_fraction 0.95)"
+    ]
+   },
+   "verdict": "no_ci"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.15392857142857136,
+    "ci_upper": 0.125,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03947368421052633,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.026811027063043072,
+    "ci_upper": 0.015770927177177235,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.004492939666238871,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.21625952875952872,
+    "ci_upper": 0.11842105263157898,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.02631578947368418,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E0e",
+   "b": "E0r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.05124782205614891,
+    "ci_upper": 0.006087504758279391,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.018292682926829396,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1234172077922078,
+    "ci_upper": 0.10126582278481011,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 578,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.01898734177215189,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.023591079066814794,
+    "ci_upper": 0.013450692414957182,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 578,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.003902953586497726,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.2075100339610991,
+    "ci_upper": 0.11184210526315785,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=996; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 250,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.0949367088607595,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.03520475162709143,
+    "ci_upper": 0.029916130514705656,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 250,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.0017198679141442463,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1283227848101265,
+    "ci_upper": 0.19377637987012986,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.025316455696202556,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.015235141604760704,
+    "ci_upper": 0.03083351059004238,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.007139549243593835,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.1709349117049538,
+    "ci_upper": 0.09615384615384615,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.025316455696202556,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.04780979339500998,
+    "ci_upper": 0.01102288281893548,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 322,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=all|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.016170114232787913,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.18323170731707292,
+    "ci_upper": 0.15853658536585366,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 300,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03658536585365854,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.02450792419440637,
+    "ci_upper": 0.02908291997457523,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 300,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.0033005146565225907,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 82,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 82,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.20731707317073172,
+    "ci_upper": 0.17073170731707313,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=984; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 136,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.012195121951219468,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.06708623693379796,
+    "ci_upper": 0.05402746464439432,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=998; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 136,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.0049683830171634025,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.012195121951219523,
+    "ci_upper": 0.2682926829268293,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.13414634146341464,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.006709975120675254,
+    "ci_upper": 0.05677822414687831,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": 0.023497917906008414,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.24390243902439027,
+    "ci_upper": 0.15853658536585366,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03658536585365854,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.0604839451132775,
+    "ci_upper": 0.030599255176290578,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 164,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=10|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.011451516954193885,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.25016025641025624,
+    "ci_upper": 0.12170608108108104,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 278,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03947368421052633,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.03965016026089957,
+    "ci_upper": 0.013088204846946316,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 278,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.012050547159979219,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 76,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: FPR budget allows 0 false positives out of 0 negatives < min_allowed_false_positives 1"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 76,
+    "numerator": null,
+    "result_status": "insufficient",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_same_topic",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": null,
+    "warnings": [
+     "insufficient: A status=insufficient, B status=insufficient",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2",
+     "insufficient: negative pairs 0 < min_negative_pairs 10",
+     "insufficient: negative authors 0 < min_negative_authors 2"
+    ]
+   },
+   "verdict": "insufficient"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=830; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 114,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.01315789473684209,
+    "warnings": [
+     "no CI: only 830/1000 replicates estimable (< min_valid_fraction 0.95)"
+    ]
+   },
+   "verdict": "no_ci"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=949; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 38,
+    "n_pairs": 114,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_same_conversation",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.001038781163435032,
+    "warnings": [
+     "no CI: only 949/1000 replicates estimable (< min_valid_fraction 0.95)"
+    ]
+   },
+   "verdict": "no_ci"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.2692307692307692,
+    "ci_upper": 0.2564102564102564,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.05263157894736842,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.040510235234049737,
+    "ci_upper": 0.027832330726969588,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_random",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.006258023106546773,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "tpr_at_fpr_0p05",
+   "record": {
+    "ci_lower": -0.3333333333333333,
+    "ci_upper": 0.13157894736842102,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.13157894736842107,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  },
+  {
+   "a": "E1e",
+   "b": "E1r",
+   "key": "roc_auc",
+   "record": {
+    "ci_lower": -0.0715545696808189,
+    "ci_upper": 0.015664448282869323,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in ROC-AUC",
+    "metric_id": "roc_auc__diff_a_minus_b",
+    "n_authors": 41,
+    "n_pairs": 158,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_distance | B: uncalibrated_distance",
+    "slice": "mps=25|neg=negative_length_matched",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.022946084724005278,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "verdict": "inconclusive"
+  }
+ ],
+ "spec": {
+  "ci_level": 0.95,
+  "inputs": [
+   {
+    "comparators": [
+     "E0r",
+     "E1r"
+    ],
+    "pair_manifest_hash": "3da179c38367a1522f39a05b7886a3c40183c45fed9a7b1deca9d2083bf9d41b",
+    "predictions_sha256": "c78eec57f1f3661064782b5183faf3a8f5e8a59a3711b702f52aeaf6f5da2a11",
+    "run_id": "x3_enron_adapt_redditfit-edd919a1-49daa169"
+   },
+   {
+    "comparators": [
+     "E0e",
+     "E1e"
+    ],
+    "pair_manifest_hash": "3da179c38367a1522f39a05b7886a3c40183c45fed9a7b1deca9d2083bf9d41b",
+    "predictions_sha256": "003a52c680aef663649043536b905879899214da39f89bf796a4b9aab43a56d1",
+    "run_id": "x3_enron_adapt_enronfit-3fa90c78-b3a5cb51"
+   }
+  ],
+  "n_resamples": 1000,
+  "pairs": [
+   [
+    "E0e",
+    "E0r"
+   ],
+   [
+    "E1e",
+    "E1r"
+   ]
+  ],
+  "seed": 0,
+  "version": "1"
+ }
+}

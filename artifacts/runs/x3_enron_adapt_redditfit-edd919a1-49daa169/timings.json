@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x3_enron_adapt_redditfit-edd919a1-49daa169",
+ "timings": {
+  "E0r": {
+   "cache": [],
+   "n_pairs": 578,
+   "p50_ms": 11.727208038792014,
+   "p95_ms": 29.694779508281496,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1r": {
+   "cache": [],
+   "n_pairs": 578,
+   "p50_ms": 6.405062507838011,
+   "p95_ms": 13.531564315780995,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

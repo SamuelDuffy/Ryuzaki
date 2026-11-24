@@ -1,0 +1,14 @@
+# X3a: fit on Reddit (no adaptation).
+# Evaluated on Enron val pairs of the adaptation split (identical pairs for X3a and X3b ->
+# paired comparison). Background authors (train) are disjoint from val; test stays sealed.
+run_name: x3_enron_adapt_redditfit
+run_category: EXPLORE
+hypothesis_id: X3
+dataset_config: packages/eval/textstyle_eval/datasets/configs/enron_email_adapt.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml
+eval_split: val
+comparators:
+  - {id: E0r, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1r, kind: stylometry}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

@@ -32,6 +32,8 @@ class Message(_Frozen):
     message_id: str = Field(min_length=1)
     author_id: str = Field(min_length=1)
     conversation_id: str | None = None
+    reply_to_id: str | None = None
+    """ID of the message this one replies to (thread structure), when the source provides it."""
     platform: str = Field(min_length=1)
     timestamp_utc: datetime | None = None
     text: str = Field(repr=False)
