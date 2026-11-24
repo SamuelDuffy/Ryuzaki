@@ -1,0 +1,120 @@
+# TextStyle: project log
+
+A plain-language record of what was done, why, and where to find it, newest first.
+Numbers here are copied from verified run artifacts. Each experiment links its notes file,
+which links the exact run directory.
+
+**Quick map**
+- Rules: `CLAUDE.md` · plan: `TASKS.md` · design: `docs/OUTLINE.md`
+- Per-task notes: `docs/notes/` · paper digests: `docs/references/` · dataset cards:
+  `docs/dataset_cards/` · parked ideas and plans: `docs/backlog/`
+- Experiments: `experiments/notes/` (R0, X1, …) · run outputs: `artifacts/runs/` ·
+  model comparisons: `artifacts/comparisons/`
+- Repo: https://github.com/SamuelDuffy/Ryuzaki (private)
+
+---
+
+## 2026-11-23 (evening): first real results, cross-domain tests
+
+### In progress
+- **X2:** LUAR and STAR on Enron email (data neither model was trained on). This tests whether
+  LUAR's near-perfect Reddit score generalizes.
+- **X3:** community adaptation. Refit E0/E1 on Enron's own unlabelled text and compare with
+  Reddit-fit models on identical Enron pairs.
+
+### Rule-8 model comparisons (`artifacts/comparisons/cmp-983ecd149455`)
+- New tool `scripts/compare_runs.py`: a paired bootstrap on identical pairs, written as a
+  verifiable artifact.
+- R0 verdicts (TPR@5% FPR, same-topic negatives):
+  - LUAR beats char n-grams: +0.33 [0.19, 0.47] at 25 messages.
+  - LUAR vs STAR: inconclusive.
+  - char n-grams vs stylometry: inconclusive (keep the simpler one).
+
+### X1/X1b: Reddit-fit baselines tested on Enron emails (`experiments/notes/X1.md`)
+- Both baselines transfer from Reddit to email (ROC-AUC 0.95 / 0.84 vs random negatives).
+- Different people in the same email thread are harder (~0.70–0.76).
+- **Retraction:** the first run suggested char n-grams "collapse" inside threads. It was an
+  artifact of email signatures. The Enron adapter now strips each person's repeated
+  signature block, and the effect disappeared.
+
+### Enron dataset added (approved)
+- Adapter reads sent mail only and keeps messages from the mailbox owner. It strips quoted
+  replies, forwards and signatures. Subject lines become thread IDs.
+- 123 usable authors: 62 for exploration, 61 sealed for a final test.
+- Fixed a splitter bug (it crashed on odd author counts with a 50/50 split) without changing
+  earlier splits.
+- Added a `positive_random` pair type for data without topic labels.
+
+### R0: first real benchmark on Reddit (`experiments/notes/R0.md`)
+- Data: 8 subreddits (Coffee, woodworking, chess, Fishing, camping, fountainpens, knitting,
+  gardening), Jan–Mar 2018.
+  - 1,336 authors split 936 / 200 / 200. Only validation was scored; test is untouched.
+  - The originally proposed subreddits were 6.9 GB compressed, so smaller ones were chosen
+    (~1.1 GB).
+- Main metric: TPR at FPR <= 5% on same-topic pairs.
+  - With 25 messages per side: char n-grams 0.66, stylometry 0.60, LUAR 0.99, STAR 0.95.
+  - With 10 messages per side, all drop: 0.43 / 0.22 / 0.88 / 0.78.
+- **Caveat:** LUAR/STAR were very likely trained on these same Reddit users, so their scores
+  are probably inflated (memorization). Enron (X2) is the real test.
+- Char n-grams lean on topic (they drop when negatives share a subreddit). Stylometry doesn't.
+
+### Dataset research and approvals (`docs/dataset_cards/`)
+- Approved: ConvoKit Reddit (limited), StyleEmbeddingData (limited), Enron, Million Authors
+  Corpus (Wikipedia), Blog Authorship Corpus.
+- Aston 100 Idiolects (the forensic-style dataset with the same people across texts, emails
+  and speech) requires an application by the owner. See `aston_100_idiolects.md`.
+
+### State-of-the-art check (STEB 2026 benchmark)
+- On authorship verification, STAR (2023) and LUAR (2021) are still the top open models.
+- Big general embedders and LLMs do worse, because they match topic and meaning, not style.
+
+### Plans recorded (`docs/backlog/`)
+- `community-adaptive-verification.md`: the main lab experiment. Adapt to any community
+  without labels: refit on its text, cohort normalization, self-calibration.
+  - Scope recommendation: verify specific pairs; no "search everyone" mode.
+- `community-homogeneity.md`: people in tight communities write alike, which risks false
+  matches.
+- `idiolect-features.md`: "pet words" as a feature. It carries topic risk.
+- Time drift: measure accuracy by time gap rather than just favouring recent text (R0
+  follow-ups).
+
+---
+
+## 2026-11-23 (afternoon): paper digests and model fixes
+
+- Read the LUAR, Wegmann 2022 and STAR papers. Digests with page citations are in
+  `docs/references/`. Local PDFs are in `data/papers/` (gitignored).
+- **STAR bug found and fixed:** the model card says to use RoBERTa's pooler, but STAR's
+  published pooler weights are an untouched random init (std 0.01997, all-zero bias). The
+  adapter now averages the last layer, as the authors' training code does, and joins messages
+  with blank lines as in STAR's training.
+- **LUAR:** windows are capped at 16 messages (its training regime). Longer windows are split
+  and averaged, which is tested.
+- Core: parser version constant; quality reports now include corpus statistics.
+
+## 2026-11-23 (afternoon): W2-A benchmark runner (`docs/notes/W2-A.md`)
+- One command goes from config to scored pairs to result files with checksums.
+- `scripts/verify_artifacts.py` recomputes every number from the saved predictions. Tampering
+  is caught.
+- Runs are reproducible byte for byte. Author IDs are hashed, no message text is stored, and
+  the test split is locked except for a sealed run.
+- Cross-domain mode: fit on one dataset, evaluate on another.
+
+---
+
+## 2026-11-23 (morning): Waves 0 and 1 (foundations)
+
+- **W0:** repo skeleton, shared data contracts that enforce the CLAUDE.md rules, `make check`,
+  CI.
+- **W1** (eight parallel agents plus two integration passes), each with notes in `docs/notes/`:
+  - A: synthetic test data, 40 fictional personas.
+  - B: chat parsing, cleaning and quality checks.
+  - C: 41 stylometric features.
+  - D: char n-gram baseline and LUAR/STAR adapters.
+  - E: metrics library with author-grouped confidence intervals.
+  - F: dataset loaders, author-disjoint splits and pair sampling.
+  - G: API. H: web UI with a demo mode. I: async worker and AWS stack (never deployed).
+- Approvals given: LUAR/STAR model code, both Reddit datasets (limited).
+- Tooling: Node and `gh` installed locally. GitHub repo `SamuelDuffy/Ryuzaki` created
+  (private). CI is green.
+- Standing rule: **no paid actions without your explicit OK.**
