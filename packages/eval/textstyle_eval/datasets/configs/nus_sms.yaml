@@ -1,0 +1,23 @@
+# NUS SMS Corpus, English, 2015.03.09 release (CC BY 4.0). Approved 2026-11-24
+# (docs/dataset_cards/nus_sms_corpus.md). External SMS test: nothing is trained on it.
+# Authors split 0/50/50: val for exploration, test sealed.
+dataset: nus_sms_corpus
+source: data/raw/nus_sms
+source_rights_decision_id: nus_sms_corpus-approved-2026-11-24
+dataset_version: nus-sms-en-2015.03.09
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 200
+  # Keep independent short replies ("ok", "haha") from different people: common style,
+  # not copy-paste. Longer exact copies (forwards, chain messages) are still removed.
+  exact_dup_min_chars: 20
+split_fractions: {train: 0.0, val: 0.5, test: 0.5}
+pairs:
+  # No topic labels; same-recipient negatives are negligible (2 senders share recipients).
+  # positive_random's side B prefers other recipients (audience shift).
+  strata: [positive_random, negative_random, negative_length_matched]
+  messages_per_side: [10, 25, 50]
+  questioned_sizes: [1, 3, 5, 10]
+  positives_per_author: 2
+  negatives_per_author: 2

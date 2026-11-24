@@ -103,3 +103,17 @@ and a no-text-in-outputs check.
   topic labels. It is not in the default STRATA, so existing pair manifests are unchanged.
 - First Enron build: 148 mailboxes, 123 eligible, split 0/62/61. 627 val pairs, including
   88 same-conversation negatives at k=10 (via shared subject threads).
+
+## NUS SMS adapter and audit option (2026-11-24)
+- `nus_sms_corpus` adapter for the 2015.03.09 English XML release (CC BY 4.0). The file was
+  taken from the corpus author's GitHub (kite1988), and its MD5 matches the official
+  ScholarBank@NUS checksum `8b3e0d6496fbb5d9925df4a4d6a43178`. ScholarBank downloads need
+  a login.
+- The release **reuses message ids** across collection batches (10,117 ids appear twice, always
+  with different senders and texts), so message_id = id + hashed sender. The first version
+  wrongly dropped those 10k messages as duplicates; the bug was caught by inspecting counts.
+- New `AuditConfig.exact_dup_min_chars` (default 0 = old behaviour, so existing datasets are
+  byte-identical; synthetic pair hash checked). Texts shorter than it are exempt from exact
+  AND near-duplicate removal, so independent short replies ("ok") from different people are
+  kept. NUS uses 20.
+- NUS build: 343 senders, 94 eligible (47 val / 47 test), 3,824 val pairs.

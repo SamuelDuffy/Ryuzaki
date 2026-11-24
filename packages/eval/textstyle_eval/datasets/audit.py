@@ -52,6 +52,11 @@ class AuditConfig:
     # Texts with fewer shingles than this are checked for exact duplicates only:
     # MinHash on a handful of shingles is noise.
     near_dup_min_shingles: int = 10
+    # Texts whose normalized length is below this are exempt from EXACT-duplicate removal.
+    # 0 (default) = remove every exact duplicate (original behaviour, keeps existing datasets
+    # identical). For SMS/chat, set it so independent short replies ("ok", "haha") from
+    # different people are kept: they are common style, not copy-paste spam.
+    exact_dup_min_chars: int = 0
     bot_pattern: str = DEFAULT_BOT_PATTERN
     excluded_authors: frozenset[str] = DEFAULT_EXCLUDED_AUTHORS
 
@@ -81,7 +86,10 @@ class NearDuplicateIndex:
         )
 
     def minhash(self, text: str) -> MinHash | None:
-        sh = _shingles(normalize_text(text), self._config.shingle_size)
+        norm = normalize_text(text)
+        if len(norm) < self._config.exact_dup_min_chars:
+            return None  # exempt short texts from near-dup removal too (see exact_dup_min_chars)
+        sh = _shingles(norm, self._config.shingle_size)
         if len(sh) < self._config.near_dup_min_shingles:
             return None
         mh = MinHash(num_perm=self._config.near_dup_num_perm, seed=1)
@@ -94,6 +102,10 @@ class NearDuplicateIndex:
         return hits
 
 
+def exact_dup_eligible(text: str, config: AuditConfig) -> bool:
+    return len(normalize_text(text)) >= config.exact_dup_min_chars
+
+
 def find_near_duplicate_pairs(
     messages: Sequence[Message], config: AuditConfig | None = None
 ) -> list[tuple[str, str]]:
@@ -103,11 +115,12 @@ def find_near_duplicate_pairs(
     seen_exact: dict[str, str] = {}
     pairs: list[tuple[str, str]] = []
     for m in sorted(messages, key=lambda x: x.message_id):
-        fp = text_fingerprint(m.text)
-        if fp in seen_exact:
-            pairs.append((seen_exact[fp], m.message_id))
-            continue
-        seen_exact[fp] = m.message_id
+        if exact_dup_eligible(m.text, cfg):
+            fp = text_fingerprint(m.text)
+            if fp in seen_exact:
+                pairs.append((seen_exact[fp], m.message_id))
+                continue
+            seen_exact[fp] = m.message_id
         mh = index.minhash(m.text)
         if mh is None:
             continue
@@ -153,11 +166,12 @@ def audit_messages(
         if normalize_text(m.text) in PLACEHOLDER_TEXTS:
             n_placeholder += 1
             continue
-        fp = text_fingerprint(m.text)
-        if fp in seen_exact:
-            n_exact += 1
-            continue
-        seen_exact.add(fp)
+        if exact_dup_eligible(m.text, cfg):
+            fp = text_fingerprint(m.text)
+            if fp in seen_exact:
+                n_exact += 1
+                continue
+            seen_exact.add(fp)
         mh = index.minhash(m.text)
         if mh is not None and index.query_then_insert(m.message_id, mh):
             n_near += 1
