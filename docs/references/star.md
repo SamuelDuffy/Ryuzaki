@@ -35,11 +35,8 @@ appendix were not read.
 ## Pooling discrepancy (RESOLVED 2026-11-23)
 - **The paper (§4.3)** says the embedding is a **weighted average of token embeddings, then a
   dense layer with no activation**.
-- **Our adapter (`encoders/star.py`)** follows the **model card** and uses RoBERTa's
-  `pooler_output`: dense + **tanh** on the `<s>` token. The checkpoint contains pooler weights,
-  and the adapter refuses to load if they are missing.
-- These are different operations. The published checkpoint and its card may differ from the
-  paper's description, for example a later revision.
+- **The model card** suggests RoBERTa's `pooler_output` (dense + **tanh** on the `<s>`
+  token), and our adapter originally followed it (W1-D).
 - **What the checks found:**
   - **The pooler is an untouched random init.** The published `pooler.dense` weight has std
     0.01997 (HF init is 0.02), and its bias is exactly zero. roberta-large ships no pooler
