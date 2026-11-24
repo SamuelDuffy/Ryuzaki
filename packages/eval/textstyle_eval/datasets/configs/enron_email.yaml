@@ -5,7 +5,7 @@
 dataset: enron_email
 source: data/raw/enron
 source_rights_decision_id: enron_email-approved-2026-11-23
-dataset_version: cmu-20150507
+dataset_version: cmu-20150507+adapter-2  # adapter-2: per-author signature stripping
 seed: 13
 audit:
   min_messages: 40

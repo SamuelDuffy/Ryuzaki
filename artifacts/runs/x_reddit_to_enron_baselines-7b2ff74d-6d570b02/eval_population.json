@@ -1,0 +1,23 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 62,
+ "n_pairs": 852,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_length_matched": 1,
+  "test:k10:negative_same_conversation": 38,
+  "test:k25:negative_length_matched": 2,
+  "test:k25:negative_same_conversation": 84,
+  "test:k25:positive_random": 6,
+  "train:k10:negative_length_matched": 2,
+  "train:k10:negative_random": 2,
+  "train:k10:negative_same_conversation": 2,
+  "train:k25:negative_length_matched": 2,
+  "train:k25:negative_random": 2,
+  "train:k25:negative_same_conversation": 2,
+  "val:k10:negative_same_conversation": 48,
+  "val:k25:negative_same_conversation": 88,
+  "val:k25:positive_random": 4
+ },
+ "run_id": "x_reddit_to_enron_baselines-7b2ff74d-6d570b02",
+ "split": "val"
+}

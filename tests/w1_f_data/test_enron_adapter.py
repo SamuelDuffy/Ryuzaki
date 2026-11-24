@@ -80,3 +80,25 @@ def test_enron_is_gated(tmp_path: Path) -> None:
         make_adapter(cfg, Path("/"))
     cfg["source_rights_decision_id"] = "ok"
     assert isinstance(make_adapter(cfg, Path("/")), EnronEmailAdapter)
+
+
+def test_repeated_signature_blocks_are_stripped() -> None:
+    from textstyle_eval.datasets.enron_email import repeated_suffix_lengths
+
+    sig = "Thanks,\nPat Smith\nVP Trading x123"
+    texts = [f"note number {i} about things\n\n{sig}" for i in range(9)] + [
+        "one-off message without signature",
+        "another one\nPat",
+    ]
+    cuts = repeated_suffix_lengths(texts)
+    assert cuts[:9] == [4] * 9 or cuts[:9] == [3] * 9  # blank line may or may not be included
+    for t, c in zip(texts[:9], cuts[:9], strict=True):
+        assert "\n".join(t.split("\n")[:-c]).strip().startswith("note number")
+    assert cuts[9] == 0 and cuts[10] == 0
+
+
+def test_signature_needs_minimum_repeats() -> None:
+    from textstyle_eval.datasets.enron_email import repeated_suffix_lengths
+
+    texts = ["a\nBest,\nJo", "b\nBest,\nJo", "c\ncheers"]  # only 2 repeats < min count 3
+    assert repeated_suffix_lengths(texts) == [0, 0, 0]

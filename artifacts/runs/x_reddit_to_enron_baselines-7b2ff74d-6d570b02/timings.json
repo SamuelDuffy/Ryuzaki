@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x_reddit_to_enron_baselines-7b2ff74d-6d570b02",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 852,
+   "p50_ms": 12.402979074977338,
+   "p95_ms": 32.91395844426005,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 852,
+   "p50_ms": 6.640146137215197,
+   "p95_ms": 14.656203729100524,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

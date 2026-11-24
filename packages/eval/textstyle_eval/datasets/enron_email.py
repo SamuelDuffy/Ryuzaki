@@ -10,6 +10,9 @@ Authorship rules (docs/dataset_cards/enron_email.md):
   ("-----Original Message-----", "----- Forwarded by", an inline "From: ... / Sent|To|Date:"
   block, a Lotus "<name> on MM/DD/YYYY HH:MM" header, or "To: ... / cc:") onward, plus any
   lines starting with ">". Only text the person typed above the quote remains.
+- Per-author repeated trailing blocks (sign-off, name, title, phone: the same 1-6 final lines
+  in >=10% and >=3 of that author's messages) are stripped as signatures, so a fixed signature
+  cannot inflate same-author similarity.
 - conversation_id = the normalized subject (Re:/Fw:/Fwd: prefixes stripped), a thread proxy.
 - topic = None (Enron has no topic labels), so same-topic negatives will be empty.
 Message text is never logged; warnings carry counts only.
@@ -40,6 +43,42 @@ _QUOTE_START = re.compile(
     r"|^\s*To:\s.*\n\s*cc:",
     re.MULTILINE | re.IGNORECASE,
 )
+SIGNATURE_MAX_LINES = 6
+SIGNATURE_MIN_SHARE = 0.10
+SIGNATURE_MIN_COUNT = 3
+
+
+def _norm_line(line: str) -> str:
+    return " ".join(line.split()).lower()
+
+
+def repeated_suffix_lengths(texts: list[str]) -> list[int]:
+    """Per text, how many trailing lines form this author's repeated signature block.
+
+    A trailing block of 1..SIGNATURE_MAX_LINES lines counts as a signature when the same
+    (whitespace/case-normalized) block ends at least SIGNATURE_MIN_SHARE of the author's
+    texts and at least SIGNATURE_MIN_COUNT of them. The longest qualifying block is removed.
+    """
+    lines = [[ln for ln in t.split("\n")] for t in texts]
+    counts: Counter[tuple[str, ...]] = Counter()
+    for ls in lines:
+        nonblank = [_norm_line(x) for x in ls if x.strip()]
+        for n in range(1, min(SIGNATURE_MAX_LINES, len(nonblank) - 1) + 1):
+            counts[tuple(nonblank[-n:])] += 1
+    need = max(SIGNATURE_MIN_COUNT, SIGNATURE_MIN_SHARE * len(texts))
+    out: list[int] = []
+    for ls in lines:
+        nonblank_idx = [i for i, x in enumerate(ls) if x.strip()]
+        cut = 0
+        for n in range(min(SIGNATURE_MAX_LINES, len(nonblank_idx) - 1), 0, -1):
+            block = tuple(_norm_line(ls[i]) for i in nonblank_idx[-n:])
+            if counts[block] >= need:
+                cut = len(ls) - nonblank_idx[-n]
+                break
+        out.append(cut)
+    return out
+
+
 _SUBJECT_PREFIX = re.compile(r"^\s*((re|fw|fwd)\s*:\s*)+", re.IGNORECASE)
 
 
@@ -121,6 +160,7 @@ class EnronEmailAdapter(BaseAdapter):
                 counts["users_without_sent_mail"] += 1
                 continue
             owner = froms.most_common(1)[0][0]
+            kept: list[tuple[EmailMessage, str, str]] = []
             for msg in parsed:
                 if parseaddr(str(msg["From"] or ""))[1].lower() != owner:
                     counts["not_from_owner"] += 1
@@ -134,6 +174,15 @@ class EnronEmailAdapter(BaseAdapter):
                 text = authored_text(body) if body is not None else ""
                 if not text:
                     counts["empty_after_quote_strip"] += 1
+                    continue
+                kept.append((msg, mid, text))
+            cuts = repeated_suffix_lengths([t for _, _, t in kept])
+            for (msg, mid, text), cut in zip(kept, cuts, strict=True):
+                if cut:
+                    counts["signature_blocks_stripped"] += 1
+                    text = "\n".join(text.split("\n")[:-cut]).strip()
+                if not text:
+                    counts["empty_after_signature_strip"] += 1
                     continue
                 try:
                     ts = parsedate_to_datetime(str(msg["Date"])) if msg["Date"] else None
