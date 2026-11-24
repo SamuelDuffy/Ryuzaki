@@ -1,0 +1,15 @@
+# W3-A components on NUS SMS val pairs (no SMS training authors exist). E0/E1 fit on Reddit
+# train; E2 = LUAR. Fusion comes from Reddit train pairs, calibration from the SMS val half
+# (community-adaptive calibration).
+run_name: w3a_nus_val
+run_category: VALIDATE
+hypothesis_id: W3A
+dataset_config: packages/eval/textstyle_eval/datasets/configs/nus_sms.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml
+eval_split: val
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1, kind: stylometry}
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 200, seed: 0}
