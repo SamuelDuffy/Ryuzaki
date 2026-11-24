@@ -24,6 +24,13 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### X5 repeated on Reddit: same pattern; normalization needs a big cohort
+- Again, 1 questioned message is weak and 3–5 is usable.
+- With Reddit's 936-author reference cohort, cohort normalization helps even against
+  same-topic negatives (+0.05–0.06 ROC-AUC with 1–3 questioned messages; CIs above 0).
+- With Enron's ~42-author cohort it didn't. So the reference population's size matters.
+- NUS SMS corpus approved (2026-11-24).
+
 ### Forensic datasets surveyed (2026-11-24)
 - Real forensic data is restricted. The realistic routes:
   - Aston FoLD (real threatening and extortion letters; needs your application)

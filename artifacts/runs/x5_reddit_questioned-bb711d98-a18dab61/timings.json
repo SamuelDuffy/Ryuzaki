@@ -1,0 +1,30 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x5_reddit_questioned-bb711d98-a18dab61",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 7833,
+     "misses": 4551
+    }
+   ],
+   "n_pairs": 6192,
+   "p50_ms": 17.415604554116726,
+   "p95_ms": 27.8955151559785,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2sn": {
+   "cache": [
+    {
+     "hits": 12384,
+     "misses": 936
+    }
+   ],
+   "n_pairs": 6192,
+   "p50_ms": 0.21862494759261608,
+   "p95_ms": 0.48754201270639896,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}
