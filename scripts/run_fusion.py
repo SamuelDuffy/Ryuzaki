@@ -26,6 +26,11 @@ def main() -> int:
     ap.add_argument("--max-fpr", type=float, default=0.05)
     ap.add_argument("--max-fnr", type=float, default=0.05)
     ap.add_argument("--min-questioned", type=int, default=1)
+    ap.add_argument(
+        "--size-features",
+        action="store_true",
+        help="condition fusion/calibration on evidence quantity",
+    )
     ap.add_argument("--artifacts", type=Path, default=Path("artifacts"))
     args = ap.parse_args()
     out = run_fusion(
@@ -39,6 +44,7 @@ def main() -> int:
         max_fpr=args.max_fpr,
         max_fnr=args.max_fnr,
         min_questioned=args.min_questioned,
+        size_features=args.size_features,
     )
     problems = verify_run(out)
     body = json.loads((out / "fusion.json").read_text())

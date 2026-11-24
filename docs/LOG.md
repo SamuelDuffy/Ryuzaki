@@ -24,6 +24,24 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### W3-A first real results: likelihood ratios on Enron (`experiments/notes/W3A.md`)
+- **Run 1 failed its own target, which was caught.** One calibration shared across all text
+  sizes gave 16–35% false SUPPORTS on 25-vs-25 pairs, hidden by a fine-looking overall rate.
+- **Run 2, size-conditioned (forensic quality-measure style):** Cllr 0.86 → 0.63. Long-text
+  false SUPPORTS 16% → 2.7%. LUAR now dominates the fusion, as it should.
+- **Run 3, plus a "≥5 questioned messages" gate:** on held-out authors, false SUPPORTS were
+  1.6% overall and 0% for same-thread people. Same-author pairs got SUPPORTS 62–100% of the
+  time when there was enough text.
+- Small sample (17 evaluation authors). Needs confirmation on Reddit and SMS.
+- Also a bug I introduced and caught: the size option wasn't being passed by the script.
+  The bogus runs were deleted.
+
+### NUS SMS adapter built
+- The official file was verified by checksum.
+- The corpus reuses message IDs; an early version wrongly dropped 10k messages, now fixed.
+- Short common replies ("ok") are no longer deleted as "duplicates" (SMS-only setting).
+- 94 eligible texters.
+
 ### X5 repeated on Reddit: same pattern; normalization needs a big cohort
 - Again, 1 questioned message is weak and 3–5 is usable.
 - With Reddit's 936-author reference cohort, cohort normalization helps even against

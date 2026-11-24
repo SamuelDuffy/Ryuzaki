@@ -1,0 +1,25 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  "E0",
+  "E1",
+  "E2"
+ ],
+ "max_fnr": 0.05,
+ "max_fpr": 0.05,
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "method": "platt",
+ "min_known": 1,
+ "min_questioned": 1,
+ "size_features": true,
+ "train_run": "w3a_enron_train-e3f274c0-7581a0c1",
+ "val_run": "w3a_enron_val-8f9d8940-7581a0c1",
+ "version": "1"
+}

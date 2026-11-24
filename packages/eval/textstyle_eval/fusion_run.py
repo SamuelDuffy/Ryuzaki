@@ -64,6 +64,23 @@ def _sizes(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     return known, questioned
 
 
+def _features(
+    df: pd.DataFrame, comps: Sequence[str], size_features: bool
+) -> tuple[np.ndarray, tuple[str, ...]]:
+    """Component scores, optionally with evidence-quantity terms (quality-measure-dependent
+    fusion): log known size, log questioned size, and score x log questioned size."""
+    x = df[list(comps)].to_numpy(float)
+    names = tuple(comps)
+    if not size_features:
+        return x, names
+    known, questioned = _sizes(df)
+    lk, lq = np.log(known.astype(float)), np.log(questioned.astype(float))
+    inter = x * lq[:, None]
+    x = np.c_[x, lk, lq, inter]
+    names = (*names, "log_known", "log_questioned", *(f"{c}_x_log_questioned" for c in comps))
+    return x, names
+
+
 def run_fusion(
     train_run: Path,
     val_run: Path,
@@ -79,6 +96,7 @@ def run_fusion(
     min_known: int = 1,
     n_resamples: int = 1000,
     seed: int = 0,
+    size_features: bool = False,
 ) -> Path:
     tr = pd.read_parquet(train_run / "predictions.parquet")
     va = pd.read_parquet(val_run / "predictions.parquet")
@@ -87,15 +105,16 @@ def run_fusion(
     salt = sha256_file(val_run / "predictions.parquet")
     wtr, wva = _wide(tr, comps), _wide(va, comps)
 
-    fus = LogisticFusion(tuple(comps)).fit(wtr[list(comps)].to_numpy(float), wtr["label"])
+    x_tr, fnames = _features(wtr, comps, size_features)
+    fus = LogisticFusion(fnames).fit(x_tr, wtr["label"])
     cal_half, eval_half = _split_val(wva, salt)
-    s_cal = fus.score(cal_half[list(comps)].to_numpy(float))
+    s_cal = fus.score(_features(cal_half, comps, size_features)[0])
     cal = ScoreCalibrator(method, population=population).fit(s_cal, cal_half["label"])  # type: ignore[arg-type]
     llr_cal = cal.log10_lr(s_cal)
     sup, inc = choose_thresholds(llr_cal, cal_half["label"], max_fpr=max_fpr, max_fnr=max_fnr)
     policy = DecisionPolicy(sup, inc, min_questioned, min_known, max_fpr, max_fnr, population)
 
-    llr_eval = cal.log10_lr(fus.score(eval_half[list(comps)].to_numpy(float)))
+    llr_eval = cal.log10_lr(fus.score(_features(eval_half, comps, size_features)[0]))
     known, questioned = _sizes(eval_half)
     decisions = [
         policy.decide(float(v), int(q), int(k))
@@ -145,6 +164,7 @@ def run_fusion(
         "max_fnr": max_fnr,
         "min_questioned": min_questioned,
         "min_known": min_known,
+        "size_features": size_features,
     }
     rid = f"{name}-" + hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:8]
     out = out_root / "runs" / rid
