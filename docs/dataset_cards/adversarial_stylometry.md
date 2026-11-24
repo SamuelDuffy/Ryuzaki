@@ -1,6 +1,6 @@
 # Dataset card: adversarial_stylometry (Riddell-Juola corpus + Extended Brennan-Greenstadt)
 
-Status: PENDING USER APPROVAL (approved | limited | rejected), per corpus below
+Status: RJ APPROVED, EBG LIMITED (user decision 2026-11-24)
 
 Checked 2026-11-24 by reading the replication paper's text and the source APIs. Nothing has
 been downloaded.
@@ -53,3 +53,9 @@ is a specific kind of disguise.
 [2] https://doi.org/10.5281/zenodo.18729526 (license read via the Zenodo API: cc-zero)
 [3] https://github.com/psal/anonymouth (read via the GitHub API, 2026-11-24)
 [4] Brennan, Afroz, Greenstadt (2012), "Adversarial stylometry", ACM TISSEC 15(3).
+
+## Rights decision (2026-11-24, project owner)
+- `adversarial_rj-approved-2026-11-24`: Riddell-Juola corpus, **approved** (CC0).
+- `adversarial_ebg-limited-2026-11-24`: Extended Brennan-Greenstadt, **limited**: local
+  research only, never redistributed (license unstated).
+- CLAUDE.md rules apply to both: data stays in `data/`; no text in logs, artifacts or commits.
