@@ -1,6 +1,6 @@
 # Dataset card: nus_sms_corpus
 
-Status: PENDING USER APPROVAL (approved | limited | rejected)
+Status: APPROVED (user decision 2026-11-24)
 
 Source checked 2026-11-24 (the corpus paper, read in full via text extraction). Nothing has
 been downloaded.
@@ -46,3 +46,9 @@ Ishihara (2014) used this corpus for **likelihood-ratio** forensic text comparis
 ## Sources
 [1] T. Chen & M.-Y. Kan, "Creating a Live, Public Short Message Service Corpus: The NUS SMS
 Corpus", arXiv:1112.2468 (later in Language Resources and Evaluation).
+
+## Rights decision
+- decision_id: `nus_sms_corpus-approved-2026-11-24`
+- status: **approved** by the project owner on 2026-11-24
+- The exact license text on the current download page must be checked before download.
+- CLAUDE.md rules apply: data stays in `data/`; no text in logs, artifacts or commits.
