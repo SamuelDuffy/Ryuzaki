@@ -8,13 +8,12 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
-from textstyle_core.ingest import ParseResult
+from textstyle_core.ingest import PARSER_VERSION, ParseResult
 
 from .demo import demo_examples
 from .errors import ApiError, error_responses, not_found
 from .log_redaction import SafeStr
 from .parsing import (
-    PARSER_VERSION,
     UnusableUpload,
     has_speaker,
     parse_upload,

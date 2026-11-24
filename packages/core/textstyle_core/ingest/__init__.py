@@ -20,8 +20,11 @@ from .selection import (
     list_speakers,
     select_speaker,
 )
+from .version import INGEST_REVISION, PARSER_VERSION
 
 __all__ = [
+    "INGEST_REVISION",
+    "PARSER_VERSION",
     "ChatFormat",
     "ParseConfig",
     "ParseError",

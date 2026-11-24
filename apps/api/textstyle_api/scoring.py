@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.schemas import (
     ComparisonReport,
     ComponentScore,
@@ -20,8 +21,6 @@ from textstyle_core.schemas import (
     QualityReport,
     Scorer,
 )
-
-from .parsing import PARSER_VERSION
 
 MOCK_PROFILE = "mock"
 MOCK_VERSION = "mock-word-jaccard-0"

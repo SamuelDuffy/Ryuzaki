@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.parsing import PARSER_VERSION
 from textstyle_api.settings import Settings
+from textstyle_core.ingest import PARSER_VERSION
 
 EDGE = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "edge_cases"
 

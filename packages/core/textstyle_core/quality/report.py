@@ -110,4 +110,8 @@ def assess_quality(
         excluded_reason_counts=excluded,
         warnings=warnings,
         sufficient=not any(w in blocking for w in warnings),
+        n_total_messages=n_total,
+        unique_words=st.unique_words,
+        n_conversations=st.n_conversations,
+        time_span_seconds=st.time_span_seconds,
     )

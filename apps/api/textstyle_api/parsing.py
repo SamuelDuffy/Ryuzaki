@@ -27,12 +27,9 @@ from textstyle_core.ingest.parsers import ChatFormat as CoreFormat
 from textstyle_core.normalize import EXCLUSION_REASONS, classify
 from textstyle_core.quality import QualityConfig
 from textstyle_core.schemas import AuthorSlot, Corpus, QualityReport
-from textstyle_core.windows import TOKENIZER_NAME, count_tokens
+from textstyle_core.windows import count_tokens
 
 from .transport import ChatFormat
-
-# Core has no parser version constant; bump this when the core ingest behaviour changes.
-PARSER_VERSION = f"textstyle-core-ingest-1+{TOKENIZER_NAME}"
 
 _CORE_FORMAT: dict[ChatFormat, CoreFormat] = {"txt": "txt_chat", "json": "json_chat"}
 
@@ -135,14 +132,4 @@ def prepare_side(
         platform="upload",
         quality_config=quality_config,
     )
-    q, st = prepared.quality, prepared.stats
-    quality = QualityReport.model_validate(
-        {
-            **q.model_dump(),
-            "n_total_messages": q.eligible_messages + sum(q.excluded_reason_counts.values()),
-            "unique_words": st.unique_words,
-            "n_conversations": st.n_conversations,
-            "time_span_seconds": st.time_span_seconds,
-        }
-    )
-    return prepared.corpus, quality
+    return prepared.corpus, prepared.quality
