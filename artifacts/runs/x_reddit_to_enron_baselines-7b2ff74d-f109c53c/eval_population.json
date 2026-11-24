@@ -1,0 +1,17 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 62,
+ "n_pairs": 874,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_length_matched": 1,
+  "test:k10:negative_same_conversation": 44,
+  "test:k25:negative_same_conversation": 86,
+  "test:k25:positive_random": 8,
+  "val:k10:negative_length_matched": 1,
+  "val:k10:negative_same_conversation": 36,
+  "val:k25:negative_length_matched": 1,
+  "val:k25:negative_same_conversation": 80
+ },
+ "run_id": "x_reddit_to_enron_baselines-7b2ff74d-f109c53c",
+ "split": "val"
+}
