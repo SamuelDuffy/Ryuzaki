@@ -1,0 +1,14 @@
+# X5 on Reddit: questioned (1/3/5) vs known (10/25), LUAR and S-norm (cohort = Reddit TRAIN
+# authors, disjoint from val). Symmetric pairs are identical to R0's. Reddit results carry the
+# "possible pretraining overlap" label.
+run_name: x5_reddit_questioned
+run_category: EXPLORE
+hypothesis_id: X5
+dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml
+eval_split: val
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+  - {id: E2sn, kind: luar_snorm, params: {window_tokens: 1000000, min_window_fraction: 0.0, cohort_messages: 25}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}
