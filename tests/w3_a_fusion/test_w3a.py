@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -100,3 +101,54 @@ def test_overlapping_classes_collapse_band_safely() -> None:
     assert inc <= sup
     with pytest.raises(ValueError):
         DecisionPolicy(0.0, 1.0, 1, 1, 0.05, 0.05, "x")
+
+
+def test_fusion_run_end_to_end(tmp_path: Path) -> None:
+    import json
+
+    from textstyle_eval.artifacts import verify_run
+    from textstyle_eval.fusion_run import run_fusion
+    from textstyle_eval.runner import RunConfig, run_benchmark
+
+    root = Path(__file__).resolve().parents[2]
+    base = {
+        "run_category": "DEMO_FIXTURE",
+        "dataset_config": "packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml",
+        "comparators": [
+            {"id": "E0", "kind": "char_ngram", "params": {"ngram_range": [2, 3]}},
+            {"id": "E1", "kind": "stylometry"},
+        ],
+        "bootstrap": {"n_resamples": 20, "seed": 0},
+    }
+    runs = {}
+    for split in ("train", "val"):
+        cfg = RunConfig.model_validate({**base, "run_name": f"f_{split}", "eval_split": split})
+        runs[split] = run_benchmark(
+            cfg, base_dir=root, artifacts_root=tmp_path, cache_dir=tmp_path
+        ).run_dir
+    out = run_fusion(
+        runs["train"],
+        runs["val"],
+        ["E0", "E1"],
+        tmp_path,
+        name="fuse",
+        population="synthetic val-cal authors",
+        n_resamples=20,
+    )
+    assert verify_run(out) == []
+    body = json.loads((out / "fusion.json").read_text())
+    thr = body["thresholds"]
+    assert thr["inconsistent_log10_lr"] <= thr["support_log10_lr"]
+    ev = body["evaluation_half"]["all"]
+    assert ev["n_pairs"] == sum(
+        ev[f"{c}_{d}"] for c in ("pos", "neg") for d in ("SUPPORTS", "INCONSISTENT", "INCONCLUSIVE")
+    )
+    m = json.loads((out / "manifest.json").read_text())
+    assert m["calibration_population"] == "synthetic val-cal authors"
+    assert m["thresholds_and_selection_split"]["selection_split"] == "val"
+    import pandas as pd
+
+    preds = pd.read_parquet(out / "predictions.parquet")
+    assert set(preds["split"]) == {"val"} and set(preds["comparator"]) == {"F"}
+    with pytest.raises(ValueError, match="train_run"):
+        run_fusion(runs["val"], runs["val"], ["E0"], tmp_path, name="bad", population="x")
