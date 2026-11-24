@@ -1,0 +1,37 @@
+# Dataset card: blog_authorship_corpus
+
+Status: PENDING USER APPROVAL (approved | limited | rejected)
+
+Sources were checked on 2026-11-23. Nothing has been downloaded.
+
+## What it is
+"The collected posts of **19,320 bloggers** gathered from blogger.com in August 2004." [1]
+Citation: J. Schler, M. Koppel, S. Argamon & J. Pennebaker (2006), "Effects of Age and
+Gender on Blogging", AAAI Spring Symposium. [1] Each blogger has self-reported age,
+gender, industry and astrological sign. [1][2]
+
+## Rights and access
+| field | value |
+|---|---|
+| upstream_url | https://u.cs.biu.ac.il/~koppel/BlogCorpus.htm |
+| license | **Unclear.** A Hugging Face loader revision states it "may be freely used for non-commercial research purposes". The HF dataset card lists the license as unknown. [2] Treat it as **non-commercial research only**. |
+| mirror | Hugging Face `blog_authorship_corpus`, about 313 MB download. [2] |
+| privacy | Real public blog posts by identifiable people, some of them minors (self-reported age). Never commit, quote or display text. Aggregates only. |
+| proposed use | EXTERNAL test, with **demographic slices** (age band, gender) as a first check of "does it work for different kinds of people". Local only. |
+
+## Author-ID semantics
+The blogger ID is one blog. One person could run several blogs; that is unknown.
+
+## Known issues
+- Recorded in 2004: older internet language. Self-reported demographics are unverified.
+- Many bloggers have few posts. Posts vary from a line to an essay.
+
+## Pretraining-overlap risk: **STAR was trained on this corpus**
+- STAR's training data includes the Blog Authorship corpus, 4,837 authors (star.md §4.1).
+  **STAR results here are not an independent test.** Report them separately, labelled
+  "trained on this dataset", or exclude STAR.
+- LUAR-MUD (Reddit only) has no known overlap.
+
+## Sources
+[1] https://u.cs.biu.ac.il/~koppel/BlogCorpus.htm
+[2] https://huggingface.co/datasets/blog_authorship_corpus
