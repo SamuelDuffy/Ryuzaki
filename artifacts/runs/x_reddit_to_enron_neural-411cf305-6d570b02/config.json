@@ -1,0 +1,35 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  },
+  {
+   "id": "E3",
+   "kind": "star",
+   "params": {
+    "min_window_fraction": 0.25,
+    "window_tokens": 384
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/enron_email.yaml",
+ "eval_split": "val",
+ "fit_dataset_config": "packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml",
+ "hypothesis_id": "X2",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "EXPLORE",
+ "run_name": "x_reddit_to_enron_neural"
+}

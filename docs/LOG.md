@@ -16,9 +16,15 @@ which links the exact run directory.
 
 ## 2026-11-23 (evening): first real results, cross-domain tests
 
+### X2: LUAR generalizes to email (`experiments/notes/X2.md`)
+- On Enron emails it never trained on, LUAR is the best model: ROC-AUC 0.978 at 25 messages
+  even when the two people are in the same email thread.
+  - Char n-grams: 0.76. Stylometry: 0.70. STAR: 0.89.
+- The paired test confirms LUAR beats both baselines. Versus STAR it is borderline.
+- So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
+  somewhat inflated.
+
 ### In progress
-- **X2:** LUAR and STAR on Enron email (data neither model was trained on). This tests whether
-  LUAR's near-perfect Reddit score generalizes.
 - **X3:** community adaptation. Refit E0/E1 on Enron's own unlabelled text and compare with
   Reddit-fit models on identical Enron pairs.
 

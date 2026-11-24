@@ -1,0 +1,30 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x_reddit_to_enron_neural-411cf305-6d570b02",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 12,
+     "misses": 1692
+    }
+   ],
+   "n_pairs": 852,
+   "p50_ms": 95.60912498272955,
+   "p95_ms": 195.77482944587246,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E3": {
+   "cache": [
+    {
+     "hits": 195,
+     "misses": 4221
+    }
+   ],
+   "n_pairs": 852,
+   "p50_ms": 1618.6898754676804,
+   "p95_ms": 4117.511360545176,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}
