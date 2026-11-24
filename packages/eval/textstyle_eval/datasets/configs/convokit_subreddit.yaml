@@ -5,8 +5,13 @@ dataset: convokit_subreddit
 source: data/raw/convokit   # holds subreddit-<Name>/utterances.jsonl
 source_rights_decision_id: convokit_subreddit-limited-2026-11-23
 dataset_version: null
-# Candidate subreddits with distinct topics (size and activity not yet checked).
-subreddits: [Cooking, gardening, personalfinance, buildapc, running, books, photography, boardgames]
+# Chosen 2026-11-23 for size (~1.1 GB compressed total) and distinct topics. The original
+# list was 6.9 GB compressed (buildapc 2.2 GB, personalfinance 1.7 GB).
+subreddits: [Coffee, woodworking, chess, Fishing, camping, fountainpens, knitting, gardening]
+# One quarter bounds memory: ~1.58M utterances in all of 2018 across these subs.
+# All of it lies inside LUAR's Reddit pretraining period: label LUAR/STAR results
+# "possible pretraining overlap" (dataset card).
+date_range: {from: 2018-01-01, to: 2018-04-01}
 seed: 13
 audit:
   min_messages: 40

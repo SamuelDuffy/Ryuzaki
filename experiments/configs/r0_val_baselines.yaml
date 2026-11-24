@@ -1,0 +1,13 @@
+# R0 (VALIDATE split only): E0 char n-gram + E1 stylometry on ConvoKit, 8 subreddits, Q1 2018.
+# Hypothesis R0-H1: E0/E1 achieve TPR > FPR at FPR <= 5% on same-topic negatives
+# (i.e. carry signal beyond chance), with the gap shrinking on same-conversation negatives.
+run_name: r0_val_baselines
+run_category: VALIDATE
+hypothesis_id: R0-H1
+dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml
+eval_split: val
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1, kind: stylometry}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

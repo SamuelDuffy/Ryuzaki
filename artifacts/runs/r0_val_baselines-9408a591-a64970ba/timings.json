@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "r0_val_baselines-9408a591-a64970ba",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 1548,
+   "p50_ms": 6.399895995855331,
+   "p95_ms": 16.698872682172794,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 1548,
+   "p50_ms": 3.539812401868403,
+   "p95_ms": 7.791389501653612,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

@@ -1,0 +1,15 @@
+# R0 (VALIDATE split only): E2 LUAR + E3 STAR on the same pairs as r0_val_baselines
+# (same dataset config -> same pair manifest hash). Reddit 2018 lies inside both models'
+# pretraining data: results are labelled "possible pretraining overlap".
+# LUAR: one window per side (episode split into <=16-message sub-episodes, luar.md).
+# STAR: ~384 regex tokens per window (~512 STAR tokens, star.md).
+run_name: r0_val_neural
+run_category: VALIDATE
+hypothesis_id: R0-H2
+dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml
+eval_split: val
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+  - {id: E3, kind: star, params: {window_tokens: 384, min_window_fraction: 0.25}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}
