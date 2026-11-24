@@ -1,0 +1,10 @@
+# Smoke run on the synthetic fixture. DEMO_FIXTURE: never a headline result (outline 22A.3).
+run_name: smoke_synthetic
+run_category: DEMO_FIXTURE
+dataset_config: packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml
+eval_split: val
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5]}}
+  - {id: E1, kind: stylometry}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 200, seed: 0}

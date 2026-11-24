@@ -16,3 +16,14 @@ test:
 
 web-check:
 	cd apps/web && npm run lint && npm run build
+
+.PHONY: test-slow bench-smoke verify
+
+test-slow:
+	uv run pytest -m slow
+
+bench-smoke:
+	uv run python scripts/run_benchmark.py experiments/configs/smoke_synthetic.yaml
+
+verify:
+	uv run python scripts/verify_artifacts.py artifacts/runs/*/
