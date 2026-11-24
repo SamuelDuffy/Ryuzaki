@@ -5,6 +5,7 @@ recall. Each digest marks what was and wasn't read.
 
 - [x] [luar.md](luar.md): Rivera-Soto et al., "Learning Universal Authorship Representations" (EMNLP 2021)
 - [x] [wegmann2022.md](wegmann2022.md): Wegmann et al., "Same Author or Just Same Topic?" (RepL4NLP 2022), source of StyleEmbeddingData
+- [x] [ishihara2014.md](ishihara2014.md): Ishihara 2014, LR-based forensic text comparison on SMS (abstract only)
 - [x] [star.md](star.md): Huertas-Tato et al., STAR (arXiv:2310.11081)
 
 ## Action items for Wave 2 (from the digests)

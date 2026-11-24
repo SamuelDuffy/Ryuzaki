@@ -24,6 +24,20 @@ which links the exact run directory.
 - So LUAR's near-perfect Reddit score was not just memorization, though it is probably still
   somewhat inflated.
 
+### Forensic datasets surveyed (2026-11-24)
+- Real forensic data is restricted. The realistic routes:
+  - Aston FoLD (real threatening and extortion letters; needs your application)
+  - CrimeBB (underground forums; academic agreement)
+  - the public **NUS SMS Corpus** (card drafted, pending approval)
+- Ishihara 2014 already did likelihood-ratio authorship on NUS SMS, a published reference for
+  our Cllr (`docs/references/ishihara2014.md`).
+- Your ideal case, a suspect's public messages vs their anonymous ones, is cross-persona
+  verification: the hardest case, because of topic/register shift, disguise and jargon.
+  Proxy tests:
+  - Wikipedia article vs talk pages (Million Authors Corpus)
+  - contrasting subreddits
+  - the Brennan-Greenstadt disguise corpus
+
 ### W3-A started: fusion, likelihood ratios, decision policy
 - New core modules:
   - `calibration/`: raw score → calibrated log10 likelihood ratio (Platt or isotonic), plus
