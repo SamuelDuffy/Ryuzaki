@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 43,
+ "n_pairs": 2272,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_length_matched": 2,
+  "test:k10:negative_same_conversation": 22,
+  "test:k25:negative_length_matched": 2,
+  "test:k25:negative_same_conversation": 64,
+  "test:k25:positive_random": 2,
+  "train:k10:negative_same_conversation": 46,
+  "train:k25:negative_same_conversation": 72,
+  "train:k25:positive_random": 2,
+  "val:k10:negative_same_conversation": 28,
+  "val:k25:negative_same_conversation": 44,
+  "val:k25:positive_random": 6
+ },
+ "run_id": "w3a_enron_train-e3f274c0-7581a0c1",
+ "split": "train"
+}
