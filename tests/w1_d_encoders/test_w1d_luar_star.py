@@ -87,3 +87,43 @@ def test_star_real_model_shape_dtype_determinism(by_author: dict[str, list[Messa
     assert np.isfinite(e1).all()
     e2 = StarEncoder(batch_size=8).encode(windows, msgmap)
     np.testing.assert_allclose(e1, e2, rtol=1e-4, atol=1e-4)  # batching-invariant
+
+
+def test_split_episode_balanced_and_capped() -> None:
+    from textstyle_core.encoders.luar import MAX_DOCS_PER_EPISODE, split_episode
+
+    assert split_episode(0) == []
+    assert split_episode(1) == [(0, 1)]
+    assert split_episode(16) == [(0, 16)]
+    assert split_episode(17) == [(0, 9), (9, 17)]
+    assert split_episode(40) == [(0, 14), (14, 27), (27, 40)]
+    for n in range(1, 200):
+        chunks = split_episode(n)
+        assert chunks[0][0] == 0 and chunks[-1][1] == n
+        assert all(a < b <= a + MAX_DOCS_PER_EPISODE for a, b in chunks)
+        assert all(chunks[k][1] == chunks[k + 1][0] for k in range(len(chunks) - 1))
+        sizes = [b - a for a, b in chunks]
+        assert max(sizes) - min(sizes) <= 1
+
+
+@pytest.mark.slow
+def test_luar_long_window_equals_mean_of_sub_episodes(by_author: dict[str, list[Message]]) -> None:
+    """A 40-message window is encoded as the mean of its 3 normalised sub-episode embeddings."""
+    from textstyle_core.encoders.luar import split_episode
+
+    msgs = by_author["p07"][:40]
+    msgmap = {m.message_id: m for m in msgs}
+    long_window = fixed_windows(make_corpus(msgs, "c"), size=40)
+    assert len(long_window[0].message_ids) == 40
+    enc = LuarEncoder(max_episodes_per_batch=2)
+    e_long = enc.encode(long_window, msgmap)
+    ids = long_window[0].message_ids
+    parts = [
+        Window(window_id=f"part{a}", corpus_id="c", message_ids=ids[a:b], n_tokens=0)
+        for a, b in split_episode(len(ids))
+    ]
+    assert [len(w.message_ids) for w in parts] == [14, 13, 13]
+    e_parts = enc.encode(parts, msgmap)  # each part <= 16 docs: one episode each
+    np.testing.assert_allclose(np.linalg.norm(e_parts, axis=1), 1.0, atol=1e-5)
+    np.testing.assert_allclose(e_long[0], e_parts.mean(axis=0), rtol=1e-4, atol=1e-5)
+    assert float(np.linalg.norm(e_long[0])) <= 1.0 + 1e-6

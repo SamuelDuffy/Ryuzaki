@@ -9,9 +9,14 @@ weights into a stock `transformers.RobertaModel` plus a linear head:
     per episode:   self-attention softmax(X X^T / sqrt(768)) X over the E documents
                    -> max over E -> Linear(768, 512)
 
-Mapping to TextStyle: one Window = one LUAR episode; each message in the window is
-one document. LUAR has no episode-level padding mask, so episodes in one batch must
-share the same length E; windows are therefore grouped by message count.
+Mapping to TextStyle: each message in a window is one LUAR document (32 tokens).
+LUAR was trained on episodes of 1-16 documents and evaluated at 16 (Rivera-Soto et al.
+2021 §2; docs/references/luar.md). A window with more than MAX_DOCS_PER_EPISODE messages
+is split into ceil(n/16) balanced contiguous sub-episodes. Each is encoded, and the
+window embedding is the mean of the L2-normalised sub-episode embeddings. Single-episode
+windows are L2-normalised too, which leaves cosine scores unchanged. LUAR has no
+episode-level padding mask, so episodes in one batch must share the same length E;
+sub-episodes are therefore grouped by length.
 
 torch/transformers are imported lazily: importing this module does not need them.
 """
@@ -47,16 +52,41 @@ _ALLOW = (
 )
 
 
-def plan_episode_batches(windows: Sequence[Window], max_episodes: int) -> list[list[int]]:
-    """Group window indices into batches whose episodes all have the same length.
+MAX_DOCS_PER_EPISODE = 16
+EPISODE_POLICY = "split16-meannorm-v1"
 
-    Deterministic: groups ordered by episode length, indices kept in input order.
+
+def split_episode(n_docs: int, max_docs: int = MAX_DOCS_PER_EPISODE) -> list[tuple[int, int]]:
+    """Balanced contiguous [start, end) chunks of at most `max_docs` covering range(n_docs)."""
+    if max_docs < 1:
+        raise ValueError("max_docs must be >= 1")
+    if n_docs <= 0:
+        return []
+    k = math.ceil(n_docs / max_docs)
+    base, extra = divmod(n_docs, k)
+    bounds, start = [], 0
+    for j in range(k):
+        end = start + base + (1 if j < extra else 0)
+        bounds.append((start, end))
+        start = end
+    return bounds
+
+
+def plan_episode_batches(windows: Sequence[Window], max_episodes: int) -> list[list[int]]:
+    """Group window indices into batches whose episodes all have the same length."""
+    return plan_batches_by_length([len(w.message_ids) for w in windows], max_episodes)
+
+
+def plan_batches_by_length(lengths: Sequence[int], max_episodes: int) -> list[list[int]]:
+    """Group indices into batches of equal length, at most `max_episodes` per batch.
+
+    Deterministic: groups ordered by length, indices kept in input order.
     """
     if max_episodes < 1:
         raise ValueError("max_episodes must be >= 1")
     by_len: dict[int, list[int]] = defaultdict(list)
-    for i, w in enumerate(windows):
-        by_len[len(w.message_ids)].append(i)
+    for i, n in enumerate(lengths):
+        by_len[n].append(i)
     batches: list[list[int]] = []
     for length in sorted(by_len):
         idx = by_len[length]
@@ -67,7 +97,7 @@ def plan_episode_batches(windows: Sequence[Window], max_episodes: int) -> list[l
 class LuarEncoder:
     """Window -> 512-d LUAR episode embedding (float32). CPU and inference_mode by default."""
 
-    name = "luar-mud"
+    name = f"luar-mud+{EPISODE_POLICY}"
     revision = REVISION
 
     def __init__(
@@ -146,11 +176,15 @@ class LuarEncoder:
             return np.zeros((0, 512), dtype=np.float32)
         self._load()
         torch = self._torch
-        out = np.zeros((len(windows), self.dim), dtype=np.float32)
+        # Sub-episodes: (owning window index, documents), at most MAX_DOCS_PER_EPISODE each.
+        subs: list[tuple[int, list[str]]] = [
+            (i, t[a:b]) for i, t in enumerate(texts) for a, b in split_episode(len(t))
+        ]
+        sub_emb = np.zeros((len(subs), self.dim), dtype=np.float32)
         with torch.inference_mode():
-            for batch in plan_episode_batches(windows, self.max_episodes):
-                e = len(windows[batch[0]].message_ids)
-                flat = [t for i in batch for t in texts[i]]
+            for batch in plan_batches_by_length([len(d) for _, d in subs], self.max_episodes):
+                e = len(subs[batch[0]][1])
+                flat = [doc for j in batch for doc in subs[j][1]]
                 tok = self._tokenizer(
                     flat,
                     max_length=self.max_tokens,
@@ -160,6 +194,12 @@ class LuarEncoder:
                 )
                 ids = tok["input_ids"].reshape(len(batch), e, -1).to(self.device)
                 mask = tok["attention_mask"].reshape(len(batch), e, -1).to(self.device)
-                emb = self._episodes(ids, mask).float().cpu().numpy()
-                out[batch] = emb
-        return out
+                sub_emb[batch] = self._episodes(ids, mask).float().cpu().numpy()
+        norms = np.linalg.norm(sub_emb, axis=1, keepdims=True)
+        sub_emb = sub_emb / np.maximum(norms, 1e-12)
+        out = np.zeros((len(windows), self.dim), dtype=np.float32)
+        counts = np.zeros(len(windows), dtype=np.float32)
+        for j, (i, _) in enumerate(subs):
+            out[i] += sub_emb[j]
+            counts[i] += 1
+        return (out / counts[:, None]).astype(np.float32)

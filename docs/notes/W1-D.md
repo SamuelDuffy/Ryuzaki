@@ -117,3 +117,13 @@ No real model has been run. Before the first run, the user must approve:
 - The encoder name is now `star+masked-mean-v1`, so any embedding cache keyed on name +
   revision invalidates.
 - Details: docs/references/star.md.
+
+## LUAR episode cap (2026-11-23)
+- LUAR was trained on 1–16 documents per episode and tested at 16 (luar.md). Windows with
+  more than 16 messages are now split into ceil(n/16) balanced contiguous sub-episodes. Each
+  is encoded, and the window embedding is the mean of the L2-normalised sub-episode embeddings.
+- The encoder name is now `luar-mud+split16-meannorm-v1`.
+- Tests:
+  - `test_split_episode_balanced_and_capped` (fast)
+  - `test_luar_long_window_equals_mean_of_sub_episodes` (slow; the 40-message window equals
+    the mean of its 14/13/13 parts encoded separately)

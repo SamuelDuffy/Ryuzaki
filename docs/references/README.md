@@ -8,7 +8,7 @@ recall. Each digest marks what was and wasn't read.
 - [x] [star.md](star.md): Huertas-Tato et al., STAR (arXiv:2310.11081)
 
 ## Action items for Wave 2 (from the digests)
-1. LUAR: cap episodes at 16 messages per window and record the policy (luar.md §1).
+1. ~~LUAR: cap episodes at 16~~ DONE 2026-11-23 (split16-meannorm-v1, see W1-D notes).
 2. ~~STAR pooling~~ DONE 2026-11-23: masked mean; the pooler was an untouched random init (star.md).
 3. STAR: ~~join with "\n\n\n"~~ (done); size windows in STAR tokens, near 512 (star.md §2).
 4. W2-B: add a same-conversation different-author negative slice (wegmann2022.md §1).
