@@ -1,0 +1,163 @@
+{
+ "caveat": "nick variants are weak labels and often reconnect collisions (one online at a time), which suppresses mutual contact for positives; not deliberate sockpuppets",
+ "data": "ubuntu_irc raw nicks (Kummerfeld et al. 2019, CC-BY-4.0)",
+ "min_messages_per_account": 50,
+ "min_partner_messages": 20,
+ "models_half_b": {
+  "ambient": {
+   "roc_auc": 0.5951219512195122,
+   "roc_auc_ci": [
+    0.5542865412969652,
+    0.6405360957713871
+   ],
+   "tpr_at_fpr_0p05": 0.11707317073170732,
+   "tpr_ci": [
+    0.07999530516431926,
+    0.1748732465776576
+   ]
+  },
+  "feature:ambient_cosine": {
+   "auc_raw": 0.5804973230220106
+  },
+  "feature:ambient_jaccard": {
+   "auc_raw": 0.656128494943486
+  },
+  "interaction": {
+   "roc_auc": 0.749684711481261,
+   "roc_auc_ci": [
+    0.704626443884082,
+    0.7942560875059799
+   ],
+   "tpr_at_fpr_0p05": 0.4926829268292683,
+   "tpr_ci": [
+    0.42178223996008984,
+    0.5622191820276498
+   ]
+  },
+  "timing": {
+   "roc_auc": 0.6976276026174897,
+   "roc_auc_ci": [
+    0.6525968263608498,
+    0.7404368088082826
+   ],
+   "tpr_at_fpr_0p05": 0.22926829268292684,
+   "tpr_ci": [
+    0.1349413265306123,
+    0.3061426550818347
+   ]
+  },
+  "timing+ambient": {
+   "roc_auc": 0.7039333729922665,
+   "roc_auc_ci": [
+    0.6600024397586229,
+    0.7473155452350329
+   ],
+   "tpr_at_fpr_0p05": 0.22439024390243903,
+   "tpr_ci": [
+    0.13407677244715774,
+    0.3103639846743295
+   ]
+  },
+  "timing+ambient+interaction": {
+   "roc_auc": 0.8289256395002975,
+   "roc_auc_ci": [
+    0.7920979362775434,
+    0.8661406739325301
+   ],
+   "tpr_at_fpr_0p05": 0.4975609756097561,
+   "tpr_ci": [
+    0.3989153725925179,
+    0.5914088215931534
+   ]
+  },
+  "timing+interaction": {
+   "roc_auc": 0.8290446162998216,
+   "roc_auc_ci": [
+    0.7922364430758639,
+    0.8661614129454512
+   ],
+   "tpr_at_fpr_0p05": 0.4975609756097561,
+   "tpr_ci": [
+    0.40101460019098356,
+    0.5939898236581903
+   ]
+  }
+ },
+ "n_eval_identities": 1160,
+ "n_eval_negative": 1025,
+ "n_eval_positive": 205,
+ "paired_differences_half_b": {
+  "timing+ambient+interaction minus timing+ambient: roc_auc": {
+   "ci": [
+    0.09832662778544198,
+    0.15396126517589057
+   ],
+   "diff": 0.12499226650803097,
+   "warnings": []
+  },
+  "timing+ambient+interaction minus timing+ambient: tpr_at_fpr_0p05": {
+   "ci": [
+    0.19902974643457752,
+    0.3578522827041264
+   ],
+   "diff": 0.2731707317073171,
+   "warnings": []
+  },
+  "timing+interaction minus timing: roc_auc": {
+   "ci": [
+    0.10564805857121971,
+    0.16123174764780118
+   ],
+   "diff": 0.13141701368233194,
+   "warnings": []
+  },
+  "timing+interaction minus timing: tpr_at_fpr_0p05": {
+   "ci": [
+    0.1818181818181818,
+    0.34921405455386034
+   ],
+   "diff": 0.2682926829268293,
+   "warnings": []
+  }
+ },
+ "pairs": "same as behaviour_temporal_eval.build_pairs",
+ "per_feature_eval": {
+  "in_profile_cosine": {
+   "auc_best_direction": 0.5498631766805473,
+   "auc_raw": 0.45013682331945265,
+   "direction": "lower=same",
+   "frac_zero_neg": 0.6760975609756098,
+   "frac_zero_pos": 0.7804878048780488,
+   "mean_neg": 0.017267402397172907,
+   "mean_pos": 0.015222285877906494
+  },
+  "mutual_rate": {
+   "auc_best_direction": 0.5073979773944081,
+   "auc_raw": 0.5073979773944081,
+   "direction": "higher=same",
+   "frac_zero_neg": 0.9853658536585366,
+   "frac_zero_pos": 0.9707317073170731,
+   "mean_neg": 7.003935681901063e-05,
+   "mean_pos": 0.0002129549904924035
+  },
+  "out_profile_cosine": {
+   "auc_best_direction": 0.5479333729922665,
+   "auc_raw": 0.5479333729922665,
+   "direction": "higher=same",
+   "frac_zero_neg": 0.5141463414634146,
+   "frac_zero_pos": 0.45365853658536587,
+   "mean_neg": 0.021393510723834226,
+   "mean_pos": 0.03076700342656496
+  },
+  "shared_partner_jaccard": {
+   "auc_best_direction": 0.7497251635930993,
+   "auc_raw": 0.7497251635930993,
+   "direction": "higher=same",
+   "frac_zero_neg": 0.34243902439024393,
+   "frac_zero_pos": 0.1902439024390244,
+   "mean_neg": 0.015340834655492245,
+   "mean_pos": 0.11960291116893045
+  }
+ },
+ "version": "interaction-v1"
+}

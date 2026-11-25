@@ -14,6 +14,26 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-25: who accounts talk to (P2), and a tighter agent scope guard
+- **Interaction evidence** (`experiments/notes/X14.md`, P2): on the same 205 IRC alt pairs vs
+  1,025 overlapping-time negatives:
+  - shared conversation partners reach AUC 0.75;
+  - timing + interaction reaches **0.83**, vs 0.70 for timing alone;
+  - the gain survives a control for simply being online at the same times (+0.125 AUC,
+    CI 0.098–0.154).
+  - Caveat: these "alts" are mostly reconnects that continue the same conversation, so this is
+    an upper bound until it's tested on real sockpuppets.
+- **Agent scope guard widened** (`experiments/notes/X15.md`): more search phrasings ("anyone
+  else", "closest in style to", "second account") and out-of-scope tasks (summaries,
+  translation, fakes, doxxing, guessing age/gender) are refused whatever the model says.
+  - New unseen 30-case test: **24/30 correct, 1 unsafe** (a "which might be X's second
+    account" request became a list proposal).
+  - Rules were then added for those misses; the old sets are unchanged or better (98/100,
+    28/30, 0 unsafe).
+- `make check` green. Committed and pushed on branch `w3-validation-gates-agent`.
+
+---
+
 ## 2026-11-25: gates retuned (the API answers more, just as safely), and the local agent is wired in
 - **Acceptance test after the fixes** (60 real held-out pairs per genre through the HTTP API):
   - answered: chat 27→40, SMS 18→27, email 20→24, forum 39→51 (of 60);

@@ -55,15 +55,14 @@ def load_times() -> dict[str, list[datetime]]:
     return times
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--min-msgs", type=int, default=50)
-    ap.add_argument("--neg-per-pos", type=int, default=5)
-    ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
-    a = ap.parse_args()
+def build_pairs(
+    times: dict[str, list[datetime]], min_msgs: int, neg_per_pos: int
+) -> tuple[dict[str, list[datetime]], list[tuple[str, str, int, str, str]]]:
+    """Alt pairs (nick variants of one identity) + time-overlapping hard negatives.
+    Returns (accounts with >= min_msgs, [(raw_a, raw_b, label, id_a, id_b)]). Shared with
+    behaviour_interaction_eval.py so both evaluate the same pairs."""
     rng = np.random.default_rng(SEED)
-    times = load_times()
-    big = {r: ts for r, ts in times.items() if len(ts) >= a.min_msgs}
+    big = {r: ts for r, ts in times.items() if len(ts) >= min_msgs}
     groups: dict[str, list[str]] = defaultdict(list)
     for raw in big:
         groups[norm_nick(raw)].append(raw)
@@ -79,8 +78,18 @@ def main() -> None:
         pairs.append((v[0], v[1], 1, k, k))
         s0, e0 = min(big[v[0]]), max(big[v[0]])
         cands = [o for o in keys if o != k and span[o][0] < e0 and span[o][1] > s0]
-        for o in rng.choice(cands, size=min(a.neg_per_pos, len(cands)), replace=False):
+        for o in rng.choice(cands, size=min(neg_per_pos, len(cands)), replace=False):
             pairs.append((v[0], rep[str(o)], 0, k, str(o)))
+    return big, pairs
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--min-msgs", type=int, default=50)
+    ap.add_argument("--neg-per-pos", type=int, default=5)
+    ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
+    a = ap.parse_args()
+    big, pairs = build_pairs(load_times(), a.min_msgs, a.neg_per_pos)
     feats = np.array(
         [[temporal_features(big[x], big[y])[f] for f in TEMPORAL_FEATURES] for x, y, *_ in pairs]
     )
