@@ -1,0 +1,62 @@
+{
+ "adapter_reference": {
+  "mean_chars": 290.2210662597679,
+  "messages_still_ending_in_repeated_signature": 1326,
+  "messages_with_any_residual_marker": 1479,
+  "n_empty": 1534,
+  "n_messages": 21627,
+  "residual_markers": {
+   "forwarded_by": 0,
+   "from_sent_block": 0,
+   "gt_quoted_line": 0,
+   "lotus_header": 0,
+   "original_message": 1479,
+   "to_cc_block": 0,
+   "wrote_line": 0
+  }
+ },
+ "agreement": {
+  "identical": 19682,
+  "importer_longer": 0,
+  "importer_shorter": 1945,
+  "n": 21627
+ },
+ "dataset": "enron maildir sent folders (CMU May 2015)",
+ "importer": {
+  "mean_chars": 286.78832015536136,
+  "messages_still_ending_in_repeated_signature": 905,
+  "messages_with_any_residual_marker": 4,
+  "n_empty": 2372,
+  "n_messages": 21627,
+  "residual_markers": {
+   "forwarded_by": 0,
+   "from_sent_block": 0,
+   "gt_quoted_line": 0,
+   "lotus_header": 0,
+   "original_message": 4,
+   "to_cc_block": 0,
+   "wrote_line": 0
+  }
+ },
+ "n_files_read": 21627,
+ "n_mailboxes": 40,
+ "n_senders": 61,
+ "n_without_plain_body_or_sender": 0,
+ "raw_uncleaned": {
+  "mean_chars": 1247.6869653673648,
+  "messages_still_ending_in_repeated_signature": 3125,
+  "messages_with_any_residual_marker": 13228,
+  "n_empty": 0,
+  "n_messages": 21627,
+  "residual_markers": {
+   "forwarded_by": 4953,
+   "from_sent_block": 8368,
+   "gt_quoted_line": 682,
+   "lotus_header": 5960,
+   "original_message": 6249,
+   "to_cc_block": 8727,
+   "wrote_line": 3
+  }
+ },
+ "seed": 13
+}

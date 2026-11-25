@@ -1,0 +1,24 @@
+{
+ "abstention_reasons": {
+  "evidence_between_thresholds": 12,
+  "insufficient_input": 14,
+  "possible_ai_assisted_text": 7
+ },
+ "answered_agrees_with_validated": 27,
+ "api_decisions": {
+  "INCONCLUSIVE": 33,
+  "INCONSISTENT": 13,
+  "SUPPORTS": 14
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-a70a7c9b.pkl",
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.1102230246251565e-15,
+ "n_answered": 27,
+ "n_pairs": 60,
+ "n_same_author": 30,
+ "n_scored": 39,
+ "register": "irc",
+ "validated_run": "w3a_ubuntu_luar_q5_slicemax-8793f678"
+}

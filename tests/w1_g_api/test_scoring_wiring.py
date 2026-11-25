@@ -1,0 +1,117 @@
+"""W3-F pipeline branches with a synthetic bundle (no model downloads, no real text)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from textstyle_api.scoring_wiring import LuarPipeline
+from textstyle_core.decision import DecisionPolicy
+from textstyle_core.quality.register import RegisterGate
+from textstyle_core.schemas import ComponentScore, Corpus, Message, QualityReport
+
+
+def _forum(i: int) -> str:
+    return f"Honestly I think point {i} is overrated, but the thread makes a fair case."
+
+
+def _irc(i: int) -> str:
+    return f"lol {i} brb"
+
+
+def _ai(i: int) -> str:
+    return f"Certainly! I hope this message finds you well regarding item {i}. Best regards."
+
+
+def _windows(f: object, n: int) -> list[list[str]]:
+    return [[f(i * 10 + j) for j in range(5)] for i in range(n)]  # type: ignore[operator]
+
+
+@dataclass
+class _Fitted:
+    policy: DecisionPolicy
+
+    def log10_lr(self, scores: dict[str, float], n_known: int, n_questioned: int) -> float:
+        return 10.0 * (scores["E2"] - 0.5)  # monotone stand-in for fusion + calibration
+
+
+class _StubScorer:
+    name = "stub"
+
+    def __init__(self, value: float) -> None:
+        self.value = value
+        self.seen: tuple[int, int] | None = None
+
+    def score(self, corpus_a: Corpus, corpus_b: Corpus) -> ComponentScore:
+        self.seen = (len(corpus_a.messages), len(corpus_b.messages))
+        return ComponentScore(
+            name="stub",
+            version="0",
+            raw_score=self.value,
+            score_semantics="uncalibrated_similarity",
+            n_windows=1,
+        )
+
+
+def _bundle() -> dict[str, object]:
+    reg = RegisterGate().fit(
+        _windows(_forum, 30) + _windows(_irc, 30), ["forum"] * 30 + ["irc"] * 30
+    )
+    ai = RegisterGate().fit(_windows(_forum, 30) + _windows(_ai, 30), ["human"] * 30 + ["ai"] * 30)
+    policy = DecisionPolicy(1.0, -1.0, 5, 1, 0.05, 0.05, "synthetic forum population")
+    return {
+        "policies": {
+            "forum": {
+                "fitted": _Fitted(policy),
+                "size_range": {"known": [10, 25], "questioned": [1, 25]},
+            }
+        },
+        "register_gate": reg,
+        "register_gate_threshold": 0.5,
+        "ai_gate": ai,
+        "ai_gate_thresholds": {"forum": {"5": 0.5, "10": 0.5}, "irc": {"5": 0.5, "10": 0.5}},
+    }
+
+
+def _side(texts: list[str], slot: str) -> tuple[Corpus, QualityReport]:
+    msgs = tuple(
+        Message(message_id=f"{slot}{i}", author_id=slot, platform="upload", text=t)
+        for i, t in enumerate(texts)
+    )
+    q = QualityReport(
+        eligible_messages=len(msgs), total_tokens=10 * len(msgs), n_windows=1, sufficient=True
+    )
+    return Corpus(corpus_id=slot, author_slot=slot, messages=msgs, source_dataset="test"), q
+
+
+def _run(known: list[str], questioned: list[str], value: float = 0.9) -> tuple[object, _StubScorer]:
+    scorer = _StubScorer(value)
+    pipe = LuarPipeline(_bundle(), scorer, "test-profile")
+    a, qa = _side(known, "A")
+    b, qb = _side(questioned, "B")
+    return pipe(a, qa, b, qb), scorer
+
+
+def test_supports_with_lr_and_population() -> None:
+    rep, _ = _run([_forum(i) for i in range(20)], [_forum(i + 100) for i in range(8)])
+    assert rep.decision == "SUPPORTS"  # type: ignore[attr-defined]
+    assert rep.log10_likelihood_ratio == 4.0  # type: ignore[attr-defined]
+    assert rep.calibration_population == "synthetic forum population"  # type: ignore[attr-defined]
+
+
+def test_gates_and_ranges_force_inconclusive() -> None:
+    rep, _ = _run([_forum(i) for i in range(20)], [_irc(i) for i in range(8)])
+    assert rep.abstention_reason == "register_mismatch"  # type: ignore[attr-defined]
+    rep, _ = _run([_irc(i) for i in range(20)], [_irc(i + 50) for i in range(8)])
+    assert rep.abstention_reason == "no_calibration_population"  # type: ignore[attr-defined]
+    rep, _ = _run([_forum(i) for i in range(20)], [_ai(i) for i in range(8)])
+    assert rep.abstention_reason in ("possible_ai_assisted_text", "register_mismatch")  # type: ignore[attr-defined]
+    rep, _ = _run([_forum(i) for i in range(4)], [_forum(i + 100) for i in range(8)])
+    assert rep.abstention_reason == "insufficient_known_text"  # type: ignore[attr-defined]
+    rep, _ = _run([_forum(i) for i in range(20)], [_forum(i + 100) for i in range(3)])
+    assert rep.abstention_reason == "insufficient_questioned_text"  # type: ignore[attr-defined]
+
+
+def test_oversized_sides_are_subsampled_not_extrapolated() -> None:
+    rep, scorer = _run([_forum(i) for i in range(80)], [_forum(i + 500) for i in range(40)])
+    assert scorer.seen == (25, 25)
+    assert any("Subsampled" in x for x in rep.limitations)  # type: ignore[attr-defined]

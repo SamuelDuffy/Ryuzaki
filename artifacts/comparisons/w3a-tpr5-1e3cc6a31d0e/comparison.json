@@ -1,0 +1,81 @@
+{
+ "comparison_id": "w3a-tpr5-1e3cc6a31d0e",
+ "results": [
+  {
+   "record": {
+    "ci_lower": -0.12132352941176472,
+    "ci_upper": 0.1912798713235293,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 17,
+    "n_pairs": 568,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.03409090909090917,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "all",
+   "tpr5_a": 0.5568181818181818,
+   "tpr5_b": 0.5909090909090909
+  },
+  {
+   "record": {
+    "ci_lower": -0.051509581105169344,
+    "ci_upper": 0.22810202205882346,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 17,
+    "n_pairs": 284,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "questioned>=5",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.05303030303030298,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "questioned>=5",
+   "tpr5_a": 0.8712121212121212,
+   "tpr5_b": 0.8181818181818182
+  }
+ ],
+ "spec": {
+  "inputs": [
+   {
+    "predictions_sha256": "f6fe88d7e06dbcc4b6991fb3f878d019953dc91a5a1bf167f2c52575cd4db2ce",
+    "run_id": "w3a_enron_fusion_q5_slicemax-5459f404"
+   },
+   {
+    "predictions_sha256": "48cfbec7a5da07bed8c59afc25a3a98ac5614925c130199d0f2164e635343291",
+    "run_id": "w3a_enron_luar_q5_slicemax-1f992cda"
+   }
+  ],
+  "metric": "tpr5",
+  "n_resamples": 1000,
+  "seed": 0,
+  "slices": [
+   "all",
+   "questioned>=5"
+  ],
+  "version": "1"
+ }
+}

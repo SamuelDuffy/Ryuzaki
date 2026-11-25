@@ -1,0 +1,16 @@
+# X8: disguise / adversarial stylometry (Riddell-Juola corpus, CC0). Known writing (k chunks)
+# vs one elicited essay (q chunks): control, obfuscation, imitation (Cormac McCarthy).
+# Evaluation only: E0/E1 fit on Reddit train (convokit_subreddit_q, exactly as the W3-A
+# Reddit component runs, so the W3-A Reddit fusion can be applied); E2 = plain LUAR.
+run_name: x8_rj_adversarial
+run_category: EXPLORE
+hypothesis_id: X8
+dataset_config: packages/eval/textstyle_eval/datasets/configs/rj_adversarial.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml
+eval_split: val
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1, kind: stylometry}
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

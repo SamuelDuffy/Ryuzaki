@@ -1,0 +1,53 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E0",
+   "kind": "char_ngram",
+   "params": {
+    "analyzer": "char",
+    "min_df": 2,
+    "ngram_range": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "E1",
+   "kind": "stylometry",
+   "params": {}
+  },
+  {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  },
+  {
+   "id": "E2sn",
+   "kind": "luar_snorm",
+   "params": {
+    "cohort_messages": 25,
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/mac_en_local23.yaml",
+ "eval_split": "val",
+ "fit_dataset_config": null,
+ "hypothesis_id": "X7",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "EXPLORE",
+ "run_name": "x7_mac_persona"
+}

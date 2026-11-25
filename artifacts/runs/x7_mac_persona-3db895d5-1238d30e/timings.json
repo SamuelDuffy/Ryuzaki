@@ -1,0 +1,44 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x7_mac_persona-3db895d5-1238d30e",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 6544,
+   "p50_ms": 12.3848746297881,
+   "p95_ms": 28.70102666784077,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 6544,
+   "p50_ms": 4.655833356082439,
+   "p95_ms": 10.152295615989713,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 257,
+     "misses": 12831
+    }
+   ],
+   "n_pairs": 6544,
+   "p50_ms": 48.615895910188556,
+   "p95_ms": 83.20466263685375,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2sn": {
+   "cache": [
+    {
+     "hits": 13088,
+     "misses": 1215
+    }
+   ],
+   "n_pairs": 6544,
+   "p50_ms": 0.3065420314669609,
+   "p95_ms": 0.6469269050285219,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

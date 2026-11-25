@@ -1,0 +1,160 @@
+"""Build the deployable "luar" model profile for the API (W3-F).
+
+    uv run python scripts/build_profile.py [--out data/models]
+
+For each register with a validated W3-A run it refits, through the SAME code path as the
+validation runs (textstyle_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
+Platt calibration and run-5 thresholds (slice_max + conformal, >= 5 questioned messages):
+
+  forum  Reddit train -> Reddit val calibration half        (W3-A run 5 LUAR-only)
+  email  Enron v2 train -> Enron v2 val calibration half    (W3-A run 6 LUAR-only)
+  sms    Reddit train -> NUS SMS val calibration half       (W3-A run 5 LUAR-only)
+  irc    Ubuntu train -> Ubuntu val (X11) calibration half (W3-A chat run, 2026-11-25)
+
+and bundles the register gate (threshold 0.7: <=1% same-register false alarms in X13) and the
+AI-assisted-text gate with per-genre, per-size thresholds (pair-level false flags <= 5%).
+Registers without a calibrated policy (essay, wiki_*) are listed as unsupported, so
+the API answers INCONCLUSIVE for them instead of borrowing another genre's calibration.
+
+Writes data/models/profile-luar-<hash8>.pkl (gitignored: the gates' vocabularies are text
+fragments) and artifacts/models/profile-luar-<hash8>.json (metadata only: sources, thresholds,
+versions; no text).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import pickle
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import pandas as pd
+from textstyle_eval.artifacts.io import sha256_file, write_json
+from textstyle_eval.fusion_run import fit_policy
+
+RUNS = Path("artifacts/runs")
+LUAR_PARAMS = {"window_tokens": 1000000, "min_window_fraction": 0.0}
+POLICY_KW: dict[str, Any] = {
+    "min_questioned": 5,
+    "size_features": True,
+    "threshold_mode": "slice_max",
+    "threshold_rank": "conformal",
+}
+REGISTERS = {
+    "forum": (
+        "w3a_reddit_train-833970de-728df6a3",
+        "w3a_reddit_val-6999bac0-728df6a3",
+        "convokit_subreddit val calibration-half authors",
+        "w3a_reddit_luar_q5_slicemax-c0228f57",
+    ),
+    "email": (
+        "w3a_enron_v2_train-aa4c3c59-375f9185",
+        "w3a_enron_v2_val-c8a1a926-375f9185",
+        "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+        "w3a_enron_v2_luar_q5_slicemax-df6db8b9",
+    ),
+    "irc": (
+        "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+        "x11_ubuntu_val-d2804431-cb31e9ca",
+        "ubuntu_irc val calibration-half nicks",
+        "w3a_ubuntu_luar_q5_slicemax-8793f678",
+    ),
+    "sms": (
+        "w3a_reddit_train-833970de-728df6a3",
+        "w3a_nus_val-cb82e57b-e8c5ee64",
+        "nus_sms_corpus val calibration-half authors",
+        "w3a_nus_luar_q5_slicemax-e912aa73",
+    ),
+}
+
+
+def _latest(pattern: str) -> Path:
+    return sorted(Path().glob(pattern), key=lambda p: p.stat().st_mtime)[-1]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=Path("data/models"))
+    a = ap.parse_args()
+    policies: dict[str, Any] = {}
+    meta_regs: dict[str, Any] = {}
+    for reg, (train, val, population, reference) in REGISTERS.items():
+        fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
+        ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
+        if abs(ref["support_log10_lr"] - fp.policy.support_log10_lr) > 1e-9:
+            raise SystemExit(f"{reg}: refit thresholds differ from validated run {reference}")
+        k = pd.concat([fp.cal_half, fp.eval_half])
+        size_range = {
+            "known": [int(k.messages_per_side.min()), int(k.messages_per_side.max())],
+            "questioned": [
+                int(k.questioned_size.fillna(k.messages_per_side).min()),
+                int(k.questioned_size.fillna(k.messages_per_side).max()),
+            ],
+        }
+        policies[reg] = {
+            "fitted": replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0]),
+            "size_range": size_range,
+        }
+        meta_regs[reg] = {
+            "train_run": train,
+            "val_run": val,
+            "validated_reference_run": reference,
+            "population": population,
+            "support_log10_lr": fp.policy.support_log10_lr,
+            "inconsistent_log10_lr": fp.policy.inconsistent_log10_lr,
+            "min_questioned_messages": fp.policy.min_questioned_messages,
+            "size_range": size_range,
+        }
+    rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
+    ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")
+    ai_thr_body = json.loads(ai_thr.read_text())
+    rg_pkl = Path(f"data/models/{rg_report.parent.name}.pkl")
+    ai_pkl = Path(ai_thr_body["gate"])
+    with rg_pkl.open("rb") as f:
+        register_gate = pickle.load(f)
+    with ai_pkl.open("rb") as f:
+        ai_gate = pickle.load(f)
+    bundle = {
+        "profile": "luar",
+        "comparator": {"id": "E2", "kind": "luar", "params": LUAR_PARAMS},
+        "policies": policies,
+        "register_gate": register_gate,
+        "register_gate_threshold": 0.7,
+        "ai_gate": ai_gate,
+        "ai_gate_thresholds": {r: v["tau"] for r, v in ai_thr_body["genres"].items()},
+    }
+    meta = {
+        "profile": "luar",
+        "comparator": bundle["comparator"],
+        "registers": meta_regs,
+        "unsupported_registers": sorted(set(ai_thr_body["genres"]) - set(REGISTERS)),
+        "register_gate": {
+            "report": str(rg_report),
+            "model_sha256": sha256_file(rg_pkl),
+            "threshold": 0.7,
+        },
+        "ai_gate": {
+            "thresholds_report": str(ai_thr),
+            "model_sha256": sha256_file(ai_pkl),
+            "per_genre_tau": bundle["ai_gate_thresholds"],
+        },
+        "sides": "file A = known writing, file B = questioned writing",
+    }
+    h = hashlib.sha256(json.dumps(meta, sort_keys=True).encode()).hexdigest()[:8]
+    a.out.mkdir(parents=True, exist_ok=True)
+    pkl = a.out / f"profile-luar-{h}.pkl"
+    with pkl.open("wb") as f:
+        pickle.dump(bundle, f)
+    meta["bundle_sha256"] = sha256_file(pkl)
+    meta_path = Path("artifacts/models") / f"profile-luar-{h}.json"
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(meta_path, meta)
+    print(pkl)
+    print(meta_path)
+
+
+if __name__ == "__main__":
+    main()

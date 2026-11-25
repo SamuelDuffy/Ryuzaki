@@ -1,0 +1,8 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 774,
+ "n_pairs": 16254,
+ "pair_manifest_shortfalls": {},
+ "run_id": "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+ "split": "train"
+}

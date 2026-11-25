@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .agent_plan import Extractor, extractor_from_env, plan_router
 from .body_limit import BodySizeLimitMiddleware
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
@@ -74,6 +75,7 @@ def create_app(
     settings: Settings | None = None,
     clock: Clock = utc_now,
     profiles: dict[str, ModelProfile] | None = None,
+    extractor: Extractor | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
@@ -82,7 +84,8 @@ def create_app(
         version=API_VERSION,
         description=(
             "Writing-style consistency comparison (authorship verification, not identity "
-            "detection). Current build runs a MOCK scorer; see /v1/models."
+            "detection). Model profiles are listed at /v1/models: the mock profile is always "
+            "present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE."
         ),
     )
     app.state.services = Services(
@@ -90,8 +93,11 @@ def create_app(
         store=SessionStore(clock, settings.session_ttl, settings.job_ttl),
         profiles=default_profiles() if profiles is None else profiles,
     )
+    # Local plan agent (optional): injected in tests, else from TEXTSTYLE_AGENT_URL.
+    app.state.extractor = extractor if extractor is not None else extractor_from_env()
     install_error_handlers(app)
     app.include_router(router)
+    app.include_router(plan_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)

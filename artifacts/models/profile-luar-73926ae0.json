@@ -1,0 +1,135 @@
+{
+ "ai_gate": {
+  "model_sha256": "15fb52b8e090cebde6047b89b6aa43c6888ddd465bd7cabfbe79cd8eca1ce434",
+  "per_genre_tau": {
+   "email": {
+    "10": 0.6925306791826813,
+    "5": 0.6433006464193376
+   },
+   "essay": {
+    "10": 0.7033821073375033,
+    "5": 0.6546761969149044
+   },
+   "forum": {
+    "10": 0.6588351610495816,
+    "5": 0.629273115490043
+   },
+   "irc": {
+    "10": 0.47569019066487617,
+    "5": 0.45246527204176923
+   },
+   "sms": {
+    "10": 0.5033052037966631,
+    "5": 0.37863754031338137
+   },
+   "wiki_article": {
+    "10": 0.7250110985437314,
+    "5": 0.7178465761601915
+   },
+   "wiki_talk": {
+    "10": 0.7932617258839233,
+    "5": 0.7783503659942412
+   }
+  },
+  "thresholds_report": "artifacts/analyses/ai_gate_thresholds-aac7075f/report.json"
+ },
+ "bundle_sha256": "31576a115749200f7103ffc2dd4097750a527b509ae81dd32251eb51196c9928",
+ "comparator": {
+  "id": "E2",
+  "kind": "luar",
+  "params": {
+   "min_window_fraction": 0.0,
+   "window_tokens": 1000000
+  }
+ },
+ "profile": "luar",
+ "register_gate": {
+  "model_sha256": "765621d4ea2bd8a975f468b94a75a62ec3924e1e329384ee0d9e9839f3e1c31e",
+  "report": "artifacts/analyses/register_gate-a058bfd7/report.json",
+  "threshold": 0.7
+ },
+ "registers": {
+  "email": {
+   "inconsistent_log10_lr": -0.7266825397554355,
+   "min_questioned_messages": 5,
+   "population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "support_log10_lr": 0.6151985549486162,
+   "train_run": "w3a_enron_v2_train-aa4c3c59-375f9185",
+   "val_run": "w3a_enron_v2_val-c8a1a926-375f9185",
+   "validated_reference_run": "w3a_enron_v2_luar_q5_slicemax-df6db8b9"
+  },
+  "forum": {
+   "inconsistent_log10_lr": -0.5541000943443251,
+   "min_questioned_messages": 5,
+   "population": "convokit_subreddit val calibration-half authors",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "support_log10_lr": 0.4975151667440652,
+   "train_run": "w3a_reddit_train-833970de-728df6a3",
+   "val_run": "w3a_reddit_val-6999bac0-728df6a3",
+   "validated_reference_run": "w3a_reddit_luar_q5_slicemax-c0228f57"
+  },
+  "irc": {
+   "inconsistent_log10_lr": -0.5787992453886077,
+   "min_questioned_messages": 5,
+   "population": "ubuntu_irc val calibration-half nicks",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "support_log10_lr": 0.5813938052380445,
+   "train_run": "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+   "val_run": "x11_ubuntu_val-d2804431-cb31e9ca",
+   "validated_reference_run": "w3a_ubuntu_luar_q5_slicemax-8793f678"
+  },
+  "sms": {
+   "inconsistent_log10_lr": -0.5954737555051096,
+   "min_questioned_messages": 5,
+   "population": "nus_sms_corpus val calibration-half authors",
+   "size_range": {
+    "known": [
+     10,
+     50
+    ],
+    "questioned": [
+     1,
+     50
+    ]
+   },
+   "support_log10_lr": 0.9956047481162659,
+   "train_run": "w3a_reddit_train-833970de-728df6a3",
+   "val_run": "w3a_nus_val-cb82e57b-e8c5ee64",
+   "validated_reference_run": "w3a_nus_luar_q5_slicemax-e912aa73"
+  }
+ },
+ "sides": "file A = known writing, file B = questioned writing",
+ "unsupported_registers": [
+  "essay",
+  "wiki_article",
+  "wiki_talk"
+ ]
+}

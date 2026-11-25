@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TextStyle API",
-    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Current build runs a MOCK scorer; see /v1/models.",
+    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Model profiles are listed at /v1/models: the mock profile is always present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE.",
     "version": "0.1.0"
   },
   "paths": {
@@ -464,6 +464,57 @@
           }
         }
       }
+    },
+    "/v1/plan": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Propose an action from a plain-English request (never executes it)",
+        "operationId": "plan_v1_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -527,7 +578,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1"
+            "default": "1.1"
           },
           "decision": {
             "type": "string",
@@ -568,6 +619,17 @@
               }
             ],
             "title": "Calibrated Score"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
           },
           "calibration_population": {
             "anyOf": [
@@ -1061,6 +1123,64 @@
           "warnings"
         ],
         "title": "ParsePreviewResponse"
+      },
+      "PlanRequest": {
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Request"
+          },
+          "files": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Files",
+            "description": "Case files and the accounts found in each (from /v1/parse-preview)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "files"
+        ],
+        "title": "PlanRequest"
+      },
+      "PlanResponse": {
+        "properties": {
+          "proposed_tool": {
+            "type": "string",
+            "title": "Proposed Tool"
+          },
+          "proposed_args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proposed Args"
+          },
+          "requires_approval": {
+            "type": "boolean",
+            "title": "Requires Approval",
+            "default": true
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposed_tool",
+          "proposed_args",
+          "note"
+        ],
+        "title": "PlanResponse"
       },
       "QualityReport": {
         "properties": {

@@ -117,7 +117,7 @@ const DEMO_LIMITATIONS = [
 export function demoReport(exampleId: string, quality_a: QualityReport, quality_b: QualityReport): ComparisonReport {
   const sufficient = quality_a.sufficient && quality_b.sufficient;
   return {
-    schema_version: "1",
+    schema_version: "1.1",
     decision: "INCONCLUSIVE",
     abstention_reason: sufficient
       ? "DEMO FIXTURE: no validated scoring model or calibrated threshold is available, so no decision is made."
@@ -142,6 +142,7 @@ export function demoReport(exampleId: string, quality_a: QualityReport, quality_
       },
     ],
     calibrated_score: null,
+    log10_likelihood_ratio: null,
     calibration_population: null,
     quality_a,
     quality_b,

@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1"
+REPORT_SCHEMA_VERSION = "1.1"  # 1.1: + optional log10_likelihood_ratio (2026-11-25)
 
 Decision = Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
 
@@ -61,6 +61,9 @@ class ComparisonReport(BaseModel):
     abstention_reason: str | None = None
     components: list[ComponentScore]
     calibrated_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    log10_likelihood_ratio: float | None = None
+    """Validation-calibrated log10 LR: log10 P(evidence | same author) / P(evidence | a
+    different member of `calibration_population`). Forensic output; never a probability."""
     calibration_population: str | None = None
     quality_a: QualityReport
     quality_b: QualityReport
@@ -71,6 +74,8 @@ class ComparisonReport(BaseModel):
     def _check_semantics(self) -> ComparisonReport:
         if self.calibrated_score is not None and not self.calibration_population:
             raise ValueError("calibrated_score requires a named calibration_population")
+        if self.log10_likelihood_ratio is not None and not self.calibration_population:
+            raise ValueError("log10_likelihood_ratio requires a named calibration_population")
         if self.decision == "INCONCLUSIVE" and not self.abstention_reason:
             raise ValueError("INCONCLUSIVE requires an abstention_reason")
         if self.decision != "INCONCLUSIVE" and self.abstention_reason is not None:

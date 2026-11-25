@@ -141,6 +141,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose an action from a plain-English request (never executes it) */
+        post: operations["plan_v1_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -170,7 +187,7 @@ export interface components {
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1
+             * @default 1.1
              */
             schema_version: string;
             /**
@@ -184,6 +201,8 @@ export interface components {
             components: components["schemas"]["ComponentScore"][];
             /** Calibrated Score */
             calibrated_score?: number | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio?: number | null;
             /** Calibration Population */
             calibration_population?: string | null;
             quality_a: components["schemas"]["QualityReport"];
@@ -352,6 +371,34 @@ export interface components {
             speakers: components["schemas"]["SpeakerSummary"][];
             /** Warnings */
             warnings: string[];
+        };
+        /** PlanRequest */
+        PlanRequest: {
+            /** Request */
+            request: string;
+            /**
+             * Files
+             * @description Case files and the accounts found in each (from /v1/parse-preview).
+             */
+            files: {
+                [key: string]: string[];
+            };
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Proposed Tool */
+            proposed_tool: string;
+            /** Proposed Args */
+            proposed_args: {
+                [key: string]: unknown;
+            };
+            /**
+             * Requires Approval
+             * @default true
+             */
+            requires_approval: boolean;
+            /** Note */
+            note: string;
         };
         /** QualityReport */
         QualityReport: {
@@ -764,6 +811,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoExamplesResponse"];
+                };
+            };
+        };
+    };
+    plan_v1_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

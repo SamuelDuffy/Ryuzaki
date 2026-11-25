@@ -14,6 +14,19 @@ type State =
   | { kind: "ready"; response: ReportResponse }
   | { kind: "deleted" };
 
+// Verbal scale for |log10 LR| (ENFSI-style bands). Wording states direction explicitly.
+function describeLr(log10Lr: number): string {
+  const mag = Math.abs(log10Lr);
+  const band =
+    mag < 1 ? "weak" : mag < 2 ? "moderate" : mag < 3 ? "moderately strong" : mag < 4 ? "strong" : "very strong";
+  const ratio = Math.pow(10, mag);
+  const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-US") : ratio.toFixed(1);
+  if (log10Lr >= 0) {
+    return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if the same person wrote both sides than if a different member of the reference population did (${band} support).`;
+  }
+  return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if different people wrote the two sides (${band} support for different authorship).`;
+}
+
 export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
   const client = clientFor(mode);
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -121,6 +134,21 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
         ) : (
           <p data-testid="calibrated-score">
             {r.calibrated_score.toFixed(3)} — calibrated on population: {r.calibration_population ?? "not named"}
+          </p>
+        )}
+      </section>
+
+      <section className="card" aria-labelledby="lr-h">
+        <h3 id="lr-h">Likelihood ratio</h3>
+        {r.log10_likelihood_ratio === null || r.log10_likelihood_ratio === undefined ? (
+          <p data-testid="likelihood-ratio">
+            <strong>Unavailable.</strong> No validation-calibrated likelihood ratio was produced for this comparison.
+          </p>
+        ) : (
+          <p data-testid="likelihood-ratio">
+            {describeLr(r.log10_likelihood_ratio)} Calibrated on population:{" "}
+            {r.calibration_population ?? "not named"}. A likelihood ratio weighs the writing evidence only; it is not
+            the probability that the same person wrote both.
           </p>
         )}
       </section>

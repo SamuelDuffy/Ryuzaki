@@ -1,0 +1,27 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x12_difflr_enron-23ba5ce7-7581a0c1",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 2312,
+   "p50_ms": 10.393020464107394,
+   "p95_ms": 28.10074639273807,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 2312,
+   "p50_ms": 7.3073748499155045,
+   "p95_ms": 16.119168512523174,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1d": {
+   "cache": [],
+   "n_pairs": 2312,
+   "p50_ms": 11.587937478907406,
+   "p95_ms": 27.288214047439382,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

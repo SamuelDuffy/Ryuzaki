@@ -1,0 +1,77 @@
+{
+ "comparison_id": "w3a-cllr-db7dfff71757",
+ "results": [
+  {
+   "cllr_a": 0.5759696091411286,
+   "cllr_b": 0.5936954787340456,
+   "record": {
+    "ci_lower": -0.027536735206832228,
+    "ci_upper": -0.008655756810003572,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 22,
+    "n_pairs": 1116,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.017725869592917,
+    "warnings": []
+   },
+   "slice": "all"
+  },
+  {
+   "cllr_a": 0.4185378794161172,
+   "cllr_b": 0.43378684327751127,
+   "record": {
+    "ci_lower": -0.02398524410812663,
+    "ci_upper": -0.006200176622284172,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 22,
+    "n_pairs": 638,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "questioned>=5",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.015248963861394071,
+    "warnings": []
+   },
+   "slice": "questioned>=5"
+  }
+ ],
+ "spec": {
+  "inputs": [
+   {
+    "predictions_sha256": "7633452b5b53c9b82a2fa247db3eb8ecceac5a39c9919d158cfb28be09992b15",
+    "run_id": "w3a_nus_fusion_q5_slicemax-cdee406a"
+   },
+   {
+    "predictions_sha256": "b323324d9fc1863bcdb7dbcb82fdf81ac9de84b76add2b81221d72c753906af9",
+    "run_id": "w3a_nus_luar_q5_slicemax-e912aa73"
+   }
+  ],
+  "metric": "cllr",
+  "n_resamples": 1000,
+  "seed": 0,
+  "slices": [
+   "all",
+   "questioned>=5"
+  ],
+  "version": "1"
+ }
+}

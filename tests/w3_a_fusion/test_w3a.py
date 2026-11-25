@@ -8,7 +8,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 from textstyle_core.calibration import ScoreCalibrator, cllr, cllr_min
-from textstyle_core.decision import DecisionPolicy, choose_thresholds
+from textstyle_core.decision import (
+    DecisionPolicy,
+    _allowed_errors,
+    choose_thresholds,
+    choose_thresholds_by_slice,
+)
 from textstyle_core.fusion import LogisticFusion
 
 
@@ -152,3 +157,108 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
     assert set(preds["split"]) == {"val"} and set(preds["comparator"]) == {"F"}
     with pytest.raises(ValueError, match="train_run"):
         run_fusion(runs["val"], runs["val"], ["E0"], tmp_path, name="bad", population="x")
+    assert "threshold_mode" not in body["spec"]  # default spec unchanged (run ids stable)
+    out2 = run_fusion(
+        runs["train"],
+        runs["val"],
+        ["E0", "E1"],
+        tmp_path,
+        name="fuse_slice",
+        population="synthetic val-cal authors",
+        n_resamples=20,
+        threshold_mode="slice_max",
+        threshold_rank="conformal",
+        min_slice_neg=5,
+        min_slice_pos=5,
+    )
+    assert verify_run(out2) == []
+    b2 = json.loads((out2 / "fusion.json").read_text())
+    assert b2["spec"]["threshold_mode"] == "slice_max"
+    assert b2["spec"]["threshold_rank"] == "conformal"
+    t2 = b2["thresholds"]
+    assert t2["inconsistent_log10_lr"] <= t2["support_log10_lr"]
+    assert t2["calibration_half_slices"]
+    with pytest.raises(ValueError, match="threshold_mode"):
+        run_fusion(
+            runs["train"],
+            runs["val"],
+            ["E0"],
+            tmp_path,
+            name="b",
+            population="x",
+            threshold_mode="nope",
+        )
+
+
+def test_allowed_errors_rank_rules() -> None:
+    assert _allowed_errors(0.05, 51, "empirical") == 2  # expected new-pair FPR 3/52 > 5%
+    assert _allowed_errors(0.05, 51, "conformal") == 1  # 2/52 <= 5%
+    assert _allowed_errors(0.05, 453, "conformal") == 21  # 22/454 <= 5% < 23/454
+    assert _allowed_errors(0.05, 18, "conformal") == 0  # clamped: guarantee unreachable
+    with pytest.raises(ValueError):
+        _allowed_errors(0.05, 10, "bogus")  # type: ignore[arg-type]
+    for n in range(19, 400):
+        a = _allowed_errors(0.05, n, "conformal")
+        assert (a + 1) / (n + 1) <= 0.05 < (a + 2) / (n + 1)
+
+
+def _sized_scores(seed: int = 0) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """Short slice: diff ~ N(-1,1). Long slice: diff ~ N(0.5,1) (LRs grow with text).
+    Tiny slice: only 5 pairs per class. Same-author ~ N(2,1) everywhere."""
+    rng = np.random.default_rng(seed)
+    s, y, k = [], [], []
+    for key, mu_diff, n in (("short", -1.0, 600), ("long", 0.5, 100), ("tiny", 3.0, 5)):
+        s += [*rng.normal(2, 1, n), *rng.normal(mu_diff, 1, n)]
+        y += [1] * n + [0] * n
+        k += [key] * (2 * n)
+    return np.array(s), np.array(y), k
+
+
+def test_slice_max_meets_target_in_every_eligible_slice() -> None:
+    s, y, k = _sized_scores()
+    keys = np.array(k)
+    pooled_sup, pooled_inc = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05)
+    long_neg = s[(keys == "long") & (y == 0)]
+    assert np.mean(long_neg >= pooled_sup) > 0.05  # the run-4 failure mode
+    sup, inc, rep = choose_thresholds_by_slice(
+        s, y, k, max_fpr=0.05, max_fnr=0.05, min_slice_neg=20, min_slice_pos=20
+    )
+    assert sup >= pooled_sup and inc <= pooled_inc and inc <= sup
+    for key in ("short", "long"):
+        r = rep[key]
+        assert r["support_log10_lr"] is not None
+        assert float(r["cal_false_supports"] or 0) / float(r["n_neg"] or 1) <= 0.05
+        assert float(r["cal_false_inconsistent"] or 0) / float(r["n_pos"] or 1) <= 0.05
+    assert rep["long"]["binding"] is True and rep["short"]["binding"] is False
+    # below the minimum count: no own threshold, covered by pooled; never lowers support
+    assert rep["tiny"]["support_log10_lr"] is None
+    assert rep["tiny"]["inconsistent_log10_lr"] is None
+    # identical scores in a single slice: slice_max == pooled (conformal rank)
+    one = ["all"] * s.size
+    sup1, inc1, _ = choose_thresholds_by_slice(
+        s, y, one, max_fpr=0.05, max_fnr=0.05, min_slice_neg=20, min_slice_pos=20
+    )
+    assert (sup1, inc1) == choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05, rank="conformal")
+    # a floor from another rule is respected (never less conservative)
+    sup2, inc2, _ = choose_thresholds_by_slice(
+        s,
+        y,
+        k,
+        max_fpr=0.05,
+        max_fnr=0.05,
+        min_slice_neg=20,
+        min_slice_pos=20,
+        floor=(sup + 1.0, inc - 1.0),
+    )
+    assert (sup2, inc2) == (sup + 1.0, inc - 1.0)
+    with pytest.raises(ValueError):
+        choose_thresholds_by_slice(
+            s, y, one[:-1], max_fpr=0.05, max_fnr=0.05, min_slice_neg=20, min_slice_pos=20
+        )
+
+
+def test_conformal_rank_is_never_less_conservative() -> None:
+    s, y = _gauss(n=300, seed=4)
+    se, ie = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05)
+    sc, ic = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05, rank="conformal")
+    assert sc >= se and ic <= ie

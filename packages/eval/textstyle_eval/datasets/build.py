@@ -22,8 +22,10 @@ from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
 from textstyle_eval.datasets.enron_email import EnronEmailAdapter
 from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter
 from textstyle_eval.datasets.nus_sms import NusSmsAdapter
+from textstyle_eval.datasets.rj_adversarial import RjAdversarialAdapter
 from textstyle_eval.datasets.style_embedding_data import StyleEmbeddingDataAdapter
 from textstyle_eval.datasets.synthetic_fixture import SyntheticFixtureAdapter
+from textstyle_eval.datasets.ubuntu_irc import UbuntuIrcAdapter
 
 # Real datasets stay locked until the user approves their dataset card.
 GATED_DATASETS = frozenset(
@@ -32,7 +34,9 @@ GATED_DATASETS = frozenset(
         "style_embedding_data",
         "enron_email",
         "nus_sms_corpus",
+        "rj_adversarial",
         "million_authors_corpus",
+        "ubuntu_irc",
     }
 )
 
@@ -77,9 +81,20 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
             **common,
         )
     if name == "enron_email":
-        return EnronEmailAdapter(source, **common)
+        return EnronEmailAdapter(source, quote_rules=str(cfg.get("quote_rules", "v1")), **common)
     if name == "nus_sms_corpus":
         return NusSmsAdapter(source, **common)
+    if name == "rj_adversarial":
+        tasks = cfg.get("tasks")
+        return RjAdversarialAdapter(source, tasks=tasks, **common)
+    if name == "ubuntu_irc":
+        return UbuntuIrcAdapter(
+            source,
+            min_author_messages=int(cfg.get("min_author_messages", 200)),
+            max_messages_per_author=int(cfg.get("max_messages_per_author", 200)),
+            seed=int(cfg["seed"]),
+            **common,
+        )
     if name == "million_authors_corpus":
         return MillionAuthorsAdapter(source, shard_list=cfg.get("shard_list"), **common)
     files = sorted(source.glob("*.tsv")) if source.is_dir() else [source]

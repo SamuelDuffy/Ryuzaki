@@ -31,6 +31,18 @@ Stratum = Literal[
     "negative_length_matched",
     "negative_same_conversation",
     "positive_random",
+    "positive_control",
+    "positive_obfuscation",
+    "positive_imitation",
+    "negative_control",
+    "negative_obfuscation",
+    "negative_imitation",
+    "positive_backtranslation_de",
+    "positive_backtranslation_ja",
+    "positive_backtranslation_de_ja",
+    "negative_backtranslation_de",
+    "negative_backtranslation_ja",
+    "negative_backtranslation_de_ja",
 ]
 STRATA: tuple[Stratum, ...] = (
     "positive_same_topic",
@@ -48,6 +60,22 @@ STRATUM_DIFFICULTY: dict[Stratum, PairDifficulty] = {
     "negative_length_matched": "length_matched",
     "negative_same_conversation": "same_conversation",
     "positive_random": "positive_random",
+    # Adversarial-stylometry strata (rj_adversarial adapter only; known writing vs an
+    # elicited essay on an assigned prompt, so positives are cross-topic and negatives are
+    # not topic-controlled on side A).
+    "positive_control": "positive_cross_topic",
+    "positive_obfuscation": "positive_cross_topic",
+    "positive_imitation": "positive_cross_topic",
+    "negative_control": "random",
+    "negative_obfuscation": "random",
+    "negative_imitation": "random",
+    # Machine back-translations of the control essays (rj_adversarial, X10a).
+    "positive_backtranslation_de": "positive_cross_topic",
+    "positive_backtranslation_ja": "positive_cross_topic",
+    "positive_backtranslation_de_ja": "positive_cross_topic",
+    "negative_backtranslation_de": "random",
+    "negative_backtranslation_ja": "random",
+    "negative_backtranslation_de_ja": "random",
 }
 # Opt-in strata (not in the default STRATA, so existing pair manifests are unchanged).
 # positive_random: for corpora without topic labels (e.g. email).

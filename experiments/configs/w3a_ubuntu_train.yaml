@@ -1,0 +1,11 @@
+# W3-A component run for chat (#ubuntu IRC): LUAR on TRAIN pairs -> fusion weights. The val
+# component run is X11 (x11_ubuntu_val, same pair manifest), whose LUAR scores feed calibration.
+run_name: w3a_ubuntu_train
+run_category: VALIDATE
+hypothesis_id: W3A
+dataset_config: packages/eval/textstyle_eval/datasets/configs/ubuntu_irc.yaml
+eval_split: train
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 200, seed: 0}

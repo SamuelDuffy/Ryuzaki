@@ -1,0 +1,24 @@
+{
+ "abstention_reasons": {
+  "evidence_between_thresholds": 19,
+  "insufficient_input": 18,
+  "register_mismatch": 5
+ },
+ "answered_agrees_with_validated": 18,
+ "api_decisions": {
+  "INCONCLUSIVE": 42,
+  "INCONSISTENT": 7,
+  "SUPPORTS": 11
+ },
+ "api_false_inconsistent": 1,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-a70a7c9b.pkl",
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.1189557661890195,
+ "n_answered": 18,
+ "n_pairs": 60,
+ "n_same_author": 30,
+ "n_scored": 37,
+ "register": "sms",
+ "validated_run": "w3a_nus_luar_q5_slicemax-e912aa73"
+}

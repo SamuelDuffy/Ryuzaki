@@ -1,0 +1,84 @@
+{
+ "gate": "data/models/ai_text_gate-7ebbdd2e.pkl",
+ "genres": {
+  "email": {
+   "cal_false_flag_rate": 0.047619047619047616,
+   "eval_false_flag_rate": 0.032520325203252036,
+   "n_cal_windows": 126,
+   "n_eval_windows": 123,
+   "tau": 0.6519546492719195,
+   "x10b_enron_detection": {
+    "orig": {
+     "flag_rate": 0.016129032258064516,
+     "n_windows": 62
+    },
+    "polish": {
+     "flag_rate": 0.5483870967741935,
+     "n_windows": 62
+    },
+    "regenerate": {
+     "flag_rate": 1.0,
+     "n_windows": 62
+    }
+   }
+  },
+  "essay": {
+   "cal_false_flag_rate": 0.042735042735042736,
+   "eval_false_flag_rate": 0.046511627906976744,
+   "n_cal_windows": 117,
+   "n_eval_windows": 129,
+   "tau": 0.683778222963265
+  },
+  "forum": {
+   "cal_false_flag_rate": 0.04985754985754986,
+   "eval_false_flag_rate": 0.04833333333333333,
+   "n_cal_windows": 2808,
+   "n_eval_windows": 600,
+   "tau": 0.6358754773016946
+  },
+  "irc": {
+   "cal_false_flag_rate": 0.04995693367786391,
+   "eval_false_flag_rate": 0.06044905008635579,
+   "n_cal_windows": 2322,
+   "n_eval_windows": 1158,
+   "tau": 0.4522923071891667
+  },
+  "sms": {
+   "cal_false_flag_rate": 0.03333333333333333,
+   "eval_false_flag_rate": 0.024691358024691357,
+   "n_cal_windows": 60,
+   "n_eval_windows": 81,
+   "tau": 0.4169939184643714,
+   "x10b_sms_detection": {
+    "orig": {
+     "flag_rate": 0.07446808510638298,
+     "n_windows": 94
+    },
+    "polish": {
+     "flag_rate": 0.7872340425531915,
+     "n_windows": 94
+    },
+    "regenerate": {
+     "flag_rate": 1.0,
+     "n_windows": 94
+    }
+   }
+  },
+  "wiki_article": {
+   "cal_false_flag_rate": 0.04940587867417136,
+   "eval_false_flag_rate": 0.033128834355828224,
+   "n_cal_windows": 1599,
+   "n_eval_windows": 815,
+   "tau": 0.7108740454990552
+  },
+  "wiki_talk": {
+   "cal_false_flag_rate": 0.04939024390243903,
+   "eval_false_flag_rate": 0.05398457583547558,
+   "n_cal_windows": 1640,
+   "n_eval_windows": 778,
+   "tau": 0.7809095069757822
+  }
+ },
+ "target_fpr": 0.05,
+ "window_messages": 10
+}

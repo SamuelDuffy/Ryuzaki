@@ -1,0 +1,81 @@
+{
+ "comparison_id": "w3a-cllr-ea910c01e65c",
+ "results": [
+  {
+   "cllr_a": 0.457628971721107,
+   "cllr_b": 0.46667864485044525,
+   "record": {
+    "ci_lower": -0.023676890852944953,
+    "ci_upper": 0.00440294570303382,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 100,
+    "n_pairs": 1904,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.009049673129338243,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "all"
+  },
+  {
+   "cllr_a": 0.2476231479704426,
+   "cllr_b": 0.2509980803062314,
+   "record": {
+    "ci_lower": -0.013134966058008504,
+    "ci_upper": 0.005399854096395181,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 100,
+    "n_pairs": 952,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "questioned>=5",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.003374932335788783,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "questioned>=5"
+  }
+ ],
+ "spec": {
+  "inputs": [
+   {
+    "predictions_sha256": "1d76c36eef0c9ba27b5b48e8adbf7d8501ff1d9dee2cdd77d0eb7310a36f0129",
+    "run_id": "w3a_reddit_fusion_q5_slicemax-91d68deb"
+   },
+   {
+    "predictions_sha256": "e5dda55223bf074bac0f0ded9ed7d205dda598419133b0011e6fb5ecafc2f3ca",
+    "run_id": "w3a_reddit_luar_q5_slicemax-c0228f57"
+   }
+  ],
+  "metric": "cllr",
+  "n_resamples": 1000,
+  "seed": 0,
+  "slices": [
+   "all",
+   "questioned>=5"
+  ],
+  "version": "1"
+ }
+}

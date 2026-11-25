@@ -1,0 +1,163 @@
+{
+ "method": "paired episode bootstrap, B=2000, seed 0, percentile 95%",
+ "rows": [
+  {
+   "condition": "article",
+   "diff": 0.009615384615384616,
+   "diff_ci95": [
+    0.0,
+    0.038461538461538464
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.8365384615384616,
+   "top1_fusion_lr": 0.8461538461538461
+  },
+  {
+   "condition": "mixed",
+   "diff": 0.08653846153846154,
+   "diff_ci95": [
+    0.028846153846153848,
+    0.14423076923076922
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.23076923076923078,
+   "top1_fusion_lr": 0.3173076923076923
+  },
+  {
+   "condition": "talk",
+   "diff": 0.07692307692307693,
+   "diff_ci95": [
+    0.0,
+    0.15384615384615385
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.6153846153846154,
+   "top1_fusion_lr": 0.6923076923076923
+  },
+  {
+   "condition": "article",
+   "diff": -0.019230769230769232,
+   "diff_ci95": [
+    -0.07692307692307693,
+    0.038461538461538464
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.6634615384615384,
+   "top1_fusion_lr": 0.6442307692307693
+  },
+  {
+   "condition": "mixed",
+   "diff": 0.009615384615384616,
+   "diff_ci95": [
+    -0.019230769230769232,
+    0.04807692307692308
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.057692307692307696,
+   "top1_fusion_lr": 0.0673076923076923
+  },
+  {
+   "condition": "talk",
+   "diff": -0.04807692307692308,
+   "diff_ci95": [
+    -0.125,
+    0.019471153846152535
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 1,
+   "top1_E3": 0.4230769230769231,
+   "top1_fusion_lr": 0.375
+  },
+  {
+   "condition": "article",
+   "diff": 0.019230769230769232,
+   "diff_ci95": [
+    -0.019230769230769232,
+    0.057692307692307696
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.9615384615384616,
+   "top1_fusion_lr": 0.9807692307692307
+  },
+  {
+   "condition": "mixed",
+   "diff": 0.15384615384615385,
+   "diff_ci95": [
+    0.07692307692307693,
+    0.23076923076923078
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.22115384615384615,
+   "top1_fusion_lr": 0.375
+  },
+  {
+   "condition": "talk",
+   "diff": 0.057692307692307696,
+   "diff_ci95": [
+    -0.019230769230769232,
+    0.1346153846153846
+   ],
+   "distractors": "random",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.7307692307692307,
+   "top1_fusion_lr": 0.7884615384615384
+  },
+  {
+   "condition": "article",
+   "diff": -0.009615384615384616,
+   "diff_ci95": [
+    -0.0673076923076923,
+    0.04807692307692308
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.9038461538461539,
+   "top1_fusion_lr": 0.8942307692307693
+  },
+  {
+   "condition": "mixed",
+   "diff": 0.057692307692307696,
+   "diff_ci95": [
+    0.019230769230769232,
+    0.10576923076923077
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.028846153846153848,
+   "top1_fusion_lr": 0.08653846153846154
+  },
+  {
+   "condition": "talk",
+   "diff": 0.04807692307692308,
+   "diff_ci95": [
+    -0.019230769230769232,
+    0.11538461538461539
+   ],
+   "distractors": "similar",
+   "n_targets": 104,
+   "q": 5,
+   "top1_E3": 0.46153846153846156,
+   "top1_fusion_lr": 0.5096153846153846
+  }
+ ],
+ "source": "artifacts/analyses/x9_closed_set-d0470979/episodes.parquet",
+ "source_sha256": "651b78ab41e06857c467392299bdd50f2591efe953a4d4e08e856afea20dccae"
+}

@@ -1,0 +1,179 @@
+{
+ "gate": "data/models/ai_text_gate-7ebbdd2e.pkl",
+ "genres": {
+  "email": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.023809523809523808,
+     "eval_side_false_flag_rate": 0.008130081300813009,
+     "n_cal_windows": 126,
+     "n_eval_windows": 123
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.023809523809523808,
+     "eval_side_false_flag_rate": 0.016260162601626018,
+     "n_cal_windows": 126,
+     "n_eval_windows": 123
+    }
+   },
+   "tau": {
+    "10": 0.6925306791826813,
+    "5": 0.6433006464193376
+   },
+   "x10b_enron_detection": {
+    "orig": {
+     "n_sides": 62,
+     "side_flag_rate": 0.016129032258064516
+    },
+    "polish": {
+     "n_sides": 62,
+     "side_flag_rate": 0.5161290322580645
+    },
+    "regenerate": {
+     "n_sides": 62,
+     "side_flag_rate": 1.0
+    }
+   }
+  },
+  "essay": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.017094017094017096,
+     "eval_side_false_flag_rate": 0.031007751937984496,
+     "n_cal_windows": 117,
+     "n_eval_windows": 129
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.017094017094017096,
+     "eval_side_false_flag_rate": 0.015503875968992248,
+     "n_cal_windows": 117,
+     "n_eval_windows": 129
+    }
+   },
+   "tau": {
+    "10": 0.7033821073375033,
+    "5": 0.6546761969149044
+   }
+  },
+  "forum": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.025284900284900286,
+     "eval_side_false_flag_rate": 0.03,
+     "n_cal_windows": 2808,
+     "n_eval_windows": 600
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.025284900284900286,
+     "eval_side_false_flag_rate": 0.023333333333333334,
+     "n_cal_windows": 2808,
+     "n_eval_windows": 600
+    }
+   },
+   "tau": {
+    "10": 0.6588351610495816,
+    "5": 0.629273115490043
+   }
+  },
+  "irc": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.024978466838931956,
+     "eval_side_false_flag_rate": 0.037996545768566495,
+     "n_cal_windows": 2322,
+     "n_eval_windows": 1158
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.024978466838931956,
+     "eval_side_false_flag_rate": 0.02677029360967185,
+     "n_cal_windows": 2322,
+     "n_eval_windows": 1158
+    }
+   },
+   "tau": {
+    "10": 0.47569019066487617,
+    "5": 0.45246527204176923
+   }
+  },
+  "sms": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.016666666666666666,
+     "eval_side_false_flag_rate": 0.0,
+     "n_cal_windows": 60,
+     "n_eval_windows": 81
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.016666666666666666,
+     "eval_side_false_flag_rate": 0.04938271604938271,
+     "n_cal_windows": 60,
+     "n_eval_windows": 81
+    }
+   },
+   "tau": {
+    "10": 0.5033052037966631,
+    "5": 0.37863754031338137
+   },
+   "x10b_sms_detection": {
+    "orig": {
+     "n_sides": 94,
+     "side_flag_rate": 0.010638297872340425
+    },
+    "polish": {
+     "n_sides": 94,
+     "side_flag_rate": 0.14893617021276595
+    },
+    "regenerate": {
+     "n_sides": 94,
+     "side_flag_rate": 0.5957446808510638
+    }
+   }
+  },
+  "wiki_article": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.025015634771732333,
+     "eval_side_false_flag_rate": 0.014723926380368098,
+     "n_cal_windows": 1599,
+     "n_eval_windows": 815
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.025232403718459494,
+     "eval_side_false_flag_rate": 0.021940928270042195,
+     "n_cal_windows": 2259,
+     "n_eval_windows": 1185
+    }
+   },
+   "tau": {
+    "10": 0.7250110985437314,
+    "5": 0.7178465761601915
+   }
+  },
+  "wiki_talk": {
+   "by_size": {
+    "10": {
+     "cal_side_false_flag_rate": 0.025,
+     "eval_side_false_flag_rate": 0.02570694087403599,
+     "n_cal_windows": 1640,
+     "n_eval_windows": 778
+    },
+    "5": {
+     "cal_side_false_flag_rate": 0.025115110925073254,
+     "eval_side_false_flag_rate": 0.025043177892918825,
+     "n_cal_windows": 2389,
+     "n_eval_windows": 1158
+    }
+   },
+   "tau": {
+    "10": 0.7932617258839233,
+    "5": 0.7783503659942412
+   }
+  }
+ },
+ "side_fpr": 0.025320565519103666,
+ "target_pair_fpr": 0.05,
+ "window_sizes": [
+  5,
+  10
+ ]
+}

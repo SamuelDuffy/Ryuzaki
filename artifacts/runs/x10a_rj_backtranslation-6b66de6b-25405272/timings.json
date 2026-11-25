@@ -1,0 +1,44 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x10a_rj_backtranslation-6b66de6b-25405272",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 39120,
+   "p50_ms": 25.411353912204504,
+   "p95_ms": 54.27907502744346,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 39120,
+   "p50_ms": 19.819063018076122,
+   "p95_ms": 44.99903575051574,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 78013,
+     "misses": 227
+    }
+   ],
+   "n_pairs": 39120,
+   "p50_ms": 0.31883351039141417,
+   "p95_ms": 0.46729407040402277,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E3": {
+   "cache": [
+    {
+     "hits": 158175,
+     "misses": 724
+    }
+   ],
+   "n_pairs": 39120,
+   "p50_ms": 0.7477084873244166,
+   "p95_ms": 1.9402520381845532,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

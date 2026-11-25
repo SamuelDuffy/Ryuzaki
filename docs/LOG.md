@@ -14,6 +14,426 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-25: gates retuned (the API answers more, just as safely), and the local agent is wired in
+- **Acceptance test after the fixes** (60 real held-out pairs per genre through the HTTP API):
+  - answered: chat 27→40, SMS 18→27, email 20→24, forum 39→51 (of 60);
+  - every answer on chat, SMS and forum matched the validated decision;
+  - wrong SUPPORTS stayed rare (0–1 per 30).
+  - Fixes: register gate threshold 0.7; AI-check thresholds per genre and sample size, set for
+    a pair-level 5% false-flag rate; the quality gate blocks only below the validated
+    5-message minimum.
+- **Local agent in the service.**
+  - `agent/server.py` runs the free local 7B on localhost.
+  - `POST /v1/plan` turns plain English into a *proposed* action (compare, list, alias merge,
+    refuse, ask) for you to approve, and never runs anything itself.
+  - Names, files and scope are decided by code; search and find-alts requests are always
+    refused.
+  - Tested end to end at about 5 s per request.
+- `make check`: 568 tests pass. Nothing committed yet.
+
+---
+
+## 2026-11-25: a free local model can run the agent (`experiments/notes/X15.md`)
+- 100 plain-English requests (compare, typos, file choice, aliases, refusals, ambiguous
+  names), three local models, two designs.
+- **Letting the model choose commands directly:** at most 65% correct, and the small models
+  executed some "find all of X's alts" requests.
+- **Letting it only extract what you said, with code resolving names, files and scope:**
+  - **Qwen 7B: 97% correct, 0 unsafe**, about 6 s per request locally, no API cost.
+  - Qwen 1.5B: 91%.
+- **Independent 30-request check:** the 7B scores 87% with 0 unsafe calls. All its misses
+  are cautious (it asks a question instead of refusing). The 1.5B made 2 unsafe calls, so it's
+  not safe enough. Default: the 7B.
+
+---
+
+## 2026-11-25: behavioural evidence started: reply links (P0) and timing (P1) (`experiments/notes/X14.md`)
+- **P0:** the importers now keep message IDs and reply links (Discord, Telegram, Slack, email),
+  ready for interaction evidence.
+- **P1 timing:** tested on 403 real alt pairs (Ubuntu nick variants) against people active in
+  the same period. Result: AUC 0.70, and 23% of alts caught at 5% false matches.
+  - Real but weak on its own: style is 0.99 on the same data.
+  - Use it as supporting evidence; it isn't combined with style yet.
+- Downloaded two small local models for the agent test (your "do everything" OK):
+  - Qwen2.5-1.5B-Instruct (Apache-2.0, shippable);
+  - Qwen2.5-3B-Instruct (Qwen Research licence: **non-commercial**, evaluation only).
+
+---
+
+## 2026-11-25: plan for behavioural evidence (sockpuppet questions) (`docs/backlog/behavioural-evidence.md`)
+- Planned, not built. It's platform-neutral: timing, interaction and response-to-context
+  evidence for "are accounts A and B run by the same person?".
+- It stays inside `forensic-scope.md`: hypothesis-only (the examiner names A and B), no alt
+  search or ranking, and only data already in the case export.
+- **Key idea:** calibrate against the other account pairs in the same case. That also handles
+  the "same community" problem the style LR has.
+- Six phases (P0–P5), each validated before it ships. Validation sources: Ubuntu nick variants,
+  synthetic splits, Wikipedia sockpuppet investigations (needs your approval).
+- Also built today: `normalize.py --api-json` merges a whole server export (all channels) into
+  one API-ready file. Tested end to end on a synthetic Discord export.
+
+---
+
+## 2026-11-25: chat is calibrated and live; API quality gate set to validated values
+- **IRC chat calibration** (Ubuntu, W3-A run 8): wrong SUPPORTS at or under 3.8% in every size
+  group (2.1% overall), and 98% of same-person pairs reach SUPPORTS at 25 vs 25.
+  - Caveat: with only 5 questioned chat lines, 8.4% of same-person pairs come out
+    INCONSISTENT.
+- **The API profile now covers forum, email, SMS and chat** (`profile-luar-a70a7c9b`). It
+  reproduces the validated chat LRs to 15 decimals.
+- **The API's quality gate used provisional placeholders** (≥20 messages, ≥256 tokens) that
+  blocked short chat samples the validation shows are usable. It's now the validated minimum
+  (5 messages), and the profile enforces the calibrated ranges itself.
+- A deployment acceptance test (real evaluation pairs through the HTTP API, all four genres) is
+  running.
+
+---
+
+## 2026-11-25: the real model is live behind the API (W3-F, `docs/notes/W3-F.md`)
+- **Report contract** (your OK): new optional `log10_likelihood_ratio`, always with a named
+  calibration population. The web report shows it in plain words ("the writing is about N times
+  more likely if…").
+- **New `luar` model profile.** It's enabled by pointing `TEXTSTYLE_PROFILE_BUNDLE` at
+  `data/models/profile-luar-c2073b7a.pkl`. Pipeline:
+  1. quality check;
+  2. register gate;
+  3. pick the calibration for that genre (forum, email or SMS);
+  4. AI-text gate;
+  5. keep within the calibrated text amounts;
+  6. LUAR → likelihood ratio → decision.
+- **Deployment matches validation exactly.** 24 real SMS pairs reproduce the validated
+  likelihood ratios to 15 decimal places. Over HTTP, a same-author pair gives SUPPORTS (log10 LR
+  1.42) and a different-author pair gives INCONCLUSIVE.
+- Fixed: LUAR/STAR loading could pop an interactive "run custom code?" prompt that would hang a
+  server.
+- Genres without calibration (chat/IRC, essays, Wikipedia) answer INCONCLUSIVE for now.
+
+---
+
+## 2026-11-25: E1d as a fusion partner for LUAR, no gain; LUAR alone stays (`experiments/notes/W3A.md`, run 7)
+- E1d + LUAR vs LUAR alone, on the primary metric: inconclusive on Reddit (+0.03), SMS (−0.09)
+  and Enron v2 (−0.04).
+- The only win is slightly better calibration on Reddit.
+- E1d stays as the classical model and for explanations, not in the default.
+- Method catch: the fusion script derives its author split from the input file, so two fusions
+  built from different component runs evaluate different people. I refit LUAR-only from the
+  same runs so the comparison is fair. Noted for future comparisons.
+
+---
+
+## 2026-11-25: AI gate thresholds per genre, figures, decision policy wired (`experiments/notes/X13.md`)
+- **Per-genre AI-gate thresholds** (set at ≤5% false flags on human text) hold 2.5–6% false
+  flags on new authors in all 7 genres.
+  - They catch **100%** of fully AI-regenerated text (email and SMS), and 55–79% of
+    light AI polish.
+- **The decision policy now accepts both gates** (`register_mismatch`, `ai_assisted` →
+  INCONCLUSIVE with a reason). The defaults leave the old behaviour unchanged. Tests added.
+- **New charts:** `x10b_ai_writing.png`, `x12_difflr.png`, `x13_register_gate.png`. 11 charts
+  in `docs/figures/`.
+
+---
+
+## 2026-11-24 (late): Enron rerun on clean data, numbers were optimistic (`experiments/notes/W3A.md`, run 6)
+- After removing the leaked quoted replies (v2), Enron is worse across the board:
+  - LUAR AUC 0.923 → 0.894;
+  - wrong SUPPORTS 5/304 → 11/332;
+  - the 10-vs-5 size group now breaks the 5% target (5/42; wide interval).
+- Part of this is a different set of evaluation authors (the fix changed the split), but the
+  direction says quoted text was propping up the old Enron numbers.
+- **v2 is now the Enron reference.** Older Enron results (X2, X3, X5, W3-A runs 2–5) are upper
+  bounds. The validation report is updated.
+
+---
+
+## 2026-11-24 (late): X12, the PAN-2021 recipe works (`experiments/notes/X12.md`)
+- **New comparator E1d:** the per-feature differences between two texts' style profiles go
+  into a logistic regression trained on training authors only (Weerasinghe et al., 3rd at PAN
+  2021).
+- **It beats plain stylometry beyond the confidence interval on the primary metric:**
+  - Reddit: +0.39 TPR at 5% FPR (same-topic negatives, 200 authors).
+  - Enron: +0.42 (same-thread negatives), even though it was trained only on Reddit.
+  - No gain on SMS (short texts).
+- ROC-AUC: 0.96 on Reddit, 0.92 on Enron. Close to LUAR on long texts, with features a person
+  can inspect, so it's a good basis for explanations.
+- By rule 8, **E1d replaces stylometry (E1)**. Next: try it as a fusion partner for LUAR.
+
+---
+
+## 2026-11-24 (late): X11, real group chat (Ubuntu IRC) (`experiments/notes/X11.md`)
+- 386 held-out chat users, 2,316 pairs. Verified.
+- **LUAR works on real group chat:** ROC-AUC 0.994, and 98% of same-person pairs caught at a
+  5% false-match rate, with 25 messages per side. At 10 vs 10 it's 0.946. That's the fourth
+  genre where LUAR holds.
+- Char n-grams and stylometry are weak on short chat lines (0.68–0.81). A single message is
+  weak evidence (0.65–0.71), as everywhere.
+- STAR can't score very short texts (413 of 2,316 pairs unscored), so its pooled number isn't
+  comparable. Where both score everything, LUAR ≥ STAR.
+
+---
+
+## 2026-11-24 (late): two new safety gates, plus SMS confirms the AI-writing failure (`experiments/notes/X13.md`, `X10.md`)
+- **X10b on SMS** (47 authors) repeats Enron's pattern:
+  - only the questioned text AI-rewritten: the real author is recognised 0–4% of the time;
+  - both sides regenerated: LUAR false matches 24.5% (5% on human text); char n-grams 97%.
+- **Register gate** (new): a classifier of what kind of writing a message window is (forum,
+  email, chat, SMS, essay, Wikipedia article or talk).
+  - It flags **99%** of the same-editor article-vs-talk pairs that broke X7, with only
+    **0.5%** false alarms on same-register pairs (10 messages per side).
+  - The answer becomes INCONCLUSIVE instead of a misleading "different author".
+- **AI-text gate** (new, proof of concept): trained on Enron human vs AI-rewritten emails.
+  - It detects AI text well, including on SMS it never saw (AUC 0.90–0.98).
+  - It removes the both-AI false matches.
+  - But its threshold doesn't transfer between genres (21% false flags on Enron human text vs
+    2% on SMS), so it needs per-genre thresholds. Advisory only; one generator model.
+
+---
+
+## 2026-11-24 (late): X10b on Enron: AI-assisted writing breaks matching both ways (`experiments/notes/X10.md`)
+- 60 Enron authors; a local AI model (Qwen 7B) rewrote their emails, either lightly
+  ("polish") or completely ("regenerate").
+- **Only the questioned email AI-rewritten:** the real author is recognised **2%** of the time
+  (LUAR, down from 77%).
+- **Both sides AI-rewritten:** different people get matched as the same author **23%**
+  (polish) to **81%** (regenerate) of the time, against 5% on human text. Char n-grams reach
+  88%. The model's shared voice makes everyone look alike.
+  - This is the dangerous direction, and calibration on human text can't see it.
+- **Needed:** an AI-assisted-text gate (→ INCONCLUSIVE), like the register gate. SMS results
+  are pending.
+
+---
+
+## 2026-11-24 (late): what PAN teams did, and what we can copy (`docs/references/pan_strategies.md`)
+- **Same-register tasks** (PAN 2021 fanfiction): the top systems reach AUC 0.97–0.99. Partly
+  topic leakage, per a later study.
+- **Cross-discourse tasks** (PAN 2023: essays vs emails vs speech, same people): the winner
+  reaches only **AUC 0.616**, and a plain char-4-gram cosine baseline beat most neural systems.
+  That's our X7 register finding, confirmed across the field.
+- **We already have most winning ingredients:** contrastive style encoders (LUAR/STAR),
+  calibrated likelihood ratios (Bayes-factor scoring), and abstention (non-responses
+  measurably helped PAN rankings).
+- **Worth copying, in order:**
+  1. Weerasinghe-style stylometric difference vector + logistic regression (CPU, ~1 day).
+  2. An out-of-distribution "can't decide" gate, i.e. the register gate in progress.
+  3. Unmasking and compression baselines.
+  4. In-domain contrastive fine-tuning of LUAR/STAR on our train splits (the PAN 2023 winner's
+     recipe; days of work).
+
+---
+
+## 2026-11-24 (late): X10a, machine-translated text (`experiments/notes/X10.md`)
+- 20 writers' essays, compared normally and after machine translation into another language
+  and back.
+- **The more processing, the weaker the author signal.** LUAR ROC-AUC: 0.73 normal → 0.71 via
+  German → 0.65 via Japanese → 0.59 via German→Japanese. STAR drops from 0.74 to 0.53. Small
+  samples, so the steps aren't individually significant, but the trend is consistent.
+- **The risk is again false exclusion, not false matches.** Translated essays from different
+  writers didn't start matching each other. The real writer slides toward INCONSISTENT; after
+  German→Japanese, the policy calls all 20 same-writer pairs INCONSISTENT.
+- X10b (modern local AI rewriting) is still running.
+
+---
+
+## 2026-11-24 (late): Enron quote-leak fix measured; AI-rewrite clean-up
+- **The Enron leak is smaller than the sample suggested:** 1,128 of 70,942 benchmark messages
+  (1.6%) contained someone else's quoted reply. With the new opt-in `quote_rules: v2` it's 8.
+  - The old setup still rebuilds exactly.
+  - W3-A Enron reruns on v2 are queued after X11 (`w3a_enron_v2_*`).
+- **X10b rewrites audited before scoring.** The local model added "[Your Name]" placeholders
+  (38% of "regenerate" outputs) and "Subject:" lines (36%). These are identical across everyone
+  and would fake extra similarity between different people.
+  - A deterministic clean-up (`tidy_rewrite`, 2 tests) removes them, and the scoring output
+    records how many of each edit were made.
+  - Caveat kept: "regenerate" makes 11.5% of short emails over 3× longer.
+
+---
+
+## 2026-11-24: W3-A closed out (`docs/decisions/ADR-fusion.md`)
+- **Default comparator: LUAR alone.** On the predeclared primary metric (TPR at ≤5% false
+  positives), the full fusion is not better beyond the confidence interval on any corpus
+  (paired, author-grouped):
+  - Enron: +0.05 [−0.05, +0.23]
+  - Reddit: −0.03 [−0.04, +0.05]
+  - SMS: +0.03 [−0.03, +0.08]
+- **Ablations done:** E4 (LUAR + stylometry) and E5 (full fusion) on all three corpora. E4 adds
+  nothing reliable.
+- **Platt vs isotonic calibration:** isotonic was never run before. It isn't better (Cllr
+  slightly worse everywhere), so Platt stays.
+- New runs, all verified: `w3a_*_E4_q5_slicemax-*`, `w3a_*_fusion_q5_slicemax_iso-*`.
+  Comparisons: `artifacts/comparisons/w3a-tpr5-*`.
+- Task note: `docs/notes/W3-A.md`. The validation report is updated.
+
+---
+
+## 2026-11-24: normalizer validated on real Enron email; a leak found in the Enron benchmark
+- Ran the email importer on 21,627 real Enron sent emails (40 mailboxes) and counted what
+  survives cleaning (`docs/notes/ingest-importers.md`, artifact under
+  `artifacts/analyses/normalizer_validation-*`).
+  - Messages with someone else's quoted or forwarded text: raw 13,228 → **importer 4**.
+  - It agrees with the benchmark adapter on 91% of messages and never keeps more text.
+  - Where it differs it is almost always removing something the adapter missed.
+  - Fixes made along the way: Lotus Notes headers, "Forwarded by" blocks, indented Outlook
+    headers, and repeated per-sender signatures. Two new tests.
+- **Finding: the Enron benchmark adapter leaks.** It only catches "-----Original Message-----"
+  at the very start of a line, so about 6.8% of Enron messages keep someone else's quoted reply.
+  This touches the published Enron results (X2, W3-A Enron).
+  - **Not fixed silently:** it needs a new dataset version and reruns. Waiting on your OK.
+
+---
+
+## 2026-11-24: normalizer for real-world exports, product backlog
+- **`scripts/normalize.py`** turns raw exports into model-ready JSON Lines. It auto-detects
+  WhatsApp, Slack, Discord, Telegram, email (`.mbox`/`.eml`), or any CSV/JSON with a field
+  mapping.
+  - Email is cleaned to the sender's own words: quoted replies, forwards and signatures removed.
+  - The code is `textstyle_core/ingest/importers.py`, with 8 tests on synthetic data.
+  - The `mapped` format is the hook for agents later: an agent proposes the field mapping, and
+    deterministic code applies it.
+- **`docs/backlog/case-workspace.md`**, the product and frontend to-do list:
+  - case workspace, account resolution, plan-approve-run agents, gate warnings;
+  - evidence explorer, exportable report, bounded suspect list, privacy controls.
+  - Removed "search 10,000 candidates" from my earlier plan: it conflicts with your
+    `forensic-scope.md` decision (no population search).
+- **Ubuntu IRC dataset built:** 1,546 nicks, 307k messages, 386 in val.
+  - Same-conversation negatives can't be built from a 200-line sample (all shortfall), so they
+    are dropped for now (backlog: an uncapped "regulars" variant).
+  - X11 benchmark queued to start after X10a.
+- Installed the `frontend-design` plugin (you did this) for the UI work.
+
+---
+
+## 2026-11-24: validation report draft and Ubuntu IRC adapter
+- **`docs/VALIDATION_REPORT.md` (draft)** covers what the method claims and doesn't, the
+  decision policy, error rates per corpus with counts, known failure modes (register shift,
+  disguise, little text; AI rewriting pending), conditions of use, and open items.
+  - Every number cites its artifact.
+  - All numbers are from validation; the sealed test splits have not been run.
+- **Ubuntu IRC adapter:** `datasets/ubuntu_irc.py`, with 3 tests on a synthetic log.
+  - Merges nick variants, removes bots, bot commands and pasted output.
+  - Strips the addressee at the start of a message and masks other nicks active that day
+    (leak control).
+  - Uses the disentangled conversations for same-thread negatives.
+  - Config `configs/ubuntu_irc.yaml`: nicks with ≥200 usable lines, 200 sampled each, split
+    50/25/25.
+  - Benchmark config `experiments/configs/x11_ubuntu_val.yaml` (X11).
+
+---
+
+## 2026-11-24: X9, pick the author out of 10 (Wikipedia) (`experiments/notes/X9.md`)
+- One article excerpt plus 10 candidates (the true author and 9 others), 104 held-out editors.
+  Chance is 10%.
+- **It works when everyone is compared on the same kind of writing.**
+  - Using candidates' articles, STAR ranks the true author first 90% of the time against editors
+    writing on similar topics with 5 edits, and 66% from a single edit.
+  - With random distractors it's 96%.
+- **STAR, and even plain char n-grams, beat LUAR on Wikipedia** (0.90 and 0.85 vs 0.71). LUAR
+  was best on email and SMS, so the best model depends on the genre.
+- **The register trap is severe.** If the true author is the only one represented by talk posts,
+  LUAR finds them 0–7% of the time. Whoever writes in the questioned register wins.
+- **I caught a flaw in my own first run.** The trained fusion learned to pick the odd one out in
+  the mixed condition. Fixed and rerun; the first run is superseded.
+- The trained fusion ties with STAR on like-with-like comparisons, so STAR stays (rule 8).
+- **Figures:** `docs/figures/` now has 8 charts covering W3-A, X7, X8 and X9, all generated from
+  artifacts by `scripts/make_figures.py`.
+- **Environment note:** after the folder rename, rebuild with `uv sync --all-packages
+  --all-extras`. Plain `uv sync` dropped torch and crashed X10a, which has been rerun.
+
+---
+
+## 2026-11-24: new datasets downloaded
+- **Ubuntu IRC** (CC-BY-4.0; card `docs/dataset_cards/ubuntu_irc.md`): real #ubuntu chat from
+  2004 to 2019, 4.05M messages, 222k nicks. 9,463 nicks have ≥50 messages and 1,436 have ≥200.
+  This is the first large real group-chat set.
+  - Adapter TODO: strip addressing by nick, merge nick variants, filter pasted code and bots.
+- **Blog Authorship Corpus** (approved 2026-11-23; non-commercial research): 19,320 bloggers.
+  Caveat: STAR was trained on part of it.
+- **Aston 100 Idiolects:** restricted, so the owner must apply through Aston's FoLD. See
+  `docs/dataset_cards/aston_100_idiolects.md`.
+
+---
+
+## 2026-11-24: local AI model approved for X10 (AI-assisted writing test)
+- Approved by you: a local open model for rewriting messages, so nothing leaves the machine and
+  nothing is paid. Model: `mlx-community/Qwen2.5-7B-Instruct-4bit`, Apache-2.0, pinned revision
+  `c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed`, 4.3 GB in the Hugging Face cache.
+- Runner: `mlx-lm` 0.32.2 in a separate environment (`~/.local/mlx-venv`), outside the project's
+  dependencies. It takes about 3–4 seconds per short message on the M5.
+- Plan: X10a uses the machine back-translated essays already in the disguise corpus. X10b uses
+  "polish" and "regenerate" rewrites of real val messages. The key metric is false matches between
+  different people who both used AI.
+
+---
+
+## 2026-11-24: X7, persona shift (Wikipedia, Million Authors Corpus) (`experiments/notes/X7.md`)
+- Question: is the same editor recognised across registers, i.e. encyclopedia prose vs talk-page
+  discussion? Evaluated on 608 val editors. Run: `artifacts/runs/x7_mac_persona-3db895d5-1238d30e`
+  (verified).
+- **Register beats identity.** Against different editors in the *same* register, the same editor
+  across registers scores at or below chance for every model. LUAR ROC-AUC is 0.38 at 10 messages,
+  and more text makes it worse.
+  - Within the same register, LUAR is 0.94.
+  - When the negatives are also cross-register, LUAR reaches 0.86 (S-norm 0.90, no clear gain).
+- **Forensic consequence:** across registers, a true match looks like an exclusion. Never verify
+  across registers without a same-register reference population; flag a register mismatch as
+  INCONCLUSIVE.
+- **Fixes in the adapter:**
+  - The deletion flag bug made every record count as deleted, so the dataset would have been empty.
+  - Usernames and timestamps in talk-page signatures are now stripped.
+  - An article is no longer paired with its own talk page.
+- **Correction:** only 24 of the planned 80 shards were on disk, and the 24th is truncated. The run
+  used the first 23 (`configs/mac_en_local23.yaml`).
+- Caveats: only 34 cross-register negatives at k=10; oracle thresholds; some of the register gap
+  is wiki formatting; LUAR's RoBERTa backbone was probably pretrained on Wikipedia.
+
+---
+
+## 2026-11-24: X8, disguise (Riddell-Juola corpus) (`experiments/notes/X8.md`)
+- 83 people, each writing one essay: normal (20), hiding their style (27), or imitating Cormac
+  McCarthy (17). Each essay is compared with that person's earlier writing. Evaluation only, no
+  training on this corpus. Run: `artifacts/runs/x8_rj_adversarial-392e7e97-ef5ba6b8` (verified).
+- **Disguise defeats every model, LUAR included.** LUAR ROC-AUC on disguised essays is 0.52–0.57,
+  about chance. On normal essays it is 0.76–0.78, against 0.95 for comparing two pieces of a
+  person's existing writing.
+- **Imitation did not create false matches with other authors.**
+- **The W3-A policy (calibrated on Reddit, used unchanged) calls 76–100% of disguised same-author
+  pairs INCONSISTENT.** Disguise mostly leads to wrongly excluding the real author, not to wrongly
+  matching someone else. False SUPPORTS stay at or under 3.2%.
+- Caveats: about 20 authors per condition; essays, not chat; different people did each task;
+  the policy is used outside its calibrated range.
+
+---
+
+## 2026-11-24: W3-A run 5, stricter thresholds for each text size (`experiments/notes/W3A.md`)
+- New option `--threshold-mode slice_max --threshold-rank conformal`. The SUPPORTS threshold is
+  the strictest needed so that every text-size group (with at least 20 negatives) meets 5% on the
+  calibration half. It never loosens the run-4 policy. Default behaviour is unchanged and was
+  reproduced byte for byte. Tests were added and `make check` passes.
+- **SMS:** false SUPPORTS 12/560 → 2/560. 50 vs 50 went from 4/48 to 1/48. All size groups are now
+  at or under 5%. The cost: INCONCLUSIVE rises from 0.61 to 0.72, mostly on short questioned texts.
+- **Enron:** every size group at or under 5%. **Reddit:** unchanged. Two groups (10 vs 5 at 5.3%,
+  and LUAR-only 25 vs 25 at 5.9%) are slightly over as point estimates, but their intervals include
+  5% and the calibration half showed no problem.
+- The 4/48 was never statistically significant (95% interval 2.3–20%).
+- Paired bootstrap of fusion vs LUAR-only Cllr: no clear difference on Enron or Reddit. On SMS,
+  fusion is slightly better (−0.018, interval −0.028 to −0.009). LUAR-only stays the default
+  (rule 8).
+
+---
+
+## 2026-11-24: W3-A confirmed on Reddit and SMS (`experiments/notes/W3A.md`, run 4)
+- **Same policy as Enron run 3**: size-conditioned fusion, and at least 5 questioned messages,
+  otherwise INCONCLUSIVE. Four new runs, all verified.
+- **Reddit (100 held-out authors):** false SUPPORTS 2.1% overall, every slice ≤5.3%. Cllr 0.46.
+  Same-author SUPPORTS 75–99% when not gated.
+- **SMS (22 held-out authors; trained on Reddit, recalibrated on 25 SMS authors):** false SUPPORTS
+  2.1% overall, **but 8.3% (4/48) on 50 vs 50** and 5.6% on 25 vs 25. That violates the 5% target
+  on long texts. All 12 errors come from just 7 author pairs.
+- **Rule 8:** fusion and LUAR-only are within 0.01–0.02 Cllr everywhere. LUAR-only stays the
+  simpler default.
+- Next: per-size threshold checks for long texts, a paired fusion-vs-LUAR test, then the
+  persona-shift test (X7) and the disguise test (X8).
+
+---
+
 ## 2026-11-23 (evening): first real results, cross-domain tests
 
 ### X2: LUAR generalizes to email (`experiments/notes/X2.md`)

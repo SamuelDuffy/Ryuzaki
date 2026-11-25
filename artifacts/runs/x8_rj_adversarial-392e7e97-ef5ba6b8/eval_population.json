@@ -1,0 +1,21 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 83,
+ "n_pairs": 31785,
+ "pair_manifest_shortfalls": {
+  "val:k100:q10:negative_control": 20,
+  "val:k100:q10:negative_imitation": 17,
+  "val:k100:q10:negative_obfuscation": 27,
+  "val:k100:q10:positive_imitation": 1,
+  "val:k100:q20:negative_control": 20,
+  "val:k100:q20:negative_imitation": 17,
+  "val:k100:q20:negative_obfuscation": 27,
+  "val:k100:q20:positive_imitation": 1,
+  "val:k100:q5:negative_control": 20,
+  "val:k100:q5:negative_imitation": 17,
+  "val:k100:q5:negative_obfuscation": 27,
+  "val:k100:q5:positive_imitation": 1
+ },
+ "run_id": "x8_rj_adversarial-392e7e97-ef5ba6b8",
+ "split": "val"
+}

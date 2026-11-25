@@ -1,0 +1,75 @@
+{
+ "caveat": "nick variants are weak labels and often reconnect collisions; not deliberate sockpuppets",
+ "combined": {
+  "roc_auc": 0.6976276026174897,
+  "roc_auc_ci": [
+   0.6525968263608498,
+   0.7404368088082826
+  ],
+  "tpr_at_fpr_0p05": 0.22926829268292684,
+  "tpr_ci": [
+   0.1349413265306123,
+   0.3061426550818347
+  ]
+ },
+ "data": "ubuntu_irc raw nicks (Kummerfeld et al. 2019, CC-BY-4.0)",
+ "lr_coefficients": {
+  "coactive_rate": 0.12192777548281247,
+  "day_jaccard": 1.5402138939721663,
+  "hour_cos": 2.4183076209910697,
+  "span_overlap": 1.5445398322042005,
+  "switch_gap_log": -0.1433308902174885,
+  "weekday_cos": -1.4217632193701524
+ },
+ "min_messages_per_account": 50,
+ "n_eval_identities": 205,
+ "n_eval_negative": 1025,
+ "n_eval_positive": 205,
+ "n_negative_pairs": 2015,
+ "n_positive_pairs": 403,
+ "per_feature_eval": {
+  "coactive_rate": {
+   "auc_best_direction": 0.5107388459250446,
+   "auc_raw": 0.5107388459250446,
+   "direction": "higher=same",
+   "mean_neg": 0.0016654425604057702,
+   "mean_pos": 0.0027764673532553736
+  },
+  "day_jaccard": {
+   "auc_best_direction": 0.6035098155859607,
+   "auc_raw": 0.6035098155859607,
+   "direction": "higher=same",
+   "mean_neg": 0.006371203152663005,
+   "mean_pos": 0.015137363637232174
+  },
+  "hour_cos": {
+   "auc_best_direction": 0.6401665675193338,
+   "auc_raw": 0.6401665675193338,
+   "direction": "higher=same",
+   "mean_neg": 0.42597215105287084,
+   "mean_pos": 0.5344292752074018
+  },
+  "span_overlap": {
+   "auc_best_direction": 0.6134586555621654,
+   "auc_raw": 0.6134586555621654,
+   "direction": "higher=same",
+   "mean_neg": 0.2820428732390937,
+   "mean_pos": 0.41713834856175824
+  },
+  "switch_gap_log": {
+   "auc_best_direction": 0.5821296847114813,
+   "auc_raw": 0.4178703152885187,
+   "direction": "lower=same",
+   "mean_neg": 6.722871450200254,
+   "mean_pos": 6.393177148209527
+  },
+  "weekday_cos": {
+   "auc_best_direction": 0.5115098155859608,
+   "auc_raw": 0.5115098155859608,
+   "direction": "higher=same",
+   "mean_neg": 0.7187776658555751,
+   "mean_pos": 0.7210983191348704
+  }
+ },
+ "version": "temporal-1"
+}

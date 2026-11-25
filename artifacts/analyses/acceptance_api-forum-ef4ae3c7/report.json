@@ -1,0 +1,23 @@
+{
+ "abstention_reasons": {
+  "evidence_between_thresholds": 8,
+  "possible_ai_assisted_text": 1
+ },
+ "answered_agrees_with_validated": 51,
+ "api_decisions": {
+  "INCONCLUSIVE": 9,
+  "INCONSISTENT": 25,
+  "SUPPORTS": 26
+ },
+ "api_false_inconsistent": 1,
+ "api_false_supports": 1,
+ "bundle": "profile-luar-73926ae0.pkl",
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.3322682387607636,
+ "n_answered": 51,
+ "n_pairs": 60,
+ "n_same_author": 30,
+ "n_scored": 59,
+ "register": "forum",
+ "validated_run": "w3a_reddit_luar_q5_slicemax-c0228f57"
+}

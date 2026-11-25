@@ -31,6 +31,16 @@ def main() -> int:
         action="store_true",
         help="condition fusion/calibration on evidence quantity",
     )
+    ap.add_argument(
+        "--threshold-mode",
+        default="pooled",
+        choices=["pooled", "slice_max"],
+        help="slice_max: one threshold pair meeting the targets in every gated-in "
+        "known x questioned calibration cell (conservative)",
+    )
+    ap.add_argument("--threshold-rank", default="empirical", choices=["empirical", "conformal"])
+    ap.add_argument("--min-slice-neg", type=int, default=20)
+    ap.add_argument("--min-slice-pos", type=int, default=20)
     ap.add_argument("--artifacts", type=Path, default=Path("artifacts"))
     args = ap.parse_args()
     out = run_fusion(
@@ -45,6 +55,10 @@ def main() -> int:
         max_fnr=args.max_fnr,
         min_questioned=args.min_questioned,
         size_features=args.size_features,
+        threshold_mode=args.threshold_mode,
+        threshold_rank=args.threshold_rank,
+        min_slice_neg=args.min_slice_neg,
+        min_slice_pos=args.min_slice_pos,
     )
     problems = verify_run(out)
     body = json.loads((out / "fusion.json").read_text())

@@ -155,6 +155,15 @@ def build_comparator(
     if cfg.kind == "stylometry":
         sd = StylometricDistance().fit(_train_corpora_by_author(train, source))
         return BuiltComparator(cfg, sd, sd.version)
+    if cfg.kind == "stylo_diff_lr":
+        from textstyle_core.scoring.diff_lr import StyleDiffLR
+
+        dl = StyleDiffLR(
+            max_ngram_features=int(p.get("max_ngram_features", 3000)),
+            pairs_per_class=int(p.get("pairs_per_class", 2000)),
+            seed=int(p.get("seed", 0)),
+        ).fit(train, source)
+        return BuiltComparator(cfg, dl, dl.version)
     if cfg.kind in ("luar", "star"):
         from textstyle_core.encoders import LuarEncoder, StarEncoder
 

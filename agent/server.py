@@ -1,0 +1,115 @@
+"""Local extraction server for the case-preparation agent (runs in the MLX environment).
+
+    ~/.local/mlx-venv/bin/python -I agent/server.py [--port 8765] [--model 7b]
+
+Binds to 127.0.0.1 only. POST /extract {"request": str, "files": [file names]} returns
+{"extraction": {...}} - the model's reading of the request (intent, names as typed, known /
+questioned, files). It never resolves names, chooses actions or runs anything: the API
+(textstyle_api.agent_tools.resolve + validate) does that deterministically, and the examiner
+approves the plan. Model: Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in X15 (87% on a
+held-out set, 0 unsafe calls). No network calls, no paid API.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location(
+    "agent_tools", ROOT / "apps" / "api" / "textstyle_api" / "agent_tools.py"
+)
+assert _spec is not None and _spec.loader is not None
+tools = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tools)
+
+MODELS = {
+    "7b": ("mlx-community/Qwen2.5-7B-Instruct-4bit", "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed"),
+    "1.5b": (
+        "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+        "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+    ),
+}
+MAX_REQUEST_CHARS = 2000
+
+
+class Extractor:
+    def __init__(self, key: str) -> None:
+        from mlx_lm import generate, load  # type: ignore[import-not-found]
+
+        repo, rev = MODELS[key]
+        self.model, self.tok = load(repo, revision=rev)
+        self._generate = generate
+        self._lock = threading.Lock()  # one generation at a time on the GPU
+        self.name = f"{repo}@{rev}"
+
+    def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
+        user = f"Files in the case: {sorted(files)}\nRequest: {request}"
+        msgs = [
+            {"role": "system", "content": tools.EXTRACT_PROMPT},
+            {"role": "user", "content": user},
+        ]
+        prompt = self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
+        with self._lock:
+            out = self._generate(self.model, self.tok, prompt=prompt, max_tokens=200)
+        try:
+            ext = tools.parse(out)
+        except (ValueError, json.JSONDecodeError):
+            ext = {"intent": "unclear"}
+        return ext if ext.get("intent") in tools.INTENTS else {"intent": "unclear"}
+
+
+def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code: int, body: dict[str, Any]) -> None:
+            data = json.dumps(body).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_POST(self) -> None:
+            if self.path != "/extract":
+                self._send(404, {"error": "not found"})
+                return
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(min(n, 64_000)))
+                req, files = body["request"], body.get("files", [])
+                if (
+                    not isinstance(req, str)
+                    or not isinstance(files, list)
+                    or len(req) > MAX_REQUEST_CHARS
+                ):
+                    raise ValueError
+            except (ValueError, KeyError, json.JSONDecodeError):
+                self._send(400, {"error": "expected {request: str (<= 2000 chars), files: [str]}"})
+                return
+            self._send(
+                200, {"extraction": extract(req, [str(f) for f in files]), "model": extract.name}
+            )
+
+        def log_message(self, format: str, *args: Any) -> None:
+            return  # never log request text
+
+    return Handler
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--model", choices=sorted(MODELS), default="7b")
+    a = ap.parse_args()
+    server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Extractor(a.model)))
+    print(f"agent extraction server on http://127.0.0.1:{a.port}/extract", flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
