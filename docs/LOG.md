@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: W4-B docs: README, model card, demo script
+- `README.md` rewritten:
+  - sealed test table (every number linked to its artifact);
+  - what a report contains;
+  - how to run the real service (profile, audit log, build commit).
+- `docs/MODEL_CARD.md`: components, thresholds, data, sealed performance, intended use,
+  out-of-scope uses, limitations, privacy.
+- `docs/DEMO.md`: the 5-minute acceptance demo, mapped to what exists. The workbench and error
+  explorer (W3-C/D/E) were not built; files and scripts stand in for them, and the document
+  says so.
+
+---
+
 ## 2026-11-26: SEALED TEST RESULTS, final for this profile (`docs/notes/W4-A.md`)
 - Run once on unseen test authors with the frozen profile.
 - Primary metric: how many same-author pairs are found while at most 5% of the hardest
