@@ -59,6 +59,10 @@ class AuditConfig:
     exact_dup_min_chars: int = 0
     bot_pattern: str = DEFAULT_BOT_PATTERN
     excluded_authors: frozenset[str] = DEFAULT_EXCLUDED_AUTHORS
+    # (min_messages, min_tokens) of ANOTHER build: authors who would be eligible there are
+    # dropped here. Builds a FRESH population that build never used (e.g. a new sealed test).
+    # None (default) = no effect, existing datasets unchanged.
+    exclude_if_eligible_under: tuple[int, int] | None = None
 
 
 @dataclass
@@ -193,6 +197,16 @@ def audit_messages(
     )
     low_set = set(low)
     eligible = sorted(a for a in per_author_msgs if a not in low_set)
+    if cfg.exclude_if_eligible_under is not None:
+        om, ot = cfg.exclude_if_eligible_under
+        n_before = len(eligible)
+        eligible = [
+            a for a in eligible if not (per_author_msgs[a] >= om and per_author_tokens[a] >= ot)
+        ]
+        warnings.append(
+            f"fresh population: dropped {n_before - len(eligible)} author(s) eligible under "
+            f"min_messages={om}, min_tokens={ot}"
+        )
 
     audit = DatasetAudit(
         dataset_id=dataset_id,
@@ -207,7 +221,9 @@ def audit_messages(
     )
     return AuditResult(
         audit=audit,
-        clean_messages=[m for m in kept if m.author_id not in low_set],
+        clean_messages=[m for m in kept if m.author_id not in low_set]
+        if cfg.exclude_if_eligible_under is None
+        else [m for m in kept if m.author_id in set(eligible)],
         eligible_authors=eligible,
         low_text_authors=low,
         excluded_authors=bot_authors,

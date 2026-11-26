@@ -1,0 +1,26 @@
+# Untouched Enron test population (see docs/backlog/calibration-data.md).
+# Enron email (CMU, May 2015 version). Approved 2026-11-23 (docs/dataset_cards/enron_email.md).
+# ADAPTATION split: train = community background (unlabelled text only, for refitting
+# IDF/scalers), val = evaluation, test = sealed. Labels on train are never used.
+dataset: enron_email
+source: data/raw/enron
+source_rights_decision_id: enron_email-approved-2026-11-23
+dataset_version: cmu-20150507+adapter-3+fresh  # adapter-3: v2 quote rules (indented headers)
+quote_rules: v2
+seed: 13
+audit:
+  # FRESH population for a future email sealed test: authors with >= 15 messages who were
+  # NOT eligible under the main build's rule (40 messages and 400 tokens). All go to test.
+  min_messages: 15
+  min_tokens: 150
+  exclude_if_eligible_under: [40, 400]
+split_fractions: {train: 0.0, val: 0.0, test: 1.0}
+pairs:
+  # Email has no topic labels: positives are positive_random (disjoint samples, side B
+  # avoiding side A's threads); same-conversation negatives use shared subject threads.
+  strata: [positive_random, negative_random, negative_length_matched, negative_same_conversation]
+  messages_per_side: [10]
+  positives_per_author: 2
+  negatives_per_author: 2
+  # Forensic-style asymmetric pairs: questioned side cut to 1/3/5 messages.
+  questioned_sizes: [5]

@@ -24,8 +24,10 @@ Researched 2026-11-27; licence terms must be read in full before any download.
 1. **Email, free:** do a rights check on one or two large public mailing-list archives, write a
    dataset card for your approval, then calibrate email on Enron + mailing lists. Validate on
    held-out authors and keep Enron's sealed result as the reference.
-2. **Email, fresh test:** build an Enron "never eligible" pool (like the IRC fresh pool) for
-   the next email sealed test at 10×5.
+2. **Email, fresh test:** checked 2026-11-27. `enron_email_fresh.yaml` (audit option
+   `exclude_if_eligible_under`) builds an Enron pool disjoint from the main build, but only
+   **13 authors** qualify (≥ 15 messages): too few for a meaningful sealed test. A future email
+   sealed test therefore needs the new source too.
 3. **SMS:** no free English source with sender labels was found. LDC BOLT is the candidate if
    you approve the cost; otherwise SMS stays strict (LR plus validation table, rare SUPPORTS).
 

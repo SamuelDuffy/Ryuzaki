@@ -55,7 +55,10 @@ def _utc(value: Any) -> datetime | None:
 
 def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
     name = cfg["dataset"]
-    audit = AuditConfig(**cfg.get("audit", {}))
+    audit_cfg = dict(cfg.get("audit", {}))
+    if "exclude_if_eligible_under" in audit_cfg:
+        audit_cfg["exclude_if_eligible_under"] = tuple(audit_cfg["exclude_if_eligible_under"])
+    audit = AuditConfig(**audit_cfg)
     source = base_dir / cfg["source"]
     if name == "synthetic_fixture":
         return SyntheticFixtureAdapter(source, audit_config=audit)
