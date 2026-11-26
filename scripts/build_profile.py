@@ -113,6 +113,23 @@ def style_feature_tables(report_path: Path) -> dict[str, dict[str, Any]]:
     return out
 
 
+def topic_warning_tables(paths: list[Path]) -> dict[str, dict[str, Any]]:
+    """Per register, the X18 topic-overlap table (cut-off from the calibration half, rates
+    measured on the evaluation half). measurable = at least one false SUPPORTS observed."""
+    out: dict[str, dict[str, Any]] = {}
+    for p in paths:
+        r = json.loads(p.read_text())
+        e = r["eval"]
+        out[r["register"]] = {
+            "source_analysis": str(p.parent),
+            "cutoff": r["cutoff"],
+            "warned": e["false_supports_warned"],
+            "not_warned": e["false_supports_not_warned"],
+            "measurable": e["n_false_supports"] > 0,
+        }
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/models"))
@@ -120,6 +137,9 @@ def main() -> None:
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
     style = style_feature_tables(_latest("artifacts/analyses/x16_feature_explain-*/report.json"))
+    topic = topic_warning_tables(
+        [_latest(f"artifacts/analyses/x18_topic_warning-{r}-*/report.json") for r in REGISTERS]
+    )
     for reg, (train, val, population, reference) in REGISTERS.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
         ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
@@ -147,6 +167,7 @@ def main() -> None:
             "size_range": size_range,
             "case_validation": tables,
             "style_features": style.get(reg),
+            "topic_warning": topic.get(reg),
         }
         meta_regs[reg] = {
             "train_run": train,
@@ -159,6 +180,7 @@ def main() -> None:
             "size_range": size_range,
             "case_validation": tables,
             "style_features": style.get(reg),
+            "topic_warning": topic.get(reg),
         }
     rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
     ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")

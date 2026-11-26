@@ -8,6 +8,7 @@ for the examiner. The likelihood ratio comes from the style model, not from thes
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import numpy as np
@@ -94,4 +95,41 @@ def compare_style(
         source_analysis=table["source_analysis"],
         features=out,
         note=NOTE,
+    )
+
+
+_WORD = re.compile(r"[a-z]{4,}")
+
+
+def topic_overlap(known: list[str], questioned: list[str]) -> float:
+    """Jaccard of content words (alphabetic, >= 4 letters) between the two sides (X18)."""
+    wa = {w for t in known for w in _WORD.findall(t.lower())}
+    wb = {w for t in questioned for w in _WORD.findall(t.lower())}
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+
+
+def topic_note(table: dict[str, Any] | None, overlap: float) -> str | None:
+    """Report note when the sides share unusually many content words (X18); None otherwise
+    or when the profile has no validated table (profiles before X18)."""
+    if not table or overlap < float(table["cutoff"]):
+        return None
+    head = (
+        f"Topic overlap: the two sides share unusually many content words ({overlap:.2f}; at "
+        "or above the top 10% of validation different-author pairs)."
+    )
+    w = table.get("warned")
+    if not table.get("measurable") or not isinstance(w, dict) or w.get("value") is None:
+        return head + (
+            " In validation, the false-SUPPORTS rate for such pairs could not be measured "
+            "for this genre. Weigh the result with the subject matter in mind."
+        )
+    ci = w.get("ci") or [None, None]
+    ci_txt = "" if ci[0] is None else f", 95% CI {100 * ci[0]:.0f}-{100 * ci[1]:.0f}%"
+    nw = table.get("not_warned")
+    base: dict[str, object] = nw if isinstance(nw, dict) else {}
+    return head + (
+        f" In validation, different authors with this much overlap were labelled SUPPORTS "
+        f"{w['numerator']}/{w['denominator']} times ({100 * w['value']:.0f}%{ci_txt}), against "
+        f"{base.get('numerator')}/{base.get('denominator')} otherwise. If the realistic "
+        "alternative authors write about the same subject, weigh a SUPPORTS with caution."
     )

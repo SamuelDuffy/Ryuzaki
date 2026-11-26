@@ -35,7 +35,7 @@ from textstyle_core.schemas import (
     StyleFeatures,
 )
 
-from .explain import compare_style
+from .explain import compare_style, topic_note, topic_overlap
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
 
@@ -244,6 +244,13 @@ class LuarPipeline:
         cv = lookup(pol.get("case_validation") or [], len(ca.messages), len(cb.messages))
         # Readable habits confirmed for this genre (schema 1.3, X16); illustration only.
         sf = compare_style(pol.get("style_features"), register, ca, cb)
+        # Topic-overlap caution (X18); only profiles that carry the validated table emit it.
+        tn = topic_note(
+            pol.get("topic_warning"),
+            topic_overlap([m.text for m in ca.messages], [m.text for m in cb.messages]),
+        )
+        if tn:
+            notes.append(tn)
         return self._report(
             decision,
             reason,
