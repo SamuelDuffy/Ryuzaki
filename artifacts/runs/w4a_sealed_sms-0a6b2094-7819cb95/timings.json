@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w4a_sealed_sms-0a6b2094-7819cb95",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 7116,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 3558,
+   "p50_ms": 0.061895931139588356,
+   "p95_ms": 0.14641883317381132,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

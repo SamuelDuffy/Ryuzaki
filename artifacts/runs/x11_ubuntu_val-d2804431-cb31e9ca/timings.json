@@ -1,0 +1,44 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x11_ubuntu_val-d2804431-cb31e9ca",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 8106,
+   "p50_ms": 7.028728956356645,
+   "p95_ms": 14.684437308460474,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 8106,
+   "p50_ms": 6.7646249663084745,
+   "p95_ms": 11.708822508808225,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 5901,
+     "misses": 10311
+    }
+   ],
+   "n_pairs": 8106,
+   "p50_ms": 150.4727500723675,
+   "p95_ms": 1442.317749664653,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E3": {
+   "cache": [
+    {
+     "hits": 5640,
+     "misses": 5601
+    }
+   ],
+   "n_pairs": 8106,
+   "p50_ms": 0.24402060080319643,
+   "p95_ms": 3395.397739543114,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

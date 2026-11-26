@@ -1,0 +1,27 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/enron_email_adapt_q_v2.yaml",
+ "eval_split": "test",
+ "fit_dataset_config": null,
+ "hypothesis_id": "W4A",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "SEALED_TEST",
+ "run_name": "w4a_sealed_email"
+}

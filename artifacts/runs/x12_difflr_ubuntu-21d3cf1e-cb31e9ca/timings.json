@@ -1,0 +1,27 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x12_difflr_ubuntu-21d3cf1e-cb31e9ca",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 8106,
+   "p50_ms": 2.9144585132598877,
+   "p95_ms": 5.444624985102564,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 8106,
+   "p50_ms": 3.110583173111081,
+   "p95_ms": 4.795093205757439,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1d": {
+   "cache": [],
+   "n_pairs": 8106,
+   "p50_ms": 4.845416988246143,
+   "p95_ms": 8.322823618073016,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

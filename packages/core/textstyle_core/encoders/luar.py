@@ -147,7 +147,11 @@ class LuarEncoder:
             strict=True,
         )
         self._torch = torch
-        self._tokenizer = transformers.AutoTokenizer.from_pretrained(str(path))
+        # Explicitly never run the checkpoint's custom code (see module docstring); without this
+        # flag transformers asks interactively, which can block a server process.
+        self._tokenizer = transformers.AutoTokenizer.from_pretrained(
+            str(path), trust_remote_code=False
+        )
         self._backbone = backbone.to(self.device).eval()
         self._linear = linear.to(self.device).eval()
         self.dim = int(cfg["embedding_size"])

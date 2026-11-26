@@ -10,7 +10,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from textstyle_core.schemas import RunCategory, Split
 
 ComparatorKind = Literal[
-    "char_ngram", "stylometry", "luar", "star", "luar_snorm", "star_snorm", "mock"
+    "char_ngram",
+    "stylometry",
+    "stylo_diff_lr",
+    "luar",
+    "star",
+    "luar_snorm",
+    "star_snorm",
+    "mock",
 ]
 
 

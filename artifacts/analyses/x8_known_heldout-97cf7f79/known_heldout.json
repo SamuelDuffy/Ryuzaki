@@ -1,0 +1,227 @@
+{
+ "bootstrap": {
+  "method": "author-grouped vertex bootstrap",
+  "n": 1000
+ },
+ "comparator": {
+  "id": "E2",
+  "kind": "luar",
+  "params": {
+   "min_window_fraction": 0.0,
+   "window_tokens": 1000000
+  }
+ },
+ "dataset_id": "rj_adversarial",
+ "design": "side A = k chunks of known docs except the last; side B = q chunks of the last known doc; all ordered author pairs",
+ "encoder_revision": {
+  "luar-mud+split16-meannorm-v1": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c"
+ },
+ "pair_manifest_hash": "ef0e93323557932163a197ca295b423cedc0b7b4c185e4b574226c64dbd468f2",
+ "results": [
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 79,
+    "n_pairs": 6241,
+    "status": "ok",
+    "value": 0.209185329438494
+   },
+   "k": 25,
+   "n_authors": 79,
+   "n_neg": 6162,
+   "n_pos": 79,
+   "negative_score_mean": 0.738227302524727,
+   "positive_score_mean": 0.8257772002039077,
+   "q": 5,
+   "roc_auc": {
+    "ci_lower": 0.859221053097616,
+    "ci_upper": 0.9271753671318597,
+    "n_authors": 79,
+    "n_pairs": 6241,
+    "status": "ok",
+    "value": 0.8948927481213974
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.379746835443038,
+    "ci_upper": 0.620253164556962,
+    "n_authors": 79,
+    "n_pairs": 6241,
+    "status": "ok",
+    "value": 0.4810126582278481
+   }
+  },
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 76,
+    "n_pairs": 5776,
+    "status": "ok",
+    "value": 0.17280701754385966
+   },
+   "k": 25,
+   "n_authors": 76,
+   "n_neg": 5700,
+   "n_pos": 76,
+   "negative_score_mean": 0.7681570792407321,
+   "positive_score_mean": 0.8637116982748634,
+   "q": 10,
+   "roc_auc": {
+    "ci_lower": 0.8795839624019531,
+    "ci_upper": 0.9456423942084108,
+    "n_authors": 76,
+    "n_pairs": 5776,
+    "status": "ok",
+    "value": 0.9144852262234533
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.47368421052631576,
+    "ci_upper": 0.75,
+    "n_authors": 76,
+    "n_pairs": 5776,
+    "status": "ok",
+    "value": 0.5921052631578947
+   }
+  },
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.14436002337814144
+   },
+   "k": 25,
+   "n_authors": 59,
+   "n_neg": 3422,
+   "n_pos": 59,
+   "negative_score_mean": 0.7966055583528856,
+   "positive_score_mean": 0.8945988194417145,
+   "q": 20,
+   "roc_auc": {
+    "ci_lower": 0.907470819965885,
+    "ci_upper": 0.9658965481063219,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.9394347640887973
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.559322033898305,
+    "ci_upper": 0.8305084745762712,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.711864406779661
+   }
+  },
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 78,
+    "n_pairs": 6084,
+    "status": "ok",
+    "value": 0.18731268731268733
+   },
+   "k": 100,
+   "n_authors": 78,
+   "n_neg": 6006,
+   "n_pos": 78,
+   "negative_score_mean": 0.7586184214977991,
+   "positive_score_mean": 0.8463304180365342,
+   "q": 5,
+   "roc_auc": {
+    "ci_lower": 0.8729949281650975,
+    "ci_upper": 0.9385722698510639,
+    "n_authors": 78,
+    "n_pairs": 6084,
+    "status": "ok",
+    "value": 0.906414098721791
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.4358974358974359,
+    "ci_upper": 0.717948717948718,
+    "n_authors": 78,
+    "n_pairs": 6084,
+    "status": "ok",
+    "value": 0.5641025641025641
+   }
+  },
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 75,
+    "n_pairs": 5625,
+    "status": "ok",
+    "value": 0.16000000000000003
+   },
+   "k": 100,
+   "n_authors": 75,
+   "n_neg": 5550,
+   "n_pos": 75,
+   "negative_score_mean": 0.7889164208828866,
+   "positive_score_mean": 0.8833263476689657,
+   "q": 10,
+   "roc_auc": {
+    "ci_lower": 0.8903475864101507,
+    "ci_upper": 0.9538828111835478,
+    "n_authors": 75,
+    "n_pairs": 5625,
+    "status": "ok",
+    "value": 0.9241945945945946
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.5066666666666667,
+    "ci_upper": 0.76,
+    "n_authors": 75,
+    "n_pairs": 5625,
+    "status": "ok",
+    "value": 0.6533333333333333
+   }
+  },
+  {
+   "comparator": "E2",
+   "eer": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.14319111630625364
+   },
+   "k": 100,
+   "n_authors": 59,
+   "n_neg": 3422,
+   "n_pos": 59,
+   "negative_score_mean": 0.8169115901620397,
+   "positive_score_mean": 0.9152163913694479,
+   "q": 20,
+   "roc_auc": {
+    "ci_lower": 0.9199728633519246,
+    "ci_upper": 0.9727252038844444,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.9500341756728645
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.6101694915254238,
+    "ci_upper": 0.8478813559322029,
+    "n_authors": 59,
+    "n_pairs": 3481,
+    "status": "ok",
+    "value": 0.7457627118644068
+   }
+  }
+ ],
+ "split_manifest_hash": "e6211fc92277df00ff34c8aaac76c90f3160f786496de9cf380fd3cb6ef066ef"
+}

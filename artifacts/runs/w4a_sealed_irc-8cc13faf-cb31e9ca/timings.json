@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w4a_sealed_irc-8cc13faf-cb31e9ca",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 16212,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 8106,
+   "p50_ms": 0.06633345037698746,
+   "p95_ms": 0.12118805898353457,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

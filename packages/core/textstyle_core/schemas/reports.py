@@ -6,7 +6,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1"
+REPORT_SCHEMA_VERSION = "1.3"
+# 1.1: + optional log10_likelihood_ratio (2026-11-25)
+# 1.2: + optional case_validation (2026-11-25, approved by the owner)
+# 1.3: + optional style_features (2026-11-26, approved by the owner)
 
 Decision = Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
 
@@ -53,6 +56,92 @@ class ComponentScore(BaseModel):
         return self
 
 
+class ValidatedRate(BaseModel):
+    """A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).
+    value is None when there were too few pairs or authors to measure it."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    value: float | None = Field(default=None, ge=0.0, le=1.0)
+    ci_lower: float | None = Field(default=None, ge=0.0, le=1.0)
+    ci_upper: float | None = Field(default=None, ge=0.0, le=1.0)
+    numerator: int = Field(ge=0)
+    denominator: int = Field(ge=0)
+
+
+class OutcomeRates(BaseModel):
+    """How often each decision was given for one kind of validation pair."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    n_authors: int = Field(ge=0)
+    n_pairs: int = Field(ge=0)
+    supports: ValidatedRate
+    inconclusive: ValidatedRate
+    inconsistent: ValidatedRate
+    misleading_lr: ValidatedRate
+    """Same author: LR < 1 (points away from the truth). Different authors: LR > 1."""
+
+
+class CaseValidation(BaseModel):
+    """Performance of THIS method, with THESE thresholds, on validation data matching the case's
+    conditions (register and message counts). Every number traces to `validated_run`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    writing_register: str = Field(min_length=1)
+    calibration_population: str = Field(min_length=1)
+    validated_run: str = Field(min_length=1)
+    condition_known_messages: int = Field(ge=1)
+    condition_questioned_messages: int = Field(ge=1)
+    case_known_messages: int = Field(ge=0)
+    case_questioned_messages: int = Field(ge=0)
+    same_author: OutcomeRates
+    different_author: OutcomeRates
+    cllr: float | None = Field(default=None, ge=0.0)
+    """Log-likelihood-ratio cost in bits on this condition (lower is better; 1 = uninformative)."""
+    note: str
+
+
+DifferenceAssessment = Literal["similar", "within_normal_variation", "unusually_different"]
+
+
+class StyleFeature(BaseModel):
+    """One readable style habit, compared between the two sides. Illustration for the examiner,
+    not an input to the likelihood ratio."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    units: str = Field(min_length=1)
+    value_known: float
+    value_questioned: float
+    percentile_known: float = Field(ge=0.0, le=100.0)
+    """Where the value sits in the reference population (0-100)."""
+    percentile_questioned: float = Field(ge=0.0, le=100.0)
+    difference: DifferenceAssessment
+    """Against same-author pairs in validation: similar (<= median difference within one
+    writer), within_normal_variation (<= 90th percentile), unusually_different (above it)."""
+    shared_unusual: bool
+    """Both sides in the same 10% tail of the reference population and not unusually different."""
+    validated_auc: float = Field(ge=0.0, le=1.0)
+    validated_auc_ci_lower: float = Field(ge=0.0, le=1.0)
+    validated_auc_ci_upper: float = Field(ge=0.0, le=1.0)
+    validated_n_authors: int = Field(ge=1)
+
+
+class StyleFeatures(BaseModel):
+    """Readable features confirmed on held-out validation authors for this genre."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    writing_register: str = Field(min_length=1)
+    source_analysis: str = Field(min_length=1)
+    features: list[StyleFeature]
+    note: str
+
+
 class ComparisonReport(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -61,16 +150,25 @@ class ComparisonReport(BaseModel):
     abstention_reason: str | None = None
     components: list[ComponentScore]
     calibrated_score: float | None = Field(default=None, ge=0.0, le=1.0)
+    log10_likelihood_ratio: float | None = None
+    """Validation-calibrated log10 LR: log10 P(evidence | same author) / P(evidence | a
+    different member of `calibration_population`). Forensic output; never a probability."""
     calibration_population: str | None = None
     quality_a: QualityReport
     quality_b: QualityReport
     model_versions: dict[str, str]
     limitations: list[str]
+    case_validation: CaseValidation | None = None
+    """Validation performance under the case's conditions (schema 1.2); None if unavailable."""
+    style_features: StyleFeatures | None = None
+    """Readable style habits compared (schema 1.3); illustration only, not the LR's basis."""
 
     @model_validator(mode="after")
     def _check_semantics(self) -> ComparisonReport:
         if self.calibrated_score is not None and not self.calibration_population:
             raise ValueError("calibrated_score requires a named calibration_population")
+        if self.log10_likelihood_ratio is not None and not self.calibration_population:
+            raise ValueError("log10_likelihood_ratio requires a named calibration_population")
         if self.decision == "INCONCLUSIVE" and not self.abstention_reason:
             raise ValueError("INCONCLUSIVE requires an abstention_reason")
         if self.decision != "INCONCLUSIVE" and self.abstention_reason is not None:

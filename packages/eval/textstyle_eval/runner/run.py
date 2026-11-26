@@ -213,7 +213,17 @@ def run_benchmark(
         preproc_revision=PARSER_VERSION,
         feature_revision=f"registry-{REGISTRY_VERSION}",
         encoder_revision_and_weight_hash=revisions,
+        # A sealed run selects nothing: its TPR-at-FPR values are read off the ROC curve of the
+        # test split (threshold-free); deployable thresholds come from a frozen profile fitted on
+        # validation (W4-A). Other runs keep their oracle-threshold description.
         thresholds_and_selection_split={
+            "selection_split": "none",
+            "note": "no threshold selected in this run; TPR-at-FPR metrics are read off the ROC "
+            "curve of the test split; deployable thresholds come from the frozen profile "
+            "(fitted on validation)",
+        }
+        if config.run_category == "SEALED_TEST"
+        else {
             "selection_split": config.eval_split,
             "note": "oracle thresholds on the evaluated split; no deployable threshold",
         },

@@ -52,6 +52,10 @@ class RawMessage:
     text: str = field(repr=False)
     timestamp_utc: datetime | None = None
     conversation_id: str | None = None
+    source_message_id: str | None = None
+    """The platform's own message id, when the export has one (for reply links)."""
+    reply_to: str | None = None
+    """source_message_id of the message this one replies to, when the export records it."""
 
 
 @dataclass(frozen=True)

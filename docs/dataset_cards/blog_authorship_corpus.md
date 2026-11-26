@@ -2,7 +2,11 @@
 
 Status: APPROVED (user decision 2026-11-23)
 
-Sources were checked on 2026-11-23. Nothing has been downloaded.
+Sources were checked on 2026-11-23. **Downloaded 2026-11-24**: `data/raw/blog_authorship/data/blogs.zip` (gitignored),
+from HF `barilan/blog_authorship_corpus` at revision `728947f6c98ade87aa396004440cb3b58f173cb8`.
+- 312,949,121 bytes, 19,321 files, `unzip -t` OK.
+- sha256 `1dfa6996…c64c983`, recorded in `SHA256SUMS`.
+- Only the zip and README were fetched. The HF loader script was not downloaded or run.
 
 ## What it is
 "The collected posts of **19,320 bloggers** gathered from blogger.com in August 2004." [1]

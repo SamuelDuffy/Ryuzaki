@@ -1,0 +1,27 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x12_difflr_sms-bf7c8e22-e8c5ee64",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 3824,
+   "p50_ms": 2.6148335309699178,
+   "p95_ms": 6.106483121402562,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 3824,
+   "p50_ms": 2.5110625429078937,
+   "p95_ms": 5.327708111144601,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1d": {
+   "cache": [],
+   "n_pairs": 3824,
+   "p50_ms": 3.8103960687294602,
+   "p95_ms": 7.953104400075971,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

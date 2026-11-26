@@ -11,6 +11,7 @@ Nothing here is a trained or calibrated model:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from textstyle_core.ingest import PARSER_VERSION
@@ -53,9 +54,34 @@ class ModelProfile:
     is_mock: bool
     description: str
     scorer: Scorer
+    # Real profiles bring a full validated pipeline (scoring_wiring.LuarPipeline).
+    # Called as pipeline(corpus_a, quality_a, corpus_b, quality_b, declared_register=...).
+    pipeline: Callable[..., ComparisonReport] | None = None
 
 
 def default_profiles() -> dict[str, ModelProfile]:
+    profiles = _mock_profiles()
+    from .scoring_wiring import LuarPipeline, bundle_path_from_env
+
+    path = bundle_path_from_env()
+    if path is not None:
+        pipe = LuarPipeline.from_bundle(path)
+        profiles["luar"] = ModelProfile(
+            model_profile="luar",
+            model_version=pipe.model_version,
+            is_mock=False,
+            description=(
+                "LUAR style embeddings with a validation-calibrated likelihood ratio and decision "
+                "policy (W3-A), register and AI-text gates (X13). Calibrated for forum, email, "
+                "SMS and IRC chat. File A = known writing, file B = questioned writing."
+            ),
+            scorer=pipe.scorer,
+            pipeline=pipe,
+        )
+    return profiles
+
+
+def _mock_profiles() -> dict[str, ModelProfile]:
     return {
         MOCK_PROFILE: ModelProfile(
             model_profile=MOCK_PROFILE,
@@ -84,7 +110,13 @@ def compare(
     quality_a: QualityReport,
     corpus_b: Corpus,
     quality_b: QualityReport,
+    *,
+    declared_register: str | None = None,
 ) -> ComparisonReport:
+    if profile.pipeline is not None:
+        return profile.pipeline(
+            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register
+        )
     versions = {"scorer": profile.model_version, "parser": PARSER_VERSION}
     if not (quality_a.sufficient and quality_b.sufficient):
         return ComparisonReport(

@@ -1,0 +1,15 @@
+# W3-A components on Enron (adaptation split with questioned sizes), train pairs.
+# E0/E1 fit on Reddit train (Reddit-fit beat Enron-refit in X3); E2 = plain LUAR.
+# train pairs -> fusion weights; val pairs -> calibration half + evaluation half.
+run_name: w3a_enron_v2_train
+run_category: VALIDATE
+hypothesis_id: W3A
+dataset_config: packages/eval/textstyle_eval/datasets/configs/enron_email_adapt_q_v2.yaml
+fit_dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit.yaml
+eval_split: train
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1, kind: stylometry}
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

@@ -1,0 +1,263 @@
+"""Real scoring profile (W3-F): LUAR + validation-calibrated LR + decision policy + gates.
+
+Loaded from a bundle built by scripts/build_profile.py (data/models/profile-luar-*.pkl; its
+metadata JSON sits in artifacts/models/). Set TEXTSTYLE_PROFILE_BUNDLE to the .pkl path to
+enable the "luar" profile; without it only the mock profile exists.
+
+Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
+ 1. quality gate (both sides sufficient)                         -> else INCONCLUSIVE
+ 2. register gate: same kind of writing on both sides (X13)       -> else register_mismatch
+ 3. a calibrated policy exists for that register                  -> else no_calibration_population
+ 4. AI-assisted-text gate with that register's threshold (X13)    -> else possible_ai_assisted_text
+ 5. sizes inside the calibrated range: too few known messages     -> insufficient_known_text;
+    more messages than calibrated are subsampled evenly (never extrapolated)
+ 6. LUAR cosine -> size-conditioned fusion -> Platt log10 LR -> DecisionPolicy (>= 5 questioned)
+The report carries the log10 LR, its calibration population, component scores and versions.
+"""
+
+from __future__ import annotations
+
+import os
+import pickle
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+from textstyle_core.ingest import PARSER_VERSION
+from textstyle_core.schemas import (
+    CaseValidation,
+    ComparisonReport,
+    Corpus,
+    Decision,
+    Message,
+    QualityReport,
+    Scorer,
+    StyleFeatures,
+)
+
+from .explain import compare_style
+
+PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
+
+
+def lookup(tables: list[dict[str, Any]], n_known: int, n_questioned: int) -> dict[str, Any] | None:
+    """The validated condition to report for a case: the largest known count <= the case's,
+    then the largest questioned count <= the case's within it (never a condition with more
+    text than the case had, so the reported performance is not optimistic). None if the case
+    is below every validated condition."""
+    ks = sorted(
+        {t["condition_known_messages"] for t in tables if t["condition_known_messages"] <= n_known}
+    )
+    for k in reversed(ks):
+        qs = [
+            t
+            for t in tables
+            if t["condition_known_messages"] == k
+            and t["condition_questioned_messages"] <= n_questioned
+        ]
+        if qs:
+            best = max(qs, key=lambda t: t["condition_questioned_messages"])
+            note = (
+                f"Measured on validation pairs with {k} known and "
+                f"{best['condition_questioned_messages']} questioned messages "
+                f"(the largest validated condition not exceeding this case's {n_known} known and "
+                f"{n_questioned} questioned). Validation authors are not the case's authors; "
+                "performance on the case's own community may differ."
+            )
+            return {
+                **best,
+                "case_known_messages": n_known,
+                "case_questioned_messages": n_questioned,
+                "note": note,
+            }
+    return None
+
+
+LIMITATIONS = [
+    "Writing-style consistency is not identity: a result never establishes who wrote a text.",
+    "The likelihood ratio is calibrated on the named reference population; it is only as "
+    "relevant as that population is to the case.",
+    "Validated on forum (Reddit), email (Enron), SMS and IRC chat (Ubuntu) only; other "
+    "registers are answered INCONCLUSIVE.",
+    "Deliberate disguise and register shifts make the true author look like a stranger "
+    "(validation X7, X8): INCONSISTENT is weaker evidence than SUPPORTS.",
+    "AI-assisted text can make different people look alike (validation X10b). The AI gate "
+    "catches fully AI-written text reliably and light AI polishing only partly.",
+    "Validation numbers are from validation splits; the sealed test has not been run.",
+    "Line breaks inside messages change the score: flattening them moved email likelihood "
+    "ratios by up to 0.66 log10 in the acceptance test. Upload exports that keep the "
+    "original line breaks.",
+]
+
+
+def _even_sample(msgs: Sequence[Message], n: int) -> tuple[Message, ...]:
+    if len(msgs) <= n:
+        return tuple(msgs)
+    step = len(msgs) / n
+    return tuple(msgs[int(i * step)] for i in range(n))
+
+
+class LuarPipeline:
+    """Callable comparison pipeline (see module docstring). `scorer` is injectable for tests."""
+
+    def __init__(self, bundle: dict[str, Any], scorer: Scorer, model_version: str) -> None:
+        self.bundle = bundle
+        self.scorer = scorer
+        self.model_version = model_version
+
+    @classmethod
+    def from_bundle(cls, path: Path) -> LuarPipeline:
+        with path.open("rb") as f:
+            bundle = pickle.load(f)  # our own artifact; the path is set by the operator
+        from textstyle_core.encoders import LuarEncoder
+        from textstyle_core.scoring import EmbeddingCosineScorer
+        from textstyle_core.windows import WindowConfig, build_windows
+
+        params = bundle["comparator"]["params"]
+        cfg = WindowConfig(
+            target_tokens=int(params["window_tokens"]),
+            min_window_fraction=float(params["min_window_fraction"]),
+        )
+        enc = LuarEncoder()
+
+        def windower(corpus: Corpus) -> Any:
+            return build_windows(corpus.messages, corpus_id=corpus.corpus_id, config=cfg).windows
+
+        scorer = EmbeddingCosineScorer(enc, windower, pooling="mean")
+        return cls(bundle, scorer, f"profile-luar:{path.stem}:{enc.name}@{enc.revision}")
+
+    def _report(
+        self,
+        decision: Decision,
+        reason: str | None,
+        quality_a: QualityReport,
+        quality_b: QualityReport,
+        *,
+        components: list[Any] | None = None,
+        llr: float | None = None,
+        population: str | None = None,
+        extra: list[str] | None = None,
+        case_validation: dict[str, Any] | None = None,
+        style_features: StyleFeatures | None = None,
+    ) -> ComparisonReport:
+        return ComparisonReport(
+            decision=decision,
+            abstention_reason=reason,
+            components=components or [],
+            log10_likelihood_ratio=llr,
+            calibration_population=population,
+            quality_a=quality_a,
+            quality_b=quality_b,
+            model_versions={"scorer": self.model_version, "parser": PARSER_VERSION},
+            limitations=LIMITATIONS + (extra or []),
+            case_validation=None
+            if case_validation is None
+            else CaseValidation.model_validate(case_validation),
+            style_features=style_features,
+        )
+
+    def __call__(
+        self,
+        corpus_a: Corpus,
+        quality_a: QualityReport,
+        corpus_b: Corpus,
+        quality_b: QualityReport,
+        *,
+        declared_register: str | None = None,
+    ) -> ComparisonReport:
+        if not (quality_a.sufficient and quality_b.sufficient):
+            return self._report("INCONCLUSIVE", "insufficient_input", quality_a, quality_b)
+        known = [m.text for m in corpus_a.messages]
+        questioned = [m.text for m in corpus_b.messages]
+        rcheck = self.bundle["register_gate"].check(known, questioned)
+        thr = self.bundle["register_gate_threshold"]
+        notes = [
+            f"Register gate: known={rcheck.known_register}, "
+            f"questioned={rcheck.questioned_register}, distance={rcheck.distance:.2f} "
+            f"(mismatch at >= {thr})."
+        ]
+        if rcheck.distance >= thr:
+            return self._report(
+                "INCONCLUSIVE", "register_mismatch", quality_a, quality_b, extra=notes
+            )
+        detected = rcheck.questioned_register
+        register = declared_register or detected
+        if declared_register is None:
+            notes.append(
+                f"Genre detected automatically as '{detected}' and used to choose the calibration "
+                "population. The detector misassigns some SMS and email (acceptance test "
+                "2026-11-25); declare the genre to avoid this."
+            )
+        elif declared_register != detected:
+            notes.append(
+                f"GENRE CHECK DISAGREES: the examiner declared '{declared_register}', the "
+                f"automatic check suggests '{detected}'. The declared genre's calibration is "
+                "used; confirm the declaration."
+            )
+        else:
+            notes.append(f"Declared genre '{declared_register}' agrees with the automatic check.")
+        pol = self.bundle["policies"].get(register)
+        if pol is None:
+            return self._report(
+                "INCONCLUSIVE", "no_calibration_population", quality_a, quality_b, extra=notes
+            )
+        ai_gate, taus = self.bundle["ai_gate"], self.bundle["ai_gate_thresholds"][register]
+        ai_col = ai_gate.classes.index("ai")
+        side_scores, side_taus = [], []
+        for texts in (known, questioned):
+            w = 10 if len(texts) >= 10 else 5
+            wins = [texts[i : i + w] for i in range(0, len(texts) - w + 1, w)] or [texts]
+            side_scores.append(float(ai_gate.predict_proba(wins)[:, ai_col].mean()))
+            side_taus.append(float(taus[str(w)]))
+        notes.append(
+            f"AI-text gate ({register}): known {side_scores[0]:.2f} "
+            f"(threshold {side_taus[0]:.2f}), questioned {side_scores[1]:.2f} "
+            f"(threshold {side_taus[1]:.2f})."
+        )
+        fitted, rng = pol["fitted"], pol["size_range"]
+        if any(sc > t for sc, t in zip(side_scores, side_taus, strict=True)):
+            reason = "possible_ai_assisted_text"
+            decision, _ = fitted.policy.decide(None, len(questioned), len(known), ai_assisted=True)
+            return self._report(decision, reason, quality_a, quality_b, extra=notes)
+        k_min, k_max = rng["known"]
+        if len(known) < k_min:
+            return self._report(
+                "INCONCLUSIVE", "insufficient_known_text", quality_a, quality_b, extra=notes
+            )
+        q_max = rng["questioned"][1]
+        ca = corpus_a.model_copy(update={"messages": _even_sample(corpus_a.messages, k_max)})
+        cb = corpus_b.model_copy(update={"messages": _even_sample(corpus_b.messages, q_max)})
+        if len(ca.messages) < len(corpus_a.messages) or len(cb.messages) < len(corpus_b.messages):
+            notes.append(
+                f"Subsampled to the calibrated range ({len(ca.messages)} known, "
+                f"{len(cb.messages)} questioned messages); larger samples are not extrapolated."
+            )
+        comp = self.scorer.score(ca, cb)
+        if comp.raw_score is None:
+            return self._report(
+                "INCONCLUSIVE", "no_score", quality_a, quality_b, components=[comp], extra=notes
+            )
+        llr = fitted.log10_lr({"E2": comp.raw_score}, len(ca.messages), len(cb.messages))
+        decision, reason = fitted.policy.decide(llr, len(cb.messages), len(ca.messages))
+        # Validation performance under this case's conditions (schema 1.2); profiles built
+        # before 1.2 have no tables, which leaves the field empty.
+        cv = lookup(pol.get("case_validation") or [], len(ca.messages), len(cb.messages))
+        # Readable habits confirmed for this genre (schema 1.3, X16); illustration only.
+        sf = compare_style(pol.get("style_features"), register, ca, cb)
+        return self._report(
+            decision,
+            reason,
+            quality_a,
+            quality_b,
+            components=[comp],
+            llr=llr,
+            population=fitted.policy.population,
+            extra=notes,
+            case_validation=cv,
+            style_features=sf,
+        )
+
+
+def bundle_path_from_env() -> Path | None:
+    p = os.environ.get(PROFILE_ENV)
+    return Path(p) if p and Path(p).is_file() else None

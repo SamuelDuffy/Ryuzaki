@@ -29,6 +29,7 @@ from email.message import EmailMessage
 from email.utils import parseaddr, parsedate_to_datetime
 from pathlib import Path
 
+from textstyle_core.ingest.importers import strip_email_body
 from textstyle_core.schemas import Message
 
 from textstyle_eval.datasets.audit import AuditConfig
@@ -124,6 +125,7 @@ class EnronEmailAdapter(BaseAdapter):
         audit_config: AuditConfig | None = None,
         dataset_version: str | None = None,
         source_rights_decision_id: str | None = None,
+        quote_rules: str = "v1",
     ) -> None:
         super().__init__(
             audit_config=audit_config,
@@ -131,6 +133,12 @@ class EnronEmailAdapter(BaseAdapter):
             source_rights_decision_id=source_rights_decision_id,
         )
         self.root = root
+        # v1 = original line-start rules (kept so existing runs rebuild identically).
+        # v2 = whitespace-tolerant rules from textstyle_core.ingest.importers: fixes indented
+        # "Original Message" headers leaking quoted replies (~6.8% of sent mail, 2026-11-24).
+        if quote_rules not in ("v1", "v2"):
+            raise ValueError("quote_rules must be 'v1' or 'v2'")
+        self.quote_rules = quote_rules
 
     def _user_dirs(self) -> list[Path]:
         maildir = self.root / "maildir"
@@ -171,7 +179,8 @@ class EnronEmailAdapter(BaseAdapter):
                     continue
                 seen.add(mid)
                 body = _plain_body(msg)
-                text = authored_text(body) if body is not None else ""
+                clean = strip_email_body if self.quote_rules == "v2" else authored_text
+                text = clean(body) if body is not None else ""
                 if not text:
                     counts["empty_after_quote_strip"] += 1
                     continue

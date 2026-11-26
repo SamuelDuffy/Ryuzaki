@@ -1,0 +1,25 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w3a_enron_v2_train_e1d-de0a27a6-375f9185",
+ "timings": {
+  "E1d": {
+   "cache": [],
+   "n_pairs": 2296,
+   "p50_ms": 4.173438064754009,
+   "p95_ms": 10.156750155147165,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 4592,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 2296,
+   "p50_ms": 0.12227054685354233,
+   "p95_ms": 0.3575935261324048,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

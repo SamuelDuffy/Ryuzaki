@@ -124,6 +124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/comparisons/{job_id}/report/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Printable report for the examiner's signature (save as PDF from the browser) */
+        get: operations["get_report_document_v1_comparisons__job_id__report_document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/demo/examples": {
         parameters: {
             query?: never;
@@ -135,6 +152,23 @@ export interface paths {
         get: operations["list_demo_examples_v1_demo_examples_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose an action from a plain-English request (never executes it) */
+        post: operations["plan_v1_plan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -160,17 +194,59 @@ export interface components {
              * @default mock
              */
             model_profile: string;
+            /**
+             * Writing Register
+             * @description The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically.
+             */
+            writing_register?: ("sms" | "email" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /**
+             * Case Reference
+             * @description Examiner's case reference, printed on the report.
+             */
+            case_reference?: string | null;
+            /**
+             * Examiner
+             * @description Examiner name, printed on the report for signature.
+             */
+            examiner?: string | null;
         };
         /** Body_parse_preview_v1_parse_preview_post */
         Body_parse_preview_v1_parse_preview_post: {
             /** File */
             file: string;
         };
+        /**
+         * CaseValidation
+         * @description Performance of THIS method, with THESE thresholds, on validation data matching the case's
+         *     conditions (register and message counts). Every number traces to `validated_run`.
+         */
+        CaseValidation: {
+            /** Writing Register */
+            writing_register: string;
+            /** Calibration Population */
+            calibration_population: string;
+            /** Validated Run */
+            validated_run: string;
+            /** Condition Known Messages */
+            condition_known_messages: number;
+            /** Condition Questioned Messages */
+            condition_questioned_messages: number;
+            /** Case Known Messages */
+            case_known_messages: number;
+            /** Case Questioned Messages */
+            case_questioned_messages: number;
+            same_author: components["schemas"]["OutcomeRates"];
+            different_author: components["schemas"]["OutcomeRates"];
+            /** Cllr */
+            cllr?: number | null;
+            /** Note */
+            note: string;
+        };
         /** ComparisonReport */
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1
+             * @default 1.3
              */
             schema_version: string;
             /**
@@ -184,6 +260,8 @@ export interface components {
             components: components["schemas"]["ComponentScore"][];
             /** Calibrated Score */
             calibrated_score?: number | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio?: number | null;
             /** Calibration Population */
             calibration_population?: string | null;
             quality_a: components["schemas"]["QualityReport"];
@@ -194,6 +272,8 @@ export interface components {
             };
             /** Limitations */
             limitations: string[];
+            case_validation?: components["schemas"]["CaseValidation"] | null;
+            style_features?: components["schemas"]["StyleFeatures"] | null;
         };
         /** ComponentScore */
         ComponentScore: {
@@ -267,6 +347,33 @@ export interface components {
             /** Details */
             details?: components["schemas"]["ErrorDetail"][] | null;
         };
+        /** Evidence */
+        Evidence: {
+            file_a: components["schemas"]["EvidenceFile"];
+            file_b: components["schemas"]["EvidenceFile"];
+            /** Declared Register */
+            declared_register: string | null;
+        };
+        /**
+         * EvidenceFile
+         * @description An uploaded evidence file, identified by content hash (the file itself is not kept
+         *     beyond the job).
+         */
+        EvidenceFile: {
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json";
+            /** Speaker */
+            speaker: string;
+            /** N Messages Used */
+            n_messages_used: number;
+        };
         /** HealthResponse */
         HealthResponse: {
             /**
@@ -331,6 +438,20 @@ export interface components {
             /** Models */
             models: components["schemas"]["ModelProfileOut"][];
         };
+        /**
+         * OutcomeRates
+         * @description How often each decision was given for one kind of validation pair.
+         */
+        OutcomeRates: {
+            /** N Authors */
+            n_authors: number;
+            /** N Pairs */
+            n_pairs: number;
+            supports: components["schemas"]["ValidatedRate"];
+            inconclusive: components["schemas"]["ValidatedRate"];
+            inconsistent: components["schemas"]["ValidatedRate"];
+            misleading_lr: components["schemas"]["ValidatedRate"];
+        };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
             /**
@@ -352,6 +473,34 @@ export interface components {
             speakers: components["schemas"]["SpeakerSummary"][];
             /** Warnings */
             warnings: string[];
+        };
+        /** PlanRequest */
+        PlanRequest: {
+            /** Request */
+            request: string;
+            /**
+             * Files
+             * @description Case files and the accounts found in each (from /v1/parse-preview).
+             */
+            files: {
+                [key: string]: string[];
+            };
+        };
+        /** PlanResponse */
+        PlanResponse: {
+            /** Proposed Tool */
+            proposed_tool: string;
+            /** Proposed Args */
+            proposed_args: {
+                [key: string]: unknown;
+            };
+            /**
+             * Requires Approval
+             * @default true
+             */
+            requires_approval: boolean;
+            /** Note */
+            note: string;
         };
         /** QualityReport */
         QualityReport: {
@@ -405,6 +554,17 @@ export interface components {
              */
             deletion_deadline: string;
             report: components["schemas"]["ComparisonReport"];
+            evidence?: components["schemas"]["Evidence"] | null;
+            /** Case Reference */
+            case_reference?: string | null;
+            /** Examiner */
+            examiner?: string | null;
+            /** Report Sha256 */
+            report_sha256?: string | null;
+            /** Audit Entry Sha256 */
+            audit_entry_sha256?: string | null;
+            /** Code Version */
+            code_version?: string | null;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -414,6 +574,73 @@ export interface components {
             n_messages: number;
             /** N Tokens */
             n_tokens: number;
+        };
+        /**
+         * StyleFeature
+         * @description One readable style habit, compared between the two sides. Illustration for the examiner,
+         *     not an input to the likelihood ratio.
+         */
+        StyleFeature: {
+            /** Name */
+            name: string;
+            /** Label */
+            label: string;
+            /** Units */
+            units: string;
+            /** Value Known */
+            value_known: number;
+            /** Value Questioned */
+            value_questioned: number;
+            /** Percentile Known */
+            percentile_known: number;
+            /** Percentile Questioned */
+            percentile_questioned: number;
+            /**
+             * Difference
+             * @enum {string}
+             */
+            difference: "similar" | "within_normal_variation" | "unusually_different";
+            /** Shared Unusual */
+            shared_unusual: boolean;
+            /** Validated Auc */
+            validated_auc: number;
+            /** Validated Auc Ci Lower */
+            validated_auc_ci_lower: number;
+            /** Validated Auc Ci Upper */
+            validated_auc_ci_upper: number;
+            /** Validated N Authors */
+            validated_n_authors: number;
+        };
+        /**
+         * StyleFeatures
+         * @description Readable features confirmed on held-out validation authors for this genre.
+         */
+        StyleFeatures: {
+            /** Writing Register */
+            writing_register: string;
+            /** Source Analysis */
+            source_analysis: string;
+            /** Features */
+            features: components["schemas"]["StyleFeature"][];
+            /** Note */
+            note: string;
+        };
+        /**
+         * ValidatedRate
+         * @description A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).
+         *     value is None when there were too few pairs or authors to measure it.
+         */
+        ValidatedRate: {
+            /** Value */
+            value?: number | null;
+            /** Ci Lower */
+            ci_lower?: number | null;
+            /** Ci Upper */
+            ci_upper?: number | null;
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
         };
     };
     responses: never;
@@ -748,6 +975,48 @@ export interface operations {
             };
         };
     };
+    get_report_document_v1_comparisons__job_id__report_document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                textstyle_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_demo_examples_v1_demo_examples_get: {
         parameters: {
             query?: never;
@@ -764,6 +1033,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoExamplesResponse"];
+                };
+            };
+        };
+    };
+    plan_v1_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

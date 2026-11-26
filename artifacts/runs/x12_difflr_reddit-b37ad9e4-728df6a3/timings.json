@@ -1,0 +1,27 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x12_difflr_reddit-b37ad9e4-728df6a3",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 6192,
+   "p50_ms": 7.7806455083191395,
+   "p95_ms": 19.59079173393547,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 6192,
+   "p50_ms": 4.503499949350953,
+   "p95_ms": 9.511675196699798,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1d": {
+   "cache": [],
+   "n_pairs": 6192,
+   "p50_ms": 9.31145844515413,
+   "p95_ms": 20.647587743587792,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

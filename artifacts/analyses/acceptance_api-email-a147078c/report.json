@@ -1,0 +1,25 @@
+{
+ "abstention_reasons": {
+  "evidence_between_thresholds": 30,
+  "insufficient_input": 2,
+  "possible_ai_assisted_text": 3,
+  "register_mismatch": 5
+ },
+ "answered_agrees_with_validated": 16,
+ "api_decisions": {
+  "INCONCLUSIVE": 40,
+  "INCONSISTENT": 6,
+  "SUPPORTS": 14
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-a70a7c9b.pkl",
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.4702835976330477,
+ "n_answered": 20,
+ "n_pairs": 60,
+ "n_same_author": 30,
+ "n_scored": 50,
+ "register": "email",
+ "validated_run": "w3a_enron_v2_luar_q5_slicemax-df6db8b9"
+}

@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 11889,
+     "misses": 20619
+    }
+   ],
+   "n_pairs": 16254,
+   "p50_ms": 15.464521013200283,
+   "p95_ms": 119.6565727936104,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

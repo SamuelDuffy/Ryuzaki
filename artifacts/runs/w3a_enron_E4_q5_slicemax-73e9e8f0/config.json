@@ -1,0 +1,28 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  "E1",
+  "E2"
+ ],
+ "max_fnr": 0.05,
+ "max_fpr": 0.05,
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "method": "platt",
+ "min_known": 1,
+ "min_questioned": 5,
+ "min_slice_neg": 20,
+ "min_slice_pos": 20,
+ "size_features": true,
+ "threshold_mode": "slice_max",
+ "threshold_rank": "conformal",
+ "train_run": "w3a_enron_train-e3f274c0-7581a0c1",
+ "val_run": "w3a_enron_val-8f9d8940-7581a0c1",
+ "version": "1"
+}

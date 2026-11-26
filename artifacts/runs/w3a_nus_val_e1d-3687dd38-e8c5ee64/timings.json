@@ -1,0 +1,25 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w3a_nus_val_e1d-3687dd38-e8c5ee64",
+ "timings": {
+  "E1d": {
+   "cache": [],
+   "n_pairs": 3824,
+   "p50_ms": 3.1335209496319294,
+   "p95_ms": 6.366473366506397,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 7648,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 3824,
+   "p50_ms": 0.07354165427386761,
+   "p95_ms": 0.18464731983840466,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

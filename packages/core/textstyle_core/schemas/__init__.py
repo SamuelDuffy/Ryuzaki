@@ -13,11 +13,16 @@ from .provenance import (
 )
 from .reports import (
     REPORT_SCHEMA_VERSION,
+    CaseValidation,
     ComparisonReport,
     ComponentScore,
     Decision,
+    OutcomeRates,
     QualityReport,
     ScoreSemantics,
+    StyleFeature,
+    StyleFeatures,
+    ValidatedRate,
 )
 
 __all__ = [
@@ -25,6 +30,7 @@ __all__ = [
     "REPORT_SCHEMA_VERSION",
     "AuthorSlot",
     "AuthorSummary",
+    "CaseValidation",
     "ComparisonReport",
     "ComponentScore",
     "CorporaIndex",
@@ -38,6 +44,7 @@ __all__ = [
     "MetricDirection",
     "MetricRecord",
     "MetricStatus",
+    "OutcomeRates",
     "Pair",
     "PairDifficulty",
     "QualityReport",
@@ -46,5 +53,8 @@ __all__ = [
     "ScoreSemantics",
     "Scorer",
     "Split",
+    "StyleFeature",
+    "StyleFeatures",
+    "ValidatedRate",
     "Window",
 ]

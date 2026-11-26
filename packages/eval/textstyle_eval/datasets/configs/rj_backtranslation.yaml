@@ -1,0 +1,27 @@
+# Riddell-Juola adversarial stylometry corpus (CC0). Approved 2026-11-24
+# (docs/dataset_cards/adversarial_stylometry.md). EVALUATION ONLY: nothing is fit on it.
+# Too small to split (82 authors with known writing; 20/27/17 control/obfuscation/imitation
+# essays), so every author is in val (0/100/0): the X8 runs are EXPLORE on val. There is no
+# test split, so no sealed-test semantics are affected.
+# Texts are cut into sentence-aligned chunks of <= 24 words (LUAR reads 32 tokens/document).
+dataset: rj_adversarial
+source: data/raw/adversarial/rj/rr_bundle/resource/defending-against-authorship-attribution-corpus
+source_rights_decision_id: adversarial_rj-approved-2026-11-24
+dataset_version: zenodo-18729526+adapter-1+bt
+seed: 13
+audit:
+  min_messages: 20
+  min_tokens: 0
+split_fractions: {train: 0.0, val: 1.0, test: 0.0}
+# X10a: the control essays plus their machine back-translations (de, ja, de->ja). Only the
+# control participants have back-translations, so obfuscation/imitation are left out.
+tasks: [control, backtranslation_de, backtranslation_ja, backtranslation_de_ja]
+pairs:
+  # Known chunks (side A) x essay chunks (side B, questioned). One fixed known sample per
+  # (author, k) and one fixed essay sample per (essay, q). Negatives: every other author's essay.
+  strata:
+    [positive_control, positive_backtranslation_de, positive_backtranslation_ja,
+     positive_backtranslation_de_ja, negative_control, negative_backtranslation_de,
+     negative_backtranslation_ja, negative_backtranslation_de_ja]
+  messages_per_side: [25, 100]
+  questioned_sizes: [5, 10, 20]

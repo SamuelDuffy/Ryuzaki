@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { REPORT_STATES, TERMINAL_STATES, errorText } from "@/lib/api/client";
-import type { JobStatus, ParsePreviewResponse } from "@/lib/api/types";
+import { WRITING_REGISTERS, type JobStatus, type ParsePreviewResponse, type WritingRegister } from "@/lib/api/types";
 import { DEMO_EXAMPLES } from "@/lib/demo/fixtures";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { EMPTY_PANEL, inputProblem, panelFile, type PanelValue } from "@/lib/parse";
@@ -99,6 +99,9 @@ export function CompareFlow({ mode }: { mode: Mode }) {
   const [previews, setPreviews] = useState<Previews | null>(null);
   const [choiceA, setChoiceA] = useState<string | null>(null);
   const [choiceB, setChoiceB] = useState<string | null>(null);
+  const [genre, setGenre] = useState<WritingRegister | "">("");
+  const [caseRef, setCaseRef] = useState("");
+  const [examiner, setExaminer] = useState("");
   const [job, setJob] = useState<JobStatus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -119,6 +122,9 @@ export function CompareFlow({ mode }: { mode: Mode }) {
     setPreviews(null);
     setChoiceA(null);
     setChoiceB(null);
+    setGenre("");
+    setCaseRef("");
+    setExaminer("");
     setJob(null);
     setError(null);
     setStep("input");
@@ -156,6 +162,9 @@ export function CompareFlow({ mode }: { mode: Mode }) {
         file_b: panelFile("B", b),
         speaker_a: speakerA,
         speaker_b: speakerB,
+        ...(genre ? { writing_register: genre } : {}),
+        ...(caseRef.trim() ? { case_reference: caseRef.trim() } : {}),
+        ...(examiner.trim() ? { examiner: examiner.trim() } : {}),
       });
       setJob(status);
       let delay = 500;
@@ -249,6 +258,23 @@ export function CompareFlow({ mode }: { mode: Mode }) {
             <SpeakerChoice slot="A" preview={previews.a} value={choiceA} onChange={setChoiceA} />
             <SpeakerChoice slot="B" preview={previews.b} value={choiceB} onChange={setChoiceB} />
           </div>
+          <label htmlFor="genre">Kind of writing in both collections</label>
+          <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value as WritingRegister | "")}>
+            <option value="">Not sure: detect automatically (less reliable for SMS and email)</option>
+            {WRITING_REGISTERS.map(([v, label]) => (
+              <option key={v} value={v}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="case-ref">Case reference (optional, printed on the report)</label>
+          <input id="case-ref" maxLength={200} value={caseRef} onChange={(e) => setCaseRef(e.target.value)} />
+          <label htmlFor="examiner">Examiner name (optional, printed for signature)</label>
+          <input id="examiner" maxLength={200} value={examiner} onChange={(e) => setExaminer(e.target.value)} />
+          <p className="hint">
+            The genre selects which validated population the result is calibrated against. An automatic check is still
+            run and any disagreement is shown in the report.
+          </p>
           <div className="button-row">
             <button type="button" className="primary" disabled={!speakerA || !speakerB || busy} onClick={startComparison}>
               Start comparison

@@ -23,8 +23,20 @@ class Settings:
     cookie_secure: bool = False  # True behind HTTPS; False so local http dev works.
     # Browser origins allowed to call the API with the session cookie (CORS, credentials on).
     cors_origins: tuple[str, ...] = ("http://localhost:3000",)
-    # Quality-gate thresholds. Core defaults are provisional, not validation-selected.
-    quality: QualityConfig = field(default_factory=QualityConfig)
+    # Quality-gate thresholds. Core defaults (20 messages, 256 tokens, 2 windows) are provisional
+    # placeholders; validation (W3-A runs 3-7, X11) shows >= 5 questioned messages is usable,
+    # including short SMS/IRC lines, and the luar pipeline enforces the calibrated known/questioned
+    # ranges itself. So the API blocks only below the validated 5-message minimum (2026-11-25).
+    # Only the validated message minimum blocks; token/window counts stay as visible warnings
+    # (5 short SMS lines fill no 128-token quality window, yet validation shows they are usable).
+    quality: QualityConfig = field(
+        default_factory=lambda: QualityConfig(
+            min_messages=5,
+            min_tokens=0,
+            min_windows=1,
+            blocking_warnings=frozenset({"very_few_messages"}),
+        )
+    )
 
     @property
     def max_request_bytes(self) -> int:

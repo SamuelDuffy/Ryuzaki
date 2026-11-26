@@ -1,0 +1,28 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  "E1d",
+  "E2"
+ ],
+ "max_fnr": 0.05,
+ "max_fpr": 0.05,
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "method": "platt",
+ "min_known": 1,
+ "min_questioned": 5,
+ "min_slice_neg": 20,
+ "min_slice_pos": 20,
+ "size_features": true,
+ "threshold_mode": "slice_max",
+ "threshold_rank": "conformal",
+ "train_run": "w3a_reddit_train_e1d-7d5f3ff2-728df6a3",
+ "val_run": "w3a_nus_val_e1d-3687dd38-e8c5ee64",
+ "version": "1"
+}

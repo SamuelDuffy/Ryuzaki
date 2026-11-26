@@ -343,3 +343,17 @@ def test_asymmetric_slices_end_to_end(tmp_path: Path) -> None:
     allslice = json.loads((res.run_dir / "slices.json").read_text())["slices"]
     n_all = next(s["n_pairs"] for s in allslice if s["slice"] == "mps=all|neg=all")
     assert n_all == int(df["questioned_size"].isna().sum())  # "all" pools symmetric pairs only
+
+
+def test_sealed_run_writes_a_verifiable_manifest(tmp_path: Path) -> None:
+    cfg = _config(
+        run_category="SEALED_TEST",
+        eval_split="test",
+        comparators=[{"id": "M", "kind": "mock"}],
+    )
+    res = run_benchmark(cfg, base_dir=ROOT, artifacts_root=tmp_path, cache_dir=tmp_path / "c")
+    m = json.loads((res.run_dir / "manifest.json").read_text())
+    assert m["run_category"] == "SEALED_TEST"
+    assert m["thresholds_and_selection_split"]["selection_split"] == "none"
+    assert m["test_pair_count"] and m["test_pair_count"] > 0
+    assert verify_run(res.run_dir) == []

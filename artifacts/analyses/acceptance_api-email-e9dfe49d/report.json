@@ -1,0 +1,45 @@
+{
+ "abs_llr_diff_count_changed": null,
+ "abs_llr_diff_count_same": 8.881784197001252e-16,
+ "abs_llr_diff_max_by_condition": {
+  "10x10": 4.996003610813204e-16,
+  "10x5": 4.440892098500626e-16,
+  "25x25": 8.881784197001252e-16,
+  "25x5": 1.942890293094024e-16
+ },
+ "abs_llr_diff_quantiles": {
+  "0.5": 0.0,
+  "0.9": 4.874572967494829e-16,
+  "1.0": 8.881784197001252e-16
+ },
+ "abstention_reasons": {
+  "evidence_between_thresholds": 34,
+  "register_mismatch": 2
+ },
+ "answered_agrees_with_validated": 24,
+ "api_decisions": {
+  "INCONCLUSIVE": 36,
+  "INCONSISTENT": 8,
+  "SUPPORTS": 16
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 1,
+ "bundle": "profile-luar-0797a72c.pkl",
+ "case_validation_conditions": {
+  "10x10": 16,
+  "10x5": 15,
+  "25x25": 12,
+  "25x5": 15
+ },
+ "genre_declared": true,
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 8.881784197001252e-16,
+ "n_answered": 24,
+ "n_pairs": 60,
+ "n_pairs_count_changed": 0,
+ "n_same_author": 30,
+ "n_scored": 58,
+ "register": "email",
+ "scored_with_case_validation": 58,
+ "validated_run": "w3a_enron_v2_luar_q5_slicemax-df6db8b9"
+}

@@ -1,0 +1,451 @@
+{
+ "analysis": "x7_confounds",
+ "message_slots_by_register": {
+  "article": {
+   "frac_bullet": 0.3997470571067224,
+   "frac_heading": 0.614424230632033,
+   "frac_residual_sig": 0.0001297143042449006,
+   "frac_table_or_template": 0.013003859000551286,
+   "frac_title_in_text": 0.8933424133346305,
+   "frac_tool": 0.000648571521224503,
+   "median_chars": 1171.0,
+   "median_tokens": 188.0,
+   "n_message_slots": 30837
+  },
+  "article+talk": {
+   "frac_bullet": 0.2913070767299545,
+   "frac_heading": 0.5286364349599875,
+   "frac_residual_sig": 0.0011768397928761964,
+   "frac_table_or_template": 0.032402322297191276,
+   "frac_title_in_text": 0.6691511062294053,
+   "frac_tool": 0.014357445473089597,
+   "median_chars": 1060.0,
+   "median_tokens": 175.0,
+   "n_message_slots": 12746
+  },
+  "talk": {
+   "frac_bullet": 0.19133678489886485,
+   "frac_heading": 0.4390777245393446,
+   "frac_residual_sig": 0.005595395054185291,
+   "frac_table_or_template": 0.05640415474161495,
+   "frac_title_in_text": 0.4376627970543782,
+   "frac_tool": 0.04061485030710358,
+   "median_chars": 982.0,
+   "median_tokens": 168.0,
+   "n_message_slots": 31097
+  }
+ },
+ "notes": "word_jaccard over lowercase alphabetic words of >=4 letters; message slots count a message once per pair side it appears in",
+ "pair_manifest_hash": "1238d30eab3300243cb30a85e5affa5088f570a0a735dd5c74bd93cf41a9f4b4",
+ "pairs": {
+  "k=10|negative_random|article+talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2903420718628506,
+   "mean_word_jaccard": 0.07322071491009775,
+   "n_pairs": 66
+  },
+  "k=10|negative_random|article+talk|article+talk": {
+   "frac_sides_share_page": 0.0078125,
+   "mean_abs_log_char_ratio": 0.2165201790757887,
+   "mean_word_jaccard": 0.10269170799644557,
+   "n_pairs": 256
+  },
+  "k=10|negative_random|article+talk|talk": {
+   "frac_sides_share_page": 0.014925373134328358,
+   "mean_abs_log_char_ratio": 0.22931028149128888,
+   "mean_word_jaccard": 0.11911822394034893,
+   "n_pairs": 67
+  },
+  "k=10|negative_random|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.22782207033462942,
+   "mean_word_jaccard": 0.06545604823044474,
+   "n_pairs": 17
+  },
+  "k=10|negative_random|article|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2837301795269285,
+   "mean_word_jaccard": 0.07303723404490615,
+   "n_pairs": 82
+  },
+  "k=10|negative_random|article|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.35695189184280013,
+   "mean_word_jaccard": 0.06473601644501492,
+   "n_pairs": 19
+  },
+  "k=10|negative_random|talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.31924982188663364,
+   "mean_word_jaccard": 0.06820187391996559,
+   "n_pairs": 15
+  },
+  "k=10|negative_random|talk|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2365281362956506,
+   "mean_word_jaccard": 0.11055016363043188,
+   "n_pairs": 68
+  },
+  "k=10|negative_random|talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2527221282682725,
+   "mean_word_jaccard": 0.17142509856384291,
+   "n_pairs": 18
+  },
+  "k=10|negative_same_conversation|article+talk|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.17643743827131683,
+   "mean_word_jaccard": 0.20634108091805742,
+   "n_pairs": 8
+  },
+  "k=10|negative_same_conversation|article|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.24470421746129048,
+   "mean_word_jaccard": 0.2104480164449518,
+   "n_pairs": 6
+  },
+  "k=10|negative_same_conversation|article|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.34579487646652074,
+   "mean_word_jaccard": 0.11285266457680251,
+   "n_pairs": 1
+  },
+  "k=10|negative_same_conversation|talk|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.3719706269395837,
+   "mean_word_jaccard": 0.11198120595144871,
+   "n_pairs": 1
+  },
+  "k=10|negative_same_conversation|talk|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.20982101759829394,
+   "mean_word_jaccard": 0.21406077083554415,
+   "n_pairs": 13
+  },
+  "k=10|negative_same_topic|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2938048731219293,
+   "mean_word_jaccard": 0.07403830432037284,
+   "n_pairs": 299
+  },
+  "k=10|negative_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.009708737864077669,
+   "mean_abs_log_char_ratio": 0.19618235583573349,
+   "mean_word_jaccard": 0.1517376564061455,
+   "n_pairs": 309
+  },
+  "k=10|positive_cross_topic|article|talk": {
+   "frac_sides_share_page": 0.03571428571428571,
+   "mean_abs_log_char_ratio": 0.28601489067814284,
+   "mean_word_jaccard": 0.09571587638719589,
+   "n_pairs": 84
+  },
+  "k=10|positive_cross_topic|talk|article": {
+   "frac_sides_share_page": 0.012048192771084338,
+   "mean_abs_log_char_ratio": 0.3019455670558366,
+   "mean_word_jaccard": 0.09379524483277529,
+   "n_pairs": 83
+  },
+  "k=10|positive_same_topic|article|article": {
+   "frac_sides_share_page": 0.22672064777327935,
+   "mean_abs_log_char_ratio": 0.16557550831849505,
+   "mean_word_jaccard": 0.1874229334786624,
+   "n_pairs": 247
+  },
+  "k=10|positive_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.4805194805194805,
+   "mean_abs_log_char_ratio": 0.15945871077764226,
+   "mean_word_jaccard": 0.20828578523458416,
+   "n_pairs": 231
+  },
+  "k=3|negative_random|article+talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3659190277781022,
+   "mean_word_jaccard": 0.045776729602432835,
+   "n_pairs": 79
+  },
+  "k=3|negative_random|article+talk|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3225362601260794,
+   "mean_word_jaccard": 0.06140699562613801,
+   "n_pairs": 84
+  },
+  "k=3|negative_random|article+talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.34209751264465743,
+   "mean_word_jaccard": 0.07101972256892931,
+   "n_pairs": 62
+  },
+  "k=3|negative_random|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.44903320659871243,
+   "mean_word_jaccard": 0.04242969897244808,
+   "n_pairs": 66
+  },
+  "k=3|negative_random|article|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.32859879359416383,
+   "mean_word_jaccard": 0.04729377183808634,
+   "n_pairs": 59
+  },
+  "k=3|negative_random|article|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.4367571023027831,
+   "mean_word_jaccard": 0.042435856018083314,
+   "n_pairs": 75
+  },
+  "k=3|negative_random|talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3724044791772766,
+   "mean_word_jaccard": 0.0405394181214642,
+   "n_pairs": 65
+  },
+  "k=3|negative_random|talk|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.32218268279022494,
+   "mean_word_jaccard": 0.07401095655187563,
+   "n_pairs": 65
+  },
+  "k=3|negative_random|talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.346647324811024,
+   "mean_word_jaccard": 0.10092925791577834,
+   "n_pairs": 53
+  },
+  "k=3|negative_same_conversation|article+talk|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.17244599349383957,
+   "mean_word_jaccard": 0.11815068493150685,
+   "n_pairs": 1
+  },
+  "k=3|negative_same_conversation|article+talk|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.24035064005581966,
+   "mean_word_jaccard": 0.154489767080725,
+   "n_pairs": 16
+  },
+  "k=3|negative_same_conversation|article+talk|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.24304002148092657,
+   "mean_word_jaccard": 0.11291390829238081,
+   "n_pairs": 7
+  },
+  "k=3|negative_same_conversation|article|article": {
+   "frac_sides_share_page": 0.975,
+   "mean_abs_log_char_ratio": 0.2682081687400581,
+   "mean_word_jaccard": 0.15858330006179241,
+   "n_pairs": 40
+  },
+  "k=3|negative_same_conversation|article|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.4515243432809733,
+   "mean_word_jaccard": 0.09805995914591556,
+   "n_pairs": 5
+  },
+  "k=3|negative_same_conversation|article|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.046895479462520595,
+   "mean_word_jaccard": 0.07803780194712616,
+   "n_pairs": 2
+  },
+  "k=3|negative_same_conversation|talk|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.012815118109490466,
+   "mean_word_jaccard": 0.07582808650424308,
+   "n_pairs": 2
+  },
+  "k=3|negative_same_conversation|talk|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.4541049359284888,
+   "mean_word_jaccard": 0.10285659357149596,
+   "n_pairs": 9
+  },
+  "k=3|negative_same_conversation|talk|talk": {
+   "frac_sides_share_page": 0.991869918699187,
+   "mean_abs_log_char_ratio": 0.277672290468695,
+   "mean_word_jaccard": 0.12013731982419103,
+   "n_pairs": 123
+  },
+  "k=3|negative_same_topic|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.367291589967723,
+   "mean_word_jaccard": 0.04394492066303097,
+   "n_pairs": 307
+  },
+  "k=3|negative_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3119142429835303,
+   "mean_word_jaccard": 0.09393249817735756,
+   "n_pairs": 301
+  },
+  "k=3|positive_cross_topic|article|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.36997293555870586,
+   "mean_word_jaccard": 0.05444204409815644,
+   "n_pairs": 200
+  },
+  "k=3|positive_cross_topic|talk|article": {
+   "frac_sides_share_page": 0.010752688172043012,
+   "mean_abs_log_char_ratio": 0.35175826474059796,
+   "mean_word_jaccard": 0.056740752757276545,
+   "n_pairs": 186
+  },
+  "k=3|positive_same_topic|article|article": {
+   "frac_sides_share_page": 0.06514657980456026,
+   "mean_abs_log_char_ratio": 0.29890487537593446,
+   "mean_word_jaccard": 0.11370945043875816,
+   "n_pairs": 307
+  },
+  "k=3|positive_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.11295681063122924,
+   "mean_abs_log_char_ratio": 0.2762059300031251,
+   "mean_word_jaccard": 0.12852311511927114,
+   "n_pairs": 301
+  },
+  "k=5|negative_random|article+talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.30329118645439485,
+   "mean_word_jaccard": 0.05718537976421455,
+   "n_pairs": 93
+  },
+  "k=5|negative_random|article+talk|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2954809685957583,
+   "mean_word_jaccard": 0.07920975215985748,
+   "n_pairs": 144
+  },
+  "k=5|negative_random|article+talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2978177887309864,
+   "mean_word_jaccard": 0.09287093942888752,
+   "n_pairs": 72
+  },
+  "k=5|negative_random|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.25952337572756995,
+   "mean_word_jaccard": 0.05256843792939577,
+   "n_pairs": 49
+  },
+  "k=5|negative_random|article|article+talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2973417258238549,
+   "mean_word_jaccard": 0.05594560613183641,
+   "n_pairs": 71
+  },
+  "k=5|negative_random|article|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3182687689802796,
+   "mean_word_jaccard": 0.0506830637419539,
+   "n_pairs": 41
+  },
+  "k=5|negative_random|talk|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3147272033059857,
+   "mean_word_jaccard": 0.05213649036706461,
+   "n_pairs": 29
+  },
+  "k=5|negative_random|talk|article+talk": {
+   "frac_sides_share_page": 0.014492753623188406,
+   "mean_abs_log_char_ratio": 0.2700090853848765,
+   "mean_word_jaccard": 0.09275177026770097,
+   "n_pairs": 69
+  },
+  "k=5|negative_random|talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.25429446442147013,
+   "mean_word_jaccard": 0.1238528117364319,
+   "n_pairs": 40
+  },
+  "k=5|negative_same_conversation|article+talk|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 1.0658793738376655,
+   "mean_word_jaccard": 0.1662921348314607,
+   "n_pairs": 1
+  },
+  "k=5|negative_same_conversation|article+talk|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.26761170178655613,
+   "mean_word_jaccard": 0.1333260876329471,
+   "n_pairs": 17
+  },
+  "k=5|negative_same_conversation|article+talk|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.2944755299092652,
+   "mean_word_jaccard": 0.13273208211677584,
+   "n_pairs": 4
+  },
+  "k=5|negative_same_conversation|article|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.3208815877765787,
+   "mean_word_jaccard": 0.18408667510085236,
+   "n_pairs": 18
+  },
+  "k=5|negative_same_conversation|article|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.6637243279229434,
+   "mean_word_jaccard": 0.12400291922205293,
+   "n_pairs": 2
+  },
+  "k=5|negative_same_conversation|article|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.14296834065916234,
+   "mean_word_jaccard": 0.09769335142469471,
+   "n_pairs": 1
+  },
+  "k=5|negative_same_conversation|talk|article": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.22295585775467608,
+   "mean_word_jaccard": 0.1,
+   "n_pairs": 1
+  },
+  "k=5|negative_same_conversation|talk|article+talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.3400567806842465,
+   "mean_word_jaccard": 0.1278538812785388,
+   "n_pairs": 1
+  },
+  "k=5|negative_same_conversation|talk|talk": {
+   "frac_sides_share_page": 1.0,
+   "mean_abs_log_char_ratio": 0.25260343471717295,
+   "mean_word_jaccard": 0.14918925897327312,
+   "n_pairs": 66
+  },
+  "k=5|negative_same_topic|article|article": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.3148140628046505,
+   "mean_word_jaccard": 0.05605379965096128,
+   "n_pairs": 312
+  },
+  "k=5|negative_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.0,
+   "mean_abs_log_char_ratio": 0.2569582972162157,
+   "mean_word_jaccard": 0.11956879849685811,
+   "n_pairs": 296
+  },
+  "k=5|positive_cross_topic|article|talk": {
+   "frac_sides_share_page": 0.006493506493506494,
+   "mean_abs_log_char_ratio": 0.34411168513242735,
+   "mean_word_jaccard": 0.07216557049764462,
+   "n_pairs": 154
+  },
+  "k=5|positive_cross_topic|talk|article": {
+   "frac_sides_share_page": 0.02,
+   "mean_abs_log_char_ratio": 0.3278009328510595,
+   "mean_word_jaccard": 0.0711808405994784,
+   "n_pairs": 150
+  },
+  "k=5|positive_same_topic|article|article": {
+   "frac_sides_share_page": 0.1032258064516129,
+   "mean_abs_log_char_ratio": 0.25079140187347426,
+   "mean_word_jaccard": 0.14331602474342475,
+   "n_pairs": 310
+  },
+  "k=5|positive_same_topic|talk|talk": {
+   "frac_sides_share_page": 0.18120805369127516,
+   "mean_abs_log_char_ratio": 0.21419706591016802,
+   "mean_word_jaccard": 0.15804395185296835,
+   "n_pairs": 298
+  }
+ },
+ "split": "val"
+}

@@ -1,0 +1,232 @@
+{
+ "decisions": {
+  "different_author": {
+   "INCONCLUSIVE": 352,
+   "INCONSISTENT": 572,
+   "SUPPORTS": 15
+  },
+  "same_author": {
+   "INCONCLUSIVE": 362,
+   "INCONSISTENT": 27,
+   "SUPPORTS": 566
+  }
+ },
+ "false_inconsistent": {
+  "by_condition": {
+   "10x10": 6,
+   "10x5": 14,
+   "25x10": 2,
+   "25x5": 5
+  },
+  "correct_positives": {
+   "link_share": {
+    "median": 0.0,
+    "q75": 0.05
+   },
+   "llr": {
+    "median": 0.9137964012532462,
+    "q75": 1.2856012776417822
+   },
+   "median_tokens_a": {
+    "median": 10.0,
+    "q75": 13.0
+   },
+   "median_tokens_b": {
+    "median": 10.0,
+    "q75": 14.0
+   },
+   "n_authors": 191,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 1.0
+   },
+   "n_habits_unusually_different": {
+    "median": 0.0,
+    "q75": 1.0
+   },
+   "n_pairs": 928,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 71.14652777777778,
+    "q75": 210.7784722222222
+   },
+   "topic_jaccard": {
+    "median": 0.07360681114551083,
+    "q75": 0.10144927536231885
+   }
+  },
+  "errors": {
+   "link_share": {
+    "median": 0.0,
+    "q75": 0.06190476190476191
+   },
+   "llr": {
+    "median": -0.9448834736730425,
+    "q75": -0.8219657090012528
+   },
+   "median_tokens_a": {
+    "median": 11.0,
+    "q75": 13.5
+   },
+   "median_tokens_b": {
+    "median": 9.0,
+    "q75": 12.0
+   },
+   "n_authors": 18,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 1.0
+   },
+   "n_habits_unusually_different": {
+    "median": 2.0,
+    "q75": 2.0
+   },
+   "n_pairs": 27,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 53.73090277777778,
+    "q75": 331.79045138888887
+   },
+   "topic_jaccard": {
+    "median": 0.03225806451612903,
+    "q75": 0.05596868884540117
+   }
+  }
+ },
+ "false_supports": {
+  "by_condition": {
+   "10x10": 4,
+   "10x5": 3,
+   "25x10": 2,
+   "25x25": 5,
+   "25x5": 1
+  },
+  "by_stratum": {
+   "negative_length_matched": 10,
+   "negative_random": 5
+  },
+  "correct_negatives": {
+   "link_share": {
+    "median": 0.02,
+    "q75": 0.05
+   },
+   "llr": {
+    "median": -0.9359144777349883,
+    "q75": -0.3304861367927414
+   },
+   "median_tokens_a": {
+    "median": 10.0,
+    "q75": 13.0
+   },
+   "median_tokens_b": {
+    "median": 10.0,
+    "q75": 13.0
+   },
+   "n_authors": 189,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 2.0,
+    "q75": 4.0
+   },
+   "n_pairs": 924,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 910.473611111111,
+    "q75": 1676.3657118055555
+   },
+   "topic_jaccard": {
+    "median": 0.055957102598893645,
+    "q75": 0.07929248935346496
+   }
+  },
+  "distinct_author_pairs": 12,
+  "errors": {
+   "link_share": {
+    "median": 0.02,
+    "q75": 0.02857142857142857
+   },
+   "llr": {
+    "median": 0.8616343668578761,
+    "q75": 1.1071905747975426
+   },
+   "median_tokens_a": {
+    "median": 7.5,
+    "q75": 10.75
+   },
+   "median_tokens_b": {
+    "median": 8.0,
+    "q75": 9.5
+   },
+   "n_authors": 21,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 0.0,
+    "q75": 1.0
+   },
+   "n_pairs": 15,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 1042.8736111111111,
+    "q75": 1478.5746527777778
+   },
+   "topic_jaccard": {
+    "median": 0.07100591715976332,
+    "q75": 0.0875744298393439
+   }
+  },
+  "most_frequent_author_count": 3,
+  "stratum_base": {
+   "negative_length_matched": 479,
+   "negative_random": 460
+  }
+ },
+ "profile": "profile-luar-4ca64b1d.pkl",
+ "reference_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+ "register": "irc",
+ "spearman_llr_vs_descriptor_negatives": {
+  "link_share": 0.009063932516197687,
+  "median_tokens_a": -0.2704691890544284,
+  "median_tokens_b": -0.20335534043390302,
+  "n_habits_shared_unusual": 0.05923734886980917,
+  "n_habits_unusually_different": -0.4963941109467085,
+  "quote_share": -0.08423925059971785,
+  "shared_line_share_b": 0.04874551337064738,
+  "time_gap_days": -0.017941632275743857,
+  "topic_jaccard": -0.1495913891827706
+ },
+ "split": "val (evaluation half of the reference run)"
+}

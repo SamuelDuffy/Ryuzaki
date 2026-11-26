@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter
+from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter, clean_text
 
 
 def _shard(root: Path, name: str = "s1.jsonl.bz2") -> Path:
@@ -96,3 +96,41 @@ def test_shard_list_and_gate(tmp_path: Path) -> None:
         make_adapter(cfg, Path("/"))
     cfg["source_rights_decision_id"] = "ok"
     assert isinstance(make_adapter(cfg, Path("/")), MillionAuthorsAdapter)
+
+
+def test_deleted_flags_dict_and_title_conversations(tmp_path: Path) -> None:
+    """Real MAC records carry `deleted` as a dict of flags; an all-false dict is NOT deleted.
+    An article and its talk page share a title, so they share a conversation id."""
+    flags = {"comment": False, "text": False, "user": False}
+    recs = [
+        {"id": 1, "user": {"id": 7, "text": "Alice"}, "deleted": flags,
+         "page": {"id": 10, "title": "Kettle", "namespace": 0}, "new_text": ["prose"]},
+        {"id": 2, "user": {"id": 7, "text": "Alice"}, "deleted": {**flags, "comment": True},
+         "page": {"id": 99, "title": "Kettle", "namespace": 1}, "new_text": ["reply"]},
+        {"id": 3, "user": {"id": 7, "text": "Alice"}, "deleted": {**flags, "text": True},
+         "page": {"id": 10, "title": "Kettle", "namespace": 0}, "new_text": ["gone"]},
+        {"id": 4, "user": {"id": 7, "text": "Alice"}, "deleted": flags,
+         "page": {"id": 50, "title": "Kettle", "namespace": 3}, "new_text": ["note"]},
+    ]  # fmt: skip
+    en = tmp_path / "en"
+    en.mkdir()
+    with bz2.open(en / "s.jsonl.bz2", "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(r) for r in recs) + "\n")
+    msgs = list(MillionAuthorsAdapter(tmp_path)._read_raw())
+    assert [m.message_id for m in msgs] == ["wp:1", "wp:2", "wp:4"]
+    assert msgs[0].conversation_id == msgs[1].conversation_id == "wptitle:Kettle"
+    assert msgs[2].conversation_id == "wpusertalk:Kettle"
+
+
+def test_clean_text_strips_signatures_and_own_name() -> None:
+    raw = (
+        ":::I agree with the merge.\n"
+        "Some Editor (talk · contribs) 12:34, 5 May 2010 (UTC)\n"
+        "::Fine by me.--Some_Editor (talk) 01:02, 6 May 2010 (UTC)\n"
+        "Other Person 09:21, 22 March 2007 (UTC)"
+    )
+    out = clean_text(raw, "Some Editor")
+    assert "Some" not in out and "(talk" not in out and "UTC" not in out and ":" not in out
+    assert out.splitlines()[:2] == ["I agree with the merge.", "Fine by me."]
+    assert "Other Person" in out  # other editors' names are not removed (documented limit)
+    assert clean_text("The cat sat.", "cat") == "The cat sat."  # short names are kept

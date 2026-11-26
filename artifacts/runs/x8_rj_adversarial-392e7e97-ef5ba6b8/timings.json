@@ -1,0 +1,32 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x8_rj_adversarial-392e7e97-ef5ba6b8",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 31785,
+   "p50_ms": 4.94699995033443,
+   "p95_ms": 10.686582932248712,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 31785,
+   "p50_ms": 3.274792106822133,
+   "p95_ms": 7.418041583150625,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 63212,
+     "misses": 358
+    }
+   ],
+   "n_pairs": 31785,
+   "p50_ms": 0.2727080136537552,
+   "p95_ms": 0.37991697899997234,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

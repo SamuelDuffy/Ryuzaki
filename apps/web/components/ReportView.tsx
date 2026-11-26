@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { errorText } from "@/lib/api/client";
-import type { ReportResponse } from "@/lib/api/types";
+import { apiBaseUrl, errorText } from "@/lib/api/client";
+import type { CaseValidation, ReportResponse, StyleFeatures, ValidatedRate } from "@/lib/api/types";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { DECISION_DISPLAY, SEMANTICS_LABEL } from "@/lib/semantics";
 import { QualityCard } from "./QualityCard";
@@ -13,6 +13,148 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "ready"; response: ReportResponse }
   | { kind: "deleted" };
+
+// Verbal scale for |log10 LR| (ENFSI-style bands). Wording states direction explicitly.
+function describeLr(log10Lr: number): string {
+  const mag = Math.abs(log10Lr);
+  const band =
+    mag < 1 ? "weak" : mag < 2 ? "moderate" : mag < 3 ? "moderately strong" : mag < 4 ? "strong" : "very strong";
+  const ratio = Math.pow(10, mag);
+  const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-US") : ratio.toFixed(1);
+  if (log10Lr >= 0) {
+    return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if the same person wrote both sides than if a different member of the reference population did (${band} support).`;
+  }
+  return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if different people wrote the two sides (${band} support for different authorship).`;
+}
+
+function pct(r: ValidatedRate): string {
+  if (r.value === null || r.value === undefined) return "unavailable";
+  const v = `${(100 * r.value).toFixed(0)}%`;
+  const ci =
+    r.ci_lower === null || r.ci_lower === undefined || r.ci_upper === null || r.ci_upper === undefined
+      ? "no CI"
+      : `95% CI ${(100 * r.ci_lower).toFixed(0)}–${(100 * r.ci_upper).toFixed(0)}%`;
+  return `${v} (${r.numerator}/${r.denominator} pairs; ${ci})`;
+}
+
+function CaseValidationCard({ cv }: { cv: CaseValidation | null | undefined }) {
+  return (
+    <section className="card" aria-labelledby="cv-h">
+      <h3 id="cv-h">Validation for this case&apos;s conditions</h3>
+      {cv === null || cv === undefined ? (
+        <p data-testid="case-validation">
+          <strong>Unavailable.</strong> No validation results match this comparison&apos;s conditions.
+        </p>
+      ) : (
+        <div data-testid="case-validation">
+          <p>
+            How this method, with these thresholds, performed on {cv.writing_register} validation pairs with{" "}
+            {cv.condition_known_messages} known and {cv.condition_questioned_messages} questioned messages (this case:{" "}
+            {cv.case_known_messages} and {cv.case_questioned_messages}). Population: {cv.calibration_population}. Run:{" "}
+            <code>{cv.validated_run}</code>.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Validation pairs</th>
+                  <th scope="col">Authors</th>
+                  <th scope="col">Supports</th>
+                  <th scope="col">Inconclusive</th>
+                  <th scope="col">Inconsistent</th>
+                  <th scope="col">LR pointed the wrong way</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ["Same author", cv.same_author],
+                    ["Different authors", cv.different_author],
+                  ] as const
+                ).map(([label, o]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{o.n_authors}</td>
+                    <td>{pct(o.supports)}</td>
+                    <td>{pct(o.inconclusive)}</td>
+                    <td>{pct(o.inconsistent)}</td>
+                    <td>{pct(o.misleading_lr)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">
+            Errors: &quot;Supports&quot; on different-author pairs is a false match; &quot;Inconsistent&quot; on
+            same-author pairs is a false exclusion. Cllr {cv.cllr === null || cv.cllr === undefined ? "unavailable" : `${cv.cllr.toFixed(2)} bits`}{" "}
+            (0 is perfect, 1 is uninformative). {cv.note}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DIFFERENCE_TEXT = {
+  similar: "similar",
+  within_normal_variation: "within normal variation for one writer",
+  unusually_different: "unusually different for one writer",
+} as const;
+
+function StyleFeaturesCard({ sf }: { sf: StyleFeatures | null | undefined }) {
+  return (
+    <section className="card" aria-labelledby="sf-h">
+      <h3 id="sf-h">Readable style habits (illustration)</h3>
+      {sf === null || sf === undefined ? (
+        <p data-testid="style-features">
+          <strong>Unavailable.</strong> No readable feature has been confirmed on held-out validation authors for this
+          kind of writing, or the comparison was not scored.
+        </p>
+      ) : (
+        <div data-testid="style-features">
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Habit</th>
+                  <th scope="col">Known (percentile)</th>
+                  <th scope="col">Questioned (percentile)</th>
+                  <th scope="col">Difference</th>
+                  <th scope="col">Validated AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sf.features.map((f) => (
+                  <tr key={f.name}>
+                    <th scope="row">
+                      {f.label}
+                      {f.shared_unusual && <span className="tag">shared unusual habit</span>}
+                    </th>
+                    <td>
+                      {f.value_known.toFixed(2)} ({f.percentile_known.toFixed(0)})
+                    </td>
+                    <td>
+                      {f.value_questioned.toFixed(2)} ({f.percentile_questioned.toFixed(0)})
+                    </td>
+                    <td>{DIFFERENCE_TEXT[f.difference]}</td>
+                    <td>
+                      {f.validated_auc.toFixed(2)} ({f.validated_auc_ci_lower.toFixed(2)}–{f.validated_auc_ci_upper.toFixed(2)},{" "}
+                      {f.validated_n_authors} authors)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">
+            Values are {sf.features[0]?.units ?? "rates"} (see each habit); the percentile is where the value sits among
+            reference {sf.writing_register} writers. {sf.note}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
 
 export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
   const client = clientFor(mode);
@@ -121,6 +263,52 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
         ) : (
           <p data-testid="calibrated-score">
             {r.calibrated_score.toFixed(3)} — calibrated on population: {r.calibration_population ?? "not named"}
+          </p>
+        )}
+      </section>
+
+      <section className="card" aria-labelledby="lr-h">
+        <h3 id="lr-h">Likelihood ratio</h3>
+        {r.log10_likelihood_ratio === null || r.log10_likelihood_ratio === undefined ? (
+          <p data-testid="likelihood-ratio">
+            <strong>Unavailable.</strong> No validation-calibrated likelihood ratio was produced for this comparison.
+          </p>
+        ) : (
+          <p data-testid="likelihood-ratio">
+            {describeLr(r.log10_likelihood_ratio)} Calibrated on population:{" "}
+            {r.calibration_population ?? "not named"}. A likelihood ratio weighs the writing evidence only; it is not
+            the probability that the same person wrote both.
+          </p>
+        )}
+      </section>
+
+      <CaseValidationCard cv={r.case_validation} />
+
+      <StyleFeaturesCard sf={r.style_features} />
+
+      <section className="card" aria-labelledby="evidence-h">
+        <h3 id="evidence-h">Evidence and integrity</h3>
+        {meta.evidence ? (
+          <ul>
+            <li>
+              Known (A): {meta.evidence.file_a.speaker}, SHA-256 <code>{meta.evidence.file_a.sha256}</code>
+            </li>
+            <li>
+              Questioned (B): {meta.evidence.file_b.speaker}, SHA-256 <code>{meta.evidence.file_b.sha256}</code>
+            </li>
+            <li>
+              Report SHA-256 <code>{meta.report_sha256}</code>; audit entry <code>{meta.audit_entry_sha256}</code>
+            </li>
+          </ul>
+        ) : (
+          <p>Evidence hashes are unavailable{isDemo ? " in demo mode" : ""}.</p>
+        )}
+        {!isDemo && (
+          <p>
+            <a href={`${apiBaseUrl()}/v1/comparisons/${encodeURIComponent(meta.job_id)}/report/document`} target="_blank" rel="noreferrer">
+              Open the printable report for signature
+            </a>{" "}
+            (save it as PDF from the browser; each export is recorded in the audit trail).
           </p>
         )}
       </section>

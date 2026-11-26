@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "TextStyle API",
-    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Current build runs a MOCK scorer; see /v1/models.",
+    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Model profiles are listed at /v1/models: the mock profile is always present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE.",
     "version": "0.1.0"
   },
   "paths": {
@@ -444,6 +444,74 @@
         }
       }
     },
+    "/v1/comparisons/{job_id}/report/document": {
+      "get": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Printable report for the examiner's signature (save as PDF from the browser)",
+        "operationId": "get_report_document_v1_comparisons__job_id__report_document_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "textstyle_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textstyle Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/demo/examples": {
       "get": {
         "tags": [
@@ -458,6 +526,57 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DemoExamplesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plan": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Propose an action from a plain-English request (never executes it)",
+        "operationId": "plan_v1_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -497,6 +616,53 @@
             "maxLength": 100,
             "title": "Model Profile",
             "default": "mock"
+          },
+          "writing_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Register",
+            "description": "The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically."
+          },
+          "case_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Reference",
+            "description": "Examiner's case reference, printed on the report."
+          },
+          "examiner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examiner",
+            "description": "Examiner name, printed on the report for signature."
           }
         },
         "type": "object",
@@ -522,12 +688,89 @@
         ],
         "title": "Body_parse_preview_v1_parse_preview_post"
       },
+      "CaseValidation": {
+        "properties": {
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "calibration_population": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Calibration Population"
+          },
+          "validated_run": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Validated Run"
+          },
+          "condition_known_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Condition Known Messages"
+          },
+          "condition_questioned_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Condition Questioned Messages"
+          },
+          "case_known_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Case Known Messages"
+          },
+          "case_questioned_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Case Questioned Messages"
+          },
+          "same_author": {
+            "$ref": "#/components/schemas/OutcomeRates"
+          },
+          "different_author": {
+            "$ref": "#/components/schemas/OutcomeRates"
+          },
+          "cllr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cllr"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "writing_register",
+          "calibration_population",
+          "validated_run",
+          "condition_known_messages",
+          "condition_questioned_messages",
+          "case_known_messages",
+          "case_questioned_messages",
+          "same_author",
+          "different_author",
+          "note"
+        ],
+        "title": "CaseValidation",
+        "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
+      },
       "ComparisonReport": {
         "properties": {
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1"
+            "default": "1.3"
           },
           "decision": {
             "type": "string",
@@ -569,6 +812,17 @@
             ],
             "title": "Calibrated Score"
           },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          },
           "calibration_population": {
             "anyOf": [
               {
@@ -599,6 +853,26 @@
             },
             "type": "array",
             "title": "Limitations"
+          },
+          "case_validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "style_features": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFeatures"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -833,6 +1107,74 @@
         ],
         "title": "ErrorResponse"
       },
+      "Evidence": {
+        "properties": {
+          "file_a": {
+            "$ref": "#/components/schemas/EvidenceFile"
+          },
+          "file_b": {
+            "$ref": "#/components/schemas/EvidenceFile"
+          },
+          "declared_register": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Register"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_a",
+          "file_b",
+          "declared_register"
+        ],
+        "title": "Evidence"
+      },
+      "EvidenceFile": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "json"
+            ],
+            "title": "Format"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "n_messages_used": {
+            "type": "integer",
+            "title": "N Messages Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256",
+          "n_bytes",
+          "format",
+          "speaker",
+          "n_messages_used"
+        ],
+        "title": "EvidenceFile",
+        "description": "An uploaded evidence file, identified by content hash (the file itself is not kept\nbeyond the job)."
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -1005,6 +1347,44 @@
         ],
         "title": "ModelsResponse"
       },
+      "OutcomeRates": {
+        "properties": {
+          "n_authors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Authors"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "supports": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconclusive": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconsistent": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "misleading_lr": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_authors",
+          "n_pairs",
+          "supports",
+          "inconclusive",
+          "inconsistent",
+          "misleading_lr"
+        ],
+        "title": "OutcomeRates",
+        "description": "How often each decision was given for one kind of validation pair."
+      },
       "ParsePreviewResponse": {
         "properties": {
           "format": {
@@ -1061,6 +1441,64 @@
           "warnings"
         ],
         "title": "ParsePreviewResponse"
+      },
+      "PlanRequest": {
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Request"
+          },
+          "files": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Files",
+            "description": "Case files and the accounts found in each (from /v1/parse-preview)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "request",
+          "files"
+        ],
+        "title": "PlanRequest"
+      },
+      "PlanResponse": {
+        "properties": {
+          "proposed_tool": {
+            "type": "string",
+            "title": "Proposed Tool"
+          },
+          "proposed_args": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Proposed Args"
+          },
+          "requires_approval": {
+            "type": "boolean",
+            "title": "Requires Approval",
+            "default": true
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposed_tool",
+          "proposed_args",
+          "note"
+        ],
+        "title": "PlanResponse"
       },
       "QualityReport": {
         "properties": {
@@ -1201,6 +1639,71 @@
           },
           "report": {
             "$ref": "#/components/schemas/ComparisonReport"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Reference"
+          },
+          "examiner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examiner"
+          },
+          "report_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Sha256"
+          },
+          "audit_entry_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Entry Sha256"
+          },
+          "code_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Version"
           }
         },
         "additionalProperties": false,
@@ -1238,6 +1741,196 @@
           "n_tokens"
         ],
         "title": "SpeakerSummary"
+      },
+      "StyleFeature": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Label"
+          },
+          "units": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Units"
+          },
+          "value_known": {
+            "type": "number",
+            "title": "Value Known"
+          },
+          "value_questioned": {
+            "type": "number",
+            "title": "Value Questioned"
+          },
+          "percentile_known": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentile Known"
+          },
+          "percentile_questioned": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentile Questioned"
+          },
+          "difference": {
+            "type": "string",
+            "enum": [
+              "similar",
+              "within_normal_variation",
+              "unusually_different"
+            ],
+            "title": "Difference"
+          },
+          "shared_unusual": {
+            "type": "boolean",
+            "title": "Shared Unusual"
+          },
+          "validated_auc": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc"
+          },
+          "validated_auc_ci_lower": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc Ci Lower"
+          },
+          "validated_auc_ci_upper": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc Ci Upper"
+          },
+          "validated_n_authors": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Validated N Authors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "units",
+          "value_known",
+          "value_questioned",
+          "percentile_known",
+          "percentile_questioned",
+          "difference",
+          "shared_unusual",
+          "validated_auc",
+          "validated_auc_ci_lower",
+          "validated_auc_ci_upper",
+          "validated_n_authors"
+        ],
+        "title": "StyleFeature",
+        "description": "One readable style habit, compared between the two sides. Illustration for the examiner,\nnot an input to the likelihood ratio."
+      },
+      "StyleFeatures": {
+        "properties": {
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "source_analysis": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Analysis"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/StyleFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "writing_register",
+          "source_analysis",
+          "features",
+          "note"
+        ],
+        "title": "StyleFeatures",
+        "description": "Readable features confirmed on held-out validation authors for this genre."
+      },
+      "ValidatedRate": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "ci_lower": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Lower"
+          },
+          "ci_upper": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Upper"
+          },
+          "numerator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Denominator"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "ValidatedRate",
+        "description": "A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).\nvalue is None when there were too few pairs or authors to measure it."
       }
     }
   }

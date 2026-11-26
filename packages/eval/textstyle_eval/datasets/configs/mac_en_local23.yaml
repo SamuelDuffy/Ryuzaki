@@ -1,0 +1,22 @@
+# Million Authors Corpus, English: the shards that are actually on disk for X7 (persona shift).
+# Only the first 24 of the 80 seeded shards (en_shard_sample_seed13.txt) were fetched, and the
+# 24th is truncated (bz2 test fails), so this config uses the first 23. Recreate the list with:
+#   head -23 data/raw/mac/en_shard_sample_seed13.txt > data/raw/mac/en_shard_sample_seed13_first23.txt
+# topic = article prose (ns 0) vs talk-page discussion (ns 1, 3); positive_cross_topic = the
+# same editor across the two registers. negative_same_conversation = different editors on the
+# same page title (article and/or its talk page). RoBERTa saw Wikipedia text in pretraining.
+dataset: million_authors_corpus
+source: data/raw/mac
+shard_list: en_shard_sample_seed13_first23.txt
+source_rights_decision_id: million_authors_corpus-approved-2026-11-23
+dataset_version: mac-v1.2-en-first23-seed13-clean1
+seed: 13
+audit:
+  min_messages: 20
+  min_tokens: 1000
+split_fractions: {train: 0.5, val: 0.25, test: 0.25}
+pairs:
+  strata: [positive_same_topic, positive_cross_topic, negative_random, negative_same_topic, negative_same_conversation]
+  messages_per_side: [3, 5, 10]
+  positives_per_author: 1
+  negatives_per_author: 1

@@ -1,37 +1,53 @@
 # TextStyle
 
 **Authorship verification with calibrated, honest answers.** Given a *questioned* text and
-someone's *known* writing, TextStyle reports whether the writing style is consistent with a
-common author. It answers SUPPORTS / INCONSISTENT / INCONCLUSIVE, with a calibrated
-likelihood ratio and its calibration population. It says INCONCLUSIVE when the evidence is
-too thin.
+someone's *known* writing, TextStyle weighs whether the writing style is consistent with a
+common author. It reports a validation-calibrated **likelihood ratio** with its reference
+population, a categorical SUPPORTS / INCONSISTENT / INCONCLUSIVE label where validation allows
+one, and the method's measured error rates for cases like this one.
 
 It compares writing styles. **It does not identify people,** and by design it has no
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
-> Status: research prototype. Validation-split results only; the test split is still
-> sealed. Not validated for casework.
+> Status: research prototype with a completed sealed test (2026-11-26, frozen profile
+> `profile-luar-4ca64b1d`). **Not accredited for casework.** Validated genres: forum posts,
+> email, SMS, IRC chat (English).
 
-## What's in here
-| Area | Where |
-|---|---|
-| Rules every change follows (author-disjoint splits, no fabricated numbers, no raw text in logs/artifacts, …) | [`CLAUDE.md`](CLAUDE.md) |
-| Plan and design | [`TASKS.md`](TASKS.md), [`docs/OUTLINE.md`](docs/OUTLINE.md) |
-| Running project log (start here) | [`docs/LOG.md`](docs/LOG.md) |
-| Canonical data model and per-platform cleaning | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) |
-| Paper digests (LUAR, STAR, Wegmann 2022, Ishihara 2014) | [`docs/references/`](docs/references/) |
-| Dataset cards and rights decisions | [`docs/dataset_cards/`](docs/dataset_cards/) |
-| Experiment write-ups | [`experiments/notes/`](experiments/notes/) |
-| Verified run outputs (metrics, curves, manifests, checksums) | [`artifacts/runs/`](artifacts/runs/) |
+## Sealed test results (unseen test authors, run once)
+Primary metric (predeclared): the share of same-author pairs found (TPR) while at most 5% of
+the hardest different-author pairs are wrongly matched, from the calibrated LR.
+Author-grouped 95% CIs.
 
-**Code**
-- `packages/core`: schemas, parsing/cleaning/windowing, stylometric features, char n-gram
-  baseline, LUAR/STAR adapters, fusion, LR calibration, decision policy.
-- `packages/eval`: dataset adapters (Reddit, Enron, NUS SMS, StyleEmbeddingData,
-  synthetic), author-disjoint splitter, pair sampler, metrics (author-grouped bootstrap),
-  benchmark runner, artifact verifier.
-- `apps/api`: FastAPI service. `apps/web`: Next.js UI with a demo mode.
-- `packages/workers`, `infrastructure/cdk`: async pipeline and AWS stack. Never deployed.
+| Genre | Test authors | TPR @ FPR ≤ 5% | ROC-AUC | Worst false-SUPPORTS rate, deployed thresholds |
+|---|---|---|---|---|
+| Forum (Reddit)* | 200 | 0.857 [0.763, 0.929] | 0.985 | 4.3% [1.8, 7.8] |
+| Email (Enron) | 41 | 0.793 [0.558, 0.893] | 0.948 | 0% (upper bound 8.6%) |
+| IRC (Ubuntu) | 386 | 0.733 [0.667, 0.795] | 0.948 | 2.5% [0.8, 4.7] |
+| SMS (NUS) | 47 | 0.656 [0.482, 0.840] | 0.943 | 1.1% [0, 5.2] |
+
+\* Possible pretraining overlap: LUAR was trained on Reddit.
+
+- Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, runs
+  `artifacts/runs/w4a_sealed_*`, write-up [`docs/notes/W4-A.md`](docs/notes/W4-A.md).
+- The thresholds count calibration *authors*
+  ([ADR](docs/decisions/ADR-thresholds-authors.md)). Email and SMS have few, so they rarely
+  give a categorical SUPPORTS (email 0–11%, SMS 2–52% of true pairs). Their reports rest on
+  the LR and the validation table.
+- Known failure modes (validation): deliberate disguise, register shift and AI rewriting
+  break style evidence (X7, X8, X10). Gates send register mismatch and likely AI-assisted
+  text to INCONCLUSIVE. See [`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md).
+
+## What a report contains
+- Propositions, evidence SHA-256s, the log10 LR with a verbal scale (never "the probability
+  it's the same person"), the decision or the reason for INCONCLUSIVE.
+- **Validation under the case's conditions:** error rates for the same genre and the same
+  or fewer messages (schema 1.2).
+- **Readable style habits** confirmed on held-out authors, as illustration only (schema 1.3,
+  X16).
+- Method versions, limitations, integrity hashes. A printable version with a signature
+  block is at `GET /v1/comparisons/{id}/report/document`.
+- A **hash-chained audit trail** of every comparison, export and deletion
+  (`scripts/verify_audit_log.py`). No message text; subjects appear only as hashes.
 
 ## Quick start
 ```bash
@@ -40,24 +56,49 @@ make check                                       # ruff, mypy, pytest, web lint+
 make bench-smoke                                 # synthetic DEMO_FIXTURE run, then verify
 uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute every metric
 ```
-- Real datasets live in `data/` (gitignored) and need their dataset card's rights decision.
+- The web app's **demo mode** runs on bundled synthetic data with no model and no datasets:
+  see [`docs/DEMO.md`](docs/DEMO.md).
+- **Real model service** (needs the datasets in `data/`, each with its dataset card's
+  rights decision, and the validated runs):
+  ```bash
+  uv run python scripts/build_profile.py          # -> data/models/profile-luar-<hash>.pkl
+  TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-<hash>.pkl \
+  TEXTSTYLE_AUDIT_LOG=/secure/path/audit.jsonl \
+  TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+    uv run uvicorn textstyle_api.main:app
+  ```
+  Optional: `TEXTSTYLE_AGENT_URL` enables `POST /v1/plan` (a local 7B model turns plain
+  English into a *proposed* action; see [`experiments/notes/X15.md`](experiments/notes/X15.md)).
 - Each experiment config in `experiments/configs/` runs with
   `scripts/run_benchmark.py <config>`.
 
-## Results so far (validation splits; details and caveats in the linked notes)
-| Finding | Evidence |
+## Where things are
+| Area | Where |
 |---|---|
-| LUAR (Reddit-trained) generalizes to unseen work email, including different people in the same thread | [`X2`](experiments/notes/X2.md), run `x_reddit_to_enron_neural-411cf305-6d570b02` |
-| One questioned message is near-useless evidence; 3–5 messages start to work (Enron and Reddit) | [`X5`](experiments/notes/X5.md), runs `x5_enron_questioned-50b1a234-2f77b3d8`, `x5_reddit_questioned-bb711d98-a18dab61` |
-| Cohort normalization helps when the reference population is large | [`X4`](experiments/notes/X4.md), [`X5`](experiments/notes/X5.md) |
-| Calibration must be conditioned on text quantity; a pooled calibration hid 16–35% false SUPPORTS on long texts | [`W3A`](experiments/notes/W3A.md) run 1 |
-| Size-conditioned LRs plus a ≥5-questioned-message gate kept false SUPPORTS at 1.6% on held-out Enron authors (small sample: 17 authors) | [`W3A`](experiments/notes/W3A.md) run 3, `w3a_enron_fusion_sized_q5-5f37694b` |
+| Rules every change follows | [`CLAUDE.md`](CLAUDE.md) |
+| Plan and design | [`TASKS.md`](TASKS.md), [`docs/OUTLINE.md`](docs/OUTLINE.md) |
+| Running project log (start here) | [`docs/LOG.md`](docs/LOG.md) |
+| Model card | [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) |
+| Validation report | [`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md) |
+| Decisions (fusion, thresholds) | [`docs/decisions/`](docs/decisions/) |
+| Per-task notes, experiment write-ups | [`docs/notes/`](docs/notes/), [`experiments/notes/`](experiments/notes/) |
+| Data model, dataset cards, paper digests | [`docs/DATA_MODEL.md`](docs/DATA_MODEL.md), [`docs/dataset_cards/`](docs/dataset_cards/), [`docs/references/`](docs/references/) |
+| Verified run outputs and analyses | [`artifacts/runs/`](artifacts/runs/), [`artifacts/analyses/`](artifacts/analyses/) |
 
-Reddit results carry a **"possible pretraining overlap"** label: LUAR and STAR were trained
-on Reddit.
+**Code**
+- `packages/core`: schemas (report contract 1.3), parsing/cleaning/windowing, stylometric
+  features, encoders (LUAR, STAR), fusion, LR calibration, decision policy, register gate,
+  behavioural evidence.
+- `packages/eval`: dataset adapters, author-disjoint splitter, pair sampler, metrics
+  (author-grouped bootstrap), benchmark runner, artifact verifier, case-validation tables.
+- `apps/api`: FastAPI service (real profile, audit trail, printable report, plan agent).
+  `apps/web`: Next.js UI with a demo mode. `agent/`: local extraction server.
+- `packages/workers`, `infrastructure/cdk`: async pipeline and AWS stack. Never deployed.
 
 ## Principles (from CLAUDE.md)
-- Authors are split before pairs are built. Nothing is fit on test data.
+- Authors are split before pairs are built. Nothing is fitted on test data; the sealed test
+  was run once on a frozen profile.
 - Every displayed number traces to a checksummed artifact that the verifier recomputes.
-- Raw cosine is an "uncalibrated similarity", never a probability.
+- Raw cosine is an "uncalibrated similarity", never a probability; LRs name their
+  calibration population.
 - Insufficient or out-of-domain input → INCONCLUSIVE.

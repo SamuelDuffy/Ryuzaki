@@ -1,0 +1,536 @@
+{
+ "arms": {
+  "both_grow": {
+   "100": {
+    "mean_cos_diff": 0.8470613774799165,
+    "mean_cos_same": 0.9820190951937721,
+    "p95_cos_diff": 0.9251078724861145,
+    "questioned": 100,
+    "roc_auc": {
+     "ci": [
+      0.9719747899159665,
+      1.0
+     ],
+     "value": 0.9963718820861678
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -0.025718677762367054,
+      0.021381849443073878
+     ],
+     "diff": 0.0018140589569161092,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.5238095238095238,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      -0.38095238095238093,
+      0.23809523809523814
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "25": {
+    "mean_cos_diff": 0.8034859038534619,
+    "mean_cos_same": 0.9315934777259827,
+    "p95_cos_diff": 0.8837006211280822,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9759323893859261,
+      1.0
+     ],
+     "value": 0.9945578231292517
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.7619047619047619,
+      1.0
+     ],
+     "value": 1.0
+    }
+   },
+   "250": {
+    "mean_cos_diff": 0.8562262637274606,
+    "mean_cos_same": 0.9926750716708955,
+    "p95_cos_diff": 0.9307446241378784,
+    "questioned": 250,
+    "roc_auc": {
+     "ci": [
+      0.9968245050829321,
+      1.0
+     ],
+     "value": 0.999546485260771
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -1.1102230246251565e-16,
+      0.023187889692743997
+     ],
+     "diff": 0.0049886621315192725,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.23809523809523814
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "50": {
+    "mean_cos_diff": 0.8307928664343698,
+    "mean_cos_same": 0.9645101002284459,
+    "p95_cos_diff": 0.9044631600379943,
+    "questioned": 50,
+    "roc_auc": {
+     "ci": [
+      0.9539029436659456,
+      1.0
+     ],
+     "value": 0.9927437641723356
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -0.04288461538461532,
+      0.017496806106070066
+     ],
+     "diff": -0.0018140589569161092,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.2857142857142857,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      -0.7142857142857142,
+      0.23809523809523814
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "n_authors": 21,
+   "sizes": [
+    25,
+    50,
+    100,
+    250
+   ]
+  },
+  "known_grows_q10": {
+   "100": {
+    "mean_cos_diff": 0.7833416640758515,
+    "mean_cos_same": 0.9166664034128189,
+    "p95_cos_diff": 0.8696026980876922,
+    "questioned": 10,
+    "roc_auc": {
+     "ci": [
+      0.955801711309524,
+      1.0
+     ],
+     "value": 0.9869999999999999
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      0.0,
+      0.030227918388429684
+     ],
+     "diff": 0.0119999999999999,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.6,
+      1.0
+     ],
+     "value": 0.9
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.19999999999999996
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "25": {
+    "mean_cos_diff": 0.7622871178388596,
+    "mean_cos_same": 0.8950962960720062,
+    "p95_cos_diff": 0.8491990536451339,
+    "questioned": 10,
+    "roc_auc": {
+     "ci": [
+      0.936413864522417,
+      1.0
+     ],
+     "value": 0.975
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.55,
+      1.0
+     ],
+     "value": 0.9
+    }
+   },
+   "250": {
+    "mean_cos_diff": 0.7886641073226929,
+    "mean_cos_same": 0.9216273427009583,
+    "p95_cos_diff": 0.8707293152809142,
+    "questioned": 10,
+    "roc_auc": {
+     "ci": [
+      0.9576911764705883,
+      1.0
+     ],
+     "value": 0.9894999999999999
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      0.0,
+      0.035632468419255645
+     ],
+     "diff": 0.014499999999999957,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.6,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      -0.050000000000000044,
+      0.25
+     ],
+     "diff": 0.09999999999999998,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "50": {
+    "mean_cos_diff": 0.7747991806268693,
+    "mean_cos_same": 0.9084399312734603,
+    "p95_cos_diff": 0.8610845118761062,
+    "questioned": 10,
+    "roc_auc": {
+     "ci": [
+      0.9542056133579461,
+      1.0
+     ],
+     "value": 0.986
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      0.0,
+      0.02912417118746236
+     ],
+     "diff": 0.01100000000000001,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.5987500000000011,
+      1.0
+     ],
+     "value": 0.95
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.19999999999999996
+     ],
+     "diff": 0.04999999999999993,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "500": {
+    "mean_cos_diff": 0.7901182329654693,
+    "mean_cos_same": 0.9226764887571335,
+    "p95_cos_diff": 0.872039759159088,
+    "questioned": 10,
+    "roc_auc": {
+     "ci": [
+      0.9594815721649484,
+      1.0
+     ],
+     "value": 0.99
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      0.0,
+      0.03589875565610858
+     ],
+     "diff": 0.015000000000000013,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.6,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.25
+     ],
+     "diff": 0.09999999999999998,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "n_authors": 20,
+   "sizes": [
+    25,
+    50,
+    100,
+    250,
+    500
+   ]
+  },
+  "known_grows_q25": {
+   "100": {
+    "mean_cos_diff": 0.8205420100688934,
+    "mean_cos_same": 0.9571848809719086,
+    "p95_cos_diff": 0.9022835910320282,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9938144329896907,
+      1.0
+     ],
+     "value": 0.999
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -1.1102230246251565e-16,
+      0.021335714285714378
+     ],
+     "diff": 0.0045000000000000595,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.95,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.25
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "25": {
+    "mean_cos_diff": 0.7966046243906021,
+    "mean_cos_same": 0.9306611150503159,
+    "p95_cos_diff": 0.8813401281833648,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9719604264018692,
+      1.0
+     ],
+     "value": 0.9944999999999999
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.7,
+      1.0
+     ],
+     "value": 1.0
+    }
+   },
+   "250": {
+    "mean_cos_diff": 0.8251691401004791,
+    "mean_cos_same": 0.9625617295503617,
+    "p95_cos_diff": 0.9075796365737915,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9999999999999999,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -1.1102230246251565e-16,
+      0.02803957359813084
+     ],
+     "diff": 0.00550000000000006,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.30000000000000004
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "50": {
+    "mean_cos_diff": 0.8111343145370483,
+    "mean_cos_same": 0.9484966665506362,
+    "p95_cos_diff": 0.8914951026439667,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9938144329896907,
+      1.0
+     ],
+     "value": 0.999
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -1.1102230246251565e-16,
+      0.021335714285714378
+     ],
+     "diff": 0.0045000000000000595,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      0.95,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.25
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "500": {
+    "mean_cos_diff": 0.8264762479066848,
+    "mean_cos_same": 0.9644985198974609,
+    "p95_cos_diff": 0.9067874312400818,
+    "questioned": 25,
+    "roc_auc": {
+     "ci": [
+      0.9999999999999999,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "roc_auc_minus_k25": {
+     "ci": [
+      -1.1102230246251565e-16,
+      0.02803957359813084
+     ],
+     "diff": 0.00550000000000006,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    },
+    "tpr_at_fpr_0p05": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "value": 1.0
+    },
+    "tpr_at_fpr_0p05_minus_k25": {
+     "ci": [
+      0.0,
+      0.30000000000000004
+     ],
+     "diff": 0.0,
+     "warnings": [
+      "inconclusive: CI for A - B includes 0"
+     ]
+    }
+   },
+   "n_authors": 20,
+   "sizes": [
+    25,
+    50,
+    100,
+    250,
+    500
+   ]
+  }
+ },
+ "config": "packages/eval/textstyle_eval/datasets/configs/nus_sms.yaml",
+ "pool_splits": "original train+val authors only (sealed test excluded)",
+ "register": "sms"
+}

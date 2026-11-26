@@ -1,0 +1,81 @@
+{
+ "comparison_id": "w3a-cllr-a41ee72aca59",
+ "results": [
+  {
+   "cllr_a": 0.6694318967663655,
+   "cllr_b": 0.7149643116975192,
+   "record": {
+    "ci_lower": -0.1060419204128945,
+    "ci_upper": 0.012073586427337496,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 22,
+    "n_pairs": 864,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.045532414931153675,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "all"
+  },
+  {
+   "cllr_a": 0.5151907614275953,
+   "cllr_b": 0.5451731750776048,
+   "record": {
+    "ci_lower": -0.11673701389655818,
+    "ci_upper": 0.048929495133915896,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "human_title": "Difference A - B in Cllr (log-likelihood-ratio cost, bits)",
+    "metric_id": "cllr__diff_a_minus_b",
+    "n_authors": 22,
+    "n_pairs": 432,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: calibrated_log10_likelihood_ratio | B: calibrated_log10_likelihood_ratio",
+    "slice": "questioned>=5",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": null,
+    "value": -0.02998241365000942,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "slice": "questioned>=5"
+  }
+ ],
+ "spec": {
+  "inputs": [
+   {
+    "predictions_sha256": "50d230aaca6d20a8708489ce5c696d8aee7e52d0491c61b299125d38f16cc10e",
+    "run_id": "w3a_enron_v2_e1d_luar_q5_slicemax-86bed91e"
+   },
+   {
+    "predictions_sha256": "7d96ff06bf684e415cf55aab8e8aadeb234a539756700d7fa9a4c4ada90be5b4",
+    "run_id": "w3a_enron_v2_luar_e1dsplit_q5_slicemax-603c5832"
+   }
+  ],
+  "metric": "cllr",
+  "n_resamples": 1000,
+  "seed": 0,
+  "slices": [
+   "all",
+   "questioned>=5"
+  ],
+  "version": "1"
+ }
+}

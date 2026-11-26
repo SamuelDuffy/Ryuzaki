@@ -1,0 +1,12 @@
+# W4-A sealed test: frozen profile-luar-4ca64b1d applied to the locked TEST authors.
+# LUAR (E2) only: the deployed profile uses no other comparator. Run ONCE after the owner's
+# freeze confirmation; never tune anything on its output (CLAUDE.md rule 2).
+run_name: w4a_sealed_email
+run_category: SEALED_TEST
+hypothesis_id: W4A
+dataset_config: packages/eval/textstyle_eval/datasets/configs/enron_email_adapt_q_v2.yaml
+eval_split: test
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

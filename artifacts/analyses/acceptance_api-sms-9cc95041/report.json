@@ -1,0 +1,42 @@
+{
+ "abs_llr_diff_count_changed": 0.016147444764925533,
+ "abs_llr_diff_count_same": 1.1189557661890195,
+ "abs_llr_diff_quantiles": {
+  "0.5": 2.220446049250313e-16,
+  "0.9": 0.2572200565214794,
+  "1.0": 1.1189557661890195
+ },
+ "abstention_reasons": {
+  "evidence_between_thresholds": 30,
+  "register_mismatch": 3
+ },
+ "answered_agrees_with_validated": 27,
+ "api_decisions": {
+  "INCONCLUSIVE": 33,
+  "INCONSISTENT": 12,
+  "SUPPORTS": 15
+ },
+ "api_false_inconsistent": 1,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-0797a72c.pkl",
+ "case_validation_conditions": {
+  "10x10": 9,
+  "10x5": 8,
+  "25x10": 9,
+  "25x25": 6,
+  "25x5": 6,
+  "50x10": 9,
+  "50x5": 6,
+  "50x50": 4
+ },
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.1189557661890195,
+ "n_answered": 27,
+ "n_pairs": 60,
+ "n_pairs_count_changed": 1,
+ "n_same_author": 30,
+ "n_scored": 57,
+ "register": "sms",
+ "scored_with_case_validation": 57,
+ "validated_run": "w3a_nus_luar_q5_slicemax-e912aa73"
+}

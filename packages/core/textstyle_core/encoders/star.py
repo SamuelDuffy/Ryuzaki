@@ -84,7 +84,9 @@ class StarEncoder:
         if info.get("missing_keys"):
             raise RuntimeError(f"STAR checkpoint is missing weights: {info['missing_keys']}")
         self._torch = torch
-        self._tokenizer = transformers.AutoTokenizer.from_pretrained(str(path))
+        self._tokenizer = transformers.AutoTokenizer.from_pretrained(
+            str(path), trust_remote_code=False
+        )  # never run checkpoint code; avoids an interactive prompt in servers
         self._model = model.to(self.device).eval()
 
     def encode(

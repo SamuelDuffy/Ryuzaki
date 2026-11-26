@@ -1,0 +1,21 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 82,
+ "n_pairs": 39120,
+ "pair_manifest_shortfalls": {
+  "val:k100:q10:negative_backtranslation_de": 20,
+  "val:k100:q10:negative_backtranslation_de_ja": 20,
+  "val:k100:q10:negative_backtranslation_ja": 20,
+  "val:k100:q10:negative_control": 20,
+  "val:k100:q20:negative_backtranslation_de": 20,
+  "val:k100:q20:negative_backtranslation_de_ja": 20,
+  "val:k100:q20:negative_backtranslation_ja": 20,
+  "val:k100:q20:negative_control": 20,
+  "val:k100:q5:negative_backtranslation_de": 20,
+  "val:k100:q5:negative_backtranslation_de_ja": 20,
+  "val:k100:q5:negative_backtranslation_ja": 20,
+  "val:k100:q5:negative_control": 20
+ },
+ "run_id": "x10a_rj_backtranslation-6b66de6b-25405272",
+ "split": "val"
+}
