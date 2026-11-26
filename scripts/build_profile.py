@@ -11,7 +11,10 @@ Platt calibration and run-5 thresholds (slice_max + conformal, >= 5 questioned m
   sms    Reddit train -> NUS SMS val calibration half       (W3-A run 5 LUAR-only)
   irc    Ubuntu train -> Ubuntu val (X11) calibration half (W3-A chat run, 2026-11-25)
 
-and bundles the register gate (threshold 0.7: <=1% same-register false alarms in X13) and the
+Each register also carries case-condition validation tables (textstyle_eval.case_validation:
+decision and misleading-LR rates per known x questioned size, from the reference run's eval
+half under these thresholds; report schema 1.2), and the profile bundles the register gate
+(threshold 0.7: <=1% same-register false alarms in X13) and the
 AI-assisted-text gate with per-genre, per-size thresholds (pair-level false flags <= 5%).
 Registers without a calibrated policy (essay, wiki_*) are listed as unsupported, so
 the API answers INCONCLUSIVE for them instead of borrowing another genre's calibration.
@@ -33,6 +36,7 @@ from typing import Any
 
 import pandas as pd
 from textstyle_eval.artifacts.io import sha256_file, write_json
+from textstyle_eval.case_validation import condition_tables
 from textstyle_eval.fusion_run import fit_policy
 
 RUNS = Path("artifacts/runs")
@@ -94,9 +98,19 @@ def main() -> None:
                 int(k.questioned_size.fillna(k.messages_per_side).max()),
             ],
         }
+        tables = condition_tables(
+            pd.read_parquet(RUNS / reference / "predictions.parquet"),
+            support_log10_lr=fp.policy.support_log10_lr,
+            inconsistent_log10_lr=fp.policy.inconsistent_log10_lr,
+            min_questioned_messages=fp.policy.min_questioned_messages,
+            register=reg,
+            population=population,
+            run_id=reference,
+        )
         policies[reg] = {
             "fitted": replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0]),
             "size_range": size_range,
+            "case_validation": tables,
         }
         meta_regs[reg] = {
             "train_run": train,
@@ -107,6 +121,7 @@ def main() -> None:
             "inconsistent_log10_lr": fp.policy.inconsistent_log10_lr,
             "min_questioned_messages": fp.policy.min_questioned_messages,
             "size_range": size_range,
+            "case_validation": tables,
         }
     rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
     ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")

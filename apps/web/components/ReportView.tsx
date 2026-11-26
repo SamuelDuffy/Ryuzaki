@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
-import type { ReportResponse } from "@/lib/api/types";
+import type { CaseValidation, ReportResponse, ValidatedRate } from "@/lib/api/types";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { DECISION_DISPLAY, SEMANTICS_LABEL } from "@/lib/semantics";
 import { QualityCard } from "./QualityCard";
@@ -25,6 +25,74 @@ function describeLr(log10Lr: number): string {
     return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if the same person wrote both sides than if a different member of the reference population did (${band} support).`;
   }
   return `log10 LR = ${log10Lr.toFixed(2)}: the writing is about ${times} times more likely if different people wrote the two sides (${band} support for different authorship).`;
+}
+
+function pct(r: ValidatedRate): string {
+  if (r.value === null || r.value === undefined) return "unavailable";
+  const v = `${(100 * r.value).toFixed(0)}%`;
+  const ci =
+    r.ci_lower === null || r.ci_lower === undefined || r.ci_upper === null || r.ci_upper === undefined
+      ? "no CI"
+      : `95% CI ${(100 * r.ci_lower).toFixed(0)}–${(100 * r.ci_upper).toFixed(0)}%`;
+  return `${v} (${r.numerator}/${r.denominator} pairs; ${ci})`;
+}
+
+function CaseValidationCard({ cv }: { cv: CaseValidation | null | undefined }) {
+  return (
+    <section className="card" aria-labelledby="cv-h">
+      <h3 id="cv-h">Validation for this case&apos;s conditions</h3>
+      {cv === null || cv === undefined ? (
+        <p data-testid="case-validation">
+          <strong>Unavailable.</strong> No validation results match this comparison&apos;s conditions.
+        </p>
+      ) : (
+        <div data-testid="case-validation">
+          <p>
+            How this method, with these thresholds, performed on {cv.writing_register} validation pairs with{" "}
+            {cv.condition_known_messages} known and {cv.condition_questioned_messages} questioned messages (this case:{" "}
+            {cv.case_known_messages} and {cv.case_questioned_messages}). Population: {cv.calibration_population}. Run:{" "}
+            <code>{cv.validated_run}</code>.
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Validation pairs</th>
+                  <th scope="col">Authors</th>
+                  <th scope="col">Supports</th>
+                  <th scope="col">Inconclusive</th>
+                  <th scope="col">Inconsistent</th>
+                  <th scope="col">LR pointed the wrong way</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ["Same author", cv.same_author],
+                    ["Different authors", cv.different_author],
+                  ] as const
+                ).map(([label, o]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{o.n_authors}</td>
+                    <td>{pct(o.supports)}</td>
+                    <td>{pct(o.inconclusive)}</td>
+                    <td>{pct(o.inconsistent)}</td>
+                    <td>{pct(o.misleading_lr)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">
+            Errors: &quot;Supports&quot; on different-author pairs is a false match; &quot;Inconsistent&quot; on
+            same-author pairs is a false exclusion. Cllr {cv.cllr === null || cv.cllr === undefined ? "unavailable" : `${cv.cllr.toFixed(2)} bits`}{" "}
+            (0 is perfect, 1 is uninformative). {cv.note}
+          </p>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
@@ -152,6 +220,8 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
           </p>
         )}
       </section>
+
+      <CaseValidationCard cv={r.case_validation} />
 
       <section className="card" aria-labelledby="components-h">
         <h3 id="components-h">Component scores</h3>

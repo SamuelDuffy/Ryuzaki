@@ -55,9 +55,8 @@ class ModelProfile:
     description: str
     scorer: Scorer
     # Real profiles bring a full validated pipeline (scoring_wiring.LuarPipeline).
-    pipeline: Callable[[Corpus, QualityReport, Corpus, QualityReport], ComparisonReport] | None = (
-        None
-    )
+    # Called as pipeline(corpus_a, quality_a, corpus_b, quality_b, declared_register=...).
+    pipeline: Callable[..., ComparisonReport] | None = None
 
 
 def default_profiles() -> dict[str, ModelProfile]:
@@ -111,9 +110,13 @@ def compare(
     quality_a: QualityReport,
     corpus_b: Corpus,
     quality_b: QualityReport,
+    *,
+    declared_register: str | None = None,
 ) -> ComparisonReport:
     if profile.pipeline is not None:
-        return profile.pipeline(corpus_a, quality_a, corpus_b, quality_b)
+        return profile.pipeline(
+            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register
+        )
     versions = {"scorer": profile.model_version, "parser": PARSER_VERSION}
     if not (quality_a.sufficient and quality_b.sufficient):
         return ComparisonReport(

@@ -548,6 +548,27 @@
             "maxLength": 100,
             "title": "Model Profile",
             "default": "mock"
+          },
+          "writing_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Register",
+            "description": "The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically."
           }
         },
         "type": "object",
@@ -573,12 +594,89 @@
         ],
         "title": "Body_parse_preview_v1_parse_preview_post"
       },
+      "CaseValidation": {
+        "properties": {
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "calibration_population": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Calibration Population"
+          },
+          "validated_run": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Validated Run"
+          },
+          "condition_known_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Condition Known Messages"
+          },
+          "condition_questioned_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Condition Questioned Messages"
+          },
+          "case_known_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Case Known Messages"
+          },
+          "case_questioned_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Case Questioned Messages"
+          },
+          "same_author": {
+            "$ref": "#/components/schemas/OutcomeRates"
+          },
+          "different_author": {
+            "$ref": "#/components/schemas/OutcomeRates"
+          },
+          "cllr": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cllr"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "writing_register",
+          "calibration_population",
+          "validated_run",
+          "condition_known_messages",
+          "condition_questioned_messages",
+          "case_known_messages",
+          "case_questioned_messages",
+          "same_author",
+          "different_author",
+          "note"
+        ],
+        "title": "CaseValidation",
+        "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
+      },
       "ComparisonReport": {
         "properties": {
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.1"
+            "default": "1.2"
           },
           "decision": {
             "type": "string",
@@ -661,6 +759,16 @@
             },
             "type": "array",
             "title": "Limitations"
+          },
+          "case_validation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -1067,6 +1175,44 @@
         ],
         "title": "ModelsResponse"
       },
+      "OutcomeRates": {
+        "properties": {
+          "n_authors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Authors"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "supports": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconclusive": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconsistent": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "misleading_lr": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_authors",
+          "n_pairs",
+          "supports",
+          "inconclusive",
+          "inconsistent",
+          "misleading_lr"
+        ],
+        "title": "OutcomeRates",
+        "description": "How often each decision was given for one kind of validation pair."
+      },
       "ParsePreviewResponse": {
         "properties": {
           "format": {
@@ -1358,6 +1504,67 @@
           "n_tokens"
         ],
         "title": "SpeakerSummary"
+      },
+      "ValidatedRate": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "ci_lower": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Lower"
+          },
+          "ci_upper": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Upper"
+          },
+          "numerator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Denominator"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "title": "ValidatedRate",
+        "description": "A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).\nvalue is None when there were too few pairs or authors to measure it."
       }
     }
   }

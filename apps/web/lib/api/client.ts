@@ -94,6 +94,7 @@ export class HttpApiClient implements ApiClient {
     form.append("file_b", input.file_b);
     form.append("speaker_a", input.speaker_a);
     form.append("speaker_b", input.speaker_b);
+    if (input.writing_register) form.append("writing_register", input.writing_register);
     return this.request("POST", "/v1/comparisons", form);
   }
 

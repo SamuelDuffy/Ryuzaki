@@ -1,0 +1,86 @@
+"""Schema 1.2 case-condition validation: tables (textstyle_eval) + per-case lookup (API)."""
+
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+from textstyle_api.scoring_wiring import LuarPipeline, lookup
+from textstyle_core.schemas import CaseValidation
+from textstyle_eval.case_validation import condition_tables
+
+from .test_scoring_wiring import _bundle, _forum, _side, _StubScorer
+
+
+def _preds() -> pd.DataFrame:
+    rows = []
+    for k in (10, 25):
+        for q in (3, 5, 10):
+            for i in range(12):
+                a, b = f"s{i}", f"d{i}"
+                # same author: 6 strong (SUPPORTS), 4 middle, 2 below -1 (INCONSISTENT, misleading)
+                same = 2.0 if i < 6 else (0.5 if i < 10 else -2.0)
+                rows.append((k, None if q == k else q, 1, a, a, same))
+                # different authors: none reach SUPPORTS; two have LR > 1 (misleading)
+                rows.append((k, None if q == k else q, 0, a, b, 0.5 if i < 2 else -2.0))
+    return pd.DataFrame(
+        rows,
+        columns=["messages_per_side", "questioned_size", "label", "author_a", "author_b", "score"],
+    )
+
+
+def _tables() -> list[dict[str, object]]:
+    return condition_tables(
+        _preds(),
+        support_log10_lr=1.0,
+        inconsistent_log10_lr=-1.0,
+        min_questioned_messages=5,
+        register="forum",
+        population="synthetic forum population",
+        run_id="synthetic-run",
+    )
+
+
+def test_tables_count_decisions_and_bound_zero_rates() -> None:
+    t = _tables()
+    assert {(x["condition_known_messages"], x["condition_questioned_messages"]) for x in t} == {
+        (10, 5),
+        (10, 10),
+        (25, 5),
+        (25, 10),
+    }  # q=3 is below the policy minimum: always INCONCLUSIVE, so no table
+    cv = CaseValidation.model_validate(
+        {**t[0], "case_known_messages": 10, "case_questioned_messages": 5, "note": "n"}
+    )
+    s, d = cv.same_author, cv.different_author
+    assert (s.supports.numerator, s.inconclusive.numerator, s.inconsistent.numerator) == (6, 4, 2)
+    assert s.misleading_lr.numerator == 2 and s.n_authors == 12
+    assert d.supports.value == 0.0 and d.misleading_lr.numerator == 2
+    # 0 of 12 authors: exact one-sided bound, not a collapsed [0, 0] bootstrap
+    assert d.supports.ci_lower == 0.0
+    assert d.supports.ci_upper == pytest.approx(1 - 0.025 ** (1 / d.n_authors))
+    assert cv.cllr is not None
+
+
+def test_lookup_never_reports_a_condition_with_more_text_than_the_case() -> None:
+    t = _tables()
+    c = lookup(t, 20, 8)
+    assert c is not None
+    assert (c["condition_known_messages"], c["condition_questioned_messages"]) == (10, 5)
+    c = lookup(t, 25, 25)
+    assert c is not None
+    assert (c["condition_known_messages"], c["condition_questioned_messages"]) == (25, 10)
+    assert lookup(t, 9, 25) is None and lookup(t, 25, 4) is None
+
+
+def test_report_carries_case_validation_for_scored_cases_only() -> None:
+    bundle = _bundle()
+    bundle["policies"]["forum"]["case_validation"] = _tables()  # type: ignore[index]
+    pipe = LuarPipeline(bundle, _StubScorer(0.9), "test-profile")
+    a, qa = _side([_forum(i) for i in range(20)], "A")
+    b, qb = _side([_forum(i + 100) for i in range(8)], "B")
+    rep = pipe(a, qa, b, qb)
+    assert rep.case_validation is not None
+    assert rep.case_validation.validated_run == "synthetic-run"
+    assert rep.case_validation.condition_known_messages == 10
+    b3, qb3 = _side([_forum(i + 100) for i in range(3)], "B")
+    assert pipe(a, qa, b3, qb3).case_validation is None

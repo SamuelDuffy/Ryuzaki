@@ -8,6 +8,8 @@ type Schemas = components["schemas"];
 export type QualityReport = Schemas["QualityReport"];
 export type ComponentScore = Schemas["ComponentScore"];
 export type ComparisonReport = Schemas["ComparisonReport"];
+export type CaseValidation = Schemas["CaseValidation"];
+export type ValidatedRate = Schemas["ValidatedRate"];
 export type ReportResponse = Schemas["ReportResponse"];
 export type JobStatus = Schemas["JobStatusResponse"];
 export type ParsePreviewResponse = Schemas["ParsePreviewResponse"];
@@ -27,4 +29,17 @@ export type ComparisonInput = {
   file_b: File;
   speaker_a: string;
   speaker_b: string;
+  /** Examiner-declared genre of both files; omitted = detected automatically. */
+  writing_register?: WritingRegister;
 };
+
+export const WRITING_REGISTERS = [
+  ["sms", "Text messages (SMS)"],
+  ["email", "Email"],
+  ["forum", "Forum / social media posts"],
+  ["irc", "Group chat (IRC-style)"],
+  ["essay", "Essays (not calibrated: always inconclusive)"],
+  ["wiki_article", "Encyclopedia articles (not calibrated)"],
+  ["wiki_talk", "Wiki talk pages (not calibrated)"],
+] as const;
+export type WritingRegister = (typeof WRITING_REGISTERS)[number][0];

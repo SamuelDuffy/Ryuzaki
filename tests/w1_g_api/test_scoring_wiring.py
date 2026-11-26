@@ -115,3 +115,22 @@ def test_oversized_sides_are_subsampled_not_extrapolated() -> None:
     rep, scorer = _run([_forum(i) for i in range(80)], [_forum(i + 500) for i in range(40)])
     assert scorer.seen == (25, 25)
     assert any("Subsampled" in x for x in rep.limitations)  # type: ignore[attr-defined]
+
+
+def test_declared_genre_chooses_calibration_and_disagreement_is_reported() -> None:
+    pipe = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    # forum text declared as forum: used, agreement noted
+    a, qa = _side([_forum(i) for i in range(20)], "A")
+    b, qb = _side([_forum(i + 100) for i in range(8)], "B")
+    rep = pipe(a, qa, b, qb, declared_register="forum")
+    assert rep.decision == "SUPPORTS"
+    assert any("agrees with the automatic check" in x for x in rep.limitations)
+    # irc text declared as forum: the declared calibration is used and the disagreement flagged
+    a, qa = _side([_irc(i) for i in range(20)], "A")
+    b, qb = _side([_irc(i + 50) for i in range(8)], "B")
+    rep = pipe(a, qa, b, qb, declared_register="forum")
+    assert rep.calibration_population == "synthetic forum population"
+    assert any("GENRE CHECK DISAGREES" in x for x in rep.limitations)
+    # a declared genre without a calibration population abstains
+    rep = pipe(a, qa, b, qb, declared_register="essay")
+    assert rep.abstention_reason == "no_calibration_population"

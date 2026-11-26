@@ -1,0 +1,33 @@
+{
+ "abstention_reasons": {
+  "evidence_between_thresholds": 10,
+  "register_mismatch": 1
+ },
+ "answered_agrees_with_validated": 9,
+ "api_decisions": {
+  "INCONCLUSIVE": 11,
+  "INCONSISTENT": 5,
+  "SUPPORTS": 4
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-0797a72c.pkl",
+ "case_validation_conditions": {
+  "10x10": 1,
+  "10x5": 5,
+  "25x10": 4,
+  "25x25": 1,
+  "25x5": 1,
+  "50x10": 5,
+  "50x5": 2
+ },
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.0083837508429696,
+ "n_answered": 9,
+ "n_pairs": 20,
+ "n_same_author": 10,
+ "n_scored": 19,
+ "register": "sms",
+ "scored_with_case_validation": 19,
+ "validated_run": "w3a_nus_luar_q5_slicemax-e912aa73"
+}

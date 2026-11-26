@@ -6,7 +6,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1.1"  # 1.1: + optional log10_likelihood_ratio (2026-11-25)
+REPORT_SCHEMA_VERSION = "1.2"
+# 1.1: + optional log10_likelihood_ratio (2026-11-25)
+# 1.2: + optional case_validation (2026-11-25, approved by the owner)
 
 Decision = Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
 
@@ -53,6 +55,53 @@ class ComponentScore(BaseModel):
         return self
 
 
+class ValidatedRate(BaseModel):
+    """A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).
+    value is None when there were too few pairs or authors to measure it."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    value: float | None = Field(default=None, ge=0.0, le=1.0)
+    ci_lower: float | None = Field(default=None, ge=0.0, le=1.0)
+    ci_upper: float | None = Field(default=None, ge=0.0, le=1.0)
+    numerator: int = Field(ge=0)
+    denominator: int = Field(ge=0)
+
+
+class OutcomeRates(BaseModel):
+    """How often each decision was given for one kind of validation pair."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    n_authors: int = Field(ge=0)
+    n_pairs: int = Field(ge=0)
+    supports: ValidatedRate
+    inconclusive: ValidatedRate
+    inconsistent: ValidatedRate
+    misleading_lr: ValidatedRate
+    """Same author: LR < 1 (points away from the truth). Different authors: LR > 1."""
+
+
+class CaseValidation(BaseModel):
+    """Performance of THIS method, with THESE thresholds, on validation data matching the case's
+    conditions (register and message counts). Every number traces to `validated_run`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    writing_register: str = Field(min_length=1)
+    calibration_population: str = Field(min_length=1)
+    validated_run: str = Field(min_length=1)
+    condition_known_messages: int = Field(ge=1)
+    condition_questioned_messages: int = Field(ge=1)
+    case_known_messages: int = Field(ge=0)
+    case_questioned_messages: int = Field(ge=0)
+    same_author: OutcomeRates
+    different_author: OutcomeRates
+    cllr: float | None = Field(default=None, ge=0.0)
+    """Log-likelihood-ratio cost in bits on this condition (lower is better; 1 = uninformative)."""
+    note: str
+
+
 class ComparisonReport(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -69,6 +118,8 @@ class ComparisonReport(BaseModel):
     quality_b: QualityReport
     model_versions: dict[str, str]
     limitations: list[str]
+    case_validation: CaseValidation | None = None
+    """Validation performance under the case's conditions (schema 1.2); None if unavailable."""
 
     @model_validator(mode="after")
     def _check_semantics(self) -> ComparisonReport:

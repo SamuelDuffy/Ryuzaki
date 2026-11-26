@@ -41,16 +41,27 @@ REGISTERS = {
 
 def _txt(corpus: Any, name: str) -> bytes:
     lines = [
-        f"[2010-01-01 {10 + i // 60:02d}:{i % 60:02d}:00] {name}: " + m.text.replace("\n", " ")
+        # Line breaks are kept: the txt_chat parser reads header-less lines as continuation
+        # lines of the previous message. (Flattening them changed LUAR's input for email.)
+        f"[2010-01-01 {10 + i // 60:02d}:{i % 60:02d}:00] {name}: " + m.text
         for i, m in enumerate(corpus.messages)
     ]
     return "\n".join(lines).encode()
+
+
+def _max_or_none(x: pd.Series) -> float | None:
+    return float(x.max()) if len(x) else None
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--register", choices=sorted(REGISTERS), required=True)
     ap.add_argument("--n", type=int, default=60)
+    ap.add_argument(
+        "--auto-register",
+        action="store_true",
+        help="do not declare the genre (pre-2026-11-25 behaviour: automatic detection)",
+    )
     ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
     a = ap.parse_args()
     bundle = os.environ.get("TEXTSTYLE_PROFILE_BUNDLE")
@@ -78,7 +89,12 @@ def main() -> None:
                 "file_a": ("a.txt", _txt(p.corpus_a, "Known"), "text/plain"),
                 "file_b": ("b.txt", _txt(p.corpus_b, "Questioned"), "text/plain"),
             },
-            data={"speaker_a": "Known", "speaker_b": "Questioned", "model_profile": "luar"},
+            data={
+                "speaker_a": "Known",
+                "speaker_b": "Questioned",
+                "model_profile": "luar",
+                **({} if a.auto_register else {"writing_register": a.register}),
+            },
         )
         if res.status_code != 201:
             rows.append({"label": int(r.label), "status": res.status_code})
@@ -101,6 +117,15 @@ def main() -> None:
                 "reason": rep["abstention_reason"],
                 "validated": validated,
                 "abs_llr_diff": None if llr is None else abs(llr - v),
+                "n_known_sent": len(p.corpus_a.messages),
+                "n_questioned_sent": len(p.corpus_b.messages),
+                "n_known_used": rep["quality_a"]["eligible_messages"],
+                "n_questioned_used": rep["quality_b"]["eligible_messages"],
+                "case_validation": None
+                if rep.get("case_validation") is None
+                else "{condition_known_messages}x{condition_questioned_messages}".format(
+                    **rep["case_validation"]
+                ),
             }
         )
     df = pd.DataFrame(rows)
@@ -111,6 +136,7 @@ def main() -> None:
         "register": a.register,
         "validated_run": run,
         "bundle": Path(bundle).name,
+        "genre_declared": not a.auto_register,
         "n_pairs": len(df),
         "n_same_author": int((df.label == 1).sum()),
         "http_errors": int((df.status != 201).sum()),
@@ -122,6 +148,42 @@ def main() -> None:
         "api_false_inconsistent": int(((ok.api == "INCONSISTENT") & (ok.label == 1)).sum()),
         "max_abs_llr_diff_when_scored": float(both.abs_llr_diff.max()) if len(both) else None,
         "n_scored": len(both),
+        "abs_llr_diff_quantiles": {
+            str(q): float(both.abs_llr_diff.quantile(q)) for q in (0.5, 0.9, 1.0)
+        }
+        if len(both)
+        else None,
+        # message-count changes between the materialized pair and what the API parsed
+        "n_pairs_count_changed": int(
+            (
+                (ok.n_known_sent != ok.n_known_used)
+                | (ok.n_questioned_sent != ok.n_questioned_used)
+            ).sum()
+        ),
+        "abs_llr_diff_count_changed": _max_or_none(
+            both[
+                (both.n_known_sent != both.n_known_used)
+                | (both.n_questioned_sent != both.n_questioned_used)
+            ].abs_llr_diff
+        ),
+        "abs_llr_diff_count_same": _max_or_none(
+            both[
+                (both.n_known_sent == both.n_known_used)
+                & (both.n_questioned_sent == both.n_questioned_used)
+            ].abs_llr_diff
+        ),
+        # schema 1.2: every scored report should name its validated condition
+        "abs_llr_diff_max_by_condition": {
+            str(k): float(v) for k, v in both.groupby("case_validation").abs_llr_diff.max().items()
+        }
+        if len(both)
+        else {},
+        "scored_with_case_validation": int(both.case_validation.notna().sum())
+        if "case_validation" in both
+        else 0,
+        "case_validation_conditions": dict(Counter(ok.case_validation.dropna()))
+        if "case_validation" in ok
+        else {},
     }
     h = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()[:8]
     out = a.out / f"acceptance_api-{a.register}-{h}"

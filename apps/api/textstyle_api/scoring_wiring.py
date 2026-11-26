@@ -25,6 +25,7 @@ from typing import Any
 
 from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.schemas import (
+    CaseValidation,
     ComparisonReport,
     Corpus,
     Decision,
@@ -34,6 +35,40 @@ from textstyle_core.schemas import (
 )
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
+
+
+def lookup(tables: list[dict[str, Any]], n_known: int, n_questioned: int) -> dict[str, Any] | None:
+    """The validated condition to report for a case: the largest known count <= the case's,
+    then the largest questioned count <= the case's within it (never a condition with more
+    text than the case had, so the reported performance is not optimistic). None if the case
+    is below every validated condition."""
+    ks = sorted(
+        {t["condition_known_messages"] for t in tables if t["condition_known_messages"] <= n_known}
+    )
+    for k in reversed(ks):
+        qs = [
+            t
+            for t in tables
+            if t["condition_known_messages"] == k
+            and t["condition_questioned_messages"] <= n_questioned
+        ]
+        if qs:
+            best = max(qs, key=lambda t: t["condition_questioned_messages"])
+            note = (
+                f"Measured on validation pairs with {k} known and "
+                f"{best['condition_questioned_messages']} questioned messages "
+                f"(the largest validated condition not exceeding this case's {n_known} known and "
+                f"{n_questioned} questioned). Validation authors are not the case's authors; "
+                "performance on the case's own community may differ."
+            )
+            return {
+                **best,
+                "case_known_messages": n_known,
+                "case_questioned_messages": n_questioned,
+                "note": note,
+            }
+    return None
+
 
 LIMITATIONS = [
     "Writing-style consistency is not identity: a result never establishes who wrote a text.",
@@ -46,6 +81,9 @@ LIMITATIONS = [
     "AI-assisted text can make different people look alike (validation X10b). The AI gate "
     "catches fully AI-written text reliably and light AI polishing only partly.",
     "Validation numbers are from validation splits; the sealed test has not been run.",
+    "Line breaks inside messages change the score: flattening them moved email likelihood "
+    "ratios by up to 0.66 log10 in the acceptance test. Upload exports that keep the "
+    "original line breaks.",
 ]
 
 
@@ -96,6 +134,7 @@ class LuarPipeline:
         llr: float | None = None,
         population: str | None = None,
         extra: list[str] | None = None,
+        case_validation: dict[str, Any] | None = None,
     ) -> ComparisonReport:
         return ComparisonReport(
             decision=decision,
@@ -107,6 +146,9 @@ class LuarPipeline:
             quality_b=quality_b,
             model_versions={"scorer": self.model_version, "parser": PARSER_VERSION},
             limitations=LIMITATIONS + (extra or []),
+            case_validation=None
+            if case_validation is None
+            else CaseValidation.model_validate(case_validation),
         )
 
     def __call__(
@@ -115,6 +157,8 @@ class LuarPipeline:
         quality_a: QualityReport,
         corpus_b: Corpus,
         quality_b: QualityReport,
+        *,
+        declared_register: str | None = None,
     ) -> ComparisonReport:
         if not (quality_a.sufficient and quality_b.sufficient):
             return self._report("INCONCLUSIVE", "insufficient_input", quality_a, quality_b)
@@ -131,7 +175,22 @@ class LuarPipeline:
             return self._report(
                 "INCONCLUSIVE", "register_mismatch", quality_a, quality_b, extra=notes
             )
-        register = rcheck.questioned_register
+        detected = rcheck.questioned_register
+        register = declared_register or detected
+        if declared_register is None:
+            notes.append(
+                f"Genre detected automatically as '{detected}' and used to choose the calibration "
+                "population. The detector misassigns some SMS and email (acceptance test "
+                "2026-11-25); declare the genre to avoid this."
+            )
+        elif declared_register != detected:
+            notes.append(
+                f"GENRE CHECK DISAGREES: the examiner declared '{declared_register}', the "
+                f"automatic check suggests '{detected}'. The declared genre's calibration is "
+                "used; confirm the declaration."
+            )
+        else:
+            notes.append(f"Declared genre '{declared_register}' agrees with the automatic check.")
         pol = self.bundle["policies"].get(register)
         if pol is None:
             return self._report(
@@ -175,6 +234,9 @@ class LuarPipeline:
             )
         llr = fitted.log10_lr({"E2": comp.raw_score}, len(ca.messages), len(cb.messages))
         decision, reason = fitted.policy.decide(llr, len(cb.messages), len(ca.messages))
+        # Validation performance under this case's conditions (schema 1.2); profiles built
+        # before 1.2 have no tables, which leaves the field empty.
+        cv = lookup(pol.get("case_validation") or [], len(ca.messages), len(cb.messages))
         return self._report(
             decision,
             reason,
@@ -184,6 +246,7 @@ class LuarPipeline:
             llr=llr,
             population=fitted.policy.population,
             extra=notes,
+            case_validation=cv,
         )
 
 

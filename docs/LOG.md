@@ -14,6 +14,31 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-25: each report now says how well the method does on cases like it; a silent calibration bug fixed
+- **Target users chosen:** forensic linguists and lawyers. Approved: report schema 1.2, and
+  the sealed test after the report work on a frozen profile.
+- **Case-condition validation** (`docs/notes/case-validation.md`). Every answered report now
+  shows, for validation pairs with the same genre and similar message counts (never more text
+  than the case):
+  - how often the method gave a false match, a false exclusion or no answer;
+  - with author counts and 95% CIs;
+  - zero-error rates get honest upper bounds (about 15% for SMS, which has only 22 authors).
+- **It found a problem:** **email with 10 known / 5 questioned messages gives false matches on
+  5/42 unseen different-author pairs (12%)**, above the 5% target. To tighten before the
+  freeze.
+- **Bug fixed: wrong calibration population.** The automatic genre detector sent 15% of SMS
+  and 10% of email cases to another genre's calibration. Their likelihood ratios were off by
+  up to a factor of ~13, without any warning.
+  - Now the examiner declares the genre (API `writing_register`, a selector in the web app).
+    The detector only checks, and any disagreement is printed in the report.
+  - After the fix, the API's likelihood ratios match the validated ones exactly (email; SMS
+    max 0.08 log10), and 51/51 answers agree with the validated decisions.
+- **Found along the way:** flattening line breaks in email changes the result by up to 0.66
+  log10. Exports must keep line breaks; the report now says so.
+- `make check` green.
+
+---
+
 ## 2026-11-25: who accounts talk to (P2), and a tighter agent scope guard
 - **Interaction evidence** (`experiments/notes/X14.md`, P2): on the same 205 IRC alt pairs vs
   1,025 overlapping-time negatives:

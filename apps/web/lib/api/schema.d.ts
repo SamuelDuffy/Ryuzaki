@@ -177,17 +177,49 @@ export interface components {
              * @default mock
              */
             model_profile: string;
+            /**
+             * Writing Register
+             * @description The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically.
+             */
+            writing_register?: ("sms" | "email" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
         };
         /** Body_parse_preview_v1_parse_preview_post */
         Body_parse_preview_v1_parse_preview_post: {
             /** File */
             file: string;
         };
+        /**
+         * CaseValidation
+         * @description Performance of THIS method, with THESE thresholds, on validation data matching the case's
+         *     conditions (register and message counts). Every number traces to `validated_run`.
+         */
+        CaseValidation: {
+            /** Writing Register */
+            writing_register: string;
+            /** Calibration Population */
+            calibration_population: string;
+            /** Validated Run */
+            validated_run: string;
+            /** Condition Known Messages */
+            condition_known_messages: number;
+            /** Condition Questioned Messages */
+            condition_questioned_messages: number;
+            /** Case Known Messages */
+            case_known_messages: number;
+            /** Case Questioned Messages */
+            case_questioned_messages: number;
+            same_author: components["schemas"]["OutcomeRates"];
+            different_author: components["schemas"]["OutcomeRates"];
+            /** Cllr */
+            cllr?: number | null;
+            /** Note */
+            note: string;
+        };
         /** ComparisonReport */
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1.1
+             * @default 1.2
              */
             schema_version: string;
             /**
@@ -213,6 +245,7 @@ export interface components {
             };
             /** Limitations */
             limitations: string[];
+            case_validation?: components["schemas"]["CaseValidation"] | null;
         };
         /** ComponentScore */
         ComponentScore: {
@@ -350,6 +383,20 @@ export interface components {
             /** Models */
             models: components["schemas"]["ModelProfileOut"][];
         };
+        /**
+         * OutcomeRates
+         * @description How often each decision was given for one kind of validation pair.
+         */
+        OutcomeRates: {
+            /** N Authors */
+            n_authors: number;
+            /** N Pairs */
+            n_pairs: number;
+            supports: components["schemas"]["ValidatedRate"];
+            inconclusive: components["schemas"]["ValidatedRate"];
+            inconsistent: components["schemas"]["ValidatedRate"];
+            misleading_lr: components["schemas"]["ValidatedRate"];
+        };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
             /**
@@ -461,6 +508,23 @@ export interface components {
             n_messages: number;
             /** N Tokens */
             n_tokens: number;
+        };
+        /**
+         * ValidatedRate
+         * @description A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).
+         *     value is None when there were too few pairs or authors to measure it.
+         */
+        ValidatedRate: {
+            /** Value */
+            value?: number | null;
+            /** Ci Lower */
+            ci_lower?: number | null;
+            /** Ci Upper */
+            ci_upper?: number | null;
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
         };
     };
     responses: never;

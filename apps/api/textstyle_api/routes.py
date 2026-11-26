@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import uuid
 from dataclasses import dataclass
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
@@ -198,6 +198,16 @@ async def create_comparison(
     speaker_a: Annotated[str, Form(min_length=1, max_length=200)],
     speaker_b: Annotated[str, Form(min_length=1, max_length=200)],
     model_profile: Annotated[str, Form(max_length=100)] = MOCK_PROFILE,
+    writing_register: Annotated[
+        Literal["sms", "email", "forum", "irc", "essay", "wiki_article", "wiki_talk"] | None,
+        Form(
+            description=(
+                "The kind of writing in BOTH files, as stated by the examiner. Selects the "
+                "calibration population; the automatic genre check is then reported, not used. "
+                "Omit to detect it automatically."
+            )
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     profile = svc.profiles.get(model_profile)
     if profile is None:
@@ -232,7 +242,9 @@ async def create_comparison(
     )
 
     try:
-        report = compare(profile, corpus_a, quality_a, corpus_b, quality_b)
+        report = compare(
+            profile, corpus_a, quality_a, corpus_b, quality_b, declared_register=writing_register
+        )
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Scoring failed.") from None
