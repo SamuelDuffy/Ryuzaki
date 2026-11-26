@@ -118,7 +118,7 @@ def main() -> None:
         (t["condition_known_messages"], t["condition_questioned_messages"]): t
         for t in pol.get("case_validation") or []
     }
-    conditions = []
+    conditions: list[dict[str, Any]] = []
     for t in tables:
         key = (t["condition_known_messages"], t["condition_questioned_messages"])
         v = val_tables.get(key)
