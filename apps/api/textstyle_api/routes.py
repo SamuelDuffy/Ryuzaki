@@ -8,9 +8,12 @@ from dataclasses import dataclass
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
+from fastapi.responses import HTMLResponse
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 
+from .audit import AuditLog, canonical, sha256_hex
 from .demo import demo_examples
+from .document import render_document
 from .errors import ApiError, error_responses, not_found
 from .log_redaction import SafeStr
 from .parsing import (
@@ -26,6 +29,8 @@ from .settings import Settings
 from .transport import (
     ChatFormat,
     DemoExamplesResponse,
+    Evidence,
+    EvidenceFile,
     HealthResponse,
     JobStatusResponse,
     ModelProfileOut,
@@ -48,6 +53,8 @@ class Services:
     settings: Settings
     store: SessionStore
     profiles: dict[str, ModelProfile]
+    audit: AuditLog
+    code_version: str
 
 
 def services(request: Request) -> Services:
@@ -208,6 +215,14 @@ async def create_comparison(
             )
         ),
     ] = None,
+    case_reference: Annotated[
+        str | None,
+        Form(max_length=200, description="Examiner's case reference, printed on the report."),
+    ] = None,
+    examiner: Annotated[
+        str | None,
+        Form(max_length=200, description="Examiner name, printed on the report for signature."),
+    ] = None,
 ) -> JobStatusResponse:
     profile = svc.profiles.get(model_profile)
     if profile is None:
@@ -268,6 +283,57 @@ async def create_comparison(
         else [],
         report=report,
     )
+    report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
+    evidence = Evidence(
+        file_a=EvidenceFile(
+            sha256=sha256_hex(data_a),
+            n_bytes=len(data_a),
+            format=fmt_a,
+            speaker=speaker_a,
+            n_messages_used=len(corpus_a.messages),
+        ),
+        file_b=EvidenceFile(
+            sha256=sha256_hex(data_b),
+            n_bytes=len(data_b),
+            format=fmt_b,
+            speaker=speaker_b,
+            n_messages_used=len(corpus_b.messages),
+        ),
+        declared_register=writing_register,
+    )
+    try:
+        entry = svc.audit.append(
+            "comparison_created",
+            job_id=job_id,
+            file_a_sha256=evidence.file_a.sha256,
+            file_b_sha256=evidence.file_b.sha256,
+            file_a_bytes=evidence.file_a.n_bytes,
+            file_b_bytes=evidence.file_b.n_bytes,
+            # subjects of the case are recorded as hashes only
+            speaker_a_sha256=sha256_hex(speaker_a),
+            speaker_b_sha256=sha256_hex(speaker_b),
+            n_messages_a=len(corpus_a.messages),
+            n_messages_b=len(corpus_b.messages),
+            model_profile=profile.model_profile,
+            model_version=profile.model_version,
+            code_version=svc.code_version,
+            declared_register=writing_register,
+            decision=report.decision,
+            abstention_reason=report.abstention_reason,
+            log10_likelihood_ratio=report.log10_likelihood_ratio,
+            report_sha256=report_sha,
+            case_reference=case_reference,
+            examiner=examiner,
+        )
+    except OSError as e:
+        # No unaudited results: if the trail cannot be written, the comparison fails.
+        log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
+        raise ApiError(500, "internal_error", "Could not record the audit trail.") from None
+    job.evidence = evidence
+    job.case_reference = case_reference
+    job.examiner = examiner
+    job.report_sha256 = report_sha
+    job.audit_entry_sha256 = entry["entry_sha256"]
     svc.store.add_job(job)
     log.info(
         "comparison created job=%s decision=%s n_a=%d n_b=%d",
@@ -312,7 +378,34 @@ def get_report(job_id: str, svc: Svc, sid: Session) -> ReportResponse:
         generated_at=job.created_at,
         deletion_deadline=job.expires_at,
         report=job.report,
+        evidence=job.evidence,
+        case_reference=job.case_reference,
+        examiner=job.examiner,
+        report_sha256=job.report_sha256,
+        audit_entry_sha256=job.audit_entry_sha256,
+        code_version=svc.code_version,
     )
+
+
+@router.get(
+    "/comparisons/{job_id}/report/document",
+    response_class=HTMLResponse,
+    responses=_NOT_FOUND,
+    tags=["comparisons"],
+    summary="Printable report for the examiner's signature (save as PDF from the browser)",
+)
+def get_report_document(job_id: str, svc: Svc, sid: Session) -> HTMLResponse:
+    job = svc.store.get_job(job_id, sid)
+    if job is None:
+        raise not_found()
+    entry = svc.audit.append("report_exported", job_id=job.job_id, report_sha256=job.report_sha256)
+    html = render_document(
+        job,
+        code_version=svc.code_version,
+        exported_at=entry["time"],
+        audit_persistent=svc.audit.persistent,
+    )
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
 
 @router.delete(
@@ -324,6 +417,7 @@ def get_report(job_id: str, svc: Svc, sid: Session) -> ReportResponse:
 def delete_comparison(job_id: str, svc: Svc, sid: Session) -> None:
     if not svc.store.delete_job(job_id, sid):
         raise not_found()
+    svc.audit.append("comparison_deleted", job_id=job_id)
     log.info("comparison deleted job=%s", SafeStr(job_id))
 
 

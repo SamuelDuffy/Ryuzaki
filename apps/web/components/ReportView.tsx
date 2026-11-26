@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { errorText } from "@/lib/api/client";
+import { apiBaseUrl, errorText } from "@/lib/api/client";
 import type { CaseValidation, ReportResponse, ValidatedRate } from "@/lib/api/types";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { DECISION_DISPLAY, SEMANTICS_LABEL } from "@/lib/semantics";
@@ -222,6 +222,33 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
       </section>
 
       <CaseValidationCard cv={r.case_validation} />
+
+      <section className="card" aria-labelledby="evidence-h">
+        <h3 id="evidence-h">Evidence and integrity</h3>
+        {meta.evidence ? (
+          <ul>
+            <li>
+              Known (A): {meta.evidence.file_a.speaker}, SHA-256 <code>{meta.evidence.file_a.sha256}</code>
+            </li>
+            <li>
+              Questioned (B): {meta.evidence.file_b.speaker}, SHA-256 <code>{meta.evidence.file_b.sha256}</code>
+            </li>
+            <li>
+              Report SHA-256 <code>{meta.report_sha256}</code>; audit entry <code>{meta.audit_entry_sha256}</code>
+            </li>
+          </ul>
+        ) : (
+          <p>Evidence hashes are unavailable{isDemo ? " in demo mode" : ""}.</p>
+        )}
+        {!isDemo && (
+          <p>
+            <a href={`${apiBaseUrl()}/v1/comparisons/${encodeURIComponent(meta.job_id)}/report/document`} target="_blank" rel="noreferrer">
+              Open the printable report for signature
+            </a>{" "}
+            (save it as PDF from the browser; each export is recorded in the audit trail).
+          </p>
+        )}
+      </section>
 
       <section className="card" aria-labelledby="components-h">
         <h3 id="components-h">Component scores</h3>

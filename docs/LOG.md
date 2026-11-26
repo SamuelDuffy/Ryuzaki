@@ -14,6 +14,26 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-25: a report an examiner can sign, and a tamper-evident audit trail (`docs/notes/audit-report.md`)
+- **Evidence fingerprints:** every comparison now records a SHA-256 fingerprint of each
+  uploaded file, so anyone can check that the analysed files are the ones in evidence.
+- **Printable report**, ready to save as PDF and sign. It contains:
+  - the two propositions being weighed and the reference population;
+  - the evidence fingerprints;
+  - the result with a verbal scale;
+  - how the method performs under the case's conditions;
+  - versions, limitations and integrity hashes;
+  - a signature block.
+- **Audit trail:** every comparison, export and deletion is logged in a hash chain, so
+  edited or removed entries are detected (`scripts/verify_audit_log.py`). No message text;
+  the people compared appear only as hashes.
+- Checked end to end with the real model on a held-out SMS pair: its likelihood ratio equals
+  the validated one.
+- Limits: tamper-evident rather than tamper-proof; not a digitally signed PDF; hashed names
+  are pseudonymous, not anonymous.
+
+---
+
 ## 2026-11-25: each report now says how well the method does on cases like it; a silent calibration bug fixed
 - **Target users chosen:** forensic linguists and lawyers. Approved: report schema 1.2, and
   the sealed test after the report work on a frozen profile.

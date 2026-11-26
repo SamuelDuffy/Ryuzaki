@@ -100,6 +100,8 @@ export function CompareFlow({ mode }: { mode: Mode }) {
   const [choiceA, setChoiceA] = useState<string | null>(null);
   const [choiceB, setChoiceB] = useState<string | null>(null);
   const [genre, setGenre] = useState<WritingRegister | "">("");
+  const [caseRef, setCaseRef] = useState("");
+  const [examiner, setExaminer] = useState("");
   const [job, setJob] = useState<JobStatus | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -121,6 +123,8 @@ export function CompareFlow({ mode }: { mode: Mode }) {
     setChoiceA(null);
     setChoiceB(null);
     setGenre("");
+    setCaseRef("");
+    setExaminer("");
     setJob(null);
     setError(null);
     setStep("input");
@@ -159,6 +163,8 @@ export function CompareFlow({ mode }: { mode: Mode }) {
         speaker_a: speakerA,
         speaker_b: speakerB,
         ...(genre ? { writing_register: genre } : {}),
+        ...(caseRef.trim() ? { case_reference: caseRef.trim() } : {}),
+        ...(examiner.trim() ? { examiner: examiner.trim() } : {}),
       });
       setJob(status);
       let delay = 500;
@@ -261,6 +267,10 @@ export function CompareFlow({ mode }: { mode: Mode }) {
               </option>
             ))}
           </select>
+          <label htmlFor="case-ref">Case reference (optional, printed on the report)</label>
+          <input id="case-ref" maxLength={200} value={caseRef} onChange={(e) => setCaseRef(e.target.value)} />
+          <label htmlFor="examiner">Examiner name (optional, printed for signature)</label>
+          <input id="examiner" maxLength={200} value={examiner} onChange={(e) => setExaminer(e.target.value)} />
           <p className="hint">
             The genre selects which validated population the result is calibrated against. An automatic check is still
             run and any disagreement is shown in the report.

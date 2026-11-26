@@ -31,6 +31,9 @@ export type ComparisonInput = {
   speaker_b: string;
   /** Examiner-declared genre of both files; omitted = detected automatically. */
   writing_register?: WritingRegister;
+  /** Printed on the signable report and recorded in the audit trail. */
+  case_reference?: string;
+  examiner?: string;
 };
 
 export const WRITING_REGISTERS = [

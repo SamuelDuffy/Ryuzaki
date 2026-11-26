@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from typing import Any
 
@@ -11,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .agent_plan import Extractor, extractor_from_env, plan_router
+from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
@@ -76,6 +78,7 @@ def create_app(
     clock: Clock = utc_now,
     profiles: dict[str, ModelProfile] | None = None,
     extractor: Extractor | None = None,
+    audit: AuditLog | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
@@ -92,6 +95,8 @@ def create_app(
         settings=settings,
         store=SessionStore(clock, settings.session_ttl, settings.job_ttl),
         profiles=default_profiles() if profiles is None else profiles,
+        audit=audit if audit is not None else AuditLog.from_env(clock),
+        code_version=os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}",
     )
     # Local plan agent (optional): injected in tests, else from TEXTSTYLE_AGENT_URL.
     app.state.extractor = extractor if extractor is not None else extractor_from_env()

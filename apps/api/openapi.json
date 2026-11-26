@@ -444,6 +444,74 @@
         }
       }
     },
+    "/v1/comparisons/{job_id}/report/document": {
+      "get": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Printable report for the examiner's signature (save as PDF from the browser)",
+        "operationId": "get_report_document_v1_comparisons__job_id__report_document_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "textstyle_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textstyle Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/demo/examples": {
       "get": {
         "tags": [
@@ -569,6 +637,32 @@
             ],
             "title": "Writing Register",
             "description": "The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically."
+          },
+          "case_reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Reference",
+            "description": "Examiner's case reference, printed on the report."
+          },
+          "examiner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examiner",
+            "description": "Examiner name, printed on the report for signature."
           }
         },
         "type": "object",
@@ -1002,6 +1096,74 @@
           "request_id"
         ],
         "title": "ErrorResponse"
+      },
+      "Evidence": {
+        "properties": {
+          "file_a": {
+            "$ref": "#/components/schemas/EvidenceFile"
+          },
+          "file_b": {
+            "$ref": "#/components/schemas/EvidenceFile"
+          },
+          "declared_register": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Register"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_a",
+          "file_b",
+          "declared_register"
+        ],
+        "title": "Evidence"
+      },
+      "EvidenceFile": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "json"
+            ],
+            "title": "Format"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "n_messages_used": {
+            "type": "integer",
+            "title": "N Messages Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256",
+          "n_bytes",
+          "format",
+          "speaker",
+          "n_messages_used"
+        ],
+        "title": "EvidenceFile",
+        "description": "An uploaded evidence file, identified by content hash (the file itself is not kept\nbeyond the job)."
       },
       "HealthResponse": {
         "properties": {
@@ -1467,6 +1629,71 @@
           },
           "report": {
             "$ref": "#/components/schemas/ComparisonReport"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Evidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "case_reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Reference"
+          },
+          "examiner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examiner"
+          },
+          "report_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Sha256"
+          },
+          "audit_entry_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Entry Sha256"
+          },
+          "code_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Version"
           }
         },
         "additionalProperties": false,

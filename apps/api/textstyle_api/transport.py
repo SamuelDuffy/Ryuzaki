@@ -80,6 +80,26 @@ class JobStatusResponse(_Out):
     warnings: list[str]
 
 
+class EvidenceFile(_Out):
+    """An uploaded evidence file, identified by content hash (the file itself is not kept
+    beyond the job)."""
+
+    sha256: str
+    n_bytes: int
+    format: ChatFormat
+    speaker: str
+    n_messages_used: int
+
+
+class Evidence(_Out):
+    file_a: EvidenceFile
+    """Known writing (side A)."""
+    file_b: EvidenceFile
+    """Questioned writing (side B)."""
+    declared_register: str | None
+    """Genre stated by the examiner; None = detected automatically."""
+
+
 class ReportResponse(_Out):
     """Job metadata around the shared ComparisonReport contract."""
 
@@ -88,6 +108,14 @@ class ReportResponse(_Out):
     generated_at: datetime
     deletion_deadline: datetime
     report: ComparisonReport
+    evidence: Evidence | None = None
+    case_reference: str | None = None
+    examiner: str | None = None
+    report_sha256: str | None = None
+    """SHA-256 of the canonical JSON of `report`; printed on the signed document."""
+    audit_entry_sha256: str | None = None
+    """Hash of the audit-trail entry that recorded this comparison."""
+    code_version: str | None = None
 
 
 class DemoFile(_Out):

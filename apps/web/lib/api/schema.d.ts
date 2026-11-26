@@ -124,6 +124,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/comparisons/{job_id}/report/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Printable report for the examiner's signature (save as PDF from the browser) */
+        get: operations["get_report_document_v1_comparisons__job_id__report_document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/demo/examples": {
         parameters: {
             query?: never;
@@ -182,6 +199,16 @@ export interface components {
              * @description The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically.
              */
             writing_register?: ("sms" | "email" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /**
+             * Case Reference
+             * @description Examiner's case reference, printed on the report.
+             */
+            case_reference?: string | null;
+            /**
+             * Examiner
+             * @description Examiner name, printed on the report for signature.
+             */
+            examiner?: string | null;
         };
         /** Body_parse_preview_v1_parse_preview_post */
         Body_parse_preview_v1_parse_preview_post: {
@@ -318,6 +345,33 @@ export interface components {
             request_id: string;
             /** Details */
             details?: components["schemas"]["ErrorDetail"][] | null;
+        };
+        /** Evidence */
+        Evidence: {
+            file_a: components["schemas"]["EvidenceFile"];
+            file_b: components["schemas"]["EvidenceFile"];
+            /** Declared Register */
+            declared_register: string | null;
+        };
+        /**
+         * EvidenceFile
+         * @description An uploaded evidence file, identified by content hash (the file itself is not kept
+         *     beyond the job).
+         */
+        EvidenceFile: {
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json";
+            /** Speaker */
+            speaker: string;
+            /** N Messages Used */
+            n_messages_used: number;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -499,6 +553,17 @@ export interface components {
              */
             deletion_deadline: string;
             report: components["schemas"]["ComparisonReport"];
+            evidence?: components["schemas"]["Evidence"] | null;
+            /** Case Reference */
+            case_reference?: string | null;
+            /** Examiner */
+            examiner?: string | null;
+            /** Report Sha256 */
+            report_sha256?: string | null;
+            /** Audit Entry Sha256 */
+            audit_entry_sha256?: string | null;
+            /** Code Version */
+            code_version?: string | null;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -855,6 +920,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_report_document_v1_comparisons__job_id__report_document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                textstyle_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": components["schemas"]["ErrorResponse"];
                 };
             };
         };
