@@ -14,6 +14,23 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: does more text help? Yes, up to about 100–250 messages (`experiments/notes/X17.md`)
+- Your question: would 1,000 vs 1,000 messages be easier than 100 vs 100?
+- Tested on train/val authors only, with known text growing from 25 to 1,000 messages:
+  - **IRC (142 writers), 10 questioned messages:** AUC 0.970 → 0.985 with 100 known
+    messages (gain beyond the CI); true-match rate at 5% false matches 86% → 92–94%. **No
+    further gain beyond 250.**
+  - With 25+ questioned messages, it's already near perfect at 25 known.
+  - Different-author pairs also look more alike as text grows, so a bigger cap needs its own
+    calibration.
+- The API currently throws away anything beyond 25 known messages. Using up to 100–250 would
+  help short questioned samples, but needs new calibration, a new freeze and a fresh test
+  population (not started; your call).
+- On the way: a cache bug made early results look perfect. Caught, fixed, rerun; the invalid
+  output is quarantined.
+
+---
+
 ## 2026-11-26: offline install, evidence stays on the machine (`docs/OFFLINE.md`)
 - `docker compose up` runs the API and web UI locally:
   - the style model is baked in and the model hub is forced offline;
