@@ -42,7 +42,7 @@ REASON_TEXT = {
     "no_calibration_population": "no validated reference population exists for this kind of writing",
     "possible_ai_assisted_text": "at least one side may be AI-assisted, for which the calibration is not valid",
     "no_score": "the model could not score this input",
-    "evidence_between_thresholds": "the evidence lies between the validated thresholds: it is too weak to support either proposition",
+    "evidence_between_thresholds": "the likelihood ratio does not reach the validated thresholds for a categorical conclusion. The likelihood ratio below still weighs the evidence; for genres with few validation authors (email, SMS) the thresholds are deliberately strict (ADR-thresholds-authors)",
 }
 
 

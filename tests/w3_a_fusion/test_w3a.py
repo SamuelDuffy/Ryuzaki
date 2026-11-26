@@ -262,3 +262,36 @@ def test_conformal_rank_is_never_less_conservative() -> None:
     se, ie = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05)
     sc, ic = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05, rank="conformal")
     assert sc >= se and ic <= ie
+
+
+def test_conformal_authors_counts_authors_not_pairs() -> None:
+    import numpy as np
+    from textstyle_core.decision import choose_thresholds
+
+    rng = np.random.default_rng(0)
+    # 18 different-author "authors" contributing 40 negative pairs, 30 positives
+    neg_a = np.array([f"a{i % 18}" for i in range(40)])
+    neg_b = np.array([f"a{(i + 5) % 18}" for i in range(40)])
+    pos_a = np.array([f"p{i % 15}" for i in range(30)])
+    s = np.r_[rng.normal(-1, 1, 40), rng.normal(1.5, 1, 30)]
+    y = np.r_[np.zeros(40, int), np.ones(30, int)]
+    aa, ab = np.r_[neg_a, pos_a], np.r_[neg_b, pos_a]
+    sup_pairs, _ = choose_thresholds(s, y, max_fpr=0.05, max_fnr=0.05, rank="conformal")
+    sup_auth, _ = choose_thresholds(
+        s, y, max_fpr=0.05, max_fnr=0.05, rank="conformal_authors", authors=(aa, ab)
+    )
+    # 40 pairs allow 1 calibration error; 18 authors allow none: above every negative
+    assert (s[:40] >= sup_pairs).sum() == 1
+    assert (s[:40] >= sup_auth).sum() == 0 and sup_auth > sup_pairs
+    # with many independent authors the rule matches pair-counted conformal
+    many_a = np.array([f"x{i}" for i in range(200)])
+    many_b = np.array([f"y{i}" for i in range(200)])
+    s2 = np.r_[rng.normal(-1, 1, 200), rng.normal(1.5, 1, 200)]
+    y2 = np.r_[np.zeros(200, int), np.ones(200, int)]
+    a2 = np.r_[many_a, np.array([f"q{i}" for i in range(200)])]
+    b2 = np.r_[many_b, np.array([f"q{i}" for i in range(200)])]
+    r1 = choose_thresholds(s2, y2, max_fpr=0.05, max_fnr=0.05, rank="conformal")
+    r2 = choose_thresholds(
+        s2, y2, max_fpr=0.05, max_fnr=0.05, rank="conformal_authors", authors=(a2, b2)
+    )
+    assert (s2[:200] >= r2[0]).sum() <= (s2[:200] >= r1[0]).sum()

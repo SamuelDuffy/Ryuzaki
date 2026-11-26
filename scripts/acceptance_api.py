@@ -32,10 +32,10 @@ from textstyle_eval.runner.run import _build_dataset
 
 CFG = "packages/eval/textstyle_eval/datasets/configs/"
 REGISTERS = {
-    "irc": (CFG + "ubuntu_irc.yaml", "w3a_ubuntu_luar_q5_slicemax-8793f678"),
-    "sms": (CFG + "nus_sms.yaml", "w3a_nus_luar_q5_slicemax-e912aa73"),
-    "email": (CFG + "enron_email_adapt_q_v2.yaml", "w3a_enron_v2_luar_q5_slicemax-df6db8b9"),
-    "forum": (CFG + "convokit_subreddit_q.yaml", "w3a_reddit_luar_q5_slicemax-c0228f57"),
+    "irc": (CFG + "ubuntu_irc.yaml", "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16"),
+    "sms": (CFG + "nus_sms.yaml", "w3a_nus_luar_q5_slicemax_auth-c4c80bad"),
+    "email": (CFG + "enron_email_adapt_q_v2.yaml", "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee"),
+    "forum": (CFG + "convokit_subreddit_q.yaml", "w3a_reddit_luar_q5_slicemax_auth-621179ac"),
 }
 
 

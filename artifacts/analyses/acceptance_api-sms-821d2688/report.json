@@ -1,0 +1,54 @@
+{
+ "abs_llr_diff_count_changed": 0.016147444764925533,
+ "abs_llr_diff_count_same": 0.07967857767121156,
+ "abs_llr_diff_max_by_condition": {
+  "10x10": 6.38378239159465e-16,
+  "10x5": 4.440892098500626e-16,
+  "25x10": 6.106226635438361e-16,
+  "25x25": 0.07967857767121156,
+  "25x5": 0.016147444764925533,
+  "50x10": 8.881784197001252e-16,
+  "50x5": 4.440892098500626e-16,
+  "50x50": 1.27675647831893e-15
+ },
+ "abs_llr_diff_quantiles": {
+  "0.5": 1.6653345369377348e-16,
+  "0.9": 7.771561172376096e-16,
+  "1.0": 0.07967857767121156
+ },
+ "abstention_reasons": {
+  "evidence_between_thresholds": 49,
+  "possible_ai_assisted_text": 1,
+  "register_mismatch": 3
+ },
+ "answered_agrees_with_validated": 7,
+ "api_decisions": {
+  "INCONCLUSIVE": 53,
+  "INCONSISTENT": 3,
+  "SUPPORTS": 4
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-4ca64b1d.pkl",
+ "case_validation_conditions": {
+  "10x10": 9,
+  "10x5": 7,
+  "25x10": 9,
+  "25x25": 5,
+  "25x5": 5,
+  "50x10": 9,
+  "50x5": 7,
+  "50x50": 5
+ },
+ "genre_declared": true,
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 0.07967857767121156,
+ "n_answered": 7,
+ "n_pairs": 60,
+ "n_pairs_count_changed": 1,
+ "n_same_author": 30,
+ "n_scored": 56,
+ "register": "sms",
+ "scored_with_case_validation": 56,
+ "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad"
+}

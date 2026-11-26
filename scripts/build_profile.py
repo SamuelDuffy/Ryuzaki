@@ -4,7 +4,8 @@
 
 For each register with a validated W3-A run it refits, through the SAME code path as the
 validation runs (textstyle_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
-Platt calibration and run-5 thresholds (slice_max + conformal, >= 5 questioned messages):
+Platt calibration and thresholds (slice_max + conformal_authors, >= 5 questioned messages;
+author-counted rule adopted by the owner 2026-11-26):
 
   forum  Reddit train -> Reddit val calibration half        (W3-A run 5 LUAR-only)
   email  Enron v2 train -> Enron v2 val calibration half    (W3-A run 6 LUAR-only)
@@ -45,32 +46,32 @@ POLICY_KW: dict[str, Any] = {
     "min_questioned": 5,
     "size_features": True,
     "threshold_mode": "slice_max",
-    "threshold_rank": "conformal",
+    "threshold_rank": "conformal_authors",
 }
 REGISTERS = {
     "forum": (
         "w3a_reddit_train-833970de-728df6a3",
         "w3a_reddit_val-6999bac0-728df6a3",
         "convokit_subreddit val calibration-half authors",
-        "w3a_reddit_luar_q5_slicemax-c0228f57",
+        "w3a_reddit_luar_q5_slicemax_auth-621179ac",
     ),
     "email": (
         "w3a_enron_v2_train-aa4c3c59-375f9185",
         "w3a_enron_v2_val-c8a1a926-375f9185",
         "enron_email val calibration-half authors (adaptation split, quote rules v2)",
-        "w3a_enron_v2_luar_q5_slicemax-df6db8b9",
+        "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
     ),
     "irc": (
         "w3a_ubuntu_train-96c3d34c-cb31e9ca",
         "x11_ubuntu_val-d2804431-cb31e9ca",
         "ubuntu_irc val calibration-half nicks",
-        "w3a_ubuntu_luar_q5_slicemax-8793f678",
+        "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
     ),
     "sms": (
         "w3a_reddit_train-833970de-728df6a3",
         "w3a_nus_val-cb82e57b-e8c5ee64",
         "nus_sms_corpus val calibration-half authors",
-        "w3a_nus_luar_q5_slicemax-e912aa73",
+        "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
     ),
 }
 

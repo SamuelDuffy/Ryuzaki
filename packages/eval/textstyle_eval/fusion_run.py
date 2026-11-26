@@ -145,8 +145,19 @@ def fit_policy(
     cal = ScoreCalibrator(method, population=population).fit(s_cal, cal_half["label"])  # type: ignore[arg-type]
     llr_cal = cal.log10_lr(s_cal)
     cal_slices: dict[str, Any] | None = None
+    # authors only for the author-counted rule, so earlier runs stay byte-identical
+    cal_authors = (
+        (cal_half["author_a"].to_numpy(), cal_half["author_b"].to_numpy())
+        if threshold_rank == "conformal_authors"
+        else None
+    )
     sup, inc = choose_thresholds(
-        llr_cal, cal_half["label"], max_fpr=max_fpr, max_fnr=max_fnr, rank=threshold_rank
+        llr_cal,
+        cal_half["label"],
+        max_fpr=max_fpr,
+        max_fnr=max_fnr,
+        rank=threshold_rank,
+        authors=cal_authors,
     )
     floor_sup, floor_inc = sup, inc
     if threshold_mode == "slice_max":
@@ -164,6 +175,7 @@ def fit_policy(
             min_slice_pos=min_slice_pos,
             rank=threshold_rank,
             floor=(sup, inc),
+            authors=None if cal_authors is None else (cal_authors[0][ok], cal_authors[1][ok]),
         )
     policy = DecisionPolicy(sup, inc, min_questioned, min_known, max_fpr, max_fnr, population)
 

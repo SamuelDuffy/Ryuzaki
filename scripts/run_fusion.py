@@ -38,7 +38,11 @@ def main() -> int:
         help="slice_max: one threshold pair meeting the targets in every gated-in "
         "known x questioned calibration cell (conservative)",
     )
-    ap.add_argument("--threshold-rank", default="empirical", choices=["empirical", "conformal"])
+    ap.add_argument(
+        "--threshold-rank",
+        default="empirical",
+        choices=["empirical", "conformal", "conformal_authors"],
+    )
     ap.add_argument("--min-slice-neg", type=int, default=20)
     ap.add_argument("--min-slice-pos", type=int, default=20)
     ap.add_argument("--artifacts", type=Path, default=Path("artifacts"))

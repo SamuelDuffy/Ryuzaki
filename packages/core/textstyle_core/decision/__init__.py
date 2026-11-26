@@ -67,7 +67,7 @@ class DecisionPolicy:
         return "INCONCLUSIVE", "evidence_between_thresholds"
 
 
-RankRule = Literal["empirical", "conformal"]
+RankRule = Literal["empirical", "conformal", "conformal_authors"]
 
 
 def _allowed_errors(rate: float, n: int, rank: RankRule) -> int:
@@ -87,14 +87,41 @@ def _allowed_errors(rate: float, n: int, rank: RankRule) -> int:
     raise ValueError(f"unknown rank rule {rank!r}")
 
 
-def _support(diff_sorted: npt.NDArray[np.float64], max_fpr: float, rank: RankRule) -> float:
-    allowed_fp = _allowed_errors(max_fpr, diff_sorted.size, rank)
+def _allowed(rate: float, n_pairs: int, n_authors: int | None, rank: RankRule) -> int:
+    """conformal_authors: pairs sharing an author are not independent (CLAUDE.md rule 7), so
+    the conformal count is taken over distinct AUTHORS and scaled back to pairs:
+    floor(a_authors * n_pairs / n_authors). With n_authors + 1 < 1 / rate this is 0 (the
+    threshold sits above every calibration error); with many authors it matches `conformal`."""
+    if rank != "conformal_authors":
+        return _allowed_errors(rate, n_pairs, rank)
+    if not n_authors:
+        raise ValueError("conformal_authors needs author ids")
+    a = _allowed_errors(rate, n_authors, "conformal")
+    return int(np.floor(a * n_pairs / n_authors))
+
+
+def _n_authors(*ids: npt.NDArray[np.str_]) -> int:
+    return int(np.unique(np.concatenate(ids)).size) if ids and ids[0].size else 0
+
+
+def _support(
+    diff_sorted: npt.NDArray[np.float64],
+    max_fpr: float,
+    rank: RankRule,
+    n_authors: int | None = None,
+) -> float:
+    allowed_fp = _allowed(max_fpr, diff_sorted.size, n_authors, rank)
     # strictly above all but `allowed_fp` different-author scores
     return float(np.nextafter(diff_sorted[diff_sorted.size - allowed_fp - 1], np.inf))
 
 
-def _inconsistent(same_sorted: npt.NDArray[np.float64], max_fnr: float, rank: RankRule) -> float:
-    allowed_fn = _allowed_errors(max_fnr, same_sorted.size, rank)
+def _inconsistent(
+    same_sorted: npt.NDArray[np.float64],
+    max_fnr: float,
+    rank: RankRule,
+    n_authors: int | None = None,
+) -> float:
+    allowed_fn = _allowed(max_fnr, same_sorted.size, n_authors, rank)
     # at or below at most `allowed_fn` same-author scores
     if allowed_fn < same_sorted.size:
         return float(np.nextafter(same_sorted[allowed_fn], -np.inf))
@@ -108,19 +135,25 @@ def choose_thresholds(
     max_fpr: float,
     max_fnr: float,
     rank: RankRule = "empirical",
+    authors: tuple[npt.ArrayLike, npt.ArrayLike] | None = None,
 ) -> tuple[float, float]:
     """(support, inconsistent) thresholds meeting the error targets on this calibration set.
 
     If the targets cannot both be met without crossing, the band collapses to the support
     threshold, so the inconsistent side never contradicts the FPR target.
+    authors: (author_a, author_b) per pair; required by rank="conformal_authors".
     """
     s = np.asarray(log10_lrs, dtype=np.float64)
     y = np.asarray(labels, dtype=np.int64)
     same, diff = np.sort(s[y == 1]), np.sort(s[y == 0])
     if same.size == 0 or diff.size == 0:
         raise ValueError("threshold selection needs both classes")
-    support = _support(diff, max_fpr, rank)
-    return support, min(_inconsistent(same, max_fnr, rank), support)
+    na_pos = na_neg = None
+    if authors is not None:
+        aa, ab = (np.asarray(x, dtype=str) for x in authors)
+        na_pos, na_neg = _n_authors(aa[y == 1]), _n_authors(aa[y == 0], ab[y == 0])
+    support = _support(diff, max_fpr, rank, na_neg)
+    return support, min(_inconsistent(same, max_fnr, rank, na_pos), support)
 
 
 SliceReport = dict[str, float | int | bool | None]
@@ -137,6 +170,7 @@ def choose_thresholds_by_slice(
     min_slice_pos: int,
     rank: RankRule = "conformal",
     floor: tuple[float, float] | None = None,
+    authors: tuple[npt.ArrayLike, npt.ArrayLike] | None = None,
 ) -> tuple[float, float, dict[str, SliceReport]]:
     """ONE (support, inconsistent) pair chosen to meet the targets in EVERY calibration slice.
 
@@ -164,7 +198,12 @@ def choose_thresholds_by_slice(
     keys = np.asarray(list(slices), dtype=str)
     if keys.size != s.size or y.size != s.size:
         raise ValueError("log10_lrs, labels and slices must have the same length")
-    support, inconsistent = choose_thresholds(s, y, max_fpr=max_fpr, max_fnr=max_fnr, rank=rank)
+    aa = ab = None
+    if authors is not None:
+        aa, ab = (np.asarray(x, dtype=str) for x in authors)
+    support, inconsistent = choose_thresholds(
+        s, y, max_fpr=max_fpr, max_fnr=max_fnr, rank=rank, authors=authors
+    )
     if floor is not None:
         support, inconsistent = max(support, floor[0]), min(inconsistent, floor[1])
     pooled_support = support
@@ -172,8 +211,14 @@ def choose_thresholds_by_slice(
     for key in sorted(set(keys.tolist())):
         m = keys == key
         neg, pos = np.sort(s[m & (y == 0)]), np.sort(s[m & (y == 1)])
-        sup_k = _support(neg, max_fpr, rank) if neg.size >= max(min_slice_neg, 1) else None
-        inc_k = _inconsistent(pos, max_fnr, rank) if pos.size >= max(min_slice_pos, 1) else None
+        na_neg = na_pos = None
+        if aa is not None and ab is not None:
+            na_neg = _n_authors(aa[m & (y == 0)], ab[m & (y == 0)])
+            na_pos = _n_authors(aa[m & (y == 1)])
+        sup_k = _support(neg, max_fpr, rank, na_neg) if neg.size >= max(min_slice_neg, 1) else None
+        inc_k = (
+            _inconsistent(pos, max_fnr, rank, na_pos) if pos.size >= max(min_slice_pos, 1) else None
+        )
         if sup_k is not None:
             support = max(support, sup_k)
         if inc_k is not None:
@@ -181,6 +226,8 @@ def choose_thresholds_by_slice(
         report[key] = {
             "n_neg": int(neg.size),
             "n_pos": int(pos.size),
+            "n_neg_authors": na_neg,
+            "n_pos_authors": na_pos,
             "support_log10_lr": sup_k,
             "inconsistent_log10_lr": inc_k,
         }

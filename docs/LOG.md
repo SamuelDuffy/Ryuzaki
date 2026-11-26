@@ -14,6 +14,28 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: stricter, author-counted thresholds (`docs/decisions/ADR-thresholds-authors.md`)
+- **Problem:** the thresholds for "SUPPORTS" counted calibration *pairs*. Email has about 40
+  pairs per condition but only 23 authors, and pairs sharing an author aren't independent.
+  On unseen authors, email with few messages gave 12% false matches (target 5%).
+- **Fix (your choice):** count *authors*, for every genre.
+  - Forum and IRC (100–195 authors): false matches fall slightly or by half; a few true
+    matches lost.
+  - **Email (23 authors): never gives the "SUPPORTS" label now. SMS (25 authors): only with
+    25+ messages per side.** Too few authors to certify a 5% false-match rate.
+  - The likelihood ratio and the validation table are still in every report. Only the
+    categorical label is withheld.
+- Acceptance through the API on the new profile (`profile-luar-4ca64b1d`):
+  - LRs equal the validated ones;
+  - all answers agree with the validated decisions (email 4/4, SMS 7/7);
+  - 0 false matches.
+- Real fix for email and SMS later: more calibration authors from another approved source.
+  The sealed test split is not touched.
+- Honesty note: the evaluation half prompted this change, so the sealed test is the real
+  check.
+
+---
+
 ## 2026-11-26: reports now show readable writing habits, but only ones proven to work (`experiments/notes/X16.md`)
 - **Test (X16):** for each genre, which of the 41 readable habits (capitals, apostrophes,
   punctuation, ellipses…) actually tell same-author from different-author pairs? Each habit
