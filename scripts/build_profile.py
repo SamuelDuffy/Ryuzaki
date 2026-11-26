@@ -79,12 +79,46 @@ def _latest(pattern: str) -> Path:
     return sorted(Path().glob(pattern), key=lambda p: p.stat().st_mtime)[-1]
 
 
+def style_feature_tables(report_path: Path) -> dict[str, dict[str, Any]]:
+    """Per register, the readable features to show (X16): chosen on the select half of the
+    validation authors AND confirmed on the held-out report half (AUC CI lower bound > 0.5)."""
+    body = json.loads(report_path.read_text())
+    out: dict[str, dict[str, Any]] = {}
+    for reg, r in body["registers"].items():
+        feats = []
+        for name, v in r["features"].items():
+            rep = v["report_half"]
+            ci = rep["ci"] or [None, None]
+            if not (v["selected"] and ci[0] is not None and ci[0] > 0.5):
+                continue
+            feats.append(
+                {
+                    "name": name,
+                    "statistic": v["statistic"],
+                    "auc": rep["auc"],
+                    "auc_ci": ci,
+                    "n_authors": rep["n_authors"],
+                    "population_quantiles": v["population_quantiles"],
+                    "within_q50": v["within_author_abs_diff_q50"],
+                    "within_q90": v["within_author_abs_diff_q90"],
+                }
+            )
+        feats.sort(key=lambda f: -f["auc"])
+        out[reg] = {
+            "source_analysis": str(report_path.parent),
+            "population_quantile_levels": r["population_quantile_levels"],
+            "features": feats,
+        }
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/models"))
     a = ap.parse_args()
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
+    style = style_feature_tables(_latest("artifacts/analyses/x16_feature_explain-*/report.json"))
     for reg, (train, val, population, reference) in REGISTERS.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
         ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
@@ -111,6 +145,7 @@ def main() -> None:
             "fitted": replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0]),
             "size_range": size_range,
             "case_validation": tables,
+            "style_features": style.get(reg),
         }
         meta_regs[reg] = {
             "train_run": train,
@@ -122,6 +157,7 @@ def main() -> None:
             "min_questioned_messages": fp.policy.min_questioned_messages,
             "size_range": size_range,
             "case_validation": tables,
+            "style_features": style.get(reg),
         }
     rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
     ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")

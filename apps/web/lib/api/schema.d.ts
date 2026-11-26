@@ -246,7 +246,7 @@ export interface components {
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1.2
+             * @default 1.3
              */
             schema_version: string;
             /**
@@ -273,6 +273,7 @@ export interface components {
             /** Limitations */
             limitations: string[];
             case_validation?: components["schemas"]["CaseValidation"] | null;
+            style_features?: components["schemas"]["StyleFeatures"] | null;
         };
         /** ComponentScore */
         ComponentScore: {
@@ -573,6 +574,56 @@ export interface components {
             n_messages: number;
             /** N Tokens */
             n_tokens: number;
+        };
+        /**
+         * StyleFeature
+         * @description One readable style habit, compared between the two sides. Illustration for the examiner,
+         *     not an input to the likelihood ratio.
+         */
+        StyleFeature: {
+            /** Name */
+            name: string;
+            /** Label */
+            label: string;
+            /** Units */
+            units: string;
+            /** Value Known */
+            value_known: number;
+            /** Value Questioned */
+            value_questioned: number;
+            /** Percentile Known */
+            percentile_known: number;
+            /** Percentile Questioned */
+            percentile_questioned: number;
+            /**
+             * Difference
+             * @enum {string}
+             */
+            difference: "similar" | "within_normal_variation" | "unusually_different";
+            /** Shared Unusual */
+            shared_unusual: boolean;
+            /** Validated Auc */
+            validated_auc: number;
+            /** Validated Auc Ci Lower */
+            validated_auc_ci_lower: number;
+            /** Validated Auc Ci Upper */
+            validated_auc_ci_upper: number;
+            /** Validated N Authors */
+            validated_n_authors: number;
+        };
+        /**
+         * StyleFeatures
+         * @description Readable features confirmed on held-out validation authors for this genre.
+         */
+        StyleFeatures: {
+            /** Writing Register */
+            writing_register: string;
+            /** Source Analysis */
+            source_analysis: string;
+            /** Features */
+            features: components["schemas"]["StyleFeature"][];
+            /** Note */
+            note: string;
         };
         /**
          * ValidatedRate

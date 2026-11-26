@@ -10,6 +10,7 @@ export type ComponentScore = Schemas["ComponentScore"];
 export type ComparisonReport = Schemas["ComparisonReport"];
 export type CaseValidation = Schemas["CaseValidation"];
 export type ValidatedRate = Schemas["ValidatedRate"];
+export type StyleFeatures = Schemas["StyleFeatures"];
 export type ReportResponse = Schemas["ReportResponse"];
 export type JobStatus = Schemas["JobStatusResponse"];
 export type ParsePreviewResponse = Schemas["ParsePreviewResponse"];

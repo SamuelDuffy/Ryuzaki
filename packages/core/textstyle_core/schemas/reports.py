@@ -6,9 +6,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1.2"
+REPORT_SCHEMA_VERSION = "1.3"
 # 1.1: + optional log10_likelihood_ratio (2026-11-25)
 # 1.2: + optional case_validation (2026-11-25, approved by the owner)
+# 1.3: + optional style_features (2026-11-26, approved by the owner)
 
 Decision = Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
 
@@ -102,6 +103,45 @@ class CaseValidation(BaseModel):
     note: str
 
 
+DifferenceAssessment = Literal["similar", "within_normal_variation", "unusually_different"]
+
+
+class StyleFeature(BaseModel):
+    """One readable style habit, compared between the two sides. Illustration for the examiner,
+    not an input to the likelihood ratio."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    units: str = Field(min_length=1)
+    value_known: float
+    value_questioned: float
+    percentile_known: float = Field(ge=0.0, le=100.0)
+    """Where the value sits in the reference population (0-100)."""
+    percentile_questioned: float = Field(ge=0.0, le=100.0)
+    difference: DifferenceAssessment
+    """Against same-author pairs in validation: similar (<= median difference within one
+    writer), within_normal_variation (<= 90th percentile), unusually_different (above it)."""
+    shared_unusual: bool
+    """Both sides in the same 10% tail of the reference population and not unusually different."""
+    validated_auc: float = Field(ge=0.0, le=1.0)
+    validated_auc_ci_lower: float = Field(ge=0.0, le=1.0)
+    validated_auc_ci_upper: float = Field(ge=0.0, le=1.0)
+    validated_n_authors: int = Field(ge=1)
+
+
+class StyleFeatures(BaseModel):
+    """Readable features confirmed on held-out validation authors for this genre."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    writing_register: str = Field(min_length=1)
+    source_analysis: str = Field(min_length=1)
+    features: list[StyleFeature]
+    note: str
+
+
 class ComparisonReport(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -120,6 +160,8 @@ class ComparisonReport(BaseModel):
     limitations: list[str]
     case_validation: CaseValidation | None = None
     """Validation performance under the case's conditions (schema 1.2); None if unavailable."""
+    style_features: StyleFeatures | None = None
+    """Readable style habits compared (schema 1.3); illustration only, not the LR's basis."""
 
     @model_validator(mode="after")
     def _check_semantics(self) -> ComparisonReport:

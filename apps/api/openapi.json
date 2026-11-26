@@ -770,7 +770,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.2"
+            "default": "1.3"
           },
           "decision": {
             "type": "string",
@@ -858,6 +858,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CaseValidation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "style_features": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleFeatures"
               },
               {
                 "type": "null"
@@ -1731,6 +1741,135 @@
           "n_tokens"
         ],
         "title": "SpeakerSummary"
+      },
+      "StyleFeature": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Label"
+          },
+          "units": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Units"
+          },
+          "value_known": {
+            "type": "number",
+            "title": "Value Known"
+          },
+          "value_questioned": {
+            "type": "number",
+            "title": "Value Questioned"
+          },
+          "percentile_known": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentile Known"
+          },
+          "percentile_questioned": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Percentile Questioned"
+          },
+          "difference": {
+            "type": "string",
+            "enum": [
+              "similar",
+              "within_normal_variation",
+              "unusually_different"
+            ],
+            "title": "Difference"
+          },
+          "shared_unusual": {
+            "type": "boolean",
+            "title": "Shared Unusual"
+          },
+          "validated_auc": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc"
+          },
+          "validated_auc_ci_lower": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc Ci Lower"
+          },
+          "validated_auc_ci_upper": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Validated Auc Ci Upper"
+          },
+          "validated_n_authors": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Validated N Authors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "label",
+          "units",
+          "value_known",
+          "value_questioned",
+          "percentile_known",
+          "percentile_questioned",
+          "difference",
+          "shared_unusual",
+          "validated_auc",
+          "validated_auc_ci_lower",
+          "validated_auc_ci_upper",
+          "validated_n_authors"
+        ],
+        "title": "StyleFeature",
+        "description": "One readable style habit, compared between the two sides. Illustration for the examiner,\nnot an input to the likelihood ratio."
+      },
+      "StyleFeatures": {
+        "properties": {
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "source_analysis": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Analysis"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/StyleFeature"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "writing_register",
+          "source_analysis",
+          "features",
+          "note"
+        ],
+        "title": "StyleFeatures",
+        "description": "Readable features confirmed on held-out validation authors for this genre."
       },
       "ValidatedRate": {
         "properties": {

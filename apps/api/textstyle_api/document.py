@@ -13,7 +13,7 @@ from __future__ import annotations
 from html import escape
 from typing import TYPE_CHECKING, Any
 
-from textstyle_core.schemas import CaseValidation, QualityReport, ValidatedRate
+from textstyle_core.schemas import CaseValidation, QualityReport, StyleFeatures, ValidatedRate
 
 if TYPE_CHECKING:
     from .sessions import Job
@@ -111,6 +111,28 @@ pairs with {cv.condition_known_messages} known and {cv.condition_questioned_mess
 same-author pairs is a false exclusion. Cllr {cllr} (0 = perfect, 1 = uninformative). {_e(cv.note)}</p>"""
 
 
+_DIFF = {
+    "similar": "similar",
+    "within_normal_variation": "within normal variation for one writer",
+    "unusually_different": "unusually different for one writer",
+}
+
+
+def _style(sf: StyleFeatures | None) -> str:
+    if sf is None:
+        return "<p>No readable feature has been confirmed on held-out validation authors for this kind of writing, or the comparison was not scored.</p>"
+    rows = "".join(
+        f"<tr><th scope='row'>{_e(f.label)}{' <em>(shared unusual habit)</em>' if f.shared_unusual else ''}<br><span class='small'>{_e(f.units)}</span></th>"
+        f"<td>{f.value_known:.2f} ({f.percentile_known:.0f})</td><td>{f.value_questioned:.2f} ({f.percentile_questioned:.0f})</td>"
+        f"<td>{_e(_DIFF[f.difference])}</td><td>{f.validated_auc:.2f} ({f.validated_auc_ci_lower:.2f} to {f.validated_auc_ci_upper:.2f}; {f.validated_n_authors} authors)</td></tr>"
+        for f in sf.features
+    )
+    return f"""<table><thead><tr><th>Habit</th><th>Known (percentile)</th><th>Questioned (percentile)</th>
+<th>Difference</th><th>Validated AUC</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="small">Percentile = position among reference {_e(sf.writing_register)} writers. Difference is judged against
+same-author validation pairs. Source: <code>{_e(sf.source_analysis)}</code>. {_e(sf.note)}</p>"""
+
+
 def _quality(q: QualityReport) -> str:
     warns = ", ".join(q.warnings) or "none"
     return (
@@ -194,20 +216,22 @@ Analysis: {_e(job.created_at.isoformat())} · This document exported: {_e(export
 
 <h2>4. Validation under this case's conditions</h2>{_validation(r.case_validation)}
 
-<h2>5. Method and versions</h2>
+<h2>5. Readable style habits (illustration only)</h2>{_style(r.style_features)}
+
+<h2>6. Method and versions</h2>
 <ul><li>Model profile: <code>{_e(job.model_profile)}</code>, version <code>{_e(job.model_version)}</code></li>{versions}
 <li>Report schema {_e(r.schema_version)}; service <code>{_e(code_version)}</code></li></ul>
 <p>Scores:</p><ul>{comps}</ul>
 
-<h2>6. Limitations</h2><ul>{limitations}</ul>
+<h2>7. Limitations</h2><ul>{limitations}</ul>
 
-<h2>7. Integrity</h2>
+<h2>8. Integrity</h2>
 <ul><li>Report SHA-256 (canonical JSON of the result): <code>{_e(job.report_sha256)}</code></li>
 <li>Audit-trail entry SHA-256: <code>{_e(job.audit_entry_sha256)}</code></li></ul>
 <p class="small">The audit trail is hash-chained: any edit, removal or reordering of entries is detected by
 <code>scripts/verify_audit_log.py</code>. The entry above records the evidence hashes, the versions and this result.</p>
 
-<h2>8. Examiner's declaration</h2>
+<h2>9. Examiner's declaration</h2>
 <p>I have reviewed the inputs, the result, the validation performance for these conditions and the limitations
 above. The interpretation of this result in the context of the case is my own.</p>
 <table class="sig"><tbody><tr><th scope="row" style="width:25%">Name</th><td>{_e(job.examiner or "")}</td></tr>

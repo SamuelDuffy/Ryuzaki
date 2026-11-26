@@ -14,6 +14,29 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: reports now show readable writing habits, but only ones proven to work (`experiments/notes/X16.md`)
+- **Test (X16):** for each genre, which of the 41 readable habits (capitals, apostrophes,
+  punctuation, ellipses…) actually tell same-author from different-author pairs? Each habit
+  had to pass on one half of the validation authors and be confirmed on the other half.
+- **Result:**
+  - SMS: 9 habits confirmed (best: dropping apostrophes, AUC 0.76).
+  - IRC: 8; forum: 3.
+  - **Email: none**, because there are too few validation authors to confirm.
+  - Some habits that looked good on one half didn't hold on the other, so the confirmation
+    step matters.
+- **In the report** (schema 1.3, approved), for each confirmed habit:
+  - both sides' values and how common each is among reference writers;
+  - whether the difference is normal for one writer;
+  - its validated reliability;
+  - "shared unusual habit" flags.
+  - Clearly labelled as illustration, not what the likelihood ratio is computed from.
+- Example: a held-out different-author SMS pair that the model leaned on slightly (no
+  conclusion) showed 4 of 8 habits unusually different. One example only, not a measured
+  benefit.
+- `make check`: 581 tests pass.
+
+---
+
 ## 2026-11-25: a report an examiner can sign, and a tamper-evident audit trail (`docs/notes/audit-report.md`)
 - **Evidence fingerprints:** every comparison now records a SHA-256 fingerprint of each
   uploaded file, so anyone can check that the analysed files are the ones in evidence.

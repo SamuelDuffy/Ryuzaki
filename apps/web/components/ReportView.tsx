@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiBaseUrl, errorText } from "@/lib/api/client";
-import type { CaseValidation, ReportResponse, ValidatedRate } from "@/lib/api/types";
+import type { CaseValidation, ReportResponse, StyleFeatures, ValidatedRate } from "@/lib/api/types";
 import { basePath, clientFor, type Mode } from "@/lib/mode";
 import { DECISION_DISPLAY, SEMANTICS_LABEL } from "@/lib/semantics";
 import { QualityCard } from "./QualityCard";
@@ -88,6 +88,67 @@ function CaseValidationCard({ cv }: { cv: CaseValidation | null | undefined }) {
             Errors: &quot;Supports&quot; on different-author pairs is a false match; &quot;Inconsistent&quot; on
             same-author pairs is a false exclusion. Cllr {cv.cllr === null || cv.cllr === undefined ? "unavailable" : `${cv.cllr.toFixed(2)} bits`}{" "}
             (0 is perfect, 1 is uninformative). {cv.note}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const DIFFERENCE_TEXT = {
+  similar: "similar",
+  within_normal_variation: "within normal variation for one writer",
+  unusually_different: "unusually different for one writer",
+} as const;
+
+function StyleFeaturesCard({ sf }: { sf: StyleFeatures | null | undefined }) {
+  return (
+    <section className="card" aria-labelledby="sf-h">
+      <h3 id="sf-h">Readable style habits (illustration)</h3>
+      {sf === null || sf === undefined ? (
+        <p data-testid="style-features">
+          <strong>Unavailable.</strong> No readable feature has been confirmed on held-out validation authors for this
+          kind of writing, or the comparison was not scored.
+        </p>
+      ) : (
+        <div data-testid="style-features">
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Habit</th>
+                  <th scope="col">Known (percentile)</th>
+                  <th scope="col">Questioned (percentile)</th>
+                  <th scope="col">Difference</th>
+                  <th scope="col">Validated AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sf.features.map((f) => (
+                  <tr key={f.name}>
+                    <th scope="row">
+                      {f.label}
+                      {f.shared_unusual && <span className="tag">shared unusual habit</span>}
+                    </th>
+                    <td>
+                      {f.value_known.toFixed(2)} ({f.percentile_known.toFixed(0)})
+                    </td>
+                    <td>
+                      {f.value_questioned.toFixed(2)} ({f.percentile_questioned.toFixed(0)})
+                    </td>
+                    <td>{DIFFERENCE_TEXT[f.difference]}</td>
+                    <td>
+                      {f.validated_auc.toFixed(2)} ({f.validated_auc_ci_lower.toFixed(2)}–{f.validated_auc_ci_upper.toFixed(2)},{" "}
+                      {f.validated_n_authors} authors)
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint">
+            Values are {sf.features[0]?.units ?? "rates"} (see each habit); the percentile is where the value sits among
+            reference {sf.writing_register} writers. {sf.note}
           </p>
         </div>
       )}
@@ -222,6 +283,8 @@ export function ReportView({ mode, jobId }: { mode: Mode; jobId: string }) {
       </section>
 
       <CaseValidationCard cv={r.case_validation} />
+
+      <StyleFeaturesCard sf={r.style_features} />
 
       <section className="card" aria-labelledby="evidence-h">
         <h3 id="evidence-h">Evidence and integrity</h3>

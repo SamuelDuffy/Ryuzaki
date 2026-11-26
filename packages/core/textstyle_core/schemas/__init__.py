@@ -20,6 +20,8 @@ from .reports import (
     OutcomeRates,
     QualityReport,
     ScoreSemantics,
+    StyleFeature,
+    StyleFeatures,
     ValidatedRate,
 )
 
@@ -51,6 +53,8 @@ __all__ = [
     "ScoreSemantics",
     "Scorer",
     "Split",
+    "StyleFeature",
+    "StyleFeatures",
     "ValidatedRate",
     "Window",
 ]

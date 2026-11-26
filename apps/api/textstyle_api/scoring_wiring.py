@@ -32,7 +32,10 @@ from textstyle_core.schemas import (
     Message,
     QualityReport,
     Scorer,
+    StyleFeatures,
 )
+
+from .explain import compare_style
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
 
@@ -135,6 +138,7 @@ class LuarPipeline:
         population: str | None = None,
         extra: list[str] | None = None,
         case_validation: dict[str, Any] | None = None,
+        style_features: StyleFeatures | None = None,
     ) -> ComparisonReport:
         return ComparisonReport(
             decision=decision,
@@ -149,6 +153,7 @@ class LuarPipeline:
             case_validation=None
             if case_validation is None
             else CaseValidation.model_validate(case_validation),
+            style_features=style_features,
         )
 
     def __call__(
@@ -237,6 +242,8 @@ class LuarPipeline:
         # Validation performance under this case's conditions (schema 1.2); profiles built
         # before 1.2 have no tables, which leaves the field empty.
         cv = lookup(pol.get("case_validation") or [], len(ca.messages), len(cb.messages))
+        # Readable habits confirmed for this genre (schema 1.3, X16); illustration only.
+        sf = compare_style(pol.get("style_features"), register, ca, cb)
         return self._report(
             decision,
             reason,
@@ -247,6 +254,7 @@ class LuarPipeline:
             population=fitted.policy.population,
             extra=notes,
             case_validation=cv,
+            style_features=sf,
         )
 
 
