@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: why the method goes wrong (W3-E, `docs/failure_analysis.md`)
+Validation data only.
+- **Forum false matches are mostly about topic.** Different people in the same hobby
+  subreddit are wrongly matched 7.4% of the time, against 1.5% for random pairs.
+  - The errors cluster on a few "generic-sounding" writers: one author is in 8 of 24 errors.
+  - Their readable habits look alike too, so the habit table doesn't catch these.
+- **IRC false exclusions are short samples on a different subject.** 14 of 27 errors are at
+  10 known / 5 questioned messages; the two samples share few words, and the person's habits
+  really differed between them. Not time drift.
+- Next (proposed): a validated topic-overlap warning in the report.
+
+---
+
 ## 2026-11-26: W4-B docs: README, model card, demo script
 - `README.md` rewritten:
   - sealed test table (every number linked to its artifact);

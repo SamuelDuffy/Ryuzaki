@@ -1,0 +1,231 @@
+{
+ "decisions": {
+  "different_author": {
+   "INCONCLUSIVE": 107,
+   "INCONSISTENT": 475,
+   "SUPPORTS": 24
+  },
+  "same_author": {
+   "INCONCLUSIVE": 47,
+   "INCONSISTENT": 2,
+   "SUPPORTS": 297
+  }
+ },
+ "false_inconsistent": {
+  "by_condition": {
+   "10x10": 1,
+   "10x5": 1
+  },
+  "correct_positives": {
+   "link_share": {
+    "median": 0.05,
+    "q75": 0.12
+   },
+   "llr": {
+    "median": 1.3357527419753157,
+    "q75": 1.806662258509523
+   },
+   "median_tokens_a": {
+    "median": 30.0,
+    "q75": 42.0
+   },
+   "median_tokens_b": {
+    "median": 28.5,
+    "q75": 44.0
+   },
+   "n_authors": 100,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_pairs": 344,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 7.9802054398148154,
+    "q75": 16.17263888888889
+   },
+   "topic_jaccard": {
+    "median": 0.1111111111111111,
+    "q75": 0.15281634855993326
+   }
+  },
+  "errors": {
+   "link_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "llr": {
+    "median": -0.9980982185552406,
+    "q75": -0.9266898302919426
+   },
+   "median_tokens_a": {
+    "median": 18.0,
+    "q75": 18.0
+   },
+   "median_tokens_b": {
+    "median": 13.75,
+    "q75": 13.875
+   },
+   "n_authors": 1,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 1.0,
+    "q75": 1.0
+   },
+   "n_pairs": 2,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 2.829965277777778,
+    "q75": 2.922896412037037
+   },
+   "topic_jaccard": {
+    "median": 0.09021857923497267,
+    "q75": 0.09844262295081968
+   }
+  }
+ },
+ "false_supports": {
+  "by_condition": {
+   "10x10": 4,
+   "10x5": 7,
+   "25x25": 9,
+   "25x5": 4
+  },
+  "by_stratum": {
+   "negative_length_matched": 7,
+   "negative_random": 3,
+   "negative_same_topic": 14
+  },
+  "correct_negatives": {
+   "link_share": {
+    "median": 0.06,
+    "q75": 0.12
+   },
+   "llr": {
+    "median": -1.9653164664489204,
+    "q75": -0.974135621932512
+   },
+   "median_tokens_a": {
+    "median": 29.0,
+    "q75": 40.0
+   },
+   "median_tokens_b": {
+    "median": 26.75,
+    "q75": 40.0
+   },
+   "n_authors": 100,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 1.0,
+    "q75": 1.0
+   },
+   "n_pairs": 582,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 17.371715856481483,
+    "q75": 28.004658564814818
+   },
+   "topic_jaccard": {
+    "median": 0.07870531763696334,
+    "q75": 0.11149254583880733
+   }
+  },
+  "distinct_author_pairs": 16,
+  "errors": {
+   "link_share": {
+    "median": 0.04,
+    "q75": 0.07
+   },
+   "llr": {
+    "median": 0.8309936307724921,
+    "q75": 1.0166455979626277
+   },
+   "median_tokens_a": {
+    "median": 32.5,
+    "q75": 53.0
+   },
+   "median_tokens_b": {
+    "median": 44.0,
+    "q75": 63.5
+   },
+   "n_authors": 23,
+   "n_habits_shared_unusual": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "n_habits_unusually_different": {
+    "median": 0.0,
+    "q75": 1.0
+   },
+   "n_pairs": 24,
+   "quote_share": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "shared_line_share_b": {
+    "median": 0.0,
+    "q75": 0.0
+   },
+   "time_gap_days": {
+    "median": 20.976232638888888,
+    "q75": 29.777330729166668
+   },
+   "topic_jaccard": {
+    "median": 0.1121320195853231,
+    "q75": 0.15604925374926454
+   }
+  },
+  "most_frequent_author_count": 8,
+  "stratum_base": {
+   "negative_length_matched": 220,
+   "negative_random": 198,
+   "negative_same_topic": 188
+  }
+ },
+ "profile": "profile-luar-4ca64b1d.pkl",
+ "reference_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+ "register": "forum",
+ "spearman_llr_vs_descriptor_negatives": {
+  "link_share": 0.0387779189865003,
+  "median_tokens_a": 0.08066313570525874,
+  "median_tokens_b": 0.20047877133768371,
+  "n_habits_shared_unusual": 0.02342276076439485,
+  "n_habits_unusually_different": -0.09725001952233579,
+  "quote_share": null,
+  "shared_line_share_b": null,
+  "time_gap_days": 0.02434096263467742,
+  "topic_jaccard": 0.1314088783772843
+ },
+ "split": "val (evaluation half of the reference run)"
+}
