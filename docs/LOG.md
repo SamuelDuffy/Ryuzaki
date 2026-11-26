@@ -14,6 +14,23 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: FROZEN for the sealed test (W4-A); owner confirmed
+- Frozen: `profile-luar-4ca64b1d`.
+  - LUAR, pinned revision f1db5025.
+  - Platt calibration with message-count terms, per genre.
+  - Author-counted thresholds (log10 LR support / inconsistent): forum 0.59 / −0.66,
+    IRC 0.72 / −0.63, email 1.42 / −1.24, SMS 1.46 / −1.54.
+  - At least 5 questioned messages; register gate 0.7; AI gate per genre.
+- Primary metric (predeclared): TPR at FPR ≤ 5% of the calibrated LR against the hardest
+  different-author pairs (forum same topic, email same conversation, SMS/IRC length-matched);
+  1% exploratory.
+- Evaluation code was committed before any test data was read: `scripts/w4a_sealed_apply.py`,
+  `experiments/configs/w4a_sealed_*.yaml` (da730de, ac9b89b).
+- Rule from here: nothing is tuned on the sealed results; any later change to the model,
+  thresholds or gates needs a new frozen profile and makes these results stale.
+
+---
+
 ## 2026-11-26: stricter, author-counted thresholds (`docs/decisions/ADR-thresholds-authors.md`)
 - **Problem:** the thresholds for "SUPPORTS" counted calibration *pairs*. Email has about 40
   pairs per condition but only 23 authors, and pairs sharing an author aren't independent.
