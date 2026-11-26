@@ -1,0 +1,53 @@
+{
+ "cutoff": 0.0830601092896175,
+ "cutoff_rule": "90% quantile of calibration-half different-author overlap",
+ "eval": {
+  "false_supports_not_warned": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "denominator": 252,
+   "n_authors": 22,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "false_supports_warned": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "denominator": 70,
+   "n_authors": 19,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "n_false_supports": 0,
+  "share_of_false_supports_warned": null,
+  "share_of_true_supports_warned": 0.8636363636363636,
+  "warning_rate_different_author": {
+   "ci": [
+    0.12498658798283263,
+    0.30258521576313685
+   ],
+   "denominator": 322,
+   "n_authors": 22,
+   "numerator": 70,
+   "value": 0.21739130434782608
+  },
+  "warning_rate_same_author": {
+   "ci": [
+    0.28258461750137587,
+    0.47096774193548385
+   ],
+   "denominator": 316,
+   "n_authors": 22,
+   "numerator": 116,
+   "value": 0.3670886075949367
+  }
+ },
+ "n_cal_negative_pairs": 453,
+ "profile": "profile-luar-4ca64b1d.pkl",
+ "reference_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+ "register": "sms"
+}

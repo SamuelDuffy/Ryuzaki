@@ -1,0 +1,53 @@
+{
+ "cutoff": 0.14694317022016354,
+ "cutoff_rule": "90% quantile of calibration-half different-author overlap",
+ "eval": {
+  "false_supports_not_warned": {
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "denominator": 155,
+   "n_authors": 18,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "false_supports_warned": {
+   "ci": [
+    null,
+    null
+   ],
+   "denominator": 11,
+   "n_authors": 9,
+   "numerator": 0,
+   "value": 0.0
+  },
+  "n_false_supports": 0,
+  "share_of_false_supports_warned": null,
+  "share_of_true_supports_warned": null,
+  "warning_rate_different_author": {
+   "ci": [
+    0.0,
+    0.14168191056910567
+   ],
+   "denominator": 166,
+   "n_authors": 18,
+   "numerator": 11,
+   "value": 0.06626506024096386
+  },
+  "warning_rate_same_author": {
+   "ci": [
+    0.1953125,
+    0.36428571428571427
+   ],
+   "denominator": 132,
+   "n_authors": 18,
+   "numerator": 37,
+   "value": 0.2803030303030303
+  }
+ },
+ "n_cal_negative_pairs": 224,
+ "profile": "profile-luar-4ca64b1d.pkl",
+ "reference_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+ "register": "email"
+}

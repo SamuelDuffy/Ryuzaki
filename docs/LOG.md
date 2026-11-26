@@ -14,6 +14,18 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: a topic warning, tested before shipping (`experiments/notes/X18.md`)
+- **Forum:** when the two sides share unusually many content words, different people are
+  wrongly matched 14% of the time, against 3% otherwise (validation, held-out half).
+- **IRC:** a weak effect. **Email and SMS:** can't be measured (no false matches at all).
+- The warning also fires on many true matches, since people write about the same things. So
+  it's a caution about the relevant population ("if the alternative writers share the
+  subject, the risk is higher"), not a verdict.
+- It will go into the next profile rebuild, so the sealed-tested profile stays as it is.
+- PR #1 merged into main; new work is on branch `w5-larger-known-sizes`.
+
+---
+
 ## 2026-11-26: does more text help? Yes, up to about 100–250 messages (`experiments/notes/X17.md`)
 - Your question: would 1,000 vs 1,000 messages be easier than 100 vs 100?
 - Tested on train/val authors only, with known text growing from 25 to 1,000 messages:
