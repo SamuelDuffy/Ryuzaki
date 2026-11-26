@@ -1,0 +1,15 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 47,
+ "n_pairs": 3558,
+ "pair_manifest_shortfalls": {
+  "test:k25:positive_random": 12,
+  "test:k50:negative_length_matched": 12,
+  "test:k50:negative_random": 12,
+  "test:k50:positive_random": 42,
+  "val:k10:negative_length_matched": 1,
+  "val:k50:positive_random": 24
+ },
+ "run_id": "w4a_sealed_sms-0a6b2094-7819cb95",
+ "split": "test"
+}

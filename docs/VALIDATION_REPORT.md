@@ -1,9 +1,28 @@
-# TextStyle: method validation report (DRAFT, validation data only)
+# TextStyle: method validation report
 
-Status: **DRAFT, 2026-11-24.** Every number below comes from the validation splits. The sealed
-test splits have **not** been run. Treat this as a description of the method's behaviour on
-held-out validation authors, not a final performance claim. Every figure cites the artifact it
-was read from (rule 3). Charts are in `docs/figures/`.
+Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0).
+Sections 1–6 still describe validation-split behaviour (DRAFT of 2026-11-24, with the run-5
+thresholds since replaced by author-counted ones; see ADR-thresholds-authors). Every figure
+cites the artifact it was read from (rule 3). Charts are in `docs/figures/`.
+
+## 0. Sealed test results (final for this profile; `docs/notes/W4-A.md`)
+Unseen test authors; predeclared primary metric = TPR at FPR ≤ 5% of the calibrated LR
+against the hardest different-author pairs. Author-grouped 95% CIs.
+
+| Genre | Test authors | TPR @ FPR ≤ 5% | ROC-AUC | Highest false-SUPPORTS rate (condition) |
+|---|---|---|---|---|
+| Forum (Reddit)* | 200 | 0.857 [0.763, 0.929] | 0.985 | 4.3% [1.8, 7.8] (10 known × 5 questioned) |
+| Email (Enron) | 41 | 0.793 [0.558, 0.893] | 0.948 | 0% (upper bound 8.6%) |
+| IRC (Ubuntu) | 386 | 0.733 [0.667, 0.795] | 0.948 | 2.5% [0.8, 4.7] (25 × 25) |
+| SMS (NUS) | 47 | 0.656 [0.482, 0.840] | 0.943 | 1.1% [0, 5.2] (10 × 5) |
+
+\* Possible pretraining overlap (Reddit for LUAR).
+
+- The thresholds are strict where calibration authors are few. True SUPPORTS: email 0–11%,
+  SMS 2–52%; the LR is reported in every case.
+- False exclusions: IRC 10 × 5 and 10 × 10 at 4.4% [2.3, 6.5].
+- Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json` and
+  `artifacts/runs/w4a_sealed_*`.
 
 ## 1. What the method claims, and what it does not
 - **Claim:** given two collections of messages, it reports whether their *writing style* is
@@ -122,12 +141,12 @@ both sides, which produces false matches.**
 5. Report the error rates above, with their sample sizes, alongside any conclusion.
 
 ## 7. Open items before this report can be final
-- [ ] Run the sealed test splits, once and with frozen settings.
+- [x] Run the sealed test splits, once and with frozen settings (2026-11-26, section 0).
 - [x] X10: the effect of AI-assisted writing measured (above). [ ] Test other generators, and partial human edits.
-- [ ] Wire the register and AI-text gates into the decision policy; per-genre AI-gate thresholds.
+- [x] Wire the register and AI-text gates into the decision policy; per-genre AI-gate thresholds.
 - [ ] Automate the register- and genre-mismatch check (→ INCONCLUSIVE).
 - [ ] Larger evaluation populations: Ubuntu IRC (X11 done: 386 nicks, LUAR 0.994 at 25 vs 25; W3-A calibration still to do) and the Aston 100 Idiolects corpus
   (the owner must apply for access).
-- [ ] Explanations: which features drove each conclusion.
+- [x] Explanations: readable habits confirmed per genre (X16; illustration, not the LR basis).
 - [ ] Possible pretraining overlap: Reddit for LUAR, Wikipedia and blogs for RoBERTa-family
   models. A sealed, never-published test set would remove this doubt.

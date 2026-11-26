@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w4a_sealed_forum-441f695e-728df6a3",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 12416,
+     "misses": 0
+    }
+   ],
+   "n_pairs": 6208,
+   "p50_ms": 0.12783287093043327,
+   "p95_ms": 0.3712602076120674,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

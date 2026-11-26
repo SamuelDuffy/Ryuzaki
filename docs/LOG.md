@@ -14,6 +14,26 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: SEALED TEST RESULTS, final for this profile (`docs/notes/W4-A.md`)
+- Run once on unseen test authors with the frozen profile.
+- Primary metric: how many same-author pairs are found while at most 5% of the hardest
+  different-author pairs are wrongly matched.
+  - forum **86%** [76–93] (200 authors; possible Reddit pretraining overlap);
+  - email **79%** [56–89] (41);
+  - IRC **73%** [67–79] (386);
+  - SMS **66%** [48–84] (47).
+- **False matches with the deployed thresholds** stay under the 5% target in every genre and
+  message count: forum 1.7–4.3%, IRC 0.6–2.5%, email 0, SMS ≤ 1.1%.
+  - Only forum with 10 known / 5 questioned messages has a CI reaching above 5% (up to 7.8%).
+- The cost of the strict thresholds: the categorical "SUPPORTS" is rare for email (0–11% of
+  true pairs) and SMS (2–52%). The likelihood ratio carries those cases.
+- Short IRC samples wrongly exclude the true author 4.4% of the time, close to the 5% target.
+- Restart, recorded: the first attempt crashed on a labelling bug before producing a
+  verifiable run; it was fixed and rerun with identical inputs, and the incomplete output was
+  quarantined unopened.
+
+---
+
 ## 2026-11-26: FROZEN for the sealed test (W4-A); owner confirmed
 - Frozen: `profile-luar-4ca64b1d`.
   - LUAR, pinned revision f1db5025.
