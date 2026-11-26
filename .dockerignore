@@ -1,0 +1,13 @@
+# Never send evidence, datasets, models or local state into a build context.
+data/
+artifacts/runs/*/predictions*
+**/node_modules
+**/.next
+.venv
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+.git
+.claude
+*.log

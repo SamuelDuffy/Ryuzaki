@@ -1,0 +1,49 @@
+# Offline install (evidence never leaves the machine)
+
+For examiners and firms that can't upload evidence to a third-party service. The API and web
+UI run in two local containers. The style model is baked into the image, and the model hub
+is forced offline at runtime (`HF_HUB_OFFLINE=1`). The ports are published on `127.0.0.1`
+only, so other machines on the network can't reach them.
+
+## What you need
+- Docker (Desktop or Engine) with Compose.
+- A built profile bundle (`data/models/profile-luar-<hash>.pkl`). It's built from the
+  validation datasets with `scripts/build_profile.py`. The bundle isn't in git because its
+  gate vocabularies contain text fragments; distribute it separately, by a trusted route.
+  The sealed-tested profile is `profile-luar-4ca64b1d`; its metadata is
+  `artifacts/models/profile-luar-4ca64b1d.json`.
+
+## Run
+```bash
+PROFILE=./data/models/profile-luar-4ca64b1d.pkl \
+TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+  docker compose up --build
+```
+- Web UI: http://localhost:3000/compare (the demo, with no model, is at `/demo/compare`).
+- API: http://localhost:8000/docs; `GET /v1/models` lists the `luar` profile when the
+  bundle loaded.
+- Building needs internet once, to fetch base images, Python packages and the pinned LUAR
+  weights. Running doesn't.
+
+## Audit trail
+- Written to the `audit` Docker volume (`/audit/audit.jsonl` in the API container).
+- Verify it:
+  ```bash
+  docker exec ryuzaki-api-1 uv run --no-sync python scripts/verify_audit_log.py /audit/audit.jsonl
+  ```
+  To keep a copy outside Docker: `docker cp ryuzaki-api-1:/audit/audit.jsonl .`
+  (Container names follow the folder name; `docker ps` shows them.)
+- Note the latest `entry_sha256` in the case file from time to time. The log shows
+  tampering but doesn't prevent it.
+
+## Limits
+- The image is built for the building machine's CPU architecture. An Apple-silicon build
+  runs on ARM machines; build on an x86 machine for x86. Keep `TORCH_VERSION` in
+  `docker/api.Dockerfile` equal to the torch version in `uv.lock`.
+- CPU inference only (torch's CPU build, same version as `uv.lock`; the GPU stack is left
+  out, which makes the API image about 0.8 GB instead of 7.5 GB). About 5 s for a typical
+  comparison on a laptop.
+- Verified 2026-11-26 on Apple silicon: a held-out SMS pair through the containers gave the
+  same log10 LR as the validated run, to all digits; the audit chain verified inside the
+  container.
+- No user accounts: anyone who can open `localhost` on that machine can use it.

@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26: offline install, evidence stays on the machine (`docs/OFFLINE.md`)
+- `docker compose up` runs the API and web UI locally:
+  - the style model is baked in and the model hub is forced offline;
+  - ports are open to this machine only;
+  - the audit trail is kept on a persistent volume.
+- The default torch pulled in 4 GB of unused GPU code. The image now uses the CPU build of
+  the same version: 0.8 GB instead of 7.5 GB.
+- Checked: a held-out SMS pair through the containers gives exactly the validated likelihood
+  ratio; the audit chain verifies inside the container.
+- AWS stays a later, optional step that needs your budget approval.
+
+---
+
 ## 2026-11-26: why the method goes wrong (W3-E, `docs/failure_analysis.md`)
 Validation data only.
 - **Forum false matches are mostly about topic.** Different people in the same hobby

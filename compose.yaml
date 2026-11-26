@@ -1,0 +1,24 @@
+# Offline TextStyle: API + web UI on this machine only (docs/OFFLINE.md).
+#   PROFILE=./data/models/profile-luar-4ca64b1d.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+#     docker compose up --build
+services:
+  api:
+    build: {context: ., dockerfile: docker/api.Dockerfile}
+    ports: ["127.0.0.1:8000:8000"]          # not reachable from other machines
+    environment:
+      TEXTSTYLE_BUILD_COMMIT: ${TEXTSTYLE_BUILD_COMMIT:-unknown}
+    volumes:
+      - type: bind                           # host path, relative to this file or absolute
+        source: ${PROFILE:?set PROFILE to a built profile .pkl}
+        target: /app/data/models/profile.pkl
+        read_only: true
+      - audit:/audit                         # hash-chained audit trail persists here
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args: {NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000"}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  audit:
