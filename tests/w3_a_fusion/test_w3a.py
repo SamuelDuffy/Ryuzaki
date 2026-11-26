@@ -167,6 +167,7 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
         name="fuse_slice",
         population="synthetic val-cal authors",
         n_resamples=20,
+        salt_override="test-fixed-salt",
         threshold_mode="slice_max",
         threshold_rank="conformal",
         min_slice_neg=5,
