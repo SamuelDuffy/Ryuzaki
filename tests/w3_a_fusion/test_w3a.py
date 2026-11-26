@@ -139,6 +139,7 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
         name="fuse",
         population="synthetic val-cal authors",
         n_resamples=20,
+        salt_override="test-fixed-salt",  # CPU-independent split of the tiny fixture
     )
     assert verify_run(out) == []
     body = json.loads((out / "fusion.json").read_text())

@@ -126,6 +126,7 @@ def fit_policy(
     threshold_rank: RankRule = "empirical",
     min_slice_neg: int = 20,
     min_slice_pos: int = 20,
+    salt_override: str | None = None,
 ) -> FittedPolicy:
     """Fit fusion (train pairs), calibration and thresholds (val calibration half). Shared by
     run_fusion (validation) and the deployable profile, so deployment cannot drift."""
@@ -135,7 +136,10 @@ def fit_policy(
     va = pd.read_parquet(val_run / "predictions.parquet")
     if set(tr["split"]) != {"train"} or set(va["split"]) != {"val"}:
         raise ValueError("train_run must hold train-split pairs and val_run val-split pairs")
-    salt = sha256_file(val_run / "predictions.parquet")
+    # Default: salt = hash of the val predictions (all recorded runs use this). Tests may fix
+    # it, because predictions differ in the last float bits across CPUs and tiny synthetic
+    # fixtures then get a different (possibly too small) calibration half.
+    salt = salt_override or sha256_file(val_run / "predictions.parquet")
     wtr, wva = _wide(tr, comps), _wide(va, comps)
 
     x_tr, fnames = _features(wtr, comps, size_features)
@@ -213,6 +217,7 @@ def run_fusion(
     threshold_rank: RankRule = "empirical",
     min_slice_neg: int = 20,
     min_slice_pos: int = 20,
+    salt_override: str | None = None,
 ) -> Path:
     """threshold_mode:
     pooled    (default, runs 1-4): thresholds from ALL calibration-half pairs, gated or not.
@@ -239,6 +244,7 @@ def run_fusion(
         threshold_rank=threshold_rank,
         min_slice_neg=min_slice_neg,
         min_slice_pos=min_slice_pos,
+        salt_override=salt_override,
     )
     fus, cal, policy = fitted.fusion, fitted.calibrator, fitted.policy
     cal_half, eval_half, salt = fitted.cal_half, fitted.eval_half, fitted.salt

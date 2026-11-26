@@ -92,6 +92,9 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
             source,
             min_author_messages=int(cfg.get("min_author_messages", 200)),
             max_messages_per_author=int(cfg.get("max_messages_per_author", 200)),
+            below_author_messages=None
+            if cfg.get("below_author_messages") is None
+            else int(cfg["below_author_messages"]),
             seed=int(cfg["seed"]),
             **common,
         )

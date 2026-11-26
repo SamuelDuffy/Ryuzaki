@@ -1,0 +1,29 @@
+# Large-sample variant of ubuntu_irc.yaml (X17 follow-up).
+# #ubuntu IRC logs 2004-2019 (CC-BY-4.0). Approved 2026-11-24 (docs/dataset_cards/ubuntu_irc.md).
+# Real multi-party chat. Nicks with >= 200 usable lines; a seeded sample of 200 lines each.
+# Split by nick 50/25/25: train for fitting E0/E1/fusion, val for exploration, test sealed.
+dataset: ubuntu_irc
+source: data/raw/ubuntu_irc
+source_rights_decision_id: ubuntu_irc-approved-2026-11-24
+dataset_version: kummerfeld-acl19-auto-full+adapter-2+big
+seed: 13
+min_author_messages: 200
+# Same eligibility (>= 200 usable lines) as ubuntu_irc.yaml, so the author split is identical
+# (checked: 1,546/1,546 nicks, X17); only the per-nick sample cap is lifted, for large sizes.
+max_messages_per_author: 100000
+audit:
+  min_messages: 100
+  min_tokens: 400
+  # Keep independent short replies ("ok", "thanks") from different people: common style.
+  exact_dup_min_chars: 20
+split_fractions: {train: 0.5, val: 0.25, test: 0.25}
+pairs:
+  # No topic labels. negative_same_conversation is NOT used: it needs >= k messages from BOTH
+  # people inside conversations they share, and with 200 lines sampled per nick across 15 years
+  # every val nick fell short (first build: 772/772 shortfalls per k). A same-thread control
+  # needs an uncapped "regulars" variant (backlog).
+  strata: [positive_random, negative_random, negative_length_matched]
+  messages_per_side: [10, 25, 100, 250]
+  questioned_sizes: [5, 10, 25]
+  positives_per_author: 1
+  negatives_per_author: 1

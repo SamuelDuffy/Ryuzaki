@@ -54,3 +54,16 @@ def test_reader_filters_bots_commands_and_low_volume_nicks(tmp_path: Path) -> No
     conv_of = {m.conversation_id for m in msgs if m.author_id == "alpha"}
     assert conv_of & {m.conversation_id for m in msgs if m.author_id == "gamma"}
     assert all(w.startswith(("2 nick", "skipped")) for w in ad._read_warnings)
+
+
+def test_below_bound_selects_only_never_eligible_nicks(tmp_path: Path) -> None:
+    words = "quick brown words make a usable chat line here"
+    convs = [[("alpha", f"{words} {i}")] for i in range(8)]  # 8 lines
+    convs += [[("beta", f"{words} b{i}")] for i in range(5)]  # 5 lines
+    root = _write(tmp_path, convs)
+    main = UbuntuIrcAdapter(root, min_author_messages=8, max_messages_per_author=100)
+    fresh = UbuntuIrcAdapter(
+        root, min_author_messages=4, max_messages_per_author=100, below_author_messages=8
+    )
+    assert {m.author_id for m in main._read_raw()} == {"alpha"}
+    assert {m.author_id for m in fresh._read_raw()} == {"beta"}  # disjoint from the main build

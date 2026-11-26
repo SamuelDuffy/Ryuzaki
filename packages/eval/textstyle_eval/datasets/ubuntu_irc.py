@@ -82,6 +82,7 @@ class UbuntuIrcAdapter(BaseAdapter):
         *,
         min_author_messages: int = 200,
         max_messages_per_author: int = 200,
+        below_author_messages: int | None = None,
         seed: int = 13,
         audit_config: AuditConfig | None = None,
         dataset_version: str | None = None,
@@ -95,6 +96,9 @@ class UbuntuIrcAdapter(BaseAdapter):
         self.root = root
         self.min_author_messages = min_author_messages
         self.max_messages_per_author = max_messages_per_author
+        # Exclusive upper bound on usable lines (None = no bound). Used to build a FRESH
+        # population of nicks that a ">= N lines" build never made eligible (W4 follow-up).
+        self.below_author_messages = below_author_messages
         self.seed = seed
 
     def _lines(self) -> Iterator[tuple[int, re.Match[str] | None]]:
@@ -125,7 +129,12 @@ class UbuntuIrcAdapter(BaseAdapter):
             day_nicks[day].add(nick)
             if nick and not _BOT.match(nick) and _usable(m.group(7)):
                 usable[nick] += 1
-        eligible = {a: n for a, n in usable.items() if n >= self.min_author_messages}
+        below = self.below_author_messages
+        eligible = {
+            a: n
+            for a, n in usable.items()
+            if n >= self.min_author_messages and (below is None or n < below)
+        }
         keep: dict[str, set[int]] = {}
         for a, n in eligible.items():
             k = min(n, self.max_messages_per_author)
