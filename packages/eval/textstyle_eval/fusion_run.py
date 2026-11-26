@@ -127,6 +127,7 @@ def fit_policy(
     min_slice_neg: int = 20,
     min_slice_pos: int = 20,
     salt_override: str | None = None,
+    extra_cal_runs: Sequence[Path] = (),
 ) -> FittedPolicy:
     """Fit fusion (train pairs), calibration and thresholds (val calibration half). Shared by
     run_fusion (validation) and the deployable profile, so deployment cannot drift."""
@@ -145,6 +146,21 @@ def fit_policy(
     x_tr, fnames = _features(wtr, comps, size_features)
     fus = LogisticFusion(fnames).fit(x_tr, wtr["label"])
     cal_half, eval_half = _split_val(wva, salt)
+    if extra_cal_runs:
+        # Extra calibration pairs from other non-test runs (e.g. the target genre's TRAIN
+        # authors when fusion is fitted on another dataset). Their authors must never appear
+        # in the evaluation half (author-disjoint splits guarantee it; checked here).
+        ev_authors = set(eval_half["author_a"]) | set(eval_half["author_b"])
+        extra = []
+        for run in extra_cal_runs:
+            ex = pd.read_parquet(run / "predictions.parquet")
+            if "test" in set(ex["split"]):
+                raise ValueError(f"{run.name}: extra calibration runs must not hold test pairs")
+            wex = _wide(ex, comps)
+            if (set(wex["author_a"]) | set(wex["author_b"])) & ev_authors:
+                raise ValueError(f"{run.name}: shares authors with the evaluation half")
+            extra.append(wex)
+        cal_half = pd.concat([cal_half, *extra])
     s_cal = fus.score(_features(cal_half, comps, size_features)[0])
     cal = ScoreCalibrator(method, population=population).fit(s_cal, cal_half["label"])  # type: ignore[arg-type]
     llr_cal = cal.log10_lr(s_cal)
@@ -218,6 +234,7 @@ def run_fusion(
     min_slice_neg: int = 20,
     min_slice_pos: int = 20,
     salt_override: str | None = None,
+    extra_cal_runs: Sequence[Path] = (),
 ) -> Path:
     """threshold_mode:
     pooled    (default, runs 1-4): thresholds from ALL calibration-half pairs, gated or not.
@@ -245,6 +262,7 @@ def run_fusion(
         min_slice_neg=min_slice_neg,
         min_slice_pos=min_slice_pos,
         salt_override=salt_override,
+        extra_cal_runs=extra_cal_runs,
     )
     fus, cal, policy = fitted.fusion, fitted.calibrator, fitted.policy
     cal_half, eval_half, salt = fitted.cal_half, fitted.eval_half, fitted.salt
@@ -316,6 +334,8 @@ def run_fusion(
             "min_slice_neg": min_slice_neg,
             "min_slice_pos": min_slice_pos,
         }
+    if extra_cal_runs:
+        spec["extra_cal_runs"] = [r.name for r in extra_cal_runs]
     rid = f"{name}-" + hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:8]
     out = out_root / "runs" / rid
     if out.exists():

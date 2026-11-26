@@ -43,6 +43,13 @@ def main() -> int:
         default="empirical",
         choices=["empirical", "conformal", "conformal_authors"],
     )
+    ap.add_argument(
+        "--extra-cal-run",
+        type=Path,
+        action="append",
+        default=[],
+        help="additional non-test run whose pairs join the calibration half (repeatable)",
+    )
     ap.add_argument("--min-slice-neg", type=int, default=20)
     ap.add_argument("--min-slice-pos", type=int, default=20)
     ap.add_argument("--artifacts", type=Path, default=Path("artifacts"))
@@ -63,6 +70,7 @@ def main() -> int:
         threshold_rank=args.threshold_rank,
         min_slice_neg=args.min_slice_neg,
         min_slice_pos=args.min_slice_pos,
+        extra_cal_runs=args.extra_cal_run,
     )
     problems = verify_run(out)
     body = json.loads((out / "fusion.json").read_text())

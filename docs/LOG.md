@@ -14,6 +14,14 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: tried to give email more calibration authors without new data, and it didn't work (`experiments/notes/X19.md`)
+- Moving the 42 Enron *training* authors into calibration (23 → 65 authors) brings email
+  SUPPORTS back.
+- But it also brings back 12% false matches at 10 known / 5 questioned, the problem the
+  strict rule fixed. Not adopted. Email still needs more authors from a new source.
+
+---
+
 ## 2026-11-27: a topic warning, tested before shipping (`experiments/notes/X18.md`)
 - **Forum:** when the two sides share unusually many content words, different people are
   wrongly matched 14% of the time, against 3% otherwise (validation, held-out half).
