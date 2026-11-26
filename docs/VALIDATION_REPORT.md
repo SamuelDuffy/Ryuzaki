@@ -117,6 +117,8 @@ Source: `fusion.json` → `evaluation_half` in the runs listed in §3.
 | **Very little questioned text** | One questioned message gives LRs with Cllr above 1 in some corpora (worse than uninformative). It is gated to INCONCLUSIVE. | W3-A runs 1–2 (`experiments/notes/W3A.md`) |
 | **Machine translation** (en→de/ja→en) | Steady weakening: LUAR ROC-AUC 0.73 normal → 0.59 after en→de→ja→en. False matches do not rise; same-author pairs slide toward INCONSISTENT. | X10a, `artifacts/runs/x10a_rj_backtranslation-6b66de6b-25405272` |
 | **AI-assisted questioned text, human-written history** | The true author is almost never recognised: LUAR TPR at the human-text threshold 0.77 → 0.02 (Enron) and 0.98 → 0.04 (SMS). **Risk: false exclusion.** | X10b, `artifacts/analyses/x10b_enron-840a748d`, `x10b_sms-243005ea` |
+| **Same topic, different people** (forum) | Most false SUPPORTS are same-subreddit pairs: 14/188 (7.4%) vs 3/198 (1.5%) for random pairs, concentrated on a few generic-sounding writers. When the two sides share unusually many content words, false SUPPORTS reach 9/63 (14.3%, CI 1.4–33) vs 15/543 (2.8%). The readable habits look alike too, so they don't catch it. **Risk: false inclusion** when the realistic alternatives share the subject. | W3-E `docs/failure_analysis.md`; X18 `artifacts/analyses/x18_topic_warning-forum-*` |
+| **Short sample on a different subject** (IRC) | 14 of 27 false INCONSISTENT are at 10 known × 5 questioned; the two samples share few words and the writer's habits really differ. Not time drift. **Risk: false exclusion.** | W3-E `artifacts/analyses/w3e_failures-irc-c241c0b8` |
 | **AI-assisted text on BOTH sides** | **Different people match:** LUAR false matches at the human-text threshold rise from 5% to 81% (Enron, regenerate) and 24.5% (SMS); char n-grams reach 88–97%. **Risk: false inclusion**, invisible to a policy calibrated on human text. | X10b (same artifacts) |
 
 **Pattern:** when a person's writing changes (disguise, register, a new context, machine
@@ -124,7 +126,13 @@ translation), the method tends to *fail to recognise them* rather than *match so
 INCONSISTENT is therefore weaker evidence than SUPPORTS. **The exception is AI-assisted text on
 both sides, which produces false matches.**
 
-**Mitigations (X13, `experiments/notes/X13.md`; not yet wired into the policy):**
+**Text quantity (X17):** with 10 questioned messages, more *known* text helps up to about
+100–250 messages (IRC AUC 0.970 → 0.985, paired gain +0.014 [+0.006, +0.024]); beyond that
+there is no further gain. The deployed profile uses at most 25 known messages for IRC; W5
+(`docs/notes/W5.md`) tests a larger cap against a fresh population.
+
+**Mitigations (X13, `experiments/notes/X13.md`; register and AI gates are now in the deployed
+policy, see section 0):**
 - **Register gate** (→ INCONCLUSIVE): it flags 99.4% of same-editor article-vs-talk pairs with
   0.5% false alarms on same-register pairs (10 messages per side).
 - **AI-assisted-text gate** (advisory): it detects one local model's rewrites with AUC
@@ -144,9 +152,13 @@ both sides, which produces false matches.**
 - [x] Run the sealed test splits, once and with frozen settings (2026-11-26, section 0).
 - [x] X10: the effect of AI-assisted writing measured (above). [ ] Test other generators, and partial human edits.
 - [x] Wire the register and AI-text gates into the decision policy; per-genre AI-gate thresholds.
-- [ ] Automate the register- and genre-mismatch check (→ INCONCLUSIVE).
-- [ ] Larger evaluation populations: Ubuntu IRC (X11 done: 386 nicks, LUAR 0.994 at 25 vs 25; W3-A calibration still to do) and the Aston 100 Idiolects corpus
-  (the owner must apply for access).
+- [x] Automate the register mismatch check (→ INCONCLUSIVE); the genre is now declared by
+  the examiner, with the automatic check reported.
+- [ ] Topic-overlap caution in the report (X18 validated for forum; ships with the next profile).
+- [ ] Larger known samples (X17 → W5, IRC first; predeclared criteria in `docs/notes/W5.md`).
+- [x] Ubuntu IRC calibrated and sealed-tested (386 test nicks).
+- [ ] More email and SMS calibration authors; the Aston 100 Idiolects corpus (the owner must
+  apply for access).
 - [x] Explanations: readable habits confirmed per genre (X16; illustration, not the LR basis).
 - [ ] Possible pretraining overlap: Reddit for LUAR, Wikipedia and blogs for RoBERTa-family
   models. A sealed, never-published test set would remove this doubt.
