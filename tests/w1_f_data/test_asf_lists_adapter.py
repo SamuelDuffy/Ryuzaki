@@ -37,7 +37,10 @@ def test_filters_bots_code_and_quotes(tmp_path: Path) -> None:
             ("bob@example.org", "q2", "Thanks, that explanation makes sense to me."),
         ],
     )
-    msgs = list(AsfListsAdapter(tmp_path)._read_raw())
+    msgs = list(AsfListsAdapter(tmp_path, cache_dir=tmp_path / "cache")._read_raw())
+    again = list(AsfListsAdapter(tmp_path, cache_dir=tmp_path / "cache")._read_raw())
+    assert [m.model_dump() for m in again] == [m.model_dump() for m in msgs]  # cache hit
+    assert list((tmp_path / "cache").glob("*.jsonl.gz"))
     assert {m.author_id for m in msgs} == {"alice@example.org", "bob@example.org"}
     assert all(m.topic == "spark" and m.platform == "email" for m in msgs)
     assert all(">" not in m.text and "old quoted" not in m.text for m in msgs)
