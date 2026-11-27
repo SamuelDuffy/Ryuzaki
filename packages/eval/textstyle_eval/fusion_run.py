@@ -128,6 +128,7 @@ def fit_policy(
     min_slice_pos: int = 20,
     salt_override: str | None = None,
     extra_cal_runs: Sequence[Path] = (),
+    known_sizes: Sequence[int] = (),
 ) -> FittedPolicy:
     """Fit fusion (train pairs), calibration and thresholds (val calibration half). Shared by
     run_fusion (validation) and the deployable profile, so deployment cannot drift."""
@@ -141,6 +142,11 @@ def fit_policy(
     # it, because predictions differ in the last float bits across CPUs and tiny synthetic
     # fixtures then get a different (possibly too small) calibration half.
     salt = salt_override or sha256_file(val_run / "predictions.parquet")
+    if known_sizes:
+        # a size band with its own calibration (W5). Filtered AFTER the salt is taken from the
+        # full val predictions, so the calibration/evaluation author halves are unchanged.
+        tr = tr[tr["messages_per_side"].astype(int).isin(known_sizes)]
+        va = va[va["messages_per_side"].astype(int).isin(known_sizes)]
     wtr, wva = _wide(tr, comps), _wide(va, comps)
 
     x_tr, fnames = _features(wtr, comps, size_features)
@@ -156,6 +162,8 @@ def fit_policy(
             ex = pd.read_parquet(run / "predictions.parquet")
             if "test" in set(ex["split"]):
                 raise ValueError(f"{run.name}: extra calibration runs must not hold test pairs")
+            if known_sizes:
+                ex = ex[ex["messages_per_side"].astype(int).isin(known_sizes)]
             wex = _wide(ex, comps)
             if (set(wex["author_a"]) | set(wex["author_b"])) & ev_authors:
                 raise ValueError(f"{run.name}: shares authors with the evaluation half")
@@ -235,6 +243,7 @@ def run_fusion(
     min_slice_pos: int = 20,
     salt_override: str | None = None,
     extra_cal_runs: Sequence[Path] = (),
+    known_sizes: Sequence[int] = (),
 ) -> Path:
     """threshold_mode:
     pooled    (default, runs 1-4): thresholds from ALL calibration-half pairs, gated or not.
@@ -263,6 +272,7 @@ def run_fusion(
         min_slice_pos=min_slice_pos,
         salt_override=salt_override,
         extra_cal_runs=extra_cal_runs,
+        known_sizes=known_sizes,
     )
     fus, cal, policy = fitted.fusion, fitted.calibrator, fitted.policy
     cal_half, eval_half, salt = fitted.cal_half, fitted.eval_half, fitted.salt
@@ -326,6 +336,8 @@ def run_fusion(
         "size_features": size_features,
     }
     # non-default threshold options only, so default run ids/bytes match earlier runs
+    if known_sizes:
+        spec["known_sizes"] = sorted(int(k) for k in known_sizes)
     if threshold_rank != "empirical":
         spec["threshold_rank"] = threshold_rank
     if threshold_mode != "pooled":

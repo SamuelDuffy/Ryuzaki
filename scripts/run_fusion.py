@@ -50,6 +50,13 @@ def main() -> int:
         default=[],
         help="additional non-test run whose pairs join the calibration half (repeatable)",
     )
+    ap.add_argument(
+        "--known-size",
+        type=int,
+        action="append",
+        default=[],
+        help="fit only on pairs with this known size (repeatable): a size band's own calibration",
+    )
     ap.add_argument("--min-slice-neg", type=int, default=20)
     ap.add_argument("--min-slice-pos", type=int, default=20)
     ap.add_argument("--artifacts", type=Path, default=Path("artifacts"))
@@ -71,6 +78,7 @@ def main() -> int:
         min_slice_neg=args.min_slice_neg,
         min_slice_pos=args.min_slice_pos,
         extra_cal_runs=args.extra_cal_run,
+        known_sizes=args.known_size,
     )
     problems = verify_run(out)
     body = json.loads((out / "fusion.json").read_text())
