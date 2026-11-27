@@ -14,6 +14,15 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: W5 second look, a separate calibration for 100 known messages (`docs/notes/W5.md`)
+- Your choice: keep today's calibration for up to 25 known messages and calibrate 100-known
+  cases on their own. Same authors in each half as before; flagged as a second look.
+- 100 known × 10 questioned: 94% of same-author pairs get "same author" at 1.7% false
+  (deployed 25 × 10: 71% at 1.1%). × 25 and × 100 also pass.
+- 100 × 5 just misses the 5% rule (9/177 = 5.1% false "same author"), so not adopted as is.
+
+---
+
 ## 2026-11-26 (late): W5 validation check fails as fitted (`docs/notes/W5.md`)
 - Calibrating IRC with the larger known sizes (100 and 250 messages) gives excellent
   100-known cells (false "same author" at most 2.3%, Cllr down to 0.04).
