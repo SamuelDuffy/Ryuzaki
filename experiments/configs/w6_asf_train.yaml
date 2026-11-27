@@ -1,0 +1,10 @@
+# ASF technical email (owner-approved 2026-11-27): LUAR on the train split.
+run_name: w6_asf_train
+run_category: VALIDATE
+hypothesis_id: W6
+dataset_config: packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml
+eval_split: train
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

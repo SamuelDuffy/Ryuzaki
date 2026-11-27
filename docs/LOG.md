@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: new email source approved: Apache public mailing lists (`docs/dataset_cards/asf_mailing_lists.md`)
+- You approved it; no paid sources for now.
+- The ASF explicitly allows research on its public list archives.
+- Downloading 8 user lists for 2017–2018, rate-limited.
+- The adapter drops bots and code dumps, strips quotes and signatures, and uses the project
+  as the "topic", so same-project different people (the hardest case) get tested.
+- The plan and acceptance criteria were written before any results: `docs/notes/W6.md`.
+
+---
+
 ## 2026-11-27: tried to give email more calibration authors without new data, and it didn't work (`experiments/notes/X19.md`)
 - Moving the 42 Enron *training* authors into calibration (23 → 65 authors) brings email
   SUPPORTS back.
