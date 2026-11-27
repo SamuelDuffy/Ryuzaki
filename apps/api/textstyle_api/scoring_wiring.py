@@ -92,6 +92,26 @@ LIMITATIONS = [
 ]
 
 
+def choose_route(pol: dict[str, Any], n_known: int, n_questioned: int) -> dict[str, Any]:
+    """The calibration a case uses: the first size band (W5) whose minimums the case meets on
+    BOTH sides, else the register's default route. Shared with the sealed-test scripts so they
+    score exactly as the API does."""
+    for band in pol.get("bands") or []:
+        if n_known >= band["min_known"] and n_questioned >= band["min_questioned"]:
+            return {
+                "fitted": band["fitted"],
+                "size_range": band["size_range"],
+                "case_validation": band["case_validation"],
+                "band": band,
+            }
+    return {
+        "fitted": pol["fitted"],
+        "size_range": pol["size_range"],
+        "case_validation": pol.get("case_validation") or [],
+        "band": None,
+    }
+
+
 def _even_sample(msgs: Sequence[Message], n: int) -> tuple[Message, ...]:
     if len(msgs) <= n:
         return tuple(msgs)
@@ -221,18 +241,14 @@ class LuarPipeline:
             reason = "possible_ai_assisted_text"
             decision, _ = fitted.policy.decide(None, len(questioned), len(known), ai_assisted=True)
             return self._report(decision, reason, quality_a, quality_b, extra=notes)
-        cv_tables = pol.get("case_validation") or []
-        # A size band with its own calibration (W5) when the case has enough text on both
-        # sides; otherwise the register's default route (known text subsampled to its maximum).
-        for band in pol.get("bands") or []:
-            if len(known) >= band["min_known"] and len(questioned) >= band["min_questioned"]:
-                fitted, rng, cv_tables = band["fitted"], band["size_range"], band["case_validation"]
-                notes.append(
-                    f"Calibration band for at least {band['min_known']} known and "
-                    f"{band['min_questioned']} questioned messages: "
-                    f"{fitted.policy.population}."
-                )
-                break
+        route = choose_route(pol, len(known), len(questioned))
+        fitted, rng, cv_tables = route["fitted"], route["size_range"], route["case_validation"]
+        if route["band"] is not None:
+            notes.append(
+                f"Calibration band for at least {route['band']['min_known']} known and "
+                f"{route['band']['min_questioned']} questioned messages: "
+                f"{fitted.policy.population}."
+            )
         k_min, k_max = rng["known"]
         if len(known) < k_min:
             return self._report(

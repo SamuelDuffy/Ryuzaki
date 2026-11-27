@@ -23,6 +23,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from textstyle_api.scoring_wiring import choose_route
 from textstyle_eval.artifacts.io import write_json
 from textstyle_eval.metrics import PairSet, tpr_at_fpr
 
@@ -71,13 +72,14 @@ def main() -> None:
     if split == "test" and manifest.get("run_category") != "SEALED_TEST":
         raise SystemExit("test predictions outside a SEALED_TEST run")
     with args.profile.open("rb") as f:
-        fitted = pickle.load(f)["policies"][args.register]["fitted"]
+        pol = pickle.load(f)["policies"][args.register]
     d = pred[(pred.comparator == "E2") & pred.raw_score.notna()].copy()
     d["k"] = d.messages_per_side.astype(int)
     d["q"] = d.questioned_size.fillna(d.messages_per_side).astype(int)
     d = d[(d.label == 1) | (d.stratum == args.negatives)]
+    # each condition's LR from the route the API takes for it (a W5 size band or the default)
     d["llr"] = [
-        fitted.log10_lr({"E2": float(s)}, int(k), int(q))
+        choose_route(pol, int(k), int(q))["fitted"].log10_lr({"E2": float(s)}, int(k), int(q))
         for s, k, q in zip(d.raw_score, d.k, d.q, strict=True)
     ]
     da, db = _cond(d, args.a), _cond(d, args.b)
