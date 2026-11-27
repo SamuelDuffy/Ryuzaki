@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w5_ubuntu_big_train-15213ce8-f54d1e29",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 17663,
+     "misses": 34069
+    }
+   ],
+   "n_pairs": 25866,
+   "p50_ms": 57.46454151812941,
+   "p95_ms": 1288.4307919885032,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

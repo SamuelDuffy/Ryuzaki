@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26 (late): W5 validation check fails as fitted (`docs/notes/W5.md`)
+- Calibrating IRC with the larger known sizes (100 and 250 messages) gives excellent
+  100-known cells (false "same author" at most 2.3%, Cllr down to 0.04).
+- But two cells break the predeclared 5% rule: 25 known × 5 questioned now gives 6.2% false
+  "same author" (the deployed calibration gives 0.5%), and 250 × 5 gives 8.3% false "different
+  author" (only 48 same-author pairs).
+- Not adopted. The deployed profile is unchanged. Waiting on your decision about what to try next.
+
+---
+
 ## 2026-11-26 (late): W5 IRC training run finished
 - The larger-known-sizes training run is done (`artifacts/runs/w5_ubuntu_big_train-15213ce8-f54d1e29`,
   774 nicks). On the training split, length-matched AUC rises from 0.969 (25 known × 10
