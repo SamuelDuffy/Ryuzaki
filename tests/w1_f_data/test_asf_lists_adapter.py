@@ -54,3 +54,16 @@ def test_helpers() -> None:
     assert mostly_code("x = 1;\ny = 2;\n{z}") and not mostly_code(
         "A plain sentence here.\nAnother."
     )
+
+
+def test_repeated_message_id_kept_once(tmp_path: Path) -> None:
+    # the same Message-ID (<m0@...>) appears in two months' archives
+    for month in ("2018-01", "2018-02"):
+        _mbox(
+            tmp_path / "dev@spark.apache.org" / f"{month}.mbox",
+            [("alice@example.org", "q", "A synthetic reply about the build settings.")],
+        )
+    a = AsfListsAdapter(tmp_path, cache_dir=None)
+    msgs = list(a._read_raw())
+    assert len(msgs) == 1
+    assert any("repeated_message_id" in w for w in a._read_warnings)

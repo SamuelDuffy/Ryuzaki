@@ -132,6 +132,7 @@ class AsfListsAdapter(BaseAdapter):
         if not lists:
             raise FileNotFoundError("no <list@domain>/ folders under the configured source")
         counts: Counter[str] = Counter()
+        seen: set[str] = set()
         for lst in lists:
             project = lst.name.split("@", 1)[1].split(".")[0]
             rows, skipped = _parsed_rows(sorted(lst.glob("*.mbox")), lst.name, self.cache_dir)
@@ -146,6 +147,12 @@ class AsfListsAdapter(BaseAdapter):
                 # scoped to the list: a cross-posted message appears once per list, and the
                 # audit's duplicate removal then drops the copy
                 key = f"{lst.name}:{r['mid'] or r['index']}"
+                # archives can carry the same Message-ID twice (resends, month-boundary
+                # copies); keep the first so message ids stay unique
+                if key in seen:
+                    counts["repeated_message_id"] += 1
+                    continue
+                seen.add(key)
                 yield Message(
                     message_id="asf:" + hashlib.sha256(key.encode()).hexdigest()[:16],
                     author_id=r["speaker"],
