@@ -93,3 +93,117 @@ def test_tampering_is_detected_and_a_broken_log_is_not_extended(tmp_path: Path) 
     b = AuditLog(utc_now, log)
     b.append("comparison_deleted", job_id="j0")
     assert verify(log)[0] == [] and verify(log)[1]["seq"] == 3  # type: ignore[index]
+
+
+def test_document_renders_full_schema_13_report() -> None:
+    from datetime import UTC, datetime
+
+    from textstyle_api.document import render_document
+    from textstyle_api.sessions import Job
+    from textstyle_api.transport import Evidence, EvidenceFile
+    from textstyle_core.schemas import (
+        CaseValidation,
+        ComparisonReport,
+        QualityReport,
+        StyleFeature,
+        StyleFeatures,
+    )
+
+    q = QualityReport(eligible_messages=25, total_tokens=300, n_windows=1, sufficient=True)
+
+    def rate(n: int, d: int) -> dict[str, object]:
+        return {"value": n / d, "ci_lower": 0.0, "ci_upper": 0.15, "numerator": n, "denominator": d}
+
+    out = {
+        "n_authors": 22,
+        "n_pairs": 36,
+        "supports": rate(0, 36),
+        "inconclusive": rate(36, 36),
+        "inconsistent": rate(0, 36),
+        "misleading_lr": rate(1, 36),
+    }
+    cv = CaseValidation.model_validate(
+        {
+            "writing_register": "sms",
+            "calibration_population": "synthetic population",
+            "validated_run": "synthetic-run",
+            "condition_known_messages": 25,
+            "condition_questioned_messages": 25,
+            "case_known_messages": 30,
+            "case_questioned_messages": 25,
+            "same_author": out,
+            "different_author": out,
+            "cllr": 0.39,
+            "note": "synthetic <note> & test",
+        }
+    )
+    sf = StyleFeatures(
+        writing_register="sms",
+        source_analysis="synthetic",
+        note="habits note",
+        features=[
+            StyleFeature(
+                name="ellipsis_rate",
+                label="uses ellipses (...)",
+                units="count per word token",
+                value_known=0.03,
+                value_questioned=0.04,
+                percentile_known=94.0,
+                percentile_questioned=95.0,
+                difference="within_normal_variation",
+                shared_unusual=True,
+                validated_auc=0.69,
+                validated_auc_ci_lower=0.58,
+                validated_auc_ci_upper=0.81,
+                validated_n_authors=47,
+            )
+        ],
+    )
+    rep = ComparisonReport(
+        decision="SUPPORTS",
+        components=[],
+        log10_likelihood_ratio=1.6,
+        calibration_population="synthetic population",
+        quality_a=q,
+        quality_b=q,
+        model_versions={"scorer": "x"},
+        limitations=["a <b> limitation"],
+        case_validation=cv,
+        style_features=sf,
+    )
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    ev = Evidence(
+        file_a=EvidenceFile(
+            sha256="a" * 64, n_bytes=1, format="txt", speaker="<A>", n_messages_used=30
+        ),
+        file_b=EvidenceFile(
+            sha256="b" * 64, n_bytes=1, format="txt", speaker="B", n_messages_used=25
+        ),
+        declared_register="sms",
+    )
+    job = Job(
+        job_id="j",
+        owner="o",
+        status="COMPLETED",
+        stages_completed=["REPORTED"],
+        model_profile="luar",
+        model_version="profile-luar:x",
+        created_at=now,
+        expires_at=now,
+        warnings=[],
+        report=rep,
+        evidence=ev,
+        case_reference="C-1",
+        examiner="E",
+        report_sha256="c" * 64,
+        audit_entry_sha256="d" * 64,
+    )
+    html = render_document(
+        job, code_version="v", exported_at=now.isoformat(), audit_persistent=True
+    )
+    assert "about 39.8 times more probable" in html and "moderate support" in html
+    assert "0% (0/36; 95% CI 0 to 15%)" in html
+    assert "uses ellipses (...)" in html and "shared unusual habit" in html
+    assert "&lt;A&gt;" in html and "<A>" not in html  # speaker names are escaped
+    assert "synthetic &lt;note&gt; &amp; test" in html and "a &lt;b&gt; limitation" in html
+    assert "MOCK" not in html and "held in memory only" not in html
