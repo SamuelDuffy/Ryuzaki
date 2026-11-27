@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: W5 wired in; candidate profile ready for your freeze decision
+- Your choice: IRC cases with at least 100 known and 10 questioned messages use the new
+  100-known calibration; every other case is scored exactly as before.
+- Candidate profile `profile-luar-db84891f`: thresholds for all four genres are identical to the
+  frozen one. It adds the IRC band and switches on the X18 topic warning.
+- The sealed-test scripts now pick the calibration exactly as the API does (one shared function).
+  Re-running them with the old profile reproduces the committed W4-A reports exactly.
+
+---
+
 ## 2026-11-27: W5 second look, a separate calibration for 100 known messages (`docs/notes/W5.md`)
 - Your choice: keep today's calibration for up to 25 known messages and calibrate 100-known
   cases on their own. Same authors in each half as before; flagged as a second look.
