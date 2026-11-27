@@ -12,7 +12,9 @@ python3 -m json.tool $R/manifest.json | grep -E 'run_category|dataset_version|so
 uv run python scripts/verify_artifacts.py $R   # recomputes every metric from predictions
 ```
 Shows: SEALED_TEST, the dataset version, the rights decision id, the pinned LUAR revision,
-and the author count. The verifier recomputes every metric and checks the checksums.
+and the author count. On the machine that ran it, the verifier recomputes every metric and
+checks the checksums. On a fresh clone it reports PARTIAL, because prediction files stay
+local: it checks every other file and prints the predictions' recorded hash.
 
 ## 2. The strict low-FPR regime (1 min)
 - `docs/figures/w3a_false_supports_by_size.png`: false SUPPORTS by text size (validation).
