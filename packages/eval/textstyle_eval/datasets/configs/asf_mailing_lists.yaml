@@ -1,0 +1,18 @@
+# ASF public mailing lists, technical email (approved 2026-11-27; docs/dataset_cards/asf_mailing_lists.md).
+dataset: asf_mailing_lists
+source: data/raw/asf_lists        # <list@domain>/<YYYY-MM>.mbox from scripts/fetch_asf_lists.py
+source_rights_decision_id: asf_mailing_lists-approved-2026-11-27
+dataset_version: ponymail-2017-01..2018-12+adapter-1
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 400
+split_fractions: {train: 0.34, val: 0.33, test: 0.33}
+pairs:
+  # topic = project, so negative_same_topic = different people on the same project's list
+  # (the hardest case, W3-E/X18); positives may cross projects when an author posts to several.
+  strata: [positive_same_topic, positive_cross_topic, negative_random, negative_length_matched, negative_same_topic]
+  messages_per_side: [10, 25]
+  questioned_sizes: [5]
+  positives_per_author: 2
+  negatives_per_author: 2

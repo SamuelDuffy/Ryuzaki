@@ -1,8 +1,8 @@
 # Dataset card: asf_mailing_lists (PROPOSED)
 
-Status: **PROPOSED, NOT APPROVED. Nothing downloaded.** Needs the owner's rights decision
-before any download (CLAUDE.md, dataset approval gate). Drafted 2026-11-27 to give email more
-calibration and test authors (`docs/backlog/calibration-data.md`, X19).
+Status: **APPROVED** (owner decision 2026-11-27: "Approve"). Scope as below. Drafted
+2026-11-27 to give email more calibration and test authors (`docs/backlog/calibration-data.md`,
+X19).
 
 ## What it is
 Public mailing lists of the Apache Software Foundation (ASF), archived on lists.apache.org
@@ -24,9 +24,11 @@ Public mailing lists of the Apache Software Foundation (ASF), archived on lists.
 | proposed use | Email calibration population (validation authors) and a fresh email sealed-test population, split by author, local only. |
 
 ## Proposed scope (to agree before download)
-- A small, fixed set of high-traffic **user** lists (questions and answers, closer to everyday
-  email than commit traffic), e.g. user@ lists of about 10 projects, a bounded date range,
-  downloaded once as monthly mbox files, with rate limits.
+- **Fixed scope:** user@ lists of spark, hadoop, flink, hive, cassandra and ignite, plus
+  users@ of tomcat and kafka, for 2017-01 to 2018-12. One monthly mbox each from the Pony
+  Mail API (`/api/mbox.lua`), one request every 3 s, fetched once
+  (`scripts/fetch_asf_lists.py`). A probe month (spark, 2018-03) was 17 MB and 444
+  messages, mostly attachments.
 - Author ID = normalised sender address. Known issues: one person with several addresses
   (under-merging makes negatives noisy) and shared or role addresses (to exclude).
 - Cleaning:

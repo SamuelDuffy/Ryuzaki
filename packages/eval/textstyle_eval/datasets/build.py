@@ -16,6 +16,7 @@ from typing import Any
 
 import yaml
 
+from textstyle_eval.datasets.asf_lists import AsfListsAdapter
 from textstyle_eval.datasets.audit import AuditConfig
 from textstyle_eval.datasets.base import BaseAdapter
 from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
@@ -37,6 +38,7 @@ GATED_DATASETS = frozenset(
         "rj_adversarial",
         "million_authors_corpus",
         "ubuntu_irc",
+        "asf_mailing_lists",
     }
 )
 
@@ -90,6 +92,8 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
     if name == "rj_adversarial":
         tasks = cfg.get("tasks")
         return RjAdversarialAdapter(source, tasks=tasks, **common)
+    if name == "asf_mailing_lists":
+        return AsfListsAdapter(source, **common)
     if name == "ubuntu_irc":
         return UbuntuIrcAdapter(
             source,
