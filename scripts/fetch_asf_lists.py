@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -30,12 +32,27 @@ UA = "research-client/1.0"
 DELAY_S = 3.0
 
 
+def _fetch(url: str, tries: int = 3) -> bytes:
+    """GET with retries: the archive server sometimes drops long transfers mid-stream."""
+    for attempt in range(1, tries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return bytes(r.read())
+        except (http.client.IncompleteRead, urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == tries:
+                raise
+            time.sleep(30 * attempt)
+    raise AssertionError("unreachable")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/raw/asf_lists"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     fetched = skipped = empty = 0
+    failed: list[str] = []
     for lst, dom in LISTS:
         for month in MONTHS:
             dest = a.out / f"{lst}@{dom}" / f"{month}.mbox"
@@ -43,11 +60,16 @@ def main() -> None:
                 skipped += 1
                 continue
             dest.parent.mkdir(parents=True, exist_ok=True)
-            req = urllib.request.Request(
-                API.format(l=lst, d=dom, m=month), headers={"User-Agent": UA}
-            )
-            with urllib.request.urlopen(req, timeout=300) as r:
-                body = r.read()
+            try:
+                body = _fetch(API.format(l=lst, d=dom, m=month))
+            except (
+                http.client.IncompleteRead,
+                urllib.error.URLError,
+                TimeoutError,
+                ConnectionError,
+            ):
+                failed.append(f"{lst}@{dom}/{month}")  # retried later by rerunning the script
+                continue
             tmp = dest.with_suffix(".part")
             tmp.write_bytes(body)
             tmp.rename(dest)
@@ -59,7 +81,11 @@ def main() -> None:
     for p in sorted(a.out.rglob("*.mbox")):
         sums.append(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(a.out)}")
     (a.out / "SHA256SUMS").write_text("\n".join(sums) + "\n")
-    print(f"fetched {fetched}, skipped {skipped}, empty {empty}, files {len(sums)}")
+    (a.out / "FAILED_MONTHS.txt").write_text("\n".join(failed) + ("\n" if failed else ""))
+    print(
+        f"fetched {fetched}, skipped {skipped}, empty {empty}, failed {len(failed)}, "
+        f"files {len(sums)}"
+    )
 
 
 if __name__ == "__main__":
