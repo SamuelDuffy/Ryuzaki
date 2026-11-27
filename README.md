@@ -52,6 +52,7 @@ Author-grouped 95% CIs.
 ## Quick start
 ```bash
 uv sync --all-packages --all-extras              # Python 3.11; model extras pull torch
+(cd apps/web && npm ci)                          # Node 22; needed by make check's web build
 make check                                       # ruff, mypy, pytest, web lint+build
 make bench-smoke                                 # synthetic DEMO_FIXTURE run, then verify
 uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute every metric
@@ -98,7 +99,10 @@ uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute 
 ## Principles (from CLAUDE.md)
 - Authors are split before pairs are built. Nothing is fitted on test data; the sealed test
   was run once on a frozen profile.
-- Every displayed number traces to a checksummed artifact that the verifier recomputes.
+- Every displayed number traces to a checksummed artifact. The verifier recomputes it from the
+  run's `predictions.parquet`. Prediction files stay local: they are derived from datasets with
+  limited licences, so git ignores them. On a fresh clone the verifier reports **PARTIAL**: it
+  checks every other file against `checksums.sha256` and prints the predictions' recorded hash.
 - Raw cosine is an "uncalibrated similarity", never a probability; LRs name their
   calibration population.
 - Insufficient or out-of-domain input → INCONCLUSIVE.

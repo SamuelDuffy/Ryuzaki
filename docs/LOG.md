@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: fresh-clone check (W4-B), two gaps fixed
+- A fresh clone of the repo passes `make check` (588 tests) and the smoke benchmark verifies.
+- Gap 1: the README never said to run `npm ci` in `apps/web` (or that Node 22 is needed), so
+  `make check` would fail on a new machine. Fixed.
+- Gap 2: committed runs couldn't be verified on a fresh clone, because prediction files stay
+  local (limited-licence derived data) and the verifier crashed. It now reports PARTIAL: every
+  other file is checked against its checksum and the predictions' recorded hash is printed.
+
+---
+
 ## 2026-11-27: new email source approved: Apache public mailing lists (`docs/dataset_cards/asf_mailing_lists.md`)
 - You approved it; no paid sources for now.
 - The ASF explicitly allows research on its public list archives.
