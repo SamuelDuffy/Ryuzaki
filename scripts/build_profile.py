@@ -75,6 +75,55 @@ REGISTERS = {
     ),
 }
 
+# Size bands with their own calibration (W5, owner-approved 2026-11-27): used only when a case
+# has at least min_known known AND min_questioned questioned messages; otherwise the register's
+# default route above applies (known text subsampled to its calibrated maximum).
+BANDS: dict[str, list[dict[str, Any]]] = {
+    "irc": [
+        {
+            "train": "w5_ubuntu_big_train-15213ce8-f54d1e29",
+            "val": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
+            "population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+            "reference": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+            "known_sizes": [100],
+            "min_known": 100,
+            # 100 known x 5 questioned failed the 5% false-SUPPORTS rule on validation (W5)
+            "min_questioned": 10,
+        }
+    ],
+}
+
+
+def _size_range(fp: Any) -> dict[str, list[int]]:
+    k = pd.concat([fp.cal_half, fp.eval_half])
+    q = k.questioned_size.fillna(k.messages_per_side)
+    return {
+        "known": [int(k.messages_per_side.min()), int(k.messages_per_side.max())],
+        "questioned": [int(q.min()), int(q.max())],
+    }
+
+
+def _check_reference(name: str, fp: Any, reference: str) -> None:
+    ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
+    if abs(ref["support_log10_lr"] - fp.policy.support_log10_lr) > 1e-9:
+        raise SystemExit(f"{name}: refit thresholds differ from validated run {reference}")
+
+
+def _tables(fp: Any, reg: str, population: str, reference: str, min_q: int) -> Any:
+    return condition_tables(
+        pd.read_parquet(RUNS / reference / "predictions.parquet"),
+        support_log10_lr=fp.policy.support_log10_lr,
+        inconsistent_log10_lr=fp.policy.inconsistent_log10_lr,
+        min_questioned_messages=min_q,
+        register=reg,
+        population=population,
+        run_id=reference,
+    )
+
+
+def _strip(fp: Any) -> Any:
+    return replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0])
+
 
 def _latest(pattern: str) -> Path:
     return sorted(Path().glob(pattern), key=lambda p: p.stat().st_mtime)[-1]
@@ -142,32 +191,46 @@ def main() -> None:
     )
     for reg, (train, val, population, reference) in REGISTERS.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
-        ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
-        if abs(ref["support_log10_lr"] - fp.policy.support_log10_lr) > 1e-9:
-            raise SystemExit(f"{reg}: refit thresholds differ from validated run {reference}")
-        k = pd.concat([fp.cal_half, fp.eval_half])
-        size_range = {
-            "known": [int(k.messages_per_side.min()), int(k.messages_per_side.max())],
-            "questioned": [
-                int(k.questioned_size.fillna(k.messages_per_side).min()),
-                int(k.questioned_size.fillna(k.messages_per_side).max()),
-            ],
-        }
-        tables = condition_tables(
-            pd.read_parquet(RUNS / reference / "predictions.parquet"),
-            support_log10_lr=fp.policy.support_log10_lr,
-            inconsistent_log10_lr=fp.policy.inconsistent_log10_lr,
-            min_questioned_messages=fp.policy.min_questioned_messages,
-            register=reg,
-            population=population,
-            run_id=reference,
-        )
+        _check_reference(reg, fp, reference)
+        size_range = _size_range(fp)
+        tables = _tables(fp, reg, population, reference, fp.policy.min_questioned_messages)
+        bands, meta_bands = [], []
+        for b in BANDS.get(reg, []):
+            bfp = fit_policy(
+                RUNS / b["train"],
+                RUNS / b["val"],
+                ["E2"],
+                population=b["population"],
+                known_sizes=b["known_sizes"],
+                **POLICY_KW,
+            )
+            _check_reference(f"{reg} band", bfp, b["reference"])
+            btables = _tables(bfp, reg, b["population"], b["reference"], b["min_questioned"])
+            common = {
+                "min_known": b["min_known"],
+                "min_questioned": b["min_questioned"],
+                "size_range": _size_range(bfp),
+                "case_validation": btables,
+            }
+            bands.append({"fitted": _strip(bfp), **common})
+            meta_bands.append(
+                {
+                    "train_run": b["train"],
+                    "val_run": b["val"],
+                    "validated_reference_run": b["reference"],
+                    "population": b["population"],
+                    "support_log10_lr": bfp.policy.support_log10_lr,
+                    "inconsistent_log10_lr": bfp.policy.inconsistent_log10_lr,
+                    **common,
+                }
+            )
         policies[reg] = {
-            "fitted": replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0]),
+            "fitted": _strip(fp),
             "size_range": size_range,
             "case_validation": tables,
             "style_features": style.get(reg),
             "topic_warning": topic.get(reg),
+            "bands": bands,
         }
         meta_regs[reg] = {
             "train_run": train,
@@ -181,6 +244,7 @@ def main() -> None:
             "case_validation": tables,
             "style_features": style.get(reg),
             "topic_warning": topic.get(reg),
+            "bands": meta_bands,
         }
     rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
     ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")

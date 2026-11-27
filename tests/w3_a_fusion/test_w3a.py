@@ -196,9 +196,17 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
 
     vpred = pd.read_parquet(runs["val"] / "predictions.parquet")
     k = int(vpred["messages_per_side"].astype(int).mode()[0])  # the best-populated size
-    kw = {"population": "x", "salt_override": "test-fixed-salt"}
-    full = fit_policy(runs["train"], runs["val"], ["E0", "E1"], **kw)
-    band = fit_policy(runs["train"], runs["val"], ["E0", "E1"], known_sizes=[k], **kw)
+    full = fit_policy(
+        runs["train"], runs["val"], ["E0", "E1"], population="x", salt_override="test-fixed-salt"
+    )
+    band = fit_policy(
+        runs["train"],
+        runs["val"],
+        ["E0", "E1"],
+        known_sizes=[k],
+        population="x",
+        salt_override="test-fixed-salt",
+    )
     assert set(band.eval_half["messages_per_side"].astype(int)) == {k}
     full_eval = set(full.eval_half.author_a) | set(full.eval_half.author_b)
     assert set(band.eval_half.author_a) | set(band.eval_half.author_b) <= full_eval
@@ -211,7 +219,8 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
         name="band",
         n_resamples=20,
         known_sizes=[k],
-        **kw,
+        population="x",
+        salt_override="test-fixed-salt",
     )
     assert json.loads((out3 / "fusion.json").read_text())["spec"]["known_sizes"] == [k]
 

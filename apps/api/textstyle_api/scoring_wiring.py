@@ -9,8 +9,10 @@ Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
  2. register gate: same kind of writing on both sides (X13)       -> else register_mismatch
  3. a calibrated policy exists for that register                  -> else no_calibration_population
  4. AI-assisted-text gate with that register's threshold (X13)    -> else possible_ai_assisted_text
- 5. sizes inside the calibrated range: too few known messages     -> insufficient_known_text;
-    more messages than calibrated are subsampled evenly (never extrapolated)
+ 5. size band: a register may carry bands with their own calibration (W5: IRC, >= 100 known
+    and >= 10 questioned); otherwise the default route. Then sizes inside the chosen range:
+    too few known messages -> insufficient_known_text; more messages than calibrated are
+    subsampled evenly (never extrapolated)
  6. LUAR cosine -> size-conditioned fusion -> Platt log10 LR -> DecisionPolicy (>= 5 questioned)
 The report carries the log10 LR, its calibration population, component scores and versions.
 """
@@ -219,6 +221,18 @@ class LuarPipeline:
             reason = "possible_ai_assisted_text"
             decision, _ = fitted.policy.decide(None, len(questioned), len(known), ai_assisted=True)
             return self._report(decision, reason, quality_a, quality_b, extra=notes)
+        cv_tables = pol.get("case_validation") or []
+        # A size band with its own calibration (W5) when the case has enough text on both
+        # sides; otherwise the register's default route (known text subsampled to its maximum).
+        for band in pol.get("bands") or []:
+            if len(known) >= band["min_known"] and len(questioned) >= band["min_questioned"]:
+                fitted, rng, cv_tables = band["fitted"], band["size_range"], band["case_validation"]
+                notes.append(
+                    f"Calibration band for at least {band['min_known']} known and "
+                    f"{band['min_questioned']} questioned messages: "
+                    f"{fitted.policy.population}."
+                )
+                break
         k_min, k_max = rng["known"]
         if len(known) < k_min:
             return self._report(
@@ -241,7 +255,7 @@ class LuarPipeline:
         decision, reason = fitted.policy.decide(llr, len(cb.messages), len(ca.messages))
         # Validation performance under this case's conditions (schema 1.2); profiles built
         # before 1.2 have no tables, which leaves the field empty.
-        cv = lookup(pol.get("case_validation") or [], len(ca.messages), len(cb.messages))
+        cv = lookup(cv_tables, len(ca.messages), len(cb.messages))
         # Readable habits confirmed for this genre (schema 1.3, X16); illustration only.
         sf = compare_style(pol.get("style_features"), register, ca, cb)
         # Topic-overlap caution (X18); only profiles that carry the validated table emit it.

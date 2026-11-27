@@ -134,3 +134,33 @@ def test_declared_genre_chooses_calibration_and_disagreement_is_reported() -> No
     # a declared genre without a calibration population abstains
     rep = pipe(a, qa, b, qb, declared_register="essay")
     assert rep.abstention_reason == "no_calibration_population"
+
+
+def test_size_band_used_only_with_enough_text_on_both_sides() -> None:
+    bundle = _bundle()
+    band_policy = DecisionPolicy(1.0, -1.0, 5, 1, 0.05, 0.05, "synthetic band population")
+    bundle["policies"]["forum"]["bands"] = [  # type: ignore[index]
+        {
+            "fitted": _Fitted(band_policy),
+            "min_known": 100,
+            "min_questioned": 10,
+            "size_range": {"known": [100, 100], "questioned": [5, 100]},
+            "case_validation": [],
+        }
+    ]
+
+    def run(n_known: int, n_q: int) -> tuple[object, _StubScorer]:
+        scorer = _StubScorer(0.9)
+        a, qa = _side([_forum(i) for i in range(n_known)], "A")
+        b, qb = _side([_forum(i + 1000) for i in range(n_q)], "B")
+        return LuarPipeline(bundle, scorer, "test-profile")(a, qa, b, qb), scorer
+
+    rep, scorer = run(150, 12)
+    assert rep.calibration_population == "synthetic band population"  # type: ignore[attr-defined]
+    assert scorer.seen == (100, 12)
+    rep, scorer = run(150, 8)  # too few questioned: default route, known cut to 25
+    assert rep.calibration_population == "synthetic forum population"  # type: ignore[attr-defined]
+    assert scorer.seen == (25, 8)
+    rep, scorer = run(60, 20)  # too few known for the band
+    assert rep.calibration_population == "synthetic forum population"  # type: ignore[attr-defined]
+    assert scorer.seen == (25, 20)
