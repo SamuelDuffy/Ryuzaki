@@ -16,17 +16,20 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-LISTS = [
-    ("user", "spark.apache.org"),
-    ("user", "hadoop.apache.org"),
-    ("user", "flink.apache.org"),
-    ("user", "hive.apache.org"),
-    ("user", "cassandra.apache.org"),
-    ("user", "ignite.apache.org"),
-    ("users", "tomcat.apache.org"),
-    ("users", "kafka.apache.org"),
+PROJECTS = [
+    ("spark.apache.org", "user"),
+    ("hadoop.apache.org", "user"),
+    ("flink.apache.org", "user"),
+    ("hive.apache.org", "user"),
+    ("cassandra.apache.org", "user"),
+    ("ignite.apache.org", "user"),
+    ("tomcat.apache.org", "users"),
+    ("kafka.apache.org", "users"),
 ]
-MONTHS = [f"{y}-{m:02d}" for y in (2017, 2018) for m in range(1, 13)]
+# Owner-approved scope (2026-11-27): dev@ lists first (regular contributors write most), then
+# the user lists; 2015-2019.
+LISTS = [("dev", d) for d, _ in PROJECTS] + [(u, d) for d, u in PROJECTS]
+MONTHS = [f"{y}-{m:02d}" for y in range(2015, 2020) for m in range(1, 13)]
 API = "https://lists.apache.org/api/mbox.lua?list={l}&domain={d}&d={m}"
 UA = "research-client/1.0"
 DELAY_S = 3.0

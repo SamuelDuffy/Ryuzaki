@@ -24,11 +24,12 @@ Public mailing lists of the Apache Software Foundation (ASF), archived on lists.
 | proposed use | Email calibration population (validation authors) and a fresh email sealed-test population, split by author, local only. |
 
 ## Proposed scope (to agree before download)
-- **Fixed scope:** user@ lists of spark, hadoop, flink, hive, cassandra and ignite, plus
-  users@ of tomcat and kafka, for 2017-01 to 2018-12. One monthly mbox each from the Pony
-  Mail API (`/api/mbox.lua`), one request every 3 s, fetched once
-  (`scripts/fetch_asf_lists.py`). A probe month (spark, 2018-03) was 17 MB and 444
-  messages, mostly attachments.
+- **Scope (owner-approved 2026-11-27, widened the same day):** for spark, hadoop, flink, hive,
+  cassandra, ignite, tomcat and kafka, both the dev@ list and the user list (user@, or users@ for
+  tomcat and kafka), for 2015-01 to 2019-12. One monthly mbox each from the Pony Mail API
+  (`/api/mbox.lua`), one request every 3 s, with retries; months that keep failing go to
+  `FAILED_MONTHS.txt` (`scripts/fetch_asf_lists.py`). It was widened because user lists are
+  mostly one-time askers (W6 smoke test: 28 senders with ≥ 40 messages in the first 48 months).
 - Author ID = normalised sender address. Known issues: one person with several addresses
   (under-merging makes negatives noisy) and shared or role addresses (to exclude).
 - Cleaning:

@@ -14,6 +14,13 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-27: ASF download widened (your approval)
+- User lists turned out to be mostly one-time askers, so the download now also takes each
+  project's dev@ list and covers 2015–2019 (16 lists × 60 months).
+- Same polite rate and privacy rules. Many hours; resumable.
+
+---
+
 ## 2026-11-27: fresh-clone check (W4-B), two gaps fixed
 - A fresh clone of the repo passes `make check` (588 tests) and the smoke benchmark verifies.
 - Gap 1: the README never said to run `npm ci` in `apps/web` (or that Node 22 is needed), so
