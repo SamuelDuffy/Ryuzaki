@@ -14,6 +14,14 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-26 (late): W5 IRC training run finished
+- The larger-known-sizes training run is done (`artifacts/runs/w5_ubuntu_big_train-15213ce8-f54d1e29`,
+  774 nicks). On the training split, length-matched AUC rises from 0.969 (25 known × 10
+  questioned) to about 0.98 (100 × 10), in line with X17. Training split only: no decision.
+- The validation run is still going; the calibration command is written into `docs/notes/W5.md`.
+
+---
+
 ## 2026-11-27: ASF download widened (your approval)
 - User lists turned out to be mostly one-time askers, so the download now also takes each
   project's dev@ list and covers 2015–2019 (16 lists × 60 months).
