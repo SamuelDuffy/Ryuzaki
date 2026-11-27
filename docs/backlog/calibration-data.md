@@ -3,7 +3,7 @@
 Why: email has 23 and SMS 25 calibration authors, so their author-counted thresholds almost
 never allow SUPPORTS (ADR-thresholds-authors). Re-using Enron training authors restored
 SUPPORTS but also 12% false matches at 10×5 (X19), so email and SMS need more, new authors.
-Researched 2026-11-27; licence terms must be read in full before any download.
+Researched 2026-11-26; licence terms must be read in full before any download.
 
 ## Email
 | Source | What | Access | Fit | Status |
@@ -20,14 +20,14 @@ Researched 2026-11-27; licence terms must be read in full before any download.
 | SMS Spam Collection (UCI / HF) | 5,574 messages labelled ham/spam | Free | No sender IDs, so authorship can't be labelled | Unusable |
 | Earlier SMS studies listed in the NUS paper (How & Kan 2005, Tagg 2009) | Small collections | Release status unknown | Unknown | Not pursued |
 
-Owner decision 2026-11-27: **no paying for now** (Avocado and LDC BOLT not pursued).
+Owner decision 2026-11-26: **no paying for now** (Avocado and LDC BOLT not pursued).
 
 ## Recommendation
 1. **Email, free:** rights check done for the ASF archives: research on the public lists is
    explicitly permitted, with rate limits. Draft card: `docs/dataset_cards/asf_mailing_lists.md`
    (PROPOSED, awaiting the owner's decision). It would be its own calibration population,
    validated on held-out authors.
-2. **Email, fresh test:** checked 2026-11-27. `enron_email_fresh.yaml` (audit option
+2. **Email, fresh test:** checked 2026-11-26. `enron_email_fresh.yaml` (audit option
    `exclude_if_eligible_under`) builds an Enron pool disjoint from the main build, but only
    **13 authors** qualify (≥ 15 messages): too few for a meaningful sealed test. A future email
    sealed test therefore needs the new source too.

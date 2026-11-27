@@ -1,7 +1,7 @@
-# ASF public mailing lists, technical email (approved 2026-11-27; docs/dataset_cards/asf_mailing_lists.md).
+# ASF public mailing lists, technical email (approved 2026-11-26; docs/dataset_cards/asf_mailing_lists.md).
 dataset: asf_mailing_lists
 source: data/raw/asf_lists        # <list@domain>/<YYYY-MM>.mbox from scripts/fetch_asf_lists.py
-source_rights_decision_id: asf_mailing_lists-approved-2026-11-27
+source_rights_decision_id: asf_mailing_lists-approved-2026-11-26
 dataset_version: ponymail-2017-01..2018-12+adapter-1
 seed: 13
 audit:

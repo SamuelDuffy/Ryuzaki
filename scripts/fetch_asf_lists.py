@@ -26,7 +26,7 @@ PROJECTS = [
     ("tomcat.apache.org", "users"),
     ("kafka.apache.org", "users"),
 ]
-# Owner-approved scope (2026-11-27): dev@ lists first (regular contributors write most), then
+# Owner-approved scope (2026-11-26): dev@ lists first (regular contributors write most), then
 # the user lists; 2015-2019.
 LISTS = [("dev", d) for d, _ in PROJECTS] + [(u, d) for d, u in PROJECTS]
 MONTHS = [f"{y}-{m:02d}" for y in range(2015, 2020) for m in range(1, 13)]

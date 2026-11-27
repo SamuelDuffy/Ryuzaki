@@ -22,14 +22,14 @@ which links the exact run directory.
 
 ---
 
-## 2026-11-27: ASF download widened (your approval)
+## 2026-11-26: ASF download widened (your approval)
 - User lists turned out to be mostly one-time askers, so the download now also takes each
   project's dev@ list and covers 2015–2019 (16 lists × 60 months).
 - Same polite rate and privacy rules. Many hours; resumable.
 
 ---
 
-## 2026-11-27: fresh-clone check (W4-B), two gaps fixed
+## 2026-11-26: fresh-clone check (W4-B), two gaps fixed
 - A fresh clone of the repo passes `make check` (588 tests) and the smoke benchmark verifies.
 - Gap 1: the README never said to run `npm ci` in `apps/web` (or that Node 22 is needed), so
   `make check` would fail on a new machine. Fixed.
@@ -39,7 +39,7 @@ which links the exact run directory.
 
 ---
 
-## 2026-11-27: new email source approved: Apache public mailing lists (`docs/dataset_cards/asf_mailing_lists.md`)
+## 2026-11-26: new email source approved: Apache public mailing lists (`docs/dataset_cards/asf_mailing_lists.md`)
 - You approved it; no paid sources for now.
 - The ASF explicitly allows research on its public list archives.
 - Downloading 8 user lists for 2017–2018, rate-limited.
@@ -49,7 +49,7 @@ which links the exact run directory.
 
 ---
 
-## 2026-11-27: tried to give email more calibration authors without new data, and it didn't work (`experiments/notes/X19.md`)
+## 2026-11-26: tried to give email more calibration authors without new data, and it didn't work (`experiments/notes/X19.md`)
 - Moving the 42 Enron *training* authors into calibration (23 → 65 authors) brings email
   SUPPORTS back.
 - But it also brings back 12% false matches at 10 known / 5 questioned, the problem the
@@ -57,7 +57,7 @@ which links the exact run directory.
 
 ---
 
-## 2026-11-27: a topic warning, tested before shipping (`experiments/notes/X18.md`)
+## 2026-11-26: a topic warning, tested before shipping (`experiments/notes/X18.md`)
 - **Forum:** when the two sides share unusually many content words, different people are
   wrongly matched 14% of the time, against 3% otherwise (validation, held-out half).
 - **IRC:** a weak effect. **Email and SMS:** can't be measured (no false matches at all).

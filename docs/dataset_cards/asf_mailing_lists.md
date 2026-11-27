@@ -1,7 +1,7 @@
 # Dataset card: asf_mailing_lists (PROPOSED)
 
-Status: **APPROVED** (owner decision 2026-11-27: "Approve"). Scope as below. Drafted
-2026-11-27 to give email more calibration and test authors (`docs/backlog/calibration-data.md`,
+Status: **APPROVED** (owner decision 2026-11-26: "Approve"). Scope as below. Drafted
+2026-11-26 to give email more calibration and test authors (`docs/backlog/calibration-data.md`,
 X19).
 
 ## What it is
@@ -24,7 +24,7 @@ Public mailing lists of the Apache Software Foundation (ASF), archived on lists.
 | proposed use | Email calibration population (validation authors) and a fresh email sealed-test population, split by author, local only. |
 
 ## Proposed scope (to agree before download)
-- **Scope (owner-approved 2026-11-27, widened the same day):** for spark, hadoop, flink, hive,
+- **Scope (owner-approved 2026-11-26, widened the same day):** for spark, hadoop, flink, hive,
   cassandra, ignite, tomcat and kafka, both the dev@ list and the user list (user@, or users@ for
   tomcat and kafka), for 2015-01 to 2019-12. One monthly mbox each from the Pony Mail API
   (`/api/mbox.lua`), one request every 3 s, with retries; months that keep failing go to

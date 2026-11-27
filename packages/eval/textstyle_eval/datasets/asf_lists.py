@@ -1,4 +1,4 @@
-"""Adapter for Apache Software Foundation public mailing lists (approved 2026-11-27; see
+"""Adapter for Apache Software Foundation public mailing lists (approved 2026-11-26; see
 docs/dataset_cards/asf_mailing_lists.md).
 
 Layout: <root>/<list@domain>/<YYYY-MM>.mbox, fetched by scripts/fetch_asf_lists.py.
