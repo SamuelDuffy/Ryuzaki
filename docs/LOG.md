@@ -14,6 +14,18 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-28: W5 sealed test, safety passes but the main question couldn't be answered (`docs/notes/W5.md`)
+- Ran once on the frozen profile with 1,959 IRC nicks never used before.
+- Safety passes everywhere: false "same author" is at most 3.5% in every condition, including
+  the new 100-known band.
+- My design error: building a same-author pair with 100 known messages needs 200 lines from
+  that person, and the fresh pool only has nicks with 110–199 lines. So there are no
+  same-author pairs at 100 known, and the predeclared "does 100 beat 25?" test can't be computed.
+- By the rule, the band is not adopted. Today's route on fresh nicks: 77.4% caught at 5% false
+  matches (CI 74.7–80.2%).
+
+---
+
 ## 2026-11-27: W5 wired in; candidate profile ready for your freeze decision
 - Your choice: IRC cases with at least 100 known and 10 questioned messages use the new
   100-known calibration; every other case is scored exactly as before.
