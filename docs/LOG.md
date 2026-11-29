@@ -21,6 +21,7 @@ which links the exact run directory.
   `TEXTSTYLE_*` settings and the session cookie. The deployed profile is a pickle that refers to
   `textstyle_core` modules, and run manifests record `textstyle-core` parser versions, so renaming
   those would break the sealed-tested profile and the provenance of committed runs.
+- Planned for the next profile rebuild (your call): `docs/backlog/rename-identifiers.md`.
 
 ---
 
