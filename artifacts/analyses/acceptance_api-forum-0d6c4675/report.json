@@ -1,0 +1,43 @@
+{
+ "abs_llr_diff_count_changed": null,
+ "abs_llr_diff_count_same": 0.020931746614975433,
+ "abs_llr_diff_max_by_condition": {
+  "10x10": 0.0,
+  "25x25": 6.661338147750939e-16,
+  "25x5": 0.020931746614975433
+ },
+ "abs_llr_diff_quantiles": {
+  "0.5": 8.326672684688674e-17,
+  "0.9": 0.012559047968985527,
+  "1.0": 0.020931746614975433
+ },
+ "abstention_reasons": {
+  "evidence_between_thresholds": 2,
+  "possible_ai_assisted_text": 1
+ },
+ "answered_agrees_with_validated": 3,
+ "api_decisions": {
+  "INCONCLUSIVE": 3,
+  "INCONSISTENT": 1,
+  "SUPPORTS": 2
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-2c424d74.pkl",
+ "case_validation_conditions": {
+  "10x10": 1,
+  "25x25": 1,
+  "25x5": 3
+ },
+ "genre_declared": true,
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 0.020931746614975433,
+ "n_answered": 3,
+ "n_pairs": 6,
+ "n_pairs_count_changed": 0,
+ "n_same_author": 3,
+ "n_scored": 5,
+ "register": "forum",
+ "scored_with_case_validation": 5,
+ "validated_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac"
+}
