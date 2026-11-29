@@ -1,4 +1,4 @@
-# TextStyle: method validation report
+# Ryuzaki: method validation report
 
 Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0);
 **IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b). Deployed:

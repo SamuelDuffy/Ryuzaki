@@ -83,7 +83,7 @@ def create_app(
     install_log_redaction()
     settings = settings or Settings()
     app = FastAPI(
-        title="TextStyle API",
+        title="Ryuzaki API",
         version=API_VERSION,
         description=(
             "Writing-style consistency comparison (authorship verification, not identity "

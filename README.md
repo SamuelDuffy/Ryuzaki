@@ -1,7 +1,7 @@
-# TextStyle
+# Ryuzaki
 
 **Authorship verification with calibrated, honest answers.** Given a *questioned* text and
-someone's *known* writing, TextStyle weighs whether the writing style is consistent with a
+someone's *known* writing, Ryuzaki weighs whether the writing style is consistent with a
 common author. It reports a validation-calibrated **likelihood ratio** with its reference
 population, a categorical SUPPORTS / INCONSISTENT / INCONCLUSIVE label where validation allows
 one, and the method's measured error rates for cases like this one.

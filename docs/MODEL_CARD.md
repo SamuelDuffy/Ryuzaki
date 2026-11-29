@@ -1,4 +1,4 @@
-# Model card: TextStyle deployed profile `profile-luar-2c424d74`
+# Model card: Ryuzaki deployed profile `profile-luar-2c424d74`
 
 Metadata, thresholds and validation tables: `artifacts/models/profile-luar-2c424d74.json`.
 It is the W5 frozen profile `profile-luar-db84891f` (sealed-tested 2026-11-29) with one

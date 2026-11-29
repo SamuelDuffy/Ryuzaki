@@ -1,4 +1,4 @@
-# TextStyle API, offline. Build: docker compose build   (see docs/OFFLINE.md)
+# Ryuzaki API, offline. Build: docker compose build   (see docs/OFFLINE.md)
 FROM python:3.11-slim
 COPY --from=ghcr.io/astral-sh/uv:0.12.9 /uv /usr/local/bin/uv
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never \

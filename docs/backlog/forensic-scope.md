@@ -15,12 +15,12 @@ accounts:
 
 With one true author among them, most "hits" are innocent people, however good the model
 is. Open-set search therefore produces suspects mostly by chance. The same capability also
-de-anonymizes whistleblowers, abuse survivors and dissidents. **TextStyle will not build a
+de-anonymizes whistleblowers, abuse survivors and dissidents. **Ryuzaki will not build a
 search-a-population-to-name-someone mode.**
 
 ## What forensic authorship analysis uses (the target)
 1. **A specific hypothesis**, from other evidence: "Is questioned text Q consistent with
-   suspect X's known writing K?" That is verification, which is what TextStyle does.
+   suspect X's known writing K?" That is verification, which is what Ryuzaki does.
 2. **A likelihood ratio (LR), not a verdict:**
    LR = P(score | same author) / P(score | different author, relevant population).
    - It is reported with its calibration population, e.g. "the evidence is ~40× more likely if

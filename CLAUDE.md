@@ -1,6 +1,6 @@
-# TextStyle — rules for every agent working in this repo
+# Ryuzaki — rules for every agent working in this repo
 
-TextStyle compares two collections of short messages and reports whether their
+Ryuzaki compares two collections of short messages and reports whether their
 WRITING STYLE is consistent with a common author. It is authorship verification,
 not identity detection. The full design reference is docs/OUTLINE.md (read the
 relevant section only when your task points to it). The work plan is TASKS.md.

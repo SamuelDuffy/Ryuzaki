@@ -1,4 +1,4 @@
-# TextStyle — parallel execution plan
+# Ryuzaki — parallel execution plan
 
 How to run this:
 - The orchestrator runs waves in order. Inside a wave, every task can run as a

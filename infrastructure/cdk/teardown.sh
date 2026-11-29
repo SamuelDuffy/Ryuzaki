@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tear down a deployed TextStyle stack so idle resources stop costing money (NFR-10).
+# Tear down a deployed Ryuzaki stack so idle resources stop costing money (NFR-10).
 #
 #   infrastructure/cdk/teardown.sh <stack-name> --yes
 #

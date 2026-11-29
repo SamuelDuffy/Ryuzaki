@@ -1,4 +1,4 @@
-# Offline TextStyle: API + web UI on this machine only (docs/OFFLINE.md).
+# Offline Ryuzaki: API + web UI on this machine only (docs/OFFLINE.md).
 #   PROFILE=./data/models/profile-luar-2c424d74.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
 #     docker compose up --build
 services:

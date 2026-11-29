@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "TextStyle API",
+    "title": "Ryuzaki API",
     "description": "Writing-style consistency comparison (authorship verification, not identity detection). Model profiles are listed at /v1/models: the mock profile is always present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE.",
     "version": "0.1.0"
   },

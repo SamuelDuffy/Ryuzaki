@@ -1,4 +1,4 @@
-# TextStyle: project log
+# Ryuzaki: project log
 
 A plain-language record of what was done, why, and where to find it, newest first.
 Numbers here are copied from verified run artifacts. Each experiment links its notes file,
@@ -11,6 +11,27 @@ which links the exact run directory.
 - Experiments: `experiments/notes/` (R0, X1, …) · run outputs: `artifacts/runs/` ·
   model comparisons: `artifacts/comparisons/`
 - Repo: https://github.com/SamuelDuffy/Ryuzaki (private)
+
+---
+
+## 2026-11-29: renamed to Ryuzaki
+- Every visible use of the old working name "TextStyle" now says Ryuzaki: README, CLAUDE.md, docs,
+  web UI, API title, infra names and the published pages.
+- Kept on purpose: internal package names (`textstyle_core`, `textstyle_eval`, `textstyle_api`),
+  `TEXTSTYLE_*` settings and the session cookie. The deployed profile is a pickle that refers to
+  `textstyle_core` modules, and run manifests record `textstyle-core` parser versions, so renaming
+  those would break the sealed-tested profile and the provenance of committed runs.
+
+---
+
+## 2026-11-29: frontend first, case workspace mock (`docs/notes/web-workspace-mock.md`)
+- Your direction: frontend first, agentic work later. First screen of the case workspace built as
+  a clickable mock on a synthetic case: a pool of evidence files, each saying what it can be used
+  for, and a question bar that checks the deployed size and register rules before Compare.
+- Three blind reviewers (visual, examiner usability, accessibility) looked at it in a real browser;
+  their fixes are in. Biggest one: the page no longer opens with two accounts pre-paired.
+- In the web app at `/mock/workspace` and as a private artifact. Playwright's Chromium installed
+  (your OK). X20 forgery generation still running in the background.
 
 ---
 
