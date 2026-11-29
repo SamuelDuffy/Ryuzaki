@@ -1,6 +1,6 @@
 import { CompareFlow } from "@/components/CompareFlow";
 
-export const metadata = { title: "Demo compare — TextStyle" };
+export const metadata = { title: "Demo compare — Ryuzaki" };
 
 export default function DemoComparePage() {
   return (

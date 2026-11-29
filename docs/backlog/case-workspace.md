@@ -85,6 +85,17 @@ To add:
 - [ ] Design pass with the `frontend-design` plugin (installed 2026-11-24). Prototype the flow
   first as a clickable mock, then build it in `apps/web`.
 
+## E. Case workspace mock (2026-11-29, `docs/notes/web-workspace-mock.md`)
+- [x] Clickable mock at `/mock/workspace`: file pool, detail panel, question sentence, live
+  pre-comparison checks; three blind reviews applied.
+- [ ] Wire to the API: import files through the normalizer, register from the register gate,
+  size rules from the deployed profile.
+- [ ] Message preview per account before choosing it (examiner review).
+- [ ] Alias linking across files, always user-confirmed (see A).
+- [ ] Case audit log: who chose what, when; export of the comparison setup.
+- [ ] "Review removed text" view for cleaning, and the field-mapping/extraction flows behind E6.
+- [ ] AI-written file descriptions (agentic phase; default structure-only, content opt-in).
+
 ## Removed from the earlier plan
 - "Search mode: rank 10,000+ candidates" (suggested 2026-11-24). It conflicts with
   forensic-scope.md and is replaced by the bounded suspect list in C.

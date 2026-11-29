@@ -1,6 +1,6 @@
 import { ReportView } from "@/components/ReportView";
 
-export const metadata = { title: "Demo report — TextStyle" };
+export const metadata = { title: "Demo report — Ryuzaki" };
 
 export default async function DemoReportPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;

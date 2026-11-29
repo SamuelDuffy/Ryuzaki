@@ -1,0 +1,393 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  CASE_TITLE,
+  FILES,
+  MIN_KNOWN,
+  MIN_QUESTIONED,
+  REGISTERS,
+  RULER_MARKS,
+  checkPair,
+  findAccount,
+  isUsableFile,
+  roleOf,
+  rulerPos,
+  usesRule,
+  type Account,
+  type CaseFile,
+  type Check,
+  type SideRef,
+} from "@/lib/demo/caseWorkspace";
+import s from "./workspace.module.css";
+
+type Filter = "all" | "usable" | "attention";
+type Side = "known" | "questioned";
+
+function tileStatus(f: CaseFile): { text: string; ok: boolean } {
+  if (f.register === "none") return { text: "Needs extracting before use", ok: false };
+  if (!isUsableFile(f)) return { text: "Can’t be compared: no calibration", ok: false };
+  const usable = f.accounts.filter((a) => a.messages >= MIN_QUESTIONED).length;
+  const total = f.accounts.length + (f.smallAccounts?.length ?? 0);
+  if (total === 1) return { text: usable ? "1 account, usable" : "1 account, too short", ok: usable > 0 };
+  if (usable === total) return { text: `All ${total} accounts usable`, ok: true };
+  return { text: `${usable} of ${total} accounts usable`, ok: usable > 0 };
+}
+
+const same = (a: SideRef | null, fileId: string, account: string) => a?.fileId === fileId && a.account === account;
+
+function CheckIcon({ tone }: { tone: Check["tone"] }) {
+  const common = { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true, className: s[`icon_${tone}`] } as const;
+  if (tone === "ok")
+    return (
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M3 8.5l3.2 3L13 4.5" />
+      </svg>
+    );
+  if (tone === "problem")
+    return (
+      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+        <path d="M8 1.8L15 14H1z" />
+        <path d="M8 6.2v3.6M8 11.6v.4" strokeLinecap="round" />
+      </svg>
+    );
+  return (
+    <svg {...common} fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="8" cy="8" r="5.5" />
+    </svg>
+  );
+}
+
+function Slot({ role, side }: { role: string; side: SideRef | null }) {
+  const x = findAccount(side);
+  return (
+    <span className={x ? `${s.slot} ${s.slotFilled}` : s.slot}>
+      <span className={s.slotRole}>{role}</span>
+      <span className={s.slotName}>{x ? x.account.name : "Not chosen"}</span>
+      <span className={s.slotWhere}>{x ? `in ${x.file.id}, ${x.file.name}` : "Pick an account below"}</span>
+    </span>
+  );
+}
+
+function Ruler({ n, labels }: { n: number; labels: boolean }) {
+  return (
+    <span className={labels ? `${s.ruler} ${s.rulerLabelled}` : s.ruler} aria-hidden="true">
+      <span className={s.rulerTrack} />
+      <span
+        className={n < MIN_QUESTIONED ? `${s.rulerFill} ${s.rulerFillLow}` : s.rulerFill}
+        style={{ width: `${rulerPos(n).toFixed(1)}%` }}
+      />
+      {RULER_MARKS.map((m) => (
+        <span key={m} className={s.rulerMark} style={{ left: `${rulerPos(m).toFixed(1)}%` }}>
+          {labels && m !== MIN_QUESTIONED && <span className={s.rulerTick}>{m}</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function CaseWorkspace() {
+  const [selected, setSelected] = useState("E1");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [known, setKnown] = useState<SideRef | null>(null);
+  const [questioned, setQuestioned] = useState<SideRef | null>(null);
+  const [status, setStatus] = useState("");
+  const [showSmall, setShowSmall] = useState(false);
+  const detailHeading = useRef<HTMLHeadingElement>(null);
+
+  const checks = checkPair(known, questioned);
+  const problems = checks.filter((c) => c.tone === "problem").length;
+  const ready = !!known && !!questioned && problems === 0;
+  const blockReason = !known || !questioned
+    ? "Choose both sides to compare."
+    : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+
+  const shown = FILES.filter((f) => filter === "all" || (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)));
+  const file = FILES.find((f) => f.id === selected) ?? FILES[0];
+  const reg = REGISTERS[file.register];
+  const filters: { key: Filter; label: string }[] = [
+    { key: "all", label: `All ${FILES.length}` },
+    { key: "usable", label: `Usable ${FILES.filter(isUsableFile).length}` },
+    { key: "attention", label: `Needs attention ${FILES.filter((f) => !isUsableFile(f)).length}` },
+  ];
+
+  /** Assign an account to a side. Pressing the active choice clears it; an account moves off the other side. */
+  const pick = (side: Side, fileId: string, account: string) => {
+    const mine = side === "known" ? known : questioned;
+    const other = side === "known" ? questioned : known;
+    const setMine = side === "known" ? setKnown : setQuestioned;
+    const setOther = side === "known" ? setQuestioned : setKnown;
+    if (same(mine, fileId, account)) {
+      setMine(null);
+      setStatus(`${account} removed from ${side} writing.`);
+      return;
+    }
+    if (same(other, fileId, account)) setOther(null);
+    setMine({ fileId, account });
+    setStatus(`${account} set as ${side} writing.`);
+  };
+
+  const selectFile = (id: string) => {
+    setSelected(id);
+    setShowSmall(false);
+    if (window.matchMedia("(max-width: 960px)").matches) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      detailHeading.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      detailHeading.current?.focus({ preventScroll: true });
+    }
+  };
+
+  const chooseFilter = (key: Filter) => {
+    setFilter(key);
+    const visible = FILES.filter((f) => key === "all" || (key === "usable" ? isUsableFile(f) : !isUsableFile(f)));
+    if (!visible.some((f) => f.id === selected) && visible[0]) setSelected(visible[0].id);
+  };
+
+  const accountRow = (a: Account, first: boolean, small: boolean) => {
+    const kOn = same(known, file.id, a.name);
+    const qOn = same(questioned, file.id, a.name);
+    return (
+      <li key={a.name} className={s.account}>
+        <span className={s.accountId}>
+          <span className={s.accountName}>{a.name}</span>
+          <span className={s.accountMeta}>
+            <span className={s.num}>{a.messages.toLocaleString("en-GB")}</span> messages. {roleOf(a)}.
+          </span>
+        </span>
+        <Ruler n={a.messages} labels={first} />
+        <span className={s.picks}>
+          <button
+            type="button"
+            className={s.pick}
+            aria-pressed={qOn}
+            aria-label={`Use ${a.name} as questioned writing`}
+            disabled={small || !reg.supported || a.messages < MIN_QUESTIONED}
+            onClick={() => pick("questioned", file.id, a.name)}
+          >
+            Questioned
+          </button>
+          <button
+            type="button"
+            className={s.pick}
+            aria-pressed={kOn}
+            aria-label={`Use ${a.name} as known writing`}
+            disabled={small || !reg.supported || a.messages < MIN_KNOWN}
+            onClick={() => pick("known", file.id, a.name)}
+          >
+            Known
+          </button>
+        </span>
+      </li>
+    );
+  };
+
+  return (
+    <div className={s.root}>
+      <header className={s.header}>
+        <div className={s.headerLeft}>
+          <span className={s.brand}>Ryuzaki</span>
+          <h1 className={s.caseTitle}>{CASE_TITLE}</h1>
+          <span className={s.demoTag}>Synthetic demo case</span>
+        </div>
+        <div className={s.headerRight}>
+          <span className={s.localNote}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            Files stay on this computer
+          </span>
+          <button type="button" className={s.addFiles}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add files
+          </button>
+        </div>
+      </header>
+
+      <main id="main" className={s.body}>
+        <section aria-labelledby="q-title" className={s.question}>
+          <h2 id="q-title" className={s.questionLabel}>The question</h2>
+          <p className={s.sentence}>
+            <span>Was</span>
+            <Slot role="Questioned writing" side={questioned} />
+            <span>written by the writer of</span>
+            <Slot role="Known writing" side={known} />
+            <span>or by someone else?</span>
+          </p>
+          <ul className={s.checks} aria-live="polite">
+            {checks.map((c) => (
+              <li key={c.text} className={c.tone === "todo" ? `${s.check} ${s.checkMuted}` : s.check}>
+                <CheckIcon tone={c.tone} />
+                <span>
+                  <span className={s.srOnly}>{c.tone === "ok" ? "Passes: " : c.tone === "problem" ? "Problem: " : "To do: "}</span>
+                  {c.text}
+                </span>
+              </li>
+            ))}
+            <li className={`${s.check} ${s.checkMuted}`}>
+              <CheckIcon tone="todo" />
+              <span>The AI-text and topic checks run when you compare.</span>
+            </li>
+          </ul>
+          <div className={s.footer}>
+            <p className={s.footerNote} role="status">
+              {status}
+            </p>
+            <div className={s.actionButtons}>
+              {!ready && <span className={s.blockReason}>{blockReason}</span>}
+              <button
+                type="button"
+                className={s.secondary}
+                disabled={!known && !questioned}
+                onClick={() => {
+                  setKnown(questioned);
+                  setQuestioned(known);
+                  setStatus("Swapped the questioned and known writing.");
+                }}
+              >
+                Swap
+              </button>
+              <button
+                type="button"
+                className={s.secondary}
+                disabled={!known && !questioned}
+                onClick={() => {
+                  setKnown(null);
+                  setQuestioned(null);
+                  setStatus("Both sides cleared.");
+                }}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className={s.primary}
+                disabled={!ready}
+                onClick={() => setStatus("This mock stops here. In the app, the validated pipeline runs and the report opens.")}
+              >
+                Compare
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div className={s.main}>
+          <section aria-labelledby="pool-title" className={s.pool}>
+            <div className={s.poolHead}>
+              <h2 id="pool-title" className={s.h2}>Files in this case</h2>
+              <div role="group" aria-label="Show files" className={s.filters}>
+                {filters.map((fl) => (
+                  <button
+                    key={fl.key}
+                    type="button"
+                    className={s.filter}
+                    aria-pressed={filter === fl.key}
+                    onClick={() => chooseFilter(fl.key)}
+                  >
+                    {fl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={s.grid}>
+              {shown.map((f) => {
+                const st = tileStatus(f);
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className={s.tile}
+                    aria-pressed={f.id === selected}
+                    aria-controls="file-detail"
+                    onClick={() => selectFile(f.id)}
+                  >
+                    <span className={s.tileTop}>
+                      <span className={s.exhibit}>{f.id}</span>
+                      <span className={s.tileSize}>{f.size}</span>
+                    </span>
+                    <span className={s.tileName}>{f.name}</span>
+                    <span className={s.tileDesc}>
+                      {f.format}. {f.covers}.
+                    </span>
+                    <span className={st.ok ? s.statusOk : s.statusProblem}>{st.text}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section id="file-detail" aria-labelledby="detail-title" className={s.detail}>
+            <div className={s.detailHead}>
+              <span className={s.detailExhibit}>Exhibit {file.id}</span>
+              <h2 id="detail-title" ref={detailHeading} tabIndex={-1} className={s.detailName}>
+                {file.name}
+              </h2>
+            </div>
+            <dl className={s.facts}>
+              <dt>Format</dt>
+              <dd>{file.format}</dd>
+              <dt>Kind of writing</dt>
+              <dd>
+                {reg.label}
+                {reg.examples && <span className={s.factNote}> (with {reg.examples})</span>}
+              </dd>
+              <dt>Calibration</dt>
+              <dd>{reg.calibration}</dd>
+              <dt>Uses</dt>
+              <dd>{usesRule(file.register)}</dd>
+              <dt>Covers</dt>
+              <dd>{file.covers}</dd>
+              <dt>Cleaning</dt>
+              <dd>
+                {file.cleaning}
+                {file.register !== "none" && (
+                  <>
+                    {" "}
+                    <button type="button" className={s.inlineAction}>Review removed text</button>
+                  </>
+                )}
+              </dd>
+              <dt>SHA-256</dt>
+              <dd className={s.hash}>{file.sha256}</dd>
+              <dt>Added</dt>
+              <dd>{file.added}</dd>
+            </dl>
+            {file.problem && (
+              <div className={s.problem}>
+                <strong>{file.problem.title}</strong>
+                <p>{file.problem.text}</p>
+                {file.problem.action && (
+                  <button type="button" className={s.secondary}>
+                    {file.problem.action}
+                  </button>
+                )}
+              </div>
+            )}
+            {file.accounts.length > 0 && (
+              <div className={s.accountsHead}>
+                <h3 className={s.h3}>Accounts</h3>
+                <p className={s.legend}>
+                  Bars show message counts. Ticks mark {MIN_QUESTIONED} to be questioned, then {MIN_KNOWN} to be known, 25
+                  used by default and 100 for large-sample chat.
+                </p>
+                <ul className={s.accounts}>
+                  {file.accounts.map((a, i) => accountRow(a, i === 0, false))}
+                  {showSmall && file.smallAccounts?.map((a) => accountRow(a, false, true))}
+                </ul>
+                {file.smallAccounts && (
+                  <button type="button" className={s.inlineAction} aria-expanded={showSmall} onClick={() => setShowSmall(!showSmall)}>
+                    {showSmall
+                      ? "Hide accounts with too few messages"
+                      : `Show ${file.smallAccounts.length} accounts with fewer than ${MIN_QUESTIONED} messages`}
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

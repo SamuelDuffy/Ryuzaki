@@ -5,7 +5,7 @@ export default function Home() {
     <>
       <h1>Compare writing-style evidence between two text collections</h1>
       <p>
-        TextStyle reports whether the writing style of two message collections is consistent with a common author. It
+        Ryuzaki reports whether the writing style of two message collections is consistent with a common author. It
         does <strong>not</strong> establish identity, and short or insufficient input gives an inconclusive result.
       </p>
       <div className="button-row">
