@@ -1,0 +1,34 @@
+# W5 SECOND PASS (owner-approved 2026-11-29; docs/notes/W5.md): identical to
+# ubuntu_irc_fresh.yaml except asymmetric_positive_fallback, so the fresh nicks (110-199 lines)
+# get 100-known same-author pairs as 100 known + q questioned from disjoint messages.
+# Untouched IRC test population (W4 follow-up for larger known sizes).
+# #ubuntu IRC logs 2004-2019 (CC-BY-4.0). Approved 2026-11-24 (docs/dataset_cards/ubuntu_irc.md).
+# Real multi-party chat. Nicks with >= 200 usable lines; a seeded sample of 200 lines each.
+# Split by nick 50/25/25: train for fitting E0/E1/fusion, val for exploration, test sealed.
+dataset: ubuntu_irc
+source: data/raw/ubuntu_irc
+source_rights_decision_id: ubuntu_irc-approved-2026-11-24
+dataset_version: kummerfeld-acl19-auto-full+adapter-2+fresh110-199
+seed: 13
+# FRESH population for a new sealed test: nicks with 110-199 usable lines, which no
+# ">= 200 lines" build (ubuntu_irc, ubuntu_irc_big) ever made eligible. All go to test.
+min_author_messages: 110
+below_author_messages: 200
+max_messages_per_author: 100000
+audit:
+  min_messages: 100
+  min_tokens: 400
+  # Keep independent short replies ("ok", "thanks") from different people: common style.
+  exact_dup_min_chars: 20
+split_fractions: {train: 0.0, val: 0.0, test: 1.0}
+pairs:
+  # No topic labels. negative_same_conversation is NOT used: it needs >= k messages from BOTH
+  # people inside conversations they share, and with 200 lines sampled per nick across 15 years
+  # every val nick fell short (first build: 772/772 shortfalls per k). A same-thread control
+  # needs an uncapped "regulars" variant (backlog).
+  strata: [positive_random, negative_random, negative_length_matched]
+  messages_per_side: [10, 25, 100]
+  questioned_sizes: [5, 10, 25]
+  positives_per_author: 1
+  negatives_per_author: 1
+  asymmetric_positive_fallback: true

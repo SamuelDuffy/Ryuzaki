@@ -21,7 +21,7 @@ from textstyle_core.schemas import Corpus, Message, Pair, PairDifficulty, Split
 
 from textstyle_eval.splits import SPLITS, LeakageError, SplitManifest, canonical_hash
 
-SAMPLER_VERSION = "2"  # 2: + negative_same_conversation
+SAMPLER_VERSION = "2"  # 2: + negative_same_conversation (asymmetric fallback is opt-in config)
 
 Stratum = Literal[
     "positive_same_topic",
@@ -97,6 +97,11 @@ class PairSamplerConfig(_Frozen):
     emit derived pairs whose side B (the questioned text) is a random q-message subset,
     for each q < k. Side A (the known writing) keeps k. Empty = off. Derived pairs use their
     own RNG stream, so the symmetric pairs are unchanged."""
+    asymmetric_positive_fallback: bool = False
+    """W5 second pass: a positive_random author with fewer than 2k messages but at least k + q
+    gets asymmetric same-author pairs drawn directly (k known + q questioned, disjoint, q
+    avoiding the known side's conversations) for each q in questioned_sizes. Own RNG stream;
+    off = byte-identical to earlier manifests."""
 
 
 class PairRecord(_Frozen):
@@ -274,6 +279,18 @@ class _SplitSampler:
         side_a = self._sample(pool, self.k)
         return side_a, self._sample_avoiding(pool, self.k, side_a)
 
+    def positive_asymmetric(self, a: str, q: int, rng: np.random.Generator) -> Window | None:
+        """k known + q questioned from one author with too few messages for 2k (own RNG)."""
+        pool = self.by_author[a]
+        if len(pool) < self.k + q:
+            return None
+        saved, self.rng = self.rng, rng
+        try:
+            side_a = self._sample(pool, self.k)
+            return side_a, self._sample_avoiding(pool, q, side_a)
+        finally:
+            self.rng = saved
+
     def positive_cross_topic(self, a: str) -> Window | None:
         topics = self.by_author_topic[a]
         names = sorted(topics)
@@ -369,6 +386,8 @@ def _dump_config(config: PairSamplerConfig) -> dict[str, Any]:
     d = config.model_dump(mode="json")
     if not d["questioned_sizes"]:
         del d["questioned_sizes"]  # keep pre-existing manifest hashes byte-identical
+    if not d["asymmetric_positive_fallback"]:
+        del d["asymmetric_positive_fallback"]  # likewise
     return d
 
 
@@ -404,6 +423,49 @@ def _questioned_pairs(
                     }
                 )
             )
+    return out
+
+
+def _asymmetric_positives(
+    sampler: _SplitSampler,
+    config: PairSamplerConfig,
+    dataset_id: str,
+    split: Split,
+    rng_key: list[int],
+) -> list[PairRecord]:
+    out: list[PairRecord] = []
+    k = sampler.k
+    for q in sorted(set(config.questioned_sizes)):
+        if q >= k:
+            continue
+        rng = np.random.default_rng([*rng_key, 2_000_003, q])
+        n = 0
+        for a in sampler.authors:
+            if len(sampler.by_author[a]) >= 2 * k:
+                continue  # has a symmetric positive; asymmetric pairs are only a fallback
+            for _ in range(config.positives_per_author):
+                win = sampler.positive_asymmetric(a, q, rng)
+                if win is None:
+                    continue
+                side_a, side_b = win
+                out.append(
+                    PairRecord(
+                        pair_id=f"{dataset_id}:{split}:k{k}:positive_random:asym:q{q}:{n:05d}",
+                        split=split,
+                        messages_per_side=k,
+                        stratum="positive_random",
+                        difficulty=STRATUM_DIFFICULTY["positive_random"],
+                        label=1,
+                        author_a=a,
+                        author_b=a,
+                        message_ids_a=tuple(m.message_id for m in side_a),
+                        message_ids_b=tuple(m.message_id for m in side_b),
+                        topics_a=_topics(side_a),
+                        topics_b=_topics(side_b),
+                        questioned_size=q,
+                    )
+                )
+                n += 1
     return out
 
 
@@ -474,6 +536,12 @@ def sample_pairs(
                         n_made += 1
                 if n_missing:
                     shortfalls[f"{split}:k{k}:{stratum}"] = n_missing
+                if config.asymmetric_positive_fallback and stratum == "positive_random":
+                    records.extend(
+                        _asymmetric_positives(
+                            sampler, config, split_manifest.dataset_id, split, [seed, si, k]
+                        )
+                    )
             records.extend(
                 _questioned_pairs(
                     [

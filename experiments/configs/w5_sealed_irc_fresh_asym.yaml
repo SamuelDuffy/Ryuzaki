@@ -1,0 +1,14 @@
+# SECOND PASS on the same fresh pool (owner-approved 2026-11-29; docs/notes/W5.md), same frozen
+# profile db84891f; only the pair sampler option differs. Run once.
+# W5 sealed test: a NEW frozen IRC profile (larger known sizes) on the FRESH population
+# (nicks with 110-199 usable lines, never eligible for any earlier split). Run ONCE, after the
+# owner confirms the W5 freeze. Nothing may be tuned on its output (CLAUDE.md rule 2).
+run_name: w5_sealed_irc_fresh_asym
+run_category: SEALED_TEST
+hypothesis_id: W5
+dataset_config: packages/eval/textstyle_eval/datasets/configs/ubuntu_irc_fresh_asym.yaml
+eval_split: test
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}
