@@ -59,6 +59,13 @@ def _git(base: Path, *args: str) -> str | None:
     return out.stdout.strip()
 
 
+def _dirty_tree(base: Path) -> bool | None:
+    """Uncommitted changes outside artifacts/. Run outputs are not code: counting them made
+    every run "dirty" (found in W5, 2026-11-29). None when git is unavailable."""
+    status = _git(base, "status", "--porcelain", "--", ".", ":(exclude)artifacts")
+    return None if status is None else bool(status)
+
+
 def _torch_version() -> str | None:
     mod = sys.modules.get("torch")
     return str(getattr(mod, "__version__", None)) if mod else None
@@ -174,7 +181,6 @@ def run_benchmark(
     eval_authors = {a for r in records for a in (r.author_a, r.author_b)}
     n_pos = sum(1 for r in records if r.label == 1)
     git_sha = _git(base_dir, "rev-parse", "HEAD")
-    status = _git(base_dir, "status", "--porcelain")
     lock = base_dir / "uv.lock"
     manifest = RunManifest(
         run_id=run_id,
@@ -183,7 +189,7 @@ def run_benchmark(
         hypothesis_id=config.hypothesis_id,
         generated_at_utc=datetime.now(UTC),
         git_sha=git_sha,
-        dirty_tree=None if status is None else bool(status),
+        dirty_tree=_dirty_tree(base_dir),
         python_version=platform.python_version(),
         torch_version=_torch_version(),
         hardware_summary=f"{platform.system()} {platform.machine()}",

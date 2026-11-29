@@ -10,12 +10,12 @@ only, so other machines on the network can't reach them.
 - A built profile bundle (`data/models/profile-luar-<hash>.pkl`). It's built from the
   validation datasets with `scripts/build_profile.py`. The bundle isn't in git because its
   gate vocabularies contain text fragments; distribute it separately, by a trusted route.
-  The sealed-tested profile is `profile-luar-4ca64b1d`; its metadata is
-  `artifacts/models/profile-luar-4ca64b1d.json`.
+  The deployed profile is `profile-luar-db84891f` (W5; sealed-tested); its metadata is
+  `artifacts/models/profile-luar-db84891f.json`.
 
 ## Run
 ```bash
-PROFILE=./data/models/profile-luar-4ca64b1d.pkl \
+PROFILE=./data/models/profile-luar-db84891f.pkl \
 TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
   docker compose up --build
 ```

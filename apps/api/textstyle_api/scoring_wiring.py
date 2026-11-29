@@ -85,7 +85,8 @@ LIMITATIONS = [
     "(validation X7, X8): INCONSISTENT is weaker evidence than SUPPORTS.",
     "AI-assisted text can make different people look alike (validation X10b). The AI gate "
     "catches fully AI-written text reliably and light AI polishing only partly.",
-    "Validation numbers are from validation splits; the sealed test has not been run.",
+    "The per-case error rates shown are from validation authors; sealed-test results on unseen "
+    "authors are in the validation report (W4-A; IRC 100-known band: W5).",
     "Line breaks inside messages change the score: flattening them moved email likelihood "
     "ratios by up to 0.66 log10 in the acceptance test. Upload exports that keep the "
     "original line breaks.",

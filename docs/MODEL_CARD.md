@@ -1,7 +1,10 @@
-# Model card: TextStyle deployed profile `profile-luar-4ca64b1d`
+# Model card: TextStyle deployed profile `profile-luar-db84891f`
 
-Frozen 2026-11-26 and sealed-tested once (`docs/notes/W4-A.md`). Metadata, thresholds and
-validation tables: `artifacts/models/profile-luar-4ca64b1d.json`. The bundle itself
+Frozen 2026-11-27 (W5). Metadata, thresholds and validation tables:
+`artifacts/models/profile-luar-db84891f.json`. It equals the W4-A profile `profile-luar-4ca64b1d`
+(frozen 2026-11-26, sealed-tested once, `docs/notes/W4-A.md`) in every genre's thresholds, plus:
+an IRC calibration band for at least 100 known and 10 questioned messages (sealed-tested on
+fresh nicks, `docs/notes/W5.md`) and the X18 topic-overlap warning (a report note only). The bundle itself
 (`data/models/*.pkl`) is not committed: its gate vocabularies contain text fragments.
 
 ## What it does
@@ -24,7 +27,9 @@ validation tables: `artifacts/models/profile-luar-4ca64b1d.json`. The bundle its
 | Gates (→ INCONCLUSIVE) | < 5 questioned messages; known/questioned register mismatch (gate distance ≥ 0.7); possible AI-assisted text (per-genre thresholds); genre without a calibration population | X13, `scripts/build_profile.py` |
 
 Thresholds (log10 LR, support / inconsistent): forum 0.590 / −0.661, IRC 0.721 / −0.632,
-email 1.422 / −1.237, SMS 1.457 / −1.543.
+email 1.422 / −1.237, SMS 1.457 / −1.543. IRC band (≥ 100 known and ≥ 10 questioned): 0.437 /
+−1.218, with its own calibration. Below either minimum, the known text is cut to 25 messages
+and the default IRC calibration is used.
 
 ## Data
 - **Encoder training** (by its authors, not us): Reddit comments from about 1M users. The
@@ -32,10 +37,11 @@ email 1.422 / −1.237, SMS 1.457 / −1.543.
 - **Calibration populations** (validation calibration halves; author-disjoint from the test):
   - ConvoKit subreddits (forum, 100 authors);
   - Enron v2 (email, 23);
-  - Ubuntu IRC (195 nicks);
+  - Ubuntu IRC (195 nicks; the 100-known band: 203 nicks from the larger W5 build);
   - NUS SMS (25).
   - Rights decisions are in `docs/dataset_cards/`.
-- **Sealed test:** forum 200, email 41, IRC 386, SMS 47 unseen authors.
+- **Sealed test:** forum 200, email 41, IRC 386, SMS 47 unseen authors (W4-A); IRC band:
+  1,959 fresh nicks with 110–199 lines (W5, second pass on that pool, declared in advance).
 
 ## Performance (sealed test; author-grouped 95% CI)
 | Genre | TPR @ FPR ≤ 5% (hardest negatives) | ROC-AUC | Cllr | False SUPPORTS (range over sizes) | True SUPPORTS (range) |
@@ -46,6 +52,10 @@ email 1.422 / −1.237, SMS 1.457 / −1.543.
 | SMS | 0.656 [0.482, 0.840] | 0.943 | 0.459 | 0–1.1% | 2–52% |
 
 \* Possible pretraining overlap.
+
+IRC band (W5 sealed, fresh nicks): 100 × 10 TPR 0.933 (vs 0.888 at 25 × 10 on the same nicks;
+difference +0.044 [+0.002, +0.096]); false SUPPORTS 3.5% (100 × 10), 2.9% (100 × 25); true
+SUPPORTS 92.2% and 99.7%. 100 × 100 has no same-author pairs in that pool (untested).
 
 False INCONSISTENT (true author wrongly excluded): IRC 10×5 and 10×10 4.4% [2.3, 6.5]; all
 others ≤ 2.6%.

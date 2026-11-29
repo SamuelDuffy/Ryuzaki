@@ -1,6 +1,6 @@
 """Latency and memory of one comparison by input size (W3-F requirement).
 
-    uv run python scripts/latency_benchmark.py --profile data/models/profile-luar-4ca64b1d.pkl \
+    uv run python scripts/latency_benchmark.py --profile data/models/profile-luar-db84891f.pkl \
         [--sizes 10 25 100 250] [--repeats 5]
 
 Runs the deployed LuarPipeline (gates, LUAR, LR, decision, validation tables, habits) on

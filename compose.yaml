@@ -1,5 +1,5 @@
 # Offline TextStyle: API + web UI on this machine only (docs/OFFLINE.md).
-#   PROFILE=./data/models/profile-luar-4ca64b1d.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+#   PROFILE=./data/models/profile-luar-db84891f.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
 #     docker compose up --build
 services:
   api:

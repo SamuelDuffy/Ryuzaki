@@ -1,6 +1,8 @@
 # TextStyle: method validation report
 
-Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0).
+Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0);
+**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b), now
+deployed (same thresholds as 4ca64b1d for every genre otherwise).
 Sections 1–6 still describe validation-split behaviour (DRAFT of 2026-11-24, with the run-5
 thresholds since replaced by author-counted ones; see ADR-thresholds-authors). Every figure
 cites the artifact it was read from (rule 3). Charts are in `docs/figures/`.
@@ -23,6 +25,27 @@ against the hardest different-author pairs. Author-grouped 95% CIs.
 - False exclusions: IRC 10 × 5 and 10 × 10 at 4.4% [2.3, 6.5].
 - Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json` and
   `artifacts/runs/w4a_sealed_*`.
+
+## 0b. IRC with more known text (W5; `docs/notes/W5.md`)
+Frozen profile `profile-luar-db84891f`; fresh IRC nicks (110–199 lines) never in any split.
+The first sealed pass could not form 100-known same-author pairs (design error, recorded). The
+second pass, declared before running, drew them as 100 known + q questioned from disjoint
+messages.
+
+| Condition | TPR @ FPR ≤ 5% | True SUPPORTS | False SUPPORTS |
+|---|---|---|---|
+| 25 known × 10 questioned (default route) | 0.888 | 63.3% | 0.8% |
+| 100 × 10 (band) | 0.933 | 92.2% | 3.5% |
+| 100 × 25 (band) | — | 99.7% | 2.9% |
+
+- Predeclared primary: 100 × 10 minus 25 × 10 = +0.044, 95% CI [+0.002, +0.096] (joint
+  author bootstrap, 1,959 nicks). Adopted.
+- The band raises the false-SUPPORTS rate (still ≤ 5%) in exchange for many more true
+  SUPPORTS. Cases with 5–9 questioned messages keep the default route (100 × 5 failed the
+  validation rule).
+- Sources: `artifacts/analyses/w5_compare-irc-test-2a6e5234`,
+  `artifacts/analyses/w4a_apply-irc-test-a3a2bbf7`,
+  `artifacts/runs/w5_sealed_irc_fresh_asym-7cd49e51-3a6242b5`.
 
 ## 1. What the method claims, and what it does not
 - **Claim:** given two collections of messages, it reports whether their *writing style* is

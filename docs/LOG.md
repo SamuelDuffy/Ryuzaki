@@ -14,6 +14,20 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: W5 done, IRC with 100+ known messages adopted (`docs/notes/W5.md`)
+- Second sealed pass on the same fresh nicks (your approval, declared before running): the
+  100-known same-author pairs drawn as 100 known + 10 questioned from separate messages.
+- Predeclared test passed, narrowly: 100 × 10 found 93.3% vs 88.8% at 25 × 10 (difference
+  +4.4 points, CI +0.2 to +9.6). Safety passed: false "same author" ≤ 3.5% everywhere.
+- In practice: with 100+ known and 10+ questioned IRC messages, the report now says "same
+  author" for 92% of true pairs (was 63%), at 3.5% false (was 0.8%). Both are within the 5% target.
+- Deployed profile is now `profile-luar-db84891f` (other genres unchanged). README, model card,
+  validation report and run instructions updated.
+- Fixed along the way: the runner marked every run "dirty" because it counted its own output
+  folder; it now ignores `artifacts/`. Reports no longer say "the sealed test has not been run".
+
+---
+
 ## 2026-11-28: W5 sealed test, safety passes but the main question couldn't be answered (`docs/notes/W5.md`)
 - Ran once on the frozen profile with 1,959 IRC nicks never used before.
 - Safety passes everywhere: false "same author" is at most 3.5% in every condition, including

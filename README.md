@@ -9,8 +9,8 @@ one, and the method's measured error rates for cases like this one.
 It compares writing styles. **It does not identify people,** and by design it has no
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
-> Status: research prototype with a completed sealed test (2026-11-26, frozen profile
-> `profile-luar-4ca64b1d`). **Not accredited for casework.** Validated genres: forum posts,
+> Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29),
+> deployed profile `profile-luar-db84891f`. **Not accredited for casework.** Validated genres: forum posts,
 > email, SMS, IRC chat (English).
 
 ## Sealed test results (unseen test authors, run once)
@@ -29,6 +29,12 @@ Author-grouped 95% CIs.
 
 - Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, runs
   `artifacts/runs/w4a_sealed_*`, write-up [`docs/notes/W4-A.md`](docs/notes/W4-A.md).
+- **IRC with more known text (W5):** cases with at least 100 known and 10 questioned
+  messages use their own calibration. On 1,959 fresh nicks, 100 × 10 beat 25 × 10 beyond the
+  CI: TPR 0.933 vs 0.888, difference +0.044 [+0.002, +0.096]. In deployed decisions it says
+  SUPPORTS for 92.2% of true pairs at 3.5% false SUPPORTS, against 63.3% at 0.8% for 25 × 10.
+  The forum, email and SMS thresholds are unchanged from the W4-A profile.
+  Write-up [`docs/notes/W5.md`](docs/notes/W5.md).
 - The thresholds count calibration *authors*
   ([ADR](docs/decisions/ADR-thresholds-authors.md)). Email and SMS have few, so they rarely
   give a categorical SUPPORTS (email 0–11%, SMS 2–52% of true pairs). Their reports rest on
