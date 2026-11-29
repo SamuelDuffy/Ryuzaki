@@ -14,6 +14,15 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: plain-language findings page; architecture page updated
+- `docs/findings.html` (also a private artifact): the whole project explained for
+  non-specialists, covering how it works, the sealed-test results, where it breaks, and the
+  safeguards. Every number comes from a listed result file.
+- Architecture artifact updated for W5 (profile db84891f, IRC band, both sealed tests).
+- PR #2 (W5 branch → main) opened.
+
+---
+
 ## 2026-11-29: W5 done, IRC with 100+ known messages adopted (`docs/notes/W5.md`)
 - Second sealed pass on the same fresh nicks (your approval, declared before running): the
   100-known same-author pairs drawn as 100 known + 10 questioned from separate messages.
