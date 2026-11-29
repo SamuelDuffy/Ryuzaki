@@ -14,6 +14,22 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
 ## 2026-11-29: the workspace reads real files
 - "Add files" in the case workspace now sends each file to the local API, which returns counts only
   (never text). The card shows the real accounts, message counts, date span, what was left out
