@@ -1,0 +1,11 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 1959,
+ "n_pairs": 50093,
+ "pair_manifest_shortfalls": {
+  "test:k100:positive_random": 1959,
+  "test:k25:negative_length_matched": 1
+ },
+ "run_id": "w5_sealed_irc_fresh_asym-7cd49e51-3a6242b5",
+ "split": "test"
+}
