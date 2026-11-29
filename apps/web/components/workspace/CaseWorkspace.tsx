@@ -1,6 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
+import { errorText } from "@/lib/api/client";
+import { clientFor } from "@/lib/mode";
 import {
   CASE_TITLE,
   FILES,
@@ -9,10 +11,12 @@ import {
   REGISTERS,
   RULER_MARKS,
   checkPair,
+  fileFromPreview,
   findAccount,
   isUsableFile,
   roleOf,
   rulerPos,
+  unreadableFile,
   usesRule,
   type Account,
   type CaseFile,
@@ -25,6 +29,7 @@ type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
 
 function tileStatus(f: CaseFile): { text: string; ok: boolean } {
+  if (f.origin === "upload" && f.problem) return { text: "Couldn’t be read", ok: false };
   if (f.register === "none") return { text: "Needs extracting before use", ok: false };
   if (!isUsableFile(f)) return { text: "Can’t be compared: no calibration", ok: false };
   const usable = f.accounts.filter((a) => a.messages >= MIN_QUESTIONED).length;
@@ -58,8 +63,8 @@ function CheckIcon({ tone }: { tone: Check["tone"] }) {
   );
 }
 
-function Slot({ role, side }: { role: string; side: SideRef | null }) {
-  const x = findAccount(side);
+function Slot({ role, side, files }: { role: string; side: SideRef | null; files: CaseFile[] }) {
+  const x = findAccount(side, files);
   return (
     <span className={x ? `${s.slot} ${s.slotFilled}` : s.slot}>
       <span className={s.slotRole}>{role}</span>
@@ -87,6 +92,9 @@ function Ruler({ n, labels }: { n: number; labels: boolean }) {
 }
 
 export function CaseWorkspace() {
+  const [files, setFiles] = useState<CaseFile[]>(FILES);
+  const [reading, setReading] = useState(0);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [selected, setSelected] = useState("E1");
   const [filter, setFilter] = useState<Filter>("all");
   const [known, setKnown] = useState<SideRef | null>(null);
@@ -95,20 +103,20 @@ export function CaseWorkspace() {
   const [showSmall, setShowSmall] = useState(false);
   const detailHeading = useRef<HTMLHeadingElement>(null);
 
-  const checks = checkPair(known, questioned);
+  const checks = checkPair(known, questioned, files);
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
   const blockReason = !known || !questioned
     ? "Choose both sides to compare."
     : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
 
-  const shown = FILES.filter((f) => filter === "all" || (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)));
-  const file = FILES.find((f) => f.id === selected) ?? FILES[0];
+  const shown = files.filter((f) => filter === "all" || (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)));
+  const file = files.find((f) => f.id === selected) ?? files[0];
   const reg = REGISTERS[file.register];
   const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: `All ${FILES.length}` },
-    { key: "usable", label: `Usable ${FILES.filter(isUsableFile).length}` },
-    { key: "attention", label: `Needs attention ${FILES.filter((f) => !isUsableFile(f)).length}` },
+    { key: "all", label: `All ${files.length}` },
+    { key: "usable", label: `Usable ${files.filter(isUsableFile).length}` },
+    { key: "attention", label: `Needs attention ${files.filter((f) => !isUsableFile(f)).length}` },
   ];
 
   /** Assign an account to a side. Pressing the active choice clears it; an account moves off the other side. */
@@ -139,8 +147,34 @@ export function CaseWorkspace() {
 
   const chooseFilter = (key: Filter) => {
     setFilter(key);
-    const visible = FILES.filter((f) => key === "all" || (key === "usable" ? isUsableFile(f) : !isUsableFile(f)));
+    const visible = files.filter((f) => key === "all" || (key === "usable" ? isUsableFile(f) : !isUsableFile(f)));
     if (!visible.some((f) => f.id === selected) && visible[0]) setSelected(visible[0].id);
+  };
+
+  /** Read each chosen file with the local API (counts only come back, never text). */
+  const addFiles = async (e: ChangeEvent<HTMLInputElement>) => {
+    const chosen = [...(e.target.files ?? [])];
+    e.target.value = "";
+    if (!chosen.length) return;
+    setReading((n) => n + chosen.length);
+    setStatus(`Reading ${chosen.length} file${chosen.length === 1 ? "" : "s"}…`);
+    let next = files.length;
+    const added: CaseFile[] = [];
+    for (const f of chosen) {
+      const id = `E${++next}`;
+      const now = new Date();
+      try {
+        const p = await clientFor("live").parsePreview(f);
+        added.push(fileFromPreview(id, f.name, p, now));
+      } catch (err) {
+        added.push(unreadableFile(id, f.name, f.size, errorText(err, "The Ryuzaki service could not be reached. Start it, then add the file again."), now));
+      }
+      setReading((n) => n - 1);
+    }
+    setFiles((cur) => [...cur, ...added]);
+    setFilter("all");
+    setSelected(added[0].id);
+    setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
   };
 
   const accountRow = (a: Account, first: boolean, small: boolean) => {
@@ -197,11 +231,19 @@ export function CaseWorkspace() {
             </svg>
             Files stay on this computer
           </span>
-          <button type="button" className={s.addFiles}>
+          <input
+            ref={fileInput}
+            type="file"
+            multiple
+            accept=".txt,.json,.mbox,.eml"
+            hidden
+            onChange={addFiles}
+          />
+          <button type="button" className={s.addFiles} onClick={() => fileInput.current?.click()} disabled={reading > 0}>
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
-            Add files
+            {reading > 0 ? `Reading ${reading}…` : "Add files"}
           </button>
         </div>
       </header>
@@ -211,9 +253,9 @@ export function CaseWorkspace() {
           <h2 id="q-title" className={s.questionLabel}>The question</h2>
           <p className={s.sentence}>
             <span>Was</span>
-            <Slot role="Questioned writing" side={questioned} />
+            <Slot role="Questioned writing" side={questioned} files={files} />
             <span>written by the writer of</span>
-            <Slot role="Known writing" side={known} />
+            <Slot role="Known writing" side={known} files={files} />
             <span>or by someone else?</span>
           </p>
           <ul className={s.checks} aria-live="polite">
@@ -331,7 +373,11 @@ export function CaseWorkspace() {
               <dt>Kind of writing</dt>
               <dd>
                 {reg.label}
-                {reg.examples && <span className={s.factNote}> (with {reg.examples})</span>}
+                {file.origin === "upload" && file.register !== "none" ? (
+                  <span className={s.factNote}> (guessed from the format; checked when you compare)</span>
+                ) : (
+                  reg.examples && <span className={s.factNote}> (with {reg.examples})</span>
+                )}
               </dd>
               <dt>Calibration</dt>
               <dd>{reg.calibration}</dd>
@@ -342,7 +388,7 @@ export function CaseWorkspace() {
               <dt>Cleaning</dt>
               <dd>
                 {file.cleaning}
-                {file.register !== "none" && (
+                {file.register !== "none" && file.origin !== "upload" && (
                   <>
                     {" "}
                     <button type="button" className={s.inlineAction}>Review removed text</button>

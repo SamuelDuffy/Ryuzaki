@@ -14,6 +14,17 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: the workspace reads real files
+- "Add files" in the case workspace now sends each file to the local API, which returns counts only
+  (never text). The card shows the real accounts, message counts, date span, what was left out
+  and the file's SHA-256.
+- The API now reads WhatsApp, Discord, Telegram and email (.mbox/.eml) files as well as the two
+  plain chat formats, for both previews and comparisons. Email is read in memory and tested to
+  match reading the file from disk exactly.
+- 602 tests and 8 browser tests pass. Notes: `docs/notes/web-workspace-mock.md`.
+
+---
+
 ## 2026-11-29: renamed to Ryuzaki
 - Every visible use of the old working name "TextStyle" now says Ryuzaki: README, CLAUDE.md, docs,
   web UI, API title, infra names and the published pages.

@@ -22,6 +22,7 @@ from .parsing import (
     parse_upload,
     prepare_side,
     preview,
+    refine_format,
 )
 from .scoring import MOCK_PROFILE, ModelProfile, compare
 from .sessions import Job, SessionStore
@@ -44,8 +45,21 @@ from .transport import (
 log = logging.getLogger("textstyle_api.routes")
 
 SESSION_COOKIE = "textstyle_session"
-_SUFFIXES: dict[str, ChatFormat] = {".txt": "txt", ".json": "json"}
-_MEDIA_TYPES = {"", "text/plain", "application/json", "text/json", "application/octet-stream"}
+_SUFFIXES: dict[str, ChatFormat] = {
+    ".txt": "txt",
+    ".json": "json",
+    ".mbox": "email",
+    ".eml": "email",
+}
+_MEDIA_TYPES = {
+    "",
+    "text/plain",
+    "application/json",
+    "text/json",
+    "application/octet-stream",
+    "application/mbox",
+    "message/rfc822",
+}
 
 
 @dataclass
@@ -128,12 +142,16 @@ async def _read_upload(file: UploadFile, field: str, svc: Svc) -> tuple[bytes, C
     fmt = next((f for s, f in _SUFFIXES.items() if name.endswith(s)), None)
     media = (file.content_type or "").split(";")[0].strip().lower()
     if fmt is None or media not in _MEDIA_TYPES:
-        raise ApiError(415, "unsupported_media_type", f"{field}: use a .txt or .json chat export.")
+        raise ApiError(
+            415,
+            "unsupported_media_type",
+            f"{field}: use a chat export (.txt, .json) or email (.mbox, .eml).",
+        )
     limit = svc.settings.max_file_bytes
     data = await file.read(limit + 1)
     if len(data) > limit:
         raise ApiError(413, "payload_too_large", f"{field} exceeds {limit} bytes.")
-    return data, fmt
+    return data, refine_format(fmt, name, data)
 
 
 def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParseResult:
@@ -164,11 +182,19 @@ async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParseP
     return ParsePreviewResponse(
         format=fmt,
         parser_version=PARSER_VERSION,
+        sha256=sha256_hex(data),
+        n_bytes=len(data),
         n_messages=p.n_messages,
         n_unparsed_lines=parsed.n_unparsed_lines,
         excluded_reason_counts=p.excluded_reason_counts,
         speakers=[
-            SpeakerSummary(speaker=s.speaker, n_messages=s.n_messages, n_tokens=s.n_tokens)
+            SpeakerSummary(
+                speaker=s.speaker,
+                n_messages=s.n_messages,
+                n_tokens=s.n_tokens,
+                first_message_utc=s.first_utc,
+                last_message_utc=s.last_utc,
+            )
             for s in p.speakers
         ],
         warnings=warnings,

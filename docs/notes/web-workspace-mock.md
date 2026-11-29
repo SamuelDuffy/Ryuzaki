@@ -34,7 +34,24 @@ and mobile jump-to-details.
 move-not-duplicate; under-10 can't be known; uncalibrated file explains. All 7 e2e tests,
 lint and build pass.
 
+## Real files (added later the same day)
+- "Add files" sends each file to the local API's `POST /v1/parse-preview` and turns the reply
+  into a card: format, size, SHA-256, accounts with message counts, the date span and what was
+  left out. No message text comes back. Unreadable files get a card that gives the server's reason.
+- The API now reads real-world exports, not just the plain `.txt`/`.json` chat formats:
+  - a `.txt` that looks like WhatsApp, or a `.json` from Discord or Telegram, is detected by
+    content (`detect_format_from` in core);
+  - `.mbox` and `.eml` are read as email in memory (`import_email_bytes` and `split_mbox`;
+    tested to give exactly the same result as reading the file from disk).
+  - The same formats now also work for `POST /v1/comparisons`. The preview adds `sha256`,
+    `n_bytes` and each speaker's first and last message time.
+- The kind of writing on an uploaded card is a guess from the format, and the card says so. The
+  register gate still decides at comparison time.
+- Tests: 3 new API preview tests (WhatsApp, mbox, Discord), 2 importer tests and 1 e2e test
+  (with the preview API intercepted).
+
 ## Known limits
-- Mock data and rules are hard-coded; no upload, import, preview or audit trail yet.
+- The size rules are hard-coded in the web app, and the synthetic demo files sit alongside real
+  ones. There's no case storage (a reload empties it), no message preview and no audit trail yet.
 - Register per file is asserted by the fixture, not by the register gate.
 - Not done (backlog): message preview, alias linking, audit log, export of the setup.

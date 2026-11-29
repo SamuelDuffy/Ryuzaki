@@ -88,8 +88,10 @@ To add:
 ## E. Case workspace mock (2026-11-29, `docs/notes/web-workspace-mock.md`)
 - [x] Clickable mock at `/mock/workspace`: file pool, detail panel, question sentence, live
   pre-comparison checks; three blind reviews applied.
-- [ ] Wire to the API: import files through the normalizer, register from the register gate,
-  size rules from the deployed profile.
+- [x] Add files through the API preview (WhatsApp, Discord, Telegram, email, chat txt/json):
+  real counts, dates, SHA-256 (2026-11-29).
+- [ ] Register per file from the register gate, size rules from the deployed profile, case
+  storage, Compare wired to `/v1/comparisons`.
 - [ ] Message preview per account before choosing it (examiner review).
 - [ ] Alias linking across files, always user-confirmed (see A).
 - [ ] Case audit log: who chose what, when; export of the comparison setup.

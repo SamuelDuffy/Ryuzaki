@@ -1150,7 +1150,11 @@
             "type": "string",
             "enum": [
               "txt",
-              "json"
+              "json",
+              "whatsapp",
+              "discord",
+              "telegram",
+              "email"
             ],
             "title": "Format"
           },
@@ -1391,13 +1395,25 @@
             "type": "string",
             "enum": [
               "txt",
-              "json"
+              "json",
+              "whatsapp",
+              "discord",
+              "telegram",
+              "email"
             ],
             "title": "Format"
           },
           "parser_version": {
             "type": "string",
             "title": "Parser Version"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
           },
           "n_messages": {
             "type": "integer",
@@ -1434,6 +1450,8 @@
         "required": [
           "format",
           "parser_version",
+          "sha256",
+          "n_bytes",
           "n_messages",
           "n_unparsed_lines",
           "excluded_reason_counts",
@@ -1731,6 +1749,30 @@
           "n_tokens": {
             "type": "integer",
             "title": "N Tokens"
+          },
+          "first_message_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Message Utc"
+          },
+          "last_message_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message Utc"
           }
         },
         "additionalProperties": false,

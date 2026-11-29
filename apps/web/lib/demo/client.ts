@@ -69,9 +69,12 @@ export class DemoApiClient implements ApiClient {
       c.t += m.content.split(/\s+/).filter(Boolean).length;
       counts.set(m.speaker, c);
     }
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
     return {
       format: demoFile.filename.endsWith(".json") ? "json" : "txt",
       parser_version: "demo-fixture-parser-0",
+      sha256: [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join(""),
+      n_bytes: file.size,
       n_messages: messages.length,
       n_unparsed_lines: 0,
       excluded_reason_counts: {},

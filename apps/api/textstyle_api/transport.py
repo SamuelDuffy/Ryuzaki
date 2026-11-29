@@ -26,7 +26,9 @@ JobStatus = Literal[
     "EXPIRED",
 ]
 Stage = Literal["VALIDATED", "PREPROCESSED", "ENCODED", "SCORED", "REPORTED"]
-ChatFormat = Literal["txt", "json"]
+ChatFormat = Literal["txt", "json", "whatsapp", "discord", "telegram", "email"]
+"""Upload format. `txt`/`json` are the plain chat formats; the others are real-world exports
+read by the core importers (WhatsApp .txt, Discord/Telegram .json, email .mbox/.eml)."""
 
 
 class _Out(BaseModel):
@@ -55,11 +57,17 @@ class SpeakerSummary(_Out):
     speaker: str
     n_messages: int
     n_tokens: int
+    first_message_utc: datetime | None = None
+    """Earliest timestamp among the speaker's eligible messages (None if none are dated)."""
+    last_message_utc: datetime | None = None
 
 
 class ParsePreviewResponse(_Out):
     format: ChatFormat
     parser_version: str
+    sha256: str
+    """SHA-256 of the uploaded bytes, so the file can be identified as evidence."""
+    n_bytes: int
     n_messages: int
     n_unparsed_lines: int
     excluded_reason_counts: dict[str, int]

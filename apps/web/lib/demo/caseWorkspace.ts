@@ -64,6 +64,9 @@ export interface CaseFile {
   sha256: string;
   added: string;
   accounts: Account[];
+  /** "fixture": synthetic demo data. "upload": read by the API; the register is only a guess
+   *  from the format until the register gate checks it at comparison time. */
+  origin?: "fixture" | "upload";
   /** Accounts below the questioned minimum: listed only on request. */
   smallAccounts?: Account[];
   problem?: { title: string; text: string; action: string };
@@ -141,9 +144,12 @@ export interface Check {
   text: string;
 }
 
-export function findAccount(ref: SideRef | null): { file: CaseFile; account: Account } | null {
+export function findAccount(
+  ref: SideRef | null,
+  files: CaseFile[] = FILES,
+): { file: CaseFile; account: Account } | null {
   if (!ref) return null;
-  const file = FILES.find((f) => f.id === ref.fileId);
+  const file = files.find((f) => f.id === ref.fileId);
   const account = file?.accounts.find((a) => a.name === ref.account);
   return file && account ? { file, account } : null;
 }
@@ -173,9 +179,13 @@ function used(n: number, max: number): string {
 }
 
 /** The checks shown before Compare. Mirrors the API's gate order; AI-text and topic run later. */
-export function checkPair(known: SideRef | null, questioned: SideRef | null): Check[] {
-  const K = findAccount(known);
-  const Q = findAccount(questioned);
+export function checkPair(
+  known: SideRef | null,
+  questioned: SideRef | null,
+  files: CaseFile[] = FILES,
+): Check[] {
+  const K = findAccount(known, files);
+  const Q = findAccount(questioned, files);
   const out: Check[] = [];
   if (!Q) out.push({ tone: "todo", text: "Choose the questioned writing: an account whose authorship is in doubt." });
   if (!K) out.push({ tone: "todo", text: "Choose the known writing: an account you know the candidate wrote." });
@@ -186,7 +196,7 @@ export function checkPair(known: SideRef | null, questioned: SideRef | null): Ch
   const rk = REGISTERS[K.file.register];
   const rq = REGISTERS[Q.file.register];
   if (K.file.register !== Q.file.register) {
-    const same = FILES.filter((f) => f.register === Q.file.register && f.id !== Q.file.id);
+    const same = files.filter((f) => f.register === Q.file.register && f.id !== Q.file.id);
     const where = same.length
       ? `Other ${rq.label.toLowerCase()} in this case: ${same.map((f) => `${f.id} (${f.name})`).join(", ")}.`
       : `No other file in this case holds ${rq.label.toLowerCase()}; collect some from the candidate.`;
@@ -211,4 +221,70 @@ export function checkPair(known: SideRef | null, questioned: SideRef | null): Ch
 /** Ruler position (0..100%) on a square-root scale capped at 400 messages. */
 export function rulerPos(n: number): number {
   return Math.sqrt(Math.min(n, 400) / 400) * 100;
+}
+
+/** What the API's /v1/parse-preview returns that the workspace uses (no message text). */
+export interface PreviewLike {
+  format: string;
+  sha256: string;
+  n_bytes: number;
+  n_messages: number;
+  n_unparsed_lines: number;
+  excluded_reason_counts: Record<string, number>;
+  speakers: { speaker: string; n_messages: number; first_message_utc?: string | null; last_message_utc?: string | null }[];
+}
+
+const FORMAT_INFO: Record<string, { label: string; register: Register }> = {
+  whatsapp: { label: "WhatsApp export", register: "sms" },
+  telegram: { label: "Telegram export", register: "sms" },
+  discord: { label: "Discord export", register: "chat" },
+  email: { label: "Email", register: "email" },
+  txt: { label: "Chat log (.txt)", register: "chat" },
+  json: { label: "Chat messages (.json)", register: "chat" },
+};
+
+export function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** Turn an API preview into a file card. Counts and dates are the API's; the register is a guess. */
+export function fileFromPreview(id: string, name: string, p: PreviewLike, addedAt: Date): CaseFile {
+  const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" as Register };
+  const all = p.speakers.map((s) => ({ name: s.speaker, messages: s.n_messages }));
+  const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
+  const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
+  const span = firsts.length && lasts.length ? `, ${day(firsts[0])} to ${day(lasts[lasts.length - 1])}` : "";
+  const excluded = Object.entries(p.excluded_reason_counts).map(([r, n]) => `${n} ${r.replaceAll("_", " ")}`);
+  if (p.n_unparsed_lines)
+    excluded.push(`${p.n_unparsed_lines} line${p.n_unparsed_lines === 1 ? "" : "s"} not read (system notices or unreadable)`);
+  return {
+    id,
+    name,
+    format: info.label,
+    size: formatBytes(p.n_bytes),
+    register: info.register,
+    origin: "upload",
+    covers: `${all.length} account${all.length === 1 ? "" : "s"}, ${p.n_messages} messages${span}`,
+    cleaning: excluded.length ? `Left out: ${excluded.join(", ")}.` : "Nothing left out.",
+    sha256: p.sha256.slice(0, 16).replace(/(.{4})/g, "$1 ").trim() + " …",
+    added: addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    accounts: all.filter((a) => a.messages >= MIN_QUESTIONED),
+    smallAccounts: all.some((a) => a.messages < MIN_QUESTIONED) ? all.filter((a) => a.messages < MIN_QUESTIONED) : undefined,
+  };
+}
+
+/** A card for a file the API could not read (or could not be reached for). */
+export function unreadableFile(id: string, name: string, size: number, message: string, addedAt: Date): CaseFile {
+  return {
+    id, name, format: "Not read", size: formatBytes(size), register: "none", origin: "upload",
+    covers: "Not imported", cleaning: "Not imported.", sha256: "not computed",
+    added: addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    accounts: [],
+    problem: { title: "Couldn’t read this file", text: message, action: "" },
+  };
 }

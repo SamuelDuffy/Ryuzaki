@@ -368,7 +368,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "txt" | "json";
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email";
             /** Speaker */
             speaker: string;
             /** N Messages Used */
@@ -458,9 +458,13 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "txt" | "json";
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email";
             /** Parser Version */
             parser_version: string;
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
             /** N Messages */
             n_messages: number;
             /** N Unparsed Lines */
@@ -574,6 +578,10 @@ export interface components {
             n_messages: number;
             /** N Tokens */
             n_tokens: number;
+            /** First Message Utc */
+            first_message_utc?: string | null;
+            /** Last Message Utc */
+            last_message_utc?: string | null;
         };
         /**
          * StyleFeature
