@@ -1,7 +1,13 @@
-# Model card: TextStyle deployed profile `profile-luar-db84891f`
+# Model card: TextStyle deployed profile `profile-luar-2c424d74`
 
-Frozen 2026-11-27 (W5). Metadata, thresholds and validation tables:
-`artifacts/models/profile-luar-db84891f.json`. It equals the W4-A profile `profile-luar-4ca64b1d`
+Metadata, thresholds and validation tables: `artifacts/models/profile-luar-2c424d74.json`.
+It is the W5 frozen profile `profile-luar-db84891f` (sealed-tested 2026-11-29) with one
+correction: db84891f was built with an old-format AI-gate thresholds report, picked by file
+date, which made the API fail at the AI-gate step. 2c424d74 carries the W4-A AI-gate
+thresholds again; its policies, bands and validation tables are identical to db84891f. The
+sealed tests score the likelihood ratio only, so their results apply unchanged.
+
+Apart from that, it equals the W4-A profile `profile-luar-4ca64b1d`
 (frozen 2026-11-26, sealed-tested once, `docs/notes/W4-A.md`) in every genre's thresholds, plus:
 an IRC calibration band for at least 100 known and 10 questioned messages (sealed-tested on
 fresh nicks, `docs/notes/W5.md`) and the X18 topic-overlap warning (a report note only). The bundle itself

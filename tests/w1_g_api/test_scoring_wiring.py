@@ -164,3 +164,28 @@ def test_size_band_used_only_with_enough_text_on_both_sides() -> None:
     rep, scorer = run(60, 20)  # too few known for the band
     assert rep.calibration_population == "synthetic forum population"  # type: ignore[attr-defined]
     assert scorer.seen == (25, 20)
+
+
+def test_profile_with_malformed_ai_thresholds_is_refused_at_load() -> None:
+    import pytest
+
+    bundle = _bundle()
+    bundle["ai_gate_thresholds"] = {"forum": 0.5}  # old flat format
+    with pytest.raises(ValueError, match="AI-gate thresholds"):
+        LuarPipeline(bundle, _StubScorer(0.9), "test-profile")
+
+
+def test_build_profile_checks_ai_threshold_shape() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    import pytest
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "build_profile.py"
+    spec = importlib.util.spec_from_file_location("build_profile", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.check_ai_thresholds({"forum": {"5": 0.6, "10": 0.6}})
+    with pytest.raises(SystemExit):
+        mod.check_ai_thresholds({"forum": 0.6})

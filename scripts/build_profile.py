@@ -125,8 +125,26 @@ def _strip(fp: Any) -> Any:
     return replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0])
 
 
-def _latest(pattern: str) -> Path:
-    return sorted(Path().glob(pattern), key=lambda p: p.stat().st_mtime)[-1]
+# Inputs are PINNED, never "newest by mtime": a git checkout resets mtimes, and choosing the
+# latest file then picked an old-format AI-gate report for profile db84891f (found 2026-11-29).
+ANALYSES = Path("artifacts/analyses")
+STYLE_REPORT = ANALYSES / "x16_feature_explain-04604277/report.json"
+TOPIC_REPORTS = {
+    "forum": ANALYSES / "x18_topic_warning-forum-3c6312c2/report.json",
+    "email": ANALYSES / "x18_topic_warning-email-17776c55/report.json",
+    "irc": ANALYSES / "x18_topic_warning-irc-01425c0c/report.json",
+    "sms": ANALYSES / "x18_topic_warning-sms-a03df5ac/report.json",
+}
+REGISTER_GATE_REPORT = ANALYSES / "register_gate-a058bfd7/report.json"
+AI_GATE_THRESHOLDS = ANALYSES / "ai_gate_thresholds-aac7075f/report.json"  # per genre x window
+AI_WINDOWS = {"5", "10"}  # the window sizes scoring_wiring looks up
+
+
+def check_ai_thresholds(taus: dict[str, Any]) -> None:
+    """Every genre needs a threshold per AI-gate window size, as the API reads them."""
+    for genre, t in taus.items():
+        if not isinstance(t, dict) or set(t) != AI_WINDOWS:
+            raise SystemExit(f"AI-gate thresholds for {genre!r} must be keyed {sorted(AI_WINDOWS)}")
 
 
 def style_feature_tables(report_path: Path) -> dict[str, dict[str, Any]]:
@@ -185,10 +203,8 @@ def main() -> None:
     a = ap.parse_args()
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
-    style = style_feature_tables(_latest("artifacts/analyses/x16_feature_explain-*/report.json"))
-    topic = topic_warning_tables(
-        [_latest(f"artifacts/analyses/x18_topic_warning-{r}-*/report.json") for r in REGISTERS]
-    )
+    style = style_feature_tables(STYLE_REPORT)
+    topic = topic_warning_tables([TOPIC_REPORTS[r] for r in REGISTERS])
     for reg, (train, val, population, reference) in REGISTERS.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
         _check_reference(reg, fp, reference)
@@ -246,8 +262,8 @@ def main() -> None:
             "topic_warning": topic.get(reg),
             "bands": meta_bands,
         }
-    rg_report = _latest("artifacts/analyses/register_gate-*/report.json")
-    ai_thr = _latest("artifacts/analyses/ai_gate_thresholds-*/report.json")
+    rg_report = REGISTER_GATE_REPORT
+    ai_thr = AI_GATE_THRESHOLDS
     ai_thr_body = json.loads(ai_thr.read_text())
     rg_pkl = Path(f"data/models/{rg_report.parent.name}.pkl")
     ai_pkl = Path(ai_thr_body["gate"])
@@ -264,6 +280,7 @@ def main() -> None:
         "ai_gate": ai_gate,
         "ai_gate_thresholds": {r: v["tau"] for r, v in ai_thr_body["genres"].items()},
     }
+    check_ai_thresholds(bundle["ai_gate_thresholds"])
     meta = {
         "profile": "luar",
         "comparator": bundle["comparator"],

@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: bug in the adopted profile, found and fixed the same day (`docs/notes/W5.md`)
+- A dry run of the forgery experiment through the real API crashed at the AI-text check. The
+  profile builder had picked an old-format thresholds file because it chose files by date,
+  and a git checkout had reset all the dates.
+- The sealed-test results stand: those tests never run the AI check. But a real case would have
+  failed, so the adopted profile `db84891f` is replaced by `profile-luar-2c424d74`. It's identical
+  except for the corrected AI-check thresholds (the same ones as the W4-A profile).
+- Guards added: builder inputs pinned by name, shape checked at build time, and the API refuses a
+  bad profile at startup. A live API check on 12 cases gave no errors and the exact validated LRs.
+- Also fixed: type errors in the X20 script that would have failed CI on PR #2.
+
+---
+
 ## 2026-11-29: plain-language findings page; architecture page updated
 - `docs/findings.html` (also a private artifact): the whole project explained for
   non-specialists, covering how it works, the sealed-test results, where it breaks, and the

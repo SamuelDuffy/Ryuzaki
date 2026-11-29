@@ -39,18 +39,20 @@ from textstyle_eval.runner.run import _build_dataset, hash_author
 
 CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml")
 VAL_RUN = Path("artifacts/runs/w3a_reddit_val-6999bac0-728df6a3")
-PROFILE = Path("data/models/profile-luar-db84891f.pkl")
+PROFILE = Path("data/models/profile-luar-2c424d74.pkl")
 WORK = Path("data/derived/x20")
 CACHE = Path("data/cache/embeddings")
 N_PAIRS, N_CAND, ROUNDS, N_EXAMPLES = 40, 8, 3, 8
 K_KNOWN, K_REF, K_GEN, K_Q = 25, 25, 10, 10
 SEED = 20
-LUAR = {
+QUALITY: Any = None  # set in score() from the API settings
+LUAR: dict[str, Any] = {
     "id": "E2",
     "kind": "luar",
     "params": {"window_tokens": 1000000, "min_window_fraction": 0.0},
 }
-TRANSFER = [
+TRANSFER: list[dict[str, Any]] = [
+    LUAR,  # raw LUAR cosine for every pair (the pipeline reports none when a gate stops it)
     {"id": "E3", "kind": "star", "params": {"window_tokens": 384, "min_window_fraction": 0.25}},
     {"id": "E1d", "kind": "stylo_diff_lr", "params": {}},
     {"id": "E1", "kind": "stylometry", "params": {}},
@@ -230,6 +232,10 @@ def score() -> None:
     import pickle  # noqa: F401  (profile loaded by LuarPipeline.from_bundle)
 
     from textstyle_api.scoring_wiring import LuarPipeline
+    from textstyle_api.settings import Settings
+
+    global QUALITY
+    QUALITY = Settings().quality  # the API's own quality gate (deployed path)
 
     by_id, state = _load()
     tidy = _tidy()
@@ -252,11 +258,17 @@ def score() -> None:
         pid = p["pid"]
         known = [by_id[i] for i in p["known"]]
         ca = _corpus(known, f"x20/{pid}/known", "A")
-        qa = assess_quality(known, n_windows=1)
+        qa = assess_quality(known, n_windows=1, config=QUALITY)
         for cond in ("C0", "C1", "C2", "genuine"):
             q = sides[(pid, cond)]
             cb = _corpus(q, f"x20/{pid}/{cond}", "B")
-            rep = pipe(ca, qa, cb, assess_quality(q, n_windows=1), declared_register="forum")
+            rep = pipe(
+                ca,
+                qa,
+                cb,
+                assess_quality(q, n_windows=1, config=QUALITY),
+                declared_register="forum",
+            )
             comp = rep.components[0].raw_score if rep.components else None
             rows.append(
                 {
@@ -267,7 +279,7 @@ def score() -> None:
                     "decision": rep.decision,
                     "reason": rep.abstention_reason,
                     "log10_lr": rep.log10_likelihood_ratio,
-                    "E2": comp,
+                    "pipeline_E2": comp,
                 }
             )
     # transfer comparators (E1d/E1 fitted on forum TRAIN messages only)
@@ -286,6 +298,8 @@ def score() -> None:
             r[c["id"]] = (
                 None if raw is None else (-raw if "distance" in cs.score_semantics else raw)
             )
+    # rows first (hashed IDs, no text), so a summary bug never loses hours of scoring
+    write_json(WORK / "rows.json", {"rows": rows})
     results = _summarise(rows)
     h = hashlib.sha256(json.dumps(results, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = Path("artifacts/analyses") / f"x20_forgery-{h}"
@@ -344,7 +358,7 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
     # LUAR-vs-STAR disagreement detector, fitted on C1 forgeries + genuine ONLY (never C2):
     # logistic on (E2, E3); threshold = 5th percentile of genuine scores (in-sample, exploratory).
-    from sklearn.linear_model import LogisticRegression
+    from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 
     fit = [
         r
@@ -362,7 +376,8 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             for r in rows
             if r["condition"] == cond and r["E2"] is not None and r["E3"] is not None
         ]
-        return lr.predict_proba(np.array([[r["E2"], r["E3"]] for r in rs]))[:, 1]
+        out: np.ndarray = lr.predict_proba(np.array([[r["E2"], r["E3"]] for r in rs]))[:, 1]
+        return out
 
     cut = float(np.percentile(p_gen("genuine"), 5))
     detector = {
@@ -384,15 +399,18 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prepare", "select", "score"])
+    ap.add_argument("stage", choices=["prepare", "select", "score", "summarise"])
     ap.add_argument("round", nargs="?", type=int)
     a = ap.parse_args()
     if a.stage == "prepare":
         prepare()
     elif a.stage == "select":
         select(a.round)
-    else:
+    elif a.stage == "score":
         score()
+    else:  # re-summarise saved rows without rescoring
+        rows = json.loads((WORK / "rows.json").read_text())["rows"]
+        print(json.dumps(_summarise(rows)["by_condition"], indent=1))
 
 
 if __name__ == "__main__":

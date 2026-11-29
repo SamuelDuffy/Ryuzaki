@@ -124,6 +124,13 @@ class LuarPipeline:
     """Callable comparison pipeline (see module docstring). `scorer` is injectable for tests."""
 
     def __init__(self, bundle: dict[str, Any], scorer: Scorer, model_version: str) -> None:
+        # Fail at startup, not per case: every calibrated genre needs an AI-gate threshold per
+        # window size (a mis-built profile once carried one float per genre; 2026-11-29).
+        taus = bundle.get("ai_gate_thresholds", {})
+        for reg in bundle.get("policies", {}):
+            t = taus.get(reg)
+            if not isinstance(t, dict) or not {"5", "10"} <= set(t):
+                raise ValueError(f"profile: AI-gate thresholds for {reg!r} need keys '5' and '10'")
         self.bundle = bundle
         self.scorer = scorer
         self.model_version = model_version

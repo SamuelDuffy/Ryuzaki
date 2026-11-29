@@ -10,7 +10,7 @@ It compares writing styles. **It does not identify people,** and by design it ha
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
 > Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29),
-> deployed profile `profile-luar-db84891f`. **Not accredited for casework.** Validated genres: forum posts,
+> deployed profile `profile-luar-2c424d74`. **Not accredited for casework.** Validated genres: forum posts,
 > email, SMS, IRC chat (English).
 
 ## Sealed test results (unseen test authors, run once)

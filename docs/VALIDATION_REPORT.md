@@ -1,8 +1,8 @@
 # TextStyle: method validation report
 
 Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0);
-**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b), now
-deployed (same thresholds as 4ca64b1d for every genre otherwise).
+**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b). Deployed:
+`profile-luar-2c424d74` = db84891f with the AI-gate thresholds corrected (W5 notes).
 Sections 1–6 still describe validation-split behaviour (DRAFT of 2026-11-24, with the run-5
 thresholds since replaced by author-counted ones; see ADR-thresholds-authors). Every figure
 cites the artifact it was read from (rule 3). Charts are in `docs/figures/`.
