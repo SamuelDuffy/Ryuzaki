@@ -4,6 +4,7 @@
 import { ApiError, type ApiClient } from "../api/client";
 import type {
   CaseEvent,
+  AccountSample,
   CaseFileOut,
   CaseHistory,
   CaseResponse,
@@ -226,5 +227,10 @@ export class DemoApiClient implements ApiClient {
 
   async approvePlan(): Promise<CaseEvent> {
     return this.noCases();
+  }
+
+  /** Demo mode never shows message text. */
+  async accountSample(): Promise<AccountSample> {
+    throw new ApiError(501, "Showing messages isn’t available in demo mode.", "unsupported_in_demo");
   }
 }

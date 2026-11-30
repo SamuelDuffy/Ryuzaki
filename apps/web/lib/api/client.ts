@@ -1,4 +1,5 @@
 import type {
+  AccountSample,
   CaseCreateRequest,
   CaseEvent,
   CaseFileOut,
@@ -56,6 +57,9 @@ export interface ApiClient {
   getCaseHistory(caseId: string): Promise<CaseHistory>;
   /** Record that the examiner approved the assistant's proposal (names are stored hashed). */
   approvePlan(caseId: string, approval: PlanApprovalRequest): Promise<CaseEvent>;
+  /** A few of one account's messages (first and last `n`, at most 10 each) so the examiner can
+   *  check the account. The text is for display only: never store or log it. */
+  accountSample(file: File, speaker: string, n?: number): Promise<AccountSample>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -251,5 +255,13 @@ export class HttpApiClient implements ApiClient {
 
   approvePlan(caseId: string, approval: PlanApprovalRequest): Promise<CaseEvent> {
     return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/plan-approvals`, approval);
+  }
+
+  accountSample(file: File, speaker: string, n = 5): Promise<AccountSample> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("speaker", speaker);
+    form.append("n", String(n));
+    return this.request("POST", "/v1/account-sample", form);
   }
 }

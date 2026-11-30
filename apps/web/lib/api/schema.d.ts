@@ -242,7 +242,7 @@ export interface paths {
         delete: operations["delete_case_v1_cases__case_id__delete"];
         options?: never;
         head?: never;
-        /** Change a case's name, notes, known/questioned choices or retention */
+        /** Change a case's name, notes, known/questioned choices, linked accounts or retention */
         patch: operations["update_case_v1_cases__case_id__patch"];
         trace?: never;
     };
@@ -332,10 +332,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account-sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A few of one account's messages, for the examiner's eyes only (never kept) */
+        post: operations["account_sample_v1_account_sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountSampleResponse */
+        AccountSampleResponse: {
+            /** N Messages */
+            n_messages: number;
+            /** First */
+            first: components["schemas"]["SampleMessage"][];
+            /** Last */
+            last: components["schemas"]["SampleMessage"][];
+        };
+        /** Body_account_sample_v1_account_sample_post */
+        Body_account_sample_v1_account_sample_post: {
+            /** File */
+            file: string;
+            /** Speaker */
+            speaker: string;
+            /**
+             * N
+             * @default 5
+             */
+            n: number;
+        };
         /** Body_add_case_file_v1_cases__case_id__files_post */
         Body_add_case_file_v1_cases__case_id__files_post: {
             /** File */
@@ -474,6 +512,20 @@ export interface components {
             /** Audit Persistent */
             audit_persistent: boolean;
         };
+        /**
+         * CaseLink
+         * @description Two accounts the examiner linked as one person. Recorded only: a comparison still uses
+         *     one account per side, so linked accounts are never combined.
+         */
+        CaseLink: {
+            a: components["schemas"]["CaseChoice"];
+            b: components["schemas"]["CaseChoice"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "examiner" | "suggestion";
+        };
         /** CaseListResponse */
         CaseListResponse: {
             /** Cases */
@@ -509,6 +561,8 @@ export interface components {
             notes: string;
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
+            /** Links */
+            links: components["schemas"]["CaseLink"][];
         };
         /** CaseSummary */
         CaseSummary: {
@@ -549,6 +603,8 @@ export interface components {
             questioned?: components["schemas"]["CaseChoice"] | null;
             /** Retention Days */
             retention_days?: number | null;
+            /** Links */
+            links?: components["schemas"]["CaseLink"][] | null;
         };
         /**
          * CaseValidation
@@ -1036,6 +1092,17 @@ export interface components {
             audit_entry_sha256?: string | null;
             /** Code Version */
             code_version?: string | null;
+        };
+        /** SampleMessage */
+        SampleMessage: {
+            /** Position */
+            position: number;
+            /** Timestamp Utc */
+            timestamp_utc: string | null;
+            /** Text */
+            text: string;
+            /** Truncated */
+            truncated: boolean;
         };
         /**
          * SizeBandRules
@@ -2175,6 +2242,66 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    account_sample_v1_account_sample_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_account_sample_v1_account_sample_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSampleResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

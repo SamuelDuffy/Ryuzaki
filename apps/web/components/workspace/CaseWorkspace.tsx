@@ -26,9 +26,12 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
+import type { AliasLink } from "@/lib/aliases";
+import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { FileDescription, useFileDescriptions } from "./FileDescription";
+import { AliasPanel } from "./AliasPanel";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 
@@ -120,7 +123,8 @@ export function CaseWorkspace() {
   const uploads = useRef(new Map<string, File>());
   const [rules, setRules] = useState<WsRules>(DEMO_RULES);
   const [comparing, setComparing] = useState(false);
-  const saved = useSavedCase({ uploads, known, questioned, rules, setFiles, setKnown, setQuestioned, setSelected });
+  const [links, setLinks] = useState<AliasLink[]>([]);
+  const saved = useSavedCase({ uploads, known, questioned, links, setLinks, rules, setFiles, setKnown, setQuestioned, setSelected });
 
   // Rules come from the deployed profile; the demo copy is used only if the service is off.
   useEffect(() => {
@@ -487,6 +491,8 @@ export function CaseWorkspace() {
           }}
         />
 
+        <AliasPanel files={files} links={links} setLinks={setLinks} known={known} questioned={questioned} />
+
         <div className={s.main}>
           <section aria-labelledby="pool-title" className={s.pool}>
             <div className={s.poolHead}>
@@ -632,6 +638,7 @@ export function CaseWorkspace() {
                       : `Show ${file.smallAccounts.length} accounts with fewer than ${rule?.minQuestioned ?? 5} messages`}
                   </button>
                 )}
+                <AccountPreview key={file.id} file={file} upload={uploads.current.get(file.id)} client={clientFor("live")} />
               </div>
             )}
           </section>

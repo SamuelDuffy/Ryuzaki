@@ -237,6 +237,16 @@ class CaseChoices(_Out):
     questioned: CaseChoice | None = None
 
 
+class CaseLink(_Out):
+    """Two accounts the examiner linked as one person. Recorded only: a comparison still uses
+    one account per side, so linked accounts are never combined."""
+
+    a: CaseChoice
+    b: CaseChoice
+    source: Literal["examiner", "suggestion"]
+    """`suggestion`: the examiner accepted a name-based suggestion; `examiner`: linked by hand."""
+
+
 class CaseFileOut(_Out):
     file_id: str
     filename: str
@@ -260,6 +270,8 @@ class CaseResponse(CaseSummary):
     choices: CaseChoices
     notes: str
     files: list[CaseFileOut]
+    links: list[CaseLink]
+    """Accounts the examiner linked as one person (F6)."""
 
 
 class CaseListResponse(_Out):
@@ -285,6 +297,8 @@ class CaseUpdateRequest(_In):
     known: CaseChoice | None = None
     questioned: CaseChoice | None = None
     retention_days: int | None = Field(default=None, ge=1)
+    links: list[CaseLink] | None = Field(default=None, max_length=200)
+    """Replaces the whole list of linked accounts."""
 
 
 # --- Case history and plan approvals (F8) ------------------------------------------------------
@@ -342,3 +356,30 @@ class PlanApprovalRequest(_In):
     tool: Literal["compare_accounts"]
     known: CaseChoice
     questioned: CaseChoice
+
+
+# --- Account preview and alias links (F6) ------------------------------------------------------
+# The account preview is the only route that returns uploaded message text: a few messages of
+# one account, on the examiner's request, for their eyes only (never logged, stored or cached).
+
+ACCOUNT_SAMPLE_MAX = 10
+"""At most this many messages from each end of the account (first N and last N)."""
+ACCOUNT_SAMPLE_MAX_CHARS = 500
+"""Each message shown is cut to this many characters."""
+
+
+class SampleMessage(_Out):
+    position: int
+    """1-based position among the account's usable messages, in file order."""
+    timestamp_utc: datetime | None
+    text: str
+    """The message as Ryuzaki reads it (after cleaning), cut to ACCOUNT_SAMPLE_MAX_CHARS."""
+    truncated: bool
+
+
+class AccountSampleResponse(_Out):
+    n_messages: int
+    """The account's usable messages in the file."""
+    first: list[SampleMessage]
+    last: list[SampleMessage]
+    """The last messages, not overlapping `first` (empty when `first` already holds them all)."""
