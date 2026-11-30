@@ -6,7 +6,8 @@
   border-top: 1px solid var(--rule-soft);
   padding-top: 14px;
 }
-.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; min-width: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.field > select { flex: 0 0 auto; }
 .toggle { align-self: flex-end; }
 .error { margin: 0; font-size: 14px; color: var(--orange-ink); }
 .sample {
