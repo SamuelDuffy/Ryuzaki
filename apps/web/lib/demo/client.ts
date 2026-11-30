@@ -9,6 +9,7 @@ import type {
   JobStatus,
   ModelsResponse,
   ParsePreviewResponse,
+  PlanResponse,
   ProfileRules,
   QualityReport,
   ReportResponse,
@@ -149,5 +150,10 @@ export class DemoApiClient implements ApiClient {
   async deleteComparison(jobId: string): Promise<void> {
     this.job(jobId);
     jobs.delete(jobId);
+  }
+
+  /** Demo mode has no local assistant: always "off", never a made-up plan. */
+  async plan(): Promise<PlanResponse> {
+    throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
   }
 }
