@@ -264,7 +264,7 @@ export function CaseWorkspace() {
         speaker_b: Q.account.name,
         model_profile: rules.profile,
       });
-      router.push(`/compare/report/${encodeURIComponent(job.job_id)}`);
+      router.push(`/mock/workspace/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}`);
     } catch (err) {
       setStatus(errorText(err, "The comparison could not be run. Is the Ryuzaki service running?"));
       setComparing(false);
