@@ -16,6 +16,7 @@ import type {
   ModelsResponse,
   ParsePreviewResponse,
   PlanResponse,
+  PlanReviewResponse,
   DescribeResponse,
   RegisterVerdict,
   ProfileRules,
@@ -183,6 +184,11 @@ export class DemoApiClient implements ApiClient {
   /** Nor a made-up file description. */
   async describe(): Promise<DescribeResponse> {
     throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
+  }
+
+  /** Demo mode has no API to review a pair with: no warnings are made up. */
+  async planReview(): Promise<PlanReviewResponse> {
+    throw new ApiError(501, "The reviewer isn’t available in demo mode.", "unsupported_in_demo");
   }
 
   // Saved cases keep real files on this machine; demo mode never stores anything.

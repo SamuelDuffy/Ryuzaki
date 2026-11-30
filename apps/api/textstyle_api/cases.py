@@ -77,6 +77,7 @@ _CASE_EVENTS = frozenset(
         "case_file_deleted",
         "plan_proposed",
         "plan_approved",
+        "plan_reviewed",
         "comparison_started",
     }
 )

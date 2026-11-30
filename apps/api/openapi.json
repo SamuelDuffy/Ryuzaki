@@ -707,6 +707,67 @@
         }
       }
     },
+    "/v1/plan-review": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Skeptical review of a chosen pair: warnings only, never blocks or scores",
+        "operationId": "plan_review_v1_plan_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases": {
       "get": {
         "tags": [
@@ -1845,6 +1906,7 @@
               "case_file_deleted",
               "plan_proposed",
               "plan_approved",
+              "plan_reviewed",
               "comparison_started",
               "report_exported",
               "comparison_deleted"
@@ -1990,6 +2052,35 @@
               }
             ],
             "title": "Decision"
+          },
+          "reviewed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "proposal",
+                  "question"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed"
+          },
+          "warning_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warning Ids"
           }
         },
         "additionalProperties": false,
@@ -3319,6 +3410,130 @@
         ],
         "title": "PlanResponse"
       },
+      "PlanReviewRequest": {
+        "properties": {
+          "known": {
+            "$ref": "#/components/schemas/ReviewSide"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/ReviewSide"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewLink"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Links"
+          },
+          "min_known": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Known"
+          },
+          "min_questioned": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Questioned"
+          },
+          "phrase": {
+            "type": "boolean",
+            "title": "Phrase",
+            "description": "Ask the local assistant to order and reword the warnings (it can't add any).",
+            "default": false
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case to record the review against (exhibit ids and warning ids only)."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "proposal",
+              "question"
+            ],
+            "title": "Source",
+            "description": "proposal: the assistant's proposed pair. question: the question bar's pair.",
+            "default": "question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "known",
+          "questioned"
+        ],
+        "title": "PlanReviewRequest"
+      },
+      "PlanReviewResponse": {
+        "properties": {
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewWarning"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "phrasing": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "assistant"
+            ],
+            "title": "Phrasing"
+          },
+          "phrasing_rejected_because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Phrasing Rejected Because"
+          },
+          "blocks_comparison": {
+            "type": "boolean",
+            "const": false,
+            "title": "Blocks Comparison",
+            "default": false
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Warnings only: they never block the comparison, change a choice or a score."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "warnings",
+          "phrasing"
+        ],
+        "title": "PlanReviewResponse"
+      },
       "ProfileRulesResponse": {
         "properties": {
           "model_profile": {
@@ -3852,6 +4067,224 @@
         ],
         "title": "ReportResponse",
         "description": "Job metadata around the shared ComparisonReport contract."
+      },
+      "ReviewLink": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/ReviewRef"
+          },
+          "b": {
+            "$ref": "#/components/schemas/ReviewRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "title": "ReviewLink"
+      },
+      "ReviewRef": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "account": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Account"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "account"
+        ],
+        "title": "ReviewRef"
+      },
+      "ReviewSide": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_name": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "File Name"
+          },
+          "account": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Account"
+          },
+          "n_messages": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "first_message_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Message Date"
+          },
+          "last_message_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message Date"
+          },
+          "writing_register": {
+            "type": "string",
+            "enum": [
+              "irc",
+              "sms",
+              "email",
+              "forum",
+              "essay",
+              "wiki_article",
+              "wiki_talk",
+              "other",
+              "unknown"
+            ],
+            "title": "Writing Register"
+          },
+          "register_checked": {
+            "type": "boolean",
+            "title": "Register Checked",
+            "description": "True when the register gate read the file's writing; false = format guess."
+          },
+          "file_n_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File N Messages",
+            "description": "Usable messages in the whole file."
+          },
+          "file_excluded": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 100000000.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "maxProperties": 20,
+            "title": "File Excluded",
+            "description": "Messages left out of the file by reason (parse-preview)."
+          },
+          "file_accounts": {
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "File Accounts",
+            "description": "Every account name in the file."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_name",
+          "account",
+          "n_messages",
+          "writing_register",
+          "register_checked"
+        ],
+        "title": "ReviewSide",
+        "description": "One side of the pair, as the workspace shows it. Structure only, never message text."
+      },
+      "ReviewWarning": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "sides_linked",
+              "same_file",
+              "register_mismatch",
+              "time_gap",
+              "ai_era",
+              "heavy_quote_removal",
+              "shared_or_bot_name",
+              "name_pattern",
+              "small_side",
+              "side_has_links",
+              "register_unchecked"
+            ],
+            "title": "Id"
+          },
+          "check": {
+            "type": "string",
+            "title": "Check",
+            "description": "The deterministic check that produced the warning."
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "warning",
+              "note"
+            ],
+            "title": "Level"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "What the examiner could do about it."
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "description": "Artifact paths it rests on."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "check",
+          "level",
+          "text",
+          "action"
+        ],
+        "title": "ReviewWarning"
       },
       "SampleMessage": {
         "properties": {

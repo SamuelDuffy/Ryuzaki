@@ -9,6 +9,9 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
+import type { AliasLink } from "@/lib/aliases";
+import { reviewRequest } from "@/lib/review";
+import { ReviewItems, usePlanReview } from "./ReviewWarnings";
 import p from "./AgentPanel.module.css";
 import s from "./workspace.module.css";
 
@@ -139,6 +142,7 @@ export function AgentPanel({
   rules,
   client,
   caseId,
+  links = [],
   onApprove,
 }: {
   files: CaseFile[];
@@ -146,6 +150,8 @@ export function AgentPanel({
   client: ApiClient;
   /** Saved case to record proposals against (audit trail, hashes only). */
   caseId?: string;
+  /** The examiner's alias links, for the reviewer (A7). */
+  links?: AliasLink[];
   /** Fill the question bar with the approved sides. Must not run a comparison. */
   onApprove: (known: SideRef, questioned: SideRef) => void;
 }) {
@@ -244,6 +250,18 @@ export function AgentPanel({
   const questionedRef = proposal ? (editing ? fromKey(draftQ) : proposal.questioned.ref) : null;
   const canApprove =
     !!knownRef && !!questionedRef && optionKey(knownRef) !== optionKey(questionedRef);
+  // Skeptical reviewer (A7): warnings only. The assistant may reorder and reword them only for
+  // the proposal as made, not on every edit.
+  const review = usePlanReview(
+    proposal
+      ? reviewRequest(knownRef, questionedRef, files, rules, links, {
+          source: "proposal",
+          phrase: !editing,
+          caseId,
+        })
+      : null,
+    client,
+  );
 
   const startEdit = () => {
     if (!proposal) return;
@@ -409,6 +427,23 @@ export function AgentPanel({
               </p>
               <h4 className={p.checksTitle}>Checks before approving</h4>
               <CheckList known={knownRef} questioned={questionedRef} files={files} rules={rules} />
+              {review && (
+                <>
+                  <h4 className={p.checksTitle}>Reviewer warnings (they don’t block anything)</h4>
+                  {review.warnings.length ? (
+                    <ul className={s.checks} data-testid="review-warnings">
+                      <ReviewItems review={review} />
+                    </ul>
+                  ) : (
+                    <p className={p.hint}>The reviewer found nothing to flag in the file and account details.</p>
+                  )}
+                  {review.phrasing === "assistant" && (
+                    <p className={p.hint}>
+                      Ordered and reworded by the local assistant. The warnings themselves come from fixed checks.
+                    </p>
+                  )}
+                </>
+              )}
               {knownRef && questionedRef && !canApprove && (
                 <p className={p.resultText}>Choose two different accounts.</p>
               )}

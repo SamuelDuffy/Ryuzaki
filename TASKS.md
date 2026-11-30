@@ -319,8 +319,13 @@ Tasks:
   The rules are deterministic; the agent only phrases them. Deterministic suggestions done
   (docs/notes/A3.md); ☐ assistant phrasing.
 - ✅ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
-- ☐ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
-  templates, possible AI text) and produces warnings only.
+- ◐ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
+  templates, possible AI text) and produces warnings only. Built: POST /v1/plan-review with 11
+  deterministic structure-only checks (same conversation, time gap per X21/X22, quote removal,
+  register, links, bot or shared names, near-minimum sizes, AI-era dates), shown under the
+  proposal and in the question's checks, recorded as `plan_reviewed` (ids only). The local model
+  may only reorder and reword, and is tested with a stand-in (docs/notes/A7.md).
+  ☐ Try the phrasing on the real 7B once the GPU is free.
 - ☐ A8 Agent evaluation before default-on: a larger held-out set written by someone other than
   the rule author, covering multi-step and non-English requests. Needs ≥ 95% correct and 0
   unsafe, with latency and battery measured on this Mac.
