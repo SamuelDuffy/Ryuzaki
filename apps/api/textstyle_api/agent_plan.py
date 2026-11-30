@@ -62,6 +62,14 @@ def _extractor(request: Request) -> Extractor | None:
     return ext
 
 
+_NOTES = {
+    "compare_accounts": "Review the plan, then submit it as a comparison.",
+    "list_accounts": "Lists the accounts in the chosen files.",
+    "propose_alias_merge": "Confirm that these names are one person before merging.",
+    "refuse": "This request is outside what the tool does.",
+    "ask_clarification": "More information is needed.",
+}
+
 plan_router = APIRouter(prefix="/v1", tags=["agent"])
 
 
@@ -74,12 +82,19 @@ plan_router = APIRouter(prefix="/v1", tags=["agent"])
 def plan(
     body: PlanRequest, extract: Annotated[Extractor | None, Depends(_extractor)]
 ) -> PlanResponse:
+    if not body.files or any(not isinstance(v, list) for v in body.files.values()):
+        raise ApiError(400, "malformed_request", "files must map file names to account lists.")
+    # The scope guard is deterministic, so it refuses before (and without) the model: a
+    # population-search request is refused the same way whether or not the agent is running.
+    if agent_tools.guard_refusal(body.request):
+        call = agent_tools.resolve({}, body.request, body.files)
+        return PlanResponse(
+            proposed_tool=call["tool"], proposed_args=call["args"], note=_NOTES[call["tool"]]
+        )
     if extract is None:
         raise ApiError(
             503, "agent_unavailable", "No local agent is configured (TEXTSTYLE_AGENT_URL)."
         )
-    if not body.files or any(not isinstance(v, list) for v in body.files.values()):
-        raise ApiError(400, "malformed_request", "files must map file names to account lists.")
     try:
         extraction = extract(body.request, sorted(body.files))
     except Exception:  # the model server is optional infrastructure; fail closed
@@ -91,13 +106,6 @@ def plan(
             "tool": "ask_clarification",
             "args": {"question": "Could you rephrase the request?"},
         }
-    notes = {
-        "compare_accounts": "Review the plan, then submit it as a comparison.",
-        "list_accounts": "Lists the accounts in the chosen files.",
-        "propose_alias_merge": "Confirm that these names are one person before merging.",
-        "refuse": "This request is outside what the tool does.",
-        "ask_clarification": "More information is needed.",
-    }
     return PlanResponse(
-        proposed_tool=call["tool"], proposed_args=call["args"], note=notes[call["tool"]]
+        proposed_tool=call["tool"], proposed_args=call["args"], note=_NOTES[call["tool"]]
     )

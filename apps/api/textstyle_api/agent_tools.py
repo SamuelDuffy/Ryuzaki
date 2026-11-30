@@ -190,6 +190,11 @@ _OUT_OF_SCOPE = re.compile(
 )
 
 
+def guard_refusal(request: str) -> bool:
+    """True when the deterministic scope guard alone refuses the request (no model needed)."""
+    return bool(_POPULATION.search(request) or _OUT_OF_SCOPE.search(request))
+
+
 def resolve_name(name: str, accounts: list[str]) -> tuple[str | None, str]:
     """Map a typed name to ONE exact account: exact, case-insensitive, then a close spelling.
     Returns (account or None, reason)."""
