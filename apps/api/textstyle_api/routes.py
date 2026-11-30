@@ -10,6 +10,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
+from textstyle_core.quality.register import REGISTER_GATE_VERSION
 
 from .audit import AuditLog, canonical, sha256_hex
 from .demo import demo_examples
@@ -18,6 +19,7 @@ from .errors import ApiError, error_responses, not_found
 from .log_redaction import SafeStr
 from .parsing import (
     UnusableUpload,
+    eligible_texts,
     has_speaker,
     parse_upload,
     prepare_side,
@@ -25,6 +27,7 @@ from .parsing import (
     refine_format,
 )
 from .scoring import MOCK_PROFILE, ModelProfile, compare
+from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
@@ -38,6 +41,7 @@ from .transport import (
     ModelsResponse,
     ParsePreviewResponse,
     ProfileRulesResponse,
+    RegisterVerdict,
     ReportResponse,
     SpeakerSummary,
     Stage,
@@ -204,6 +208,11 @@ async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParseP
     warnings = []
     if parsed.n_bad_timestamps:
         warnings.append(f"{parsed.n_bad_timestamps} timestamp(s) could not be read.")
+    texts = eligible_texts(parsed)
+    whole = [t for s in p.speakers for t in texts.get(s.speaker, [])]
+    file_check, *speaker_checks = _register_checks(
+        svc, [whole] + [texts.get(s.speaker, []) for s in p.speakers]
+    )
     return ParsePreviewResponse(
         format=fmt,
         parser_version=PARSER_VERSION,
@@ -219,11 +228,64 @@ async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParseP
                 n_tokens=s.n_tokens,
                 first_message_utc=s.first_utc,
                 last_message_utc=s.last_utc,
+                register_check=check,
             )
-            for s in p.speakers
+            for s, check in zip(p.speakers, speaker_checks, strict=True)
         ],
+        register_check=file_check,
         warnings=warnings,
     )
+
+
+def _register_checks(svc: Services, sides: list[list[str]]) -> list[RegisterVerdict]:
+    """The deployed register gate's verdict per message collection, in order. The gate comes
+    from the first loaded profile that has one; with none loaded every verdict is
+    `unavailable`, and a collection below the gate's minimum is `unknown` (never guessed)."""
+    profile = next(
+        (p for p in svc.profiles.values() if hasattr(p.pipeline, "detect_registers")), None
+    )
+
+    def empty(n: int, status: Literal["unknown", "unavailable"]) -> RegisterVerdict:
+        return RegisterVerdict(
+            status=status,
+            writing_register=None,
+            supported=None,
+            reason="too_few_messages" if status == "unknown" else "no_register_gate",
+            gate_score=None,
+            gate_score_semantics=None,
+            n_messages=n,
+            min_messages=REGISTER_GATE_MIN_MESSAGES,
+            model_profile=None if profile is None else profile.model_profile,
+            gate_version=None if profile is None else REGISTER_GATE_VERSION,
+        )
+
+    if profile is None:
+        return [empty(len(t), "unavailable") for t in sides]
+    detect = getattr(profile.pipeline, "detect_registers")  # noqa: B009 (Callable | None field)
+    calibrated: set[str] = getattr(profile.pipeline, "calibrated_registers")()  # noqa: B009
+    enough = [i for i, t in enumerate(sides) if len(t) >= REGISTER_GATE_MIN_MESSAGES]
+    found = dict(zip(enough, detect([sides[i] for i in enough]), strict=True))
+    out = []
+    for i, t in enumerate(sides):
+        if i not in found:
+            out.append(empty(len(t), "unknown"))
+            continue
+        register, score = found[i]
+        out.append(
+            RegisterVerdict(
+                status="detected",
+                writing_register=register,
+                supported=register in calibrated,
+                reason=None,
+                gate_score=score,
+                gate_score_semantics="uncalibrated_classifier_output",
+                n_messages=len(t),
+                min_messages=REGISTER_GATE_MIN_MESSAGES,
+                model_profile=profile.model_profile,
+                gate_version=REGISTER_GATE_VERSION,
+            )
+        )
+    return out
 
 
 def _status(job: Job) -> JobStatusResponse:

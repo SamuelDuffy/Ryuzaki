@@ -85,6 +85,35 @@ class ProfileRulesResponse(_Out):
     unsupported_registers: list[str]
 
 
+class RegisterVerdict(_Out):
+    """The deployed register gate's reading of one message collection (a whole file, or one
+    speaker in it). No text is returned. A comparison runs the gate again on the chosen
+    speaker of each side and also checks that both sides are the same kind of writing."""
+
+    status: Literal["detected", "unknown", "unavailable"]
+    """detected: the gate classified the text. unknown: too few eligible messages for the gate
+    to be asked (no guess is made). unavailable: no loaded profile has a register gate (e.g.
+    only the mock profile is loaded)."""
+    writing_register: str | None
+    """API register name (sms, email, forum, irc = chat, essay, wiki_article, wiki_talk);
+    None unless detected."""
+    supported: bool | None
+    """Whether the profile has a calibrated policy for `writing_register`; None unless detected."""
+    reason: Literal["too_few_messages", "no_register_gate"] | None
+    """Why there is no verdict; None when detected."""
+    gate_score: float | None
+    """The gate classifier's output for `writing_register` (its largest class share, 0..1). Not a
+    probability that the text is this kind of writing; None unless detected."""
+    gate_score_semantics: Literal["uncalibrated_classifier_output"] | None
+    n_messages: int
+    """Eligible messages the gate read (or would have read)."""
+    min_messages: int
+    """Fewest eligible messages the gate is asked to classify."""
+    model_profile: str | None
+    """Profile whose gate gave the verdict; None when unavailable."""
+    gate_version: str | None
+
+
 class SpeakerSummary(_Out):
     speaker: str
     n_messages: int
@@ -92,6 +121,8 @@ class SpeakerSummary(_Out):
     first_message_utc: datetime | None = None
     """Earliest timestamp among the speaker's eligible messages (None if none are dated)."""
     last_message_utc: datetime | None = None
+    register_check: RegisterVerdict
+    """The register gate on this speaker's eligible messages."""
 
 
 class ParsePreviewResponse(_Out):
@@ -104,6 +135,8 @@ class ParsePreviewResponse(_Out):
     n_unparsed_lines: int
     excluded_reason_counts: dict[str, int]
     speakers: list[SpeakerSummary]
+    register_check: RegisterVerdict
+    """The register gate on all eligible messages in the file (every speaker together)."""
     warnings: list[str]
 
 

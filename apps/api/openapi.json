@@ -1479,6 +1479,9 @@
             "type": "array",
             "title": "Speakers"
           },
+          "register_check": {
+            "$ref": "#/components/schemas/RegisterVerdict"
+          },
           "warnings": {
             "items": {
               "type": "string"
@@ -1498,6 +1501,7 @@
           "n_unparsed_lines",
           "excluded_reason_counts",
           "speakers",
+          "register_check",
           "warnings"
         ],
         "title": "ParsePreviewResponse"
@@ -1739,6 +1743,125 @@
         ],
         "title": "RegisterRules"
       },
+      "RegisterVerdict": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "detected",
+              "unknown",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "writing_register": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Register"
+          },
+          "supported": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supported"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_few_messages",
+                  "no_register_gate"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "gate_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Score"
+          },
+          "gate_score_semantics": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "uncalibrated_classifier_output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Score Semantics"
+          },
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          },
+          "min_messages": {
+            "type": "integer",
+            "title": "Min Messages"
+          },
+          "model_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Profile"
+          },
+          "gate_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gate Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "writing_register",
+          "supported",
+          "reason",
+          "gate_score",
+          "gate_score_semantics",
+          "n_messages",
+          "min_messages",
+          "model_profile",
+          "gate_version"
+        ],
+        "title": "RegisterVerdict",
+        "description": "The deployed register gate's reading of one message collection (a whole file, or one\nspeaker in it). No text is returned. A comparison runs the gate again on the chosen\nspeaker of each side and also checks that both sides are the same kind of writing."
+      },
       "ReportResponse": {
         "properties": {
           "job_id": {
@@ -1928,6 +2051,9 @@
               }
             ],
             "title": "Last Message Utc"
+          },
+          "register_check": {
+            "$ref": "#/components/schemas/RegisterVerdict"
           }
         },
         "additionalProperties": false,
@@ -1935,7 +2061,8 @@
         "required": [
           "speaker",
           "n_messages",
-          "n_tokens"
+          "n_tokens",
+          "register_check"
         ],
         "title": "SpeakerSummary"
       },

@@ -15,6 +15,8 @@ export type ReportResponse = Schemas["ReportResponse"];
 export type JobStatus = Schemas["JobStatusResponse"];
 export type ParsePreviewResponse = Schemas["ParsePreviewResponse"];
 export type SpeakerSummary = Schemas["SpeakerSummary"];
+/** The deployed register gate's reading of a file or speaker (no text; score is uncalibrated). */
+export type RegisterVerdict = Schemas["RegisterVerdict"];
 export type DemoExample = Schemas["DemoExample"];
 export type DemoFile = Schemas["DemoFile"];
 export type ErrorResponse = Schemas["ErrorResponse"];
