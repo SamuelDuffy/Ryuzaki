@@ -27,6 +27,8 @@ import {
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
 import { AgentPanel } from "./AgentPanel";
+import { Alternatives } from "./Alternatives";
+import { FileDescription, useFileDescriptions } from "./FileDescription";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 
@@ -136,6 +138,7 @@ export function CaseWorkspace() {
     };
   }, []);
 
+  const described = useFileDescriptions(files, clientFor("live"));
   const checks = checkPair(known, questioned, files, rules);
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
@@ -413,6 +416,13 @@ export function CaseWorkspace() {
                   </span>
                 </li>
               ))}
+              <Alternatives
+                known={known}
+                questioned={questioned}
+                files={files}
+                rules={rules}
+                onPick={(side, ref) => pick(side, ref.fileId, ref.account)}
+              />
               <li className={`${s.check} ${s.checkMuted}`}>
                 <CheckDot tone="todo" />
                 <span>The AI-text and topic checks run when you compare.</span>
@@ -446,6 +456,7 @@ export function CaseWorkspace() {
                   Clear
                 </button>
                 <button
+                  id="compare-button"
                   type="button"
                   className={s.primary}
                   disabled={!ready || comparing}
@@ -541,6 +552,7 @@ export function CaseWorkspace() {
               </h2>
             </div>
             <dl className={s.facts}>
+              <FileDescription file={file} described={described} />
               <dt>Format</dt>
               <dd>{file.format}</dd>
               <dt>Kind of writing</dt>

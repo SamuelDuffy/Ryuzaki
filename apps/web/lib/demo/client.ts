@@ -13,6 +13,7 @@ import type {
   ModelsResponse,
   ParsePreviewResponse,
   PlanResponse,
+  DescribeResponse,
   RegisterVerdict,
   ProfileRules,
   QualityReport,
@@ -172,6 +173,11 @@ export class DemoApiClient implements ApiClient {
 
   /** Demo mode has no local assistant: always "off", never a made-up plan. */
   async plan(): Promise<PlanResponse> {
+    throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
+  }
+
+  /** Nor a made-up file description. */
+  async describe(): Promise<DescribeResponse> {
     throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
   }
 
