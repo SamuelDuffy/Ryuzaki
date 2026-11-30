@@ -288,7 +288,8 @@ e2e test. Synthetic data only in fixtures.
   view in the workspace's own style (docs/notes/F5.md).
 - ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
   (docs/notes/F6.md). Linked accounts are a recorded note; they can't yet be pooled into one side.
-- ☐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
+- ◐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
+  F7a "Review removed text" done (docs/notes/F7a.md); field mapping (F7b) to do.
 - ✅ F8 Case audit log view, and export of the comparison setup and report (docs/notes/F8.md).
 - ☐ F9 🧑 Make the workspace the main screen; keep or retire the classic /compare flow.
 

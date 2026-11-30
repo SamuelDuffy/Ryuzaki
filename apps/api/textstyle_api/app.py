@@ -19,6 +19,7 @@ from .body_limit import BodySizeLimitMiddleware
 from .cases import CaseStore, cases_router
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
+from .removed_sample import removed_sample_router
 from .request_id import RequestIdMiddleware, current_request_id
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
@@ -114,6 +115,7 @@ def create_app(
     app.include_router(describe_router)
     app.include_router(cases_router)
     app.include_router(account_sample_router)
+    app.include_router(removed_sample_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)

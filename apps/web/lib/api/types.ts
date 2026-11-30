@@ -41,6 +41,10 @@ export type CaseLink = Schemas["CaseLink"];
 /** A few of one account's messages (F6): shown on request, never stored or logged. */
 export type AccountSample = Schemas["AccountSampleResponse"];
 export type SampleMessage = Schemas["SampleMessage"];
+/** What cleaning left out of one file (F7a): shown on request, never stored or logged. */
+export type RemovedSample = Schemas["RemovedSampleResponse"];
+export type RemovedGroup = Schemas["RemovedGroup"];
+export type RemovedExample = Schemas["RemovedExample"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];

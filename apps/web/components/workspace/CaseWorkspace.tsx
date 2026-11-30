@@ -32,6 +32,7 @@ import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { FileDescription, useFileDescriptions } from "./FileDescription";
 import { AliasPanel } from "./AliasPanel";
+import { REMOVED_TEXT_ID, RemovedText } from "./RemovedText";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 
@@ -117,6 +118,9 @@ export function CaseWorkspace() {
   const [questioned, setQuestioned] = useState<SideRef | null>(null);
   const [status, setStatus] = useState("");
   const [showSmall, setShowSmall] = useState(false);
+  /** The file whose removed text is open (F7a); another file shows it closed. */
+  const [removedFor, setRemovedFor] = useState<string | null>(null);
+  const removedToggle = useRef<HTMLButtonElement>(null);
   const detailHeading = useRef<HTMLHeadingElement>(null);
   const router = useRouter();
   /** Uploaded files by exhibit id, kept in this tab only so Compare can send them. */
@@ -588,11 +592,18 @@ export function CaseWorkspace() {
               <dt>Cleaning</dt>
               <dd>
                 {file.cleaning}
-                {file.register !== "none" && file.origin !== "upload" && (
+                {file.register !== "none" && !file.problem && (
                   <>
                     {" "}
-                    <button type="button" className={s.inlineAction}>
-                      Review removed text
+                    <button
+                      type="button"
+                      ref={removedToggle}
+                      className={s.inlineAction}
+                      aria-expanded={removedFor === file.id}
+                      aria-controls={removedFor === file.id ? REMOVED_TEXT_ID : undefined}
+                      onClick={() => setRemovedFor(removedFor === file.id ? null : file.id)}
+                    >
+                      {removedFor === file.id ? "Hide removed text" : "Review removed text"}
                     </button>
                   </>
                 )}
@@ -602,6 +613,16 @@ export function CaseWorkspace() {
               <dt>Added</dt>
               <dd>{file.added}</dd>
             </dl>
+            <RemovedText
+              key={file.id}
+              open={removedFor === file.id}
+              upload={uploads.current.get(file.id)}
+              client={clientFor("live")}
+              onClose={() => {
+                setRemovedFor(null);
+                removedToggle.current?.focus();
+              }}
+            />
             {file.problem && (
               <div className={s.problem}>
                 <strong>{file.problem.title}</strong>

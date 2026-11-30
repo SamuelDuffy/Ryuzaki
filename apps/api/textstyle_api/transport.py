@@ -383,3 +383,60 @@ class AccountSampleResponse(_Out):
     first: list[SampleMessage]
     last: list[SampleMessage]
     """The last messages, not overlapping `first` (empty when `first` already holds them all)."""
+
+
+# --- Review removed text (F7a) -----------------------------------------------------------------
+# What cleaning left out of one file, on the examiner's request, for their eyes only (never
+# logged, stored or cached): counts per reason plus a few examples of the removed text.
+
+REMOVED_SAMPLE_MAX = 5
+"""At most this many examples per reason."""
+REMOVED_SAMPLE_MAX_CHARS = 500
+"""Each example is cut to this many characters."""
+
+RemovedReason = Literal[
+    # Whole messages left out (core `classify`).
+    "system",
+    "bot",
+    "quote",
+    "forward",
+    "empty",
+    "media",
+    # Parts cut from messages that were kept.
+    "quoted_lines",
+    "quoted_reply",
+    "forwarded_part",
+    "signature",
+    # Items the importer skipped while reading the file (count only).
+    "not_read",
+]
+
+
+class RemovedExample(_Out):
+    position: int
+    """1-based position in the file: the message among the messages read, or for an email cut,
+    the email among the emails in the upload."""
+    speaker: str
+    timestamp_utc: datetime | None
+    text: str
+    """The removed text, cut to REMOVED_SAMPLE_MAX_CHARS."""
+    truncated: bool
+
+
+class RemovedGroup(_Out):
+    reason: RemovedReason
+    label: str
+    """The reason in plain words."""
+    scope: Literal["message", "part", "item"]
+    """`message`: whole messages left out. `part`: text cut from messages (count = messages
+    affected). `item`: lines or items skipped while reading the file (count only)."""
+    count: int
+    has_examples: bool
+    """False when there is no text to show (empty messages, skipped items)."""
+    examples: list[RemovedExample]
+    """The first examples in file order, at most `n`."""
+
+
+class RemovedSampleResponse(_Out):
+    groups: list[RemovedGroup]
+    """Only reasons that occurred, in a fixed order."""

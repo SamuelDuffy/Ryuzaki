@@ -1440,6 +1440,77 @@
           }
         }
       }
+    },
+    "/v1/removed-sample": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "What cleaning left out of one file, for the examiner's eyes only (never kept)",
+        "operationId": "removed_sample_v1_removed_sample_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_removed_sample_v1_removed_sample_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemovedSampleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1642,6 +1713,40 @@
           "file"
         ],
         "title": "Body_parse_preview_v1_parse_preview_post"
+      },
+      "Body_removed_sample_v1_removed_sample_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker"
+          },
+          "n": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "N",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_removed_sample_v1_removed_sample_post"
       },
       "CaseChoice": {
         "properties": {
@@ -3511,6 +3616,125 @@
         ],
         "title": "RegisterVerdict",
         "description": "The deployed register gate's reading of one message collection (a whole file, or one\nspeaker in it). No text is returned. A comparison runs the gate again on the chosen\nspeaker of each side and also checks that both sides are the same kind of writing."
+      },
+      "RemovedExample": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "timestamp_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Utc"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "speaker",
+          "timestamp_utc",
+          "text",
+          "truncated"
+        ],
+        "title": "RemovedExample"
+      },
+      "RemovedGroup": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "system",
+              "bot",
+              "quote",
+              "forward",
+              "empty",
+              "media",
+              "quoted_lines",
+              "quoted_reply",
+              "forwarded_part",
+              "signature",
+              "not_read"
+            ],
+            "title": "Reason"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "message",
+              "part",
+              "item"
+            ],
+            "title": "Scope"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "has_examples": {
+            "type": "boolean",
+            "title": "Has Examples"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedExample"
+            },
+            "type": "array",
+            "title": "Examples"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "label",
+          "scope",
+          "count",
+          "has_examples",
+          "examples"
+        ],
+        "title": "RemovedGroup"
+      },
+      "RemovedSampleResponse": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/RemovedGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "groups"
+        ],
+        "title": "RemovedSampleResponse"
       },
       "ReportResponse": {
         "properties": {

@@ -349,6 +349,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/removed-sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What cleaning left out of one file, for the examiner's eyes only (never kept) */
+        post: operations["removed_sample_v1_removed_sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -424,6 +441,18 @@ export interface components {
         Body_parse_preview_v1_parse_preview_post: {
             /** File */
             file: string;
+        };
+        /** Body_removed_sample_v1_removed_sample_post */
+        Body_removed_sample_v1_removed_sample_post: {
+            /** File */
+            file: string;
+            /** Speaker */
+            speaker?: string | null;
+            /**
+             * N
+             * @default 3
+             */
+            n: number;
         };
         /** CaseChoice */
         CaseChoice: {
@@ -1057,6 +1086,45 @@ export interface components {
             model_profile: string | null;
             /** Gate Version */
             gate_version: string | null;
+        };
+        /** RemovedExample */
+        RemovedExample: {
+            /** Position */
+            position: number;
+            /** Speaker */
+            speaker: string;
+            /** Timestamp Utc */
+            timestamp_utc: string | null;
+            /** Text */
+            text: string;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /** RemovedGroup */
+        RemovedGroup: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "system" | "bot" | "quote" | "forward" | "empty" | "media" | "quoted_lines" | "quoted_reply" | "forwarded_part" | "signature" | "not_read";
+            /** Label */
+            label: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "message" | "part" | "item";
+            /** Count */
+            count: number;
+            /** Has Examples */
+            has_examples: boolean;
+            /** Examples */
+            examples: components["schemas"]["RemovedExample"][];
+        };
+        /** RemovedSampleResponse */
+        RemovedSampleResponse: {
+            /** Groups */
+            groups: components["schemas"]["RemovedGroup"][];
         };
         /**
          * ReportResponse
@@ -2271,6 +2339,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountSampleResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    removed_sample_v1_removed_sample_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_removed_sample_v1_removed_sample_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovedSampleResponse"];
                 };
             };
             /** @description malformed_request */

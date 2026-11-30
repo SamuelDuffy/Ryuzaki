@@ -19,6 +19,7 @@ import type {
   DescribeRequest,
   DescribeResponse,
   ProfileRules,
+  RemovedSample,
   ReportResponse,
 } from "./types";
 
@@ -60,6 +61,9 @@ export interface ApiClient {
   /** A few of one account's messages (first and last `n`, at most 10 each) so the examiner can
    *  check the account. The text is for display only: never store or log it. */
   accountSample(file: File, speaker: string, n?: number): Promise<AccountSample>;
+  /** What cleaning left out of the file: a count per reason and up to `n` (at most 5) examples
+   *  of the removed text. The text is for display only: never store or log it. */
+  removedSample(file: File, n?: number): Promise<RemovedSample>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -263,5 +267,12 @@ export class HttpApiClient implements ApiClient {
     form.append("speaker", speaker);
     form.append("n", String(n));
     return this.request("POST", "/v1/account-sample", form);
+  }
+
+  removedSample(file: File, n = 3): Promise<RemovedSample> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("n", String(n));
+    return this.request("POST", "/v1/removed-sample", form);
   }
 }

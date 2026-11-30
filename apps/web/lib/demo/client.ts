@@ -20,6 +20,7 @@ import type {
   RegisterVerdict,
   ProfileRules,
   QualityReport,
+  RemovedSample,
   ReportResponse,
 } from "../api/types";
 import { DEMO_EXAMPLES, DEMO_MODEL_PROFILE, DEMO_MODEL_VERSION, demoQuality, demoReport, type DemoMessage } from "./fixtures";
@@ -232,5 +233,10 @@ export class DemoApiClient implements ApiClient {
   /** Demo mode never shows message text. */
   async accountSample(): Promise<AccountSample> {
     throw new ApiError(501, "Showing messages isn’t available in demo mode.", "unsupported_in_demo");
+  }
+
+  /** Demo mode never shows removed text. */
+  async removedSample(): Promise<RemovedSample> {
+    throw new ApiError(501, "Showing removed text isn’t available in demo mode.", "unsupported_in_demo");
   }
 }

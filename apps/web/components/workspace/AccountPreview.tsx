@@ -8,7 +8,7 @@ import s from "./workspace.module.css";
 import p from "./AgentPanel.module.css";
 import a from "./AccountPreview.module.css";
 
-const when = (iso: string | null | undefined) =>
+export const when = (iso: string | null | undefined) =>
   iso
     ? new Date(iso).toLocaleString("en-GB", {
         day: "numeric",
