@@ -18,9 +18,13 @@ import type {
   PlanResponse,
   DescribeRequest,
   DescribeResponse,
+  FieldMapping,
+  FileStructure,
+  MappingProposal,
   ProfileRules,
   ReportResponse,
 } from "./types";
+import { mappingOf, setMapping } from "../fieldMapping";
 
 /** The API routes (apps/api/openapi.json) the compare flow uses. */
 export interface ApiClient {
@@ -29,7 +33,14 @@ export interface ApiClient {
   getRules(modelProfile: string): Promise<ProfileRules>;
   /** The profile comparisons use: the first calibrated one, else the mock. */
   defaultProfile(): Promise<string>;
-  parsePreview(file: File): Promise<ParsePreviewResponse>;
+  /** `mapping`: read a CSV / JSON records file with these fields (F7b). Without one, such a
+   *  file answers 422 `needs_mapping`; a file registered with `setMapping` sends its own. */
+  parsePreview(file: File, mapping?: FieldMapping): Promise<ParsePreviewResponse>;
+  /** Field paths, kinds and fill rates of an unrecognised records file; values never return. */
+  fileStructure(file: File): Promise<FileStructure>;
+  /** The local assistant's proposed mapping (or the labelled heuristic when it is off). Only
+   *  the file's structure reaches the model. Never applied by the API. */
+  mappingProposal(file: File): Promise<MappingProposal>;
   createComparison(input: ComparisonInput): Promise<JobStatus>;
   getStatus(jobId: string): Promise<JobStatus>;
   getReport(jobId: string): Promise<ReportResponse>;
@@ -51,7 +62,10 @@ export interface ApiClient {
   /** Stores the file's bytes in the case under `fileId` (an exhibit label like "E7"). */
   addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut>;
   /** The stored bytes as a File (same name), ready to send to a comparison. */
-  getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File>;
+  getCaseFileContent(
+    caseId: string,
+    file: Pick<CaseFileOut, "file_id" | "filename"> & Partial<Pick<CaseFileOut, "preview" | "mapping_source">>,
+  ): Promise<File>;
   deleteCaseFile(caseId: string, fileId: string): Promise<void>;
   /** The case's audit events, oldest first (never names, notes or text). */
   getCaseHistory(caseId: string): Promise<CaseHistory>;
@@ -163,10 +177,24 @@ export class HttpApiClient implements ApiClient {
     return this.profile;
   }
 
-  parsePreview(file: File): Promise<ParsePreviewResponse> {
+  parsePreview(file: File, mapping?: FieldMapping): Promise<ParsePreviewResponse> {
     const form = new FormData();
     form.append("file", file);
+    const m = mapping ?? mappingOf(file)?.mapping;
+    if (m) form.append("mapping", JSON.stringify(m));
     return this.request("POST", "/v1/parse-preview", form);
+  }
+
+  fileStructure(file: File): Promise<FileStructure> {
+    const form = new FormData();
+    form.append("file", file);
+    return this.request("POST", "/v1/file-structure", form);
+  }
+
+  mappingProposal(file: File): Promise<MappingProposal> {
+    const form = new FormData();
+    form.append("file", file);
+    return this.request("POST", "/v1/mapping-proposal", form);
   }
 
   /** Synchronous on the API: answers 201 with the finished job's status. */
@@ -181,6 +209,10 @@ export class HttpApiClient implements ApiClient {
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
     if (input.case_id) form.append("case_id", input.case_id);
+    const ma = mappingOf(input.file_a)?.mapping;
+    const mb = mappingOf(input.file_b)?.mapping;
+    if (ma) form.append("mapping_a", JSON.stringify(ma));
+    if (mb) form.append("mapping_b", JSON.stringify(mb));
     return this.request("POST", "/v1/comparisons", form);
   }
 
@@ -232,17 +264,28 @@ export class HttpApiClient implements ApiClient {
     const form = new FormData();
     form.append("file", file);
     if (fileId) form.append("file_id", fileId);
+    const m = mappingOf(file);
+    if (m) {
+      form.append("mapping", JSON.stringify(m.mapping));
+      form.append("mapping_source", m.source);
+    }
     return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/files`, form);
   }
 
-  async getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File> {
+  async getCaseFileContent(
+    caseId: string,
+    file: Pick<CaseFileOut, "file_id" | "filename"> & Partial<Pick<CaseFileOut, "preview" | "mapping_source">>,
+  ): Promise<File> {
     const blob = await this.request<Blob>(
       "GET",
       `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(file.file_id)}/content`,
       undefined,
       true,
     );
-    return new File([blob], file.filename, { type: "application/octet-stream" });
+    const out = new File([blob], file.filename, { type: "application/octet-stream" });
+    // A mapped file is read with its saved mapping from now on (compare, preview, re-saving).
+    if (file.preview?.mapping) setMapping(out, file.preview.mapping, file.mapping_source ?? "examiner");
+    return out;
   }
 
   deleteCaseFile(caseId: string, fileId: string): Promise<void> {
@@ -262,6 +305,8 @@ export class HttpApiClient implements ApiClient {
     form.append("file", file);
     form.append("speaker", speaker);
     form.append("n", String(n));
+    const m = mappingOf(file)?.mapping;
+    if (m) form.append("mapping", JSON.stringify(m));
     return this.request("POST", "/v1/account-sample", form);
   }
 }

@@ -288,7 +288,8 @@ e2e test. Synthetic data only in fixtures.
   view in the workspace's own style (docs/notes/F5.md).
 - ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
   (docs/notes/F6.md). Linked accounts are a recorded note; they can't yet be pooled into one side.
-- ☐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
+- ◐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
+  Field-mapping screen done (F7b, docs/notes/F7b-A4.md); ☐ review removed text (F7a).
 - ✅ F8 Case audit log view, and export of the comparison setup and report (docs/notes/F8.md).
 - ☐ F9 🧑 Make the workspace the main screen; keep or retire the classic /compare flow.
 
@@ -311,9 +312,11 @@ Tasks:
   (format, accounts, counts, dates), shown next to those facts. Built and tested with a stand-in
   model (docs/notes/A3.md); ☐ try on the real 7B once the GPU is free. Content summaries: later,
   opt-in, 🧑 (examiner bias risk).
-- ☐ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
+- ◐ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
   redacted sample rows and proposes a mapping; deterministic code applies it; the examiner
-  previews and approves; the mapping is saved with the case.
+  previews and approves; the mapping is saved with the case. Built and tested with a
+  stand-in model plus a labelled rule-based fallback (docs/notes/F7b-A4.md); ☐ try on the
+  real 7B once the GPU is free.
 - ◐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
   The rules are deterministic; the agent only phrases them. Deterministic suggestions done
   (docs/notes/A3.md); ☐ assistant phrasing.

@@ -349,6 +349,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/file-structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fields of a CSV / JSON / JSON Lines file, with every value replaced by its shape */
+        post: operations["get_file_structure_v1_file_structure_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mapping-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose which fields hold the account, text, time and conversation (never applied) */
+        post: operations["mapping_proposal_v1_mapping_proposal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -373,6 +407,11 @@ export interface components {
              * @default 5
              */
             n: number;
+            /**
+             * Mapping
+             * @description Field mapping (see /v1/parse-preview).
+             */
+            mapping?: string | null;
         };
         /** Body_add_case_file_v1_cases__case_id__files_post */
         Body_add_case_file_v1_cases__case_id__files_post: {
@@ -383,6 +422,16 @@ export interface components {
              * @description Exhibit label (E1, E2, ...). Omitted = the next free label.
              */
             file_id?: string | null;
+            /**
+             * Mapping
+             * @description CSV / JSON records: the approved field mapping (see /v1/parse-preview). Kept with the file so the case reads it the same way when reopened.
+             */
+            mapping?: string | null;
+            /**
+             * Mapping Source
+             * @description Where the approved mapping came from (recorded in the audit trail).
+             */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /** Body_create_comparison_v1_comparisons_post */
         Body_create_comparison_v1_comparisons_post: {
@@ -419,11 +468,36 @@ export interface components {
              * @description Saved case this comparison is run from (recorded in its history).
              */
             case_id?: string | null;
+            /**
+             * Mapping A
+             * @description Field mapping for file_a (see /v1/parse-preview).
+             */
+            mapping_a?: string | null;
+            /**
+             * Mapping B
+             * @description Field mapping for file_b (see /v1/parse-preview).
+             */
+            mapping_b?: string | null;
+        };
+        /** Body_get_file_structure_v1_file_structure_post */
+        Body_get_file_structure_v1_file_structure_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_mapping_proposal_v1_mapping_proposal_post */
+        Body_mapping_proposal_v1_mapping_proposal_post: {
+            /** File */
+            file: string;
         };
         /** Body_parse_preview_v1_parse_preview_post */
         Body_parse_preview_v1_parse_preview_post: {
             /** File */
             file: string;
+            /**
+             * Mapping
+             * @description CSV / JSON / JSON Lines only: a JSON object naming the fields that hold the account ('speaker') and the message ('text'), and optionally 'timestamp' and 'conversation_id' (dotted paths for nested JSON). Without it such a file answers 422 needs_mapping.
+             */
+            mapping?: string | null;
         };
         /** CaseChoice */
         CaseChoice: {
@@ -484,6 +558,12 @@ export interface components {
             job_id?: string | null;
             /** Decision */
             decision?: string | null;
+            /** Mapping */
+            mapping?: {
+                [key: string]: string;
+            } | null;
+            /** Mapping Source */
+            mapping_source?: string | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -497,6 +577,8 @@ export interface components {
              */
             added_at: string;
             preview: components["schemas"]["ParsePreviewResponse"];
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /** CaseFilesResponse */
         CaseFilesResponse: {
@@ -779,11 +861,47 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email";
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email" | "mapped";
             /** Speaker */
             speaker: string;
             /** N Messages Used */
             n_messages_used: number;
+            mapping?: components["schemas"]["FieldMapping"] | null;
+        };
+        /** FieldInfo */
+        FieldInfo: {
+            /** Path */
+            path: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "timestamp" | "other_date" | "number" | "email" | "url" | "boolean" | "list" | "object" | "mixed";
+            /** N Filled */
+            n_filled: number;
+            /** Fill Rate */
+            fill_rate: number;
+            /** Distinct Rate */
+            distinct_rate?: number | null;
+            /** Median Chars */
+            median_chars?: number | null;
+            /** Median Words */
+            median_words?: number | null;
+        };
+        /**
+         * FieldMapping
+         * @description Which field of a CSV / JSON / JSON Lines record holds what (F7b, core `import_mapped`).
+         *     Field paths only: never a value from the file.
+         */
+        FieldMapping: {
+            /** Speaker */
+            speaker: string;
+            /** Text */
+            text: string;
+            /** Timestamp */
+            timestamp?: string | null;
+            /** Conversation Id */
+            conversation_id?: string | null;
         };
         /**
          * FileFacts
@@ -815,6 +933,31 @@ export interface components {
             first_message_date?: string | null;
             /** Last Message Date */
             last_message_date?: string | null;
+        };
+        /** FileStructureResponse */
+        FileStructureResponse: {
+            /**
+             * Container
+             * @enum {string}
+             */
+            container: "csv" | "json_array" | "json_lines";
+            /** N Records */
+            n_records: number;
+            /** N Not Records */
+            n_not_records: number;
+            /** Fields */
+            fields: components["schemas"]["FieldInfo"][];
+            /** N Fields Hidden */
+            n_fields_hidden: number;
+            /** Sample Rows */
+            sample_rows: {
+                [key: string]: components["schemas"]["ValueShape"];
+            }[];
+            /**
+             * Redaction
+             * @default No values from the file: every sample value is replaced by its kind and size. Field names are shown only when they look like column names.
+             */
+            redaction: string;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -854,6 +997,35 @@ export interface components {
             expires_at: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** MappingProposalResponse */
+        MappingProposalResponse: {
+            /**
+             * Source
+             * @description assistant: proposed by the local model and passed every check. heuristic: chosen by fixed rules from the structure (no model).
+             * @enum {string}
+             */
+            source: "assistant" | "heuristic";
+            /**
+             * Assistant
+             * @description used: the assistant's proposal is shown. off: no local assistant is configured. unavailable: it did not answer. rejected: its proposal failed a check, so the heuristic proposal is shown instead.
+             * @enum {string}
+             */
+            assistant: "used" | "off" | "unavailable" | "rejected";
+            /** @description The proposal, never applied by this route. None when no field can hold the message text or the account. */
+            mapping: components["schemas"]["FieldMapping"] | null;
+            /**
+             * Reasons
+             * @description Role -> one-line reason.
+             */
+            reasons?: {
+                [key: string]: string;
+            };
+            /**
+             * Rejected Because
+             * @description Codes of the checks the assistant's proposal failed.
+             */
+            rejected_because?: string[];
         };
         /** ModelProfileOut */
         ModelProfileOut: {
@@ -900,7 +1072,7 @@ export interface components {
              * Format
              * @enum {string}
              */
-            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email";
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email" | "mapped";
             /** Parser Version */
             parser_version: string;
             /** Sha256 */
@@ -920,6 +1092,7 @@ export interface components {
             register_check: components["schemas"]["RegisterVerdict"];
             /** Warnings */
             warnings: string[];
+            mapping?: components["schemas"]["FieldMapping"] | null;
         };
         /**
          * PlanApprovalRequest
@@ -1200,6 +1373,23 @@ export interface components {
             numerator: number;
             /** Denominator */
             denominator: number;
+        };
+        /**
+         * ValueShape
+         * @description One value replaced by its shape. Never the value itself.
+         */
+        ValueShape: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text" | "timestamp" | "other_date" | "number" | "email" | "url" | "boolean" | "list" | "object" | "empty";
+            /** Chars */
+            chars?: number | null;
+            /** Words */
+            words?: number | null;
+            /** Items */
+            items?: number | null;
         };
     };
     responses: never;
@@ -2271,6 +2461,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountSampleResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_file_structure_v1_file_structure_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_get_file_structure_v1_file_structure_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileStructureResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    mapping_proposal_v1_mapping_proposal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_mapping_proposal_v1_mapping_proposal_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappingProposalResponse"];
                 };
             };
             /** @description malformed_request */

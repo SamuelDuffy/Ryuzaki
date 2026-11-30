@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { errorText } from "@/lib/api/client";
+import { ApiError, errorText } from "@/lib/api/client";
+import type { FieldMapping, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
+import { ROLES, setMapping } from "@/lib/fieldMapping";
 import { clientFor } from "@/lib/mode";
 import {
   CASE_TITLE,
@@ -13,6 +15,7 @@ import {
   fileFromPreview,
   findAccount,
   isUsableFile,
+  needsMappingFile,
   roleOf,
   rulerMarks,
   rulerPos,
@@ -31,6 +34,7 @@ import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { FileDescription, useFileDescriptions } from "./FileDescription";
+import { FieldMappingPanel } from "./FieldMappingPanel";
 import { AliasPanel } from "./AliasPanel";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
@@ -39,6 +43,7 @@ type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
 
 function tileStatus(f: CaseFile, rules: WsRules): { text: string; ok: boolean } {
+  if (f.structure) return { text: "Needs a field mapping", ok: false };
   if (f.origin === "upload" && f.problem)
     return { text: "Couldn’t be read", ok: false };
   if (f.register === "none")
@@ -121,6 +126,8 @@ export function CaseWorkspace() {
   const router = useRouter();
   /** Uploaded files by exhibit id, kept in this tab only so Compare can send them. */
   const uploads = useRef(new Map<string, File>());
+  /** F7b: records files waiting for a field mapping (not in `uploads` until one is approved). */
+  const unmapped = useRef(new Map<string, File>());
   const [rules, setRules] = useState<WsRules>(DEMO_RULES);
   const [comparing, setComparing] = useState(false);
   const [links, setLinks] = useState<AliasLink[]>([]);
@@ -229,7 +236,19 @@ export function CaseWorkspace() {
         added.push(fileFromPreview(id, f.name, p, now, rules));
         uploads.current.set(id, f);
         saved.fileAdded(id, f);
-      } catch (err) {
+      } catch (caught) {
+        let err = caught;
+        // F7b: a records file in an unrecognised layout waits for a field mapping.
+        if (err instanceof ApiError && err.code === "needs_mapping") {
+          try {
+            added.push(needsMappingFile(id, f.name, f.size, await clientFor("live").fileStructure(f), now));
+            unmapped.current.set(id, f);
+            setReading((n) => n - 1);
+            continue;
+          } catch (e2) {
+            err = e2;
+          }
+        }
         added.push(
           unreadableFile(
             id,
@@ -249,6 +268,20 @@ export function CaseWorkspace() {
     setFilter("all");
     setSelected(added[0].id);
     setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
+  };
+
+  /** F7b: the examiner approved a previewed mapping, so the file becomes a normal card. */
+  const applyMapping = (id: string, mapping: FieldMapping, source: MappingSource, p: ParsePreviewResponse) => {
+    const f = unmapped.current.get(id);
+    const card = files.find((x) => x.id === id);
+    if (!f || !card) return;
+    setMapping(f, mapping, source);
+    unmapped.current.delete(id);
+    uploads.current.set(id, f);
+    setFiles((cur) => cur.map((x) => (x.id === id ? fileFromPreview(id, card.name, p, new Date(), rules) : x)));
+    saved.fileAdded(id, f);
+    setStatus(`${id} is read with the approved field mapping.`);
+    detailHeading.current?.focus();
   };
 
   /** Run the validated pipeline on the two uploaded files and open its report. */
@@ -353,7 +386,7 @@ export function CaseWorkspace() {
             ref={fileInput}
             type="file"
             multiple
-            accept=".txt,.json,.mbox,.eml"
+            accept=".txt,.json,.mbox,.eml,.csv,.jsonl"
             hidden
             onChange={addFiles}
           />
@@ -565,6 +598,16 @@ export function CaseWorkspace() {
               <FileDescription file={file} described={described} />
               <dt>Format</dt>
               <dd>{file.format}</dd>
+              {file.mapping && (
+                <>
+                  <dt>Fields</dt>
+                  <dd>
+                    {ROLES.filter((r) => file.mapping?.[r.key])
+                      .map((r) => `${r.label}: ${file.mapping?.[r.key]}`)
+                      .join("; ")}
+                  </dd>
+                </>
+              )}
               <dt>Kind of writing</dt>
               <dd>
                 {reg.label}
@@ -612,6 +655,15 @@ export function CaseWorkspace() {
                   </button>
                 )}
               </div>
+            )}
+            {file.structure && (
+              <FieldMappingPanel
+                key={file.id}
+                structure={file.structure}
+                upload={unmapped.current.get(file.id)}
+                client={clientFor("live")}
+                onApprove={(m, src, p) => applyMapping(file.id, m, src, p)}
+              />
             )}
             {file.accounts.length > 0 && (
               <div className={s.accountsHead}>

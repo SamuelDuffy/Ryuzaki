@@ -16,6 +16,7 @@ Errors carry a fixed reason code plus the core message, which holds positions on
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -31,6 +32,7 @@ from textstyle_core.ingest.importers import (
     detect_format_from,
     import_discord,
     import_email_bytes,
+    import_mapped,
     import_telegram,
     import_whatsapp,
 )
@@ -83,9 +85,24 @@ def refine_format(fmt: ChatFormat, filename: str, data: bytes) -> ChatFormat:
     return refined.get(found or "", fmt)
 
 
-def parse_upload(data: bytes, fmt: ChatFormat, *, source_id: str, max_bytes: int) -> ParseResult:
+def parse_upload(
+    data: bytes,
+    fmt: ChatFormat,
+    *,
+    source_id: str,
+    max_bytes: int,
+    mapping: Mapping[str, str] | None = None,
+) -> ParseResult:
+    """`mapping` (role -> field path) is required for `mapped` files (CSV / JSON / JSON Lines
+    read with core `import_mapped`) and ignored otherwise."""
     config = ParseConfig(max_bytes=max_bytes)
     try:
+        if fmt == "mapped":
+            if mapping is None:
+                raise ParseError("a field mapping is required")
+            return import_mapped(
+                decode_input(data, config), mapping, source_id=source_id, config=config
+            )
         if fmt == "email":
             if len(data) > max_bytes:
                 raise ParseError("input exceeds max_bytes")

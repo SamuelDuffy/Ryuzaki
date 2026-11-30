@@ -16,7 +16,7 @@ from fastapi import APIRouter, File, Form, Response, UploadFile
 from textstyle_core.normalize import classify
 
 from .errors import ApiError, error_responses
-from .routes import Svc, _parse, _read_upload
+from .routes import Svc, _parse, _read_upload, mapping_form
 from .transport import (
     ACCOUNT_SAMPLE_MAX,
     ACCOUNT_SAMPLE_MAX_CHARS,
@@ -39,10 +39,14 @@ async def account_sample(
     file: Annotated[UploadFile, File()],
     speaker: Annotated[str, Form(min_length=1, max_length=200)],
     n: Annotated[int, Form(ge=1, le=ACCOUNT_SAMPLE_MAX)] = 5,
+    mapping: Annotated[
+        str | None, Form(max_length=2000, description="Field mapping (see /v1/parse-preview).")
+    ] = None,
 ) -> AccountSampleResponse:
     response.headers["Cache-Control"] = "no-store"
-    data, fmt = await _read_upload(file, "file", svc)
-    parsed = _parse(svc, data, fmt, "file")
+    fm = mapping_form(mapping, "mapping")
+    data, fmt = await _read_upload(file, "file", svc, fm)
+    parsed = _parse(svc, data, fmt, "file", fm)
     usable: list[SampleMessage] = []
     found = False
     for raw in parsed.messages:

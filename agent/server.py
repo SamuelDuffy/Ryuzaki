@@ -9,8 +9,13 @@ questioned, files). It never resolves names, chooses actions or runs anything: t
 approves the plan. POST /describe {"facts": {...}} returns {"sentence": str}: one sentence about a
 case file written from its facts only (format, counts, dates, kind of writing; no names, no
 message text). The API (textstyle_api.agent_describe) checks the sentence deterministically and
-falls back to a template when it fails. Model: Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in
-X15 (87% on a held-out set, 0 unsafe calls). No network calls, no paid API.
+falls back to a template when it fails. POST /map {"structure": {...}} returns {"proposal": {...}}:
+which fields of an unrecognised CSV/JSON file hold the account, the message text, the time and
+the conversation, from the file's STRUCTURE only (field paths, kinds, fill rates, sample rows
+with every value replaced by its shape; textstyle_api.field_mapping). The API checks the
+proposal deterministically and falls back to fixed rules when it fails. Model:
+Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in X15 (87% on a held-out set, 0 unsafe
+calls). No network calls, no paid API.
 """
 
 from __future__ import annotations
@@ -40,6 +45,20 @@ MODELS = {
 }
 MAX_REQUEST_CHARS = 2000
 MAX_FACTS_CHARS = 4000
+MAX_STRUCTURE_CHARS = 24_000
+MAP_PROMPT = (
+    "You map the fields of a message file for a forensic examiner. You get the file's "
+    "STRUCTURE as JSON: field paths, each field's kind (text, timestamp, number, email, ...), "
+    "fill_rate, distinct_rate (low = repeated values such as account names), median_words, and "
+    "sample rows where every value is replaced by its kind and size. You never see the "
+    "messages. Choose: 'speaker' (the account that wrote the message: short, repeated values), "
+    "'text' (the message itself: the longest varied text), and if present 'timestamp' (ISO "
+    "times or epoch seconds) and 'conversation_id' (thread, channel or conversation). Use only "
+    "field paths from the structure, each at most once. Answer with JSON only, in this shape: "
+    '{"speaker": {"field": "<path>", "reason": "<short reason>"}, "text": {...}, '
+    '"timestamp": {...} or null, "conversation_id": {...} or null}. Each reason is one short '
+    "line about the structure; say nothing about who wrote anything."
+)
 DESCRIBE_PROMPT = (
     "You write ONE plain sentence describing a case file for a forensic examiner, using ONLY "
     "the facts given as JSON. Mention the format, the number of accounts, the number of "
@@ -72,6 +91,15 @@ class Extractor:
         user = f"Facts: {json.dumps(facts, sort_keys=True)}"
         return self._chat(DESCRIBE_PROMPT, user, max_tokens=80).strip()
 
+    def map_fields(self, structure: dict[str, Any]) -> dict[str, Any]:
+        """A proposed mapping from the structure only. Unchecked here: the API validates it."""
+        user = f"Structure: {json.dumps(structure, sort_keys=True)}"
+        out = self._chat(MAP_PROMPT, user, max_tokens=300)
+        try:
+            return tools.parse(out)
+        except (ValueError, json.JSONDecodeError):
+            return {}
+
     def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
         user = f"Files in the case: {sorted(files)}\nRequest: {request}"
         out = self._chat(tools.EXTRACT_PROMPT, user, max_tokens=200)
@@ -103,9 +131,26 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
                 return
             self._send(200, {"sentence": extract.describe(facts), "model": extract.name})
 
+        def _map(self) -> None:
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                structure = json.loads(self.rfile.read(min(n, 64_000)))["structure"]
+                if (
+                    not isinstance(structure, dict)
+                    or len(json.dumps(structure)) > MAX_STRUCTURE_CHARS
+                ):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                self._send(400, {"error": "expected {structure: {...}} (<= 24000 chars)"})
+                return
+            self._send(200, {"proposal": extract.map_fields(structure), "model": extract.name})
+
         def do_POST(self) -> None:
             if self.path == "/describe":
                 self._describe()
+                return
+            if self.path == "/map":
+                self._map()
                 return
             if self.path != "/extract":
                 self._send(404, {"error": "not found"})
@@ -139,7 +184,7 @@ def main() -> None:
     ap.add_argument("--model", choices=sorted(MODELS), default="7b")
     a = ap.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Extractor(a.model)))
-    print(f"agent server on http://127.0.0.1:{a.port}/extract and /describe", flush=True)
+    print(f"agent server on http://127.0.0.1:{a.port}/extract, /describe and /map", flush=True)
     server.serve_forever()
 
 

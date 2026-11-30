@@ -26,9 +26,10 @@ JobStatus = Literal[
     "EXPIRED",
 ]
 Stage = Literal["VALIDATED", "PREPROCESSED", "ENCODED", "SCORED", "REPORTED"]
-ChatFormat = Literal["txt", "json", "whatsapp", "discord", "telegram", "email"]
+ChatFormat = Literal["txt", "json", "whatsapp", "discord", "telegram", "email", "mapped"]
 """Upload format. `txt`/`json` are the plain chat formats; the others are real-world exports
-read by the core importers (WhatsApp .txt, Discord/Telegram .json, email .mbox/.eml)."""
+read by the core importers (WhatsApp .txt, Discord/Telegram .json, email .mbox/.eml). `mapped`
+is a CSV, JSON array or JSON Lines file read with an examiner-approved field mapping (F7b)."""
 
 
 class _Out(BaseModel):
@@ -125,6 +126,28 @@ class SpeakerSummary(_Out):
     """The register gate on this speaker's eligible messages."""
 
 
+FIELD_PATH_PATTERN = r"^[^\x00-\x1f\x7f]{1,200}$"
+"""A field of a CSV column name or a dotted JSON path (e.g. `from.name`)."""
+
+
+class FieldMapping(_Out):
+    """Which field of a CSV / JSON / JSON Lines record holds what (F7b, core `import_mapped`).
+    Field paths only: never a value from the file."""
+
+    speaker: str = Field(min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN)
+    """The account that wrote the message."""
+    text: str = Field(min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN)
+    """The message text."""
+    timestamp: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN
+    )
+    """ISO-8601 time or epoch seconds (optional)."""
+    conversation_id: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN
+    )
+    """Thread, channel or conversation (optional)."""
+
+
 class ParsePreviewResponse(_Out):
     format: ChatFormat
     parser_version: str
@@ -138,6 +161,8 @@ class ParsePreviewResponse(_Out):
     register_check: RegisterVerdict
     """The register gate on all eligible messages in the file (every speaker together)."""
     warnings: list[str]
+    mapping: FieldMapping | None = None
+    """`mapped` files only: the field mapping the file was read with."""
 
 
 class JobStatusResponse(_Out):
@@ -162,6 +187,8 @@ class EvidenceFile(_Out):
     format: ChatFormat
     speaker: str
     n_messages_used: int
+    mapping: FieldMapping | None = None
+    """`mapped` files only: the field mapping the file was read with."""
 
 
 class Evidence(_Out):
@@ -253,6 +280,8 @@ class CaseFileOut(_Out):
     added_at: datetime
     preview: ParsePreviewResponse
     """Facts read from the file when it was added (counts and hashes, never message text)."""
+    mapping_source: Literal["assistant", "heuristic", "examiner"] | None = None
+    """Mapped files: where the approved mapping (`preview.mapping`) came from."""
 
 
 class CaseSummary(_Out):
@@ -340,6 +369,10 @@ class CaseEvent(_Out):
     job_id: str | None = None
     """comparison_started, and report exports / deletions of comparisons started from the case."""
     decision: str | None = None
+    mapping: dict[str, str] | None = None
+    """case_file_added for a mapped file: role -> field path (names of fields, never values)."""
+    mapping_source: str | None = None
+    """Where the approved mapping came from: assistant, heuristic or examiner."""
 
 
 class CaseHistoryResponse(_Out):
