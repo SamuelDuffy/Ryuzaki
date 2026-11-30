@@ -14,6 +14,20 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: the workspace runs real comparisons (F4, F5); web UI was using the mock model
+- **Bug found and fixed:** the web app never told the API which model to use, and the API's
+  default is the mock. So comparisons made in the browser were scored by the word-overlap
+  placeholder even with LUAR loaded. (The acceptance checks call the API directly with `luar`, so
+  the validated results are unaffected.) The web client now picks the calibrated profile; a test
+  pins it.
+- New `GET /v1/models/{profile}/rules`: the deployed profile's size and register rules. The
+  workspace now reads them instead of a hard-coded copy.
+- Compare in the workspace sends the two uploaded files to the real pipeline and opens the report.
+  Checked end to end in a browser with the deployed profile and synthetic files.
+- 609 tests and 9 browser tests pass.
+
+---
+
 ## 2026-11-29: Phase 2 plan written (`TASKS.md`), W6 split with leakage guard
 - Phase 1 stands at 16½ of 21 tasks. Phase 2 adds what's happened since and what's next:
   calibration coverage (W5 done, W6 email, the deferred rename), red team (X20), the case

@@ -7,7 +7,9 @@ import type {
   DemoExample,
   DemoFile,
   JobStatus,
+  ModelsResponse,
   ParsePreviewResponse,
+  ProfileRules,
   QualityReport,
   ReportResponse,
 } from "../api/types";
@@ -59,6 +61,18 @@ function status(jobId: string, job: DemoJob): JobStatus {
 }
 
 export class DemoApiClient implements ApiClient {
+  async listModels(): Promise<ModelsResponse> {
+    return { models: [] };
+  }
+
+  async getRules(): Promise<ProfileRules> {
+    throw new ApiError(404, "Demo mode has no calibrated profile.", "not_found");
+  }
+
+  async defaultProfile(): Promise<string> {
+    return "mock";
+  }
+
   async parsePreview(file: File): Promise<ParsePreviewResponse> {
     const { demoFile } = await fixtureFor(file, "file");
     const messages = parseFixture(demoFile);

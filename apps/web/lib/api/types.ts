@@ -18,6 +18,9 @@ export type SpeakerSummary = Schemas["SpeakerSummary"];
 export type DemoExample = Schemas["DemoExample"];
 export type DemoFile = Schemas["DemoFile"];
 export type ErrorResponse = Schemas["ErrorResponse"];
+export type ModelsResponse = Schemas["ModelsResponse"];
+export type ProfileRules = Schemas["ProfileRulesResponse"];
+export type RegisterRules = Schemas["RegisterRules"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];
@@ -30,6 +33,8 @@ export type ComparisonInput = {
   file_b: File;
   speaker_a: string;
   speaker_b: string;
+  /** Model profile to score with; omitted = the API's first calibrated (non-mock) profile. */
+  model_profile?: string;
   /** Examiner-declared genre of both files; omitted = detected automatically. */
   writing_register?: WritingRegister;
   /** Printed on the signable report and recorded in the audit trail. */

@@ -79,6 +79,48 @@
         }
       }
     },
+    "/v1/models/{model_profile}/rules": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Size and register rules of a calibrated profile (none for the mock)",
+        "operationId": "profile_rules_v1_models__model_profile__rules_get",
+        "parameters": [
+          {
+            "name": "model_profile",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Model Profile"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileRulesResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/parse-preview": {
       "post": {
         "tags": [
@@ -1518,6 +1560,42 @@
         ],
         "title": "PlanResponse"
       },
+      "ProfileRulesResponse": {
+        "properties": {
+          "model_profile": {
+            "type": "string",
+            "title": "Model Profile"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "registers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RegisterRules"
+            },
+            "type": "object",
+            "title": "Registers"
+          },
+          "unsupported_registers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unsupported Registers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_profile",
+          "model_version",
+          "registers",
+          "unsupported_registers"
+        ],
+        "title": "ProfileRulesResponse",
+        "description": "The deployed profile's per-register rules, so clients never hard-code them."
+      },
       "QualityReport": {
         "properties": {
           "eligible_messages": {
@@ -1618,6 +1696,48 @@
           "sufficient"
         ],
         "title": "QualityReport"
+      },
+      "RegisterRules": {
+        "properties": {
+          "calibration_population": {
+            "type": "string",
+            "title": "Calibration Population"
+          },
+          "min_known": {
+            "type": "integer",
+            "title": "Min Known"
+          },
+          "min_questioned": {
+            "type": "integer",
+            "title": "Min Questioned"
+          },
+          "max_known_used": {
+            "type": "integer",
+            "title": "Max Known Used"
+          },
+          "max_questioned_used": {
+            "type": "integer",
+            "title": "Max Questioned Used"
+          },
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/SizeBandRules"
+            },
+            "type": "array",
+            "title": "Bands"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calibration_population",
+          "min_known",
+          "min_questioned",
+          "max_known_used",
+          "max_questioned_used",
+          "bands"
+        ],
+        "title": "RegisterRules"
       },
       "ReportResponse": {
         "properties": {
@@ -1735,6 +1855,41 @@
         ],
         "title": "ReportResponse",
         "description": "Job metadata around the shared ComparisonReport contract."
+      },
+      "SizeBandRules": {
+        "properties": {
+          "min_known": {
+            "type": "integer",
+            "title": "Min Known"
+          },
+          "min_questioned": {
+            "type": "integer",
+            "title": "Min Questioned"
+          },
+          "max_known_used": {
+            "type": "integer",
+            "title": "Max Known Used"
+          },
+          "max_questioned_used": {
+            "type": "integer",
+            "title": "Max Questioned Used"
+          },
+          "calibration_population": {
+            "type": "string",
+            "title": "Calibration Population"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "min_known",
+          "min_questioned",
+          "max_known_used",
+          "max_questioned_used",
+          "calibration_population"
+        ],
+        "title": "SizeBandRules",
+        "description": "A separately calibrated size band (e.g. W5: IRC with >= 100 known messages)."
       },
       "SpeakerSummary": {
         "properties": {

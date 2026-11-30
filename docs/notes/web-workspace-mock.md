@@ -65,3 +65,20 @@ Compare is blocked, real file intake, Swap, hidden accounts, the detail rows, th
 the invisible accessibility fixes (focus visibility, screen-reader labels, forced colours).
 Lesson: blind reviewers' visual opinions don't override the owner's taste. Apply functional and
 accessibility findings; show visual changes before adopting them.
+
+## Rules from the profile and a real Compare (F4, F5), 2026-11-29
+- `GET /v1/models/{profile}/rules` serves each calibrated kind of writing's calibration
+  population, minimums, sampling caps and size bands, read from the bundle
+  (`LuarPipeline.rules()`); it returns 404 for the mock. On the deployed profile it gives exactly the
+  values the mock had hard-coded.
+- The workspace loads these rules on start and says where they came from. If the service is
+  off it uses a labelled built-in copy and Compare explains why it can't run.
+- Compare sends the two uploaded files (kept in the tab only) with the chosen accounts to
+  `/v1/comparisons` with the calibrated profile, then opens the report. Demo files can't be compared
+  (they have no messages) and say so.
+- **Bug fixed:** the web client never sent `model_profile`, and the API defaults to `mock`, so
+  comparisons through the web UI were scored by the placeholder even when LUAR was loaded. The
+  client now asks `/v1/models` and uses the first calibrated profile. A test checks this.
+- Verified for real: deployed profile, two synthetic WhatsApp files, Compare, report
+  (SUPPORTS, log10 LR 2.07, NUS SMS population). Both files were written in the same synthetic
+  style, so this only shows the wiring works; it says nothing about accuracy.

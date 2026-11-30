@@ -281,10 +281,11 @@ e2e test. Synthetic data only in fixtures.
   chat), with counts, dates, SHA-256 and never text.
 - ☐ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
   and delete controls. No message text in logs (rule 4).
-- ☐ F4 Rules from the deployed profile, not hard-coded: a small endpoint that serves the size
-  and register rules; the register gate gives each file's kind of writing.
-- ☐ F5 Compare wired to /v1/comparisons; workspace-style result: decision, LR on a verbal scale,
-  calibration population, case-condition validation, warnings, printable report.
+- ✅ F4 Rules from the deployed profile: GET /v1/models/{profile}/rules; the workspace reads
+  them (and falls back to a labelled built-in copy when the service is off). ☐ Still to do:
+  each file's kind of writing from the register gate (today it's guessed from the format).
+- ◐ F5 Compare runs the validated pipeline on the two uploaded files and opens the existing
+  report page (done 2026-11-29). ☐ Still to do: a workspace-style result view.
 - ☐ F6 Account preview (examiner only, local) and alias linking, always user-confirmed.
 - ☐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
 - ☐ F8 Case audit log view, and export of the comparison setup and report.

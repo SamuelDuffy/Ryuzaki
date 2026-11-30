@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/models/{model_profile}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Size and register rules of a calibrated profile (none for the mock) */
+        get: operations["profile_rules_v1_models__model_profile__rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/parse-preview": {
         parameters: {
             query?: never;
@@ -506,6 +523,22 @@ export interface components {
             /** Note */
             note: string;
         };
+        /**
+         * ProfileRulesResponse
+         * @description The deployed profile's per-register rules, so clients never hard-code them.
+         */
+        ProfileRulesResponse: {
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Registers */
+            registers: {
+                [key: string]: components["schemas"]["RegisterRules"];
+            };
+            /** Unsupported Registers */
+            unsupported_registers: string[];
+        };
         /** QualityReport */
         QualityReport: {
             /** Eligible Messages */
@@ -534,6 +567,21 @@ export interface components {
             n_conversations?: number | null;
             /** Time Span Seconds */
             time_span_seconds?: number | null;
+        };
+        /** RegisterRules */
+        RegisterRules: {
+            /** Calibration Population */
+            calibration_population: string;
+            /** Min Known */
+            min_known: number;
+            /** Min Questioned */
+            min_questioned: number;
+            /** Max Known Used */
+            max_known_used: number;
+            /** Max Questioned Used */
+            max_questioned_used: number;
+            /** Bands */
+            bands: components["schemas"]["SizeBandRules"][];
         };
         /**
          * ReportResponse
@@ -569,6 +617,22 @@ export interface components {
             audit_entry_sha256?: string | null;
             /** Code Version */
             code_version?: string | null;
+        };
+        /**
+         * SizeBandRules
+         * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
+         */
+        SizeBandRules: {
+            /** Min Known */
+            min_known: number;
+            /** Min Questioned */
+            min_questioned: number;
+            /** Max Known Used */
+            max_known_used: number;
+            /** Max Questioned Used */
+            max_questioned_used: number;
+            /** Calibration Population */
+            calibration_population: string;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -724,6 +788,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModelsResponse"];
+                };
+            };
+        };
+    };
+    profile_rules_v1_models__model_profile__rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_profile: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileRulesResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

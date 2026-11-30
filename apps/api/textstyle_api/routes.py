@@ -37,6 +37,7 @@ from .transport import (
     ModelProfileOut,
     ModelsResponse,
     ParsePreviewResponse,
+    ProfileRulesResponse,
     ReportResponse,
     SpeakerSummary,
     Stage,
@@ -134,6 +135,30 @@ def list_models(svc: Svc) -> ModelsResponse:
             )
             for p in svc.profiles.values()
         ]
+    )
+
+
+_REGISTERS = ("sms", "email", "forum", "irc", "essay", "wiki_article", "wiki_talk")
+
+
+@router.get(
+    "/models/{model_profile}/rules",
+    response_model=ProfileRulesResponse,
+    responses=error_responses(404),
+    tags=["models"],
+    summary="Size and register rules of a calibrated profile (none for the mock)",
+)
+def profile_rules(model_profile: str, svc: Svc) -> ProfileRulesResponse:
+    profile = svc.profiles.get(model_profile)
+    rules_fn = getattr(profile.pipeline, "rules", None) if profile is not None else None
+    if profile is None or rules_fn is None:
+        raise ApiError(404, "not_found", "No calibrated rules for this model_profile.")
+    registers = rules_fn()
+    return ProfileRulesResponse(
+        model_profile=profile.model_profile,
+        model_version=profile.model_version,
+        registers=registers,
+        unsupported_registers=[r for r in _REGISTERS if r not in registers],
     )
 
 

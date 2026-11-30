@@ -49,6 +49,14 @@ test("live flow sends multipart bodies and renders the wrapped report", async ({
     const req = route.request();
     const path = new URL(req.url()).pathname;
     seen.push({ path, body: req.postData() ?? "", contentType: req.headers()["content-type"] ?? "" });
+    if (path === "/v1/models") {
+      return json(route, 200, {
+        models: [
+          { model_profile: "mock", model_version: "m", is_mock: true, description: "mock", score_semantics: "uncalibrated_similarity", calibrated: false, calibration_population: null },
+          { model_profile: "luar", model_version: "l", is_mock: false, description: "real", score_semantics: "uncalibrated_similarity", calibrated: false, calibration_population: null },
+        ],
+      });
+    }
     if (path === "/v1/parse-preview") {
       const isJson = (req.postData() ?? "").includes("collection_b.json");
       return json(route, 200, {
@@ -127,6 +135,8 @@ test("live flow sends multipart bodies and renders the wrapped report", async ({
     expect(create?.body).toContain(`name="${field}"`);
   }
   expect(create?.body).toContain("synthetic_b");
+  // The calibrated profile is requested, not the API's mock default.
+  expect(create?.body).toMatch(/name="model_profile"\r?\n\r?\nluar/);
   expect(seen.filter((r) => r.path === "/v1/parse-preview")).toHaveLength(2);
 });
 
@@ -147,6 +157,14 @@ test("live flow sends genre and case fields and renders the schema 1.3 sections"
     const req = route.request();
     const path = new URL(req.url()).pathname;
     seen.push({ path, body: req.postData() ?? "" });
+    if (path === "/v1/models") {
+      return json(route, 200, {
+        models: [
+          { model_profile: "mock", model_version: "m", is_mock: true, description: "mock", score_semantics: "uncalibrated_similarity", calibrated: false, calibration_population: null },
+          { model_profile: "luar", model_version: "l", is_mock: false, description: "real", score_semantics: "uncalibrated_similarity", calibrated: false, calibration_population: null },
+        ],
+      });
+    }
     if (path === "/v1/parse-preview") {
       const isJson = (req.postData() ?? "").includes("collection_b.json");
       return json(route, 200, {

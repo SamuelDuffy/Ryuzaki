@@ -1,7 +1,21 @@
-import type { ComparisonInput, ErrorResponse, JobState, JobStatus, ParsePreviewResponse, ReportResponse } from "./types";
+import type {
+  ComparisonInput,
+  ErrorResponse,
+  JobState,
+  JobStatus,
+  ModelsResponse,
+  ParsePreviewResponse,
+  ProfileRules,
+  ReportResponse,
+} from "./types";
 
 /** The API routes (apps/api/openapi.json) the compare flow uses. */
 export interface ApiClient {
+  listModels(): Promise<ModelsResponse>;
+  /** Size and register rules of a calibrated profile (404 for the mock). */
+  getRules(modelProfile: string): Promise<ProfileRules>;
+  /** The profile comparisons use: the first calibrated one, else the mock. */
+  defaultProfile(): Promise<string>;
   parsePreview(file: File): Promise<ParsePreviewResponse>;
   createComparison(input: ComparisonInput): Promise<JobStatus>;
   getStatus(jobId: string): Promise<JobStatus>;
@@ -81,6 +95,28 @@ export class HttpApiClient implements ApiClient {
     return (await res.json()) as T;
   }
 
+  private profile: Promise<string> | undefined;
+
+  listModels(): Promise<ModelsResponse> {
+    return this.request("GET", "/v1/models");
+  }
+
+  getRules(modelProfile: string): Promise<ProfileRules> {
+    return this.request("GET", `/v1/models/${encodeURIComponent(modelProfile)}/rules`);
+  }
+
+  /** Calibrated profile if the API has one loaded, otherwise "mock" (cached per page load). */
+  defaultProfile(): Promise<string> {
+    this.profile ??= this.listModels().then(
+      (r) => r.models.find((m) => !m.is_mock)?.model_profile ?? "mock",
+      (e: unknown) => {
+        this.profile = undefined; // retry next time
+        throw e;
+      },
+    );
+    return this.profile;
+  }
+
   parsePreview(file: File): Promise<ParsePreviewResponse> {
     const form = new FormData();
     form.append("file", file);
@@ -88,8 +124,9 @@ export class HttpApiClient implements ApiClient {
   }
 
   /** Synchronous on the API: answers 201 with the finished job's status. */
-  createComparison(input: ComparisonInput): Promise<JobStatus> {
+  async createComparison(input: ComparisonInput): Promise<JobStatus> {
     const form = new FormData();
+    form.append("model_profile", input.model_profile ?? (await this.defaultProfile()));
     form.append("file_a", input.file_a);
     form.append("file_b", input.file_b);
     form.append("speaker_a", input.speaker_a);

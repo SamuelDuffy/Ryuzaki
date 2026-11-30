@@ -53,6 +53,38 @@ class ModelsResponse(_Out):
     models: list[ModelProfileOut]
 
 
+class SizeBandRules(_Out):
+    """A separately calibrated size band (e.g. W5: IRC with >= 100 known messages)."""
+
+    min_known: int
+    min_questioned: int
+    max_known_used: int
+    max_questioned_used: int
+    calibration_population: str
+
+
+class RegisterRules(_Out):
+    calibration_population: str
+    min_known: int
+    """Fewer known messages: INCONCLUSIVE (insufficient_known_text)."""
+    min_questioned: int
+    """Fewer questioned messages: no categorical conclusion."""
+    max_known_used: int
+    """More are sampled evenly down to this (never extrapolated)."""
+    max_questioned_used: int
+    bands: list[SizeBandRules]
+
+
+class ProfileRulesResponse(_Out):
+    """The deployed profile's per-register rules, so clients never hard-code them."""
+
+    model_profile: str
+    model_version: str
+    registers: dict[str, RegisterRules]
+    """Calibrated kinds of writing, keyed by the API's register name (irc = chat)."""
+    unsupported_registers: list[str]
+
+
 class SpeakerSummary(_Out):
     speaker: str
     n_messages: int

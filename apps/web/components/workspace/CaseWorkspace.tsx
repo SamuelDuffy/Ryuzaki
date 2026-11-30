@@ -1,41 +1,44 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { errorText } from "@/lib/api/client";
 import { clientFor } from "@/lib/mode";
 import {
   CASE_TITLE,
   FILES,
-  MIN_KNOWN,
-  MIN_QUESTIONED,
+  DEMO_RULES,
   REGISTERS,
-  RULER_MARKS,
   checkPair,
   fileFromPreview,
   findAccount,
   isUsableFile,
   roleOf,
+  rulerMarks,
   rulerPos,
+  rulesFromProfile,
   unreadableFile,
   usesRule,
   type Account,
   type CaseFile,
   type Check,
+  type RegisterRule,
   type SideRef,
+  type WsRules,
 } from "@/lib/demo/caseWorkspace";
 import s from "./workspace.module.css";
 
 type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
 
-function tileStatus(f: CaseFile): { text: string; ok: boolean } {
+function tileStatus(f: CaseFile, rules: WsRules): { text: string; ok: boolean } {
   if (f.origin === "upload" && f.problem)
     return { text: "Couldn’t be read", ok: false };
   if (f.register === "none")
     return { text: "Needs extracting before use", ok: false };
-  if (!isUsableFile(f))
-    return { text: "Can’t be compared: no calibration", ok: false };
-  const usable = f.accounts.filter((a) => a.messages >= MIN_QUESTIONED).length;
+  const rule = rules.byRegister[f.register];
+  if (!rule) return { text: "Can’t be compared: no calibration", ok: false };
+  const usable = f.accounts.filter((a) => a.messages >= rule.minQuestioned).length;
   const total = f.accounts.length + (f.smallAccounts?.length ?? 0);
   if (total === 1)
     return {
@@ -75,17 +78,18 @@ function Slot({
   );
 }
 
-function Ruler({ n }: { n: number }) {
+function Ruler({ n, rule }: { n: number; rule: RegisterRule | undefined }) {
+  const minQ = rule?.minQuestioned ?? 5;
   return (
     <span className={s.ruler} aria-hidden="true">
       <span className={s.rulerTrack} />
       <span
         className={
-          n < MIN_QUESTIONED ? `${s.rulerFill} ${s.rulerFillLow}` : s.rulerFill
+          n < minQ ? `${s.rulerFill} ${s.rulerFillLow}` : s.rulerFill
         }
         style={{ width: `${rulerPos(n).toFixed(1)}%` }}
       />
-      {RULER_MARKS.map((m) => (
+      {rulerMarks(rule).map((m) => (
         <span
           key={m}
           className={s.rulerMark}
@@ -107,8 +111,29 @@ export function CaseWorkspace() {
   const [status, setStatus] = useState("");
   const [showSmall, setShowSmall] = useState(false);
   const detailHeading = useRef<HTMLHeadingElement>(null);
+  const router = useRouter();
+  /** Uploaded files by exhibit id, kept in this tab only so Compare can send them. */
+  const uploads = useRef(new Map<string, File>());
+  const [rules, setRules] = useState<WsRules>(DEMO_RULES);
+  const [comparing, setComparing] = useState(false);
 
-  const checks = checkPair(known, questioned, files);
+  // Rules come from the deployed profile; the demo copy is used only if the service is off.
+  useEffect(() => {
+    const client = clientFor("live");
+    let live = true;
+    client
+      .defaultProfile()
+      .then((p) => (p === "mock" ? null : client.getRules(p)))
+      .then((r) => {
+        if (live && r) setRules(rulesFromProfile(r));
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const checks = checkPair(known, questioned, files, rules);
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
   const blockReason =
@@ -119,16 +144,17 @@ export function CaseWorkspace() {
   const shown = files.filter(
     (f) =>
       filter === "all" ||
-      (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)),
+      (filter === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
   );
   const file = files.find((f) => f.id === selected) ?? files[0];
   const reg = REGISTERS[file.register];
+  const rule = rules.byRegister[file.register];
   const filters: { key: Filter; label: string }[] = [
     { key: "all", label: `All ${files.length}` },
-    { key: "usable", label: `Usable ${files.filter(isUsableFile).length}` },
+    { key: "usable", label: `Usable ${files.filter((f) => isUsableFile(f, rules)).length}` },
     {
       key: "attention",
-      label: `Needs attention ${files.filter((f) => !isUsableFile(f)).length}`,
+      label: `Needs attention ${files.filter((f) => !isUsableFile(f, rules)).length}`,
     },
   ];
 
@@ -168,7 +194,7 @@ export function CaseWorkspace() {
     const visible = files.filter(
       (f) =>
         key === "all" ||
-        (key === "usable" ? isUsableFile(f) : !isUsableFile(f)),
+        (key === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
     );
     if (!visible.some((f) => f.id === selected) && visible[0])
       setSelected(visible[0].id);
@@ -190,7 +216,8 @@ export function CaseWorkspace() {
       const now = new Date();
       try {
         const p = await clientFor("live").parsePreview(f);
-        added.push(fileFromPreview(id, f.name, p, now));
+        added.push(fileFromPreview(id, f.name, p, now, rules));
+        uploads.current.set(id, f);
       } catch (err) {
         added.push(
           unreadableFile(
@@ -213,6 +240,37 @@ export function CaseWorkspace() {
     setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
   };
 
+  /** Run the validated pipeline on the two uploaded files and open its report. */
+  const compare = async () => {
+    const K = findAccount(known, files);
+    const Q = findAccount(questioned, files);
+    const fileK = K && uploads.current.get(K.file.id);
+    const fileQ = Q && uploads.current.get(Q.file.id);
+    if (!K || !Q || !fileK || !fileQ) {
+      setStatus("Demo files have no messages to compare. Add real files to run a comparison.");
+      return;
+    }
+    if (rules.source !== "profile") {
+      setStatus("The Ryuzaki service isn’t running with a calibrated profile, so nothing can be compared yet.");
+      return;
+    }
+    setComparing(true);
+    setStatus("Comparing…");
+    try {
+      const job = await clientFor("live").createComparison({
+        file_a: fileK,
+        speaker_a: K.account.name,
+        file_b: fileQ,
+        speaker_b: Q.account.name,
+        model_profile: rules.profile,
+      });
+      router.push(`/compare/report/${encodeURIComponent(job.job_id)}`);
+    } catch (err) {
+      setStatus(errorText(err, "The comparison could not be run. Is the Ryuzaki service running?"));
+      setComparing(false);
+    }
+  };
+
   const accountRow = (a: Account, small: boolean) => {
     const kOn = same(known, file.id, a.name);
     const qOn = same(questioned, file.id, a.name);
@@ -222,17 +280,17 @@ export function CaseWorkspace() {
           <span className={s.accountName}>{a.name}</span>
           <span className={s.accountMeta}>
             <span className={s.num}>{a.messages.toLocaleString("en-GB")}</span>{" "}
-            messages. {roleOf(a)}.
+            messages. {roleOf(a, rule)}.
           </span>
         </span>
-        <Ruler n={a.messages} />
+        <Ruler n={a.messages} rule={rule} />
         <span className={s.picks}>
           <button
             type="button"
             className={s.pick}
             aria-pressed={kOn}
             aria-label={`Use ${a.name} as known writing`}
-            disabled={small || !reg.supported || a.messages < MIN_KNOWN}
+            disabled={small || !rule || a.messages < rule.minKnown}
             onClick={() => pick("known", file.id, a.name)}
           >
             Known
@@ -242,7 +300,7 @@ export function CaseWorkspace() {
             className={s.pick}
             aria-pressed={qOn}
             aria-label={`Use ${a.name} as questioned writing`}
-            disabled={small || !reg.supported || a.messages < MIN_QUESTIONED}
+            disabled={small || !rule || a.messages < rule.minQuestioned}
             onClick={() => pick("questioned", file.id, a.name)}
           >
             Questioned
@@ -311,9 +369,16 @@ export function CaseWorkspace() {
 
       <main id="main" className={s.body}>
         <section aria-labelledby="q-title" className={s.question}>
-          <h2 id="q-title" className={s.questionLabel}>
-            The question
-          </h2>
+          <div className={s.questionHead}>
+            <h2 id="q-title" className={s.questionLabel}>
+              The question
+            </h2>
+            <span className={s.rulesSource}>
+              {rules.source === "profile"
+                ? `Rules from the deployed profile (${rules.version.split(":")[1] ?? rules.version})`
+                : "Rules: built-in copy. Start the Ryuzaki service to compare."}
+            </span>
+          </div>
           <p className={s.sentence}>
             <span>Was</span>
             <Slot role="Questioned writing" side={questioned} files={files} />
@@ -378,14 +443,10 @@ export function CaseWorkspace() {
                 <button
                   type="button"
                   className={s.primary}
-                  disabled={!ready}
-                  onClick={() =>
-                    setStatus(
-                      "This mock stops here. In the app, the validated pipeline runs and the report opens.",
-                    )
-                  }
+                  disabled={!ready || comparing}
+                  onClick={compare}
                 >
-                  Compare
+                  {comparing ? "Comparing…" : "Compare"}
                 </button>
               </div>
               <p className={s.footerNote} role="status">
@@ -417,7 +478,7 @@ export function CaseWorkspace() {
             </div>
             <div className={s.grid}>
               {shown.map((f) => {
-                const st = tileStatus(f);
+                const st = tileStatus(f, rules);
                 return (
                   <button
                     key={f.id}
@@ -483,7 +544,7 @@ export function CaseWorkspace() {
               <dt>Calibration</dt>
               <dd>{reg.calibration}</dd>
               <dt>Uses</dt>
-              <dd>{usesRule(file.register)}</dd>
+              <dd>{usesRule(file.register, rules)}</dd>
               <dt>Covers</dt>
               <dd>{file.covers}</dd>
               <dt>Cleaning</dt>
@@ -518,9 +579,9 @@ export function CaseWorkspace() {
               <div className={s.accountsHead}>
                 <h3 className={s.h3}>Accounts</h3>
                 <p className={s.legend}>
-                  Bars show message counts. Ticks mark {MIN_QUESTIONED} to be
-                  questioned, then {MIN_KNOWN} to be known, 25 used by default
-                  and 100 for large-sample chat.
+                  {rule
+                    ? `Bars show message counts. Ticks mark ${rule.minQuestioned} to be questioned, then ${rule.minKnown} to be known, ${rule.maxKnown} used by default${rule.band ? ` and ${rule.band.minKnown} for large-sample calibration` : ""}.`
+                    : "Bars show message counts."}
                 </p>
                 <ul className={s.accounts}>
                   {file.accounts.map((a) => accountRow(a, false))}
@@ -536,7 +597,7 @@ export function CaseWorkspace() {
                   >
                     {showSmall
                       ? "Hide accounts with too few messages"
-                      : `Show ${file.smallAccounts.length} accounts with fewer than ${MIN_QUESTIONED} messages`}
+                      : `Show ${file.smallAccounts.length} accounts with fewer than ${rule?.minQuestioned ?? 5} messages`}
                   </button>
                 )}
               </div>

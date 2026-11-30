@@ -20,7 +20,7 @@ test("workspace mock: opens empty, checks gate Compare, follows the size rules",
 
   // Chat vs chat with 100+ known and 10+ questioned: large-sample calibration, Compare enabled.
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
-  await expect(page.getByText(/large-sample chat calibration/)).toBeVisible();
+  await expect(page.getByText(/enough for the large-sample calibration/)).toBeVisible();
   await expect(compare).toBeEnabled();
 
   // Picking the known account as questioned moves it instead of duplicating it.
@@ -68,4 +68,55 @@ test("workspace mock: added files become cards from the preview API", async ({ p
   await expect(detail).toContainText("abab abab abab abab");
   await expect(page.getByRole("button", { name: "Use Ana Vale as known writing" })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Use Ben Ruiz as known writing" })).toBeDisabled();
+});
+
+
+// End to end: rules from the profile, two uploads, Compare sends both files and opens the report.
+test("workspace: compare two uploaded files with the calibrated profile", async ({ page }) => {
+  const seen: { path: string; body: string }[] = [];
+  const speakers: Record<string, { speaker: string; n_messages: number }[]> = {
+    "dee-texts.txt": [{ speaker: "Dee", n_messages: 40 }],
+    "unknown-sender.txt": [{ speaker: "M", n_messages: 12 }],
+  };
+  await page.route("**/v1/**", async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const body = req.postData() ?? "";
+    seen.push({ path, body });
+    const ok = (data: unknown, status = 200) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
+    if (path === "/v1/models")
+      return ok({ models: [{ model_profile: "luar", model_version: "profile-luar:profile-luar-test:luar@x", is_mock: false, description: "", score_semantics: "uncalibrated_similarity", calibrated: false, calibration_population: null }] });
+    if (path === "/v1/models/luar/rules")
+      return ok({
+        model_profile: "luar",
+        model_version: "profile-luar:profile-luar-test:luar@x",
+        registers: { sms: { calibration_population: "synthetic sms", min_known: 10, min_questioned: 5, max_known_used: 50, max_questioned_used: 50, bands: [] } },
+        unsupported_registers: ["essay"],
+      });
+    if (path === "/v1/parse-preview") {
+      const name = Object.keys(speakers).find((n) => body.includes(n)) ?? "";
+      return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: 40, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: speakers[name].map((s) => ({ ...s, n_tokens: 100 })), warnings: [] });
+    }
+    if (path === "/v1/comparisons")
+      return ok({ job_id: "job-ws", status: "COMPLETED", stages_completed: [], model_profile: "luar", model_version: "x", created_at: "2026-11-29T00:00:00Z", expires_at: "2026-11-29T01:00:00Z", warnings: [] }, 201);
+    return route.fulfill({ status: 404, body: "{}" });
+  });
+  await page.goto("/mock/workspace");
+  await expect(page.getByText(/Rules from the deployed profile \(profile-luar-test\)/)).toBeVisible();
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles({ name: "dee-texts.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(page.getByText("Added E7.")).toBeVisible();
+  await page.getByRole("button", { name: "Use Dee as known writing" }).click();
+  await input.setInputFiles({ name: "unknown-sender.txt", mimeType: "text/plain", buffer: Buffer.from("y") });
+  await expect(page.getByText("Added E8.")).toBeVisible();
+  await page.getByRole("button", { name: "Use M as questioned writing" }).click();
+  await expect(page.getByText("Questioned side: 12 messages; all 12 are used.")).toBeVisible();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(/\/compare\/report\/job-ws$/);
+  const create = seen.find((r) => r.path === "/v1/comparisons");
+  expect(create?.body).toMatch(/name="model_profile"\r?\n\r?\nluar/);
+  expect(create?.body).toMatch(/name="speaker_a"\r?\n\r?\nDee/);
+  expect(create?.body).toMatch(/name="speaker_b"\r?\n\r?\nM\r?\n/);
+  expect(create?.body).toContain('filename="dee-texts.txt"');
 });

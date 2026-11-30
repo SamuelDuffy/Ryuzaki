@@ -189,3 +189,35 @@ def test_build_profile_checks_ai_threshold_shape() -> None:
     mod.check_ai_thresholds({"forum": {"5": 0.6, "10": 0.6}})
     with pytest.raises(SystemExit):
         mod.check_ai_thresholds({"forum": 0.6})
+
+
+def test_rules_are_read_from_the_bundle() -> None:
+    bundle = _bundle()
+    band_policy = DecisionPolicy(0.5, -1.0, 5, 1, 0.05, 0.05, "synthetic forum 100-known")
+    bundle["policies"]["forum"]["bands"] = [  # type: ignore[index]
+        {
+            "min_known": 100,
+            "min_questioned": 10,
+            "size_range": {"known": [100, 100], "questioned": [5, 100]},
+            "fitted": _Fitted(band_policy),
+        }
+    ]
+    rules = LuarPipeline(bundle, _StubScorer(0.5), "test-profile").rules()
+    assert rules == {
+        "forum": {
+            "calibration_population": "synthetic forum population",
+            "min_known": 10,
+            "min_questioned": 5,
+            "max_known_used": 25,
+            "max_questioned_used": 25,
+            "bands": [
+                {
+                    "min_known": 100,
+                    "min_questioned": 10,
+                    "max_known_used": 100,
+                    "max_questioned_used": 100,
+                    "calibration_population": "synthetic forum 100-known",
+                }
+            ],
+        }
+    }

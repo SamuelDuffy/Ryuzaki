@@ -1,12 +1,10 @@
 /**
  * Case workspace mock: synthetic case files and the pre-comparison checks.
  *
- * Everything here is FICTIONAL (accounts, addresses, counts, hashes). The size rules mirror the
- * deployed profile `profile-luar-2c424d74` (artifacts/models/profile-luar-2c424d74.json):
- * known 10..25 messages used (SMS 10..50), questioned >= 5 for a conclusion, and the IRC
- * band (>= 100 known and >= 10 questioned; known used 100, questioned up to 100). Long-form
- * prose has no calibration. These are configuration, not metrics: no error rate is shown.
- * When this screen is wired to the API, these rules must come from the profile, not here.
+ * The demo FILES are FICTIONAL (accounts, addresses, counts, hashes). The rules come from the
+ * deployed profile via GET /v1/models/{profile}/rules (`rulesFromProfile`). DEMO_RULES is a
+ * labelled copy of profile-luar-2c424d74's rules, used only when the service isn't running.
+ * They are configuration, not metrics: no error rate is shown here.
  */
 
 export type Register = "chat" | "email" | "sms" | "forum" | "essay" | "none";
@@ -16,37 +14,106 @@ export interface RegisterInfo {
   /** Formats that usually land in this kind of writing (the register gate decides per file). */
   examples: string;
   calibration: string;
-  supported: boolean;
-  maxKnown: number;
-  maxQuestioned: number;
 }
 
 export const REGISTERS: Record<Register, RegisterInfo> = {
   chat: {
-    label: "Chat", examples: "Discord, Slack, IRC", supported: true, maxKnown: 25, maxQuestioned: 25,
+    label: "Chat", examples: "Discord, Slack, IRC",
     calibration: "Measured on Ubuntu IRC users. A result says how this pair compares with the differences between those users; a very different community may behave differently.",
   },
   email: {
-    label: "Email", examples: "mailboxes, single emails", supported: true, maxKnown: 25, maxQuestioned: 25,
+    label: "Email", examples: "mailboxes, single emails",
     calibration: "Measured on Enron email senders. A result says how this pair compares with the differences between those senders; other workplaces may behave differently.",
   },
   sms: {
-    label: "Text messages", examples: "SMS, WhatsApp, Telegram", supported: true, maxKnown: 50, maxQuestioned: 50,
+    label: "Text messages", examples: "SMS, WhatsApp, Telegram",
     calibration: "Measured on the NUS SMS corpus. A result says how this pair compares with the differences between those writers; other groups may behave differently.",
   },
   forum: {
-    label: "Forum posts", examples: "Reddit, web forums", supported: true, maxKnown: 25, maxQuestioned: 25,
+    label: "Forum posts", examples: "Reddit, web forums",
     calibration: "Measured on Reddit users. A result says how this pair compares with the differences between those users; other forums may behave differently.",
   },
-  essay: { label: "Long-form prose", examples: "documents, statements", calibration: "None for this kind of writing.", supported: false, maxKnown: 0, maxQuestioned: 0 },
-  none: { label: "Unknown", examples: "", calibration: "None until the file is imported.", supported: false, maxKnown: 0, maxQuestioned: 0 },
+  essay: { label: "Long-form prose", examples: "documents, statements", calibration: "None for this kind of writing." },
+  none: { label: "Unknown", examples: "", calibration: "None until the file is imported." },
 };
 
-export const MIN_KNOWN = 10;
-export const MIN_QUESTIONED = 5;
-export const BAND = { register: "chat" as Register, minKnown: 100, minQuestioned: 10, maxKnown: 100, maxQuestioned: 100 };
-/** Ruler marks, in messages: questioned minimum, known minimum, default cap, large-sample chat. */
-export const RULER_MARKS = [MIN_QUESTIONED, MIN_KNOWN, 25, BAND.minKnown];
+export interface SizeBand {
+  minKnown: number;
+  minQuestioned: number;
+  maxKnown: number;
+  maxQuestioned: number;
+  population: string;
+}
+
+export interface RegisterRule {
+  population: string;
+  minKnown: number;
+  minQuestioned: number;
+  maxKnown: number;
+  maxQuestioned: number;
+  band?: SizeBand;
+}
+
+export interface WsRules {
+  /** "profile": served by the API from the deployed profile; "demo": built-in copy. */
+  source: "profile" | "demo";
+  profile: string;
+  version: string;
+  byRegister: Partial<Record<Register, RegisterRule>>;
+}
+
+const std = (population: string, max = 25): RegisterRule => ({
+  population, minKnown: 10, minQuestioned: 5, maxKnown: max, maxQuestioned: max,
+});
+
+/** Copy of profile-luar-2c424d74's rules (checked against the bundle 2026-11-29). */
+export const DEMO_RULES: WsRules = {
+  source: "demo",
+  profile: "demo copy",
+  version: "profile-luar-2c424d74 (copy)",
+  byRegister: {
+    chat: {
+      ...std("ubuntu_irc val calibration-half nicks"),
+      band: { minKnown: 100, minQuestioned: 10, maxKnown: 100, maxQuestioned: 100, population: "ubuntu_irc val calibration-half nicks (100 known messages)" },
+    },
+    email: std("enron_email val calibration-half authors (adaptation split, quote rules v2)"),
+    sms: std("nus_sms_corpus val calibration-half authors", 50),
+    forum: std("convokit_subreddit val calibration-half authors"),
+  },
+};
+
+/** The API's register names (irc = chat) to the workspace's. */
+const API_REGISTER: Record<string, Register> = { irc: "chat", sms: "sms", email: "email", forum: "forum" };
+export const WS_TO_API_REGISTER: Partial<Record<Register, string>> = { chat: "irc", sms: "sms", email: "email", forum: "forum" };
+
+/** Rules as served by GET /v1/models/{profile}/rules. */
+export function rulesFromProfile(p: {
+  model_profile: string;
+  model_version: string;
+  registers: Record<string, { calibration_population: string; min_known: number; min_questioned: number; max_known_used: number; max_questioned_used: number; bands: { min_known: number; min_questioned: number; max_known_used: number; max_questioned_used: number; calibration_population: string }[] }>;
+}): WsRules {
+  const byRegister: Partial<Record<Register, RegisterRule>> = {};
+  for (const [name, r] of Object.entries(p.registers)) {
+    const reg = API_REGISTER[name];
+    if (!reg) continue;
+    const b = r.bands[0];
+    byRegister[reg] = {
+      population: r.calibration_population,
+      minKnown: r.min_known,
+      minQuestioned: r.min_questioned,
+      maxKnown: r.max_known_used,
+      maxQuestioned: r.max_questioned_used,
+      ...(b ? { band: { minKnown: b.min_known, minQuestioned: b.min_questioned, maxKnown: b.max_known_used, maxQuestioned: b.max_questioned_used, population: b.calibration_population } } : {}),
+    };
+  }
+  return { source: "profile", profile: p.model_profile, version: p.model_version, byRegister };
+}
+
+/** Ruler marks for one kind of writing: questioned minimum, known minimum, default cap, band. */
+export function rulerMarks(r: RegisterRule | undefined): number[] {
+  const rr = r ?? DEMO_RULES.byRegister.chat!;
+  return [...new Set([rr.minQuestioned, rr.minKnown, rr.maxKnown, ...(rr.band ? [rr.band.minKnown] : [])])].sort((a, b) => a - b);
+}
 
 export interface Account {
   name: string;
@@ -154,23 +221,24 @@ export function findAccount(
   return file && account ? { file, account } : null;
 }
 
-export function isUsableFile(f: CaseFile): boolean {
-  return REGISTERS[f.register].supported;
+export function isUsableFile(f: CaseFile, rules: WsRules = DEMO_RULES): boolean {
+  return rules.byRegister[f.register] !== undefined;
 }
 
-export function roleOf(a: Account): string {
-  if (a.messages < MIN_QUESTIONED) return "Too few to use";
-  if (a.messages < MIN_KNOWN) return "Questioned only";
+export function roleOf(a: Account, r: RegisterRule | undefined): string {
+  if (!r) return "Not comparable";
+  if (a.messages < r.minQuestioned) return "Too few to use";
+  if (a.messages < r.minKnown) return "Questioned only";
   return "Either side";
 }
 
 /** The sampling rule for one kind of writing, in one sentence. */
-export function usesRule(r: Register): string {
-  const info = REGISTERS[r];
-  if (!info.supported) return "Not used in comparisons.";
-  const base = `Up to ${info.maxKnown} known and ${info.maxQuestioned} questioned messages, sampled evenly. Needs at least ${MIN_KNOWN} known and ${MIN_QUESTIONED} questioned.`;
-  return r === BAND.register
-    ? `${base} With ${BAND.minKnown}+ known and ${BAND.minQuestioned}+ questioned, a separate large-sample calibration uses ${BAND.maxKnown} known and up to ${BAND.maxQuestioned} questioned.`
+export function usesRule(reg: Register, rules: WsRules = DEMO_RULES): string {
+  const r = rules.byRegister[reg];
+  if (!r) return "Not used in comparisons.";
+  const base = `Up to ${r.maxKnown} known and ${r.maxQuestioned} questioned messages, sampled evenly. Needs at least ${r.minKnown} known and ${r.minQuestioned} questioned.`;
+  return r.band
+    ? `${base} With ${r.band.minKnown}+ known and ${r.band.minQuestioned}+ questioned, a separate large-sample calibration uses ${r.band.maxKnown} known and up to ${r.band.maxQuestioned} questioned.`
     : base;
 }
 
@@ -183,6 +251,7 @@ export function checkPair(
   known: SideRef | null,
   questioned: SideRef | null,
   files: CaseFile[] = FILES,
+  rules: WsRules = DEMO_RULES,
 ): Check[] {
   const K = findAccount(known, files);
   const Q = findAccount(questioned, files);
@@ -208,13 +277,18 @@ export function checkPair(
   }
   const kn = K.account.messages;
   const qn = Q.account.messages;
-  const band =
-    K.file.register === BAND.register && Q.file.register === BAND.register && kn >= BAND.minKnown && qn >= BAND.minQuestioned;
-  if (qn < MIN_QUESTIONED) problem(`Questioned side has ${qn} messages; at least ${MIN_QUESTIONED} are needed for a conclusion.`);
-  else ok(`Questioned side: ${qn} messages; ${used(qn, band ? BAND.maxQuestioned : rq.maxQuestioned)}.`);
-  if (kn < MIN_KNOWN) problem(`Known side has ${kn} messages; at least ${MIN_KNOWN} are needed. Add more of the candidate’s writing.`);
-  else if (band) ok(`Known side: ${kn} messages, enough for the large-sample chat calibration; ${used(kn, BAND.maxKnown)}.`);
-  else ok(`Known side: ${kn} messages; ${used(kn, rk.maxKnown)}.`);
+  const rule = rules.byRegister[Q.file.register] ?? rules.byRegister[K.file.register];
+  if (!rule) {
+    problem(`No calibration for ${rq.label.toLowerCase()} in this profile.`);
+    return out;
+  }
+  const b = K.file.register === Q.file.register ? rule.band : undefined;
+  const band = !!b && kn >= b.minKnown && qn >= b.minQuestioned;
+  if (qn < rule.minQuestioned) problem(`Questioned side has ${qn} messages; at least ${rule.minQuestioned} are needed for a conclusion.`);
+  else ok(`Questioned side: ${qn} messages; ${used(qn, band && b ? b.maxQuestioned : rule.maxQuestioned)}.`);
+  if (kn < rule.minKnown) problem(`Known side has ${kn} messages; at least ${rule.minKnown} are needed. Add more of the candidate’s writing.`);
+  else if (band && b) ok(`Known side: ${kn} messages, enough for the large-sample calibration; ${used(kn, b.maxKnown)}.`);
+  else ok(`Known side: ${kn} messages; ${used(kn, rule.maxKnown)}.`);
   return out;
 }
 
@@ -253,8 +327,15 @@ const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** Turn an API preview into a file card. Counts and dates are the API's; the register is a guess. */
-export function fileFromPreview(id: string, name: string, p: PreviewLike, addedAt: Date): CaseFile {
+export function fileFromPreview(
+  id: string,
+  name: string,
+  p: PreviewLike,
+  addedAt: Date,
+  rules: WsRules = DEMO_RULES,
+): CaseFile {
   const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" as Register };
+  const minQ = rules.byRegister[info.register]?.minQuestioned ?? 5;
   const all = p.speakers.map((s) => ({ name: s.speaker, messages: s.n_messages }));
   const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
   const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
@@ -273,8 +354,8 @@ export function fileFromPreview(id: string, name: string, p: PreviewLike, addedA
     cleaning: excluded.length ? `Left out: ${excluded.join(", ")}.` : "Nothing left out.",
     sha256: p.sha256.slice(0, 16).replace(/(.{4})/g, "$1 ").trim() + " …",
     added: addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-    accounts: all.filter((a) => a.messages >= MIN_QUESTIONED),
-    smallAccounts: all.some((a) => a.messages < MIN_QUESTIONED) ? all.filter((a) => a.messages < MIN_QUESTIONED) : undefined,
+    accounts: all.filter((a) => a.messages >= minQ),
+    smallAccounts: all.some((a) => a.messages < minQ) ? all.filter((a) => a.messages < minQ) : undefined,
   };
 }
 

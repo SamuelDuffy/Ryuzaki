@@ -156,6 +156,32 @@ class LuarPipeline:
         scorer = EmbeddingCosineScorer(enc, windower, pooling="mean")
         return cls(bundle, scorer, f"profile-luar:{path.stem}:{enc.name}@{enc.revision}")
 
+    def rules(self) -> dict[str, Any]:
+        """What each calibrated kind of writing needs and uses, read from the bundle (no text,
+        no metrics): the rules a client must show before a comparison, never a copy of them."""
+        out: dict[str, Any] = {}
+        for reg, pol in sorted(self.bundle.get("policies", {}).items()):
+            policy = pol["fitted"].policy
+            sr = pol["size_range"]
+            out[reg] = {
+                "calibration_population": policy.population,
+                "min_known": int(sr["known"][0]),
+                "min_questioned": int(policy.min_questioned_messages),
+                "max_known_used": int(sr["known"][1]),
+                "max_questioned_used": int(sr["questioned"][1]),
+                "bands": [
+                    {
+                        "min_known": int(b["min_known"]),
+                        "min_questioned": int(b["min_questioned"]),
+                        "max_known_used": int(b["size_range"]["known"][1]),
+                        "max_questioned_used": int(b["size_range"]["questioned"][1]),
+                        "calibration_population": b["fitted"].policy.population,
+                    }
+                    for b in pol.get("bands") or []
+                ],
+            }
+        return out
+
     def _report(
         self,
         decision: Decision,
