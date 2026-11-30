@@ -1,0 +1,311 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import { errorText } from "@/lib/api/client";
+import type { CaseChoice, CaseResponse, CaseSummary } from "@/lib/api/types";
+import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
+import { clientFor } from "@/lib/mode";
+import s from "./workspace.module.css";
+import b from "./CaseBar.module.css";
+
+/** Next exhibit number: one past the highest E-number in view (ids are never reused). */
+export function nextExhibitNumber(files: { id: string }[]): number {
+  return Math.max(files.length, ...files.map((f) => Number(/^E(\d+)$/.exec(f.id)?.[1] ?? 0)));
+}
+
+type SaveState = "off" | "unsaved" | "saving" | "saved" | "error";
+
+const RETENTION = [7, 30, 90, 365] as const;
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+const toChoice = (ref: SideRef | null, stored: Set<string>): CaseChoice | null =>
+  ref && stored.has(ref.fileId) ? { file_id: ref.fileId, account: ref.account } : null;
+
+function sameChoice(a: CaseChoice | null | undefined, c: CaseChoice | null): boolean {
+  if (!a || !c) return !a && !c;
+  return a.file_id === c.file_id && a.account === c.account;
+}
+
+/**
+ * Case storage on this machine. Files added to a saved case are stored as they are added;
+ * known/questioned choices are saved as they change. Only uploaded files are saved, never the
+ * built-in demo files.
+ */
+export function useSavedCase(w: {
+  uploads: MutableRefObject<Map<string, File>>;
+  known: SideRef | null;
+  questioned: SideRef | null;
+  rules: WsRules;
+  setFiles: Dispatch<SetStateAction<CaseFile[]>>;
+  setKnown: (r: SideRef | null) => void;
+  setQuestioned: (r: SideRef | null) => void;
+  setSelected: (id: string) => void;
+}) {
+  const [saved, setSaved] = useState<CaseResponse | null>(null);
+  const [state, setState] = useState<SaveState>("off");
+  const [cases, setCases] = useState<CaseSummary[]>([]);
+  const [message, setMessage] = useState("");
+  const pending = useRef(0);
+  const failed = useRef(false);
+
+  const refresh = useCallback(async () => {
+    try {
+      setCases(await clientFor("live").listCases());
+      setState((st) => (st === "off" ? "unsaved" : st));
+    } catch {
+      setState((st) => (st === "unsaved" ? "off" : st));
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  /** Run a write against the saved case, tracking "Saving…" until every write has finished. */
+  const write = useCallback(async <T,>(fn: () => Promise<T>, fallback: string): Promise<T | undefined> => {
+    pending.current += 1;
+    setState("saving");
+    try {
+      return await fn();
+    } catch (e) {
+      failed.current = true;
+      setMessage(errorText(e, fallback));
+      return undefined;
+    } finally {
+      pending.current -= 1;
+      if (pending.current === 0) {
+        setState(failed.current ? "error" : "saved");
+        failed.current = false;
+      }
+    }
+  }, []);
+
+  const save = async (name: string, retentionDays: number) => {
+    const client = clientFor("live");
+    const created = await write(async () => {
+      let c = await client.createCase({ name, retention_days: retentionDays });
+      for (const [id, f] of w.uploads.current) await client.addCaseFile(c.case_id, f, id);
+      const stored = new Set(w.uploads.current.keys());
+      c = await client.updateCase(c.case_id, {
+        known: toChoice(w.known, stored),
+        questioned: toChoice(w.questioned, stored),
+      });
+      return c;
+    }, "The case could not be saved. Is the Ryuzaki service running?");
+    if (!created) {
+      // A partly created case stays listed under "Saved cases" so it can be opened or deleted.
+      setState("unsaved");
+      void refresh();
+    } else {
+      setSaved(created);
+      setMessage(`Saved “${created.name}” with ${created.files.length} file${created.files.length === 1 ? "" : "s"}.`);
+      void refresh();
+    }
+  };
+
+  /** Called by the workspace after a file was read: store it in the open case. */
+  const fileAdded = (id: string, f: File) => {
+    if (!saved) return;
+    const caseId = saved.case_id;
+    void write(async () => {
+      await clientFor("live").addCaseFile(caseId, f, id);
+      setSaved(await clientFor("live").getCase(caseId));
+    }, `${id} could not be saved to the case.`);
+  };
+
+  // Save the known/questioned choice whenever it changes (only sides on stored files).
+  useEffect(() => {
+    if (!saved) return;
+    const stored = new Set(saved.files.map((f) => f.file_id));
+    const known = toChoice(w.known, stored);
+    const questioned = toChoice(w.questioned, stored);
+    if (sameChoice(saved.choices.known, known) && sameChoice(saved.choices.questioned, questioned)) return;
+    const caseId = saved.case_id;
+    void write(async () => {
+      setSaved(await clientFor("live").updateCase(caseId, { known, questioned }));
+    }, "The choice could not be saved to the case.");
+  }, [saved, w.known, w.questioned, write]);
+
+  const open = async (caseId: string) => {
+    const client = clientFor("live");
+    setMessage("Opening the case…");
+    try {
+      const c = await client.getCase(caseId);
+      const bytes = await Promise.all(c.files.map((f) => client.getCaseFileContent(caseId, f)));
+      w.uploads.current = new Map(c.files.map((f, i) => [f.file_id, bytes[i]]));
+      const cards = c.files.map((f) => fileFromPreview(f.file_id, f.filename, f.preview, new Date(f.added_at), w.rules));
+      w.setFiles(cards);
+      const ref = (x: CaseChoice | null | undefined) => (x ? { fileId: x.file_id, account: x.account } : null);
+      w.setKnown(ref(c.choices.known));
+      w.setQuestioned(ref(c.choices.questioned));
+      if (cards[0]) w.setSelected(cards[0].id);
+      setSaved(c);
+      setState("saved");
+      setMessage(`Opened “${c.name}”.`);
+    } catch (e) {
+      setMessage(errorText(e, "The case could not be opened. Is the Ryuzaki service running?"));
+    }
+  };
+
+  const remove = async () => {
+    if (!saved) return;
+    try {
+      await clientFor("live").deleteCase(saved.case_id);
+    } catch (e) {
+      setMessage(errorText(e, "The case could not be deleted. Is the Ryuzaki service running?"));
+      return;
+    }
+    const name = saved.name;
+    setSaved(null);
+    setState("unsaved");
+    w.uploads.current = new Map();
+    w.setFiles(FILES);
+    w.setKnown(null);
+    w.setQuestioned(null);
+    w.setSelected(FILES[0].id);
+    setMessage(`Deleted “${name}” and its files from this computer.`);
+    void refresh();
+  };
+
+  return { saved, state, cases, message, save, open, remove, fileAdded };
+}
+
+export type SavedCase = ReturnType<typeof useSavedCase>;
+
+/** Case name, saved state, retention deadline and delete, under the workspace header. */
+export function CaseBar({ c }: { c: SavedCase }) {
+  const [name, setName] = useState("");
+  const [days, setDays] = useState<number>(30);
+  const [openId, setOpenId] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const [hint, setHint] = useState("");
+  const nameInput = useRef<HTMLInputElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const keepButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (confirming) keepButton.current?.focus();
+  }, [confirming]);
+
+  const saveNow = () => {
+    if (!name.trim()) {
+      setHint("Give the case a name first.");
+      nameInput.current?.focus();
+      return;
+    }
+    setHint("");
+    void c.save(name.trim(), days);
+  };
+
+  const stateText =
+    c.state === "saving" ? "Saving…" : c.state === "error" ? "Not all changes saved" : "Saved on this computer";
+
+  return (
+    <section aria-label="Saved case" className={b.bar}>
+      {c.state === "off" ? (
+        <p className={b.note}>Saving a case needs the Ryuzaki service running on this computer.</p>
+      ) : c.saved ? (
+        <>
+          <div className={b.group}>
+            <span className={b.label}>Case</span>
+            <span className={b.name}>{c.saved.name}</span>
+            <span className={c.state === "error" ? b.stateProblem : b.state}>{stateText}</span>
+          </div>
+          <span className={b.note}>
+            Kept until <span className={s.num}>{when(c.saved.delete_after)}</span>, then deleted from this computer
+          </span>
+          <div className={b.group}>
+            {confirming ? (
+              <>
+                <span className={b.confirm} id="case-delete-q">
+                  Delete this case and its files from this computer?
+                </span>
+                <button
+                  type="button"
+                  className={s.secondary}
+                  aria-describedby="case-delete-q"
+                  onClick={() => {
+                    setConfirming(false);
+                    void c.remove();
+                  }}
+                >
+                  Delete for good
+                </button>
+                <button
+                  type="button"
+                  ref={keepButton}
+                  className={s.secondary}
+                  onClick={() => {
+                    setConfirming(false);
+                    requestAnimationFrame(() => deleteButton.current?.focus());
+                  }}
+                >
+                  Keep
+                </button>
+              </>
+            ) : (
+              <button type="button" ref={deleteButton} className={s.secondary} onClick={() => setConfirming(true)}>
+                Delete case
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={b.group}>
+            <label className={b.field}>
+              <span className={b.label}>Case name</span>
+              <input
+                ref={nameInput}
+                className={b.input}
+                value={name}
+                maxLength={200}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") saveNow();
+                }}
+              />
+            </label>
+            <label className={b.field}>
+              <span className={b.label}>Keep for</span>
+              <select className={b.input} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+                {RETENTION.map((d) => (
+                  <option key={d} value={d}>
+                    {d} days
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className={s.secondary} disabled={c.state === "saving"} onClick={saveNow}>
+              {c.state === "saving" ? "Saving…" : "Save case"}
+            </button>
+          </div>
+          <span className={b.note}>Not saved. Added files are read but not kept.</span>
+          {c.cases.length > 0 && (
+            <div className={b.group}>
+              <label className={b.field}>
+                <span className={b.label}>Saved cases</span>
+                <select className={b.input} value={openId} onChange={(e) => setOpenId(e.target.value)}>
+                  <option value="">Choose a case</option>
+                  {c.cases.map((x) => (
+                    <option key={x.case_id} value={x.case_id}>
+                      {x.name} ({x.n_files} file{x.n_files === 1 ? "" : "s"})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className={s.secondary} disabled={!openId} onClick={() => void c.open(openId)}>
+                Open
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      <p className={b.message} role="status">
+        {hint || c.message}
+      </p>
+    </section>
+  );
+}

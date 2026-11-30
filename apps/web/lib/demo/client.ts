@@ -3,6 +3,9 @@
 // bundled synthetic example files, so no user text enters demo mode.
 import { ApiError, type ApiClient } from "../api/client";
 import type {
+  CaseFileOut,
+  CaseResponse,
+  CaseSummary,
   ComparisonInput,
   DemoExample,
   DemoFile,
@@ -170,5 +173,42 @@ export class DemoApiClient implements ApiClient {
   /** Demo mode has no local assistant: always "off", never a made-up plan. */
   async plan(): Promise<PlanResponse> {
     throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
+  }
+
+  // Saved cases keep real files on this machine; demo mode never stores anything.
+  private noCases(): never {
+    throw new ApiError(501, "Saving cases isn’t available in demo mode. Use the live workspace.", "unsupported_in_demo");
+  }
+
+  async listCases(): Promise<CaseSummary[]> {
+    return this.noCases();
+  }
+
+  async createCase(): Promise<CaseResponse> {
+    return this.noCases();
+  }
+
+  async getCase(): Promise<CaseResponse> {
+    return this.noCases();
+  }
+
+  async updateCase(): Promise<CaseResponse> {
+    return this.noCases();
+  }
+
+  async deleteCase(): Promise<void> {
+    return this.noCases();
+  }
+
+  async addCaseFile(): Promise<CaseFileOut> {
+    return this.noCases();
+  }
+
+  async getCaseFileContent(): Promise<File> {
+    return this.noCases();
+  }
+
+  async deleteCaseFile(): Promise<void> {
+    return this.noCases();
   }
 }

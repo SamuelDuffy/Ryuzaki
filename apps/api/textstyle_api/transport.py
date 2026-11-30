@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from textstyle_core.schemas import ComparisonReport, ScoreSemantics
 
 # Outline 12.5 job states.
@@ -211,3 +211,77 @@ class DemoExample(_Out):
 
 class DemoExamplesResponse(_Out):
     examples: list[DemoExample]
+
+
+# --- Saved cases (F3) -------------------------------------------------------------------------
+# A case lives on this machine only: its files' bytes, the parse-preview facts (counts, names,
+# hashes), the examiner's choices and notes. Ids are strict so they can never name a path.
+
+CASE_ID_PATTERN = r"^[0-9a-f]{32}$"
+CASE_FILE_ID_PATTERN = r"^E[1-9][0-9]{0,3}$"
+"""Case files are named by exhibit label (E1, E2, ...), unique within the case."""
+
+
+class _In(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class CaseChoice(_Out):
+    file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    account: str = Field(min_length=1, max_length=200)
+    """Exact speaker name from the file's parse preview."""
+
+
+class CaseChoices(_Out):
+    known: CaseChoice | None = None
+    questioned: CaseChoice | None = None
+
+
+class CaseFileOut(_Out):
+    file_id: str
+    filename: str
+    added_at: datetime
+    preview: ParsePreviewResponse
+    """Facts read from the file when it was added (counts and hashes, never message text)."""
+
+
+class CaseSummary(_Out):
+    case_id: str
+    name: str
+    created_at: datetime
+    updated_at: datetime
+    retention_days: int
+    delete_after: datetime
+    """The case and its files are deleted from this machine at this time."""
+    n_files: int
+
+
+class CaseResponse(CaseSummary):
+    choices: CaseChoices
+    notes: str
+    files: list[CaseFileOut]
+
+
+class CaseListResponse(_Out):
+    cases: list[CaseSummary]
+    """Most recently updated first."""
+
+
+class CaseFilesResponse(_Out):
+    files: list[CaseFileOut]
+
+
+class CaseCreateRequest(_In):
+    name: str = Field(min_length=1, max_length=200)
+    retention_days: int | None = Field(default=None, ge=1)
+    """Days the case is kept after it is created; omitted = the server default."""
+
+
+class CaseUpdateRequest(_In):
+    """Only the fields sent are changed. `known`/`questioned` set to null clear that side."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    notes: str | None = Field(default=None, max_length=20_000)
+    known: CaseChoice | None = None
+    questioned: CaseChoice | None = None
+    retention_days: int | None = Field(default=None, ge=1)

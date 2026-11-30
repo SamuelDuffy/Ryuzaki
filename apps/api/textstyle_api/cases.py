@@ -1,0 +1,557 @@
+"""Saved cases on this machine (F3): files, choices and notes, with a retention deadline.
+
+Layout under `Settings.cases_dir` (default data/cases/, gitignored):
+
+    <case_id>/case.json        metadata, choices, notes, per-file parse-preview facts
+    <case_id>/files/<E7>.bin   the uploaded bytes, exactly as received
+
+Ids are validated strictly (case id = 32 lowercase hex chars issued here; file id = exhibit
+label E1..E9999) and are the only thing ever joined into a path; the uploaded filename is kept
+as metadata only. A case is deleted, bytes and all, at `delete_after` (created_at +
+retention_days); expired cases are purged when the app starts and on every case request.
+
+Cases are not tied to a browser session: this is a single-examiner tool on one machine.
+
+Every action is recorded in the audit trail (audit.py) with ids, hashes and counts only: never
+message text, never notes, never the case name or account names in clear (CLAUDE.md rule 4).
+Log lines carry ids only.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import logging
+import os
+import re
+import secrets
+import shutil
+import threading
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import Path as PathParam
+from fastapi.responses import Response
+from pydantic import ValidationError
+from starlette.datastructures import Headers
+
+from .audit import AuditLog, sha256_hex
+from .errors import ApiError, error_responses, not_found
+from .log_redaction import SafeStr
+from .routes import Svc, parse_preview
+from .settings import Clock, Settings
+from .transport import (
+    CASE_FILE_ID_PATTERN,
+    CASE_ID_PATTERN,
+    CaseChoice,
+    CaseChoices,
+    CaseCreateRequest,
+    CaseFileOut,
+    CaseFilesResponse,
+    CaseListResponse,
+    CaseResponse,
+    CaseSummary,
+    CaseUpdateRequest,
+    ParsePreviewResponse,
+)
+
+log = logging.getLogger("textstyle_api.cases")
+
+CASE_VERSION = "case-v1"
+_CASE_ID = re.compile(CASE_ID_PATTERN)
+_FILE_ID = re.compile(CASE_FILE_ID_PATTERN)
+_SIDES = ("known", "questioned")
+
+
+def _iso(t: datetime) -> str:
+    return t.isoformat()
+
+
+def _write_atomic(path: Path, data: bytes) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    os.replace(tmp, path)
+
+
+class CaseStore:
+    """File-backed case store. One lock: requests are few and the files are small."""
+
+    def __init__(self, root: Path, clock: Clock, audit: AuditLog) -> None:
+        self._root = root
+        self._clock = clock
+        self._audit = audit
+        self._lock = threading.RLock()
+
+    def now(self) -> datetime:
+        return self._clock()
+
+    # -- paths (only validated ids reach these) -------------------------------------------
+
+    def _case_dir(self, case_id: str) -> Path:
+        if not _CASE_ID.fullmatch(case_id):
+            raise ValueError("invalid case id")
+        return self._root / case_id
+
+    def _file_path(self, case_id: str, file_id: str) -> Path:
+        if not _FILE_ID.fullmatch(file_id):
+            raise ValueError("invalid file id")
+        return self._case_dir(case_id) / "files" / f"{file_id}.bin"
+
+    # -- persistence ----------------------------------------------------------------------
+
+    def _read(self, case_id: str) -> dict[str, Any] | None:
+        path = self._case_dir(case_id) / "case.json"
+        try:
+            case: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return None
+        except (OSError, json.JSONDecodeError):
+            log.warning("case metadata unreadable case=%s", SafeStr(case_id))
+            return None
+        return case
+
+    def _write(self, case: dict[str, Any]) -> None:
+        d = self._case_dir(case["case_id"])
+        d.mkdir(mode=0o700, parents=True, exist_ok=True)
+        _write_atomic(d / "case.json", json.dumps(case, ensure_ascii=False).encode())
+
+    def _ids(self) -> list[str]:
+        if not self._root.is_dir():
+            return []
+        return [p.name for p in self._root.iterdir() if p.is_dir() and _CASE_ID.fullmatch(p.name)]
+
+    @staticmethod
+    def delete_after(case: dict[str, Any]) -> datetime:
+        return datetime.fromisoformat(case["created_at"]) + timedelta(days=case["retention_days"])
+
+    def _remove(self, case_id: str) -> None:
+        shutil.rmtree(self._case_dir(case_id), ignore_errors=True)
+
+    def _audit_safe(self, event: str, **fields: Any) -> None:
+        """For deletions: never block removing evidence on a failed audit write."""
+        try:
+            self._audit.append(event, **fields)
+        except OSError as e:
+            log.error(
+                "audit write failed event=%s type=%s", SafeStr(event), SafeStr(type(e).__name__)
+            )
+
+    def purge_expired(self) -> int:
+        with self._lock:
+            now = self._clock()
+            n = 0
+            for case_id in self._ids():
+                case = self._read(case_id)
+                if case is None or self.delete_after(case) > now:
+                    continue
+                self._remove(case_id)
+                self._audit_safe("case_expired", case_id=case_id, n_files=len(case["files"]))
+                log.info("case expired case=%s", SafeStr(case_id))
+                n += 1
+            return n
+
+    # -- operations -----------------------------------------------------------------------
+
+    def create(self, name: str, retention_days: int) -> dict[str, Any]:
+        with self._lock:
+            self.purge_expired()
+            now = _iso(self._clock())
+            case: dict[str, Any] = {
+                "version": CASE_VERSION,
+                "case_id": secrets.token_hex(16),
+                "name": name,
+                "created_at": now,
+                "updated_at": now,
+                "retention_days": retention_days,
+                "notes": "",
+                "choices": {"known": None, "questioned": None},
+                "files": [],
+            }
+            self._write(case)
+            try:
+                self._audit.append(
+                    "case_created",
+                    case_id=case["case_id"],
+                    name_sha256=sha256_hex(name),
+                    retention_days=retention_days,
+                    delete_after=_iso(self.delete_after(case)),
+                )
+            except OSError:
+                self._remove(case["case_id"])
+                raise
+            log.info("case created case=%s", SafeStr(case["case_id"]))
+            return case
+
+    def list(self) -> list[dict[str, Any]]:
+        with self._lock:
+            self.purge_expired()
+            cases = [c for c in (self._read(i) for i in self._ids()) if c is not None]
+            return sorted(cases, key=lambda c: c["updated_at"], reverse=True)
+
+    def get(self, case_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            self.purge_expired()
+            return self._read(case_id)
+
+    def add_file(
+        self,
+        case: dict[str, Any],
+        file_id: str,
+        filename: str,
+        data: bytes,
+        preview: dict[str, Any],
+    ) -> dict[str, Any]:
+        with self._lock:
+            path = self._file_path(case["case_id"], file_id)
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            _write_atomic(path, data)
+            entry = {
+                "file_id": file_id,
+                "filename": filename,
+                "added_at": _iso(self._clock()),
+                "preview": preview,
+            }
+            case["files"].append(entry)
+            case["updated_at"] = entry["added_at"]
+            self._write(case)
+            try:
+                self._audit.append(
+                    "case_file_added",
+                    case_id=case["case_id"],
+                    file_id=file_id,
+                    file_sha256=preview["sha256"],
+                    file_bytes=len(data),
+                    format=preview["format"],
+                )
+            except OSError:
+                case["files"].pop()
+                self._write(case)
+                path.unlink(missing_ok=True)
+                raise
+            log.info("case file added case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id))
+            return entry
+
+    def file_bytes(self, case_id: str, file_id: str) -> bytes | None:
+        with self._lock:
+            try:
+                return self._file_path(case_id, file_id).read_bytes()
+            except FileNotFoundError:
+                return None
+
+    def replace_preview(self, case: dict[str, Any], file_id: str, preview: dict[str, Any]) -> None:
+        with self._lock:
+            for f in case["files"]:
+                if f["file_id"] == file_id:
+                    f["preview"] = preview
+            self._write(case)
+
+    def delete_file(self, case: dict[str, Any], file_id: str) -> bool:
+        with self._lock:
+            if not any(f["file_id"] == file_id for f in case["files"]):
+                return False
+            case["files"] = [f for f in case["files"] if f["file_id"] != file_id]
+            for side in _SIDES:
+                choice = case["choices"].get(side)
+                if choice is not None and choice["file_id"] == file_id:
+                    case["choices"][side] = None
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+            self._file_path(case["case_id"], file_id).unlink(missing_ok=True)
+            self._audit_safe("case_file_deleted", case_id=case["case_id"], file_id=file_id)
+            log.info(
+                "case file deleted case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id)
+            )
+            return True
+
+    def update(self, case: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
+        with self._lock:
+            case.update(changes)
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+            fields: dict[str, Any] = {"changed": sorted(changes)}
+            choices = changes.get("choices")
+            if choices is not None:
+                for side in _SIDES:
+                    c = choices[side]
+                    fields[f"{side}_file_id"] = c["file_id"] if c else None
+                    fields[f"{side}_account_sha256"] = sha256_hex(c["account"]) if c else None
+            if "retention_days" in changes:
+                fields["retention_days"] = changes["retention_days"]
+                fields["delete_after"] = _iso(self.delete_after(case))
+            self._audit.append("case_updated", case_id=case["case_id"], **fields)
+            log.info("case updated case=%s", SafeStr(case["case_id"]))
+            return case
+
+    def delete(self, case_id: str) -> bool:
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                return False
+            self._remove(case_id)
+            self._audit_safe("case_deleted", case_id=case_id, n_files=len(case["files"]))
+            log.info("case deleted case=%s", SafeStr(case_id))
+            return True
+
+
+# -- HTTP ---------------------------------------------------------------------------------
+
+
+def case_store(request: Request) -> CaseStore:
+    store: CaseStore = request.app.state.cases
+    return store
+
+
+Store = Annotated[CaseStore, Depends(case_store)]
+CaseIdPath = Annotated[str, PathParam(pattern=CASE_ID_PATTERN)]
+FileIdPath = Annotated[str, PathParam(pattern=CASE_FILE_ID_PATTERN)]
+
+cases_router = APIRouter(prefix="/v1/cases", tags=["cases"])
+
+_ERR = error_responses(400, 404)
+
+
+def _summary(case: dict[str, Any]) -> CaseSummary:
+    return CaseSummary(
+        case_id=case["case_id"],
+        name=case["name"],
+        created_at=case["created_at"],
+        updated_at=case["updated_at"],
+        retention_days=case["retention_days"],
+        delete_after=CaseStore.delete_after(case),
+        n_files=len(case["files"]),
+    )
+
+
+async def _recompute_preview(
+    svc: Svc, store: CaseStore, case: dict[str, Any], f: dict[str, Any]
+) -> ParsePreviewResponse:
+    data = store.file_bytes(case["case_id"], f["file_id"]) or b""
+    upload = UploadFile(
+        file=io.BytesIO(data),
+        filename=f["filename"],
+        headers=Headers({"content-type": "application/octet-stream"}),
+    )
+    preview = await parse_preview(upload, svc)
+    store.replace_preview(case, f["file_id"], preview.model_dump(mode="json"))
+    return preview
+
+
+async def _file_out(
+    svc: Svc, store: CaseStore, case: dict[str, Any], f: dict[str, Any]
+) -> CaseFileOut:
+    try:
+        preview = ParsePreviewResponse.model_validate(f["preview"])
+    except ValidationError:
+        # Stored by an older preview shape: read the facts again from the kept bytes.
+        preview = await _recompute_preview(svc, store, case, f)
+    return CaseFileOut(
+        file_id=f["file_id"], filename=f["filename"], added_at=f["added_at"], preview=preview
+    )
+
+
+async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseResponse:
+    choices = case["choices"]
+    return CaseResponse(
+        **_summary(case).model_dump(),
+        choices=CaseChoices(
+            known=CaseChoice(**choices["known"]) if choices["known"] else None,
+            questioned=CaseChoice(**choices["questioned"]) if choices["questioned"] else None,
+        ),
+        notes=case["notes"],
+        files=[await _file_out(svc, store, case, f) for f in case["files"]],
+    )
+
+
+def _get(store: CaseStore, case_id: str) -> dict[str, Any]:
+    case = store.get(case_id)
+    if case is None:
+        raise not_found()
+    return case
+
+
+def _retention(settings: Settings, days: int) -> int:
+    if days > settings.max_case_retention_days:
+        raise ApiError(
+            422,
+            "retention_too_long",
+            f"retention_days must be at most {settings.max_case_retention_days}.",
+        )
+    return days
+
+
+def _audit_failed() -> ApiError:
+    return ApiError(500, "internal_error", "Could not record the audit trail.")
+
+
+@cases_router.post(
+    "",
+    status_code=201,
+    response_model=CaseResponse,
+    responses=error_responses(400, 422, 500),
+    summary="Create a case saved on this machine",
+)
+async def create_case(body: CaseCreateRequest, svc: Svc, store: Store) -> CaseResponse:
+    days = _retention(svc.settings, body.retention_days or svc.settings.case_retention_days)
+    try:
+        case = store.create(body.name, days)
+    except OSError:
+        raise _audit_failed() from None
+    return await _case_out(svc, store, case)
+
+
+@cases_router.get("", response_model=CaseListResponse, summary="List saved cases")
+def list_cases(store: Store) -> CaseListResponse:
+    return CaseListResponse(cases=[_summary(c) for c in store.list()])
+
+
+@cases_router.get("/{case_id}", response_model=CaseResponse, responses=_ERR)
+async def get_case(case_id: CaseIdPath, svc: Svc, store: Store) -> CaseResponse:
+    return await _case_out(svc, store, _get(store, case_id))
+
+
+@cases_router.patch(
+    "/{case_id}",
+    response_model=CaseResponse,
+    responses=error_responses(400, 404, 422, 500),
+    summary="Change a case's name, notes, known/questioned choices or retention",
+)
+async def update_case(
+    case_id: CaseIdPath, body: CaseUpdateRequest, svc: Svc, store: Store
+) -> CaseResponse:
+    case = _get(store, case_id)
+    sent = body.model_fields_set
+    changes: dict[str, Any] = {}
+    if "name" in sent and body.name is not None:
+        changes["name"] = body.name
+    if "notes" in sent and body.notes is not None:
+        changes["notes"] = body.notes
+    if "retention_days" in sent and body.retention_days is not None:
+        days = _retention(svc.settings, body.retention_days)
+        if CaseStore.delete_after({**case, "retention_days": days}) <= store.now():
+            raise ApiError(
+                422, "retention_in_past", "That retention would end before now; keep it longer."
+            )
+        changes["retention_days"] = days
+    if sent & set(_SIDES):
+        choices = dict(case["choices"])
+        speakers = {
+            f["file_id"]: {s["speaker"] for s in f["preview"].get("speakers", [])}
+            for f in case["files"]
+        }
+        for side in _SIDES:
+            if side not in sent:
+                continue
+            choice: CaseChoice | None = getattr(body, side)
+            if choice is not None and choice.account not in speakers.get(choice.file_id, set()):
+                # Do not echo the account name back.
+                raise ApiError(422, "unknown_choice", f"{side}: no such account in that file.")
+            choices[side] = choice.model_dump() if choice is not None else None
+        k, q = choices["known"], choices["questioned"]
+        if k is not None and k == q:
+            raise ApiError(422, "same_choice", "Known and questioned must be different accounts.")
+        changes["choices"] = choices
+    if changes:
+        try:
+            case = store.update(case, changes)
+        except OSError:
+            raise _audit_failed() from None
+    return await _case_out(svc, store, case)
+
+
+@cases_router.delete(
+    "/{case_id}",
+    status_code=204,
+    responses=_ERR,
+    summary="Delete a case and its files from this machine",
+)
+def delete_case(case_id: CaseIdPath, store: Store) -> None:
+    if not store.delete(case_id):
+        raise not_found()
+
+
+@cases_router.get("/{case_id}/files", response_model=CaseFilesResponse, responses=_ERR)
+async def list_case_files(case_id: CaseIdPath, svc: Svc, store: Store) -> CaseFilesResponse:
+    case = _get(store, case_id)
+    return CaseFilesResponse(files=[await _file_out(svc, store, case, f) for f in case["files"]])
+
+
+@cases_router.post(
+    "/{case_id}/files",
+    status_code=201,
+    response_model=CaseFileOut,
+    responses=error_responses(400, 404, 409, 413, 415, 422, 500),
+    summary="Add a file to a case (kept on this machine; only its counts come back)",
+)
+async def add_case_file(
+    case_id: CaseIdPath,
+    svc: Svc,
+    store: Store,
+    file: Annotated[UploadFile, File()],
+    file_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_FILE_ID_PATTERN,
+            description="Exhibit label (E1, E2, ...). Omitted = the next free label.",
+        ),
+    ] = None,
+) -> CaseFileOut:
+    case = _get(store, case_id)
+    taken = {f["file_id"] for f in case["files"]}
+    if len(taken) >= svc.settings.max_case_files:
+        raise ApiError(
+            409, "case_full", f"A case holds at most {svc.settings.max_case_files} files."
+        )
+    if file_id is None:
+        file_id = f"E{max((int(t[1:]) for t in taken), default=0) + 1}"
+    if file_id in taken:
+        raise ApiError(409, "conflict", "That exhibit label is already used in this case.")
+    # Same checks and facts as /v1/parse-preview (format, size limit, unusable content).
+    preview = await parse_preview(file, svc)
+    await file.seek(0)
+    data = await file.read()
+    filename = (file.filename or "")[-255:]
+    try:
+        entry = store.add_file(case, file_id, filename, data, preview.model_dump(mode="json"))
+    except OSError:
+        raise _audit_failed() from None
+    return await _file_out(svc, store, case, entry)
+
+
+@cases_router.get(
+    "/{case_id}/files/{file_id}/content",
+    response_class=Response,
+    responses={
+        200: {"content": {"application/octet-stream": {}}, "description": "The bytes as added."},
+        **_ERR,
+    },
+    summary="The file's bytes as added, so this machine's browser can compare it again",
+)
+def get_case_file_content(case_id: CaseIdPath, file_id: FileIdPath, store: Store) -> Response:
+    case = _get(store, case_id)
+    if not any(f["file_id"] == file_id for f in case["files"]):
+        raise not_found()
+    data = store.file_bytes(case_id, file_id)
+    if data is None:
+        raise not_found()
+    return Response(
+        data, media_type="application/octet-stream", headers={"Cache-Control": "no-store"}
+    )
+
+
+@cases_router.delete(
+    "/{case_id}/files/{file_id}",
+    status_code=204,
+    responses=_ERR,
+    summary="Remove a file (and its bytes) from a case",
+)
+def delete_case_file(case_id: CaseIdPath, file_id: FileIdPath, store: Store) -> None:
+    case = _get(store, case_id)
+    if not store.delete_file(case, file_id):
+        raise not_found()

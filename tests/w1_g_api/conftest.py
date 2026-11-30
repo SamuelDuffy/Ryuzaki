@@ -5,12 +5,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.app import create_app
-from textstyle_api.settings import Settings
+from textstyle_api.settings import CASES_DIR_ENV, Settings
 
 
 @dataclass
@@ -56,6 +57,12 @@ def make_chat_fixture() -> Callable[..., str]:
 @pytest.fixture(name="comparison_files")
 def comparison_files_fixture() -> Callable[..., Files]:
     return comparison_files
+
+
+@pytest.fixture(autouse=True)
+def _isolated_cases_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every app built in these tests keeps saved cases under tmp, never in data/cases."""
+    monkeypatch.setenv(CASES_DIR_ENV, str(tmp_path / "cases"))
 
 
 @pytest.fixture

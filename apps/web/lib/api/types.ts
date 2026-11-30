@@ -25,6 +25,12 @@ export type ProfileRules = Schemas["ProfileRulesResponse"];
 export type RegisterRules = Schemas["RegisterRules"];
 export type PlanRequest = Schemas["PlanRequest"];
 export type PlanResponse = Schemas["PlanResponse"];
+export type CaseResponse = Schemas["CaseResponse"];
+export type CaseSummary = Schemas["CaseSummary"];
+export type CaseFileOut = Schemas["CaseFileOut"];
+export type CaseChoice = Schemas["CaseChoice"];
+export type CaseCreateRequest = Schemas["CaseCreateRequest"];
+export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];
