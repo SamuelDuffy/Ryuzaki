@@ -286,9 +286,10 @@ e2e test. Synthetic data only in fixtures.
   writing comes from the register gate (docs/notes/F4.md).
 - ✅ F5 Compare runs the validated pipeline on the two uploaded files and opens a report
   view in the workspace's own style (docs/notes/F5.md).
-- ☐ F6 Account preview (examiner only, local) and alias linking, always user-confirmed.
+- ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
+  (docs/notes/F6.md). Linked accounts are a recorded note; they can't yet be pooled into one side.
 - ☐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
-- ☐ F8 Case audit log view, and export of the comparison setup and report.
+- ✅ F8 Case audit log view, and export of the comparison setup and report (docs/notes/F8.md).
 - ☐ F9 🧑 Make the workspace the main screen; keep or retire the classic /compare flow.
 
 ## WAVE 8 — Agentic case preparation · local model only, no paid API · owns agent/, apps/api/textstyle_api/agent_*.py, workspace agent panel
@@ -306,15 +307,17 @@ Tasks:
 - ✅ A2 Agent panel in the workspace: type a request, see the proposed questioned and known
   accounts, files and gate pre-checks, then Approve / Edit / Reject. Approve fills the question
   bar; nothing runs without a click.
-- ☐ A3 File descriptions: one sentence written by the local model from the file's facts only
-  (format, accounts, counts, dates), shown next to those facts. Content summaries: later,
+- ◐ A3 File descriptions: one sentence written by the local model from the file's facts only
+  (format, accounts, counts, dates), shown next to those facts. Built and tested with a stand-in
+  model (docs/notes/A3.md); ☐ try on the real 7B once the GPU is free. Content summaries: later,
   opt-in, 🧑 (examiner bias risk).
 - ☐ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
   redacted sample rows and proposes a mapping; deterministic code applies it; the examiner
   previews and approves; the mapping is saved with the case.
-- ☐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
-  The rules are deterministic; the agent only phrases them.
-- ☐ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
+- ◐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
+  The rules are deterministic; the agent only phrases them. Deterministic suggestions done
+  (docs/notes/A3.md); ☐ assistant phrasing.
+- ✅ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
 - ☐ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
   templates, possible AI text) and produces warnings only.
 - ☐ A8 Agent evaluation before default-on: a larger held-out set written by someone other than

@@ -14,6 +14,25 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29 (late): workspace round two (F6, F8, A3, A5, A6); X21 planned
+Three more parallel agents, merged into PR #3; 682 Python tests and 37 browser tests pass.
+- **F8, case history and export:** a saved case shows its history in plain sentences (ids,
+  hashes and times only). The assistant's proposals and approvals, and comparisons started from a
+  case, are now recorded. "Download comparison setup" saves a JSON file with fingerprints and
+  choices, never text or names. The report's "Back to the case" reopens the saved case.
+- **F6, account preview and links:** "Show messages" displays a few of one account's messages on
+  request, only in the browser (never logged or stored), with a caution about bias. Two accounts
+  can be linked as one person. That's recorded with the case only; the pipeline still compares one
+  account per side.
+- **A6, alias suggestions:** from names only (case, trailing _ or digits, email local part,
+  initial plus surname), each with Link / Dismiss.
+- **A3, file descriptions:** one sentence from the file's counts and dates. Any number or month
+  not in the facts, or words about authorship or likelihood, is rejected and replaced by a labelled
+  standard sentence. Only tested with a stand-in model so far.
+- **A5, alternatives:** when a check blocks a pair, up to 3 accounts that would pass are offered.
+- **X21 planned** (experiments/notes/X21.md): does the time between known and questioned writing
+  (days to years) weaken detection? ASF train authors only, names and projects masked.
+
 ## 2026-11-29: workspace saves cases, reads the kind of writing, has its own report and an assistant (F3, F4, F5, A2)
 Four parallel agents, merged into PR #3; 637 Python tests and 20 browser tests pass.
 - **F4, kind of writing:** an added file's kind of writing now comes from the deployed register
