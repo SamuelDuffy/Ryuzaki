@@ -192,6 +192,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/describe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One sentence about a case file from its facts, written by the local assistant */
+        post: operations["describe_v1_describe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases": {
         parameters: {
             query?: never;
@@ -558,6 +575,26 @@ export interface components {
             /** Content */
             content: string;
         };
+        /** DescribeRequest */
+        DescribeRequest: {
+            facts: components["schemas"]["FileFacts"];
+        };
+        /** DescribeResponse */
+        DescribeResponse: {
+            /** Sentence */
+            sentence: string;
+            /**
+             * Source
+             * @description assistant: written by the local model and passed every check. template: the model's sentence failed a check, so a fixed sentence built from the facts is returned instead (not written by the assistant).
+             * @enum {string}
+             */
+            source: "assistant" | "template";
+            /**
+             * Rejected Because
+             * @description Which checks the model's sentence failed (codes).
+             */
+            rejected_because?: string[];
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Loc */
@@ -602,6 +639,37 @@ export interface components {
             speaker: string;
             /** N Messages Used */
             n_messages_used: number;
+        };
+        /**
+         * FileFacts
+         * @description What the workspace already shows about a file. Counts only: no names, no text.
+         */
+        FileFacts: {
+            /**
+             * Format
+             * @example WhatsApp export
+             */
+            format: string;
+            /** Kind Of Writing */
+            kind_of_writing: string;
+            /**
+             * Kind Of Writing Checked
+             * @description True when the register gate read the writing; false when guessed from the format.
+             */
+            kind_of_writing_checked: boolean;
+            /** N Accounts */
+            n_accounts: number;
+            /** N Messages */
+            n_messages: number;
+            /**
+             * Account Message Counts
+             * @description Messages per account, largest first (no names).
+             */
+            account_message_counts: number[];
+            /** First Message Date */
+            first_message_date?: string | null;
+            /** Last Message Date */
+            last_message_date?: string | null;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -1405,6 +1473,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlanResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    describe_v1_describe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DescribeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DescribeResponse"];
                 };
             };
             /** @description malformed_request */

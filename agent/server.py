@@ -6,8 +6,11 @@ Binds to 127.0.0.1 only. POST /extract {"request": str, "files": [file names]} r
 {"extraction": {...}} - the model's reading of the request (intent, names as typed, known /
 questioned, files). It never resolves names, chooses actions or runs anything: the API
 (textstyle_api.agent_tools.resolve + validate) does that deterministically, and the examiner
-approves the plan. Model: Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in X15 (87% on a
-held-out set, 0 unsafe calls). No network calls, no paid API.
+approves the plan. POST /describe {"facts": {...}} returns {"sentence": str}: one sentence about a
+case file written from its facts only (format, counts, dates, kind of writing; no names, no
+message text). The API (textstyle_api.agent_describe) checks the sentence deterministically and
+falls back to a template when it fails. Model: Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in
+X15 (87% on a held-out set, 0 unsafe calls). No network calls, no paid API.
 """
 
 from __future__ import annotations
@@ -36,6 +39,15 @@ MODELS = {
     ),
 }
 MAX_REQUEST_CHARS = 2000
+MAX_FACTS_CHARS = 4000
+DESCRIBE_PROMPT = (
+    "You write ONE plain sentence describing a case file for a forensic examiner, using ONLY "
+    "the facts given as JSON. Mention the format, the number of accounts, the number of "
+    "messages and the date range when given, and the kind of writing. Write numbers as digits, "
+    "exactly as they appear in the facts; never compute new numbers (no totals, averages, "
+    "durations or percentages). Say nothing about who wrote the messages, their style or tone, "
+    "or how likely anything is. Output the sentence only."
+)
 
 
 class Extractor:
@@ -48,15 +60,21 @@ class Extractor:
         self._lock = threading.Lock()  # one generation at a time on the GPU
         self.name = f"{repo}@{rev}"
 
-    def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
-        user = f"Files in the case: {sorted(files)}\nRequest: {request}"
-        msgs = [
-            {"role": "system", "content": tools.EXTRACT_PROMPT},
-            {"role": "user", "content": user},
-        ]
+    def _chat(self, system: str, user: str, max_tokens: int) -> str:
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         prompt = self.tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
         with self._lock:
-            out = self._generate(self.model, self.tok, prompt=prompt, max_tokens=200)
+            out: str = self._generate(self.model, self.tok, prompt=prompt, max_tokens=max_tokens)
+        return out
+
+    def describe(self, facts: dict[str, Any]) -> str:
+        """One sentence from the file's facts. Unchecked here: the API validates it."""
+        user = f"Facts: {json.dumps(facts, sort_keys=True)}"
+        return self._chat(DESCRIBE_PROMPT, user, max_tokens=80).strip()
+
+    def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
+        user = f"Files in the case: {sorted(files)}\nRequest: {request}"
+        out = self._chat(tools.EXTRACT_PROMPT, user, max_tokens=200)
         try:
             ext = tools.parse(out)
         except (ValueError, json.JSONDecodeError):
@@ -74,7 +92,21 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
             self.wfile.write(data)
 
+        def _describe(self) -> None:
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                facts = json.loads(self.rfile.read(min(n, 64_000)))["facts"]
+                if not isinstance(facts, dict) or len(json.dumps(facts)) > MAX_FACTS_CHARS:
+                    raise ValueError
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                self._send(400, {"error": "expected {facts: {...}} (<= 4000 chars)"})
+                return
+            self._send(200, {"sentence": extract.describe(facts), "model": extract.name})
+
         def do_POST(self) -> None:
+            if self.path == "/describe":
+                self._describe()
+                return
             if self.path != "/extract":
                 self._send(404, {"error": "not found"})
                 return
@@ -107,7 +139,7 @@ def main() -> None:
     ap.add_argument("--model", choices=sorted(MODELS), default="7b")
     a = ap.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Extractor(a.model)))
-    print(f"agent extraction server on http://127.0.0.1:{a.port}/extract", flush=True)
+    print(f"agent server on http://127.0.0.1:{a.port}/extract and /describe", flush=True)
     server.serve_forever()
 
 

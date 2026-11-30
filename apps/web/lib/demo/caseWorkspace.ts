@@ -144,6 +144,22 @@ export interface CaseFile {
   /** Accounts below the questioned minimum: listed only on request. */
   smallAccounts?: Account[];
   problem?: { title: string; text: string; action: string };
+  /** Uploads only: the facts the local assistant may describe (counts and dates, no names). */
+  facts?: FileFacts;
+}
+
+/** The body of POST /v1/describe: what the card already shows, as counts. No account names,
+ *  no file name, no message text. */
+export interface FileFacts {
+  format: string;
+  kind_of_writing: string;
+  kind_of_writing_checked: boolean;
+  n_accounts: number;
+  n_messages: number;
+  /** Largest first. */
+  account_message_counts: number[];
+  first_message_date: string | null;
+  last_message_date: string | null;
 }
 
 export const CASE_TITLE = "Harbor Crew inquiry";
@@ -299,6 +315,48 @@ export function checkPair(
   return out;
 }
 
+export interface Alternative {
+  ref: SideRef;
+  file: CaseFile;
+  account: Account;
+}
+
+/** When the chosen pair fails a check, accounts that would pass on the blocked side, keeping
+ *  the other side as it is. Deterministic: each one is run through `checkPair` and kept only if
+ *  it has no problems. The questioned side is the question, so it is kept whenever changing the
+ *  known side can fix the pair; only when no known account could does it suggest questioned
+ *  accounts. Same name as the current choice first, then other files, then more messages. */
+export function suggestAlternatives(
+  known: SideRef | null,
+  questioned: SideRef | null,
+  files: CaseFile[] = FILES,
+  rules: WsRules = DEMO_RULES,
+  limit = 3,
+): { side: "known" | "questioned"; options: Alternative[] } | null {
+  if (!known || !questioned) return null;
+  if (!checkPair(known, questioned, files, rules).some((c) => c.tone === "problem")) return null;
+  const passes = (k: SideRef, q: SideRef) =>
+    !checkPair(k, q, files, rules).some((c) => c.tone === "problem");
+  const rank = (current: SideRef, fixed: SideRef) => (a: Alternative, b: Alternative) => {
+    const key = (x: Alternative) => [
+      x.account.name.toLowerCase() === current.account.toLowerCase() ? 0 : 1,
+      x.file.id === fixed.fileId ? 1 : 0,
+      -x.account.messages,
+    ];
+    const ka = key(a), kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+    return a.file.id.localeCompare(b.file.id) || a.account.name.localeCompare(b.account.name);
+  };
+  const all: Alternative[] = files.flatMap((file) =>
+    file.accounts.map((account) => ({ ref: { fileId: file.id, account: account.name }, file, account })),
+  );
+  const differs = (x: Alternative, r: SideRef) => !(x.ref.fileId === r.fileId && x.ref.account === r.account);
+  const forKnown = all.filter((x) => differs(x, questioned) && differs(x, known) && passes(x.ref, questioned));
+  if (forKnown.length) return { side: "known", options: forKnown.sort(rank(known, questioned)).slice(0, limit) };
+  const forQ = all.filter((x) => differs(x, known) && differs(x, questioned) && passes(known, x.ref));
+  return forQ.length ? { side: "questioned", options: forQ.sort(rank(questioned, known)).slice(0, limit) } : null;
+}
+
 /** Ruler position (0..100%) on a square-root scale capped at 400 messages. */
 export function rulerPos(n: number): number {
   return Math.sqrt(Math.min(n, 400) / 400) * 100;
@@ -377,6 +435,16 @@ export function fileFromPreview(
   const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
   const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
   const span = firsts.length && lasts.length ? `, ${day(firsts[0])} to ${day(lasts[lasts.length - 1])}` : "";
+  const facts: FileFacts = {
+    format: info.label,
+    kind_of_writing: REGISTERS[reg.register].label,
+    kind_of_writing_checked: reg.registerSource === "gate",
+    n_accounts: all.length,
+    n_messages: p.n_messages,
+    account_message_counts: all.map((a) => a.messages).sort((a, b) => b - a).slice(0, 200),
+    first_message_date: firsts.length && lasts.length ? firsts[0].slice(0, 10) : null,
+    last_message_date: firsts.length && lasts.length ? lasts[lasts.length - 1].slice(0, 10) : null,
+  };
   const excluded = Object.entries(p.excluded_reason_counts).map(([r, n]) => `${n} ${r.replaceAll("_", " ")}`);
   if (p.n_unparsed_lines)
     excluded.push(`${p.n_unparsed_lines} line${p.n_unparsed_lines === 1 ? "" : "s"} not read (system notices or unreadable)`);
@@ -393,6 +461,7 @@ export function fileFromPreview(
     added: addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
     accounts: all.filter((a) => a.messages >= minQ),
     smallAccounts: all.some((a) => a.messages < minQ) ? all.filter((a) => a.messages < minQ) : undefined,
+    facts,
   };
 }
 

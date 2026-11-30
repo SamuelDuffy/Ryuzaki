@@ -12,6 +12,8 @@ import type {
   ParsePreviewResponse,
   PlanRequest,
   PlanResponse,
+  DescribeRequest,
+  DescribeResponse,
   ProfileRules,
   ReportResponse,
 } from "./types";
@@ -31,6 +33,10 @@ export interface ApiClient {
   /** Ask the local assistant to PROPOSE an action (never runs it). Sends only the request and
    *  file and account names. 503 `agent_unavailable` when no local assistant is configured. */
   plan(input: PlanRequest): Promise<PlanResponse>;
+  /** One sentence about a file from its facts only (counts, dates, format; no names). The API
+   *  checks it and returns a template sentence (`source: "template"`) if it fails. 503
+   *  `agent_unavailable` when no local assistant is configured. */
+  describe(input: DescribeRequest): Promise<DescribeResponse>;
   /** Saved cases on this machine (files, choices, notes; deleted at `delete_after`). */
   listCases(): Promise<CaseSummary[]>;
   createCase(input: CaseCreateRequest): Promise<CaseResponse>;
@@ -180,6 +186,10 @@ export class HttpApiClient implements ApiClient {
 
   plan(input: PlanRequest): Promise<PlanResponse> {
     return this.request("POST", "/v1/plan", { request: input.request, files: input.files });
+  }
+
+  describe(input: DescribeRequest): Promise<DescribeResponse> {
+    return this.request("POST", "/v1/describe", { facts: input.facts });
   }
 
   async listCases(): Promise<CaseSummary[]> {
