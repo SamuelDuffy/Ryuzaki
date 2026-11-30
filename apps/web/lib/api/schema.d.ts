@@ -492,6 +492,7 @@ export interface components {
             };
             /** Speakers */
             speakers: components["schemas"]["SpeakerSummary"][];
+            register_check: components["schemas"]["RegisterVerdict"];
             /** Warnings */
             warnings: string[];
         };
@@ -584,6 +585,37 @@ export interface components {
             bands: components["schemas"]["SizeBandRules"][];
         };
         /**
+         * RegisterVerdict
+         * @description The deployed register gate's reading of one message collection (a whole file, or one
+         *     speaker in it). No text is returned. A comparison runs the gate again on the chosen
+         *     speaker of each side and also checks that both sides are the same kind of writing.
+         */
+        RegisterVerdict: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "detected" | "unknown" | "unavailable";
+            /** Writing Register */
+            writing_register: string | null;
+            /** Supported */
+            supported: boolean | null;
+            /** Reason */
+            reason: ("too_few_messages" | "no_register_gate") | null;
+            /** Gate Score */
+            gate_score: number | null;
+            /** Gate Score Semantics */
+            gate_score_semantics: "uncalibrated_classifier_output" | null;
+            /** N Messages */
+            n_messages: number;
+            /** Min Messages */
+            min_messages: number;
+            /** Model Profile */
+            model_profile: string | null;
+            /** Gate Version */
+            gate_version: string | null;
+        };
+        /**
          * ReportResponse
          * @description Job metadata around the shared ComparisonReport contract.
          */
@@ -646,6 +678,7 @@ export interface components {
             first_message_utc?: string | null;
             /** Last Message Utc */
             last_message_utc?: string | null;
+            register_check: components["schemas"]["RegisterVerdict"];
         };
         /**
          * StyleFeature

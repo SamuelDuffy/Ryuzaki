@@ -533,7 +533,7 @@ export function CaseWorkspace() {
                 {file.origin === "upload" && file.register !== "none" ? (
                   <span className={s.factNote}>
                     {" "}
-                    (guessed from the format; checked when you compare)
+                    ({file.registerNote ?? "guessed from the format; checked when you compare"})
                   </span>
                 ) : (
                   reg.examples && (

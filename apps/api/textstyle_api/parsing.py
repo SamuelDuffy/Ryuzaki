@@ -155,6 +155,18 @@ def preview(parsed: ParseResult) -> Preview:
     )
 
 
+def eligible_texts(parsed: ParseResult) -> dict[str, list[str]]:
+    """Eligible message texts per exact speaker name, in file order: the same texts
+    `prepare_side` gives the comparison (core `classify`, default eligibility). For the
+    register gate only; never returned, logged or stored."""
+    out: dict[str, list[str]] = {}
+    for raw in parsed.messages:
+        result = classify(raw.text, raw.speaker)
+        if result.reason is None:
+            out.setdefault(raw.speaker, []).append(result.text)
+    return out
+
+
 def has_speaker(parsed: ParseResult, speaker: str) -> bool:
     return any(m.speaker == speaker for m in parsed.messages)
 

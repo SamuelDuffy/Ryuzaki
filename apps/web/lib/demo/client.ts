@@ -9,6 +9,7 @@ import type {
   JobStatus,
   ModelsResponse,
   ParsePreviewResponse,
+  RegisterVerdict,
   ProfileRules,
   QualityReport,
   ReportResponse,
@@ -84,6 +85,19 @@ export class DemoApiClient implements ApiClient {
       counts.set(m.speaker, c);
     }
     const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    // Demo mode has no deployed profile, so no register gate: say so, never guess.
+    const noGate = (n: number): RegisterVerdict => ({
+      status: "unavailable",
+      writing_register: null,
+      supported: null,
+      reason: "no_register_gate",
+      gate_score: null,
+      gate_score_semantics: null,
+      n_messages: n,
+      min_messages: 5,
+      model_profile: null,
+      gate_version: null,
+    });
     return {
       format: demoFile.filename.endsWith(".json") ? "json" : "txt",
       parser_version: "demo-fixture-parser-0",
@@ -93,8 +107,9 @@ export class DemoApiClient implements ApiClient {
       n_unparsed_lines: 0,
       excluded_reason_counts: {},
       speakers: [...counts]
-        .map(([speaker, c]) => ({ speaker, n_messages: c.n, n_tokens: c.t }))
+        .map(([speaker, c]) => ({ speaker, n_messages: c.n, n_tokens: c.t, register_check: noGate(c.n) }))
         .sort((x, y) => y.n_messages - x.n_messages || x.speaker.localeCompare(y.speaker)),
+      register_check: noGate(messages.length),
       warnings: ["DEMO FIXTURE: parsed in this browser; nothing was sent to the API."],
     };
   }

@@ -7,7 +7,7 @@
  * They are configuration, not metrics: no error rate is shown here.
  */
 
-export type Register = "chat" | "email" | "sms" | "forum" | "essay" | "none";
+export type Register = "chat" | "email" | "sms" | "forum" | "essay" | "other" | "none";
 
 export interface RegisterInfo {
   label: string;
@@ -34,6 +34,7 @@ export const REGISTERS: Record<Register, RegisterInfo> = {
     calibration: "Measured on Reddit users. A result says how this pair compares with the differences between those users; other forums may behave differently.",
   },
   essay: { label: "Long-form prose", examples: "documents, statements", calibration: "None for this kind of writing." },
+  other: { label: "Another kind of writing", examples: "", calibration: "None for this kind of writing." },
   none: { label: "Unknown", examples: "", calibration: "None until the file is imported." },
 };
 
@@ -85,6 +86,8 @@ export const DEMO_RULES: WsRules = {
 /** The API's register names (irc = chat) to the workspace's. */
 const API_REGISTER: Record<string, Register> = { irc: "chat", sms: "sms", email: "email", forum: "forum" };
 export const WS_TO_API_REGISTER: Partial<Record<Register, string>> = { chat: "irc", sms: "sms", email: "email", forum: "forum" };
+/** Every register the API's register gate can name, to the workspace's (uncalibrated ones too). */
+const GATE_REGISTER: Record<string, Register> = { ...API_REGISTER, essay: "essay", wiki_article: "essay", wiki_talk: "other" };
 
 /** Rules as served by GET /v1/models/{profile}/rules. */
 export function rulesFromProfile(p: {
@@ -131,9 +134,13 @@ export interface CaseFile {
   sha256: string;
   added: string;
   accounts: Account[];
-  /** "fixture": synthetic demo data. "upload": read by the API; the register is only a guess
-   *  from the format until the register gate checks it at comparison time. */
+  /** "fixture": synthetic demo data. "upload": read by the API. */
   origin?: "fixture" | "upload";
+  /** Uploads only. "gate": the deployed register gate read the file's writing. "format": the
+   *  gate gave no verdict, so the register is a guess from the file format. */
+  registerSource?: "gate" | "format";
+  /** Uploads only: plain-language note shown next to the kind of writing. */
+  registerNote?: string;
   /** Accounts below the questioned minimum: listed only on request. */
   smallAccounts?: Account[];
   problem?: { title: string; text: string; action: string };
@@ -306,6 +313,34 @@ export interface PreviewLike {
   n_unparsed_lines: number;
   excluded_reason_counts: Record<string, number>;
   speakers: { speaker: string; n_messages: number; first_message_utc?: string | null; last_message_utc?: string | null }[];
+  /** The deployed register gate's reading of the whole file (absent from older APIs). */
+  register_check?: {
+    status: "detected" | "unknown" | "unavailable";
+    writing_register: string | null;
+    reason: string | null;
+    n_messages: number;
+    min_messages: number;
+  };
+}
+
+/** The file's kind of writing: the register gate's verdict when it gave one, else the format's
+ *  guess, labelled as a guess. */
+function registerFor(p: PreviewLike, formatGuess: Register): Pick<CaseFile, "register" | "registerSource" | "registerNote"> {
+  const v = p.register_check;
+  if (v?.status === "detected" && v.writing_register) {
+    return {
+      register: GATE_REGISTER[v.writing_register] ?? "other",
+      registerSource: "gate",
+      registerNote: "read from the writing itself",
+    };
+  }
+  const why =
+    v?.status === "unknown"
+      ? `too few messages to read the writing itself (${v.n_messages} of at least ${v.min_messages})`
+      : v?.status === "unavailable"
+        ? "the writing check isn’t available without the calibrated profile"
+        : "checked when you compare";
+  return { register: formatGuess, registerSource: "format", registerNote: `guessed from the format; ${why}` };
 }
 
 const FORMAT_INFO: Record<string, { label: string; register: Register }> = {
@@ -326,7 +361,8 @@ export function formatBytes(n: number): string {
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-/** Turn an API preview into a file card. Counts and dates are the API's; the register is a guess. */
+/** Turn an API preview into a file card. Counts, dates and the register gate's verdict are the
+ *  API's; without a verdict the register is a format guess (`registerSource: "format"`). */
 export function fileFromPreview(
   id: string,
   name: string,
@@ -335,7 +371,8 @@ export function fileFromPreview(
   rules: WsRules = DEMO_RULES,
 ): CaseFile {
   const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" as Register };
-  const minQ = rules.byRegister[info.register]?.minQuestioned ?? 5;
+  const reg = registerFor(p, info.register);
+  const minQ = rules.byRegister[reg.register]?.minQuestioned ?? 5;
   const all = p.speakers.map((s) => ({ name: s.speaker, messages: s.n_messages }));
   const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
   const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
@@ -348,7 +385,7 @@ export function fileFromPreview(
     name,
     format: info.label,
     size: formatBytes(p.n_bytes),
-    register: info.register,
+    ...reg,
     origin: "upload",
     covers: `${all.length} account${all.length === 1 ? "" : "s"}, ${p.n_messages} messages${span}`,
     cleaning: excluded.length ? `Left out: ${excluded.join(", ")}.` : "Nothing left out.",

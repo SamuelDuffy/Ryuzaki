@@ -41,6 +41,11 @@ from .explain import compare_style, topic_note, topic_overlap
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
 
+REGISTER_GATE_MIN_MESSAGES = 5
+"""Fewest messages the register gate is asked to classify: it was fitted on 5-message windows
+(scripts/register_gate.py; also the smallest questioned size the policy accepts). Below this a
+preview reports the kind of writing as unknown instead of guessing."""
+
 
 def lookup(tables: list[dict[str, Any]], n_known: int, n_questioned: int) -> dict[str, Any] | None:
     """The validated condition to report for a case: the largest known count <= the case's,
@@ -181,6 +186,22 @@ class LuarPipeline:
                 ],
             }
         return out
+
+    def detect_registers(self, sides: Sequence[Sequence[str]]) -> list[tuple[str, float]]:
+        """Per message collection: the register gate's top class and the gate classifier's
+        output for that class (an uncalibrated logistic-regression class share, not a
+        probability that the text is that kind of writing). The same gate call the comparison
+        makes on each side; nothing here is logged or kept."""
+        if not sides:
+            return []
+        gate = self.bundle["register_gate"]
+        proba = gate.predict_proba([list(texts) for texts in sides])
+        classes = gate.classes
+        return [(str(classes[int(p.argmax())]), float(p.max())) for p in proba]
+
+    def calibrated_registers(self) -> set[str]:
+        """Kinds of writing this profile has a calibrated policy for."""
+        return set(self.bundle.get("policies", {}))
 
     def _report(
         self,

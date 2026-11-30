@@ -36,6 +36,42 @@ test("workspace mock: opens empty, checks gate Compare, follows the size rules",
   await expect(page.getByText("Can’t be compared", { exact: true })).toBeVisible();
 });
 
+/** A RegisterVerdict as POST /v1/parse-preview returns it (null register = too few messages). */
+function gateVerdict(register: string | null, n: number, supported = true) {
+  return register
+    ? { status: "detected", writing_register: register, supported, reason: null, gate_score: 0.9, gate_score_semantics: "uncalibrated_classifier_output", n_messages: n, min_messages: 5, model_profile: "luar", gate_version: "register-gate-1" }
+    : { status: "unknown", writing_register: null, supported: null, reason: "too_few_messages", gate_score: null, gate_score_semantics: null, n_messages: n, min_messages: 5, model_profile: "luar", gate_version: "register-gate-1" };
+}
+
+// The kind of writing comes from the register gate, not the format, when the gate gives one.
+test("workspace mock: an added file's kind of writing comes from the register gate", async ({ page }) => {
+  await page.route("**/v1/parse-preview", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        format: "whatsapp", // the format alone would say text messages
+        parser_version: "test",
+        sha256: "ef".repeat(32),
+        n_bytes: 1024,
+        n_messages: 40,
+        n_unparsed_lines: 0,
+        excluded_reason_counts: {},
+        speakers: [{ speaker: "Cy Moss", n_messages: 40, n_tokens: 400, register_check: gateVerdict("irc", 40) }],
+        register_check: gateVerdict("irc", 40),
+        warnings: [],
+      }),
+    }),
+  );
+  await page.goto("/mock/workspace");
+  await page.locator('input[type="file"]').setInputFiles({ name: "crew.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(page.getByText("Added E7.")).toBeVisible();
+  const detail = page.locator("#file-detail");
+  await expect(detail).toContainText("WhatsApp export");
+  await expect(detail).toContainText("Chat (read from the writing itself)");
+  await expect(detail).not.toContainText("guessed from the format");
+});
+
 // Add files: each file goes to /v1/parse-preview; the card shows the API's counts, never text.
 test("workspace mock: added files become cards from the preview API", async ({ page }) => {
   await page.route("**/v1/parse-preview", async (route) => {
@@ -54,6 +90,7 @@ test("workspace mock: added files become cards from the preview API", async ({ p
           { speaker: "Ana Vale", n_messages: 22, n_tokens: 300, first_message_utc: "2021-01-01T09:00:00Z", last_message_utc: "2021-02-01T09:00:00Z" },
           { speaker: "Ben Ruiz", n_messages: 8, n_tokens: 90, first_message_utc: "2021-01-02T09:00:00Z", last_message_utc: "2021-01-20T09:00:00Z" },
         ],
+        register_check: gateVerdict(null, 3),
         warnings: [],
       }),
     });
@@ -63,7 +100,7 @@ test("workspace mock: added files become cards from the preview API", async ({ p
   await expect(page.getByText("Added E7.")).toBeVisible();
   const detail = page.locator("#file-detail");
   await expect(detail).toContainText("WhatsApp export");
-  await expect(detail).toContainText("guessed from the format");
+  await expect(detail).toContainText("guessed from the format; too few messages to read the writing itself (3 of at least 5)");
   await expect(detail).toContainText("2 accounts, 30 messages, 1 Jan 2021 to 1 Feb 2021");
   await expect(detail).toContainText("abab abab abab abab");
   await expect(page.getByRole("button", { name: "Use Ana Vale as known writing" })).toBeEnabled();
@@ -96,7 +133,7 @@ test("workspace: compare two uploaded files with the calibrated profile", async 
       });
     if (path === "/v1/parse-preview") {
       const name = Object.keys(speakers).find((n) => body.includes(n)) ?? "";
-      return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: 40, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: speakers[name].map((s) => ({ ...s, n_tokens: 100 })), warnings: [] });
+      return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: 40, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: speakers[name].map((s) => ({ ...s, n_tokens: 100, register_check: gateVerdict("sms", s.n_messages) })), register_check: gateVerdict("sms", 40), warnings: [] });
     }
     if (path === "/v1/comparisons")
       return ok({ job_id: "job-ws", status: "COMPLETED", stages_completed: [], model_profile: "luar", model_version: "x", created_at: "2026-11-29T00:00:00Z", expires_at: "2026-11-29T01:00:00Z", warnings: [] }, 201);
