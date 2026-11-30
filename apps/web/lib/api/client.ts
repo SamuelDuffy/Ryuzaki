@@ -1,4 +1,9 @@
 import type {
+  CaseCreateRequest,
+  CaseFileOut,
+  CaseResponse,
+  CaseSummary,
+  CaseUpdateRequest,
   ComparisonInput,
   ErrorResponse,
   JobState,
@@ -21,6 +26,18 @@ export interface ApiClient {
   getStatus(jobId: string): Promise<JobStatus>;
   getReport(jobId: string): Promise<ReportResponse>;
   deleteComparison(jobId: string): Promise<void>;
+  /** Saved cases on this machine (files, choices, notes; deleted at `delete_after`). */
+  listCases(): Promise<CaseSummary[]>;
+  createCase(input: CaseCreateRequest): Promise<CaseResponse>;
+  getCase(caseId: string): Promise<CaseResponse>;
+  /** Only the fields given change; `known`/`questioned: null` clear that side. */
+  updateCase(caseId: string, changes: CaseUpdateRequest): Promise<CaseResponse>;
+  deleteCase(caseId: string): Promise<void>;
+  /** Stores the file's bytes in the case under `fileId` (an exhibit label like "E7"). */
+  addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut>;
+  /** The stored bytes as a File (same name), ready to send to a comparison. */
+  getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File>;
+  deleteCaseFile(caseId: string, fileId: string): Promise<void>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -69,11 +86,17 @@ function isErrorResponse(x: unknown): x is ErrorResponse {
 export class HttpApiClient implements ApiClient {
   constructor(private readonly baseUrl: string = apiBaseUrl()) {}
 
-  private async request<T>(method: string, path: string, body?: FormData): Promise<T> {
+  private async request<T>(method: string, path: string, body?: FormData | object, raw = false): Promise<T> {
     let res: Response;
+    const json = body !== undefined && !(body instanceof FormData);
     try {
       // The session is an HttpOnly cookie (textstyle_session), so every call sends credentials.
-      res = await fetch(`${this.baseUrl}${path}`, { method, body, credentials: "include" });
+      res = await fetch(`${this.baseUrl}${path}`, {
+        method,
+        body: json ? JSON.stringify(body) : (body as FormData | undefined),
+        headers: json ? { "Content-Type": "application/json" } : undefined,
+        credentials: "include",
+      });
     } catch {
       throw new ApiError(0, `Could not reach the API at ${this.baseUrl}.`);
     }
@@ -92,6 +115,7 @@ export class HttpApiClient implements ApiClient {
       throw new ApiError(res.status, `API error ${res.status} ${res.statusText}`.trim(), null, headerId);
     }
     if (res.status === 204) return undefined as T;
+    if (raw) return (await res.blob()) as T;
     return (await res.json()) as T;
   }
 
@@ -147,5 +171,46 @@ export class HttpApiClient implements ApiClient {
 
   deleteComparison(jobId: string): Promise<void> {
     return this.request("DELETE", `/v1/comparisons/${encodeURIComponent(jobId)}`);
+  }
+
+  async listCases(): Promise<CaseSummary[]> {
+    return (await this.request<{ cases: CaseSummary[] }>("GET", "/v1/cases")).cases;
+  }
+
+  createCase(input: CaseCreateRequest): Promise<CaseResponse> {
+    return this.request("POST", "/v1/cases", input);
+  }
+
+  getCase(caseId: string): Promise<CaseResponse> {
+    return this.request("GET", `/v1/cases/${encodeURIComponent(caseId)}`);
+  }
+
+  updateCase(caseId: string, changes: CaseUpdateRequest): Promise<CaseResponse> {
+    return this.request("PATCH", `/v1/cases/${encodeURIComponent(caseId)}`, changes);
+  }
+
+  deleteCase(caseId: string): Promise<void> {
+    return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}`);
+  }
+
+  addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut> {
+    const form = new FormData();
+    form.append("file", file);
+    if (fileId) form.append("file_id", fileId);
+    return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/files`, form);
+  }
+
+  async getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File> {
+    const blob = await this.request<Blob>(
+      "GET",
+      `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(file.file_id)}/content`,
+      undefined,
+      true,
+    );
+    return new File([blob], file.filename, { type: "application/octet-stream" });
+  }
+
+  deleteCaseFile(caseId: string, fileId: string): Promise<void> {
+    return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}`);
   }
 }

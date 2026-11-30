@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from textstyle_core.quality import QualityConfig
 
 Clock = Callable[[], datetime]
+
+CASES_DIR_ENV = "TEXTSTYLE_CASES_DIR"
+# apps/api/textstyle_api/settings.py -> repo root; data/ is gitignored (CLAUDE.md rule 4).
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def default_cases_dir() -> Path:
+    env = os.environ.get(CASES_DIR_ENV)
+    return Path(env) if env else _REPO_ROOT / "data" / "cases"
 
 
 def utc_now() -> datetime:
@@ -37,6 +48,12 @@ class Settings:
             blocking_warnings=frozenset({"very_few_messages"}),
         )
     )
+
+    # Saved cases (F3): uploaded bytes and case metadata on this machine, deleted at the deadline.
+    cases_dir: Path = field(default_factory=default_cases_dir)
+    case_retention_days: int = 30
+    max_case_retention_days: int = 365
+    max_case_files: int = 100
 
     @property
     def max_request_bytes(self) -> int:

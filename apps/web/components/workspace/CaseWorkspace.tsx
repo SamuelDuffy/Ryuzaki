@@ -27,6 +27,7 @@ import {
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
 import s from "./workspace.module.css";
+import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 
 type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
@@ -116,6 +117,7 @@ export function CaseWorkspace() {
   const uploads = useRef(new Map<string, File>());
   const [rules, setRules] = useState<WsRules>(DEMO_RULES);
   const [comparing, setComparing] = useState(false);
+  const saved = useSavedCase({ uploads, known, questioned, rules, setFiles, setKnown, setQuestioned, setSelected });
 
   // Rules come from the deployed profile; the demo copy is used only if the service is off.
   useEffect(() => {
@@ -209,7 +211,7 @@ export function CaseWorkspace() {
     setStatus(
       `Reading ${chosen.length} file${chosen.length === 1 ? "" : "s"}…`,
     );
-    let next = files.length;
+    let next = nextExhibitNumber(files);
     const added: CaseFile[] = [];
     for (const f of chosen) {
       const id = `E${++next}`;
@@ -218,6 +220,7 @@ export function CaseWorkspace() {
         const p = await clientFor("live").parsePreview(f);
         added.push(fileFromPreview(id, f.name, p, now, rules));
         uploads.current.set(id, f);
+        saved.fileAdded(id, f);
       } catch (err) {
         added.push(
           unreadableFile(
@@ -366,6 +369,7 @@ export function CaseWorkspace() {
           </button>
         </div>
       </header>
+      <CaseBar c={saved} />
 
       <main id="main" className={s.body}>
         <section aria-labelledby="q-title" className={s.question}>

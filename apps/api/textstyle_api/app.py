@@ -14,6 +14,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from .agent_plan import Extractor, extractor_from_env, plan_router
 from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
+from .cases import CaseStore, cases_router
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
 from .request_id import RequestIdMiddleware, current_request_id
@@ -98,11 +99,15 @@ def create_app(
         audit=audit if audit is not None else AuditLog.from_env(clock),
         code_version=os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}",
     )
+    # Saved cases on this machine; anything past its retention deadline is deleted now.
+    app.state.cases = CaseStore(settings.cases_dir, clock, app.state.services.audit)
+    app.state.cases.purge_expired()
     # Local plan agent (optional): injected in tests, else from TEXTSTYLE_AGENT_URL.
     app.state.extractor = extractor if extractor is not None else extractor_from_env()
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
+    app.include_router(cases_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)
@@ -112,7 +117,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
         allow_credentials=True,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID", "Location"],
     )
