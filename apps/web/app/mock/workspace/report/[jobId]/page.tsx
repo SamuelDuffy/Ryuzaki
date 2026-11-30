@@ -25,6 +25,7 @@ export default async function WorkspaceReportPage({
       jobId={decodeURIComponent(jobId)}
       knownExhibit={exhibit(q.known)}
       questionedExhibit={exhibit(q.questioned)}
+      caseId={typeof q.case === "string" && /^[0-9a-f]{32}$/.test(q.case) ? q.case : null}
     />
   );
 }

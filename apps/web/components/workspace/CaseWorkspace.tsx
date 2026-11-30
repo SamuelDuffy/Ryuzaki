@@ -270,8 +270,10 @@ export function CaseWorkspace() {
         file_b: fileQ,
         speaker_b: Q.account.name,
         model_profile: rules.profile,
+        case_id: saved.saved?.case_id,
       });
-      router.push(`/mock/workspace/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}`);
+      const back = saved.saved ? `&case=${saved.saved.case_id}` : "";
+      router.push(`/mock/workspace/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
     } catch (err) {
       setStatus(errorText(err, "The comparison could not be run. Is the Ryuzaki service running?"));
       setComparing(false);
@@ -476,9 +478,11 @@ export function CaseWorkspace() {
           files={files}
           rules={rules}
           client={clientFor("live")}
+          caseId={saved.saved?.case_id}
           onApprove={(k, q) => {
             setKnown(k);
             setQuestioned(q);
+            saved.planApproved(k, q);
             setStatus(`Plan approved: ${q.account} questioned, ${k.account} known. Press Compare when ready.`);
           }}
         />

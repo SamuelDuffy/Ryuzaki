@@ -138,11 +138,14 @@ export function AgentPanel({
   files,
   rules,
   client,
+  caseId,
   onApprove,
 }: {
   files: CaseFile[];
   rules: WsRules;
   client: ApiClient;
+  /** Saved case to record proposals against (audit trail, hashes only). */
+  caseId?: string;
   /** Fill the question bar with the approved sides. Must not run a comparison. */
   onApprove: (known: SideRef, questioned: SideRef) => void;
 }) {
@@ -177,7 +180,7 @@ export function AgentPanel({
     setAsking(true);
     let res: PlanResponse;
     try {
-      res = await client.plan({ request: request.trim(), files: fileMap });
+      res = await client.plan({ request: request.trim(), files: fileMap, ...(caseId ? { case_id: caseId } : {}) });
     } catch (err) {
       setAsking(false);
       if (err instanceof ApiError && (err.code === "agent_unavailable" || err.status === 503))

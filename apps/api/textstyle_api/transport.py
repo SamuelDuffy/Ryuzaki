@@ -285,3 +285,60 @@ class CaseUpdateRequest(_In):
     known: CaseChoice | None = None
     questioned: CaseChoice | None = None
     retention_days: int | None = Field(default=None, ge=1)
+
+
+# --- Case history and plan approvals (F8) ------------------------------------------------------
+# The history is read back from the audit trail: ids, hashes, counts and times only. Names,
+# notes, filenames and message text are never in an event (the trail holds names as SHA-256
+# only, and the history does not return even those).
+
+CaseEventName = Literal[
+    "case_created",
+    "case_file_added",
+    "case_updated",
+    "case_file_deleted",
+    "plan_proposed",
+    "plan_approved",
+    "comparison_started",
+    "report_exported",
+    "comparison_deleted",
+]
+
+
+class CaseEvent(_Out):
+    seq: int
+    """Position in the audit trail (hash-chained)."""
+    time: datetime
+    event: CaseEventName
+    entry_sha256: str
+    file_id: str | None = None
+    file_sha256: str | None = None
+    file_bytes: int | None = None
+    format: str | None = None
+    changed: list[str] | None = None
+    """case_updated: names of the fields that changed (never their values)."""
+    retention_days: int | None = None
+    delete_after: datetime | None = None
+    tool: str | None = None
+    """plan_proposed / plan_approved: the proposed or approved action."""
+    known_file_id: str | None = None
+    questioned_file_id: str | None = None
+    job_id: str | None = None
+    """comparison_started, and report exports / deletions of comparisons started from the case."""
+    decision: str | None = None
+
+
+class CaseHistoryResponse(_Out):
+    case_id: str
+    events: list[CaseEvent]
+    """Oldest first."""
+    audit_persistent: bool
+    """False = the trail is kept in memory only and is lost when the service stops."""
+
+
+class PlanApprovalRequest(_In):
+    """The examiner approved the assistant's proposal (possibly after editing it)."""
+
+    tool: Literal["compare_accounts"]
+    known: CaseChoice
+    questioned: CaseChoice

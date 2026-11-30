@@ -5,6 +5,7 @@ import { errorText } from "@/lib/api/client";
 import type { CaseChoice, CaseResponse, CaseSummary } from "@/lib/api/types";
 import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
 import { clientFor } from "@/lib/mode";
+import { CaseHistory } from "./CaseHistory";
 import s from "./workspace.module.css";
 import b from "./CaseBar.module.css";
 
@@ -16,6 +17,7 @@ export function nextExhibitNumber(files: { id: string }[]): number {
 type SaveState = "off" | "unsaved" | "saving" | "saved" | "error";
 
 const RETENTION = [7, 30, 90, 365] as const;
+const CASE_ID = /^[0-9a-f]{32}$/;
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -149,6 +151,35 @@ export function useSavedCase(w: {
     }
   };
 
+  // "Back to the case" from a report links here with ?case=<id>: reopen that saved case once.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    const url = new URL(window.location.href);
+    const id = url.searchParams.get("case");
+    if (!id) return;
+    url.searchParams.delete("case");
+    window.history.replaceState(window.history.state, "", url);
+    if (CASE_ID.test(id)) void open(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on first render
+  }, []);
+
+  /** Record the examiner's approval of an assistant proposal in the open case's history. */
+  const planApproved = (known: SideRef, questioned: SideRef) => {
+    if (!saved) return;
+    const caseId = saved.case_id;
+    void write(
+      () =>
+        clientFor("live").approvePlan(caseId, {
+          tool: "compare_accounts",
+          known: { file_id: known.fileId, account: known.account },
+          questioned: { file_id: questioned.fileId, account: questioned.account },
+        }),
+      "The approval could not be recorded in the case history.",
+    );
+  };
+
   const remove = async () => {
     if (!saved) return;
     try {
@@ -169,7 +200,7 @@ export function useSavedCase(w: {
     void refresh();
   };
 
-  return { saved, state, cases, message, save, open, remove, fileAdded };
+  return { saved, state, cases, message, rules: w.rules, save, open, remove, fileAdded, planApproved };
 }
 
 export type SavedCase = ReturnType<typeof useSavedCase>;
@@ -184,10 +215,16 @@ export function CaseBar({ c }: { c: SavedCase }) {
   const nameInput = useRef<HTMLInputElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
+  const [showHistory, setShowHistory] = useState(false);
 
   useEffect(() => {
     if (confirming) keepButton.current?.focus();
   }, [confirming]);
+
+  useEffect(() => {
+    if (!c.saved) setShowHistory(false);
+  }, [c.saved]);
 
   const saveNow = () => {
     if (!name.trim()) {
@@ -203,6 +240,7 @@ export function CaseBar({ c }: { c: SavedCase }) {
     c.state === "saving" ? "Saving…" : c.state === "error" ? "Not all changes saved" : "Saved on this computer";
 
   return (
+    <>
     <section aria-label="Saved case" className={b.bar}>
       {c.state === "off" ? (
         <p className={b.note}>Saving a case needs the Ryuzaki service running on this computer.</p>
@@ -217,6 +255,16 @@ export function CaseBar({ c }: { c: SavedCase }) {
             Kept until <span className={s.num}>{when(c.saved.delete_after)}</span>, then deleted from this computer
           </span>
           <div className={b.group}>
+            <button
+              type="button"
+              ref={historyButton}
+              className={s.secondary}
+              aria-expanded={showHistory}
+              aria-controls="case-history"
+              onClick={() => setShowHistory(!showHistory)}
+            >
+              Case history
+            </button>
             {confirming ? (
               <>
                 <span className={b.confirm} id="case-delete-q">
@@ -307,5 +355,16 @@ export function CaseBar({ c }: { c: SavedCase }) {
         {hint || c.message}
       </p>
     </section>
+    {showHistory && c.saved && (
+      <CaseHistory
+        saved={c.saved}
+        rules={c.rules}
+        onClose={() => {
+          setShowHistory(false);
+          requestAnimationFrame(() => historyButton.current?.focus());
+        }}
+      />
+    )}
+    </>
   );
 }

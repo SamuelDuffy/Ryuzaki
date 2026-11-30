@@ -298,6 +298,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's audit events (ids, hashes and times only; never names, notes or text) */
+        get: operations["case_history_v1_cases__case_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/plan-approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that the examiner approved an assistant proposal (names stored hashed) */
+        post: operations["approve_plan_v1_cases__case_id__plan_approvals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -342,6 +376,11 @@ export interface components {
              * @description Examiner name, printed on the report for signature.
              */
             examiner?: string | null;
+            /**
+             * Case Id
+             * @description Saved case this comparison is run from (recorded in its history).
+             */
+            case_id?: string | null;
         };
         /** Body_parse_preview_v1_parse_preview_post */
         Body_parse_preview_v1_parse_preview_post: {
@@ -367,6 +406,47 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
+        /** CaseEvent */
+        CaseEvent: {
+            /** Seq */
+            seq: number;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "comparison_started" | "report_exported" | "comparison_deleted";
+            /** Entry Sha256 */
+            entry_sha256: string;
+            /** File Id */
+            file_id?: string | null;
+            /** File Sha256 */
+            file_sha256?: string | null;
+            /** File Bytes */
+            file_bytes?: number | null;
+            /** Format */
+            format?: string | null;
+            /** Changed */
+            changed?: string[] | null;
+            /** Retention Days */
+            retention_days?: number | null;
+            /** Delete After */
+            delete_after?: string | null;
+            /** Tool */
+            tool?: string | null;
+            /** Known File Id */
+            known_file_id?: string | null;
+            /** Questioned File Id */
+            questioned_file_id?: string | null;
+            /** Job Id */
+            job_id?: string | null;
+            /** Decision */
+            decision?: string | null;
+        };
         /** CaseFileOut */
         CaseFileOut: {
             /** File Id */
@@ -384,6 +464,15 @@ export interface components {
         CaseFilesResponse: {
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
+        };
+        /** CaseHistoryResponse */
+        CaseHistoryResponse: {
+            /** Case Id */
+            case_id: string;
+            /** Events */
+            events: components["schemas"]["CaseEvent"][];
+            /** Audit Persistent */
+            audit_persistent: boolean;
         };
         /** CaseListResponse */
         CaseListResponse: {
@@ -776,6 +865,19 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /**
+         * PlanApprovalRequest
+         * @description The examiner approved the assistant's proposal (possibly after editing it).
+         */
+        PlanApprovalRequest: {
+            /**
+             * Tool
+             * @constant
+             */
+            tool: "compare_accounts";
+            known: components["schemas"]["CaseChoice"];
+            questioned: components["schemas"]["CaseChoice"];
+        };
         /** PlanRequest */
         PlanRequest: {
             /** Request */
@@ -787,6 +889,11 @@ export interface components {
             files: {
                 [key: string]: string[];
             };
+            /**
+             * Case Id
+             * @description Saved case to record the proposal against (audit trail, hashes only).
+             */
+            case_id?: string | null;
         };
         /** PlanResponse */
         PlanResponse: {
@@ -1229,6 +1336,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description payload_too_large */
             413: {
                 headers: {
@@ -1477,6 +1593,24 @@ export interface operations {
             };
             /** @description malformed_request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1948,6 +2082,99 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_history_v1_cases__case_id__history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseHistoryResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_plan_v1_cases__case_id__plan_approvals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanApprovalRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEvent"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

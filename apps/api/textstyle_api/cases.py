@@ -19,6 +19,7 @@ Log lines carry ids only.
 
 from __future__ import annotations
 
+import builtins
 import io
 import json
 import logging
@@ -48,13 +49,16 @@ from .transport import (
     CaseChoice,
     CaseChoices,
     CaseCreateRequest,
+    CaseEvent,
     CaseFileOut,
     CaseFilesResponse,
+    CaseHistoryResponse,
     CaseListResponse,
     CaseResponse,
     CaseSummary,
     CaseUpdateRequest,
     ParsePreviewResponse,
+    PlanApprovalRequest,
 )
 
 log = logging.getLogger("textstyle_api.cases")
@@ -63,6 +67,22 @@ CASE_VERSION = "case-v1"
 _CASE_ID = re.compile(CASE_ID_PATTERN)
 _FILE_ID = re.compile(CASE_FILE_ID_PATTERN)
 _SIDES = ("known", "questioned")
+# Audit events that name a case, and those that belong to a comparison started from one.
+_CASE_EVENTS = frozenset(
+    {
+        "case_created",
+        "case_file_added",
+        "case_updated",
+        "case_file_deleted",
+        "plan_proposed",
+        "plan_approved",
+        "comparison_started",
+    }
+)
+_JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
+# What the history returns from an entry: ids, hashes, counts, times. Hashed names stay in the
+# trail; they are not needed to read the history.
+_HISTORY_FIELDS = frozenset(CaseEvent.model_fields)
 
 
 def _iso(t: datetime) -> str:
@@ -288,6 +308,26 @@ class CaseStore:
             self._audit.append("case_updated", case_id=case["case_id"], **fields)
             log.info("case updated case=%s", SafeStr(case["case_id"]))
             return case
+
+    def record(self, case_id: str, event: str, **fields: Any) -> dict[str, Any]:
+        """Append a case event to the audit trail (raises OSError if it cannot be written)."""
+        entry = self._audit.append(event, case_id=case_id, **fields)
+        log.info("case event case=%s event=%s", SafeStr(case_id), SafeStr(event))
+        return entry
+
+    def history(self, case_id: str) -> builtins.list[dict[str, Any]]:
+        """The case's audit events, oldest first, plus exports and deletions of comparisons
+        started from it. Only the fields of `CaseEvent` are kept."""
+        entries = self._audit.entries()
+        mine = [e for e in entries if e.get("case_id") == case_id]
+        jobs = {e["job_id"] for e in mine if e.get("event") == "comparison_started"}
+        out = [
+            e
+            for e in entries
+            if (e.get("case_id") == case_id and e.get("event") in _CASE_EVENTS)
+            or (e.get("event") in _JOB_EVENTS and e.get("job_id") in jobs)
+        ]
+        return [{k: v for k, v in e.items() if k in _HISTORY_FIELDS} for e in out]
 
     def delete(self, case_id: str) -> bool:
         with self._lock:
@@ -555,3 +595,42 @@ def delete_case_file(case_id: CaseIdPath, file_id: FileIdPath, store: Store) -> 
     case = _get(store, case_id)
     if not store.delete_file(case, file_id):
         raise not_found()
+
+
+@cases_router.get(
+    "/{case_id}/history",
+    response_model=CaseHistoryResponse,
+    responses=_ERR,
+    summary="The case's audit events (ids, hashes and times only; never names, notes or text)",
+)
+def case_history(case_id: CaseIdPath, svc: Svc, store: Store) -> CaseHistoryResponse:
+    _get(store, case_id)
+    return CaseHistoryResponse(
+        case_id=case_id,
+        events=[CaseEvent.model_validate(e) for e in store.history(case_id)],
+        audit_persistent=svc.audit.persistent,
+    )
+
+
+@cases_router.post(
+    "/{case_id}/plan-approvals",
+    response_model=CaseEvent,
+    status_code=201,
+    responses=error_responses(400, 404, 500),
+    summary="Record that the examiner approved an assistant proposal (names stored hashed)",
+)
+def approve_plan(case_id: CaseIdPath, body: PlanApprovalRequest, store: Store) -> CaseEvent:
+    _get(store, case_id)
+    try:
+        entry = store.record(
+            case_id,
+            "plan_approved",
+            tool=body.tool,
+            known_file_id=body.known.file_id,
+            questioned_file_id=body.questioned.file_id,
+            known_account_sha256=sha256_hex(body.known.account),
+            questioned_account_sha256=sha256_hex(body.questioned.account),
+        )
+    except OSError:
+        raise _audit_failed() from None
+    return CaseEvent.model_validate({k: v for k, v in entry.items() if k in _HISTORY_FIELDS})

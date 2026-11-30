@@ -96,7 +96,7 @@ def test_openapi_documents_error_schema_not_default_422() -> None:
     spec = json.loads(render_spec())
     assert "HTTPValidationError" not in spec["components"]["schemas"]
     post = spec["paths"]["/v1/comparisons"]["post"]["responses"]
-    assert set(post) == {"201", "400", "413", "415", "422", "500"}
+    assert set(post) == {"201", "400", "404", "413", "415", "422", "500"}
     assert "ComparisonReport" in spec["components"]["schemas"]
 
 
