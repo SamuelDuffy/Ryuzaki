@@ -209,6 +209,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plan-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Skeptical review of a chosen pair: warnings only, never blocks or scores */
+        post: operations["plan_review_v1_plan_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases": {
         parameters: {
             query?: never;
@@ -457,7 +474,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "comparison_started" | "report_exported" | "comparison_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "report_exported" | "comparison_deleted";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -484,6 +501,10 @@ export interface components {
             job_id?: string | null;
             /** Decision */
             decision?: string | null;
+            /** Reviewed */
+            reviewed?: ("proposal" | "question") | null;
+            /** Warning Ids */
+            warning_ids?: string[] | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -967,6 +988,58 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** PlanReviewRequest */
+        PlanReviewRequest: {
+            known: components["schemas"]["ReviewSide"];
+            questioned: components["schemas"]["ReviewSide"];
+            /** Links */
+            links?: components["schemas"]["ReviewLink"][];
+            /** Min Known */
+            min_known?: number | null;
+            /** Min Questioned */
+            min_questioned?: number | null;
+            /**
+             * Phrase
+             * @description Ask the local assistant to order and reword the warnings (it can't add any).
+             * @default false
+             */
+            phrase: boolean;
+            /**
+             * Case Id
+             * @description Saved case to record the review against (exhibit ids and warning ids only).
+             */
+            case_id?: string | null;
+            /**
+             * Source
+             * @description proposal: the assistant's proposed pair. question: the question bar's pair.
+             * @default question
+             * @enum {string}
+             */
+            source: "proposal" | "question";
+        };
+        /** PlanReviewResponse */
+        PlanReviewResponse: {
+            /** Warnings */
+            warnings: components["schemas"]["ReviewWarning"][];
+            /**
+             * Phrasing
+             * @enum {string}
+             */
+            phrasing: "deterministic" | "assistant";
+            /** Phrasing Rejected Because */
+            phrasing_rejected_because?: string[];
+            /**
+             * Blocks Comparison
+             * @default false
+             * @constant
+             */
+            blocks_comparison: false;
+            /**
+             * Note
+             * @default Warnings only: they never block the comparison, change a choice or a score.
+             */
+            note: string;
+        };
         /**
          * ProfileRulesResponse
          * @description The deployed profile's per-register rules, so clients never hard-code them.
@@ -1092,6 +1165,93 @@ export interface components {
             audit_entry_sha256?: string | null;
             /** Code Version */
             code_version?: string | null;
+        };
+        /** ReviewLink */
+        ReviewLink: {
+            a: components["schemas"]["ReviewRef"];
+            b: components["schemas"]["ReviewRef"];
+        };
+        /** ReviewRef */
+        ReviewRef: {
+            /** File Id */
+            file_id: string;
+            /** Account */
+            account: string;
+        };
+        /**
+         * ReviewSide
+         * @description One side of the pair, as the workspace shows it. Structure only, never message text.
+         */
+        ReviewSide: {
+            /** File Id */
+            file_id: string;
+            /** File Name */
+            file_name: string;
+            /** Account */
+            account: string;
+            /** N Messages */
+            n_messages: number;
+            /** First Message Date */
+            first_message_date?: string | null;
+            /** Last Message Date */
+            last_message_date?: string | null;
+            /**
+             * Writing Register
+             * @enum {string}
+             */
+            writing_register: "irc" | "sms" | "email" | "forum" | "essay" | "wiki_article" | "wiki_talk" | "other" | "unknown";
+            /**
+             * Register Checked
+             * @description True when the register gate read the file's writing; false = format guess.
+             */
+            register_checked: boolean;
+            /**
+             * File N Messages
+             * @description Usable messages in the whole file.
+             */
+            file_n_messages?: number | null;
+            /**
+             * File Excluded
+             * @description Messages left out of the file by reason (parse-preview).
+             */
+            file_excluded?: {
+                [key: string]: number;
+            };
+            /**
+             * File Accounts
+             * @description Every account name in the file.
+             */
+            file_accounts?: string[];
+        };
+        /** ReviewWarning */
+        ReviewWarning: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "sides_linked" | "same_file" | "register_mismatch" | "time_gap" | "ai_era" | "heavy_quote_removal" | "shared_or_bot_name" | "name_pattern" | "small_side" | "side_has_links" | "register_unchecked";
+            /**
+             * Check
+             * @description The deterministic check that produced the warning.
+             */
+            check: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "warning" | "note";
+            /** Text */
+            text: string;
+            /**
+             * Action
+             * @description What the examiner could do about it.
+             */
+            action: string;
+            /**
+             * Evidence
+             * @description Artifact paths it rests on.
+             */
+            evidence?: string[];
         };
         /** SampleMessage */
         SampleMessage: {
@@ -1729,6 +1889,57 @@ export interface operations {
             };
             /** @description unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    plan_review_v1_plan_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanReviewResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

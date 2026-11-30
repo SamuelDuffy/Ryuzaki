@@ -313,6 +313,7 @@ CaseEventName = Literal[
     "case_file_deleted",
     "plan_proposed",
     "plan_approved",
+    "plan_reviewed",
     "comparison_started",
     "report_exported",
     "comparison_deleted",
@@ -340,6 +341,10 @@ class CaseEvent(_Out):
     job_id: str | None = None
     """comparison_started, and report exports / deletions of comparisons started from the case."""
     decision: str | None = None
+    reviewed: Literal["proposal", "question"] | None = None
+    """plan_reviewed (A7): the assistant's proposed pair, or the pair in the question bar."""
+    warning_ids: list[str] | None = None
+    """plan_reviewed (A7): ids of the reviewer's warnings (never their text or any name)."""
 
 
 class CaseHistoryResponse(_Out):

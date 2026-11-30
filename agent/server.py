@@ -9,8 +9,11 @@ questioned, files). It never resolves names, chooses actions or runs anything: t
 approves the plan. POST /describe {"facts": {...}} returns {"sentence": str}: one sentence about a
 case file written from its facts only (format, counts, dates, kind of writing; no names, no
 message text). The API (textstyle_api.agent_describe) checks the sentence deterministically and
-falls back to a template when it fails. Model: Qwen2.5-7B-Instruct-4bit (Apache-2.0), chosen in
-X15 (87% on a held-out set, 0 unsafe calls). No network calls, no paid API.
+falls back to a template when it fails. POST /review {"warnings": [{id, text, action}]} returns
+{"review": {"order": [ids], "texts": {id: text}}}: the skeptical reviewer's deterministic
+warnings (A7), reordered and reworded only; the API (textstyle_api.agent_review) rejects any
+answer that adds a warning, a number or a likelihood claim. Model: Qwen2.5-7B-Instruct-4bit
+(Apache-2.0), chosen in X15 (87% on a held-out set, 0 unsafe calls). No network calls, no paid API.
 """
 
 from __future__ import annotations
@@ -48,6 +51,16 @@ DESCRIBE_PROMPT = (
     "durations or percentages). Say nothing about who wrote the messages, their style or tone, "
     "or how likely anything is. Output the sentence only."
 )
+MAX_REVIEW_CHARS = 8000
+REVIEW_PROMPT = (
+    "You help a forensic examiner read warnings about a planned writing comparison. The "
+    "warnings come from fixed checks and are given as JSON. Put them in the order the examiner "
+    "should read them (most important first) and reword each one in plain, short English. Keep "
+    "every fact, number and exhibit id (E1, E2, ...) exactly; add no new facts, numbers, "
+    "warnings or advice. Never say how likely anything is, never say who wrote anything, and "
+    "never say a warning can be ignored. Reply with ONE JSON object and nothing else: "
+    '{"order": [warning ids], "texts": {warning id: reworded text}}.'
+)
 
 
 class Extractor:
@@ -71,6 +84,16 @@ class Extractor:
         """One sentence from the file's facts. Unchecked here: the API validates it."""
         user = f"Facts: {json.dumps(facts, sort_keys=True)}"
         return self._chat(DESCRIBE_PROMPT, user, max_tokens=80).strip()
+
+    def review(self, warnings: list[dict[str, Any]]) -> dict[str, Any]:
+        """Order and rewording of the reviewer's warnings. Unchecked here: the API validates
+        it and keeps the deterministic warnings when anything fails."""
+        user = f"Warnings: {json.dumps(warnings, sort_keys=True)}"
+        out = self._chat(REVIEW_PROMPT, user, max_tokens=600)
+        try:
+            return tools.parse(out)
+        except (ValueError, json.JSONDecodeError):
+            return {}
 
     def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
         user = f"Files in the case: {sorted(files)}\nRequest: {request}"
@@ -103,9 +126,27 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
                 return
             self._send(200, {"sentence": extract.describe(facts), "model": extract.name})
 
+        def _review(self) -> None:
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                warnings = json.loads(self.rfile.read(min(n, 64_000)))["warnings"]
+                if (
+                    not isinstance(warnings, list)
+                    or not all(isinstance(w, dict) for w in warnings)
+                    or len(json.dumps(warnings)) > MAX_REVIEW_CHARS
+                ):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                self._send(400, {"error": "expected {warnings: [{...}]} (<= 8000 chars)"})
+                return
+            self._send(200, {"review": extract.review(warnings), "model": extract.name})
+
         def do_POST(self) -> None:
             if self.path == "/describe":
                 self._describe()
+                return
+            if self.path == "/review":
+                self._review()
                 return
             if self.path != "/extract":
                 self._send(404, {"error": "not found"})
@@ -139,7 +180,7 @@ def main() -> None:
     ap.add_argument("--model", choices=sorted(MODELS), default="7b")
     a = ap.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Extractor(a.model)))
-    print(f"agent server on http://127.0.0.1:{a.port}/extract and /describe", flush=True)
+    print(f"agent server on http://127.0.0.1:{a.port}/extract, /describe and /review", flush=True)
     server.serve_forever()
 
 

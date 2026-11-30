@@ -121,6 +121,9 @@ export function rulerMarks(r: RegisterRule | undefined): number[] {
 export interface Account {
   name: string;
   messages: number;
+  /** Uploads only: dates (YYYY-MM-DD, UTC) of the account's first and last usable message. */
+  first?: string;
+  last?: string;
 }
 
 export interface CaseFile {
@@ -146,6 +149,8 @@ export interface CaseFile {
   problem?: { title: string; text: string; action: string };
   /** Uploads only: the facts the local assistant may describe (counts and dates, no names). */
   facts?: FileFacts;
+  /** Uploads only: messages left out of the whole file, by reason (parse-preview counts). */
+  excluded?: Record<string, number>;
 }
 
 /** The body of POST /v1/describe: what the card already shows, as counts. No account names,
@@ -431,7 +436,12 @@ export function fileFromPreview(
   const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" as Register };
   const reg = registerFor(p, info.register);
   const minQ = rules.byRegister[reg.register]?.minQuestioned ?? 5;
-  const all = p.speakers.map((s) => ({ name: s.speaker, messages: s.n_messages }));
+  const all: Account[] = p.speakers.map((s) => ({
+    name: s.speaker,
+    messages: s.n_messages,
+    ...(s.first_message_utc ? { first: s.first_message_utc.slice(0, 10) } : {}),
+    ...(s.last_message_utc ? { last: s.last_message_utc.slice(0, 10) } : {}),
+  }));
   const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
   const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
   const span = firsts.length && lasts.length ? `, ${day(firsts[0])} to ${day(lasts[lasts.length - 1])}` : "";
@@ -462,6 +472,7 @@ export function fileFromPreview(
     accounts: all.filter((a) => a.messages >= minQ),
     smallAccounts: all.some((a) => a.messages < minQ) ? all.filter((a) => a.messages < minQ) : undefined,
     facts,
+    excluded: { ...p.excluded_reason_counts },
   };
 }
 

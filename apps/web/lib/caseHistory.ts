@@ -22,6 +22,21 @@ const PROPOSED: Record<string, string> = {
   ask_clarification: "The assistant asked for more information",
 };
 
+/** The skeptical reviewer's warning ids (A7), in a few plain words each. */
+const REVIEW_WARNING: Record<string, string> = {
+  sides_linked: "sides linked as one person",
+  same_file: "both sides from one conversation",
+  register_mismatch: "different kinds of writing",
+  time_gap: "long time between the sides",
+  ai_era: "only one side after AI assistants",
+  heavy_quote_removal: "much quoted text removed",
+  shared_or_bot_name: "shared or bot-like account",
+  name_pattern: "numbered account names",
+  small_side: "close to the minimum size",
+  side_has_links: "a side has linked accounts",
+  register_unchecked: "kind of writing guessed from the format",
+};
+
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -62,6 +77,17 @@ export function describeEvent(e: CaseEvent): string {
       return e.questioned_file_id && e.known_file_id
         ? `You approved the assistant’s proposal: questioned writing in ${e.questioned_file_id}, known writing in ${e.known_file_id}`
         : "You approved the assistant’s proposal";
+    case "plan_reviewed": {
+      const what = e.reviewed === "proposal" ? "the assistant’s proposal" : "the question";
+      const where =
+        e.questioned_file_id && e.known_file_id
+          ? ` (questioned writing in ${e.questioned_file_id}, known writing in ${e.known_file_id})`
+          : "";
+      const ids = e.warning_ids ?? [];
+      return `The reviewer checked ${what}${where}: ${
+        ids.length ? `${plural(ids.length, "warning")}, ${ids.map((i) => REVIEW_WARNING[i] ?? i).join("; ")}` : "no warnings"
+      }`;
+    }
     case "comparison_started": {
       const d = e.decision && e.decision in DECISION_DISPLAY ? DECISION_DISPLAY[e.decision as keyof typeof DECISION_DISPLAY].title : null;
       return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}`;

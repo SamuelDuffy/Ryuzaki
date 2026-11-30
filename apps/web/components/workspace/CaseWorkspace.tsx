@@ -31,6 +31,8 @@ import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { FileDescription, useFileDescriptions } from "./FileDescription";
+import { ReviewItems, usePlanReview } from "./ReviewWarnings";
+import { reviewRequest } from "@/lib/review";
 import { AliasPanel } from "./AliasPanel";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
@@ -144,6 +146,10 @@ export function CaseWorkspace() {
 
   const described = useFileDescriptions(files, clientFor("live"));
   const checks = checkPair(known, questioned, files, rules);
+  const reviewed = usePlanReview(
+    reviewRequest(known, questioned, files, rules, links, { source: "question", caseId: saved.saved?.case_id }),
+    clientFor("live"),
+  );
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
   const blockReason =
@@ -429,6 +435,7 @@ export function CaseWorkspace() {
                 rules={rules}
                 onPick={(side, ref) => pick(side, ref.fileId, ref.account)}
               />
+              <ReviewItems review={reviewed} lead="Reviewer:" />
               <li className={`${s.check} ${s.checkMuted}`}>
                 <CheckDot tone="todo" />
                 <span>The AI-text and topic checks run when you compare.</span>
@@ -483,6 +490,7 @@ export function CaseWorkspace() {
           rules={rules}
           client={clientFor("live")}
           caseId={saved.saved?.case_id}
+          links={links}
           onApprove={(k, q) => {
             setKnown(k);
             setQuestioned(q);

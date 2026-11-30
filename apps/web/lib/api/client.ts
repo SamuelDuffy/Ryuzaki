@@ -16,6 +16,8 @@ import type {
   PlanApprovalRequest,
   PlanRequest,
   PlanResponse,
+  PlanReviewRequest,
+  PlanReviewResponse,
   DescribeRequest,
   DescribeResponse,
   ProfileRules,
@@ -41,6 +43,9 @@ export interface ApiClient {
    *  checks it and returns a template sentence (`source: "template"`) if it fails. 503
    *  `agent_unavailable` when no local assistant is configured. */
   describe(input: DescribeRequest): Promise<DescribeResponse>;
+  /** Skeptical review of a chosen pair (A7): warnings only, from structure (names, counts,
+   *  dates, cleaning counts, links). Never blocks, never changes a choice or a score. */
+  planReview(input: PlanReviewRequest): Promise<PlanReviewResponse>;
   /** Saved cases on this machine (files, choices, notes; deleted at `delete_after`). */
   listCases(): Promise<CaseSummary[]>;
   createCase(input: CaseCreateRequest): Promise<CaseResponse>;
@@ -206,6 +211,10 @@ export class HttpApiClient implements ApiClient {
 
   describe(input: DescribeRequest): Promise<DescribeResponse> {
     return this.request("POST", "/v1/describe", { facts: input.facts });
+  }
+
+  planReview(input: PlanReviewRequest): Promise<PlanReviewResponse> {
+    return this.request("POST", "/v1/plan-review", input);
   }
 
   async listCases(): Promise<CaseSummary[]> {

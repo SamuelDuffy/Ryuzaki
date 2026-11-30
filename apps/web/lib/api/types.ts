@@ -25,6 +25,10 @@ export type ProfileRules = Schemas["ProfileRulesResponse"];
 export type RegisterRules = Schemas["RegisterRules"];
 export type PlanRequest = Schemas["PlanRequest"];
 export type PlanResponse = Schemas["PlanResponse"];
+/** A7: the skeptical reviewer's request (structure only) and its warnings. */
+export type PlanReviewRequest = Schemas["PlanReviewRequest"];
+export type PlanReviewResponse = Schemas["PlanReviewResponse"];
+export type ReviewWarning = Schemas["ReviewWarning"];
 export type DescribeRequest = Schemas["DescribeRequest"];
 export type DescribeResponse = Schemas["DescribeResponse"];
 export type CaseResponse = Schemas["CaseResponse"];
