@@ -762,7 +762,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Change a case's name, notes, known/questioned choices or retention",
+        "summary": "Change a case's name, notes, known/questioned choices, linked accounts or retention",
         "operationId": "update_case_v1_cases__case_id__patch",
         "parameters": [
           {
@@ -1162,10 +1162,139 @@
           }
         }
       }
+    },
+    "/v1/account-sample": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "A few of one account's messages, for the examiner's eyes only (never kept)",
+        "operationId": "account_sample_v1_account_sample_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_account_sample_v1_account_sample_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountSampleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountSampleResponse": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          },
+          "first": {
+            "items": {
+              "$ref": "#/components/schemas/SampleMessage"
+            },
+            "type": "array",
+            "title": "First"
+          },
+          "last": {
+            "items": {
+              "$ref": "#/components/schemas/SampleMessage"
+            },
+            "type": "array",
+            "title": "Last"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "first",
+          "last"
+        ],
+        "title": "AccountSampleResponse"
+      },
+      "Body_account_sample_v1_account_sample_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "speaker": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker"
+          },
+          "n": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "N",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "speaker"
+        ],
+        "title": "Body_account_sample_v1_account_sample_post"
+      },
       "Body_add_case_file_v1_cases__case_id__files_post": {
         "properties": {
           "file": {
@@ -1417,6 +1546,33 @@
         ],
         "title": "CaseFilesResponse"
       },
+      "CaseLink": {
+        "properties": {
+          "a": {
+            "$ref": "#/components/schemas/CaseChoice"
+          },
+          "b": {
+            "$ref": "#/components/schemas/CaseChoice"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "examiner",
+              "suggestion"
+            ],
+            "title": "Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "source"
+        ],
+        "title": "CaseLink",
+        "description": "Two accounts the examiner linked as one person. Recorded only: a comparison still uses\none account per side, so linked accounts are never combined."
+      },
       "CaseListResponse": {
         "properties": {
           "cases": {
@@ -1480,6 +1636,13 @@
             },
             "type": "array",
             "title": "Files"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/CaseLink"
+            },
+            "type": "array",
+            "title": "Links"
           }
         },
         "additionalProperties": false,
@@ -1494,7 +1657,8 @@
           "n_files",
           "choices",
           "notes",
-          "files"
+          "files",
+          "links"
         ],
         "title": "CaseResponse"
       },
@@ -1603,6 +1767,21 @@
               }
             ],
             "title": "Retention Days"
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CaseLink"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links"
           }
         },
         "additionalProperties": false,
@@ -2858,6 +3037,43 @@
         ],
         "title": "ReportResponse",
         "description": "Job metadata around the shared ComparisonReport contract."
+      },
+      "SampleMessage": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "timestamp_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Utc"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "timestamp_utc",
+          "text",
+          "truncated"
+        ],
+        "title": "SampleMessage"
       },
       "SizeBandRules": {
         "properties": {

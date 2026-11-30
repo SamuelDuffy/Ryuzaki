@@ -50,6 +50,7 @@ from .transport import (
     CaseCreateRequest,
     CaseFileOut,
     CaseFilesResponse,
+    CaseLink,
     CaseListResponse,
     CaseResponse,
     CaseSummary,
@@ -172,6 +173,7 @@ class CaseStore:
                 "retention_days": retention_days,
                 "notes": "",
                 "choices": {"known": None, "questioned": None},
+                "links": [],
                 "files": [],
             }
             self._write(case)
@@ -261,6 +263,11 @@ class CaseStore:
                 choice = case["choices"].get(side)
                 if choice is not None and choice["file_id"] == file_id:
                     case["choices"][side] = None
+            case["links"] = [
+                k
+                for k in case.get("links", [])
+                if file_id not in (k["a"]["file_id"], k["b"]["file_id"])
+            ]
             case["updated_at"] = _iso(self._clock())
             self._write(case)
             self._file_path(case["case_id"], file_id).unlink(missing_ok=True)
@@ -282,6 +289,9 @@ class CaseStore:
                     c = choices[side]
                     fields[f"{side}_file_id"] = c["file_id"] if c else None
                     fields[f"{side}_account_sha256"] = sha256_hex(c["account"]) if c else None
+            if "links" in changes:
+                # Linked accounts are subjects of the case: counts only, never names.
+                fields["n_links"] = len(changes["links"])
             if "retention_days" in changes:
                 fields["retention_days"] = changes["retention_days"]
                 fields["delete_after"] = _iso(self.delete_after(case))
@@ -365,6 +375,7 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
             questioned=CaseChoice(**choices["questioned"]) if choices["questioned"] else None,
         ),
         notes=case["notes"],
+        links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
     )
 
@@ -388,6 +399,25 @@ def _retention(settings: Settings, days: int) -> int:
 
 def _audit_failed() -> ApiError:
     return ApiError(500, "internal_error", "Could not record the audit trail.")
+
+
+def _checked_links(links: list[CaseLink], speakers: dict[str, set[str]]) -> list[dict[str, Any]]:
+    """Every linked account must exist in the case; no account linked to itself; no repeats.
+    Errors never echo an account name."""
+    out: list[dict[str, Any]] = []
+    seen: set[frozenset[tuple[str, str]]] = set()
+    for i, link in enumerate(links):
+        ends = [(c.file_id, c.account) for c in (link.a, link.b)]
+        if any(acc not in speakers.get(fid, set()) for fid, acc in ends):
+            raise ApiError(422, "unknown_link", f"links[{i}]: no such account in that file.")
+        key = frozenset(ends)
+        if len(key) == 1:
+            raise ApiError(422, "self_link", f"links[{i}]: an account cannot be linked to itself.")
+        if key in seen:
+            raise ApiError(422, "duplicate_link", f"links[{i}]: these accounts are already linked.")
+        seen.add(key)
+        out.append(link.model_dump())
+    return out
 
 
 @cases_router.post(
@@ -420,7 +450,7 @@ async def get_case(case_id: CaseIdPath, svc: Svc, store: Store) -> CaseResponse:
     "/{case_id}",
     response_model=CaseResponse,
     responses=error_responses(400, 404, 422, 500),
-    summary="Change a case's name, notes, known/questioned choices or retention",
+    summary="Change a case's name, notes, known/questioned choices, linked accounts or retention",
 )
 async def update_case(
     case_id: CaseIdPath, body: CaseUpdateRequest, svc: Svc, store: Store
@@ -439,12 +469,14 @@ async def update_case(
                 422, "retention_in_past", "That retention would end before now; keep it longer."
             )
         changes["retention_days"] = days
+    speakers = {
+        f["file_id"]: {s["speaker"] for s in f["preview"].get("speakers", [])}
+        for f in case["files"]
+    }
+    if "links" in sent and body.links is not None:
+        changes["links"] = _checked_links(body.links, speakers)
     if sent & set(_SIDES):
         choices = dict(case["choices"])
-        speakers = {
-            f["file_id"]: {s["speaker"] for s in f["preview"].get("speakers", [])}
-            for f in case["files"]
-        }
         for side in _SIDES:
             if side not in sent:
                 continue

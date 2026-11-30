@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { errorText } from "@/lib/api/client";
-import type { CaseChoice, CaseResponse, CaseSummary } from "@/lib/api/types";
+import type { CaseChoice, CaseLink, CaseResponse, CaseSummary } from "@/lib/api/types";
+import { pairKey, type AliasLink } from "@/lib/aliases";
 import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
 import { clientFor } from "@/lib/mode";
 import s from "./workspace.module.css";
@@ -23,6 +24,28 @@ const when = (iso: string) =>
 const toChoice = (ref: SideRef | null, stored: Set<string>): CaseChoice | null =>
   ref && stored.has(ref.fileId) ? { file_id: ref.fileId, account: ref.account } : null;
 
+/** Links between accounts on stored files only (demo files are never saved). */
+const toLinks = (links: AliasLink[], stored: Set<string>): CaseLink[] =>
+  links
+    .filter((k) => stored.has(k.a.fileId) && stored.has(k.b.fileId))
+    .map((k) => ({
+      a: { file_id: k.a.fileId, account: k.a.account },
+      b: { file_id: k.b.fileId, account: k.b.account },
+      source: k.source,
+    }));
+
+const fromLinks = (links: CaseLink[] | undefined): AliasLink[] =>
+  (links ?? []).map((k) => ({
+    a: { fileId: k.a.file_id, account: k.a.account },
+    b: { fileId: k.b.file_id, account: k.b.account },
+    source: k.source,
+  }));
+
+const linksKey = (links: CaseLink[] | undefined) =>
+  fromLinks(links)
+    .map((k) => `${pairKey(k.a, k.b)}\u0002${k.source}`)
+    .join("\u0003");
+
 function sameChoice(a: CaseChoice | null | undefined, c: CaseChoice | null): boolean {
   if (!a || !c) return !a && !c;
   return a.file_id === c.file_id && a.account === c.account;
@@ -37,6 +60,9 @@ export function useSavedCase(w: {
   uploads: MutableRefObject<Map<string, File>>;
   known: SideRef | null;
   questioned: SideRef | null;
+  /** Accounts linked as one person (F6): saved with the case like the choices. */
+  links: AliasLink[];
+  setLinks: (l: AliasLink[]) => void;
   rules: WsRules;
   setFiles: Dispatch<SetStateAction<CaseFile[]>>;
   setKnown: (r: SideRef | null) => void;
@@ -88,9 +114,11 @@ export function useSavedCase(w: {
       let c = await client.createCase({ name, retention_days: retentionDays });
       for (const [id, f] of w.uploads.current) await client.addCaseFile(c.case_id, f, id);
       const stored = new Set(w.uploads.current.keys());
+      const links = toLinks(w.links, stored);
       c = await client.updateCase(c.case_id, {
         known: toChoice(w.known, stored),
         questioned: toChoice(w.questioned, stored),
+        ...(links.length ? { links } : {}),
       });
       return c;
     }, "The case could not be saved. Is the Ryuzaki service running?");
@@ -128,6 +156,17 @@ export function useSavedCase(w: {
     }, "The choice could not be saved to the case.");
   }, [saved, w.known, w.questioned, write]);
 
+  // Save linked accounts whenever they change (only links between stored files).
+  useEffect(() => {
+    if (!saved) return;
+    const links = toLinks(w.links, new Set(saved.files.map((f) => f.file_id)));
+    if (linksKey(links) === linksKey(saved.links)) return;
+    const caseId = saved.case_id;
+    void write(async () => {
+      setSaved(await clientFor("live").updateCase(caseId, { links }));
+    }, "The linked accounts could not be saved to the case.");
+  }, [saved, w.links, write]);
+
   const open = async (caseId: string) => {
     const client = clientFor("live");
     setMessage("Opening the case…");
@@ -140,6 +179,7 @@ export function useSavedCase(w: {
       const ref = (x: CaseChoice | null | undefined) => (x ? { fileId: x.file_id, account: x.account } : null);
       w.setKnown(ref(c.choices.known));
       w.setQuestioned(ref(c.choices.questioned));
+      w.setLinks(fromLinks(c.links));
       if (cards[0]) w.setSelected(cards[0].id);
       setSaved(c);
       setState("saved");
@@ -164,6 +204,7 @@ export function useSavedCase(w: {
     w.setFiles(FILES);
     w.setKnown(null);
     w.setQuestioned(null);
+    w.setLinks([]);
     w.setSelected(FILES[0].id);
     setMessage(`Deleted “${name}” and its files from this computer.`);
     void refresh();

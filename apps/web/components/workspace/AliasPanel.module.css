@@ -1,0 +1,7 @@
+/* Linked accounts (F6/A6). Layout only; the panel, slots, buttons and boxes reuse the workspace
+   and agent panel classes. */
+.group { display: flex; flex-direction: column; gap: 8px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.notes { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.heading:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

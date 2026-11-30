@@ -31,6 +31,10 @@ export type CaseFileOut = Schemas["CaseFileOut"];
 export type CaseChoice = Schemas["CaseChoice"];
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
+export type CaseLink = Schemas["CaseLink"];
+/** A few of one account's messages (F6): shown on request, never stored or logged. */
+export type AccountSample = Schemas["AccountSampleResponse"];
+export type SampleMessage = Schemas["SampleMessage"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];

@@ -1,4 +1,5 @@
 import type {
+  AccountSample,
   CaseCreateRequest,
   CaseFileOut,
   CaseResponse,
@@ -43,6 +44,9 @@ export interface ApiClient {
   /** The stored bytes as a File (same name), ready to send to a comparison. */
   getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File>;
   deleteCaseFile(caseId: string, fileId: string): Promise<void>;
+  /** A few of one account's messages (first and last `n`, at most 10 each) so the examiner can
+   *  check the account. The text is for display only: never store or log it. */
+  accountSample(file: File, speaker: string, n?: number): Promise<AccountSample>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -221,5 +225,13 @@ export class HttpApiClient implements ApiClient {
 
   deleteCaseFile(caseId: string, fileId: string): Promise<void> {
     return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}`);
+  }
+
+  accountSample(file: File, speaker: string, n = 5): Promise<AccountSample> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("speaker", speaker);
+    form.append("n", String(n));
+    return this.request("POST", "/v1/account-sample", form);
   }
 }
