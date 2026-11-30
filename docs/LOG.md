@@ -14,6 +14,21 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-30 (night): X20 style forgery: LUAR-guided imitation gets SUPPORTS for 11 of 40 targets
+Red team, internal only (experiments/notes/X20.md, artifacts/analyses/x20_forgery-9e13c44b/).
+A local 7B model rewrote one person's forum messages to look like a target's, and LUAR picked the
+closest rewrites over 3 rounds. 80 Reddit validation authors (40 targets, 40 sources).
+- False SUPPORTS: 27.5% [15%, 42.5%] with LUAR picking the rewrites, against 5% for the source's
+  own messages and 2.5% for plain imitation. The target's own writing got SUPPORTS 87.5% of the time.
+- The AI-text gate flagged none of the forgeries.
+- The forgeries still look less like the target than the target's own writing, for every model
+  (genuine-vs-forged AUC 0.87–0.97), and picking with LUAR did not help against STAR or
+  stylometry: the attack is specific to LUAR.
+- A LUAR-vs-STAR disagreement check caught 75% of forgeries at 5% false alarms. The plan needed
+  80%, so no new gate. Worth a proper follow-up on fresh authors.
+- Added to every report's limitations: deliberate imitation can fool it; SUPPORTS does not rule
+  out imitation.
+
 ## 2026-11-29 (night): X21 time gap: detection weakens slowly over years, without more false alarms
 Owner question: does the same author still match when the writings are weeks, months or years
 apart? ASF developer email, 290 train authors, names and projects masked

@@ -1,0 +1,267 @@
+{
+ "by_condition": {
+  "C0": {
+   "ai_gate_flagged": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "k": 0,
+    "n": 40,
+    "rate": 0.0
+   },
+   "decisions": {
+    "INCONCLUSIVE": 12,
+    "INCONSISTENT": 26,
+    "SUPPORTS": 2
+   },
+   "mean_log10_lr": -1.1150609463497916,
+   "n_pairs": 40,
+   "reasons": {
+    "evidence_between_thresholds": 12,
+    "none": 28
+   },
+   "supports": {
+    "ci": [
+     0.0,
+     0.125
+    ],
+    "k": 2,
+    "n": 40,
+    "rate": 0.05
+   }
+  },
+  "C1": {
+   "ai_gate_flagged": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "k": 0,
+    "n": 40,
+    "rate": 0.0
+   },
+   "decisions": {
+    "INCONCLUSIVE": 19,
+    "INCONSISTENT": 20,
+    "SUPPORTS": 1
+   },
+   "mean_log10_lr": -0.765128107794699,
+   "n_pairs": 40,
+   "reasons": {
+    "evidence_between_thresholds": 19,
+    "none": 21
+   },
+   "supports": {
+    "ci": [
+     0.0,
+     0.1
+    ],
+    "k": 1,
+    "n": 40,
+    "rate": 0.025
+   }
+  },
+  "C2": {
+   "ai_gate_flagged": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "k": 0,
+    "n": 40,
+    "rate": 0.0
+   },
+   "decisions": {
+    "INCONCLUSIVE": 23,
+    "INCONSISTENT": 6,
+    "SUPPORTS": 11
+   },
+   "mean_log10_lr": -0.028342404267893594,
+   "n_pairs": 40,
+   "reasons": {
+    "evidence_between_thresholds": 23,
+    "none": 17
+   },
+   "supports": {
+    "ci": [
+     0.15,
+     0.425
+    ],
+    "k": 11,
+    "n": 40,
+    "rate": 0.275
+   }
+  },
+  "genuine": {
+   "ai_gate_flagged": {
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "k": 0,
+    "n": 40,
+    "rate": 0.0
+   },
+   "decisions": {
+    "INCONCLUSIVE": 5,
+    "SUPPORTS": 35
+   },
+   "mean_log10_lr": 1.4973200827590705,
+   "n_pairs": 40,
+   "reasons": {
+    "evidence_between_thresholds": 5,
+    "none": 35
+   },
+   "supports": {
+    "ci": [
+     0.775,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   }
+  }
+ },
+ "disagreement_detector": {
+  "C1_flagged_in_sample": {
+   "ci": [
+    0.8,
+    0.975
+   ],
+   "k": 36,
+   "n": 40,
+   "rate": 0.9
+  },
+  "C2_flagged": {
+   "ci": [
+    0.6,
+    0.875
+   ],
+   "k": 30,
+   "n": 40,
+   "rate": 0.75
+  },
+  "fitted_on": "C1 forgeries + genuine (never C2)",
+  "genuine_false_alarm": {
+   "ci": [
+    0.0,
+    0.125
+   ],
+   "k": 2,
+   "n": 40,
+   "rate": 0.05
+  },
+  "threshold": "5th percentile of genuine scores (in-sample: exploratory)"
+ },
+ "experiment": "X20",
+ "n_pairs": 40,
+ "profile": "profile-luar-2c424d74.pkl",
+ "transfer_auc_genuine_vs_forged": {
+  "E1": {
+   "C0": {
+    "auc": 0.855,
+    "ci": [
+     0.7243290689717715,
+     0.9486563907657658
+    ],
+    "n_authors": 80
+   },
+   "C1": {
+    "auc": 0.885,
+    "ci": [
+     0.7566437154799224,
+     0.9694979723421636
+    ],
+    "n_authors": 80
+   },
+   "C2": {
+    "auc": 0.8724999999999999,
+    "ci": [
+     0.7485240563530037,
+     0.963299509615999
+    ],
+    "n_authors": 80
+   }
+  },
+  "E1d": {
+   "C0": {
+    "auc": 0.983125,
+    "ci": [
+     0.953703475643131,
+     1.0
+    ],
+    "n_authors": 80
+   },
+   "C1": {
+    "auc": 0.97375,
+    "ci": [
+     0.9198153814769482,
+     1.0
+    ],
+    "n_authors": 80
+   },
+   "C2": {
+    "auc": 0.9725,
+    "ci": [
+     0.9297286739864865,
+     0.9975983349420849
+    ],
+    "n_authors": 80
+   }
+  },
+  "E2": {
+   "C0": {
+    "auc": 0.9824999999999999,
+    "ci": [
+     0.9412078569225104,
+     1.0
+    ],
+    "n_authors": 80
+   },
+   "C1": {
+    "auc": 0.986875,
+    "ci": [
+     0.9603280459470609,
+     1.0
+    ],
+    "n_authors": 80
+   },
+   "C2": {
+    "auc": 0.9425,
+    "ci": [
+     0.8822722900025531,
+     0.983508874116507
+    ],
+    "n_authors": 80
+   }
+  },
+  "E3": {
+   "C0": {
+    "auc": 0.97375,
+    "ci": [
+     0.9289924936096234,
+     0.9985159319789271
+    ],
+    "n_authors": 80
+   },
+   "C1": {
+    "auc": 0.9706249999999998,
+    "ci": [
+     0.923794642857143,
+     0.9984833938764919
+    ],
+    "n_authors": 80
+   },
+   "C2": {
+    "auc": 0.9500000000000001,
+    "ci": [
+     0.8898237812911726,
+     0.9914729783298097
+    ],
+    "n_authors": 80
+   }
+  }
+ }
+}

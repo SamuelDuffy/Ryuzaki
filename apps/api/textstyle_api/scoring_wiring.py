@@ -95,6 +95,10 @@ LIMITATIONS = [
     "Line breaks inside messages change the score: flattening them moved email likelihood "
     "ratios by up to 0.66 log10 in the acceptance test. Upload exports that keep the "
     "original line breaks.",
+    "Deliberate imitation can fool it: when a small AI model rewrote another person's "
+    "messages and LUAR picked the closest rewrites, the result was SUPPORTS for 11 of 40 "
+    "forum targets (red-team X20), and the AI gate flagged none. SUPPORTS does not rule out "
+    "imitation.",
 ]
 
 
