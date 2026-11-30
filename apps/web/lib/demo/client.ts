@@ -18,6 +18,8 @@ import type {
   PlanResponse,
   PlanReviewResponse,
   DescribeResponse,
+  FileStructure,
+  MappingProposal,
   RegisterVerdict,
   ProfileRules,
   QualityReport,
@@ -234,6 +236,15 @@ export class DemoApiClient implements ApiClient {
 
   async approvePlan(): Promise<CaseEvent> {
     return this.noCases();
+  }
+
+  /** Demo mode has only the bundled chat fixtures: nothing needs a field mapping. */
+  async fileStructure(): Promise<FileStructure> {
+    throw new ApiError(501, "Field mapping isn’t available in demo mode.", "unsupported_in_demo");
+  }
+
+  async mappingProposal(): Promise<MappingProposal> {
+    throw new ApiError(501, "Field mapping isn’t available in demo mode.", "unsupported_in_demo");
   }
 
   /** Demo mode never shows message text. */

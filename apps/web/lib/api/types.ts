@@ -49,6 +49,15 @@ export type SampleMessage = Schemas["SampleMessage"];
 export type RemovedSample = Schemas["RemovedSampleResponse"];
 export type RemovedGroup = Schemas["RemovedGroup"];
 export type RemovedExample = Schemas["RemovedExample"];
+/** F7b/A4: which fields of a CSV / JSON record hold the account, text, time and conversation. */
+export type FieldMapping = Schemas["FieldMapping"];
+/** Structure of an unrecognised record file: field paths, kinds, fill rates and sample rows
+ *  with every value replaced by its shape (never a value from the file). */
+export type FileStructure = Schemas["FileStructureResponse"];
+export type FieldInfo = Schemas["FieldInfo"];
+export type ValueShape = Schemas["ValueShape"];
+export type MappingProposal = Schemas["MappingProposalResponse"];
+export type MappingSource = NonNullable<CaseFileOut["mapping_source"]>;
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];

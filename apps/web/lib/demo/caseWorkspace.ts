@@ -1,3 +1,5 @@
+import type { FieldMapping, FileStructure } from "../api/types";
+
 /**
  * Case workspace mock: synthetic case files and the pre-comparison checks.
  *
@@ -151,6 +153,10 @@ export interface CaseFile {
   facts?: FileFacts;
   /** Uploads only: messages left out of the whole file, by reason (parse-preview counts). */
   excluded?: Record<string, number>;
+  /** F7b: a records file whose format isn't recognised, waiting for a field mapping. */
+  structure?: FileStructure;
+  /** F7b: the approved field mapping the file is read with. */
+  mapping?: FieldMapping | null;
 }
 
 /** The body of POST /v1/describe: what the card already shows, as counts. No account names,
@@ -376,6 +382,8 @@ export interface PreviewLike {
   n_unparsed_lines: number;
   excluded_reason_counts: Record<string, number>;
   speakers: { speaker: string; n_messages: number; first_message_utc?: string | null; last_message_utc?: string | null }[];
+  /** `mapped` files only (F7b). */
+  mapping?: FieldMapping | null;
   /** The deployed register gate's reading of the whole file (absent from older APIs). */
   register_check?: {
     status: "detected" | "unknown" | "unavailable";
@@ -413,6 +421,8 @@ const FORMAT_INFO: Record<string, { label: string; register: Register }> = {
   email: { label: "Email", register: "email" },
   txt: { label: "Chat log (.txt)", register: "chat" },
   json: { label: "Chat messages (.json)", register: "chat" },
+  // No register guess for records: the register gate reads the writing, else it stays unknown.
+  mapped: { label: "CSV or JSON with a field mapping", register: "other" },
 };
 
 export function formatBytes(n: number): string {
@@ -473,6 +483,22 @@ export function fileFromPreview(
     smallAccounts: all.some((a) => a.messages < minQ) ? all.filter((a) => a.messages < minQ) : undefined,
     facts,
     excluded: { ...p.excluded_reason_counts },
+    ...(p.mapping ? { mapping: p.mapping } : {}),
+  };
+}
+
+/** A card for a records file (CSV / JSON) whose format isn't recognised: it waits for the
+ *  examiner to map its fields (F7b). Nothing has been read from it yet. */
+export function needsMappingFile(id: string, name: string, size: number, structure: FileStructure, addedAt: Date): CaseFile {
+  return {
+    ...unreadableFile(id, name, size, "", addedAt),
+    format: "Records in an unrecognised format",
+    structure,
+    problem: {
+      title: "Needs a field mapping",
+      text: "Ryuzaki doesn’t recognise this file’s layout. Choose which fields hold the account and the message text below, preview the counts, then use the mapping.",
+      action: "",
+    },
   };
 }
 

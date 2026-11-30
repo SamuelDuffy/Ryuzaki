@@ -52,7 +52,13 @@ export const eventTime = (iso: string) =>
 
 const job = (e: CaseEvent) => (e.job_id ? ` (job ${e.job_id.slice(0, 8)})` : "");
 
-/** One plain sentence per event. Ids and counts only. */
+const MAPPING_SOURCE: Record<string, string> = {
+  assistant: "suggested by the assistant, approved by the examiner",
+  heuristic: "suggested by fixed rules, approved by the examiner",
+  examiner: "chosen by the examiner",
+};
+
+/** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
 export function describeEvent(e: CaseEvent): string {
   switch (e.event) {
     case "case_created":
@@ -62,7 +68,7 @@ export function describeEvent(e: CaseEvent): string {
     case "case_file_added":
       return `Added ${e.file_id ?? "a file"}${e.format ? ` (${e.format}` : ""}${
         e.format && e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")})` : e.format ? ")" : ""
-      }`;
+      }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

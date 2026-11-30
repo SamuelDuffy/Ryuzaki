@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
+from pydantic import ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
 
@@ -16,6 +17,7 @@ from .audit import AuditLog, canonical, sha256_hex
 from .demo import demo_examples
 from .document import render_document
 from .errors import ApiError, error_responses, not_found
+from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
 from .log_redaction import SafeStr
 from .parsing import (
     UnusableUpload,
@@ -36,6 +38,7 @@ from .transport import (
     DemoExamplesResponse,
     Evidence,
     EvidenceFile,
+    FieldMapping,
     HealthResponse,
     JobStatusResponse,
     ModelProfileOut,
@@ -59,6 +62,10 @@ _SUFFIXES: dict[str, ChatFormat] = {
     ".json": "json",
     ".mbox": "email",
     ".eml": "email",
+    # Unknown record formats, read with a field mapping (F7b).
+    ".csv": "mapped",
+    ".jsonl": "mapped",
+    ".ndjson": "mapped",
 }
 _MEDIA_TYPES = {
     "",
@@ -68,6 +75,11 @@ _MEDIA_TYPES = {
     "application/octet-stream",
     "application/mbox",
     "message/rfc822",
+    "text/csv",
+    "application/csv",
+    "application/vnd.ms-excel",
+    "application/x-ndjson",
+    "application/jsonl",
 }
 
 
@@ -170,7 +182,9 @@ def profile_rules(model_profile: str, svc: Svc) -> ProfileRulesResponse:
     )
 
 
-async def _read_upload(file: UploadFile, field: str, svc: Svc) -> tuple[bytes, ChatFormat]:
+async def _read_upload(
+    file: UploadFile, field: str, svc: Svc, mapping: FieldMapping | None = None
+) -> tuple[bytes, ChatFormat]:
     name = (file.filename or "").lower()
     fmt = next((f for s, f in _SUFFIXES.items() if name.endswith(s)), None)
     media = (file.content_type or "").split(";")[0].strip().lower()
@@ -178,24 +192,96 @@ async def _read_upload(file: UploadFile, field: str, svc: Svc) -> tuple[bytes, C
         raise ApiError(
             415,
             "unsupported_media_type",
-            f"{field}: use a chat export (.txt, .json) or email (.mbox, .eml).",
+            f"{field}: use a chat export (.txt, .json), email (.mbox, .eml), or records "
+            "(.csv, .jsonl) with a field mapping.",
         )
     limit = svc.settings.max_file_bytes
     data = await file.read(limit + 1)
     if len(data) > limit:
         raise ApiError(413, "payload_too_large", f"{field} exceeds {limit} bytes.")
+    if mapping is not None:
+        if fmt not in ("json", "mapped"):
+            raise ApiError(
+                422, "mapping_not_applicable", f"{field}: only CSV or JSON records take a mapping."
+            )
+        return data, "mapped"
     return data, refine_format(fmt, name, data)
 
 
-def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParseResult:
+def mapping_form(raw: str | None, field: str) -> FieldMapping | None:
+    """A mapping sent as a multipart form field (JSON object). Errors never echo it."""
+    if raw is None or not raw.strip():
+        return None
     try:
-        parsed = parse_upload(data, fmt, source_id=field, max_bytes=svc.settings.max_file_bytes)
+        return FieldMapping.model_validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400,
+            "invalid_mapping",
+            f"{field}: expected a JSON object with 'speaker' and 'text' field paths "
+            "(optional 'timestamp', 'conversation_id').",
+        ) from None
+
+
+def _mapping_dict(m: FieldMapping) -> dict[str, str]:
+    return {k: v for k, v in m.model_dump().items() if v is not None}
+
+
+def _needs_mapping(field: str) -> ApiError:
+    return ApiError(
+        422,
+        "needs_mapping",
+        f"{field}: this file's format isn't recognised. Choose which fields hold the account "
+        "and the message text (POST /v1/file-structure, then send a mapping).",
+    )
+
+
+def _parse(
+    svc: Svc, data: bytes, fmt: ChatFormat, field: str, mapping: FieldMapping | None = None
+) -> ParseResult:
+    limit = svc.settings.max_file_bytes
+    if fmt == "mapped":
+        if mapping is None:
+            raise _needs_mapping(field)
+        try:
+            problems = check_mapping(file_structure(data, max_bytes=limit), _mapping_dict(mapping))
+        except NotMappable as e:
+            raise ApiError(422, "not_mappable", f"{field}: {e.message}") from None
+        if problems:
+            # Codes and fixed sentences only: never a field path or a value.
+            raise ApiError(
+                422,
+                "invalid_mapping",
+                f"{field}: {' '.join(CHECK_CODES.get(p, p) for p in problems)} "
+                f"({', '.join(problems)})",
+            )
+    try:
+        parsed = parse_upload(
+            data,
+            fmt,
+            source_id=field,
+            max_bytes=limit,
+            mapping=None if mapping is None else _mapping_dict(mapping),
+        )
     except UnusableUpload as e:
+        if fmt == "json" and _mappable(data, limit):
+            raise _needs_mapping(field) from None
         # e.detail comes from core and carries positions only, never content.
         raise ApiError(422, "unusable_content", f"{field}: {e.reason} ({e.detail}).") from None
+    if not parsed.messages and fmt == "json" and _mappable(data, limit):
+        raise _needs_mapping(field)
     if not parsed.messages:
         raise ApiError(422, "unusable_content", f"{field}: no messages could be read.")
     return parsed
+
+
+def _mappable(data: bytes, limit: int) -> bool:
+    """A .json file that isn't a known chat shape but has records with a text field."""
+    try:
+        s = file_structure(data, max_bytes=limit)
+    except NotMappable:
+        return False
+    return any(f.kind == "text" for f in s.fields)
 
 
 @router.post(
@@ -205,9 +291,23 @@ def _parse(svc: Svc, data: bytes, fmt: ChatFormat, field: str) -> ParseResult:
     tags=["comparisons"],
     summary="Parse one chat export and list its speakers (no message text is returned)",
 )
-async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParsePreviewResponse:
-    data, fmt = await _read_upload(file, "file", svc)
-    parsed = _parse(svc, data, fmt, "file")
+async def parse_preview(
+    file: Annotated[UploadFile, File()],
+    svc: Svc,
+    mapping: Annotated[
+        str | None,
+        Form(
+            max_length=2000,
+            description="CSV / JSON / JSON Lines only: a JSON object naming the fields that hold "
+            "the account ('speaker') and the message ('text'), and optionally 'timestamp' and "
+            "'conversation_id' (dotted paths for nested JSON). Without it such a file answers "
+            "422 needs_mapping.",
+        ),
+    ] = None,
+) -> ParsePreviewResponse:
+    fm = mapping_form(mapping, "mapping")
+    data, fmt = await _read_upload(file, "file", svc, fm)
+    parsed = _parse(svc, data, fmt, "file", fm)
     p = preview(parsed)
     warnings = []
     if parsed.n_bad_timestamps:
@@ -238,6 +338,7 @@ async def parse_preview(file: Annotated[UploadFile, File()], svc: Svc) -> ParseP
         ],
         register_check=file_check,
         warnings=warnings,
+        mapping=fm,
     )
 
 
@@ -348,6 +449,14 @@ async def create_comparison(
             description="Saved case this comparison is run from (recorded in its history).",
         ),
     ] = None,
+    mapping_a: Annotated[
+        str | None,
+        Form(max_length=2000, description="Field mapping for file_a (see /v1/parse-preview)."),
+    ] = None,
+    mapping_b: Annotated[
+        str | None,
+        Form(max_length=2000, description="Field mapping for file_b (see /v1/parse-preview)."),
+    ] = None,
 ) -> JobStatusResponse:
     cases: CaseStore = request.app.state.cases
     if case_id is not None and cases.get(case_id) is None:
@@ -355,10 +464,11 @@ async def create_comparison(
     profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
-    data_a, fmt_a = await _read_upload(file_a, "file_a", svc)
-    data_b, fmt_b = await _read_upload(file_b, "file_b", svc)
-    parsed_a = _parse(svc, data_a, fmt_a, "file_a")
-    parsed_b = _parse(svc, data_b, fmt_b, "file_b")
+    fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")
+    data_a, fmt_a = await _read_upload(file_a, "file_a", svc, fm_a)
+    data_b, fmt_b = await _read_upload(file_b, "file_b", svc, fm_b)
+    parsed_a = _parse(svc, data_a, fmt_a, "file_a", fm_a)
+    parsed_b = _parse(svc, data_b, fmt_b, "file_b", fm_b)
     for parsed, speaker, field in (
         (parsed_a, speaker_a, "speaker_a"),
         (parsed_b, speaker_b, "speaker_b"),
@@ -419,6 +529,7 @@ async def create_comparison(
             format=fmt_a,
             speaker=speaker_a,
             n_messages_used=len(corpus_a.messages),
+            mapping=fm_a,
         ),
         file_b=EvidenceFile(
             sha256=sha256_hex(data_b),
@@ -426,6 +537,7 @@ async def create_comparison(
             format=fmt_b,
             speaker=speaker_b,
             n_messages_used=len(corpus_b.messages),
+            mapping=fm_b,
         ),
         declared_register=writing_register,
     )
@@ -452,6 +564,12 @@ async def create_comparison(
             report_sha256=report_sha,
             case_reference=case_reference,
             examiner=examiner,
+            # mapped files: field paths only (names of fields, never values)
+            **{
+                k: _mapping_dict(m)
+                for k, m in (("mapping_a", fm_a), ("mapping_b", fm_b))
+                if m is not None
+            },
         )
         if case_id is not None:
             cases.record(

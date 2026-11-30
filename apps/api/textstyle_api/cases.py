@@ -30,7 +30,7 @@ import shutil
 import threading
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi import Path as PathParam
@@ -230,17 +230,24 @@ class CaseStore:
         filename: str,
         data: bytes,
         preview: dict[str, Any],
+        mapping_source: str | None = None,
     ) -> dict[str, Any]:
+        """`preview["mapping"]` (mapped files) is kept with the file so reopening the case
+        reads it the same way; the audit records its field paths only, never values."""
         with self._lock:
             path = self._file_path(case["case_id"], file_id)
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             _write_atomic(path, data)
-            entry = {
+            entry: dict[str, Any] = {
                 "file_id": file_id,
                 "filename": filename,
                 "added_at": _iso(self._clock()),
                 "preview": preview,
             }
+            mapping = preview.get("mapping")
+            if mapping is not None:
+                entry["mapping"] = mapping
+                entry["mapping_source"] = mapping_source
             case["files"].append(entry)
             case["updated_at"] = entry["added_at"]
             self._write(case)
@@ -252,6 +259,14 @@ class CaseStore:
                     file_sha256=preview["sha256"],
                     file_bytes=len(data),
                     format=preview["format"],
+                    **(
+                        {
+                            "mapping": {k: v for k, v in mapping.items() if v is not None},
+                            "mapping_source": mapping_source,
+                        }
+                        if mapping is not None
+                        else {}
+                    ),
                 )
             except OSError:
                 case["files"].pop()
@@ -389,7 +404,8 @@ async def _recompute_preview(
         filename=f["filename"],
         headers=Headers({"content-type": "application/octet-stream"}),
     )
-    preview = await parse_preview(upload, svc)
+    mapping = f.get("mapping")
+    preview = await parse_preview(upload, svc, None if mapping is None else json.dumps(mapping))
     store.replace_preview(case, f["file_id"], preview.model_dump(mode="json"))
     return preview
 
@@ -403,7 +419,11 @@ async def _file_out(
         # Stored by an older preview shape: read the facts again from the kept bytes.
         preview = await _recompute_preview(svc, store, case, f)
     return CaseFileOut(
-        file_id=f["file_id"], filename=f["filename"], added_at=f["added_at"], preview=preview
+        file_id=f["file_id"],
+        filename=f["filename"],
+        added_at=f["added_at"],
+        preview=preview,
+        mapping_source=f.get("mapping_source"),
     )
 
 
@@ -574,6 +594,18 @@ async def add_case_file(
             description="Exhibit label (E1, E2, ...). Omitted = the next free label.",
         ),
     ] = None,
+    mapping: Annotated[
+        str | None,
+        Form(
+            max_length=2000,
+            description="CSV / JSON records: the approved field mapping (see /v1/parse-preview). "
+            "Kept with the file so the case reads it the same way when reopened.",
+        ),
+    ] = None,
+    mapping_source: Annotated[
+        Literal["assistant", "heuristic", "examiner"] | None,
+        Form(description="Where the approved mapping came from (recorded in the audit trail)."),
+    ] = None,
 ) -> CaseFileOut:
     case = _get(store, case_id)
     taken = {f["file_id"] for f in case["files"]}
@@ -586,12 +618,15 @@ async def add_case_file(
     if file_id in taken:
         raise ApiError(409, "conflict", "That exhibit label is already used in this case.")
     # Same checks and facts as /v1/parse-preview (format, size limit, unusable content).
-    preview = await parse_preview(file, svc)
+    preview = await parse_preview(file, svc, mapping)
     await file.seek(0)
     data = await file.read()
     filename = (file.filename or "")[-255:]
+    source = mapping_source if preview.mapping is not None else None
     try:
-        entry = store.add_file(case, file_id, filename, data, preview.model_dump(mode="json"))
+        entry = store.add_file(
+            case, file_id, filename, data, preview.model_dump(mode="json"), source
+        )
     except OSError:
         raise _audit_failed() from None
     return await _file_out(svc, store, case, entry)

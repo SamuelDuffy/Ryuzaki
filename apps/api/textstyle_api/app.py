@@ -13,6 +13,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .account_sample import account_sample_router
 from .agent_describe import Describer, describe_router, describer_from_env
+from .agent_mapping import Mapper, mapper_from_env, mapping_router
 from .agent_plan import Extractor, extractor_from_env, plan_router
 from .agent_review import Phraser, phraser_from_env, review_router
 from .audit import AuditLog
@@ -85,6 +86,7 @@ def create_app(
     extractor: Extractor | None = None,
     describer: Describer | None = None,
     review_phraser: Phraser | None = None,
+    mapper: Mapper | None = None,
     audit: AuditLog | None = None,
 ) -> FastAPI:
     install_log_redaction()
@@ -112,6 +114,7 @@ def create_app(
     app.state.extractor = extractor if extractor is not None else extractor_from_env()
     app.state.describer = describer if describer is not None else describer_from_env()
     app.state.review_phraser = review_phraser if review_phraser is not None else phraser_from_env()
+    app.state.mapper = mapper if mapper is not None else mapper_from_env()
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
@@ -120,6 +123,7 @@ def create_app(
     app.include_router(cases_router)
     app.include_router(account_sample_router)
     app.include_router(removed_sample_router)
+    app.include_router(mapping_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)

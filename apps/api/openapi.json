@@ -1572,6 +1572,148 @@
           }
         }
       }
+    },
+    "/v1/file-structure": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Fields of a CSV / JSON / JSON Lines file, with every value replaced by its shape",
+        "operationId": "get_file_structure_v1_file_structure_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_get_file_structure_v1_file_structure_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileStructureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mapping-proposal": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Propose which fields hold the account, text, time and conversation (never applied)",
+        "operationId": "mapping_proposal_v1_mapping_proposal_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_mapping_proposal_v1_mapping_proposal_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappingProposalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1625,6 +1767,19 @@
             "minimum": 1.0,
             "title": "N",
             "default": 5
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "Field mapping (see /v1/parse-preview)."
           }
         },
         "type": "object",
@@ -1653,6 +1808,36 @@
             ],
             "title": "File Id",
             "description": "Exhibit label (E1, E2, ...). Omitted = the next free label."
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "CSV / JSON records: the approved field mapping (see /v1/parse-preview). Kept with the file so the case reads it the same way when reopened."
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source",
+            "description": "Where the approved mapping came from (recorded in the audit trail)."
           }
         },
         "type": "object",
@@ -1750,6 +1935,32 @@
             ],
             "title": "Case Id",
             "description": "Saved case this comparison is run from (recorded in its history)."
+          },
+          "mapping_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping A",
+            "description": "Field mapping for file_a (see /v1/parse-preview)."
+          },
+          "mapping_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping B",
+            "description": "Field mapping for file_b (see /v1/parse-preview)."
           }
         },
         "type": "object",
@@ -1761,12 +1972,53 @@
         ],
         "title": "Body_create_comparison_v1_comparisons_post"
       },
+      "Body_get_file_structure_v1_file_structure_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_get_file_structure_v1_file_structure_post"
+      },
+      "Body_mapping_proposal_v1_mapping_proposal_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_mapping_proposal_v1_mapping_proposal_post"
+      },
       "Body_parse_preview_v1_parse_preview_post": {
         "properties": {
           "file": {
             "type": "string",
             "contentMediaType": "application/octet-stream",
             "title": "File"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "CSV / JSON / JSON Lines only: a JSON object naming the fields that hold the account ('speaker') and the message ('text'), and optionally 'timestamp' and 'conversation_id' (dotted paths for nested JSON). Without it such a file answers 422 needs_mapping."
           }
         },
         "type": "object",
@@ -2081,6 +2333,31 @@
               }
             ],
             "title": "Warning Ids"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping"
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
           }
         },
         "additionalProperties": false,
@@ -2110,6 +2387,22 @@
           },
           "preview": {
             "$ref": "#/components/schemas/ParsePreviewResponse"
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
           }
         },
         "additionalProperties": false,
@@ -2920,7 +3213,8 @@
               "whatsapp",
               "discord",
               "telegram",
-              "email"
+              "email",
+              "mapped"
             ],
             "title": "Format"
           },
@@ -2931,6 +3225,16 @@
           "n_messages_used": {
             "type": "integer",
             "title": "N Messages Used"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -2944,6 +3248,138 @@
         ],
         "title": "EvidenceFile",
         "description": "An uploaded evidence file, identified by content hash (the file itself is not kept\nbeyond the job)."
+      },
+      "FieldInfo": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "timestamp",
+              "other_date",
+              "number",
+              "email",
+              "url",
+              "boolean",
+              "list",
+              "object",
+              "mixed"
+            ],
+            "title": "Kind"
+          },
+          "n_filled": {
+            "type": "integer",
+            "title": "N Filled"
+          },
+          "fill_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Fill Rate"
+          },
+          "distinct_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distinct Rate"
+          },
+          "median_chars": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Chars"
+          },
+          "median_words": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Words"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "kind",
+          "n_filled",
+          "fill_rate"
+        ],
+        "title": "FieldInfo"
+      },
+      "FieldMapping": {
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]{1,200}$",
+            "title": "Speaker"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]{1,200}$",
+            "title": "Text"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,200}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f]{1,200}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "speaker",
+          "text"
+        ],
+        "title": "FieldMapping",
+        "description": "Which field of a CSV / JSON / JSON Lines record holds what (F7b, core `import_mapped`).\nField paths only: never a value from the file."
       },
       "FileFacts": {
         "properties": {
@@ -3029,6 +3465,64 @@
         ],
         "title": "FileFacts",
         "description": "What the workspace already shows about a file. Counts only: no names, no text."
+      },
+      "FileStructureResponse": {
+        "properties": {
+          "container": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json_array",
+              "json_lines"
+            ],
+            "title": "Container"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "n_not_records": {
+            "type": "integer",
+            "title": "N Not Records"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldInfo"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "n_fields_hidden": {
+            "type": "integer",
+            "title": "N Fields Hidden"
+          },
+          "sample_rows": {
+            "items": {
+              "additionalProperties": {
+                "$ref": "#/components/schemas/ValueShape"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Sample Rows"
+          },
+          "redaction": {
+            "type": "string",
+            "title": "Redaction",
+            "default": "No values from the file: every sample value is replaced by its kind and size. Field names are shown only when they look like column names."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "container",
+          "n_records",
+          "n_not_records",
+          "fields",
+          "n_fields_hidden",
+          "sample_rows"
+        ],
+        "title": "FileStructureResponse"
       },
       "HealthResponse": {
         "properties": {
@@ -3128,6 +3622,65 @@
         ],
         "title": "JobStatusResponse",
         "description": "Outline 12.3."
+      },
+      "MappingProposalResponse": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "assistant",
+              "heuristic"
+            ],
+            "title": "Source",
+            "description": "assistant: proposed by the local model and passed every check. heuristic: chosen by fixed rules from the structure (no model)."
+          },
+          "assistant": {
+            "type": "string",
+            "enum": [
+              "used",
+              "off",
+              "unavailable",
+              "rejected"
+            ],
+            "title": "Assistant",
+            "description": "used: the assistant's proposal is shown. off: no local assistant is configured. unavailable: it did not answer. rejected: its proposal failed a check, so the heuristic proposal is shown instead."
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The proposal, never applied by this route. None when no field can hold the message text or the account."
+          },
+          "reasons": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Reasons",
+            "description": "Role -> one-line reason."
+          },
+          "rejected_because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rejected Because",
+            "description": "Codes of the checks the assistant's proposal failed."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "assistant",
+          "mapping"
+        ],
+        "title": "MappingProposalResponse"
       },
       "ModelProfileOut": {
         "properties": {
@@ -3250,7 +3803,8 @@
               "whatsapp",
               "discord",
               "telegram",
-              "email"
+              "email",
+              "mapped"
             ],
             "title": "Format"
           },
@@ -3297,6 +3851,16 @@
             },
             "type": "array",
             "title": "Warnings"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -4599,6 +5163,66 @@
         ],
         "title": "ValidatedRate",
         "description": "A rate measured on validation pairs, with an author-grouped bootstrap CI (rule 7).\nvalue is None when there were too few pairs or authors to measure it."
+      },
+      "ValueShape": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "timestamp",
+              "other_date",
+              "number",
+              "email",
+              "url",
+              "boolean",
+              "list",
+              "object",
+              "empty"
+            ],
+            "title": "Kind"
+          },
+          "chars": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chars"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ValueShape",
+        "description": "One value replaced by its shape. Never the value itself."
       }
     }
   }
