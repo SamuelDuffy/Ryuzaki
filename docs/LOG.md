@@ -21,7 +21,7 @@ which links the exact run directory.
 - The agent stays local (Qwen2.5-7B on this Mac, no paid API). It only proposes, code checks,
   you approve, and it never sees message text by default. CLAUDE.md now says this agent is
   in scope; the separate "ML Audit Lab" is still out.
-- W6 split: your choice (34/33/33). Built with a new guard: one person's different email
+- W6 split: your choice (34/33/33): 290 / 287 / 290 authors. A new guard found 65 people writing from 2+ addresses;: one person's different email
   addresses (same display name) always land in the same split, and every project is spread over
   the splits. Earlier splits are unchanged (tested).
 
