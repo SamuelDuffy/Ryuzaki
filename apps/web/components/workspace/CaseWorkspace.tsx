@@ -29,63 +29,68 @@ type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
 
 function tileStatus(f: CaseFile): { text: string; ok: boolean } {
-  if (f.origin === "upload" && f.problem) return { text: "Couldn’t be read", ok: false };
-  if (f.register === "none") return { text: "Needs extracting before use", ok: false };
-  if (!isUsableFile(f)) return { text: "Can’t be compared: no calibration", ok: false };
+  if (f.origin === "upload" && f.problem)
+    return { text: "Couldn’t be read", ok: false };
+  if (f.register === "none")
+    return { text: "Needs extracting before use", ok: false };
+  if (!isUsableFile(f))
+    return { text: "Can’t be compared: no calibration", ok: false };
   const usable = f.accounts.filter((a) => a.messages >= MIN_QUESTIONED).length;
   const total = f.accounts.length + (f.smallAccounts?.length ?? 0);
-  if (total === 1) return { text: usable ? "1 account, usable" : "1 account, too short", ok: usable > 0 };
-  if (usable === total) return { text: `All ${total} accounts usable`, ok: true };
+  if (total === 1)
+    return {
+      text: usable ? "1 account, usable" : "1 account, too short",
+      ok: usable > 0,
+    };
+  if (usable === total)
+    return { text: `All ${total} accounts usable`, ok: true };
   return { text: `${usable} of ${total} accounts usable`, ok: usable > 0 };
 }
 
-const same = (a: SideRef | null, fileId: string, account: string) => a?.fileId === fileId && a.account === account;
+const same = (a: SideRef | null, fileId: string, account: string) =>
+  a?.fileId === fileId && a.account === account;
 
-function CheckIcon({ tone }: { tone: Check["tone"] }) {
-  const common = { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true, className: s[`icon_${tone}`] } as const;
-  if (tone === "ok")
-    return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 8.5l3.2 3L13 4.5" />
-      </svg>
-    );
-  if (tone === "problem")
-    return (
-      <svg {...common} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-        <path d="M8 1.8L15 14H1z" />
-        <path d="M8 6.2v3.6M8 11.6v.4" strokeLinecap="round" />
-      </svg>
-    );
-  return (
-    <svg {...common} fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="8" cy="8" r="5.5" />
-    </svg>
-  );
+function CheckDot({ tone }: { tone: Check["tone"] }) {
+  return <span className={s[`dot_${tone}`]} aria-hidden="true" />;
 }
 
-function Slot({ role, side, files }: { role: string; side: SideRef | null; files: CaseFile[] }) {
+function Slot({
+  role,
+  side,
+  files,
+}: {
+  role: string;
+  side: SideRef | null;
+  files: CaseFile[];
+}) {
   const x = findAccount(side, files);
   return (
     <span className={x ? `${s.slot} ${s.slotFilled}` : s.slot}>
       <span className={s.slotRole}>{role}</span>
       <span className={s.slotName}>{x ? x.account.name : "Not chosen"}</span>
-      <span className={s.slotWhere}>{x ? `in ${x.file.id}, ${x.file.name}` : "Pick an account below"}</span>
+      <span className={s.slotWhere}>
+        {x ? `in ${x.file.id}, ${x.file.name}` : "Pick an account below"}
+      </span>
     </span>
   );
 }
 
-function Ruler({ n, labels }: { n: number; labels: boolean }) {
+function Ruler({ n }: { n: number }) {
   return (
-    <span className={labels ? `${s.ruler} ${s.rulerLabelled}` : s.ruler} aria-hidden="true">
+    <span className={s.ruler} aria-hidden="true">
       <span className={s.rulerTrack} />
       <span
-        className={n < MIN_QUESTIONED ? `${s.rulerFill} ${s.rulerFillLow}` : s.rulerFill}
+        className={
+          n < MIN_QUESTIONED ? `${s.rulerFill} ${s.rulerFillLow}` : s.rulerFill
+        }
         style={{ width: `${rulerPos(n).toFixed(1)}%` }}
       />
       {RULER_MARKS.map((m) => (
-        <span key={m} className={s.rulerMark} style={{ left: `${rulerPos(m).toFixed(1)}%` }}>
-          {labels && m !== MIN_QUESTIONED && <span className={s.rulerTick}>{m}</span>}
-        </span>
+        <span
+          key={m}
+          className={s.rulerMark}
+          style={{ left: `${rulerPos(m).toFixed(1)}%` }}
+        ></span>
       ))}
     </span>
   );
@@ -106,17 +111,25 @@ export function CaseWorkspace() {
   const checks = checkPair(known, questioned, files);
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
-  const blockReason = !known || !questioned
-    ? "Choose both sides to compare."
-    : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+  const blockReason =
+    !known || !questioned
+      ? "Choose both sides to compare."
+      : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
 
-  const shown = files.filter((f) => filter === "all" || (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)));
+  const shown = files.filter(
+    (f) =>
+      filter === "all" ||
+      (filter === "usable" ? isUsableFile(f) : !isUsableFile(f)),
+  );
   const file = files.find((f) => f.id === selected) ?? files[0];
   const reg = REGISTERS[file.register];
   const filters: { key: Filter; label: string }[] = [
     { key: "all", label: `All ${files.length}` },
     { key: "usable", label: `Usable ${files.filter(isUsableFile).length}` },
-    { key: "attention", label: `Needs attention ${files.filter((f) => !isUsableFile(f)).length}` },
+    {
+      key: "attention",
+      label: `Needs attention ${files.filter((f) => !isUsableFile(f)).length}`,
+    },
   ];
 
   /** Assign an account to a side. Pressing the active choice clears it; an account moves off the other side. */
@@ -139,16 +152,26 @@ export function CaseWorkspace() {
     setSelected(id);
     setShowSmall(false);
     if (window.matchMedia("(max-width: 960px)").matches) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      detailHeading.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      detailHeading.current?.scrollIntoView({
+        behavior: reduce ? "auto" : "smooth",
+        block: "start",
+      });
       detailHeading.current?.focus({ preventScroll: true });
     }
   };
 
   const chooseFilter = (key: Filter) => {
     setFilter(key);
-    const visible = files.filter((f) => key === "all" || (key === "usable" ? isUsableFile(f) : !isUsableFile(f)));
-    if (!visible.some((f) => f.id === selected) && visible[0]) setSelected(visible[0].id);
+    const visible = files.filter(
+      (f) =>
+        key === "all" ||
+        (key === "usable" ? isUsableFile(f) : !isUsableFile(f)),
+    );
+    if (!visible.some((f) => f.id === selected) && visible[0])
+      setSelected(visible[0].id);
   };
 
   /** Read each chosen file with the local API (counts only come back, never text). */
@@ -157,7 +180,9 @@ export function CaseWorkspace() {
     e.target.value = "";
     if (!chosen.length) return;
     setReading((n) => n + chosen.length);
-    setStatus(`Reading ${chosen.length} file${chosen.length === 1 ? "" : "s"}…`);
+    setStatus(
+      `Reading ${chosen.length} file${chosen.length === 1 ? "" : "s"}…`,
+    );
     let next = files.length;
     const added: CaseFile[] = [];
     for (const f of chosen) {
@@ -167,7 +192,18 @@ export function CaseWorkspace() {
         const p = await clientFor("live").parsePreview(f);
         added.push(fileFromPreview(id, f.name, p, now));
       } catch (err) {
-        added.push(unreadableFile(id, f.name, f.size, errorText(err, "The Ryuzaki service could not be reached. Start it, then add the file again."), now));
+        added.push(
+          unreadableFile(
+            id,
+            f.name,
+            f.size,
+            errorText(
+              err,
+              "The Ryuzaki service could not be reached. Start it, then add the file again.",
+            ),
+            now,
+          ),
+        );
       }
       setReading((n) => n - 1);
     }
@@ -177,7 +213,7 @@ export function CaseWorkspace() {
     setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
   };
 
-  const accountRow = (a: Account, first: boolean, small: boolean) => {
+  const accountRow = (a: Account, small: boolean) => {
     const kOn = same(known, file.id, a.name);
     const qOn = same(questioned, file.id, a.name);
     return (
@@ -185,21 +221,12 @@ export function CaseWorkspace() {
         <span className={s.accountId}>
           <span className={s.accountName}>{a.name}</span>
           <span className={s.accountMeta}>
-            <span className={s.num}>{a.messages.toLocaleString("en-GB")}</span> messages. {roleOf(a)}.
+            <span className={s.num}>{a.messages.toLocaleString("en-GB")}</span>{" "}
+            messages. {roleOf(a)}.
           </span>
         </span>
-        <Ruler n={a.messages} labels={first} />
+        <Ruler n={a.messages} />
         <span className={s.picks}>
-          <button
-            type="button"
-            className={s.pick}
-            aria-pressed={qOn}
-            aria-label={`Use ${a.name} as questioned writing`}
-            disabled={small || !reg.supported || a.messages < MIN_QUESTIONED}
-            onClick={() => pick("questioned", file.id, a.name)}
-          >
-            Questioned
-          </button>
           <button
             type="button"
             className={s.pick}
@@ -209,6 +236,16 @@ export function CaseWorkspace() {
             onClick={() => pick("known", file.id, a.name)}
           >
             Known
+          </button>
+          <button
+            type="button"
+            className={s.pick}
+            aria-pressed={qOn}
+            aria-label={`Use ${a.name} as questioned writing`}
+            disabled={small || !reg.supported || a.messages < MIN_QUESTIONED}
+            onClick={() => pick("questioned", file.id, a.name)}
+          >
+            Questioned
           </button>
         </span>
       </li>
@@ -225,7 +262,17 @@ export function CaseWorkspace() {
         </div>
         <div className={s.headerRight}>
           <span className={s.localNote}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <rect x="4" y="11" width="16" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
@@ -239,8 +286,22 @@ export function CaseWorkspace() {
             hidden
             onChange={addFiles}
           />
-          <button type="button" className={s.addFiles} onClick={() => fileInput.current?.click()} disabled={reading > 0}>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <button
+            type="button"
+            className={s.addFiles}
+            onClick={() => fileInput.current?.click()}
+            disabled={reading > 0}
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
               <path d="M12 5v14M5 12h14" />
             </svg>
             {reading > 0 ? `Reading ${reading}…` : "Add files"}
@@ -250,7 +311,9 @@ export function CaseWorkspace() {
 
       <main id="main" className={s.body}>
         <section aria-labelledby="q-title" className={s.question}>
-          <h2 id="q-title" className={s.questionLabel}>The question</h2>
+          <h2 id="q-title" className={s.questionLabel}>
+            The question
+          </h2>
           <p className={s.sentence}>
             <span>Was</span>
             <Slot role="Questioned writing" side={questioned} files={files} />
@@ -258,59 +321,76 @@ export function CaseWorkspace() {
             <Slot role="Known writing" side={known} files={files} />
             <span>or by someone else?</span>
           </p>
-          <ul className={s.checks} aria-live="polite">
-            {checks.map((c) => (
-              <li key={c.text} className={c.tone === "todo" ? `${s.check} ${s.checkMuted}` : s.check}>
-                <CheckIcon tone={c.tone} />
-                <span>
-                  <span className={s.srOnly}>{c.tone === "ok" ? "Passes: " : c.tone === "problem" ? "Problem: " : "To do: "}</span>
-                  {c.text}
-                </span>
+          <div className={s.checksRow}>
+            <ul className={s.checks} aria-live="polite">
+              {checks.map((c) => (
+                <li
+                  key={c.text}
+                  className={
+                    c.tone === "todo" ? `${s.check} ${s.checkMuted}` : s.check
+                  }
+                >
+                  <CheckDot tone={c.tone} />
+                  <span>
+                    <span className={s.srOnly}>
+                      {c.tone === "ok"
+                        ? "Passes: "
+                        : c.tone === "problem"
+                          ? "Problem: "
+                          : "To do: "}
+                    </span>
+                    {c.text}
+                  </span>
+                </li>
+              ))}
+              <li className={`${s.check} ${s.checkMuted}`}>
+                <CheckDot tone="todo" />
+                <span>The AI-text and topic checks run when you compare.</span>
               </li>
-            ))}
-            <li className={`${s.check} ${s.checkMuted}`}>
-              <CheckIcon tone="todo" />
-              <span>The AI-text and topic checks run when you compare.</span>
-            </li>
-          </ul>
-          <div className={s.footer}>
-            <p className={s.footerNote} role="status">
-              {status}
-            </p>
-            <div className={s.actionButtons}>
+            </ul>
+            <div className={s.actions}>
               {!ready && <span className={s.blockReason}>{blockReason}</span>}
-              <button
-                type="button"
-                className={s.secondary}
-                disabled={!known && !questioned}
-                onClick={() => {
-                  setKnown(questioned);
-                  setQuestioned(known);
-                  setStatus("Swapped the questioned and known writing.");
-                }}
-              >
-                Swap
-              </button>
-              <button
-                type="button"
-                className={s.secondary}
-                disabled={!known && !questioned}
-                onClick={() => {
-                  setKnown(null);
-                  setQuestioned(null);
-                  setStatus("Both sides cleared.");
-                }}
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                className={s.primary}
-                disabled={!ready}
-                onClick={() => setStatus("This mock stops here. In the app, the validated pipeline runs and the report opens.")}
-              >
-                Compare
-              </button>
+              <div className={s.actionButtons}>
+                <button
+                  type="button"
+                  className={s.secondary}
+                  disabled={!known && !questioned}
+                  onClick={() => {
+                    setKnown(questioned);
+                    setQuestioned(known);
+                    setStatus("Swapped the questioned and known writing.");
+                  }}
+                >
+                  Swap
+                </button>
+                <button
+                  type="button"
+                  className={s.secondary}
+                  disabled={!known && !questioned}
+                  onClick={() => {
+                    setKnown(null);
+                    setQuestioned(null);
+                    setStatus("Both sides cleared.");
+                  }}
+                >
+                  Clear
+                </button>
+                <button
+                  type="button"
+                  className={s.primary}
+                  disabled={!ready}
+                  onClick={() =>
+                    setStatus(
+                      "This mock stops here. In the app, the validated pipeline runs and the report opens.",
+                    )
+                  }
+                >
+                  Compare
+                </button>
+              </div>
+              <p className={s.footerNote} role="status">
+                {status}
+              </p>
             </div>
           </div>
         </section>
@@ -318,7 +398,9 @@ export function CaseWorkspace() {
         <div className={s.main}>
           <section aria-labelledby="pool-title" className={s.pool}>
             <div className={s.poolHead}>
-              <h2 id="pool-title" className={s.h2}>Files in this case</h2>
+              <h2 id="pool-title" className={s.h2}>
+                Files in this case
+              </h2>
               <div role="group" aria-label="Show files" className={s.filters}>
                 {filters.map((fl) => (
                   <button
@@ -346,24 +428,38 @@ export function CaseWorkspace() {
                     onClick={() => selectFile(f.id)}
                   >
                     <span className={s.tileTop}>
-                      <span className={s.exhibit}>{f.id}</span>
+                      <span className={s.exhibit}>
+                        <span className={s.exhibitHole} aria-hidden="true" />
+                        {f.id}
+                      </span>
                       <span className={s.tileSize}>{f.size}</span>
                     </span>
                     <span className={s.tileName}>{f.name}</span>
                     <span className={s.tileDesc}>
                       {f.format}. {f.covers}.
                     </span>
-                    <span className={st.ok ? s.statusOk : s.statusProblem}>{st.text}</span>
+                    <span className={st.ok ? s.statusOk : s.statusProblem}>
+                      {st.text}
+                    </span>
                   </button>
                 );
               })}
             </div>
           </section>
 
-          <section id="file-detail" aria-labelledby="detail-title" className={s.detail}>
+          <section
+            id="file-detail"
+            aria-labelledby="detail-title"
+            className={s.detail}
+          >
             <div className={s.detailHead}>
               <span className={s.detailExhibit}>Exhibit {file.id}</span>
-              <h2 id="detail-title" ref={detailHeading} tabIndex={-1} className={s.detailName}>
+              <h2
+                id="detail-title"
+                ref={detailHeading}
+                tabIndex={-1}
+                className={s.detailName}
+              >
                 {file.name}
               </h2>
             </div>
@@ -374,9 +470,14 @@ export function CaseWorkspace() {
               <dd>
                 {reg.label}
                 {file.origin === "upload" && file.register !== "none" ? (
-                  <span className={s.factNote}> (guessed from the format; checked when you compare)</span>
+                  <span className={s.factNote}>
+                    {" "}
+                    (guessed from the format; checked when you compare)
+                  </span>
                 ) : (
-                  reg.examples && <span className={s.factNote}> (with {reg.examples})</span>
+                  reg.examples && (
+                    <span className={s.factNote}> (with {reg.examples})</span>
+                  )
                 )}
               </dd>
               <dt>Calibration</dt>
@@ -391,7 +492,9 @@ export function CaseWorkspace() {
                 {file.register !== "none" && file.origin !== "upload" && (
                   <>
                     {" "}
-                    <button type="button" className={s.inlineAction}>Review removed text</button>
+                    <button type="button" className={s.inlineAction}>
+                      Review removed text
+                    </button>
                   </>
                 )}
               </dd>
@@ -415,15 +518,22 @@ export function CaseWorkspace() {
               <div className={s.accountsHead}>
                 <h3 className={s.h3}>Accounts</h3>
                 <p className={s.legend}>
-                  Bars show message counts. Ticks mark {MIN_QUESTIONED} to be questioned, then {MIN_KNOWN} to be known, 25
-                  used by default and 100 for large-sample chat.
+                  Bars show message counts. Ticks mark {MIN_QUESTIONED} to be
+                  questioned, then {MIN_KNOWN} to be known, 25 used by default
+                  and 100 for large-sample chat.
                 </p>
                 <ul className={s.accounts}>
-                  {file.accounts.map((a, i) => accountRow(a, i === 0, false))}
-                  {showSmall && file.smallAccounts?.map((a) => accountRow(a, false, true))}
+                  {file.accounts.map((a) => accountRow(a, false))}
+                  {showSmall &&
+                    file.smallAccounts?.map((a) => accountRow(a, true))}
                 </ul>
                 {file.smallAccounts && (
-                  <button type="button" className={s.inlineAction} aria-expanded={showSmall} onClick={() => setShowSmall(!showSmall)}>
+                  <button
+                    type="button"
+                    className={s.inlineAction}
+                    aria-expanded={showSmall}
+                    onClick={() => setShowSmall(!showSmall)}
+                  >
                     {showSmall
                       ? "Hide accounts with too few messages"
                       : `Show ${file.smallAccounts.length} accounts with fewer than ${MIN_QUESTIONED} messages`}

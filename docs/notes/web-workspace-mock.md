@@ -55,3 +55,13 @@ lint and build pass.
   ones. There's no case storage (a reload empties it), no message preview and no audit trail yet.
 - Register per file is asserted by the fixture, not by the register gate.
 - Not done (backlog): message preview, alias linking, audit log, export of the setup.
+
+## Owner preference: v1 look restored (2026-11-29)
+The owner preferred v1's look to the post-review version. Restored: manila exhibit tags with the
+punched hole, dashed empty slots, round and diamond check markers, actions to the right of the
+checks, light control borders, v1's filter pill, v1's proportions, no tick labels, Known before
+Questioned, and no dark mode. Kept: opening empty (no pre-paired accounts), the reason when
+Compare is blocked, real file intake, Swap, hidden accounts, the detail rows, the wording, and
+the invisible accessibility fixes (focus visibility, screen-reader labels, forced colours).
+Lesson: blind reviewers' visual opinions don't override the owner's taste. Apply functional and
+accessibility findings; show visual changes before adopting them.

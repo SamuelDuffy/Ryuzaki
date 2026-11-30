@@ -7,7 +7,7 @@
   --ink: #13213a;
   --muted: #475467;
   --rule: #c5cdd6;          /* dividers and card edges */
-  --control: #7a8699;       /* control borders: >= 3:1 on white */
+  --control: #c5cdd6;
   --rule-soft: #e1e6eb;
   --blue: #1c5fa6;
   --blue-tint: #dce8f5;
@@ -29,30 +29,6 @@
   font-family: "Schibsted Grotesk Variable", system-ui, sans-serif;
   line-height: 1.45;
   color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  .root {
-    --ground: #0f1623;
-    --surface: #18212f;
-    --surface-2: #141c29;
-    --ink: #e6ebf2;
-    --muted: #a9b4c4;
-    --rule: #2c394c;
-    --control: #6d7c92;
-    --rule-soft: #243042;
-    --blue: #7fb2ec;
-    --blue-tint: #1d3250;
-    --on-blue: #0f1623;
-    --orange: #f0a066;
-    --orange-tint: #3a2414;
-    --orange-ink: #f8d2b4;
-    --off: #1c2533;
-    --off-ink: #8592a6;
-    --bar: #0a101a;
-    --bar-control: #5d6c84;
-    color-scheme: dark;
-  }
 }
 
 /* Tabular figures only where numbers line up: in this face 'tnum' also widens . and , */
@@ -123,7 +99,7 @@
   background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 10px;
-  padding: 24px 28px 0;
+  padding: 24px 28px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -149,14 +125,12 @@
   max-width: 100%;
   box-sizing: border-box;
   overflow-wrap: anywhere;
-  background: var(--surface-2);
-  border: 1px solid var(--rule);
+  background: var(--surface);
+  border: 1px dashed #8a97a8;
 }
-.slot .slotName { color: var(--muted); font-weight: 500; }
-.slotFilled { background: var(--blue-tint); border-color: var(--blue); }
-.slotFilled .slotName { color: var(--ink); font-weight: 600; }
+.slotFilled { background: var(--blue-tint); border: 1px solid var(--blue); }
 .slotRole { font-size: 12px; font-weight: 600; color: var(--muted); }
-.slotName { font-size: 18px; }
+.slotName { font-size: 18px; font-weight: 600; }
 .slotWhere { font-size: 13px; font-weight: 400; color: var(--muted); }
 
 .checks {
@@ -167,14 +141,14 @@
   flex-direction: column;
   gap: 8px;
   font-size: 15px;
-  max-width: 900px;
+  max-width: 760px;
 }
 .check { display: flex; gap: 10px; align-items: flex-start; }
-.check svg { flex: none; margin-top: 3px; }
 .checkMuted { color: var(--muted); }
-.icon_ok { color: var(--blue); }
-.icon_problem { color: var(--orange); }
-.icon_todo { color: var(--muted); }
+.dot_ok, .dot_problem, .dot_todo { flex: none; width: 10px; height: 10px; margin-top: 6px; box-sizing: border-box; }
+.dot_ok { border-radius: 50%; background: var(--blue); }
+.dot_problem { background: var(--orange); transform: rotate(45deg); }
+.dot_todo { border-radius: 50%; border: 2px solid #8a97a8; }
 .srOnly {
   position: absolute;
   width: 1px;
@@ -184,21 +158,19 @@
   white-space: nowrap;
 }
 
-.footer {
+.checksRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  gap: 16px 32px;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin: 0 -28px;
-  padding: 14px 28px;
   border-top: 1px solid var(--rule-soft);
-  background: var(--surface-2);
-  border-radius: 0 0 10px 10px;
+  padding-top: 16px;
 }
-.footerNote { margin: 0; font-size: 14px; color: var(--muted); min-height: 1em; flex: 1 1 280px; }
+.actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.footerNote { margin: 0; font-size: 14px; color: var(--muted); max-width: 340px; text-align: right; }
 .actionButtons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.blockReason { font-size: 14px; font-weight: 600; color: var(--orange); margin-right: 8px; }
+.blockReason { font-size: 14px; font-weight: 600; color: var(--orange); text-align: right; }
 .secondary {
   min-height: 44px;
   padding: 0 16px;
@@ -224,25 +196,29 @@
 
 /* Pool + detail */
 .main { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.pool { flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.pool { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .poolHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .h2 { margin: 0; font-size: 20px; font-weight: 700; }
-.filters { display: flex; }
+.filters {
+  display: flex;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
 .filter {
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--control);
+  border: 0;
   background: var(--surface);
   font-size: 14px;
   font-weight: 600;
-  margin-left: -1px;
 }
-.filter:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
-.filter:last-child { border-radius: 0 6px 6px 0; }
-.filter:focus-visible { position: relative; z-index: 1; }
-.filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface) !important; }
+.root .filter:focus-visible { outline-offset: -4px; }
+.filter[aria-pressed="true"] { background: var(--ink); color: #fff !important; }
+.root .filter[aria-pressed="true"]:focus-visible { outline-color: #9cc3f0; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .tile {
   display: flex;
   flex-direction: column;
@@ -257,12 +233,17 @@
 .tile[aria-pressed="true"] { background: var(--surface); border: 2px solid var(--ink); padding: 15px; }
 .tileTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .exhibit {
-  padding: 1px 8px;
-  border-radius: 4px;
-  border: 1.5px solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 3px 8px 8px 3px;
+  background: var(--manila);
+  color: #13213a;
   font-size: 13px;
   font-weight: 700;
 }
+.exhibitHole { width: 6px; height: 6px; border-radius: 50%; background: #fff; border: 1px solid #b89a45; }
 .tileSize { font-size: 13px; color: var(--muted); }
 .tileName { display: block; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .tileDesc { display: block; font-size: 14px; color: var(--muted); }
@@ -271,7 +252,7 @@
 .statusProblem { color: var(--orange); }
 
 .detail {
-  flex: 2 1 440px;
+  flex: 1 1 420px;
   min-width: 0;
   background: var(--surface);
   border: 1px solid var(--rule);
@@ -367,12 +348,12 @@
 @media (max-width: 720px) {
   .header { padding: 14px 16px; }
   .body { padding: 16px; }
-  .question { padding: 18px 16px 0; }
-  .footer { margin: 0 -16px; padding: 14px 16px; }
+  .question { padding: 18px 16px; }
+  .actions { align-items: stretch; }
+  .footerNote { text-align: left; }
   .sentence { font-size: 19px; }
   .account { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "ruler" "picks"; }
   .actionButtons { justify-content: flex-start; }
-  .blockReason { flex-basis: 100%; }
 }
 
 /* Windows High Contrast and other forced palettes: backgrounds are dropped, so states need borders. */
@@ -392,5 +373,7 @@
   .rulerFill { forced-color-adjust: none; background: CanvasText; }
   .rulerMark { forced-color-adjust: none; background: CanvasText; }
   .problem { border-color: CanvasText; }
-  .icon_ok, .icon_problem, .icon_todo { color: CanvasText; }
+  .dot_ok, .dot_problem { forced-color-adjust: none; background: CanvasText; }
+  .dot_todo { border-color: CanvasText; }
+  .exhibit { border: 1px solid CanvasText; }
 }
