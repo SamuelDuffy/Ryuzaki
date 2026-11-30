@@ -319,8 +319,8 @@ export function CaseWorkspace() {
       <header className={s.header}>
         <div className={s.headerLeft}>
           <span className={s.brand}>Ryuzaki</span>
-          <h1 className={s.caseTitle}>{CASE_TITLE}</h1>
-          <span className={s.demoTag}>Synthetic demo case</span>
+          <h1 className={s.caseTitle}>{saved.saved?.name ?? CASE_TITLE}</h1>
+          {!saved.saved && <span className={s.demoTag}>Synthetic demo case</span>}
         </div>
         <div className={s.headerRight}>
           <span className={s.localNote}>

@@ -279,13 +279,13 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F1 Clickable mock with three blind reviews applied (docs/notes/web-workspace-mock.md).
 - ✅ F2 Real file intake: Add files → /v1/parse-preview (WhatsApp, Discord, Telegram, email,
   chat), with counts, dates, SHA-256 and never text.
-- ☐ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
-  and delete controls. No message text in logs (rule 4).
+- ✅ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
+  and delete controls. No message text in logs (rule 4). (docs/notes/F3.md; notes UI still to do.)
 - ✅ F4 Rules from the deployed profile: GET /v1/models/{profile}/rules; the workspace reads
-  them (and falls back to a labelled built-in copy when the service is off). ☐ Still to do:
-  each file's kind of writing from the register gate (today it's guessed from the format).
-- ◐ F5 Compare runs the validated pipeline on the two uploaded files and opens the existing
-  report page (done 2026-11-29). ☐ Still to do: a workspace-style result view.
+  them (and falls back to a labelled built-in copy when the service is off). Each file's kind of
+  writing comes from the register gate (docs/notes/F4.md).
+- ✅ F5 Compare runs the validated pipeline on the two uploaded files and opens a report
+  view in the workspace's own style (docs/notes/F5.md).
 - ☐ F6 Account preview (examiner only, local) and alias linking, always user-confirmed.
 - ☐ F7 "Review removed text" for cleaning, and a field-mapping screen for unknown formats.
 - ☐ F8 Case audit log view, and export of the comparison setup and report.
@@ -303,7 +303,7 @@ Principles (outline Mode F + docs/backlog/forensic-scope.md):
 Tasks:
 - ✅ A1 Request → proposed plan: X15 (7B: 97% template set, 87% independent held-out set,
   0 unsafe), agent/server.py, POST /v1/plan.
-- ☐ A2 Agent panel in the workspace: type a request, see the proposed questioned and known
+- ✅ A2 Agent panel in the workspace: type a request, see the proposed questioned and known
   accounts, files and gate pre-checks, then Approve / Edit / Reject. Approve fills the question
   bar; nothing runs without a click.
 - ☐ A3 File descriptions: one sentence written by the local model from the file's facts only

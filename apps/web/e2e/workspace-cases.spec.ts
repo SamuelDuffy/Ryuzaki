@@ -88,6 +88,8 @@ test("cases: save the workspace, choices follow, then delete the case", async ({
 
   await expect(bar.getByText("Saved on this computer")).toBeVisible();
   await expect(bar.getByText("Synthetic inquiry", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Synthetic inquiry" })).toBeVisible();
+  await expect(page.getByText("Synthetic demo case")).toHaveCount(0);
   await expect(bar).toContainText("Kept until 29 Dec 2026, then deleted from this computer");
   const create = seen.find((x) => x.method === "POST" && x.path === "/v1/cases");
   expect(JSON.parse(create!.body)).toEqual({ name: "Synthetic inquiry", retention_days: 30 });

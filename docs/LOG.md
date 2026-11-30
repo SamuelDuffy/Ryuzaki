@@ -14,6 +14,23 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: workspace saves cases, reads the kind of writing, has its own report and an assistant (F3, F4, F5, A2)
+Four parallel agents, merged into PR #3; 637 Python tests and 20 browser tests pass.
+- **F4, kind of writing:** an added file's kind of writing now comes from the deployed register
+  gate (a small text classifier in the profile, no model download). Under 5 messages it says
+  "unknown" and the card shows "guessed from the format" instead. docs/notes/F4.md.
+- **F5, workspace report:** Compare opens a report page in the workspace's style. Inconclusive
+  looks clearly different from a decision and lists its reasons in plain words. Every number comes
+  from the report; missing ones say "unavailable". docs/notes/F5.md.
+- **F3, saved cases:** cases are kept on this computer (data/cases/, gitignored) with their files and
+  choices, deleted after 7 to 365 days (30 by default) or on request. The audit trail holds ids and hashes only,
+  never names, notes or text. docs/notes/F3.md.
+- **A2, assistant panel:** type a request; the local assistant proposes the two sides, the usual
+  checks run, and you approve, edit or reject. It sends only file and account names. The scope
+  guard ("who wrote this?") now refuses even when the assistant is off. docs/notes/A2.md.
+- Not done: audit events for assistant proposals (F8), notes UI, and "Back to the case" from the
+  report reopening the saved case. New screens await the owner's visual OK.
+
 ## 2026-11-29: the workspace runs real comparisons (F4, F5); web UI was using the mock model
 - **Bug found and fixed:** the web app never told the API which model to use, and the API's
   default is the mock. So comparisons made in the browser were scored by the word-overlap

@@ -563,8 +563,8 @@ export function WorkspaceReport({
               Keeping this report
             </h2>
             <p data-testid="ws-deadline">
-              Deleted automatically on <strong>{when(response.deletion_deadline)}</strong>. Your files were not kept after
-              the comparison.
+              Deleted automatically on <strong>{when(response.deletion_deadline)}</strong>. The comparison service did not keep
+              your files; a saved case keeps its own copy until the case is deleted.
             </p>
             {!confirming ? (
               <div>
