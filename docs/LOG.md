@@ -14,6 +14,17 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29 (night): X21 time gap: detection weakens slowly over years, without more false alarms
+Owner question: does the same author still match when the writings are weeks, months or years
+apart? ASF developer email, 290 train authors, names and projects masked
+(experiments/notes/X21.md, artifacts/analyses/x21_time_gap-95b66667/).
+- LUAR separation (ROC-AUC) goes from 0.957 (under a week apart) to 0.917 (over 18 months,
+  median 621 days). The drop, 0.040 [0.004, 0.077], is small but real by the predeclared rule.
+- At a fixed threshold, same-author pairs reaching it fall from 73% to 51% over that range;
+  different-author pairs stay at or below about 6%. So time costs missed matches, not false matches.
+- The simpler stylometry method is weaker overall (0.79 to 0.74) and its drop is within noise.
+- Masking names changed almost nothing: names weren't giving the answer away.
+
 ## 2026-11-29 (late): workspace round two (F6, F8, A3, A5, A6); X21 planned
 Three more parallel agents, merged into PR #3; 682 Python tests and 37 browser tests pass.
 - **F8, case history and export:** a saved case shows its history in plain sentences (ids,
