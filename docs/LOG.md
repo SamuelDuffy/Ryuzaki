@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-29: Phase 2 plan written (`TASKS.md`), W6 split with leakage guard
+- Phase 1 stands at 16½ of 21 tasks. Phase 2 adds what's happened since and what's next:
+  calibration coverage (W5 done, W6 email, the deferred rename), red team (X20), the case
+  workspace (F1–F9) and the local case-preparation agent (A1–A8), with the order to do them in.
+- The agent stays local (Qwen2.5-7B on this Mac, no paid API). It only proposes, code checks,
+  you approve, and it never sees message text by default. CLAUDE.md now says this agent is
+  in scope; the separate "ML Audit Lab" is still out.
+- W6 split: your choice (34/33/33). Built with a new guard: one person's different email
+  addresses (same display name) always land in the same split, and every project is spread over
+  the splits. Earlier splits are unchanged (tested).
+
+---
+
 ## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
 - All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
 - 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
