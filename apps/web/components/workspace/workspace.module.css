@@ -356,7 +356,9 @@
   .question { padding: 18px 16px; }
   .actions { align-items: stretch; }
   .footerNote { text-align: left; }
-  .sentence { font-size: 19px; }
+  /* One phrase per line so both name boxes sit the same way (no box sharing a line with "Was"). */
+  .sentence { font-size: 19px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .slot { min-width: 0; width: 100%; }
   .account { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "ruler" "picks"; }
   .actionButtons { justify-content: flex-start; }
 }

@@ -51,6 +51,8 @@ export function AliasPanel({
   questioned: AccountRef | null;
 }) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  // Folded by default so the files sit near the top; warnings below stay visible when folded.
+  const [open, setOpen] = useState(false);
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [status, setStatus] = useState("");
@@ -102,6 +104,11 @@ export function AliasPanel({
     return `${role} uses only ${r.account}’s messages. Its linked accounts are not added.`;
   };
   const sideNotes = [sideNote("Questioned writing", questioned), sideNote("Known writing", known)].filter(Boolean);
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const summary =
+    [shown.length > 0 && `${shown.length} linked`, suggestions.length > 0 && plural(suggestions.length, "suggestion")]
+      .filter(Boolean)
+      .join(" · ") || "None linked";
   const bothLinked = !!known && !!questioned && linked(shown, known, questioned);
 
   return (
@@ -110,13 +117,19 @@ export function AliasPanel({
         <h2 id="alias-title" ref={panelHeading} tabIndex={-1} className={`${s.questionLabel} ${l.heading}`}>
           Linked accounts
         </h2>
-        <span className={s.rulesSource}>Suggestions use account names only, never messages.</span>
+        <span className={l.summary}>
+          <span className={s.rulesSource}>{summary}</span>
+          <button
+            type="button"
+            className={s.secondary}
+            aria-expanded={open}
+            aria-controls="alias-body"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? "Hide" : "Show"}
+          </button>
+        </span>
       </div>
-      <p className={p.resultText}>
-        Link accounts you believe are one person, such as a nickname and an email address. Links are
-        kept with the case as your record. A comparison still uses one account on each side, so
-        linked accounts are never combined.
-      </p>
 
       {bothLinked && (
         <div className={s.problem}>
@@ -134,6 +147,13 @@ export function AliasPanel({
         </ul>
       )}
 
+      {open && (
+      <div id="alias-body" className={l.body}>
+      <p className={p.resultText}>
+        Link accounts you believe are one person, such as a nickname and an email address. Links are
+        kept with the case as your record. A comparison still uses one account on each side, so
+        linked accounts are never combined. Suggestions use account names only, never messages.
+      </p>
       {shown.length > 0 && (
         <div className={l.group}>
           <h3 ref={linkedHeading} tabIndex={-1} className={`${s.h3} ${l.heading}`}>
@@ -255,7 +275,9 @@ export function AliasPanel({
           </div>
         </div>
       )}
-      <p className={p.hint} role="status">
+      </div>
+      )}
+      <p className={`${p.hint} ${l.status}`} role="status">
         {status}
       </p>
     </section>
