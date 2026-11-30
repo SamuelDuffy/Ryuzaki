@@ -3,7 +3,9 @@
 // bundled synthetic example files, so no user text enters demo mode.
 import { ApiError, type ApiClient } from "../api/client";
 import type {
+  CaseEvent,
   CaseFileOut,
+  CaseHistory,
   CaseResponse,
   CaseSummary,
   ComparisonInput,
@@ -209,6 +211,14 @@ export class DemoApiClient implements ApiClient {
   }
 
   async deleteCaseFile(): Promise<void> {
+    return this.noCases();
+  }
+
+  async getCaseHistory(): Promise<CaseHistory> {
+    return this.noCases();
+  }
+
+  async approvePlan(): Promise<CaseEvent> {
     return this.noCases();
   }
 }

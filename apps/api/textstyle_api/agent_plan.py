@@ -6,6 +6,9 @@ request. Everything that decides anything is deterministic and runs here:
 find-alts requests are refused whatever the model says; forensic-scope.md) and `validate`.
 The endpoint never runs a comparison: the client shows the plan and the examiner submits
 /v1/comparisons themselves. Request text is never logged.
+
+With a saved case's `case_id`, each proposal is recorded in the audit trail as `plan_proposed`:
+the request's SHA-256, the proposed tool and the proposed account names as SHA-256 only.
 """
 
 from __future__ import annotations
@@ -20,7 +23,10 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import agent_tools
-from .errors import ApiError, error_responses
+from .audit import sha256_hex
+from .cases import Store
+from .errors import ApiError, error_responses, not_found
+from .transport import CASE_ID_PATTERN
 
 AGENT_ENV = "TEXTSTYLE_AGENT_URL"
 Extractor = Callable[[str, list[str]], dict[str, Any]]
@@ -46,6 +52,11 @@ class PlanRequest(BaseModel):
     request: str = Field(min_length=1, max_length=2000)
     files: dict[str, list[str]] = Field(
         description="Case files and the accounts found in each (from /v1/parse-preview)."
+    )
+    case_id: str | None = Field(
+        default=None,
+        pattern=CASE_ID_PATTERN,
+        description="Saved case to record the proposal against (audit trail, hashes only).",
     )
 
 
@@ -76,14 +87,37 @@ plan_router = APIRouter(prefix="/v1", tags=["agent"])
 @plan_router.post(
     "/plan",
     response_model=PlanResponse,
-    responses=error_responses(400, 503),
+    responses=error_responses(400, 404, 500, 503),
     summary="Propose an action from a plain-English request (never executes it)",
 )
 def plan(
-    body: PlanRequest, extract: Annotated[Extractor | None, Depends(_extractor)]
+    body: PlanRequest, extract: Annotated[Extractor | None, Depends(_extractor)], store: Store
 ) -> PlanResponse:
     if not body.files or any(not isinstance(v, list) for v in body.files.values()):
         raise ApiError(400, "malformed_request", "files must map file names to account lists.")
+    if body.case_id is not None and store.get(body.case_id) is None:
+        raise not_found()
+    out = _propose(body, extract)
+    if body.case_id is not None:
+        names = {
+            f"{k}_sha256": sha256_hex(v)
+            for k, v in out.proposed_args.items()
+            if k in ("account_a", "account_b") and isinstance(v, str)
+        }
+        try:
+            store.record(
+                body.case_id,
+                "plan_proposed",
+                tool=out.proposed_tool,
+                request_sha256=sha256_hex(body.request),
+                **names,
+            )
+        except OSError:
+            raise ApiError(500, "internal_error", "Could not record the audit trail.") from None
+    return out
+
+
+def _propose(body: PlanRequest, extract: Extractor | None) -> PlanResponse:
     # The scope guard is deterministic, so it refuses before (and without) the model: a
     # population-search request is refused the same way whether or not the agent is running.
     if agent_tools.guard_refusal(body.request):

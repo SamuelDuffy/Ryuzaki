@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import uuid
 from dataclasses import dataclass
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
@@ -31,6 +31,7 @@ from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
+    CASE_ID_PATTERN,
     ChatFormat,
     DemoExamplesResponse,
     Evidence,
@@ -46,6 +47,9 @@ from .transport import (
     SpeakerSummary,
     Stage,
 )
+
+if TYPE_CHECKING:
+    from .cases import CaseStore
 
 log = logging.getLogger("textstyle_api.routes")
 
@@ -305,11 +309,12 @@ def _status(job: Job) -> JobStatusResponse:
     "/comparisons",
     status_code=201,
     response_model=JobStatusResponse,
-    responses=error_responses(400, 413, 415, 422, 500),
+    responses=error_responses(400, 404, 413, 415, 422, 500),
     tags=["comparisons"],
     summary="Compare one speaker from each file (synchronous for now)",
 )
 async def create_comparison(
+    request: Request,
     response: Response,
     svc: Svc,
     sid: Session,
@@ -336,7 +341,17 @@ async def create_comparison(
         str | None,
         Form(max_length=200, description="Examiner name, printed on the report for signature."),
     ] = None,
+    case_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_ID_PATTERN,
+            description="Saved case this comparison is run from (recorded in its history).",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
+    cases: CaseStore = request.app.state.cases
+    if case_id is not None and cases.get(case_id) is None:
+        raise not_found()
     profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
@@ -438,6 +453,14 @@ async def create_comparison(
             case_reference=case_reference,
             examiner=examiner,
         )
+        if case_id is not None:
+            cases.record(
+                case_id,
+                "comparison_started",
+                job_id=job_id,
+                comparison_entry_sha256=entry["entry_sha256"],
+                decision=report.decision,
+            )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.
         log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))

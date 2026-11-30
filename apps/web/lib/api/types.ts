@@ -31,6 +31,10 @@ export type CaseFileOut = Schemas["CaseFileOut"];
 export type CaseChoice = Schemas["CaseChoice"];
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
+/** One audit-trail event of a saved case (ids, hashes, counts and times only). */
+export type CaseEvent = Schemas["CaseEvent"];
+export type CaseHistory = Schemas["CaseHistoryResponse"];
+export type PlanApprovalRequest = Schemas["PlanApprovalRequest"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];
@@ -50,6 +54,8 @@ export type ComparisonInput = {
   /** Printed on the signable report and recorded in the audit trail. */
   case_reference?: string;
   examiner?: string;
+  /** Saved case the comparison runs from: recorded in that case's history. */
+  case_id?: string;
 };
 
 export const WRITING_REGISTERS = [

@@ -1,6 +1,8 @@
 import type {
   CaseCreateRequest,
+  CaseEvent,
   CaseFileOut,
+  CaseHistory,
   CaseResponse,
   CaseSummary,
   CaseUpdateRequest,
@@ -10,6 +12,7 @@ import type {
   JobStatus,
   ModelsResponse,
   ParsePreviewResponse,
+  PlanApprovalRequest,
   PlanRequest,
   PlanResponse,
   ProfileRules,
@@ -43,6 +46,10 @@ export interface ApiClient {
   /** The stored bytes as a File (same name), ready to send to a comparison. */
   getCaseFileContent(caseId: string, file: Pick<CaseFileOut, "file_id" | "filename">): Promise<File>;
   deleteCaseFile(caseId: string, fileId: string): Promise<void>;
+  /** The case's audit events, oldest first (never names, notes or text). */
+  getCaseHistory(caseId: string): Promise<CaseHistory>;
+  /** Record that the examiner approved the assistant's proposal (names are stored hashed). */
+  approvePlan(caseId: string, approval: PlanApprovalRequest): Promise<CaseEvent>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -163,6 +170,7 @@ export class HttpApiClient implements ApiClient {
     if (input.writing_register) form.append("writing_register", input.writing_register);
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
+    if (input.case_id) form.append("case_id", input.case_id);
     return this.request("POST", "/v1/comparisons", form);
   }
 
@@ -179,7 +187,11 @@ export class HttpApiClient implements ApiClient {
   }
 
   plan(input: PlanRequest): Promise<PlanResponse> {
-    return this.request("POST", "/v1/plan", { request: input.request, files: input.files });
+    return this.request("POST", "/v1/plan", {
+      request: input.request,
+      files: input.files,
+      ...(input.case_id ? { case_id: input.case_id } : {}),
+    });
   }
 
   async listCases(): Promise<CaseSummary[]> {
@@ -221,5 +233,13 @@ export class HttpApiClient implements ApiClient {
 
   deleteCaseFile(caseId: string, fileId: string): Promise<void> {
     return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}`);
+  }
+
+  getCaseHistory(caseId: string): Promise<CaseHistory> {
+    return this.request("GET", `/v1/cases/${encodeURIComponent(caseId)}/history`);
+  }
+
+  approvePlan(caseId: string, approval: PlanApprovalRequest): Promise<CaseEvent> {
+    return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/plan-approvals`, approval);
   }
 }

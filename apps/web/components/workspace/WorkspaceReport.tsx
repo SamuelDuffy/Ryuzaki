@@ -373,10 +373,13 @@ export function WorkspaceReport({
   jobId,
   knownExhibit,
   questionedExhibit,
+  caseId = null,
 }: {
   jobId: string;
   knownExhibit: string | null;
   questionedExhibit: string | null;
+  /** Saved case the comparison was run from: "Back to the case" reopens it. */
+  caseId?: string | null;
 }) {
   const [state, setState] = useState<State>({ kind: "waiting", status: null });
   const [confirming, setConfirming] = useState(false);
@@ -435,7 +438,7 @@ export function WorkspaceReport({
   }
 
   const back = (
-    <Link href={CASE_HREF} className={s.backLink}>
+    <Link href={caseId ? `${CASE_HREF}?case=${caseId}` : CASE_HREF} className={s.backLink}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M15 18l-6-6 6-6" />
       </svg>
