@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-30 (night): X22 time gap on chat: same pattern as email, slightly stronger
+Repeat of X21 on #ubuntu IRC chat, 774 train nicks (experiments/notes/X22.md,
+artifacts/analyses/x22_time_gap_irc-8e2057a5/). SMS could not be tested: the NUS corpus has only
+30 senders in the usable split, too few with long gaps (rule set in the plan before scoring).
+- LUAR separation goes from 0.959 (same week) to 0.894 (over 18 months, median about 2.2 years).
+  Drop 0.065 [0.047, 0.083]: real, a bit larger than email's 0.040, but not shown to be different.
+- At a fixed threshold, same-author pairs reaching it fall from 80% to 55%; different-author pairs
+  stay at or below 5%. Time costs missed matches, not false matches, in chat too.
+- Stylometry is weaker (0.72 to 0.66) and here its drop is also beyond noise.
+
 ## 2026-11-30 (night): X20 style forgery: LUAR-guided imitation gets SUPPORTS for 11 of 40 targets
 Red team, internal only (experiments/notes/X20.md, artifacts/analyses/x20_forgery-9e13c44b/).
 A local 7B model rewrote one person's forum messages to look like a target's, and LUAR picked the
