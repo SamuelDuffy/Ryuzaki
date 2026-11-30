@@ -113,7 +113,7 @@ test("workspace: compare two uploaded files with the calibrated profile", async 
   await page.getByRole("button", { name: "Use M as questioned writing" }).click();
   await expect(page.getByText("Questioned side: 12 messages; all 12 are used.")).toBeVisible();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(/\/compare\/report\/job-ws$/);
+  await expect(page).toHaveURL(/\/mock\/workspace\/report\/job-ws\?known=E7&questioned=E8$/);
   const create = seen.find((r) => r.path === "/v1/comparisons");
   expect(create?.body).toMatch(/name="model_profile"\r?\n\r?\nluar/);
   expect(create?.body).toMatch(/name="speaker_a"\r?\n\r?\nDee/);
