@@ -5,6 +5,8 @@ import type {
   JobStatus,
   ModelsResponse,
   ParsePreviewResponse,
+  PlanRequest,
+  PlanResponse,
   ProfileRules,
   ReportResponse,
 } from "./types";
@@ -21,6 +23,9 @@ export interface ApiClient {
   getStatus(jobId: string): Promise<JobStatus>;
   getReport(jobId: string): Promise<ReportResponse>;
   deleteComparison(jobId: string): Promise<void>;
+  /** Ask the local assistant to PROPOSE an action (never runs it). Sends only the request and
+   *  file and account names. 503 `agent_unavailable` when no local assistant is configured. */
+  plan(input: PlanRequest): Promise<PlanResponse>;
 }
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
@@ -69,11 +74,17 @@ function isErrorResponse(x: unknown): x is ErrorResponse {
 export class HttpApiClient implements ApiClient {
   constructor(private readonly baseUrl: string = apiBaseUrl()) {}
 
-  private async request<T>(method: string, path: string, body?: FormData): Promise<T> {
+  private async request<T>(method: string, path: string, body?: FormData | object): Promise<T> {
     let res: Response;
+    const json = body !== undefined && !(body instanceof FormData);
     try {
       // The session is an HttpOnly cookie (textstyle_session), so every call sends credentials.
-      res = await fetch(`${this.baseUrl}${path}`, { method, body, credentials: "include" });
+      res = await fetch(`${this.baseUrl}${path}`, {
+        method,
+        body: json ? JSON.stringify(body) : (body as FormData | undefined),
+        headers: json ? { "Content-Type": "application/json" } : undefined,
+        credentials: "include",
+      });
     } catch {
       throw new ApiError(0, `Could not reach the API at ${this.baseUrl}.`);
     }
@@ -147,5 +158,9 @@ export class HttpApiClient implements ApiClient {
 
   deleteComparison(jobId: string): Promise<void> {
     return this.request("DELETE", `/v1/comparisons/${encodeURIComponent(jobId)}`);
+  }
+
+  plan(input: PlanRequest): Promise<PlanResponse> {
+    return this.request("POST", "/v1/plan", { request: input.request, files: input.files });
   }
 }

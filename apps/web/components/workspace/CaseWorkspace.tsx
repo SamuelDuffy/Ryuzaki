@@ -26,6 +26,7 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
+import { AgentPanel } from "./AgentPanel";
 import s from "./workspace.module.css";
 
 type Filter = "all" | "usable" | "attention";
@@ -455,6 +456,17 @@ export function CaseWorkspace() {
             </div>
           </div>
         </section>
+
+        <AgentPanel
+          files={files}
+          rules={rules}
+          client={clientFor("live")}
+          onApprove={(k, q) => {
+            setKnown(k);
+            setQuestioned(q);
+            setStatus(`Plan approved: ${q.account} questioned, ${k.account} known. Press Compare when ready.`);
+          }}
+        />
 
         <div className={s.main}>
           <section aria-labelledby="pool-title" className={s.pool}>

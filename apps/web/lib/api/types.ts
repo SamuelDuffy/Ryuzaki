@@ -21,6 +21,8 @@ export type ErrorResponse = Schemas["ErrorResponse"];
 export type ModelsResponse = Schemas["ModelsResponse"];
 export type ProfileRules = Schemas["ProfileRulesResponse"];
 export type RegisterRules = Schemas["RegisterRules"];
+export type PlanRequest = Schemas["PlanRequest"];
+export type PlanResponse = Schemas["PlanResponse"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];
