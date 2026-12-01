@@ -356,7 +356,8 @@ Tasks:
   Fix in progress; A8 is now seen, so confirmation comes from a fresh set (A8b).
 
 ## WAVE 9 — Research tooling (Phase 1 remainder, lower priority)
-- ☐ W3-C/D research workbench and ☐ W3-E error-explorer UI. Files and scripts stand in today.
+- ☐ W3-C/D research workbench. Files and scripts stand in today.
+- ✅ W3-E error-explorer UI: /research/errors (linked from the classic header), read-only /v1/research API over committed artifacts; every number names its source file (docs/notes/W3-E-ui.md).
 
 ## WAVE 10 — Gated, costs money (unchanged)
 - ☐ W3-B LLM zero-shot comparator 🧑💰 · ☐ W4-C AWS deploy 🧑💰.
