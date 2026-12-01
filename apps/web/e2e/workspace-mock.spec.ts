@@ -168,4 +168,8 @@ test("the case workspace is the main screen and old links still work", async ({ 
   await expect(page).toHaveURL(/\/report\/job-1\?known=E1&questioned=E2$/);
   await page.goto("/classic");
   await expect(page.getByRole("link", { name: "Compare two collections" })).toHaveAttribute("href", "/compare");
+  // The classic header's two links are a named navigation landmark (review 2026-12-01).
+  const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
+  await expect(nav.getByRole("link")).toHaveText(["Ryuzaki", "Classic compare"]);
+  await expect(nav.getByRole("link", { name: "Ryuzaki" })).toHaveAttribute("href", "/");
 });

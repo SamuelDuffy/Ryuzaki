@@ -235,7 +235,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Assistant wording for the gate's alternatives: reorder and reword only */
+        /** Assistant wording for the gate's alternatives: reword only, fixed order */
         post: operations["alternatives_phrasing_v1_alternatives_phrasing_post"];
         delete?: never;
         options?: never;
