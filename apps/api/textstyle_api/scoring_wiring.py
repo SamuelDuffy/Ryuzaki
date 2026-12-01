@@ -15,6 +15,9 @@ Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
     subsampled evenly (never extrapolated)
  6. LUAR cosine -> size-conditioned fusion -> Platt log10 LR -> DecisionPolicy (>= 5 questioned)
 The report carries the log10 LR, its calibration population, component scores and versions.
+Declared-only variants (W6 candidate: writing_register "email_technical" -> the ASF
+technical-email calibration) are never detected automatically; they use their parent
+register's AI-gate thresholds and add their own labels to the report.
 """
 
 from __future__ import annotations
@@ -135,9 +138,10 @@ class LuarPipeline:
     def __init__(self, bundle: dict[str, Any], scorer: Scorer, model_version: str) -> None:
         # Fail at startup, not per case: every calibrated genre needs an AI-gate threshold per
         # window size (a mis-built profile once carried one float per genre; 2026-11-29).
+        # A declared-only variant (W6) uses its parent register's thresholds.
         taus = bundle.get("ai_gate_thresholds", {})
-        for reg in bundle.get("policies", {}):
-            t = taus.get(reg)
+        for reg, pol in bundle.get("policies", {}).items():
+            t = taus.get(pol.get("variant_of") or reg)
             if not isinstance(t, dict) or not {"5", "10"} <= set(t):
                 raise ValueError(f"profile: AI-gate thresholds for {reg!r} need keys '5' and '10'")
         self.bundle = bundle
@@ -263,11 +267,21 @@ class LuarPipeline:
             )
         detected = rcheck.questioned_register
         register = declared_register or detected
+        pol = self.bundle["policies"].get(register)
+        # A declared-only variant (W6: email_technical) is a calibration population inside a
+        # register-gate class; the gate cannot tell it from its parent.
+        variant_of = (pol or {}).get("variant_of")
         if declared_register is None:
             notes.append(
                 f"Genre detected automatically as '{detected}' and used to choose the calibration "
                 "population. The detector misassigns some SMS and email (acceptance test "
                 "2026-11-25); declare the genre to avoid this."
+            )
+        elif declared_register != detected and variant_of == detected:
+            notes.append(
+                f"Declared genre '{declared_register}' is a kind of '{detected}', which the "
+                "automatic check agrees with; the check cannot tell the two apart, so the "
+                "examiner's declaration chooses the calibration population."
             )
         elif declared_register != detected:
             notes.append(
@@ -277,12 +291,13 @@ class LuarPipeline:
             )
         else:
             notes.append(f"Declared genre '{declared_register}' agrees with the automatic check.")
-        pol = self.bundle["policies"].get(register)
         if pol is None:
             return self._report(
                 "INCONCLUSIVE", "no_calibration_population", quality_a, quality_b, extra=notes
             )
-        ai_gate, taus = self.bundle["ai_gate"], self.bundle["ai_gate_thresholds"][register]
+        notes.extend(pol.get("labels") or [])  # route labels (W6: possible pretraining overlap)
+        ai_gate = self.bundle["ai_gate"]
+        taus = self.bundle["ai_gate_thresholds"][variant_of or register]
         ai_col = ai_gate.classes.index("ai")
         side_scores, side_taus = [], []
         for texts in (known, questioned):
@@ -290,8 +305,9 @@ class LuarPipeline:
             wins = [texts[i : i + w] for i in range(0, len(texts) - w + 1, w)] or [texts]
             side_scores.append(float(ai_gate.predict_proba(wins)[:, ai_col].mean()))
             side_taus.append(float(taus[str(w)]))
+        gate_name = register if variant_of is None else f"{register}, {variant_of} thresholds"
         notes.append(
-            f"AI-text gate ({register}): known {side_scores[0]:.2f} "
+            f"AI-text gate ({gate_name}): known {side_scores[0]:.2f} "
             f"(threshold {side_taus[0]:.2f}), questioned {side_scores[1]:.2f} "
             f"(threshold {side_taus[1]:.2f})."
         )

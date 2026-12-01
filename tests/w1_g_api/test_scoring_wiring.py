@@ -221,3 +221,133 @@ def test_rules_are_read_from_the_bundle() -> None:
             ],
         }
     }
+
+
+def _variant_bundle(min_questioned: int = 5) -> dict[str, object]:
+    """A declared-only variant of forum (as W6's email_technical is of email)."""
+    bundle = _bundle()
+    tech = DecisionPolicy(1.0, -1.0, min_questioned, 1, 0.05, 0.05, "synthetic technical forum")
+    bundle["policies"]["forum_technical"] = {  # type: ignore[index]
+        "fitted": _Fitted(tech),
+        "size_range": {"known": [10, 25], "questioned": [5, 25]},
+        "bands": [],
+        "variant_of": "forum",
+        "labels": ["Possible pretraining overlap: synthetic label."],
+    }
+    return bundle
+
+
+def _forum_case(n_q: int = 8) -> tuple[Corpus, QualityReport, Corpus, QualityReport]:
+    a, qa = _side([_forum(i) for i in range(20)], "A")
+    b, qb = _side([_forum(i + 100) for i in range(n_q)], "B")
+    return a, qa, b, qb
+
+
+def test_declared_variant_routes_to_its_calibration_with_labels() -> None:
+    # a variant without its own AI-gate thresholds loads (it uses its parent's)
+    pipe = LuarPipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
+    rep = pipe(*_forum_case(), declared_register="forum_technical")
+    assert rep.decision == "SUPPORTS"
+    assert rep.calibration_population == "synthetic technical forum"
+    assert "Possible pretraining overlap: synthetic label." in rep.limitations
+    assert any("is a kind of 'forum'" in x for x in rep.limitations)
+    assert not any("GENRE CHECK DISAGREES" in x for x in rep.limitations)
+    assert any("AI-text gate (forum_technical, forum thresholds)" in x for x in rep.limitations)
+
+
+def test_variant_is_never_chosen_automatically_and_default_route_is_unchanged() -> None:
+    plain = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    with_variant = LuarPipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
+    for declared in (None, "forum"):
+        a = plain(*_forum_case(), declared_register=declared)
+        b = with_variant(*_forum_case(), declared_register=declared)
+        assert b.calibration_population == "synthetic forum population"
+        assert a.model_dump() == b.model_dump()
+
+
+def test_variant_on_a_profile_without_it_abstains() -> None:
+    pipe = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    rep = pipe(*_forum_case(), declared_register="forum_technical")
+    assert rep.abstention_reason == "no_calibration_population"
+
+
+def test_variant_min_questioned_setting_abstains_below_it() -> None:
+    pipe = LuarPipeline(_variant_bundle(min_questioned=10), _StubScorer(0.9), "test-profile")
+    rep = pipe(*_forum_case(8), declared_register="forum_technical")
+    assert rep.abstention_reason == "insufficient_questioned_text"
+    assert "Possible pretraining overlap: synthetic label." in rep.limitations
+    rep = pipe(*_forum_case(12), declared_register="forum_technical")
+    assert rep.decision == "SUPPORTS"
+    rep = pipe(*_forum_case(8), declared_register="forum")  # the parent route is unaffected
+    assert rep.decision == "SUPPORTS"
+
+
+def _build_profile_module() -> object:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "build_profile.py"
+    spec = importlib.util.spec_from_file_location("build_profile", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_build_profile_refit_must_reproduce_both_thresholds(tmp_path: object) -> None:
+    import json
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    import pandas as pd
+    import pytest
+
+    mod: object = _build_profile_module()
+    root = Path(str(tmp_path))
+    (root / "ref").mkdir()
+    (root / "ref" / "fusion.json").write_text(
+        json.dumps(
+            {
+                "thresholds": {"support_log10_lr": 0.862, "inconsistent_log10_lr": -0.819},
+                "calibration": {"n_cal_authors": 3},
+            }
+        )
+    )
+    mod.RUNS = root  # type: ignore[attr-defined]
+
+    def fp(sup: float, inc: float) -> SimpleNamespace:
+        return SimpleNamespace(
+            policy=SimpleNamespace(support_log10_lr=sup, inconsistent_log10_lr=inc),
+            cal_half=pd.DataFrame({"author_a": ["a", "b"], "author_b": ["b", "c"]}),
+        )
+
+    mod._check_reference("x", fp(0.862, -0.819), "ref")  # type: ignore[attr-defined]
+    with pytest.raises(SystemExit):
+        mod._check_reference("x", fp(0.862, -0.818), "ref")  # type: ignore[attr-defined]
+    with pytest.raises(SystemExit):
+        mod._check_reference("x", fp(0.861, -0.819), "ref")  # type: ignore[attr-defined]
+    pop = mod._variant_population("x", {"population": "P", "reference": "ref"})  # type: ignore[attr-defined]
+    assert pop == "P, 3 authors"
+    mod._check_variant_authors("x", fp(0.862, -0.819), pop)  # type: ignore[attr-defined]
+    with pytest.raises(SystemExit):
+        mod._check_variant_authors("x", fp(0.862, -0.819), "P, 4 authors")  # type: ignore[attr-defined]
+
+
+def test_compare_profiles_flags_a_changed_deployed_register() -> None:
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "compare_profiles.py"
+    spec = importlib.util.spec_from_file_location("compare_profiles", path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    deployed = {"policies": {"forum": {"t": 1.0}}, "ai_gate_thresholds": {"forum": 1}}
+    candidate = {
+        "policies": {"forum": {"t": 1.0}, "forum_technical": {"t": 2.0}},
+        "ai_gate_thresholds": {"forum": 1},
+    }
+    res = mod.compare(deployed, candidate)
+    assert res["identical"] and res["candidate_only_registers"] == ["forum_technical"]
+    candidate["policies"]["forum"] = {"t": 1.5}  # type: ignore[index]
+    assert not mod.compare(deployed, candidate)["identical"]

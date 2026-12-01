@@ -542,12 +542,17 @@ async def create_comparison(
     speaker_b: Annotated[str, Form(min_length=1, max_length=200)],
     model_profile: Annotated[str, Form(max_length=100)] = MOCK_PROFILE,
     writing_register: Annotated[
-        Literal["sms", "email", "forum", "irc", "essay", "wiki_article", "wiki_talk"] | None,
+        Literal[
+            "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
+        ]
+        | None,
         Form(
             description=(
                 "The kind of writing in BOTH files, as stated by the examiner. Selects the "
                 "calibration population; the automatic genre check is then reported, not used. "
-                "Omit to detect it automatically."
+                "Omit to detect it automatically. 'email_technical' (software-project mailing "
+                "lists) is only ever chosen by declaration; profiles without that calibration "
+                "answer INCONCLUSIVE."
             )
         ),
     ] = None,

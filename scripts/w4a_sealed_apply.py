@@ -40,6 +40,8 @@ HARDEST = {
     "email": "negative_same_conversation",
     "sms": "negative_length_matched",
     "irc": "negative_length_matched",
+    # W6 technical email (ASF): topic = project, so this is same-project negatives
+    "email_technical": "negative_same_topic",
 }
 
 

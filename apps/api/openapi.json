@@ -2209,6 +2209,7 @@
                 "enum": [
                   "sms",
                   "email",
+                  "email_technical",
                   "forum",
                   "irc",
                   "essay",
@@ -2221,7 +2222,7 @@
               }
             ],
             "title": "Writing Register",
-            "description": "The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically."
+            "description": "The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically. 'email_technical' (software-project mailing lists) is only ever chosen by declaration; profiles without that calibration answer INCONCLUSIVE."
           },
           "case_reference": {
             "anyOf": [

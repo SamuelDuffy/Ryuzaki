@@ -12,6 +12,15 @@ deployed profile carries). The optional comparison applies the deployed register
 route the API takes, to answer the plan's question: do the two populations give the same LRs?
 Validation data only; refuses test predictions. Counts and metrics only ->
 artifacts/analyses/w6_cells-<hash8>/report.json.
+
+Sealed mode (W6 sealed test, ONLY after an owner-confirmed freeze): the same per-cell rows on
+a SEALED_TEST run's raw LUAR predictions, each pair scored through the FROZEN profile's route
+for its sizes (scoring_wiring.choose_route, as the API does) and kept only inside that
+route's calibrated range. Nothing is fitted. `--allow-split val` is a pipeline dry run.
+
+    uv run python scripts/w6_cell_validation.py --sealed-run artifacts/runs/<sealed run> \
+        --profile data/models/<frozen profile>.pkl --register email_technical
+-> artifacts/analyses/w6_sealed_cells-<hash8>/report.json.
 """
 
 from __future__ import annotations
@@ -99,14 +108,97 @@ def cell_rows(
     return rows
 
 
+def sealed_cells(
+    pred: pd.DataFrame, pol: dict[str, Any], label: str
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Per-cell rows for raw predictions scored through the profile route the API takes."""
+    df = pred[(pred.comparator == "E2") & pred.raw_score.notna()].copy()
+    k = df.messages_per_side.astype(int)
+    q = df.questioned_size.fillna(df.messages_per_side).astype(int)
+    routes = [choose_route(pol, int(a), int(b)) for a, b in zip(k, q, strict=True)]
+    if any(r["band"] is not None for r in routes):
+        raise SystemExit("sealed mode expects a route without size bands")
+    policy = pol["fitted"].policy
+    (kmin, kmax), (_, qmax) = pol["size_range"]["known"], pol["size_range"]["questioned"]
+    keep = (q >= policy.min_questioned_messages) & (k >= kmin) & (k <= kmax) & (q <= qmax)
+    g = df[keep.to_numpy()].copy()
+    g["score"] = [
+        pol["fitted"].log10_lr({"E2": float(s)}, int(a), int(b))
+        for s, a, b in zip(
+            g.raw_score,
+            g.messages_per_side,
+            g.questioned_size.fillna(g.messages_per_side),
+            strict=True,
+        )
+    ]
+    rows = cell_rows(
+        g,
+        support=policy.support_log10_lr,
+        inconsistent=policy.inconsistent_log10_lr,
+        min_questioned=int(policy.min_questioned_messages),
+        label=label,
+    )
+    info = {
+        "calibration_population": policy.population,
+        "thresholds": {
+            "support_log10_lr": policy.support_log10_lr,
+            "inconsistent_log10_lr": policy.inconsistent_log10_lr,
+        },
+        "min_questioned_messages": int(policy.min_questioned_messages),
+        "n_pairs_scored": len(g),
+        "n_pairs_outside_route": int((~keep).sum()),
+        "n_authors": len(set(g.author_a) | set(g.author_b)),
+    }
+    return rows, info
+
+
+def _sealed_main(args: argparse.Namespace) -> None:
+    manifest = json.loads((args.sealed_run / "manifest.json").read_text())
+    pred = pd.read_parquet(args.sealed_run / "predictions.parquet")
+    if set(pred.split) != {args.allow_split}:
+        raise SystemExit(f"run has split(s) {sorted(set(pred.split))}; --allow-split?")
+    if args.allow_split == "test" and manifest.get("run_category") != "SEALED_TEST":
+        raise SystemExit("test predictions outside a SEALED_TEST run")
+    with args.profile.open("rb") as f:
+        pol = pickle.load(f)["policies"][args.register]  # our own frozen artifact
+    rows, info = sealed_cells(pred, pol, f"{args.profile.stem}:{args.register}")
+    report: dict[str, Any] = {
+        "run": args.sealed_run.name,
+        "split": args.allow_split,
+        "profile": args.profile.name,
+        "register": args.register,
+        **info,
+        "rule": f"false SUPPORTS <= {MAX_FALSE_SUPPORTS} (point estimate) in every cell, "
+        "all negatives and same-project negatives",
+        "bootstrap": {"method": "author-grouped vertex", "B": N_RESAMPLES, "seed": SEED},
+        "cells": rows,
+    }
+    report["passes"] = all(r["passes_false_supports_rule"] for r in rows)
+    h = hashlib.sha256(json.dumps(report, sort_keys=True, default=str).encode()).hexdigest()[:8]
+    dest = args.out / f"w6_sealed_cells-{h}"
+    dest.mkdir(parents=True, exist_ok=True)
+    write_json(dest / "report.json", report)
+    print(dest)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fusion-run", type=Path, required=True)
-    ap.add_argument("--val-run", type=Path, required=True)
+    ap.add_argument("--fusion-run", type=Path)
+    ap.add_argument("--val-run", type=Path)
     ap.add_argument("--profile", type=Path)
     ap.add_argument("--compare-register", default="email")
+    ap.add_argument("--sealed-run", type=Path)
+    ap.add_argument("--register", default="email_technical")
+    ap.add_argument("--allow-split", default="test", choices=["test", "val"])
     ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
     args = ap.parse_args()
+    if args.sealed_run is not None:
+        if args.profile is None:
+            raise SystemExit("--sealed-run needs --profile (the frozen profile)")
+        _sealed_main(args)
+        return
+    if args.fusion_run is None or args.val_run is None:
+        raise SystemExit("--fusion-run and --val-run are required (or use --sealed-run)")
     fusion = json.loads((args.fusion_run / "fusion.json").read_text())
     ev = pd.read_parquet(args.fusion_run / "predictions.parquet")
     if set(ev.split) != {"val"}:

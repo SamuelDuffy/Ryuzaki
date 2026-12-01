@@ -1,0 +1,13 @@
+# W6 sealed test: the technical-email (ASF) route of a FROZEN profile on the locked ASF TEST
+# authors (290, seed-13 split, pair manifest fda8d9ec). Prepared 2026-12-01; NOT run. Run ONCE,
+# only after the owner confirms the freeze (docs/notes/W6.md); nothing may be tuned on its
+# output (CLAUDE.md rule 2). LUAR (E2) only, the same parameters as w6_asf_val.
+run_name: w6_sealed_asf
+run_category: SEALED_TEST
+hypothesis_id: W6
+dataset_config: packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml
+eval_split: test
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

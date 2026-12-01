@@ -582,9 +582,9 @@ export interface components {
             model_profile: string;
             /**
              * Writing Register
-             * @description The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically.
+             * @description The kind of writing in BOTH files, as stated by the examiner. Selects the calibration population; the automatic genre check is then reported, not used. Omit to detect it automatically. 'email_technical' (software-project mailing lists) is only ever chosen by declaration; profiles without that calibration answer INCONCLUSIVE.
              */
-            writing_register?: ("sms" | "email" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            writing_register?: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
             /**
              * Case Reference
              * @description Examiner's case reference, printed on the report.
