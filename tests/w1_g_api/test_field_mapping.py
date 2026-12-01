@@ -23,9 +23,11 @@ import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
 from textstyle_api.field_mapping import (
+    alternatives,
     check_mapping,
     file_structure,
     heuristic_mapping,
+    not_author_or_text,
     shape_of,
 )
 from textstyle_api.settings import Settings
@@ -269,6 +271,8 @@ def test_proposal_from_the_assistant_sees_structure_only(
             "timestamp": "ISO times.",
         },
         "rejected_because": [],
+        # Added by deterministic code: the other field that could hold the author.
+        "alternatives": {"speaker": ["from.name"]},
     }
     assert len(seen) == 1
     sent = json.dumps(seen[0])
@@ -518,3 +522,172 @@ def test_agent_server_map_route_with_a_fake_model() -> None:
         assert e.value.code == 400
     finally:
         server.shutdown()
+
+
+# ---------------------------------------------------------------- blind review fixes
+# A recipient or quoted field must never win the author / text role, and when another field
+# could also hold it the proposal names it so the examiner checks which one is right.
+
+
+def _dm_records() -> list[dict[str, Any]]:
+    """Direct messages: the sender is in an unhinted field, the recipient's name in a field the
+    old rules liked ("name")."""
+    return [
+        {
+            "who": NAMES[i % 2],
+            "recipient": {"name": NAMES[(i + 1) % 2]},
+            "body": f"see you at the market later {MARKER} {i}",
+            "sent": f"2024-05-{1 + i % 28:02d}T09:00:00Z",
+        }
+        for i in range(48)
+    ]
+
+
+def _reply_records() -> list[dict[str, Any]]:
+    """Replies quoting a longer earlier message: the quote has more words than the reply."""
+    return [
+        {
+            "author": NAMES[i % 2],
+            "body": f"yes agreed {MARKER} {i}",
+            "quoted_text": f"we should move the meeting to thursday because the room is busy {i}",
+            "in_reply_to": {"author": NAMES[(i + 1) % 2]},
+        }
+        for i in range(48)
+    ]
+
+
+def _structure(rows: list[dict[str, Any]]) -> Any:
+    return file_structure(json.dumps(rows).encode(), max_bytes=10**6)
+
+
+def test_recipient_never_wins_the_author() -> None:
+    s = _structure(_dm_records())
+    mapping, _ = heuristic_mapping(s)
+    assert mapping is not None
+    assert mapping["speaker"] == "who" and mapping["text"] == "body"
+    assert alternatives(s, mapping) == {"speaker": ["recipient.name"]}
+    assert not_author_or_text("recipient.name") and not_author_or_text("reply_to.author")
+    assert not not_author_or_text("from.name") and not not_author_or_text("photo_url")
+
+
+def test_quoted_text_never_wins_the_message_text() -> None:
+    s = _structure(_reply_records())
+    mapping, _ = heuristic_mapping(s)
+    assert mapping is not None
+    assert mapping["text"] == "body" and mapping["speaker"] == "author"
+    assert alternatives(s, mapping) == {
+        "speaker": ["in_reply_to.author"],
+        "text": ["quoted_text"],
+    }
+
+
+def test_alternatives_are_returned_for_rules_and_assistant(
+    client: TestClient, make_client: Callable[..., TestClient]
+) -> None:
+    data = json.dumps(_reply_records()).encode()
+    body = client.post("/v1/mapping-proposal", files=_file(data)).json()
+    assert body["source"] == "heuristic"
+    assert body["alternatives"] == {"speaker": ["in_reply_to.author"], "text": ["quoted_text"]}
+    _no_leak(json.dumps(body))
+    # The assistant picks the quote and the replied-to author: refused by deterministic code.
+    answer = {"speaker": {"field": "in_reply_to.author"}, "text": {"field": "quoted_text"}}
+    c = _proposal_client(make_client, answer, [])
+    body = c.post("/v1/mapping-proposal", files=_file(data)).json()
+    assert (body["source"], body["assistant"]) == ("heuristic", "rejected")
+    assert body["rejected_because"] == [
+        "speaker_named_like_someone_else",
+        "text_named_like_someone_else",
+    ]
+    assert body["mapping"]["text"] == "body"
+    # A valid assistant proposal also gets the alternatives from code, not from the model.
+    answer = {"speaker": {"field": "author"}, "text": {"field": "body"}}
+    c = _proposal_client(make_client, answer, [])
+    body = c.post("/v1/mapping-proposal", files=_file(data)).json()
+    assert body["source"] == "assistant"
+    assert body["alternatives"] == {"speaker": ["in_reply_to.author"], "text": ["quoted_text"]}
+
+
+def test_case_records_the_proposal_shown_even_when_edited(cc: TestClient, audit: AuditLog) -> None:
+    case_id = cc.post("/v1/cases", json={"name": "Synthetic"}).json()["case_id"]
+    shown: dict[str, Any] = {
+        "source": "assistant",
+        "mapping": {"speaker": "from.email", "text": "body", "timestamp": "sent"},
+        "rejected_because": ["reason_replaced"],
+    }
+    url = f"/v1/cases/{case_id}/files"
+    not_listed = json.dumps({**shown, "mapping": {"speaker": "soup x", "text": "body"}})
+    for bad in ("{nope", not_listed):
+        r = cc.post(
+            url,
+            files=_file(_json_bytes()),
+            data={
+                "mapping": json.dumps(MAPPING),
+                "mapping_source": "examiner",
+                "mapping_proposal": bad,
+            },
+        )
+        assert r.status_code == 400 and r.json()["code"] == "invalid_mapping_proposal"
+        assert "soup" not in r.text
+    r = cc.post(
+        url,
+        files=_file(_json_bytes()),
+        data={
+            "mapping": json.dumps(MAPPING),
+            "mapping_source": "examiner",
+            "mapping_proposal": json.dumps(shown),
+        },
+    )
+    assert r.status_code == 201, r.text
+    added = [e for e in audit.entries() if e["event"] == "case_file_added"]
+    assert len(added) == 1
+    assert added[0]["mapping"] == MAPPING and added[0]["mapping_source"] == "examiner"
+    assert added[0]["mapping_proposal"] == {
+        "source": "assistant",
+        "mapping": {**shown["mapping"], "conversation_id": None},
+        "rejected_because": ["reason_replaced"],
+    }
+    ev = next(
+        e
+        for e in cc.get(f"/v1/cases/{case_id}/history").json()["events"]
+        if e["event"] == "case_file_added"
+    )
+    assert ev["mapping_proposal"]["source"] == "assistant"
+    assert ev["mapping_proposal"]["mapping"]["speaker"] == "from.email"
+    _no_leak(json.dumps(audit.entries()))
+
+
+def test_report_document_shows_the_fields_used(client: TestClient) -> None:
+    m = json.dumps(MAPPING)
+    r = client.post(
+        "/v1/comparisons",
+        files={
+            "file_a": ("a.json", _json_bytes(), "application/json"),
+            "file_b": ("b.json", _json_bytes(), "application/json"),
+        },
+        data={
+            "speaker_a": NAMES[0],
+            "speaker_b": NAMES[1],
+            "mapping_a": m,
+            "mapping_b": m,
+            "mapping_source_a": "heuristic",
+        },
+    )
+    assert r.status_code == 201, r.text
+    job = r.json()["job_id"]
+    ev = client.get(f"/v1/comparisons/{job}/report").json()["evidence"]
+    assert ev["file_a"]["mapping_source"] == "heuristic"
+    assert ev["file_b"]["mapping_source"] is None
+    doc = client.get(f"/v1/comparisons/{job}/report/document").text
+    assert "Fields used" in doc and "Field mapping source" in doc
+    assert "Author (who wrote each message): <code>from.name</code>" in doc
+    assert "Message text: <code>body</code>" in doc
+    assert "suggested by fixed rules, checked and approved by the examiner" in doc
+    assert "not recorded" in doc
+    assert MARKER not in doc and "soup" not in doc
+
+
+def test_report_document_without_mapping_has_no_field_rows(
+    client: TestClient, create_job: Callable[[TestClient], str]
+) -> None:
+    doc = client.get(f"/v1/comparisons/{create_job(client)}/report/document").text
+    assert "Fields used" not in doc

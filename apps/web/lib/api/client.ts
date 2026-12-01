@@ -218,10 +218,16 @@ export class HttpApiClient implements ApiClient {
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
     if (input.case_id) form.append("case_id", input.case_id);
-    const ma = mappingOf(input.file_a)?.mapping;
-    const mb = mappingOf(input.file_b)?.mapping;
-    if (ma) form.append("mapping_a", JSON.stringify(ma));
-    if (mb) form.append("mapping_b", JSON.stringify(mb));
+    const ma = mappingOf(input.file_a);
+    const mb = mappingOf(input.file_b);
+    if (ma) {
+      form.append("mapping_a", JSON.stringify(ma.mapping));
+      form.append("mapping_source_a", ma.source);
+    }
+    if (mb) {
+      form.append("mapping_b", JSON.stringify(mb.mapping));
+      form.append("mapping_source_b", mb.source);
+    }
     return this.request("POST", "/v1/comparisons", form);
   }
 
@@ -281,6 +287,8 @@ export class HttpApiClient implements ApiClient {
     if (m) {
       form.append("mapping", JSON.stringify(m.mapping));
       form.append("mapping_source", m.source);
+      // The suggestion shown before approval is recorded too (field paths and codes only).
+      if (m.proposal) form.append("mapping_proposal", JSON.stringify(m.proposal));
     }
     return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/files`, form);
   }

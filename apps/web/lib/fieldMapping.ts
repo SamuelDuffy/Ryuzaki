@@ -4,24 +4,37 @@
 // request that reads that file (preview, compare, account preview, saving to a case), so the
 // workspace's existing upload paths keep working unchanged. Kept in memory for this tab only;
 // a saved case stores it on the API and re-registers it when the case is opened.
-import type { FieldInfo, FieldMapping, MappingSource, ValueShape } from "./api/types";
+import type { FieldInfo, FieldMapping, MappingProposalShown, MappingSource, ValueShape } from "./api/types";
 
-const registry = new WeakMap<File, { mapping: FieldMapping; source: MappingSource }>();
-
-/** Record the approved mapping for this file (after the examiner pressed "Use this mapping"). */
-export function setMapping(file: File, mapping: FieldMapping, source: MappingSource): void {
-  registry.set(file, { mapping, source });
+/** An approved mapping, where it came from, and the suggestion shown before it (if any). */
+export interface MappingEntry {
+  mapping: FieldMapping;
+  source: MappingSource;
+  proposal?: MappingProposalShown;
 }
 
-export function mappingOf(file: File): { mapping: FieldMapping; source: MappingSource } | undefined {
+const registry = new WeakMap<File, MappingEntry>();
+
+/** Record the approved mapping for this file (after the examiner pressed "Use this mapping"). */
+export function setMapping(
+  file: File,
+  mapping: FieldMapping,
+  source: MappingSource,
+  proposal?: MappingProposalShown,
+): void {
+  registry.set(file, { mapping, source, ...(proposal ? { proposal } : {}) });
+}
+
+export function mappingOf(file: File): MappingEntry | undefined {
   return registry.get(file);
 }
 
+/** `short` names the role in sentences ("Author and Message text both use the same field"). */
 export const ROLES = [
-  { key: "speaker", label: "Account", required: true },
-  { key: "text", label: "Message text", required: true },
-  { key: "timestamp", label: "Time", required: false },
-  { key: "conversation_id", label: "Conversation", required: false },
+  { key: "speaker", label: "Author (who wrote each message)", short: "Author", required: true },
+  { key: "text", label: "Message text", short: "Message text", required: true },
+  { key: "timestamp", label: "Time", short: "Time", required: false },
+  { key: "conversation_id", label: "Conversation", short: "Conversation", required: false },
 ] as const;
 export type Role = (typeof ROLES)[number]["key"];
 

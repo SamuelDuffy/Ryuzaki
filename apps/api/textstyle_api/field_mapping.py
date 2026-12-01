@@ -372,16 +372,16 @@ _ROLE_KINDS: dict[str, frozenset[str]] = {
     "conversation_id": frozenset({"text", "number", "email", "url"}),
 }
 CHECK_CODES = {
-    "missing_role": "The account and the message text must both be chosen.",
-    "unknown_role": "Only account, message text, time and conversation can be mapped.",
+    "missing_role": "The author and the message text must both be chosen.",
+    "unknown_role": "Only author, message text, time and conversation can be mapped.",
     "unknown_field": "A chosen field isn't one of the file's listed fields.",
     "same_field": "Each field can be used for one thing only.",
-    "speaker_wrong_kind": "The account field must hold short text, e-mail addresses or numbers.",
+    "speaker_wrong_kind": "The author field must hold short text, e-mail addresses or numbers.",
     "text_wrong_kind": "The message text field must hold text (not numbers, dates or lists).",
     "timestamp_wrong_kind": "The time field must hold ISO-8601 times or epoch seconds.",
     "conversation_id_wrong_kind": "The conversation field must hold short text or numbers.",
     "empty_field": "A chosen field is empty in every record.",
-    "speaker_is_long_text": "The account field holds long, varied text: it looks like messages.",
+    "speaker_is_long_text": "The author field holds long, varied text: it looks like messages.",
 }
 
 
@@ -434,9 +434,97 @@ _HINTS: dict[str, tuple[str, ...]] = {
 }
 
 
+# Words in a field's path that mark it as someone else's account or someone else's text: the
+# recipient, the message being replied to or quoted, a mention, an earlier version. Such a field
+# never wins the account or the message-text role in the rules below. It is still listed as an
+# alternative, and the examiner may still choose it.
+NOT_AUTHOR_OR_TEXT = frozenset(
+    {
+        "to",
+        "recipient",
+        "recipients",
+        "receiver",
+        "cc",
+        "bcc",
+        "reply",
+        "replied",
+        "parent",
+        "quoted",
+        "quote",
+        "quotes",
+        "context",
+        "mention",
+        "mentions",
+        "mentioned",
+        "edited",
+        "original",
+        "forwarded",
+        "forward",
+        "fwd",
+        "target",
+    }
+)
+MAX_ALTERNATIVES = 5
+
+
+def _parts(path: str) -> list[str]:
+    return [x for x in re.split(r"[._ ()/#-]+", path.lower()) if x]
+
+
 def _hinted(path: str, role: str) -> bool:
-    parts = re.split(r"[._ ()/#-]+", path.lower())
+    parts = _parts(path)
     return any(h in parts or path.lower().endswith(h) for h in _HINTS[role])
+
+
+def not_author_or_text(path: str) -> bool:
+    """The path names a recipient, a quoted / replied-to / earlier message or a mention. Any
+    part of a dotted path counts, so `reply_to.author` and `quoted.body` both qualify."""
+    return any(x in NOT_AUTHOR_OR_TEXT for x in _parts(path))
+
+
+def _could_be_text(f: FieldInfo) -> bool:
+    return f.kind == "text" and f.fill_rate >= 0.5 and (f.median_words or 0) > 3
+
+
+def _could_be_speaker(f: FieldInfo) -> bool:
+    if f.kind not in _ROLE_KINDS["speaker"] or f.n_filled == 0:
+        return False
+    if f.kind == "text" and (f.median_words or 0) > 3:
+        return False
+    named = _hinted(f.path, "speaker") or not_author_or_text(f.path)
+    if f.kind == "number":
+        return named
+    if not named and any(_hinted(f.path, r) for r in ("text", "timestamp", "conversation_id")):
+        return False
+    return named or (f.distinct_rate or 1) <= 0.5
+
+
+def alternatives(
+    s: FileStructureResponse, mapping: Mapping[str, str | None]
+) -> dict[str, list[str]]:
+    """Other fields that could plausibly hold the account or the message text besides the ones
+    the mapping chose (role -> field paths; roles with none are left out). Deterministic and
+    applied to the assistant's proposal and the rules' proposal alike, so the examiner is told
+    to check which field is right."""
+    used = {p for p in mapping.values() if p}
+    out: dict[str, list[str]] = {}
+    for role, could in (("speaker", _could_be_speaker), ("text", _could_be_text)):
+        if not mapping.get(role):
+            continue
+        others = [f.path for f in s.fields if f.path not in used and could(f)]
+        if others:
+            out[role] = others[:MAX_ALTERNATIVES]
+    return out
+
+
+def named_like_someone_else(mapping: Mapping[str, str | None]) -> list[str]:
+    """Codes for a PROPOSED mapping whose account or text field is named like a recipient or a
+    quoted / replied-to message. Proposals only: the examiner may still choose such a field."""
+    return [
+        f"{role}_named_like_someone_else"
+        for role in ("speaker", "text")
+        if mapping.get(role) and not_author_or_text(str(mapping[role]))
+    ]
 
 
 def _pct(x: float) -> str:
@@ -464,14 +552,16 @@ def heuristic_mapping(
     """A mapping chosen by fixed rules from the structure only, with a reason per field.
     None when no field can hold the message text or the account."""
     fields = [f for f in s.fields if f.n_filled > 0]
-    texts = [f for f in fields if f.kind == "text" and f.fill_rate >= 0.5]
+    # A recipient, quoted or replied-to field never wins the account or the message text.
+    own = [f for f in fields if not not_author_or_text(f.path)]
+    texts = [f for f in own if f.kind == "text" and f.fill_rate >= 0.5]
     if not texts:
         return None, {}
     text = max(texts, key=lambda f: (_hinted(f.path, "text"), f.median_words or 0, f.fill_rate))
     used = {text.path}
     speakers = [
         f
-        for f in fields
+        for f in own
         if f.path not in used
         and f.kind in _ROLE_KINDS["speaker"]
         and (f.kind != "text" or (f.median_words or 0) <= 3)

@@ -466,6 +466,11 @@ export interface components {
              * @description Where the approved mapping came from (recorded in the audit trail).
              */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Mapping Proposal
+             * @description The suggestion shown before the mapping was approved, as JSON {source, mapping, rejected_because} (field paths and check codes only). Recorded in the audit trail even when the approved mapping differs from it.
+             */
+            mapping_proposal?: string | null;
         };
         /** Body_create_comparison_v1_comparisons_post */
         Body_create_comparison_v1_comparisons_post: {
@@ -512,6 +517,16 @@ export interface components {
              * @description Field mapping for file_b (see /v1/parse-preview).
              */
             mapping_b?: string | null;
+            /**
+             * Mapping Source A
+             * @description Where file_a's approved mapping came from (printed on the report).
+             */
+            mapping_source_a?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Mapping Source B
+             * @description Where file_b's approved mapping came from (printed on the report).
+             */
+            mapping_source_b?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /** Body_get_file_structure_v1_file_structure_post */
         Body_get_file_structure_v1_file_structure_post: {
@@ -614,6 +629,7 @@ export interface components {
             } | null;
             /** Mapping Source */
             mapping_source?: string | null;
+            mapping_proposal?: components["schemas"]["MappingProposalShown"] | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -917,6 +933,8 @@ export interface components {
             /** N Messages Used */
             n_messages_used: number;
             mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /** FieldInfo */
         FieldInfo: {
@@ -1075,6 +1093,28 @@ export interface components {
              * Rejected Because
              * @description Codes of the checks the assistant's proposal failed.
              */
+            rejected_because?: string[];
+            /**
+             * Alternatives
+             * @description Role (speaker, text) -> other field paths that could also hold it, added by deterministic code (not the model) so the examiner checks which one is right.
+             */
+            alternatives?: {
+                [key: string]: string[];
+            };
+        };
+        /**
+         * MappingProposalShown
+         * @description The suggestion the examiner was shown before approving a field mapping (recorded even
+         *     when the approved mapping differs from it). Field paths and check codes only.
+         */
+        MappingProposalShown: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "assistant" | "heuristic";
+            mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Rejected Because */
             rejected_because?: string[];
         };
         /** ModelProfileOut */

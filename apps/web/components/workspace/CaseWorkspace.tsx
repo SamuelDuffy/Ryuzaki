@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
-import type { FieldMapping, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
+import type { FieldMapping, MappingProposalShown, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
 import { ROLES, setMapping } from "@/lib/fieldMapping";
 import { clientFor } from "@/lib/mode";
 import {
@@ -281,11 +281,17 @@ export function CaseWorkspace() {
   };
 
   /** F7b: the examiner approved a previewed mapping, so the file becomes a normal card. */
-  const applyMapping = (id: string, mapping: FieldMapping, source: MappingSource, p: ParsePreviewResponse) => {
+  const applyMapping = (
+    id: string,
+    mapping: FieldMapping,
+    source: MappingSource,
+    p: ParsePreviewResponse,
+    shown?: MappingProposalShown,
+  ) => {
     const f = unmapped.current.get(id);
     const card = files.find((x) => x.id === id);
     if (!f || !card) return;
-    setMapping(f, mapping, source);
+    setMapping(f, mapping, source, shown);
     unmapped.current.delete(id);
     uploads.current.set(id, f);
     setFiles((cur) => cur.map((x) => (x.id === id ? fileFromPreview(id, card.name, p, new Date(), rules) : x)));
@@ -691,7 +697,7 @@ export function CaseWorkspace() {
                 structure={file.structure}
                 upload={unmapped.current.get(file.id)}
                 client={clientFor("live")}
-                onApprove={(m, src, p) => applyMapping(file.id, m, src, p)}
+                onApprove={(m, src, p, shown) => applyMapping(file.id, m, src, p, shown)}
               />
             )}
             {file.accounts.length > 0 && (

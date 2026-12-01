@@ -76,6 +76,8 @@ const PROPOSAL = {
   rejected_because: [],
 };
 
+const AUTHOR = "Author (who wrote each message)";
+
 const CASE_ID = "0123456789abcdef0123456789abcdef";
 
 type Seen = { method: string; path: string; body: string };
@@ -125,7 +127,9 @@ test("mapping: a suggestion is only a proposal; preview, then use, makes a norma
   await expect(page.getByRole("button", { name: /board-export\.json/ })).toContainText("Needs a field mapping");
   await expect(page.getByText("Needs a field mapping", { exact: true }).last()).toBeVisible();
   const p = panel(page);
-  await expect(p.getByLabel("Message text")).toContainText("body (text, filled in 100%, median 10 words)");
+  await expect(p).toContainText("No message text is read or shown until you preview.");
+  // Options are bare field paths; the chosen field's statistics are in a hint under the select.
+  await expect(p.getByLabel("Message text").locator("option", { hasText: "body" })).toHaveText("body");
   await expect(p.getByRole("button", { name: "Use this mapping" })).toBeDisabled();
 
   await p.getByRole("button", { name: "Suggest" }).click();
@@ -134,19 +138,20 @@ test("mapping: a suggestion is only a proposal; preview, then use, makes a norma
   await expect(proposal.getByRole("heading")).toBeFocused();
   await expect(proposal).toContainText("from.name (Short repeated values.)");
   // Never applied on its own: the choices are still empty.
-  await expect(p.getByLabel("Account", { exact: true })).toHaveValue("");
+  await expect(p.getByLabel(AUTHOR, { exact: true })).toHaveValue("");
   await expect(p.getByRole("button", { name: "Use this mapping" })).toBeDisabled();
 
   await proposal.getByRole("button", { name: "Copy to the choices" }).click();
-  await expect(p.getByLabel("Account", { exact: true })).toHaveValue("from.name");
+  await expect(p.getByLabel(AUTHOR, { exact: true })).toHaveValue("from.name");
   await expect(p.getByLabel("Message text")).toHaveValue("body");
   await expect(p.getByLabel("Time (optional)")).toHaveValue("sent");
+  await expect(p.getByLabel("Message text")).toHaveAccessibleDescription("body: text, filled in 100%, median 10 words.");
   await expect(p.getByText("Preview the counts before using the mapping.")).toBeVisible();
   await p.getByRole("button", { name: "Preview" }).click();
   const preview = page.getByTestId("mapping-preview");
   await expect(preview.getByRole("heading")).toHaveText("Preview: 48 messages from 2 accounts");
   await expect(preview).toContainText("Alpha Synth (24), Beta Synth (24)");
-  await expect(preview).toContainText("2 records with no account or no text");
+  await expect(preview).toContainText("2 records with no author or no text");
   const sent = seen.filter((x) => x.path === "/v1/parse-preview").at(-1)!.body;
   expect(sent).toContain(JSON.stringify(MAPPING));
 
@@ -158,7 +163,9 @@ test("mapping: a suggestion is only a proposal; preview, then use, makes a norma
   await expect(page.getByText("E7 is read with the approved field mapping.")).toBeVisible();
   await expect(panel(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /board-export\.json/ })).toContainText("All 2 accounts usable");
-  await expect(page.locator("dd", { hasText: "Account: from.name; Message text: body; Time: sent" })).toBeVisible();
+  // The Cleaning row uses the mapping preview's wording.
+  await expect(page.locator("dd", { hasText: "Left out: 2 records with no author or no text." })).toBeVisible();
+  await expect(page.locator("dd", { hasText: `${AUTHOR}: from.name; Message text: body; Time: sent` })).toBeVisible();
 
   // Later requests for this file carry the approved mapping (account preview here).
   await page.getByRole("button", { name: "Show messages" }).click();
@@ -173,7 +180,7 @@ test("mapping: assistant off is labelled; a changed choice needs a new preview",
   await expect(page.getByTestId("mapping-proposal").getByRole("heading")).toHaveText(
     "Suggested by fixed rules: the local assistant is off",
   );
-  await p.getByLabel("Account", { exact: true }).selectOption("from.name");
+  await p.getByLabel(AUTHOR, { exact: true }).selectOption("from.name");
   await p.getByLabel("Message text").selectOption("body");
   await p.getByRole("button", { name: "Preview" }).click();
   await expect(p.getByRole("button", { name: "Use this mapping" })).toBeEnabled();
@@ -182,7 +189,17 @@ test("mapping: assistant off is labelled; a changed choice needs a new preview",
   await expect(page.getByTestId("mapping-preview")).toHaveCount(0);
   // The same field twice is refused before anything is sent.
   await p.getByLabel("Conversation (optional)").selectOption("body");
-  await expect(p.getByText("Each field can be used for one thing only.")).toBeVisible();
+  const clash = p.getByRole("alert");
+  await expect(clash).toHaveText(
+    "Message text and Conversation both use the same field. Each field can be used for one thing only.",
+  );
+  const clashId = await clash.getAttribute("id");
+  expect(clashId).toBeTruthy();
+  for (const label of ["Message text", "Conversation (optional)"]) {
+    await expect(p.getByLabel(label)).toHaveAttribute("aria-invalid", "true");
+    expect(await p.getByLabel(label).getAttribute("aria-describedby")).toContain(clashId!);
+  }
+  await expect(p.getByLabel(AUTHOR, { exact: true })).not.toHaveAttribute("aria-invalid", "true");
   await expect(p.getByRole("button", { name: "Preview" })).toBeDisabled();
 
   // Sample rows show shapes, never values.
@@ -238,7 +255,7 @@ test("mapping: saving sends the mapping and its source; reopening re-applies it"
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (1 file)" });
   await bar.getByRole("button", { name: "Open" }).click();
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
-  await expect(page.locator("dd", { hasText: "Account: from.name; Message text: body; Time: sent" })).toBeVisible();
+  await expect(page.locator("dd", { hasText: `${AUTHOR}: from.name; Message text: body; Time: sent` })).toBeVisible();
   await page.getByRole("button", { name: "Show messages" }).click();
   await expect.poll(() => seen.find((x) => x.path === "/v1/account-sample")?.body ?? "").toContain(JSON.stringify(MAPPING));
 
@@ -256,4 +273,77 @@ test("mapping: saving sends the mapping and its source; reopening re-applies it"
   );
   const upload = seen.find((x) => x.method === "POST" && x.path.endsWith("/files"))!.body;
   expect(upload).toContain(JSON.stringify(MAPPING));
+  // The suggestion that was shown is recorded with it (field paths and codes only).
+  expect(upload).toContain('name="mapping_proposal"');
+  expect(upload).toContain(JSON.stringify({ source: "assistant", mapping: MAPPING, rejected_because: [] }));
+});
+
+test("mapping: other fields that could be the author or the text are named", async ({ page }) => {
+  await mockApi(page, {
+    proposal: {
+      ...PROPOSAL,
+      source: "heuristic",
+      assistant: "rejected",
+      rejected_because: ["speaker_named_like_someone_else"],
+      alternatives: { speaker: ["to.name", "reply_to.author"], text: ["quoted"] },
+    },
+  });
+  await addRecords(page);
+  await panel(page).getByRole("button", { name: "Suggest" }).click();
+  const proposal = page.getByTestId("mapping-proposal");
+  await expect(proposal.getByRole("heading")).toHaveText(
+    "Suggested by fixed rules: the assistant’s suggestion didn’t pass the checks",
+  );
+  await expect(proposal).toContainText(`${AUTHOR}from.name (Short repeated values.)`);
+  await expect(page.getByTestId("mapping-alternatives-speaker")).toHaveText(
+    "Other fields could also be the author: to.name, reply_to.author — check which is right.",
+  );
+  await expect(page.getByTestId("mapping-alternatives-text")).toHaveText(
+    "Other fields could also be the text: quoted — check which is right.",
+  );
+});
+
+test("mapping: hints, required fields, and busy buttons keep focus", async ({ page }) => {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  await mockApi(page, {
+    extra: (r, route) =>
+      r.path === "/v1/mapping-proposal"
+        ? (async () => {
+            await gate;
+            await route.fulfill({
+              status: 500,
+              contentType: "application/json",
+              body: JSON.stringify({ code: "internal_error", message: "Failed." }),
+            });
+          })()
+        : undefined,
+  });
+  await addRecords(page);
+  const p = panel(page);
+  await expect(p.getByLabel(AUTHOR, { exact: true })).toHaveAttribute("aria-required", "true");
+  await expect(p.getByLabel("Message text")).toHaveAttribute("aria-required", "true");
+  await expect(p.getByLabel("Time (optional)")).not.toHaveAttribute("aria-required", "true");
+  await expect(p.getByLabel("Time (optional)")).toHaveAccessibleDescription(
+    "Without a time, the date-gap and AI-era checks can’t run.",
+  );
+  await p.getByLabel(AUTHOR, { exact: true }).selectOption("from.name");
+  await expect(p.getByLabel(AUTHOR, { exact: true })).toHaveAccessibleDescription(
+    "from.name: text, filled in 100%, median 2 words, 4% distinct.",
+  );
+
+  const suggest = p.getByRole("button", { name: "Suggest" });
+  await suggest.focus();
+  await page.keyboard.press("Enter");
+  await expect(suggest).toHaveText("Suggesting…");
+  await expect(suggest).toHaveAttribute("aria-disabled", "true");
+  // Not the `disabled` attribute (that would drop the keyboard focus).
+  expect(await suggest.evaluate((b) => (b as HTMLButtonElement).disabled)).toBe(false);
+  await expect(suggest).toBeFocused();
+  await expect(p.getByTestId("mapping-busy")).toHaveText("Suggesting…");
+  release();
+  await expect(p.getByRole("alert")).toBeVisible();
+  await expect(suggest).toHaveText("Suggest");
+  await expect(suggest).toBeFocused();
+  await expect(p.getByTestId("mapping-busy")).toHaveText("");
 });

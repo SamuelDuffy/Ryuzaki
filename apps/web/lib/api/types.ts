@@ -58,6 +58,8 @@ export type FieldInfo = Schemas["FieldInfo"];
 export type ValueShape = Schemas["ValueShape"];
 export type MappingProposal = Schemas["MappingProposalResponse"];
 export type MappingSource = NonNullable<CaseFileOut["mapping_source"]>;
+/** The suggestion shown before a mapping was approved (recorded with the case file). */
+export type MappingProposalShown = Schemas["MappingProposalShown"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];

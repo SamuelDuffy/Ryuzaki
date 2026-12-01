@@ -17,6 +17,7 @@ from textstyle_core.schemas import CaseValidation, QualityReport, StyleFeatures,
 
 if TYPE_CHECKING:
     from .sessions import Job
+    from .transport import EvidenceFile
 
 DECISION_TEXT = {
     "SUPPORTS": (
@@ -133,6 +134,45 @@ def _style(sf: StyleFeatures | None) -> str:
 same-author validation pairs. Source: <code>{_e(sf.source_analysis)}</code>. {_e(sf.note)}</p>"""
 
 
+MAPPING_ROLES = (
+    ("speaker", "Author (who wrote each message)"),
+    ("text", "Message text"),
+    ("timestamp", "Time"),
+    ("conversation_id", "Conversation"),
+)
+MAPPING_SOURCE_TEXT = {
+    "assistant": "suggested by the local assistant, checked and approved by the examiner",
+    "heuristic": "suggested by fixed rules, checked and approved by the examiner",
+    "examiner": "chosen by the examiner",
+}
+
+
+def _fields_used(f: EvidenceFile) -> str:
+    if f.mapping is None:
+        return "not a mapped file (format read directly)"
+    m = f.mapping.model_dump()
+    return "<br>".join(
+        f"{label}: <code>{_e(m[role])}</code>" for role, label in MAPPING_ROLES if m.get(role)
+    )
+
+
+def _mapping_source(f: EvidenceFile) -> str:
+    if f.mapping is None:
+        return "not applicable"
+    return _e(MAPPING_SOURCE_TEXT.get(f.mapping_source or "", "not recorded"))
+
+
+def _mapping_rows(a: EvidenceFile, b: EvidenceFile) -> str:
+    """Rows for CSV / JSON records read with a field mapping: which field was read as what
+    (field paths only, never values) and where the mapping came from."""
+    if a.mapping is None and b.mapping is None:
+        return ""
+    return (
+        f'<tr><th scope="row">Fields used</th><td>{_fields_used(a)}</td><td>{_fields_used(b)}</td></tr>'
+        f'<tr><th scope="row">Field mapping source</th><td>{_mapping_source(a)}</td><td>{_mapping_source(b)}</td></tr>'
+    )
+
+
 def _quality(q: QualityReport) -> str:
     warns = ", ".join(q.warnings) or "none"
     return (
@@ -170,6 +210,7 @@ def render_document(
 <tr><th scope="row">Speaker / account</th><td>{_e(ev.file_a.speaker)}</td><td>{_e(ev.file_b.speaker)}</td></tr>
 <tr><th scope="row">File SHA-256</th><td><code>{_e(ev.file_a.sha256)}</code></td><td><code>{_e(ev.file_b.sha256)}</code></td></tr>
 <tr><th scope="row">File size, format</th><td>{ev.file_a.n_bytes} bytes, {_e(ev.file_a.format)}</td><td>{ev.file_b.n_bytes} bytes, {_e(ev.file_b.format)}</td></tr>
+{_mapping_rows(ev.file_a, ev.file_b)}
 <tr><th scope="row">Messages used</th><td>{ev.file_a.n_messages_used}</td><td>{ev.file_b.n_messages_used}</td></tr>
 <tr><th scope="row">Input quality</th><td>{_quality(r.quality_a)}</td><td>{_quality(r.quality_b)}</td></tr>
 </tbody></table>

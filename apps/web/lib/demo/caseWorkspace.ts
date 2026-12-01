@@ -467,7 +467,12 @@ export function fileFromPreview(
   };
   const excluded = Object.entries(p.excluded_reason_counts).map(([r, n]) => `${n} ${r.replaceAll("_", " ")}`);
   if (p.n_unparsed_lines)
-    excluded.push(`${p.n_unparsed_lines} line${p.n_unparsed_lines === 1 ? "" : "s"} not read (system notices or unreadable)`);
+    excluded.push(
+      p.mapping
+        ? // Mapped records: same wording as the mapping preview.
+          `${p.n_unparsed_lines} record${p.n_unparsed_lines === 1 ? "" : "s"} with no author or no text`
+        : `${p.n_unparsed_lines} line${p.n_unparsed_lines === 1 ? "" : "s"} not read (system notices or unreadable)`,
+    );
   return {
     id,
     name,
@@ -496,7 +501,7 @@ export function needsMappingFile(id: string, name: string, size: number, structu
     structure,
     problem: {
       title: "Needs a field mapping",
-      text: "Ryuzaki doesn’t recognise this file’s layout. Choose which fields hold the account and the message text below, preview the counts, then use the mapping.",
+      text: "Ryuzaki doesn’t recognise this file’s layout. Choose which fields hold the author and the message text below, preview the counts, then use the mapping.",
       action: "",
     },
   };
