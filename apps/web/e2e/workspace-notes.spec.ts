@@ -121,7 +121,7 @@ test("notes: folded when empty; write, save with time, discard, and Compare wait
   await panel.getByRole("button", { name: "Save notes" }).click();
   await expect(panel.getByRole("status")).toHaveText("Notes saved with the case.");
   const patch = seen.filter((x) => x.method === "PATCH");
-  expect(patch.map((x) => JSON.parse(x.body))).toEqual([{ notes: "Synthetic note: E2 compared against E1." }]);
+  expect(patch.map((x) => JSON.parse(x.body))).toEqual([{ notes: "Synthetic note: E2 compared against E1.", notes_base_revision: 0 }]);
   await expect(panel.getByText("Unsaved changes")).toHaveCount(0);
   await expect(panel.locator("time")).toHaveAttribute("datetime", "2026-11-30T09:15:00Z");
   await expect(panel.getByText(/^Last saved/)).toBeVisible();

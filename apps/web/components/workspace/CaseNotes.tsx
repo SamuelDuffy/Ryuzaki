@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { eventTime } from "@/lib/caseHistory";
 import type { SavedCase } from "./CaseBar";
 import s from "./workspace.module.css";
@@ -29,6 +29,9 @@ export function CaseNotes({ c }: { c: SavedCase }) {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
+  // Save and Discard disable or remove the button that was pressed; focus goes back to the text
+  // box instead of being dropped on the page (review 2026-12-01).
+  const box = useRef<HTMLTextAreaElement>(null);
 
   // Another case: fold or unfold by its notes, and drop the last case's status line.
   useEffect(() => {
@@ -59,12 +62,14 @@ export function CaseNotes({ c }: { c: SavedCase }) {
     setSaving(false);
     setFailed(!!error);
     setStatus(error ?? "Notes saved with the case.");
+    box.current?.focus();
   };
 
   const discard = () => {
-    c.setNotesDraft(saved.notes);
+    c.discardNotes();
     setFailed(false);
     setStatus("Changes discarded. The saved notes are shown.");
+    box.current?.focus();
   };
 
   return (
@@ -104,6 +109,7 @@ export function CaseNotes({ c }: { c: SavedCase }) {
               Notes
             </label>
             <textarea
+              ref={box}
               id="case-notes-text"
               className={n.text}
               rows={8}

@@ -13,7 +13,7 @@ export function TileTags({ tags }: { tags: string[] }) {
   if (!tags.length) return null;
   return (
     <>
-      <span className={s.srOnly}>Tags: {tags.join(", ")}.</span>
+      <span className={s.srOnly}>Your tags: {tags.join(", ")}.</span>
       <span className={t.tileTags} aria-hidden="true">
         {tags.map((tag) => (
           <span key={tag} className={t.tileChip}>
@@ -44,6 +44,7 @@ export function TagEditor({
   const chips = useRef<(HTMLButtonElement | null)[]>([]);
   const listId = `tag-suggestions-${fileId}`;
   const hintId = `tag-hint-${fileId}`;
+  const problemId = `tag-problem-${fileId}`;
 
   const add = () => {
     const why = tagProblem(tags, draft);
@@ -103,7 +104,8 @@ export function TagEditor({
           maxLength={TAG_MAX_CHARS + 20}
           list={listId}
           aria-label={`New tag for ${fileId}`}
-          aria-describedby={hintId}
+          aria-describedby={problem ? `${problemId} ${hintId}` : hintId}
+          aria-invalid={problem ? true : undefined}
           placeholder="e.g. seized phone"
           onChange={(e) => {
             setDraft(e.target.value);
@@ -127,7 +129,7 @@ export function TagEditor({
           Add tag
         </button>
       </div>
-      <p className={t.message} role="alert">
+      <p id={problemId} className={t.message} role="alert">
         {problem}
       </p>
       <p id={hintId} className={`${s.factNote} ${t.empty}`}>

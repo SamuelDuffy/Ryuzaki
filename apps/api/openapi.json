@@ -1010,6 +1010,16 @@
               }
             }
           },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "unusable_content",
             "content": {
@@ -3373,6 +3383,18 @@
               }
             ],
             "title": "Notes"
+          },
+          "notes_base_revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Base Revision"
           },
           "known": {
             "anyOf": [

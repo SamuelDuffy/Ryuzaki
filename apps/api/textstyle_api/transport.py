@@ -433,6 +433,10 @@ class CaseUpdateRequest(_In):
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
     notes: str | None = Field(default=None, max_length=20_000)
+    notes_base_revision: int | None = Field(default=None, ge=0)
+    """The `notes_revision` the sent notes were edited from. When sent and the stored notes have
+    been saved since (another tab or window), the notes are refused with 409 `notes_conflict`
+    and nothing is saved. Omitted = last write wins."""
     known: CaseChoice | None = None
     questioned: CaseChoice | None = None
     retention_days: int | None = Field(default=None, ge=1)

@@ -11,6 +11,9 @@ export const TAGS_MAX = 12;
 /** Tags by exhibit id. */
 export type FileTags = Record<string, string[]>;
 
+/** Control and text-direction characters: the service refuses them (invalid_tag). */
+const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+
 const fold = (t: string) => t.toLocaleLowerCase("en-GB");
 
 /** Trim and collapse inner spaces; "" when nothing is left. */
@@ -22,6 +25,7 @@ export const hasTag = (tags: string[], t: string) => tags.some((x) => fold(x) ==
 export function tagProblem(tags: string[], raw: string): string | null {
   const t = cleanTag(raw);
   if (!t) return "Type a tag first.";
+  if (UNSAFE.test(t)) return "A tag can’t contain control or text-direction characters.";
   if (t.length > TAG_MAX_CHARS) return `A tag can be at most ${TAG_MAX_CHARS} characters.`;
   if (hasTag(tags, t)) return "That tag is already on this file.";
   if (tags.length >= TAGS_MAX) return `A file can have at most ${TAGS_MAX} tags.`;

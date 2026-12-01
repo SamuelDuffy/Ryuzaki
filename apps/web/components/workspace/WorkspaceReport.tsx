@@ -158,6 +158,21 @@ function ExhibitSide({
   );
 }
 
+/** F6b: which sides were pooled from accounts the examiner linked ("Known", "Questioned"). */
+function pooledSides(ev: ReportResponse["evidence"]): string[] {
+  return (
+    [
+      ["Known", ev?.file_a],
+      ["Questioned", ev?.file_b],
+    ] as const
+  )
+    .filter(([, f]) => (f?.pooled_with?.length ?? 0) > 0)
+    .map(([label]) => label);
+}
+
+const POOLED_CALIBRATION =
+  "The calibration was fitted on single accounts, so the calibrated score, the likelihood ratio and the validation results below were not established for a pooled side. More messages from pooling do not make this result stronger.";
+
 /** F6b: a side pooled from accounts the examiner linked. Their assumption, stated as such. */
 function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
   const sides = (
@@ -198,6 +213,9 @@ function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
       <p className={s.pooledNote}>
         Ryuzaki did not establish that these accounts are one person. It compared them as one sample because you linked
         them. If they are not one person, this result does not hold. The checks and sizes below are for the pooled sample.
+      </p>
+      <p className={s.pooledNote} data-testid="ws-pooled-calibration">
+        <strong>Outside calibrated conditions.</strong> {POOLED_CALIBRATION}
       </p>
     </div>
   );
@@ -270,7 +288,7 @@ function Verdict({ r }: { r: ComparisonReport }) {
   );
 }
 
-function Strength({ r }: { r: ComparisonReport }) {
+function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
   const population = r.calibration_population ?? "not named in the report";
   return (
     <section className={s.card} aria-labelledby="strength-h">
@@ -300,6 +318,14 @@ function Strength({ r }: { r: ComparisonReport }) {
           {isMissing(r.calibrated_score)
             ? UNAVAILABLE
             : `${r.calibrated_score.toFixed(3)} (calibrated on ${population})`}
+          {pooled.length > 0 && (
+            <span className={ws.factNote} data-testid="ws-calibrated-pooled">
+              {" "}
+              Outside calibrated conditions: the {pooled.join(" and ").toLowerCase()} side
+              {pooled.length > 1 ? "s were" : " was"} pooled from linked accounts; the calibration was fitted on single
+              accounts.
+            </span>
+          )}
         </dd>
         {r.components.map((c) => (
           <div key={`${c.name}@${c.version}`} className={s.factPair}>
@@ -362,6 +388,7 @@ function ChecksAndWarnings({ r, status }: { r: ComparisonReport; status: JobStat
 
 function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportResponse }) {
   const ev = response.evidence;
+  const pooled = pooledSides(ev);
   const cv: CaseValidation | null | undefined = r.case_validation;
   return (
     <section className={s.card} aria-labelledby="sizes-h">
@@ -406,6 +433,13 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
             {cv.case_questioned_messages}). Calibrated on {cv.calibration_population}. Run{" "}
             <code>{cv.validated_run}</code>.
           </p>
+          {pooled.length > 0 && (
+            <p className={s.small} data-testid="ws-validation-pooled">
+              <strong>Not the same conditions:</strong> these validation pairs used one account per side. This case’s{" "}
+              {pooled.join(" and ").toLowerCase()} count{pooled.length > 1 ? "s are" : " is"} a pooled sample of linked
+              accounts.
+            </p>
+          )}
           <div className={s.tableWrap} tabIndex={0} role="region" aria-label="Validation results table">
             <table className={s.table}>
               <thead>
@@ -579,7 +613,7 @@ export function WorkspaceReport({
         <Verdict r={r} />
 
         <div className={s.columns}>
-          <Strength r={r} />
+          <Strength r={r} pooled={pooledSides(ev)} />
           <ChecksAndWarnings r={r} status={status} />
         </div>
 

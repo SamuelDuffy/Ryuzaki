@@ -88,7 +88,28 @@ export function useSavedCase(w: {
   const failed = useRef(false);
   /** The examiner's notes as typed (F3 notes): saved only when they press Save notes. */
   const [notesDraft, setNotesDraft] = useState("");
-  const notesDirty = !!saved && notesDraft !== saved.notes;
+  /**
+   * The saved notes the draft was started from. Every case response carries the notes, so a
+   * choice or link saved here can bring back notes saved meanwhile in another tab. Comparing the
+   * draft with those would show the other tab's save as "unsaved changes" here, and saving would
+   * quietly overwrite it. So the draft is compared with the version it was opened from, and a
+   * save sends that revision: the service refuses it (409) if the notes were saved since.
+   */
+  const [notesBase, setNotesBase] = useState({ revision: 0, text: "" });
+  const notesDirty = !!saved && notesDraft !== notesBase.text;
+  const loadNotes = (c: CaseResponse | null) => {
+    setNotesDraft(c?.notes ?? "");
+    setNotesBase({ revision: c?.notes_revision ?? 0, text: c?.notes ?? "" });
+  };
+
+  // Notes saved elsewhere (another tab) arrived with a case response: take them when nothing
+  // has been typed here; otherwise keep the draft (its save is then refused, never overwrites).
+  const savedRevision = saved?.notes_revision;
+  useEffect(() => {
+    if (!saved || savedRevision === notesBase.revision) return;
+    if (notesDraft === notesBase.text) loadNotes(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the saved revision changes
+  }, [savedRevision]);
 
   // Leaving or reloading the page with unsaved notes asks first (the browser's own prompt).
   useEffect(() => {
@@ -232,7 +253,7 @@ export function useSavedCase(w: {
       w.setLinks(fromLinks(c.links));
       w.setTags(Object.fromEntries(c.files.map((f) => [f.file_id, f.tags ?? []])));
       if (cards[0]) w.setSelected(cards[0].id);
-      setNotesDraft(c.notes);
+      loadNotes(c);
       setSaved(c);
       setState("saved");
       setMessage(`Opened “${c.name}”.`);
@@ -280,7 +301,7 @@ export function useSavedCase(w: {
     }
     const name = saved.name;
     setSaved(null);
-    setNotesDraft("");
+    loadNotes(null);
     setState("unsaved");
     w.uploads.current = new Map();
     w.setFiles(FILES);
@@ -301,7 +322,9 @@ export function useSavedCase(w: {
     if (!saved) return "Save the case first.";
     const caseId = saved.case_id;
     try {
-      setSaved(await clientFor("live").updateCase(caseId, { notes: notesDraft }));
+      const c = await clientFor("live").updateCase(caseId, { notes: notesDraft, notes_base_revision: notesBase.revision });
+      setNotesBase({ revision: c.notes_revision, text: c.notes });
+      setSaved(c);
       return null;
     } catch (e) {
       return errorText(e, "The notes could not be saved. Is the Ryuzaki service running?");
@@ -323,6 +346,8 @@ export function useSavedCase(w: {
     setNotesDraft,
     notesDirty,
     saveNotes,
+    /** Back to the latest saved notes (also notes saved meanwhile in another tab). */
+    discardNotes: () => loadNotes(saved),
   };
 }
 

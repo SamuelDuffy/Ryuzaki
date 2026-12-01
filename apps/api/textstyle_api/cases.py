@@ -168,6 +168,19 @@ class CaseStore:
             return None
         return case
 
+    def _fresh(self, case: dict[str, Any]) -> dict[str, Any]:
+        """Bring the caller's copy up to date from disk, in place; call it under the lock.
+
+        Routes read a case, then may await (adding a file parses it first) before they write.
+        Writing that stale copy back would silently undo whatever another request saved in
+        between (tags, notes, links: review 2026-12-01). Every write therefore re-reads the
+        case under the lock and applies its own change to the current version."""
+        current = self._read(case["case_id"])
+        if current is not None:
+            case.clear()
+            case.update(current)
+        return case
+
     def _write(self, case: dict[str, Any]) -> None:
         d = self._case_dir(case["case_id"])
         d.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -266,6 +279,9 @@ class CaseStore:
         reads it the same way; the audit records its field paths only, never values, with
         where it came from and the suggestion that was shown before it was approved."""
         with self._lock:
+            self._fresh(case)
+            if any(f["file_id"] == file_id for f in case["files"]):
+                raise FileExistsError(file_id)
             path = self._file_path(case["case_id"], file_id)
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             _write_atomic(path, data)
@@ -323,6 +339,7 @@ class CaseStore:
 
     def replace_preview(self, case: dict[str, Any], file_id: str, preview: dict[str, Any]) -> None:
         with self._lock:
+            self._fresh(case)
             for f in case["files"]:
                 if f["file_id"] == file_id:
                     f["preview"] = preview
@@ -330,6 +347,7 @@ class CaseStore:
 
     def delete_file(self, case: dict[str, Any], file_id: str) -> bool:
         with self._lock:
+            self._fresh(case)
             if not any(f["file_id"] == file_id for f in case["files"]):
                 return False
             case["files"] = [f for f in case["files"] if f["file_id"] != file_id]
@@ -358,6 +376,7 @@ class CaseStore:
         Tags are the examiner's labels: kept in clear in the case, but written to the audit
         trail as SHA-256 only (like the case name), since a label may name a person."""
         with self._lock:
+            self._fresh(case)
             entry: dict[str, Any] | None = next(
                 (f for f in case["files"] if f["file_id"] == file_id), None
             )
@@ -394,6 +413,7 @@ class CaseStore:
 
     def update(self, case: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            self._fresh(case)
             before = {_link_key(k): k for k in case.get("links", [])}
             now = _iso(self._clock())
             case.update(changes)
@@ -676,7 +696,7 @@ async def get_case(case_id: CaseIdPath, svc: Svc, store: Store) -> CaseResponse:
 @cases_router.patch(
     "/{case_id}",
     response_model=CaseResponse,
-    responses=error_responses(400, 404, 422, 500),
+    responses=error_responses(400, 404, 409, 422, 500),
     summary="Change a case's name, notes, known/questioned choices, linked accounts or retention",
 )
 async def update_case(
@@ -688,6 +708,17 @@ async def update_case(
     if "name" in sent and body.name is not None:
         changes["name"] = body.name
     if "notes" in sent and body.notes is not None and body.notes != case["notes"]:
+        base = body.notes_base_revision
+        if base is not None and base != case.get("notes_revision", 0):
+            # Saved from another tab or window since this text was opened: refuse rather than
+            # overwrite it (review 2026-12-01). The notes are never echoed.
+            raise ApiError(
+                409,
+                "notes_conflict",
+                "The case notes were changed in another tab or window after you opened them, "
+                "so yours were not saved. Copy your text, open the case again to see the newer "
+                "notes, then add your changes.",
+            )
         changes["notes"] = body.notes
     if "retention_days" in sent and body.retention_days is not None:
         days = _retention(svc.settings, body.retention_days)
@@ -820,13 +851,20 @@ async def add_case_file(
         entry = store.add_file(
             case, file_id, filename, data, preview.model_dump(mode="json"), source, proposal
         )
+    except FileExistsError:
+        # Taken by another request while this file was being read.
+        raise ApiError(
+            409, "conflict", "That exhibit label is already used in this case."
+        ) from None
     except OSError:
         raise _audit_failed() from None
     return await _file_out(svc, store, case, entry)
 
 
 _SPACES = re.compile(r"\s+")
-_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+# Control characters, and text-direction controls that would make a tag display as something
+# other than what is stored (e.g. U+202E right-to-left override; review 2026-12-01).
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 
 
 def _clean_tags(raw: list[str]) -> list[str]:
@@ -835,7 +873,11 @@ def _clean_tags(raw: list[str]) -> list[str]:
     seen: set[str] = set()
     for i, t in enumerate(raw):
         if _CONTROL.search(t.replace("\t", " ").replace("\n", " ")):
-            raise ApiError(422, "invalid_tag", f"tags[{i}]: control characters aren't allowed.")
+            raise ApiError(
+                422,
+                "invalid_tag",
+                f"tags[{i}]: control or text-direction characters aren't allowed.",
+            )
         tag = _SPACES.sub(" ", t).strip()
         if not tag:
             continue
