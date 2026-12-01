@@ -10,8 +10,8 @@ const SAME_FILE = {
   id: "same_file",
   check: "same_source",
   level: "warning",
-  text: "Both sides come from E1 (harbor-crew.json), one conversation.",
-  action: "If you can, take the known writing from a different conversation or time.",
+  text: "Both sides come from the same file (E1).",
+  action: "If you can, take the known writing from a different file or time.",
   evidence: ["artifacts/analyses/x18_topic_warning-forum-3c6312c2/report.json"],
 };
 const TIME_GAP = {
@@ -68,12 +68,17 @@ test("review: warnings appear under the proposal, structure only is sent, and Ap
   await box.press("Enter");
 
   const result = page.getByTestId("agent-result");
-  await expect(result.getByRole("heading", { name: "Reviewer warnings (they don’t block anything)" })).toBeVisible();
+  await expect(result.getByRole("heading", { name: "Automatic checks (they don’t block anything)" })).toBeVisible();
   const warning = result.getByTestId("review-warning");
   await expect(warning).toHaveCount(1);
   await expect(warning).toHaveAttribute("data-warning-id", "same_file");
-  await expect(warning).toContainText("Both sides come from E1 (harbor-crew.json), one conversation.");
-  await expect(warning).toContainText("take the known writing from a different conversation");
+  await expect(warning).toContainText("Both sides come from the same file (E1).");
+  await expect(warning).toContainText("take the known writing from a different file");
+  // No visible lead in the panel, so the screen-reader prefix says what it is.
+  await expect(warning).toContainText("Automatic check, does not block:");
+  // The count is announced once, not each warning.
+  await expect(result.getByRole("status").filter({ hasText: "automatic check" })).toHaveText("1 automatic check flagged");
+  await expect(warning).toHaveAttribute("aria-live", "off");
   await expect(result.getByText(/Ordered and reworded by the local assistant/)).toHaveCount(0);
   await expect(result.getByRole("button", { name: "Approve", exact: true })).toBeEnabled();
 
@@ -105,7 +110,9 @@ test("review: warnings appear under the proposal, structure only is sent, and Ap
   // Approving with warnings still only fills the question; the question shows them too.
   await result.getByRole("button", { name: "Approve", exact: true }).click();
   const question = page.locator("section[aria-labelledby='q-title']");
-  await expect(question.getByTestId("review-warning")).toContainText("Reviewer: Both sides come from E1");
+  await expect(question.getByTestId("review-warning")).toContainText("Automatic check: Both sides come from the same file (E1)");
+  // A visible lead: no second, screen-reader-only prefix.
+  await expect(question.getByTestId("review-warning")).not.toContainText("does not block:");
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
   expect(seen.some((x) => x.path === "/v1/comparisons")).toBe(false);
 });
@@ -128,7 +135,7 @@ test("review: assistant-worded warnings are labelled; Edit reviews the edited pa
 
   await result.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Questioned writing", { exact: true }).selectOption({ label: "pip, in E1 harbor-crew.json (8 messages)" });
-  await expect(result.getByText("The reviewer found nothing to flag in the file and account details.")).toBeVisible();
+  await expect(result.getByText("None of the fixed pre-compare checks fired. This is not a check of the writing.")).toBeVisible();
   const reviews = seen.filter((x) => x.path === "/v1/plan-review").map((x) => JSON.parse(x.body));
   expect(reviews.at(-1).phrase).toBe(false);
   expect(reviews.at(-1).questioned.account).toBe("pip");
@@ -145,8 +152,9 @@ test("review: a pair chosen by hand shows warnings in the checks without blockin
   const question = page.locator("section[aria-labelledby='q-title']");
   const items = question.getByTestId("review-warning");
   await expect(items).toHaveCount(2);
-  await expect(items.nth(0)).toContainText("Reviewer: Both sides come from E1");
+  await expect(items.nth(0)).toContainText("Automatic check: Both sides come from the same file (E1)");
   await expect(items.nth(1)).toContainText("about 27 months apart");
+  await expect(question.getByRole("status").filter({ hasText: "automatic check" })).toHaveText("2 automatic checks flagged");
   // Hollow dot (weigh it), not the problem diamond; Compare stays enabled.
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
   await expect(page.getByText(/Fix the/)).toHaveCount(0);
@@ -156,13 +164,34 @@ test("review: a pair chosen by hand shows warnings in the checks without blockin
   expect(sent.case_id).toBeUndefined();
 });
 
-test("review: service off shows no warnings and changes nothing", async ({ page }) => {
+test("review: service off says the checks didn't run and changes nothing", async ({ page }) => {
   await mockApi(page);
   await page.goto("/mock/workspace");
   await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
   await expect(page.getByTestId("review-warning")).toHaveCount(0);
+  const question = page.locator("section[aria-labelledby='q-title']");
+  const unavailable = "Automatic checks didn’t run: the Ryuzaki service isn’t available.";
+  await expect(question.getByTestId("review-state")).toHaveText(unavailable);
+  await expect(question.getByRole("status").filter({ hasText: "Automatic checks" })).toHaveText(unavailable);
+});
+
+test("review: while the checks run the question says so", async ({ page }) => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((r) => (release = r));
+  await mockApi(page, (r, route) => {
+    if (r.path === "/v1/plan-review") return held.then(() => json(route, review([])));
+    return undefined;
+  });
+  await page.goto("/mock/workspace");
+  await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
+  await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
+  const question = page.locator("section[aria-labelledby='q-title']");
+  await expect(question.getByTestId("review-state")).toHaveText("Running the automatic checks…");
+  release();
+  await expect(question.getByTestId("review-state")).toHaveCount(0);
+  await expect(question.getByRole("status").filter({ hasText: "automatic checks" })).toHaveText("No automatic checks flagged");
 });
 
 // --- Saved case: the review is sent with the case id and shows in the history ---------------
@@ -234,7 +263,7 @@ test("review: on a saved case the review carries the case id, dates and cleaning
   await page.getByRole("region", { name: "Saved case" }).getByRole("button", { name: "Case history" }).click();
   const items = page.getByRole("region", { name: "Case history" }).getByRole("listitem");
   await expect(items.nth(1)).toContainText(
-    "The reviewer checked the question (questioned writing in E2, known writing in E1): 2 warnings, long time between the sides; only one side after AI assistants",
+    "Automatic checks ran on the question (questioned writing in E2, known writing in E1): 2 warnings, long time between the sides; only one side after AI assistants",
   );
-  await expect(items.nth(2)).toContainText("The reviewer checked the assistant’s proposal (questioned writing in E2, known writing in E1): no warnings");
+  await expect(items.nth(2)).toContainText("Automatic checks ran on the assistant’s proposal (questioned writing in E2, known writing in E1): no warnings");
 });

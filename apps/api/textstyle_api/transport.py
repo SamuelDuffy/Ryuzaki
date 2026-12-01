@@ -31,6 +31,23 @@ ChatFormat = Literal["txt", "json", "whatsapp", "discord", "telegram", "email", 
 read by the core importers (WhatsApp .txt, Discord/Telegram .json, email .mbox/.eml). `mapped`
 is a CSV, JSON array or JSON Lines file read with an examiner-approved field mapping (F7b)."""
 
+# Automatic pre-compare checks (A7, POST /v1/plan-review): warning ids and how they were worded.
+ReviewWarningId = Literal[
+    "sides_linked",
+    "same_file",
+    "register_mismatch",
+    "time_gap",
+    "ai_era",
+    "dates_unknown",
+    "heavy_quote_removal",
+    "shared_or_bot_name",
+    "name_pattern",
+    "small_side",
+    "side_has_links",
+    "register_unchecked",
+]
+ReviewPhrasing = Literal["deterministic", "assistant"]
+
 
 class _Out(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -198,6 +215,11 @@ class Evidence(_Out):
     """Questioned writing (side B)."""
     declared_register: str | None
     """Genre stated by the examiner; None = detected automatically."""
+    review_warning_ids: list[ReviewWarningId] | None = None
+    """Ids of the automatic pre-compare checks (POST /v1/plan-review) shown to the examiner for
+    this pair before Compare; None = the checks did not run or were not sent."""
+    review_phrasing: ReviewPhrasing | None = None
+    """How those warnings were worded: `deterministic` (fixed rules) or `assistant`."""
 
 
 class ReportResponse(_Out):
@@ -344,6 +366,9 @@ CaseEventName = Literal[
     "plan_approved",
     "plan_reviewed",
     "comparison_started",
+    "content_viewed",
+    "accounts_linked",
+    "accounts_unlinked",
     "report_exported",
     "comparison_deleted",
 ]
@@ -373,7 +398,22 @@ class CaseEvent(_Out):
     reviewed: Literal["proposal", "question"] | None = None
     """plan_reviewed (A7): the assistant's proposed pair, or the pair in the question bar."""
     warning_ids: list[str] | None = None
-    """plan_reviewed (A7): ids of the reviewer's warnings (never their text or any name)."""
+    """plan_reviewed (A7): ids of the reviewer's warnings (never their text or any name).
+    comparison_started: ids of the automatic checks shown before Compare (None = not run)."""
+    review_phrasing: ReviewPhrasing | None = None
+    """comparison_started: how the warnings shown were worded (deterministic or assistant)."""
+    kind: Literal["removed_text", "account_messages"] | None = None
+    """content_viewed: what message text was shown to the examiner (never the text itself)."""
+    reasons: list[str] | None = None
+    """content_viewed (removed_text): the removal reasons whose examples were shown."""
+    n_shown: int | None = None
+    """content_viewed: how many removed examples or messages were shown."""
+    link_source: Literal["examiner", "suggestion"] | None = None
+    """accounts_linked / accounts_unlinked: linked by hand or from a name-based suggestion."""
+    a_file_id: str | None = None
+    b_file_id: str | None = None
+    """accounts_linked / accounts_unlinked: the exhibits of the two linked accounts (the
+    accounts themselves are in the trail as SHA-256 only)."""
     mapping: dict[str, str] | None = None
     """case_file_added for a mapped file: role -> field path (names of fields, never values)."""
     mapping_source: str | None = None

@@ -51,7 +51,16 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
   await page.route("**/v1/**", (route) => route.abort()); // no service needed for names
   await page.goto("/mock/workspace");
   const panel = page.getByRole("region", { name: "Linked accounts" });
-  await panel.getByRole("button", { name: "Show" }).click();
+  // A fixed accessible name; the visible Show/Hide text and aria-expanded carry the state, and
+  // aria-controls points at the details only while they exist.
+  const toggle = panel.getByRole("button", { name: "Linked accounts details" });
+  await expect(toggle).toHaveText("Show");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).not.toHaveAttribute("aria-controls");
+  await toggle.click();
+  await expect(toggle).toHaveText("Hide");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(toggle).toHaveAttribute("aria-controls", "alias-body");
   await expect(panel.getByRole("heading", { name: "Suggestions from account names" })).toBeVisible();
   await expect(panel.getByText("Same name apart from a trailing _ or digits")).toBeVisible();
   await expect(panel.getByText("Email address matches the initial and surname")).toBeVisible();
@@ -63,7 +72,8 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
   const linkedHeading = panel.getByRole("heading", { name: "Linked as one person" });
   await expect(linkedHeading).toBeFocused();
   await expect(panel.getByText("Linked by you from a name suggestion")).toBeVisible();
-  await expect(panel.getByRole("status")).toHaveText("Linked mothlight in E1 and mothlight_ in E4 as one person.");
+  // Focus on the linked list says it; the status line stays quiet so it isn't heard twice.
+  await expect(panel.getByRole("status")).toHaveText("");
   await expect(link).toHaveCount(0);
 
   await panel.getByRole("button", { name: "Dismiss the suggestion k_osei in E1 and kofi.osei@example.org in E2" }).click();
@@ -76,13 +86,17 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
   await panel.getByRole("button", { name: "Unlink mothlight in E1 and mothlight_ in E4" }).click();
   await expect(panel.getByRole("heading", { name: "Linked accounts" })).toBeFocused();
   await expect(panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" })).toBeVisible();
+  await expect(panel.getByRole("status")).toHaveText("Unlinked mothlight in E1 and mothlight_ in E4.");
+  // Folding the details clears the status line.
+  await toggle.click();
+  await expect(panel.getByRole("status")).toHaveText("");
 });
 
 test("link two accounts by hand, and see a warning when both sides are linked", async ({ page }) => {
   await page.route("**/v1/**", (route) => route.abort());
   await page.goto("/mock/workspace");
   const panel = page.getByRole("region", { name: "Linked accounts" });
-  await panel.getByRole("button", { name: "Show" }).click();
+  await panel.getByRole("button", { name: "Linked accounts details" }).click();
   const button = panel.getByRole("button", { name: "Link as one person" });
   await expect(button).toBeDisabled();
   await panel.getByLabel("First account").selectOption({ label: "Dee (in E3, tipline-chat.txt)" });
@@ -112,6 +126,7 @@ test("account preview: shown only on request, with a caution, and hidden again",
   await expect(page.getByText("Added E7.")).toBeVisible();
   const detail = page.locator("#file-detail");
   await expect(detail.getByText("Reading messages can sway your view of the writing.", { exact: false })).toBeVisible();
+  await expect(detail.getByText("Not recorded: this file isn’t in a saved case.")).toBeVisible();
   await expect(detail.getByText("synthetic opening line")).toHaveCount(0);
   expect(seen.some((x) => x.path === "/v1/account-sample")).toBe(false);
 
@@ -128,6 +143,8 @@ test("account preview: shown only on request, with a caution, and hidden again",
   const req = seen.find((x) => x.path === "/v1/account-sample")!;
   expect(req.body).toMatch(/name="speaker"\r?\n\r?\nBen Ruiz/);
   expect(req.body).toMatch(/name="n"\r?\n\r?\n5/);
+  // Not in a saved case: nothing to record against.
+  expect(req.body).not.toMatch(/name="case_id"/);
 
   const hide = detail.getByRole("button", { name: "Hide messages" });
   await expect(hide).toHaveAttribute("aria-expanded", "true");
@@ -175,9 +192,18 @@ test("links are saved with the case and restored when it is opened", async ({ pa
   await bar.getByRole("button", { name: "Open" }).click();
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   const panel = page.getByRole("region", { name: "Linked accounts" });
-  await panel.getByRole("button", { name: "Show" }).click();
+  await panel.getByRole("button", { name: "Linked accounts details" }).click();
   await expect(panel.getByRole("button", { name: "Unlink bob in E1 and bob_ in E2" })).toBeVisible();
   expect(seen.some((x) => x.method === "PATCH")).toBe(false);
+
+  // A stored file of a saved case: showing messages is recorded against it.
+  const detail = page.locator("#file-detail");
+  await expect(detail.getByText("Not recorded", { exact: false })).toHaveCount(0);
+  await detail.getByRole("button", { name: "Show messages" }).click();
+  await expect(detail.getByText("synthetic opening line")).toBeVisible();
+  const sample = seen.find((x) => x.path === "/v1/account-sample")!;
+  expect(sample.body).toMatch(new RegExp(`name="case_id"\\r?\\n\\r?\\n${CASE_ID}`));
+  expect(sample.body).toMatch(/name="file_id"\r?\n\r?\nE[12]\r?\n/);
 
   // A new link is saved; an unlinked one is removed from the case.
   await panel.getByLabel("First account").selectOption({ label: "Ana Vale (in E1, chat-a.txt)" });
@@ -229,7 +255,7 @@ test("saving a case keeps links between its files, not links to demo files", asy
   await input.setInputFiles({ name: "chat-b.txt", mimeType: "text/plain", buffer: Buffer.from("y") });
   await expect(page.getByText("Added E8.")).toBeVisible();
   const panel = page.getByRole("region", { name: "Linked accounts" });
-  await panel.getByRole("button", { name: "Show" }).click();
+  await panel.getByRole("button", { name: "Linked accounts details" }).click();
   await panel.getByRole("button", { name: "Link Ana Vale in E7 and Ana Vale in E8 as one person" }).click();
   await panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" }).click();
   const bar = page.getByRole("region", { name: "Saved case" });

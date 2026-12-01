@@ -11,7 +11,7 @@ import {
 } from "@/lib/demo/caseWorkspace";
 import type { AliasLink } from "@/lib/aliases";
 import { reviewRequest } from "@/lib/review";
-import { ReviewItems, usePlanReview } from "./ReviewWarnings";
+import { REVIEW_NONE, REVIEW_RUNNING, REVIEW_UNAVAILABLE, ReviewItems, reviewStatusText, usePlanReview } from "./ReviewWarnings";
 import p from "./AgentPanel.module.css";
 import s from "./workspace.module.css";
 
@@ -252,7 +252,7 @@ export function AgentPanel({
     !!knownRef && !!questionedRef && optionKey(knownRef) !== optionKey(questionedRef);
   // Skeptical reviewer (A7): warnings only. The assistant may reorder and reword them only for
   // the proposal as made, not on every edit.
-  const review = usePlanReview(
+  const reviewed = usePlanReview(
     proposal
       ? reviewRequest(knownRef, questionedRef, files, rules, links, {
           source: "proposal",
@@ -262,6 +262,7 @@ export function AgentPanel({
       : null,
     client,
   );
+  const review = reviewed.review;
 
   const startEdit = () => {
     if (!proposal) return;
@@ -427,17 +428,27 @@ export function AgentPanel({
               </p>
               <h4 className={p.checksTitle}>Checks before approving</h4>
               <CheckList known={knownRef} questioned={questionedRef} files={files} rules={rules} />
-              {review && (
+              <p className={s.srOnly} role="status">
+                {reviewStatusText(reviewed)}
+              </p>
+              {reviewed.state !== "off" && (
                 <>
-                  <h4 className={p.checksTitle}>Reviewer warnings (they don’t block anything)</h4>
-                  {review.warnings.length ? (
-                    <ul className={s.checks} data-testid="review-warnings">
-                      <ReviewItems review={review} />
-                    </ul>
-                  ) : (
-                    <p className={p.hint}>The reviewer found nothing to flag in the file and account details.</p>
+                  <h4 className={p.checksTitle}>Automatic checks (they don’t block anything)</h4>
+                  {reviewed.state === "running" && <p className={p.hint}>{REVIEW_RUNNING}</p>}
+                  {reviewed.state === "unavailable" && (
+                    <p className={p.hint} data-testid="review-unavailable">
+                      {REVIEW_UNAVAILABLE}
+                    </p>
                   )}
-                  {review.phrasing === "assistant" && (
+                  {review &&
+                    (review.warnings.length ? (
+                      <ul className={s.checks} data-testid="review-warnings">
+                        <ReviewItems review={review} />
+                      </ul>
+                    ) : (
+                      <p className={p.hint}>{REVIEW_NONE}</p>
+                    ))}
+                  {review?.phrasing === "assistant" && (
                     <p className={p.hint}>
                       Ordered and reworded by the local assistant. The warnings themselves come from fixed checks.
                     </p>

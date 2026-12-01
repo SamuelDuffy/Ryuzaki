@@ -79,6 +79,9 @@ _CASE_EVENTS = frozenset(
         "plan_approved",
         "plan_reviewed",
         "comparison_started",
+        "content_viewed",
+        "accounts_linked",
+        "accounts_unlinked",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -100,6 +103,22 @@ def _write_atomic(path: Path, data: bytes) -> None:
     finally:
         os.close(fd)
     os.replace(tmp, path)
+
+
+def _link_key(link: dict[str, Any]) -> frozenset[tuple[str, str]]:
+    return frozenset((c["file_id"], c["account"]) for c in (link["a"], link["b"]))
+
+
+def _link_fields(link: dict[str, Any]) -> dict[str, Any]:
+    """One alias link for the audit trail: exhibit ids, hashed account names and the source."""
+    a, b = link["a"], link["b"]
+    return {
+        "a_file_id": a["file_id"],
+        "a_account_sha256": sha256_hex(a["account"]),
+        "b_file_id": b["file_id"],
+        "b_account_sha256": sha256_hex(b["account"]),
+        "link_source": link["source"],
+    }
 
 
 class CaseStore:
@@ -315,6 +334,7 @@ class CaseStore:
 
     def update(self, case: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
+            before = {_link_key(k): k for k in case.get("links", [])}
             case.update(changes)
             case["updated_at"] = _iso(self._clock())
             self._write(case)
@@ -332,6 +352,14 @@ class CaseStore:
                 fields["retention_days"] = changes["retention_days"]
                 fields["delete_after"] = _iso(self.delete_after(case))
             self._audit.append("case_updated", case_id=case["case_id"], **fields)
+            if "links" in changes:
+                after = {_link_key(k): k for k in changes["links"]}
+                for event, gone in (
+                    ("accounts_unlinked", [v for k, v in before.items() if k not in after]),
+                    ("accounts_linked", [v for k, v in after.items() if k not in before]),
+                ):
+                    for link in gone:
+                        self._audit.append(event, case_id=case["case_id"], **_link_fields(link))
             log.info("case updated case=%s", SafeStr(case["case_id"]))
             return case
 
@@ -340,6 +368,48 @@ class CaseStore:
         entry = self._audit.append(event, case_id=case_id, **fields)
         log.info("case event case=%s event=%s", SafeStr(case_id), SafeStr(event))
         return entry
+
+    def check_view(self, case_id: str | None, file_id: str | None) -> None:
+        """Before reading a file for viewing: `case_id` and `file_id` come together and name a
+        file of a saved case (400 / 404 otherwise)."""
+        if (case_id is None) != (file_id is None):
+            raise ApiError(400, "malformed_request", "case_id and file_id go together.")
+        if case_id is not None:
+            case = self.get(case_id)
+            if case is None or not any(f["file_id"] == file_id for f in case["files"]):
+                raise not_found()
+
+    def record_view(
+        self,
+        case_id: str,
+        file_id: str,
+        data: bytes,
+        kind: str,
+        n_shown: int,
+        account: str | None = None,
+        reasons: builtins.list[str] | None = None,
+    ) -> None:
+        """Record that message text from a case file was shown to the examiner: which file,
+        which account (hashed), which removal reasons and how many items. Never the text.
+        Raises ApiError 404 when the case or the file is unknown, 500 when the trail can't be
+        written (the text is then not returned)."""
+        case = self.get(case_id)
+        if case is None or not any(f["file_id"] == file_id for f in case["files"]):
+            raise not_found()
+        fields: dict[str, Any] = {
+            "kind": kind,
+            "file_id": file_id,
+            "file_sha256": sha256_hex(data),
+            "n_shown": n_shown,
+        }
+        if account is not None:
+            fields["account_sha256"] = sha256_hex(account)
+        if reasons is not None:
+            fields["reasons"] = reasons
+        try:
+            self.record(case_id, "content_viewed", **fields)
+        except OSError:
+            raise _audit_failed() from None
 
     def history(self, case_id: str) -> builtins.list[dict[str, Any]]:
         """The case's audit events, oldest first, plus exports and deletions of comparisons

@@ -161,6 +161,8 @@ test("history: Compare from a saved case records it, and Back to the case reopen
   await expect(page).toHaveURL(new RegExp(`/mock/workspace/report/job-ws\\?known=E1&questioned=E2&case=${CASE_ID}$`));
   const create = seen.find((x) => x.path === "/v1/comparisons");
   expect(create?.body).toMatch(new RegExp(`name="case_id"\\r?\\n\\r?\\n${CASE_ID}`));
+  // The automatic checks didn't run (service answered 404): nothing claimed about them.
+  expect(create?.body).not.toMatch(/name="review_warning_ids"/);
 
   const back = page.getByRole("link", { name: "Back to the case" });
   await expect(back).toHaveAttribute("href", `/mock/workspace?case=${CASE_ID}`);
@@ -169,6 +171,77 @@ test("history: Compare from a saved case records it, and Back to the case reopen
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   await expect(page.getByRole("button", { name: /unknown-sender\.txt/ })).toBeVisible();
   expect(seen.filter((x) => x.path === `/v1/cases/${CASE_ID}`).length).toBeGreaterThan(opens);
+});
+
+test("history: viewing text, alias links and the checks shown before Compare are described in plain words", async ({ page }) => {
+  const history = {
+    ...HISTORY,
+    events: [
+      ev(0, "content_viewed", { kind: "removed_text", file_id: "E7", reasons: ["bot"], n_shown: 3 }),
+      ev(1, "content_viewed", { kind: "account_messages", file_id: "E2", n_shown: 6 }),
+      ev(2, "accounts_linked", { a_file_id: "E1", b_file_id: "E2", link_source: "suggestion" }),
+      ev(3, "accounts_unlinked", { a_file_id: "E1", b_file_id: "E2", link_source: "suggestion" }),
+      ev(4, "comparison_started", { job_id: "job-new-5678", decision: "SUPPORTS", warning_ids: ["same_file", "dates_unknown"], review_phrasing: "deterministic" }),
+      ev(5, "content_viewed", { kind: "removed_text", file_id: "E1", reasons: ["bot", "quoted_lines", "signature"], n_shown: 7 }),
+    ],
+  };
+  await mockApi(page, (r, route) =>
+    r.path === `/v1/cases/${CASE_ID}/history`
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(history) })
+      : undefined,
+  );
+  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  const bar = page.getByRole("region", { name: "Saved case" });
+  await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
+  await bar.getByRole("button", { name: "Case history" }).click();
+  const items = page.getByRole("region", { name: "Case history" }).getByRole("listitem");
+  await expect(items.nth(0)).toContainText("Viewed 3 removed examples (bot messages) in E7");
+  await expect(items.nth(1)).toContainText("Viewed 6 messages of one account in E2");
+  await expect(items.nth(2)).toContainText("You linked two accounts as one person from a name suggestion (in E1 and E2)");
+  await expect(items.nth(3)).toContainText("You unlinked two accounts (in E1 and E2)");
+  await expect(items.nth(4)).toContainText(
+    "Automatic checks shown before it: 2 warnings, both sides from the same file; dates unknown on a side",
+  );
+  await expect(items.nth(5)).toContainText("Viewed 7 removed examples (bot messages, quoted lines and signatures) in E1");
+});
+
+test("history: Compare sends the checks shown, and viewing a stored file's text names the case", async ({ page }) => {
+  const seen = await mockApi(page, (r, route) => {
+    const job = { job_id: "job-ws", status: "COMPLETED", stages_completed: [], model_profile: "luar", model_version: "x", created_at: "2026-11-29T00:00:00Z", expires_at: "2026-11-29T01:00:00Z", warnings: [] };
+    const ok = (data: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(data) });
+    if (r.path === "/v1/plan-review")
+      return ok({
+        warnings: [{ id: "time_gap", check: "dates", level: "warning", text: "The known and questioned writing are about 27 months apart.", action: "Use closer writing.", evidence: [] }],
+        phrasing: "deterministic",
+        phrasing_rejected_because: [],
+        blocks_comparison: false,
+        note: "Warnings only.",
+      });
+    if (r.path === "/v1/removed-sample") return ok({ groups: [] });
+    if (r.path === "/v1/comparisons") return ok(job, 201);
+    if (r.path === "/v1/comparisons/job-ws") return ok(job);
+    return undefined;
+  });
+  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
+  await expect(page.getByText(/Rules from the deployed profile/)).toBeVisible();
+
+  // Removed text of a stored file: the request names the case and the exhibit.
+  const detail = page.locator("#file-detail");
+  await detail.getByRole("button", { name: "Review removed text" }).click();
+  await expect(detail.getByText("Nothing was removed from this file.")).toBeVisible();
+  await expect(detail.getByText("Not recorded", { exact: false })).toHaveCount(0);
+  const removed = seen.find((x) => x.path === "/v1/removed-sample")!;
+  expect(removed.body).toMatch(new RegExp(`name="case_id"\\r?\\n\\r?\\n${CASE_ID}`));
+  expect(removed.body).toMatch(/name="file_id"\r?\n\r?\nE[12]\r?\n/);
+
+  const question = page.locator("section[aria-labelledby='q-title']");
+  await expect(question.getByTestId("review-warning")).toContainText("27 months");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(/\/mock\/workspace\/report\/job-ws/);
+  const create = seen.find((x) => x.path === "/v1/comparisons")!;
+  expect(create.body).toMatch(/name="review_warning_ids"\r?\n\r?\n\["time_gap"\]/);
+  expect(create.body).toMatch(/name="review_phrasing"\r?\n\r?\ndeterministic/);
 });
 
 test("history: a report not run from a case links back to a fresh workspace; a bad case id is dropped", async ({ page }) => {

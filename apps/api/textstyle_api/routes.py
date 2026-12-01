@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
 
@@ -47,6 +47,8 @@ from .transport import (
     ProfileRulesResponse,
     RegisterVerdict,
     ReportResponse,
+    ReviewPhrasing,
+    ReviewWarningId,
     SpeakerSummary,
     Stage,
 )
@@ -220,6 +222,22 @@ def mapping_form(raw: str | None, field: str) -> FieldMapping | None:
             "invalid_mapping",
             f"{field}: expected a JSON object with 'speaker' and 'text' field paths "
             "(optional 'timestamp', 'conversation_id').",
+        ) from None
+
+
+_REVIEW_IDS: TypeAdapter[list[ReviewWarningId]] = TypeAdapter(list[ReviewWarningId])
+
+
+def _review_ids(raw: str | None) -> list[ReviewWarningId] | None:
+    """The automatic checks' warning ids shown before Compare, as a JSON array ("[]" = none
+    fired); None = the checks did not run."""
+    if raw is None:
+        return None
+    try:
+        return _REVIEW_IDS.validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400, "malformed_request", "review_warning_ids: expected a JSON array of warning ids."
         ) from None
 
 
@@ -457,6 +475,18 @@ async def create_comparison(
         str | None,
         Form(max_length=2000, description="Field mapping for file_b (see /v1/parse-preview)."),
     ] = None,
+    review_warning_ids: Annotated[
+        str | None,
+        Form(
+            max_length=1000,
+            description="JSON array of the automatic pre-compare checks' warning ids (POST "
+            "/v1/plan-review) shown for this pair; [] = none fired. Recorded with the comparison.",
+        ),
+    ] = None,
+    review_phrasing: Annotated[
+        ReviewPhrasing | None,
+        Form(description="How those warnings were worded: deterministic (rules) or assistant."),
+    ] = None,
 ) -> JobStatusResponse:
     cases: CaseStore = request.app.state.cases
     if case_id is not None and cases.get(case_id) is None:
@@ -465,6 +495,8 @@ async def create_comparison(
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
     fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")
+    shown_ids = _review_ids(review_warning_ids)
+    phrasing = review_phrasing if shown_ids is not None else None
     data_a, fmt_a = await _read_upload(file_a, "file_a", svc, fm_a)
     data_b, fmt_b = await _read_upload(file_b, "file_b", svc, fm_b)
     parsed_a = _parse(svc, data_a, fmt_a, "file_a", fm_a)
@@ -540,6 +572,8 @@ async def create_comparison(
             mapping=fm_b,
         ),
         declared_register=writing_register,
+        review_warning_ids=shown_ids,
+        review_phrasing=phrasing,
     )
     try:
         entry = svc.audit.append(
@@ -570,6 +604,12 @@ async def create_comparison(
                 for k, m in (("mapping_a", fm_a), ("mapping_b", fm_b))
                 if m is not None
             },
+            # the automatic pre-compare checks shown for this pair (ids only, never text)
+            **(
+                {"review_warning_ids": shown_ids, "review_phrasing": phrasing}
+                if shown_ids is not None
+                else {}
+            ),
         )
         if case_id is not None:
             cases.record(
@@ -578,6 +618,11 @@ async def create_comparison(
                 job_id=job_id,
                 comparison_entry_sha256=entry["entry_sha256"],
                 decision=report.decision,
+                **(
+                    {"warning_ids": shown_ids, "review_phrasing": phrasing}
+                    if shown_ids is not None
+                    else {}
+                ),
             )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.

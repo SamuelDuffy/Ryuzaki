@@ -446,6 +446,16 @@ export interface components {
              * @description Field mapping (see /v1/parse-preview).
              */
             mapping?: string | null;
+            /**
+             * Case Id
+             * @description Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text).
+             */
+            case_id?: string | null;
+            /**
+             * File Id
+             * @description The file's exhibit id in that case.
+             */
+            file_id?: string | null;
         };
         /** Body_add_case_file_v1_cases__case_id__files_post */
         Body_add_case_file_v1_cases__case_id__files_post: {
@@ -512,6 +522,16 @@ export interface components {
              * @description Field mapping for file_b (see /v1/parse-preview).
              */
             mapping_b?: string | null;
+            /**
+             * Review Warning Ids
+             * @description JSON array of the automatic pre-compare checks' warning ids (POST /v1/plan-review) shown for this pair; [] = none fired. Recorded with the comparison.
+             */
+            review_warning_ids?: string | null;
+            /**
+             * Review Phrasing
+             * @description How those warnings were worded: deterministic (rules) or assistant.
+             */
+            review_phrasing?: ("deterministic" | "assistant") | null;
         };
         /** Body_get_file_structure_v1_file_structure_post */
         Body_get_file_structure_v1_file_structure_post: {
@@ -544,6 +564,16 @@ export interface components {
              * @default 3
              */
             n: number;
+            /**
+             * Case Id
+             * @description Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text).
+             */
+            case_id?: string | null;
+            /**
+             * File Id
+             * @description The file's exhibit id in that case.
+             */
+            file_id?: string | null;
         };
         /** CaseChoice */
         CaseChoice: {
@@ -577,7 +607,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "report_exported" | "comparison_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "report_exported" | "comparison_deleted";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -608,6 +638,20 @@ export interface components {
             reviewed?: ("proposal" | "question") | null;
             /** Warning Ids */
             warning_ids?: string[] | null;
+            /** Review Phrasing */
+            review_phrasing?: ("deterministic" | "assistant") | null;
+            /** Kind */
+            kind?: ("removed_text" | "account_messages") | null;
+            /** Reasons */
+            reasons?: string[] | null;
+            /** N Shown */
+            n_shown?: number | null;
+            /** Link Source */
+            link_source?: ("examiner" | "suggestion") | null;
+            /** A File Id */
+            a_file_id?: string | null;
+            /** B File Id */
+            b_file_id?: string | null;
             /** Mapping */
             mapping?: {
                 [key: string]: string;
@@ -896,6 +940,10 @@ export interface components {
             file_b: components["schemas"]["EvidenceFile"];
             /** Declared Register */
             declared_register: string | null;
+            /** Review Warning Ids */
+            review_warning_ids?: ("sides_linked" | "same_file" | "register_mismatch" | "time_gap" | "ai_era" | "dates_unknown" | "heavy_quote_removal" | "shared_or_bot_name" | "name_pattern" | "small_side" | "side_has_links" | "register_unchecked")[] | null;
+            /** Review Phrasing */
+            review_phrasing?: ("deterministic" | "assistant") | null;
         };
         /**
          * EvidenceFile
@@ -1470,7 +1518,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "sides_linked" | "same_file" | "register_mismatch" | "time_gap" | "ai_era" | "heavy_quote_removal" | "shared_or_bot_name" | "name_pattern" | "small_side" | "side_has_links" | "register_unchecked";
+            id: "sides_linked" | "same_file" | "register_mismatch" | "time_gap" | "ai_era" | "dates_unknown" | "heavy_quote_removal" | "shared_or_bot_name" | "name_pattern" | "small_side" | "side_has_links" | "register_unchecked";
             /**
              * Check
              * @description The deterministic check that produced the warning.
@@ -2751,6 +2799,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description payload_too_large */
             413: {
                 headers: {
@@ -2771,6 +2828,15 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2811,6 +2877,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description payload_too_large */
             413: {
                 headers: {
@@ -2831,6 +2906,15 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

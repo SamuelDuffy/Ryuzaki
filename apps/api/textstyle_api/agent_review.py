@@ -33,7 +33,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .agent_plan import AGENT_ENV
 from .cases import Store
 from .errors import ApiError, error_responses, not_found
-from .transport import CASE_FILE_ID_PATTERN, CASE_ID_PATTERN
+from .transport import CASE_FILE_ID_PATTERN, CASE_ID_PATTERN, ReviewPhrasing, ReviewWarningId
 
 Phraser = Callable[[list[dict[str, str]]], dict[str, Any]]
 
@@ -77,6 +77,7 @@ _ORDER = (
     "register_mismatch",
     "time_gap",
     "ai_era",
+    "dates_unknown",
     "heavy_quote_removal",
     "shared_or_bot_name",
     "name_pattern",
@@ -168,19 +169,7 @@ class PlanReviewRequest(BaseModel):
     )
 
 
-WarningId = Literal[
-    "sides_linked",
-    "same_file",
-    "register_mismatch",
-    "time_gap",
-    "ai_era",
-    "heavy_quote_removal",
-    "shared_or_bot_name",
-    "name_pattern",
-    "small_side",
-    "side_has_links",
-    "register_unchecked",
-]
+WarningId = ReviewWarningId
 
 
 class ReviewWarning(BaseModel):
@@ -196,7 +185,7 @@ class ReviewWarning(BaseModel):
 class PlanReviewResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     warnings: list[ReviewWarning]
-    phrasing: Literal["deterministic", "assistant"]
+    phrasing: ReviewPhrasing
     phrasing_rejected_because: list[str] = Field(default_factory=list)
     blocks_comparison: Literal[False] = False
     note: str = "Warnings only: they never block the comparison, change a choice or a score."
@@ -321,12 +310,12 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
             "same_file",
             "same_source",
             "warning",
-            f"Both sides come from {k.file_id} ({k.file_name}), one conversation. People in the "
-            "same conversation share topics and pick up each other's words, which can make two "
+            f"Both sides come from the same file ({k.file_id}). People writing in the same "
+            "place often share topics and pick up each other's words, which can make two "
             "different writers look alike. High topic overlap raised false matches on forum "
             "posts in validation (X18); the topic check runs at compare.",
-            "If you can, take the known writing from a different conversation or time. If not, "
-            "read the topic warning in the report closely.",
+            "If you can, take the known writing from a different file or time. If not, read "
+            "the topic warning in the report closely.",
             X18_TOPIC,
         )
 
@@ -376,6 +365,24 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                 "same period if you have it.",
                 X10B_AI_TEXT,
             )
+
+    if gap is None:
+        missing = [
+            label
+            for label, x in (("questioned", q), ("known", k))
+            if x.first_message_date is None or x.last_message_date is None
+        ]
+        ai_ran = k.last_message_date is not None and q.last_message_date is not None
+        where = "both sides" if len(missing) == 2 else "one side"
+        add(
+            "dates_unknown",
+            "dates",
+            "note",
+            f"Dates unknown on {where}: the date-gap "
+            + ("check didn't run." if ai_ran else "and AI-era checks didn't run."),
+            "Check the dates in the file if you can. Without them, a long gap between the "
+            "writing or AI-assisted writing can't be flagged here.",
+        )
 
     for side, s in (("questioned", q), ("known", k)):
         removed = s.file_excluded.get("quote", 0) + s.file_excluded.get("forward", 0)
@@ -534,7 +541,7 @@ def plan_review(
         raise not_found()
     warnings = review(body)
     warning_ids = [w.id for w in warnings]  # deterministic order, before any rewording
-    phrasing: Literal["deterministic", "assistant"] = "deterministic"
+    phrasing: ReviewPhrasing = "deterministic"
     rejected: list[str] = []
     if body.phrase and phrase is not None and warnings:
         try:

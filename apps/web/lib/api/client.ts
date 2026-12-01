@@ -79,11 +79,15 @@ export interface ApiClient {
   approvePlan(caseId: string, approval: PlanApprovalRequest): Promise<CaseEvent>;
   /** A few of one account's messages (first and last `n`, at most 10 each) so the examiner can
    *  check the account. The text is for display only: never store or log it. */
-  accountSample(file: File, speaker: string, n?: number): Promise<AccountSample>;
+  accountSample(file: File, speaker: string, n?: number, record?: ViewRecord): Promise<AccountSample>;
   /** What cleaning left out of the file: a count per reason and up to `n` (at most 5) examples
    *  of the removed text. The text is for display only: never store or log it. */
-  removedSample(file: File, n?: number): Promise<RemovedSample>;
+  removedSample(file: File, n?: number, record?: ViewRecord): Promise<RemovedSample>;
 }
+
+/** A file of a saved case: viewing its text is then recorded in the case history (which file,
+ *  hashed account, how many shown; never the text). Without it nothing is recorded. */
+export type ViewRecord = { caseId: string; fileId: string };
 
 /** An `ErrorResponse` from the API (or a network failure, status 0). */
 export class ApiError extends Error {
@@ -222,6 +226,10 @@ export class HttpApiClient implements ApiClient {
     const mb = mappingOf(input.file_b)?.mapping;
     if (ma) form.append("mapping_a", JSON.stringify(ma));
     if (mb) form.append("mapping_b", JSON.stringify(mb));
+    if (input.review_warning_ids) {
+      form.append("review_warning_ids", JSON.stringify(input.review_warning_ids));
+      if (input.review_phrasing) form.append("review_phrasing", input.review_phrasing);
+    }
     return this.request("POST", "/v1/comparisons", form);
   }
 
@@ -313,20 +321,28 @@ export class HttpApiClient implements ApiClient {
     return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/plan-approvals`, approval);
   }
 
-  accountSample(file: File, speaker: string, n = 5): Promise<AccountSample> {
+  accountSample(file: File, speaker: string, n = 5, record?: ViewRecord): Promise<AccountSample> {
     const form = new FormData();
     form.append("file", file);
     form.append("speaker", speaker);
     form.append("n", String(n));
+    appendRecord(form, record);
     const m = mappingOf(file)?.mapping;
     if (m) form.append("mapping", JSON.stringify(m));
     return this.request("POST", "/v1/account-sample", form);
   }
 
-  removedSample(file: File, n = 3): Promise<RemovedSample> {
+  removedSample(file: File, n = 3, record?: ViewRecord): Promise<RemovedSample> {
     const form = new FormData();
     form.append("file", file);
     form.append("n", String(n));
+    appendRecord(form, record);
     return this.request("POST", "/v1/removed-sample", form);
   }
+}
+
+function appendRecord(form: FormData, record: ViewRecord | undefined) {
+  if (!record) return;
+  form.append("case_id", record.caseId);
+  form.append("file_id", record.fileId);
 }

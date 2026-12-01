@@ -1469,6 +1469,16 @@
               }
             }
           },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "413": {
             "description": "payload_too_large",
             "content": {
@@ -1491,6 +1501,16 @@
           },
           "422": {
             "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1540,6 +1560,16 @@
               }
             }
           },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "413": {
             "description": "payload_too_large",
             "content": {
@@ -1562,6 +1592,16 @@
           },
           "422": {
             "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1780,6 +1820,32 @@
             ],
             "title": "Mapping",
             "description": "Field mapping (see /v1/parse-preview)."
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The file's exhibit id in that case."
           }
         },
         "type": "object",
@@ -1961,6 +2027,35 @@
             ],
             "title": "Mapping B",
             "description": "Field mapping for file_b (see /v1/parse-preview)."
+          },
+          "review_warning_ids": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Warning Ids",
+            "description": "JSON array of the automatic pre-compare checks' warning ids (POST /v1/plan-review) shown for this pair; [] = none fired. Recorded with the comparison."
+          },
+          "review_phrasing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "deterministic",
+                  "assistant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Phrasing",
+            "description": "How those warnings were worded: deterministic (rules) or assistant."
           }
         },
         "type": "object",
@@ -2053,6 +2148,32 @@
             "minimum": 1.0,
             "title": "N",
             "default": 3
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The file's exhibit id in that case."
           }
         },
         "type": "object",
@@ -2160,6 +2281,9 @@
               "plan_approved",
               "plan_reviewed",
               "comparison_started",
+              "content_viewed",
+              "accounts_linked",
+              "accounts_unlinked",
               "report_exported",
               "comparison_deleted"
             ],
@@ -2333,6 +2457,98 @@
               }
             ],
             "title": "Warning Ids"
+          },
+          "review_phrasing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "deterministic",
+                  "assistant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Phrasing"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "removed_text",
+                  "account_messages"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "reasons": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasons"
+          },
+          "n_shown": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Shown"
+          },
+          "link_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "examiner",
+                  "suggestion"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Source"
+          },
+          "a_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A File Id"
+          },
+          "b_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B File Id"
           },
           "mapping": {
             "anyOf": [
@@ -3184,6 +3400,49 @@
               }
             ],
             "title": "Declared Register"
+          },
+          "review_warning_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "sides_linked",
+                    "same_file",
+                    "register_mismatch",
+                    "time_gap",
+                    "ai_era",
+                    "dates_unknown",
+                    "heavy_quote_removal",
+                    "shared_or_bot_name",
+                    "name_pattern",
+                    "small_side",
+                    "side_has_links",
+                    "register_unchecked"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Warning Ids"
+          },
+          "review_phrasing": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "deterministic",
+                  "assistant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Phrasing"
           }
         },
         "additionalProperties": false,
@@ -4799,6 +5058,7 @@
               "register_mismatch",
               "time_gap",
               "ai_era",
+              "dates_unknown",
               "heavy_quote_removal",
               "shared_or_bot_name",
               "name_pattern",

@@ -108,6 +108,12 @@ test("uploaded file: removed text is fetched on request, listed by reason, and d
   const req = seen.find((x) => x.path === "/v1/removed-sample")!;
   expect(req.body).toMatch(/name="n"\r?\n\r?\n3/);
   expect(req.body).not.toMatch(/name="speaker"/);
+  // Not in a saved case: the page says the viewing isn't recorded, and nothing is sent to record.
+  await expect(section.getByText("Not recorded: this file isn’t in a saved case.")).toBeVisible();
+  expect(req.body).not.toMatch(/name="case_id"/);
+  // One short status line instead of a live region over the whole list.
+  await expect(section.getByRole("status")).toHaveText(/^Loaded: \d+ kinds? of removed text$/);
+  await expect(section.locator("[aria-live]")).toHaveCount(0);
 
   const show = section.getByRole("button", { name: "Show examples: Bot messages" });
   await expect(show).toHaveAttribute("aria-expanded", "false");

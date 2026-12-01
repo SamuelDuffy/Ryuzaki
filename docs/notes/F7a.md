@@ -113,3 +113,26 @@ other change.
 - The shared generated files (`apps/api/openapi.json`, `apps/web/lib/api/schema.d.ts`) will
   conflict with other lanes on merge. Regenerate them after merging:
   `uv run python -m textstyle_api.openapi_export`, then `npm run gen:api`.
+
+## Blind review fixes
+- **Viewing removed text is audited when a case is open.** `POST /v1/removed-sample` takes
+  optional `case_id` + `file_id` (same rules as account-sample: both or neither, 404 for an
+  unknown case or file, 500 and no text if the trail can't be written). `content_viewed` records
+  `kind: "removed_text"`, `file_id`, `file_sha256`, `account_sha256` only when `speaker` was
+  given, `reasons` (the reasons whose examples were sent, in display order) and `n_shown` (the
+  examples sent). The examples of every reason are sent in one response and revealed per reason
+  in the page, so the record counts everything sent, not only what was expanded. Splitting the
+  fetch per reason would make the record exact; it isn't done here. History wording: "Viewed 3
+  removed examples (bot messages) in E7". `RemovedText` gets a `record` prop; without one (an
+  upload not stored in a saved case) it shows "Not recorded: this file isn't in a saved case."
+  under the caution. Demo files make no request and show neither line.
+- **A11y.** The results wrapper no longer has `aria-live`. One `role="status"` line says
+  "Reading…" then "Loaded: N kinds of removed text". `.h3:focus-visible` now uses the workspace
+  focus outline (added to the existing `.root button:focus-visible, .detailName:focus-visible`
+  rule), so the programmatically focused heading shows focus.
+- **Demo copy.** "Removed 1,204 links" (E1) and "and 11 links" (E4) were removed from
+  `lib/demo/caseWorkspace.ts`: links are never removed (see Decisions).
+- Tests: `test_case_audit_review.py` (removed text recorded with reasons and count, the account
+  hashed when given, nothing in logs or the trail). Playwright `workspace-removed.spec.ts`
+  (not-recorded line, no `case_id` sent, status line, no `aria-live` in the section) and
+  `workspace-history.spec.ts` (a stored file's request carries `case_id` and `file_id`).

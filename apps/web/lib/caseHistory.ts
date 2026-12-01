@@ -22,13 +22,31 @@ const PROPOSED: Record<string, string> = {
   ask_clarification: "The assistant asked for more information",
 };
 
+/** Removal reasons (F7a), in the plain words of the removed-text section, lower case. */
+const REMOVED_REASON: Record<string, string> = {
+  system: "system notices",
+  bot: "bot messages",
+  quote: "quote-only messages",
+  forward: "forwarded messages",
+  empty: "empty messages",
+  media: "media placeholders",
+  quoted_lines: "quoted lines",
+  quoted_reply: "quoted earlier emails",
+  forwarded_part: "forwarded email text",
+  signature: "signatures",
+};
+
+const list = (xs: string[]) =>
+  xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+
 /** The skeptical reviewer's warning ids (A7), in a few plain words each. */
 const REVIEW_WARNING: Record<string, string> = {
   sides_linked: "sides linked as one person",
-  same_file: "both sides from one conversation",
+  same_file: "both sides from the same file",
   register_mismatch: "different kinds of writing",
   time_gap: "long time between the sides",
   ai_era: "only one side after AI assistants",
+  dates_unknown: "dates unknown on a side",
   heavy_quote_removal: "much quoted text removed",
   shared_or_bot_name: "shared or bot-like account",
   name_pattern: "numbered account names",
@@ -36,6 +54,10 @@ const REVIEW_WARNING: Record<string, string> = {
   side_has_links: "a side has linked accounts",
   register_unchecked: "kind of writing guessed from the format",
 };
+
+/** The automatic checks' warnings in plain words, or "no warnings". */
+const warningsText = (ids: string[]) =>
+  ids.length ? `${plural(ids.length, "warning")}, ${ids.map((i) => REVIEW_WARNING[i] ?? i).join("; ")}` : "no warnings";
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -89,14 +111,30 @@ export function describeEvent(e: CaseEvent): string {
         e.questioned_file_id && e.known_file_id
           ? ` (questioned writing in ${e.questioned_file_id}, known writing in ${e.known_file_id})`
           : "";
-      const ids = e.warning_ids ?? [];
-      return `The reviewer checked ${what}${where}: ${
-        ids.length ? `${plural(ids.length, "warning")}, ${ids.map((i) => REVIEW_WARNING[i] ?? i).join("; ")}` : "no warnings"
-      }`;
+      return `Automatic checks ran on ${what}${where}: ${warningsText(e.warning_ids ?? [])}`;
     }
     case "comparison_started": {
       const d = e.decision && e.decision in DECISION_DISPLAY ? DECISION_DISPLAY[e.decision as keyof typeof DECISION_DISPLAY].title : null;
-      return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}`;
+      const checks =
+        e.warning_ids == null
+          ? ""
+          : `. Automatic checks shown before it${e.review_phrasing === "assistant" ? " (worded by the assistant)" : ""}: ${warningsText(e.warning_ids)}`;
+      return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}${checks}`;
+    }
+    case "content_viewed": {
+      const where = e.file_id ? ` in ${e.file_id}` : "";
+      const n = e.n_shown ?? 0;
+      if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
+      const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
+      return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
+    }
+    case "accounts_linked":
+    case "accounts_unlinked": {
+      const how = e.link_source === "suggestion" ? " from a name suggestion" : "";
+      const where = e.a_file_id && e.b_file_id ? ` (in ${e.a_file_id} and ${e.b_file_id})` : "";
+      return e.event === "accounts_linked"
+        ? `You linked two accounts as one person${how}${where}`
+        : `You unlinked two accounts${where}`;
     }
     case "report_exported":
       return `Printable report opened${job(e)}`;

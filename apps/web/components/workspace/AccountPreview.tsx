@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { errorText, type ApiClient } from "@/lib/api/client";
+import { errorText, type ApiClient, type ViewRecord } from "@/lib/api/client";
 import type { AccountSample, SampleMessage } from "@/lib/api/types";
 import type { CaseFile } from "@/lib/demo/caseWorkspace";
 import s from "./workspace.module.css";
@@ -36,10 +36,13 @@ export function AccountPreview({
   file,
   upload,
   client,
+  record,
 }: {
   file: CaseFile;
   upload: File | undefined;
   client: ApiClient;
+  /** The file of a saved case: showing messages is then recorded in its history. */
+  record?: ViewRecord;
 }) {
   const names = [...file.accounts, ...(file.smallAccounts ?? [])].map((x) => x.name);
   const [account, setAccount] = useState(names[0] ?? "");
@@ -61,7 +64,7 @@ export function AccountPreview({
     setLoading(true);
     setError("");
     try {
-      setSample(await client.accountSample(upload, account, 5));
+      setSample(await client.accountSample(upload, account, 5, record));
     } catch (e) {
       setError(errorText(e, "The messages could not be read. Is the Ryuzaki service running?"));
     } finally {
@@ -88,6 +91,7 @@ export function AccountPreview({
         Reading messages can sway your view of the writing. Look only to confirm you have the right
         person.
       </p>
+      {upload && !record && <p className={p.hint}>Not recorded: this file isn’t in a saved case.</p>}
       <div className={p.row}>
         <span className={a.field}>
           <label className={p.label} htmlFor={`${id}-account`}>

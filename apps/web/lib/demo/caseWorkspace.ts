@@ -179,7 +179,7 @@ export const FILES: CaseFile[] = [
   {
     id: "E1", name: "harbor-crew.json", format: "Discord export", size: "2.1 MB", register: "chat",
     covers: "3 channels, 14 accounts, 2 Mar to 18 Jun 2024",
-    cleaning: "Skipped 2 bot accounts and 318 lines of pasted code. Removed 1,204 links.",
+    cleaning: "Skipped 2 bot accounts and 318 lines of pasted code.",
     sha256: "3f9a 61c0 de4b 7712 …", added: "29 Nov 2026, 14:02",
     accounts: [
       { name: "wrenfield", messages: 412 }, { name: "k_osei", messages: 188 },
@@ -209,7 +209,7 @@ export const FILES: CaseFile[] = [
   {
     id: "E4", name: "forum-posts.csv", format: "CSV with a field mapping", size: "210 KB", register: "forum",
     covers: "1 account, 19 posts, 2022 to 2024",
-    cleaning: "Removed 4 quoted posts and 11 links.",
+    cleaning: "Removed 4 quoted posts.",
     sha256: "e4d7 0a19 c6b5 2e80 …", added: "29 Nov 2026, 14:05",
     accounts: [{ name: "mothlight_", messages: 19 }],
   },

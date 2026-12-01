@@ -2,7 +2,10 @@
 
 Like the account preview (F6), this route returns uploaded message text to the caller's browser
 and nowhere else: it is not logged, not stored (the file is read from the request and dropped),
-not written to the audit trail or a saved case, and the response says `Cache-Control: no-store`.
+never written to the audit trail or a saved case, and the response says `Cache-Control: no-store`.
+When the file belongs to a saved case (`case_id` + `file_id`), the viewing itself is recorded as
+`content_viewed` before the text is returned: the exhibit, the upload's hash, the account's hash
+(if one was asked for), the reasons whose examples were sent and how many examples were sent.
 
 It reports, per reason that occurred, a count and the first few examples of the removed text:
 - whole messages left out by core `classify` (system, bot, quote, forward, empty, media);
@@ -34,9 +37,12 @@ from textstyle_core.ingest.importers import (
 )
 from textstyle_core.normalize import EligibilityConfig, classify, style_view
 
+from .cases import Store
 from .errors import ApiError, error_responses
 from .routes import Svc, _parse, _read_upload
 from .transport import (
+    CASE_FILE_ID_PATTERN,
+    CASE_ID_PATTERN,
     REMOVED_SAMPLE_MAX,
     REMOVED_SAMPLE_MAX_CHARS,
     RemovedExample,
@@ -207,17 +213,31 @@ def _email_parts(data: bytes, speaker: str | None, out: _Collector) -> bool:
 @removed_sample_router.post(
     "/removed-sample",
     response_model=RemovedSampleResponse,
-    responses=error_responses(400, 413, 415, 422),
+    responses=error_responses(400, 404, 413, 415, 422, 500),
     summary="What cleaning left out of one file, for the examiner's eyes only (never kept)",
 )
 async def removed_sample(
     response: Response,
     svc: Svc,
+    store: Store,
     file: Annotated[UploadFile, File()],
     speaker: Annotated[str | None, Form(min_length=1, max_length=200)] = None,
     n: Annotated[int, Form(ge=1, le=REMOVED_SAMPLE_MAX)] = 3,
+    case_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_ID_PATTERN,
+            description="Saved case the file belongs to: the viewing is then recorded in the "
+            "case history (file, hashed account, how many shown; never the text).",
+        ),
+    ] = None,
+    file_id: Annotated[
+        str | None,
+        Form(pattern=CASE_FILE_ID_PATTERN, description="The file's exhibit id in that case."),
+    ] = None,
 ) -> RemovedSampleResponse:
     response.headers["Cache-Control"] = "no-store"
+    store.check_view(case_id, file_id)
     data, fmt = await _read_upload(file, "file", svc)
     parsed = _parse(svc, data, fmt, "file")
     out = _Collector(n)
@@ -231,4 +251,17 @@ async def removed_sample(
         # Skipped items can't be tied to an account, so they are only counted for the whole file.
         f = out.found.setdefault("not_read", _Found())
         f.count += parsed.n_unparsed_lines
-    return RemovedSampleResponse(groups=out.groups())
+    groups = out.groups()
+    if case_id is not None and file_id is not None:
+        # Recorded before the text is returned: no unrecorded viewing of a case file. Every
+        # example sent counts as shown (the page reveals them per reason on request).
+        store.record_view(
+            case_id,
+            file_id,
+            data,
+            "removed_text",
+            sum(len(g.examples) for g in groups),
+            account=speaker,
+            reasons=[g.reason for g in groups if g.examples],
+        )
+    return RemovedSampleResponse(groups=groups)

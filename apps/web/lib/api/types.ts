@@ -79,6 +79,10 @@ export type ComparisonInput = {
   examiner?: string;
   /** Saved case the comparison runs from: recorded in that case's history. */
   case_id?: string;
+  /** Ids of the automatic pre-compare checks shown for this pair ([] = none fired); omitted =
+   *  the checks didn't run. Recorded with the comparison. */
+  review_warning_ids?: string[];
+  review_phrasing?: PlanReviewResponse["phrasing"];
 };
 
 export const WRITING_REGISTERS = [

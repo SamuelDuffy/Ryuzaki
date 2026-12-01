@@ -69,7 +69,9 @@ def test_same_file_cites_x18_and_never_blocks(client: TestClient) -> None:
     assert out["phrasing"] == "deterministic"
     (w,) = out["warnings"]
     assert w["id"] == "same_file" and w["check"] == "same_source" and w["level"] == "warning"
-    assert "E1 (synthetic-chat.json)" in w["text"] and w["action"]
+    assert w["text"].startswith("Both sides come from the same file (E1).") and w["action"]
+    # No shared conversation is known, so the wording must not claim one.
+    assert "conversation" not in w["text"]
     assert w["evidence"] == ["artifacts/analyses/x18_topic_warning-forum-3c6312c2/report.json"]
     for path in w["evidence"]:
         assert (ROOT / path).is_file()
@@ -102,7 +104,23 @@ def test_time_gap_bins_and_evidence() -> None:
     # Reverse order (questioned before known) and missing dates.
     assert ids(body(q18, k)) == ["time_gap"]
     nodate = side(file_id="E2", account="b", first_message_date=None, last_message_date=None)
-    assert ids(body(k, nodate)) == []
+    assert ids(body(k, nodate)) == ["dates_unknown"]
+
+
+def test_dates_unknown_says_which_checks_did_not_run() -> None:
+    k = side()
+    nodate = side(file_id="E2", account="b", first_message_date=None, last_message_date=None)
+    (w,) = review(PlanReviewRequest.model_validate(body(k, nodate)))
+    assert w.id == "dates_unknown" and w.level == "note" and w.check == "dates"
+    assert w.text == "Dates unknown on one side: the date-gap and AI-era checks didn't run."
+    (w,) = review(PlanReviewRequest.model_validate(body(nodate, {**nodate, "file_id": "E3"})))
+    assert w.text == "Dates unknown on both sides: the date-gap and AI-era checks didn't run."
+    # Only a first date missing: the AI-era check still ran on the last dates.
+    nofirst = side(file_id="E2", account="b", first_message_date=None)
+    (w,) = review(PlanReviewRequest.model_validate(body(k, nofirst)))
+    assert w.text == "Dates unknown on one side: the date-gap check didn't run."
+    # Both sides dated: no note.
+    assert ids(CLEAN) == []
 
 
 def test_register_mismatch_and_unchecked() -> None:

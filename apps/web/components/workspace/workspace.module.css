@@ -41,7 +41,8 @@
 }
 .root button:disabled { cursor: not-allowed; opacity: 1; }
 .root button:focus-visible,
-.detailName:focus-visible {
+.detailName:focus-visible,
+.h3:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }

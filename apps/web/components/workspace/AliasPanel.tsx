@@ -86,7 +86,9 @@ export function AliasPanel({
 
   const add = (x: AccountRef, y: AccountRef, source: AliasLink["source"]) => {
     setLinks([...shown, { a: x, b: y, source }]);
-    setStatus(`Linked ${label(x)} and ${label(y)} as one person.`);
+    // Focus moves to the linked list, which says what was linked: no status line as well, so
+    // it isn't announced twice.
+    setStatus("");
     focusLater(linkedHeading);
   };
 
@@ -122,9 +124,14 @@ export function AliasPanel({
           <button
             type="button"
             className={s.secondary}
+            aria-label="Linked accounts details"
             aria-expanded={open}
-            aria-controls="alias-body"
-            onClick={() => setOpen(!open)}
+            aria-controls={open ? "alias-body" : undefined}
+            onClick={() => {
+              setOpen(!open);
+              // Nothing stale is left to read once the details are folded away.
+              if (open) setStatus("");
+            }}
           >
             {open ? "Hide" : "Show"}
           </button>

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { ApiError, errorText } from "@/lib/api/client";
+import { ApiError, errorText, type ViewRecord } from "@/lib/api/client";
 import type { FieldMapping, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
 import { ROLES, setMapping } from "@/lib/fieldMapping";
 import { clientFor } from "@/lib/mode";
@@ -34,7 +34,7 @@ import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { FileDescription, useFileDescriptions } from "./FileDescription";
-import { ReviewItems, usePlanReview } from "./ReviewWarnings";
+import { REVIEW_RUNNING, REVIEW_UNAVAILABLE, ReviewItems, reviewStatusText, usePlanReview } from "./ReviewWarnings";
 import { reviewRequest } from "@/lib/review";
 import { FieldMappingPanel } from "./FieldMappingPanel";
 import { AliasPanel } from "./AliasPanel";
@@ -161,6 +161,9 @@ export function CaseWorkspace() {
     reviewRequest(known, questioned, files, rules, links, { source: "question", caseId: saved.saved?.case_id }),
     clientFor("live"),
   );
+  /** Viewing a stored file's text is recorded in the saved case's history. */
+  const viewRecord = (fileId: string): ViewRecord | undefined =>
+    saved.saved?.files.some((f) => f.file_id === fileId) ? { caseId: saved.saved.case_id, fileId } : undefined;
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
   const blockReason =
@@ -318,6 +321,10 @@ export function CaseWorkspace() {
         speaker_b: Q.account.name,
         model_profile: rules.profile,
         case_id: saved.saved?.case_id,
+        // The automatic checks shown for this pair, so the record ties them to the comparison.
+        ...(reviewed.review
+          ? { review_warning_ids: reviewed.review.warnings.map((w) => w.id), review_phrasing: reviewed.review.phrasing }
+          : {}),
       });
       const back = saved.saved ? `&case=${saved.saved.case_id}` : "";
       router.push(`/mock/workspace/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
@@ -472,12 +479,21 @@ export function CaseWorkspace() {
                 rules={rules}
                 onPick={(side, ref) => pick(side, ref.fileId, ref.account)}
               />
-              <ReviewItems review={reviewed} lead="Reviewer:" />
+              <ReviewItems review={reviewed.review} lead="Automatic check:" />
+              {(reviewed.state === "running" || reviewed.state === "unavailable") && (
+                <li className={`${s.check} ${s.checkMuted}`} aria-live="off" data-testid="review-state">
+                  <CheckDot tone="todo" />
+                  <span>{reviewed.state === "running" ? REVIEW_RUNNING : REVIEW_UNAVAILABLE}</span>
+                </li>
+              )}
               <li className={`${s.check} ${s.checkMuted}`}>
                 <CheckDot tone="todo" />
                 <span>The AI-text and topic checks run when you compare.</span>
               </li>
             </ul>
+            <p className={s.srOnly} role="status">
+              {reviewStatusText(reviewed)}
+            </p>
             <div className={s.actions}>
               {!ready && <span className={s.blockReason}>{blockReason}</span>}
               <div className={s.actionButtons}>
@@ -669,6 +685,7 @@ export function CaseWorkspace() {
               open={removedFor === file.id}
               upload={uploads.current.get(file.id)}
               client={clientFor("live")}
+              record={viewRecord(file.id)}
               onClose={() => {
                 setRemovedFor(null);
                 removedToggle.current?.focus();
@@ -719,7 +736,13 @@ export function CaseWorkspace() {
                       : `Show ${file.smallAccounts.length} accounts with fewer than ${rule?.minQuestioned ?? 5} messages`}
                   </button>
                 )}
-                <AccountPreview key={file.id} file={file} upload={uploads.current.get(file.id)} client={clientFor("live")} />
+                <AccountPreview
+                  key={file.id}
+                  file={file}
+                  upload={uploads.current.get(file.id)}
+                  client={clientFor("live")}
+                  record={viewRecord(file.id)}
+                />
               </div>
             )}
           </section>

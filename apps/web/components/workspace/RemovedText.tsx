@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { errorText, type ApiClient } from "@/lib/api/client";
+import { errorText, type ApiClient, type ViewRecord } from "@/lib/api/client";
 import type { RemovedExample, RemovedGroup, RemovedSample } from "@/lib/api/types";
 import { when } from "./AccountPreview";
 import s from "./workspace.module.css";
@@ -29,17 +29,20 @@ export function RemovedText({
   open,
   upload,
   client,
+  record,
   onClose,
 }: {
   open: boolean;
   upload: File | undefined;
   client: ApiClient;
+  /** The file of a saved case: opening this section is then recorded in its history. */
+  record?: ViewRecord;
   onClose: () => void;
 }) {
   // Nothing is rendered while closed, so the detail's spacing is unchanged until it is opened.
   return open ? (
     <div id={REMOVED_TEXT_ID}>
-      <Review upload={upload} client={client} onClose={onClose} />
+      <Review upload={upload} client={client} record={record} onClose={onClose} />
     </div>
   ) : null;
 }
@@ -47,10 +50,12 @@ export function RemovedText({
 function Review({
   upload,
   client,
+  record,
   onClose,
 }: {
   upload: File | undefined;
   client: ApiClient;
+  record: ViewRecord | undefined;
   onClose: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -58,19 +63,21 @@ function Review({
   const [error, setError] = useState("");
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const id = useId();
+  const caseId = record?.caseId;
+  const fileId = record?.fileId;
 
   useEffect(() => {
     heading.current?.focus();
     if (!upload) return;
     let live = true;
     client
-      .removedSample(upload, 3)
+      .removedSample(upload, 3, caseId && fileId ? { caseId, fileId } : undefined)
       .then((x) => live && setSample(x))
       .catch((e) => live && setError(errorText(e, "The removed text could not be read. Is the Ryuzaki service running?")));
     return () => {
       live = false;
     };
-  }, [upload, client]);
+  }, [upload, client, caseId, fileId]);
 
   const loading = !!upload && !sample && !error;
 
@@ -144,14 +151,23 @@ function Review({
         Reading removed text can sway your view of the writing. Look only to check that the cleaning
         was right.
       </p>
+      {upload && !record && <p className={p.hint}>Not recorded: this file isn’t in a saved case.</p>}
       {!upload && <p className={p.hint}>Demo files have no removed text to show.</p>}
-      {loading && <p className={p.hint}>Reading…</p>}
+      {upload && (
+        <p className={p.hint} role="status">
+          {loading
+            ? "Reading…"
+            : sample
+              ? `Loaded: ${plural(sample.groups.length, "kind", "kinds")} of removed text`
+              : ""}
+        </p>
+      )}
       {error && (
         <p className={a.error} role="alert">
           {error}
         </p>
       )}
-      <div aria-live="polite">
+      <div>
         {sample &&
           (sample.groups.length === 0 ? (
             <p className={p.hint}>Nothing was removed from this file.</p>
