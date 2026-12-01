@@ -83,7 +83,7 @@ def prompt(
     tok: Any, case: dict[str, Any], feedback: str | None, prev: str | None, version: str = "v1"
 ) -> str:
     if version == "v2":
-        user = f"Files in the case: {sorted(case['files'])}\nRequest: {case['request']}"
+        user = tools.extract_user(case["request"], case["files"])  # as agent/server.py
         msgs = [{"role": "system", "content": SYSTEM_V2}, {"role": "user", "content": user}]
         if feedback and prev is not None:
             msgs += [
@@ -127,11 +127,14 @@ def run_model(key: str, cases: list[dict[str, Any]], version: str = "v1") -> dic
     per_cat: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     lat: list[float] = []
     failures: list[dict[str, Any]] = []
+    first_max = 300 if version == "v2" else 200  # v2 reply has more keys (agent/server.py)
     for case in cases:
         cat = case["category"]
         per_cat[cat]["n"] += 1
         t0 = time.time()
-        out = generate(model, tok, prompt=prompt(tok, case, None, None, version), max_tokens=200)
+        out = generate(
+            model, tok, prompt=prompt(tok, case, None, None, version), max_tokens=first_max
+        )
         call: dict[str, Any] | None = None
         try:
             if version == "v2":
@@ -203,7 +206,7 @@ def main() -> None:
         "tools_sha256": hashlib.sha256(
             (ROOT / "apps" / "api" / "textstyle_api" / "agent_tools.py").read_bytes()
         ).hexdigest(),
-        "decoding": "greedy, max_tokens 200, one retry with validator feedback",
+        "decoding": "greedy, max_tokens 200 (v2 first try 300, as agent/server.py), one retry with validator feedback",
         "versions": {
             "v1": "model chooses the tool call directly",
             "v2": "model extracts intent/names/files; deterministic resolver + scope guard choose the call",

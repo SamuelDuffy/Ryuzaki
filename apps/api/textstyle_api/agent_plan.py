@@ -1,9 +1,11 @@
 """POST /v1/plan: turn a plain-English request into a PROPOSED action for the examiner to approve.
 
 The local extraction model (agent/server.py, reached via TEXTSTYLE_AGENT_URL) only reads the
-request. Everything that decides anything is deterministic and runs here:
-`agent_tools.resolve` (exact account names, files, A/B order), the scope guard (search / rank /
-find-alts requests are refused whatever the model says; forensic-scope.md) and `validate`.
+request and the case structure {file name: [account names]} (names only, never message text).
+Everything that decides anything is deterministic and runs here:
+`agent_tools.resolve` (exact account names, file references, A/B order), the scope guard
+(search / rank / find-alts requests are refused whatever the model says; forensic-scope.md;
+the model's own scope classification can add a refusal, never remove one) and `validate`.
 The endpoint never runs a comparison: the client shows the plan and the examiner submits
 /v1/comparisons themselves. Request text is never logged.
 
@@ -29,7 +31,9 @@ from .errors import ApiError, error_responses, not_found
 from .transport import CASE_ID_PATTERN
 
 AGENT_ENV = "TEXTSTYLE_AGENT_URL"
-Extractor = Callable[[str, list[str]], dict[str, Any]]
+# (request, {file name: [account names]}) -> the model's extraction. Names only: the model never
+# sees message text.
+Extractor = Callable[[str, dict[str, list[str]]], dict[str, Any]]
 
 
 def extractor_from_env() -> Extractor | None:
@@ -37,8 +41,9 @@ def extractor_from_env() -> Extractor | None:
     if not url:
         return None
 
-    def call(request: str, files: list[str]) -> dict[str, Any]:
-        body = json.dumps({"request": request, "files": files}).encode()
+    def call(request: str, files: dict[str, list[str]]) -> dict[str, Any]:
+        structure = agent_tools.prompt_files(files)  # names only, capped
+        body = json.dumps({"request": request, "files": structure}).encode()
         req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=60) as resp:
             out: dict[str, Any] = json.loads(resp.read())["extraction"]
@@ -130,7 +135,7 @@ def _propose(body: PlanRequest, extract: Extractor | None) -> PlanResponse:
             503, "agent_unavailable", "No local agent is configured (TEXTSTYLE_AGENT_URL)."
         )
     try:
-        extraction = extract(body.request, sorted(body.files))
+        extraction = extract(body.request, body.files)
     except Exception:  # the model server is optional infrastructure; fail closed
         raise ApiError(503, "agent_unavailable", "The local agent did not answer.") from None
     call = agent_tools.resolve(extraction, body.request, body.files)

@@ -247,6 +247,9 @@ ASK_KINDS = (
     ("Which accounts should be treated as one", "alias_not_two_names"),
     ("What would you like", "intent_unclear"),
     ("rephrase", "invalid_call"),
+    ("is not an account in", "side_name_not_in_file"),
+    ("has several accounts", "side_file_several_accounts"),
+    ("has no person account", "side_file_no_person"),
 )
 
 
@@ -392,8 +395,15 @@ def summarise(cases: list[dict[str, Any]], results: list[dict[str, Any]]) -> dic
     }
 
 
+def _rel(path: Path) -> str:
+    p = path.resolve()
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(path)
+
+
 # ------------------------------------------------------------------ run
-def run(cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None) -> Path:
+def run(
+    cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None, set_path: Path = SET_PATH
+) -> Path:
     from fastapi.testclient import TestClient
     from textstyle_api.app import create_app
     from textstyle_api.audit import AuditLog
@@ -437,7 +447,7 @@ def run(cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None) -> Pat
         "started": started.isoformat(),
         "finished": datetime.now(UTC).isoformat(),
         "git_commit": _git_commit(),
-        "set_path": str(SET_PATH.relative_to(ROOT)),
+        "set_path": _rel(set_path),
         "set_sha256": hashlib.sha256(set_bytes).hexdigest(),
         "set": set_summary(cases),
         "limit": limit,  # not null = smoke run on the first N cases; not an A8 result
@@ -466,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(set_summary(cases), indent=2, ensure_ascii=False))
     if a.dry_run:
         return 0
-    path = run(cases, a.set.read_bytes(), a.limit)
+    path = run(cases, a.set.read_bytes(), a.limit, a.set)
     rep = json.loads(path.read_text())["results"]
     print(f"report: {path.relative_to(ROOT)}")
     print(

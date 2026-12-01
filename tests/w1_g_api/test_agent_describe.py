@@ -141,7 +141,7 @@ def test_agent_server_describe_route_with_a_fake_model() -> None:
         def describe(self, facts: dict[str, Any]) -> str:
             return f"A file with {facts['n_messages']} messages."
 
-        def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
+        def __call__(self, request: str, files: dict[str, list[str]]) -> dict[str, Any]:
             return {"intent": "unclear"}
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), mod.make_handler(Fake()))

@@ -201,7 +201,7 @@ def test_agent_server_alternatives_route_with_a_fake_model() -> None:
         def phrase_alternatives(self, side: str, options: list[dict[str, Any]]) -> dict[str, Any]:
             return {"order": [o["id"] for o in reversed(options)], "side": side}
 
-        def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
+        def __call__(self, request: str, files: dict[str, list[str]]) -> dict[str, Any]:
             return {"intent": "unclear"}
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), mod.make_handler(Fake()))

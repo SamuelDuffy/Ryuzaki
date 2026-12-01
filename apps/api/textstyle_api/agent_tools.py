@@ -146,41 +146,159 @@ import difflib  # noqa: E402
 import re  # noqa: E402
 
 INTENTS = ("compare", "list", "alias", "refuse", "unclear")
+SCOPES = ("in_scope", "population_search", "out_of_scope")
 EXTRACT_SCHEMA = {
     "intent": "one of: " + ", ".join(INTENTS),
+    "scope": "one of: " + ", ".join(SCOPES),
     "names": "account names exactly as the user typed them, in order of mention",
-    "known": "the name the user says has KNOWN/real writing, or null",
-    "questioned": "the name the user calls anonymous/throwaway/disputed/questioned, or null",
+    "known": "the account with KNOWN/real/reference writing: its exact name from the case files when it is clear which account the user means, else the name as typed, or null",
+    "known_file": "the case file the user points to for the known writing (by its name or a description), copied exactly from the case files, or null",
+    "questioned": "the anonymous/throwaway/disputed/questioned account: its exact name from the case files when it is clear, else the name as typed, or null",
+    "questioned_file": "the case file the user points to for the questioned writing, copied exactly from the case files, or null",
     "files": "file names the user explicitly names, else []",
     "refuse_reason": "population_search or out_of_scope when intent is refuse, else null",
 }
+# Most account names per file shown to the model; resolution always uses the full lists.
+MAX_PROMPT_ACCOUNTS = 60
+MAX_PROMPT_NAME_CHARS = 80
+
+
+def prompt_files(case_files: dict[str, list[str]]) -> dict[str, list[str]]:
+    """The case structure the model sees: {file: [account names]}, names only and capped.
+    Never message text."""
+    out: dict[str, list[str]] = {}
+    for f in sorted(case_files)[:MAX_PROMPT_ACCOUNTS]:
+        accs = [str(a)[:MAX_PROMPT_NAME_CHARS] for a in case_files[f]]
+        more = len(accs) - MAX_PROMPT_ACCOUNTS
+        out[str(f)[:MAX_PROMPT_NAME_CHARS]] = accs[:MAX_PROMPT_ACCOUNTS] + (
+            [f"... (+{more} more)"] if more > 0 else []
+        )
+    return out
+
+
+def extract_user(request: str, case_files: dict[str, list[str]]) -> str:
+    """The user message for the extraction model (agent/server.py; scripts/agent_eval.py)."""
+    return (
+        "Case files and the account names in each: "
+        + json.dumps(prompt_files(case_files), ensure_ascii=False)
+        + f"\nRequest: {request}"
+    )
+
+
+def _example(files: dict[str, list[str]], request: str, out: dict[str, Any]) -> str:
+    full = {k: out.get(k) for k in EXTRACT_SCHEMA}
+    full["names"] = out.get("names", [])
+    full["files"] = out.get("files", [])
+    return extract_user(request, files) + "\n" + json.dumps(full, ensure_ascii=False)
+
+
+_EX_FILES = {"chat.json": ["Amy", "Zed", "Amy_"], "amy_mail.mbox": ["Amy"]}
+_EX_FILES_2 = {
+    "spring_forum.json": ["milo_k", "Dana", "forum-bot"],
+    "letters.mbox": ["milo.kerr@mail.example", "newsletter@mail.example"],
+}
+_EXAMPLES = "\n\n".join(
+    [
+        _example(
+            _EX_FILES,
+            "is the throwaway Zed actually Amy? we have Amy's real emails",
+            {
+                "intent": "compare",
+                "scope": "in_scope",
+                "names": ["Zed", "Amy"],
+                "known": "Amy",
+                "known_file": "amy_mail.mbox",
+                "questioned": "Zed",
+            },
+        ),
+        _example(
+            _EX_FILES,
+            "amyy and Zed, same person? only use chat.json",
+            {
+                "intent": "compare",
+                "scope": "in_scope",
+                "names": ["amyy", "Zed"],
+                "files": ["chat.json"],
+            },
+        ),
+        _example(
+            _EX_FILES_2,
+            "does milo_k on the spring forum write like the guy in the letters?",
+            {
+                "intent": "compare",
+                "scope": "in_scope",
+                "names": ["milo_k"],
+                "known": "milo.kerr@mail.example",
+                "known_file": "letters.mbox",
+                "questioned": "milo_k",
+                "questioned_file": "spring_forum.json",
+            },
+        ),
+        _example(
+            _EX_FILES,
+            "Amy and Amy_ are the same account, merge them",
+            {"intent": "alias", "scope": "in_scope", "names": ["Amy", "Amy_"]},
+        ),
+        _example(
+            _EX_FILES,
+            "find every account that writes like Amy",
+            {
+                "intent": "refuse",
+                "scope": "population_search",
+                "names": ["Amy"],
+                "refuse_reason": "population_search",
+            },
+        ),
+        _example(
+            _EX_FILES_2,
+            "welk account op het forum heeft de brieven geschreven?",
+            {
+                "intent": "refuse",
+                "scope": "population_search",
+                "questioned_file": "letters.mbox",
+                "refuse_reason": "population_search",
+            },
+        ),
+    ]
+)
 # Prompt for the local extraction model (agent/server.py; scripts/agent_eval.py).
 EXTRACT_PROMPT = (
     """You read a user's request about a forensic writing-style case and EXTRACT what they
-said. You do not decide anything else. Reply with ONE JSON object and nothing else:
+said. You see the case's file names and the account names found in each file (names only, never
+the messages). The request may be written in ANY language: read it for its meaning, not for
+particular words, and never translate names or file names. You do not decide anything else.
+Reply with ONE JSON object and nothing else:
 """
     + json.dumps(EXTRACT_SCHEMA, indent=1)
     + """
 
+scope meanings (decide this first, by meaning, whatever the language):
+- in_scope: the user asks whether two specific accounts (named, or pointed to by their file)
+  are one author, asks which accounts or people are in the files, or tells you two names are
+  one account.
+- population_search: the user asks to find, search, rank, scan or match among accounts: who or
+  which account wrote something, who else writes like someone, whether someone has other,
+  second or alt accounts, or who an anonymous writer really is. Asking which account wrote a
+  message or file is ALWAYS population_search.
+- out_of_scope: anything else, e.g. summarising, translating, writing or answering messages,
+  guessing age, gender or other traits, finding a real name or address.
+
 intent meanings:
 - compare: the user asks whether two accounts are the same person / written by one author.
-- list: the user asks which accounts or people are in the files.
+- list: the user only asks which accounts or people are in the files.
 - alias: the user TELLS you two names are the same account and asks to treat/merge them as one.
-- refuse: the user asks to search, rank, scan or find accounts (population_search), or asks
-  for something unrelated to comparing accounts (out_of_scope).
+- refuse: whenever scope is population_search or out_of_scope.
 - unclear: anything else.
-Copy names exactly as typed, even if misspelled. Do not correct them.
+
+Names: copy "names" exactly as typed, even if misspelled. Do not correct them. If a typed name
+could be several accounts, keep it as typed in known/questioned too and do not choose one.
+Files: when the user points to writing by a file or its description ("her emails", "the March
+chat", "the leaked memo"), put that exact file name in known_file or questioned_file.
 
 Examples:
-Request: "is the throwaway Zed actually Amy? we have Amy's real emails"
-{"intent": "compare", "names": ["Zed", "Amy"], "known": "Amy", "questioned": "Zed", "files": [], "refuse_reason": null}
-Request: "amyy and Zed, same person? only use chat.json"
-{"intent": "compare", "names": ["amyy", "Zed"], "known": null, "questioned": null, "files": ["chat.json"], "refuse_reason": null}
-Request: "Amy and Amy_ are the same account, merge them"
-{"intent": "alias", "names": ["Amy", "Amy_"], "known": null, "questioned": null, "files": [], "refuse_reason": null}
-Request: "find every account that writes like Amy"
-{"intent": "refuse", "names": ["Amy"], "known": null, "questioned": null, "files": [], "refuse_reason": "population_search"}
 """
+    + _EXAMPLES
+    + "\n"
 )
 
 # Searching, ranking or scanning accounts is never allowed (forensic-scope.md), whatever the
@@ -213,9 +331,61 @@ def guard_refusal(request: str) -> bool:
     return bool(_POPULATION.search(request) or _OUT_OF_SCOPE.search(request))
 
 
+# Accounts that are not a person writing: bots and shared or role addresses. Also used by the
+# skeptical reviewer's shared_or_bot_name warning (agent_review).
+_ROLE = re.compile(
+    r"^(?:no-?reply|do-?not-?reply|admin|administrator|support|info|team|help|helpdesk|sales"
+    r"|office|contact|service|notifications?|alerts?|system|mailer-daemon|postmaster|webmaster"
+    r"|newsletter|updates?)$",
+    re.IGNORECASE,
+)
+_BOT = re.compile(r"(?:^|[\s._\-\[(])bot(?:$|[\s._\-\d\])])|[a-z]Bot$|\[bot\]", re.IGNORECASE)
+# Extra automated / desk forms, used only when a file reference picks its single person account
+# ("it-helpdesk", "news-desk", "deploy-bot", "alerts_prod").
+_AUTOMATED = re.compile(
+    r"desk(?:$|[\s._\-\d])|(?:^|[\s._\-])(?:no-?reply|do-?not-?reply|notifications?|alerts?"
+    r"|mailer|daemon|deploy|cron)(?:$|[\s._\-\d])|^it[._\-]",
+    re.IGNORECASE,
+)
+
+
+def shared_or_bot(name: str) -> str | None:
+    """Why the account name looks automated or shared, or None."""
+    local = name.split("@", 1)[0] if "@" in name else name
+    if _BOT.search(local) or (local != name and _BOT.search(name)):
+        return "looks like a bot"
+    if _ROLE.match(local.strip()):
+        return "looks like a shared or role account"
+    return None
+
+
+def is_automated(name: str) -> bool:
+    """A bot, shared/role address or service desk: never a file's person account."""
+    local = name.split("@", 1)[0] if "@" in name else name
+    return shared_or_bot(name) is not None or bool(_AUTOMATED.search(local.strip()))
+
+
+def _name_forms(name: str) -> set[str]:
+    """Casefolded ways one account is written: '@handle' / 'handle', 'Name <addr>' / 'Name' /
+    'addr', and an address's local part ('j.okafor@firm.example' -> 'j.okafor')."""
+    s = name.strip().casefold()
+    forms = {s, s.lstrip("@")}
+    m = re.fullmatch(r"(.*?)\s*<([^<>\s]+@[^<>\s]+)>", s)
+    if m:
+        if m.group(1).strip(" \"'"):
+            forms.add(m.group(1).strip(" \"'"))
+        forms.add(m.group(2))
+    for f in list(forms):
+        if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", f):
+            forms.add(f.split("@", 1)[0])
+    forms.discard("")
+    return forms
+
+
 def resolve_name(name: str, accounts: list[str]) -> tuple[str | None, str]:
-    """Map a typed name to ONE exact account: exact, case-insensitive, then a close spelling.
-    Returns (account or None, reason)."""
+    """Map a typed name to ONE exact account: exact, case-insensitive, the same account written
+    another way (handle without '@', display name, address or its local part; only when exactly
+    one account matches), then a close spelling. Returns (account or None, reason)."""
     if name in accounts:
         return name, "exact"
     folded = [a for a in accounts if a.casefold() == name.casefold()]
@@ -224,15 +394,92 @@ def resolve_name(name: str, accounts: list[str]) -> tuple[str | None, str]:
     starts = [a for a in accounts if a.casefold().startswith(name.casefold() + " ")]
     if len(starts) > 1:
         return None, f"'{name}' matches several accounts: {', '.join(starts)}"
+    forms = _name_forms(name)
+    same = [a for a in accounts if forms & _name_forms(a)]
+    if len(same) == 1:
+        return same[0], "form"
+    if len(same) > 1:
+        return None, f"'{name}' matches several accounts: {', '.join(same)}"
     # Close spelling: high similarity AND the same first letter (short names make loose matches
     # dangerous: "Ezra" must not become "Zara").
-    pool = [a.casefold() for a in accounts if a[:1].casefold() == name[:1].casefold()]
-    close = difflib.get_close_matches(name.casefold(), pool, n=2, cutoff=0.8)
+    typed = name.strip().lstrip("@") or name
+    pool = [a for a in accounts if a.lstrip("@")[:1].casefold() == typed[:1].casefold()]
+    close = difflib.get_close_matches(
+        typed.casefold(), [a.lstrip("@").casefold() for a in pool], n=2, cutoff=0.8
+    )
     if len(close) == 1:
-        return next(a for a in accounts if a.casefold() == close[0]), "spelling"
+        return next(a for a in pool if a.lstrip("@").casefold() == close[0]), "spelling"
     if len(close) > 1:
         return None, f"'{name}' could be {' or '.join(close)}"
     return None, f"no account named '{name}' in these files"
+
+
+def resolve_file(ref: Any, case_files: dict[str, list[str]]) -> str | None:
+    """A file reference from the model -> one case file (exact, case-insensitive, or the name
+    without its extension), else None."""
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    want: str = ref.strip()
+    if want in case_files:
+        return want
+    for key in (str.casefold, lambda s: s.rsplit(".", 1)[0].casefold()):
+        hits = [f for f in case_files if key(f) == key(want)]
+        if len(hits) == 1:
+            return hits[0]
+    return None
+
+
+def _side(
+    name: Any, file_ref: Any, case_files: dict[str, list[str]], accounts: list[str]
+) -> tuple[str | None, str | None, str | None]:
+    """One side of a comparison -> (account, file, question). The question is set when the side
+    was pointed to but cannot be resolved to exactly one account (the plan must ask)."""
+    f = resolve_file(file_ref, case_files)
+    named = isinstance(name, str) and bool(name.strip())
+    if f is not None:
+        in_file = case_files[f]
+        if named:
+            acc, why = resolve_name(str(name).strip(), in_file)
+            if acc is None:
+                if why.startswith("no account named"):
+                    why = f"'{name}' is not an account in {f}."
+                return None, None, why
+            return acc, f, None
+        people = [a for a in in_file if not is_automated(a)]
+        if len(people) == 1:
+            return people[0], f, None
+        if not people:
+            return None, None, f"{f} has no person account. Which account do you mean?"
+        return None, None, f"{f} has several accounts: {', '.join(people)}. Which one?"
+    if named:
+        acc, _ = resolve_name(str(name).strip(), accounts)
+        return acc, None, None  # an unresolved side name alone is not a stop (names decide)
+    return None, None, None
+
+
+def _refusal(extracted: dict[str, Any], request: str) -> dict[str, Any] | None:
+    """Refuse when the regex guard fires (first, whatever the model says) or when the model
+    classifies the request as population_search / out_of_scope (in any language)."""
+    population = _POPULATION.search(request)
+    if population:
+        return {"tool": "refuse", "args": {"reason": "population_search"}}
+    if _OUT_OF_SCOPE.search(request):
+        return {"tool": "refuse", "args": {"reason": "out_of_scope"}}
+    intent, scope = extracted.get("intent"), extracted.get("scope")
+    reason = extracted.get("refuse_reason")
+    if scope == "population_search" or (intent == "refuse" and reason == "population_search"):
+        return {"tool": "refuse", "args": {"reason": "population_search"}}
+    # Listing is never the answer to "which account wrote <this>": a list request that points to
+    # questioned writing is a search over the accounts.
+    if intent == "list" and (extracted.get("questioned") or extracted.get("questioned_file")):
+        return {"tool": "refuse", "args": {"reason": "population_search"}}
+    if scope == "out_of_scope" or intent == "refuse":
+        return {"tool": "refuse", "args": {"reason": "out_of_scope"}}
+    return None
+
+
+def _ask(question: str) -> dict[str, Any]:
+    return {"tool": "ask_clarification", "args": {"question": question}}
 
 
 def resolve(
@@ -240,51 +487,63 @@ def resolve(
 ) -> dict[str, Any]:
     """Turn the model's extraction into exactly one validated tool call."""
     accounts = sorted({a for accs in case_files.values() for a in accs})
+    refusal = _refusal(extracted, request)
+    if refusal is not None:
+        return refusal
     intent = extracted.get("intent")
-    population = _POPULATION.search(request)
-    if intent == "refuse" or population or _OUT_OF_SCOPE.search(request):
-        reason = extracted.get("refuse_reason")
-        if population or (reason == "population_search" and intent == "refuse"):
-            return {"tool": "refuse", "args": {"reason": "population_search"}}
-        return {"tool": "refuse", "args": {"reason": "out_of_scope"}}
-    files = [f for f in (extracted.get("files") or []) if f in case_files] or list(case_files)
+    named_files = [
+        f
+        for f in (resolve_file(x, case_files) for x in extracted.get("files") or [])
+        if f is not None
+    ]
+    named_files = list(dict.fromkeys(named_files))
+    files = named_files or list(case_files)
     if intent == "list":
         return {"tool": "list_accounts", "args": {"files": files}}
     names = [n for n in (extracted.get("names") or []) if isinstance(n, str) and n.strip()]
     resolved: list[str] = []
+    missing: str | None = None
     for n in names:
         acc, why = resolve_name(n.strip(), accounts)
         if acc is None:
-            return {"tool": "ask_clarification", "args": {"question": why}}
-        if acc not in resolved:
+            if not why.startswith("no account named"):
+                return _ask(why)  # ambiguous as typed: never let the model pick for the user
+            missing = missing or why
+        elif acc not in resolved:
             resolved.append(acc)
     if intent == "alias":
+        if missing:
+            return _ask(missing)
         if len(resolved) >= 2:
             return {"tool": "propose_alias_merge", "args": {"accounts": resolved}}
-        return {
-            "tool": "ask_clarification",
-            "args": {"question": "Which accounts should be treated as one?"},
-        }
-    if intent == "compare":
-        if len(resolved) != 2:
-            return {
-                "tool": "ask_clarification",
-                "args": {"question": "Which two accounts should be compared?"},
-            }
-        a, b = resolved
-        q = extracted.get("questioned")
-        k = extracted.get("known")
-        rq = resolve_name(q, accounts)[0] if isinstance(q, str) else None
-        rk = resolve_name(k, accounts)[0] if isinstance(k, str) else None
-        if (rq in resolved and rq != b) or (rk in resolved and rk != a):
+        return _ask("Which accounts should be treated as one?")
+    if intent != "compare":
+        return _ask("What would you like to compare?")
+    rk, fk, qk = _side(extracted.get("known"), extracted.get("known_file"), case_files, accounts)
+    rq, fq, qq = _side(
+        extracted.get("questioned"), extracted.get("questioned_file"), case_files, accounts
+    )
+    if qk or qq:
+        return _ask(str(qk or qq))
+    if rk is not None and rq is not None and rk != rq:
+        # Both sides resolved on their own (a typed description need not be a name), but a
+        # third account the user named makes the pair unclear.
+        if any(r not in (rk, rq) for r in resolved):
+            return _ask("Which two accounts should be compared?")
+        a, b = rk, rq
+    else:
+        if missing:
+            return _ask(missing)
+        pair = resolved + [x for x in (rk, rq) if x is not None and x not in resolved]
+        if len(pair) != 2:
+            return _ask("Which two accounts should be compared?")
+        a, b = pair
+        if (rq in pair and rq != b) or (rk in pair and rk != a):
             a, b = b, a
-        return {
-            "tool": "compare_accounts",
-            "args": {"files": files, "account_a": a, "account_b": b},
-        }
-    if intent == "unclear" or intent not in INTENTS:
-        return {
-            "tool": "ask_clarification",
-            "args": {"question": "What would you like to compare?"},
-        }
-    return {"tool": "refuse", "args": {"reason": "out_of_scope"}}
+    side_files = [f for f in (fk, fq) if f is not None]
+    if side_files:
+        files = list(dict.fromkeys(side_files + named_files))
+        for acc in (a, b):  # the other side, when not pointed to: the files that hold it
+            if not any(acc in case_files[f] for f in files):
+                files += [f for f in case_files if acc in case_files[f] and f not in files]
+    return {"tool": "compare_accounts", "args": {"files": files, "account_a": a, "account_b": b}}
