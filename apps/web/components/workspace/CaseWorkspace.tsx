@@ -450,12 +450,13 @@ export function CaseWorkspace() {
             </span>
           </div>
           <p className={s.sentence}>
-            <span>Was</span>
+            <span>Is the writing style of</span>
             <Slot role="Questioned writing" side={questioned} files={files} />
-            <span>written by the writer of</span>
+            <span>consistent with the writer of</span>
             <Slot role="Known writing" side={known} files={files} />
-            <span>or by someone else?</span>
+            <span>or with someone else?</span>
           </p>
+          <p className={s.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
               {checks.map((c) => (

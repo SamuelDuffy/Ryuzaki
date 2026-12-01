@@ -108,6 +108,7 @@
 .questionHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .rulesSource { font-size: 13px; color: var(--muted); }
 .questionLabel { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+.questionNote { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
 .sentence {
   margin: 0;
   display: flex;

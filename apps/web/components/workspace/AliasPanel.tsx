@@ -56,13 +56,21 @@ export function AliasPanel({
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [status, setStatus] = useState("");
+  const [revealedFor, setRevealedFor] = useState<string | null>(null);
   const linkedHeading = useRef<HTMLHeadingElement>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
 
   const pool = files.map((f) => ({ id: f.id, name: f.name, accounts: [...f.accounts, ...(f.smallAccounts ?? [])] }));
   const exists = new Set(pool.flatMap((f) => f.accounts.map((a) => refKey({ fileId: f.id, account: a.name }))));
   const shown = links.filter((k) => exists.has(refKey(k.a)) && exists.has(refKey(k.b)));
-  const suggestions = suggestAliases(pool, shown, dismissed);
+  const allSuggestions = suggestAliases(pool, shown, dismissed);
+  // Sequential unmasking: a name match involving the questioned account is held back until the
+  // examiner asks for it, so it can't shape their view of the writing before they compare.
+  const qKey = questioned ? refKey(questioned) : null;
+  const touchesQuestioned = (g: { a: AccountRef; b: AccountRef }) =>
+    !!questioned && (sameRef(g.a, questioned) || sameRef(g.b, questioned));
+  const held = qKey !== null && revealedFor === qKey ? [] : allSuggestions.filter(touchesQuestioned);
+  const suggestions = allSuggestions.filter((g) => !held.includes(g));
   const options = pool.flatMap((f) =>
     f.accounts.map((a) => ({ key: `${f.id}${SEP}${a.name}`, text: `${a.name} (in ${f.id}, ${f.name})` })),
   );
@@ -108,7 +116,8 @@ export function AliasPanel({
   const sideNotes = [sideNote("Questioned writing", questioned), sideNote("Known writing", known)].filter(Boolean);
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const summary =
-    [shown.length > 0 && `${shown.length} linked`, suggestions.length > 0 && plural(suggestions.length, "suggestion")]
+    [shown.length > 0 && `${shown.length} linked`, suggestions.length > 0 && plural(suggestions.length, "suggestion"),
+     held.length > 0 && `${held.length} held back`]
       .filter(Boolean)
       .join(" · ") || "None linked";
   const bothLinked = !!known && !!questioned && linked(shown, known, questioned);
@@ -164,7 +173,7 @@ export function AliasPanel({
       {shown.length > 0 && (
         <div className={l.group}>
           <h3 ref={linkedHeading} tabIndex={-1} className={`${s.h3} ${l.heading}`}>
-            Linked as one person
+            Treated as one person (your assumption)
           </h3>
           <ul className={l.list}>
             {shown.map((k) => (
@@ -192,13 +201,27 @@ export function AliasPanel({
         </div>
       )}
 
-      {suggestions.length > 0 && (
+      {(suggestions.length > 0 || held.length > 0) && (
         <div className={l.group}>
           <h3 className={s.h3}>Suggestions from account names</h3>
           <p className={p.hint}>
             Similar names are only a lead: different people can pick similar names. Nothing is
             linked until you press Link.
           </p>
+          {held.length > 0 && (
+            <p className={p.hint}>
+              {held.length === 1 ? "1 suggestion involves" : `${held.length} suggestions involve`} the
+              questioned account. {held.length === 1 ? "It is" : "They are"} held back so a name match
+              doesn’t shape your view of the writing; look after you compare.{" "}
+              <button
+                type="button"
+                className={s.inlineAction}
+                onClick={() => setRevealedFor(qKey)}
+              >
+                Show anyway
+              </button>
+            </p>
+          )}
           <ul className={l.list}>
             {suggestions.map((g) => (
               <li key={pairKey(g.a, g.b)} className={`${p.result} ${p.proposal}`}>

@@ -482,12 +482,13 @@ export function WorkspaceReport({
             <span className={ws.rulesSource}>Report generated {when(response.generated_at)}</span>
           </div>
           <p className={ws.sentence} data-testid="ws-question">
-            <span>Was</span>
+            <span>Is the writing style of</span>
             <ExhibitSide role="Questioned writing" exhibit={questionedExhibit} file={ev?.file_b} />
-            <span>written by the writer of</span>
+            <span>consistent with the writer of</span>
             <ExhibitSide role="Known writing" exhibit={knownExhibit} file={ev?.file_a} />
-            <span>or by someone else?</span>
+            <span>or with someone else?</span>
           </p>
+          <p className={ws.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
         </section>
 
         <Verdict r={r} />

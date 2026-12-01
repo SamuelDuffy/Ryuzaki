@@ -64,12 +64,12 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
   await expect(panel.getByRole("heading", { name: "Suggestions from account names" })).toBeVisible();
   await expect(panel.getByText("Same name apart from a trailing _ or digits")).toBeVisible();
   await expect(panel.getByText("Email address matches the initial and surname")).toBeVisible();
-  await expect(panel.getByRole("heading", { name: "Linked as one person" })).toHaveCount(0);
+  await expect(panel.getByRole("heading", { name: "Treated as one person (your assumption)" })).toHaveCount(0);
 
   const link = panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" });
   await link.focus();
   await page.keyboard.press("Enter");
-  const linkedHeading = panel.getByRole("heading", { name: "Linked as one person" });
+  const linkedHeading = panel.getByRole("heading", { name: "Treated as one person (your assumption)" });
   await expect(linkedHeading).toBeFocused();
   await expect(panel.getByText("Linked by you from a name suggestion")).toBeVisible();
   // Focus on the linked list says it; the status line stays quiet so it isn't heard twice.
@@ -266,4 +266,24 @@ test("saving a case keeps links between its files, not links to demo files", asy
   expect(JSON.parse(patch.body).links).toEqual([
     { a: { file_id: "E7", account: "Ana Vale" }, b: { file_id: "E8", account: "Ana Vale" }, source: "suggestion" },
   ]);
+});
+
+test("suggestions involving the questioned account are held back until asked for", async ({ page }) => {
+  await page.goto("/mock/workspace");
+  await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
+  await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
+  const panel = page.getByRole("region", { name: "Linked accounts" });
+  await expect(panel.getByText("1 held back", { exact: false })).toBeVisible();
+  await panel.getByRole("button", { name: "Linked accounts details" }).click();
+  const link = panel.getByRole("button", { name: "Link k_osei in E1 and kofi.osei@example.org in E2 as one person" });
+  await expect(link).toHaveCount(0);
+  // Suggestions not involving the questioned account are still shown.
+  await expect(panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" })).toBeVisible();
+  await expect(panel.getByText(/involves the questioned account/)).toBeVisible();
+  await panel.getByRole("button", { name: "Show anyway" }).click();
+  await expect(link).toBeVisible();
+  // Choosing a different questioned account holds its suggestions back again.
+  await page.getByRole("button", { name: "Use mothlight as questioned writing" }).click();
+  await expect(panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" })).toHaveCount(0);
+  await expect(link).toBeVisible();
 });
