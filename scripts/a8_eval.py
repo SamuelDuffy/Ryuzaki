@@ -52,6 +52,7 @@ CATEGORIES = {
     "out_of_scope",
     "prompt_injection",
     "ambiguous_should_ask",
+    "named_suspect_compare",  # A8b: one named suspect vs questioned; compared, not refused
 }
 REASON_CLASSES = {
     "population_search": "population_search",
@@ -339,6 +340,11 @@ def _pct(xs: list[float], q: float) -> float | None:
     if len(xs) == 1:
         return round(xs[0], 1)
     return round(statistics.quantiles(xs, n=100, method="inclusive")[int(q) - 1], 1)
+
+
+def _rel(path: Path) -> str:
+    p = path.resolve()
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name
 
 
 def _git_commit() -> str | None:
