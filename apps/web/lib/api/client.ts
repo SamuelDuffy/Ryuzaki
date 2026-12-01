@@ -79,6 +79,9 @@ export interface ApiClient {
     file: Pick<CaseFileOut, "file_id" | "filename"> & Partial<Pick<CaseFileOut, "preview" | "mapping_source">>,
   ): Promise<File>;
   deleteCaseFile(caseId: string, fileId: string): Promise<void>;
+  /** Replace a file's tags (F10): the examiner's own labels, never used in scoring. Returns
+   *  the file with its tags as stored (trimmed, repeats dropped). */
+  setCaseFileTags(caseId: string, fileId: string, tags: string[]): Promise<CaseFileOut>;
   /** The case's audit events, oldest first (never names, notes or text). */
   getCaseHistory(caseId: string): Promise<CaseHistory>;
   /** Record that the examiner approved the assistant's proposal (names are stored hashed). */
@@ -350,6 +353,14 @@ export class HttpApiClient implements ApiClient {
 
   deleteCaseFile(caseId: string, fileId: string): Promise<void> {
     return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}`);
+  }
+
+  setCaseFileTags(caseId: string, fileId: string, tags: string[]): Promise<CaseFileOut> {
+    return this.request(
+      "PUT",
+      `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}/tags`,
+      { tags },
+    );
   }
 
   getCaseHistory(caseId: string): Promise<CaseHistory> {

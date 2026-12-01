@@ -1241,6 +1241,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/files/{file_id}/tags": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace a file's tags (the examiner's own labels; never used in scoring)",
+        "operationId": "set_case_file_tags_v1_cases__case_id__files__file_id__tags_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseFileTagsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/files/{file_id}/content": {
       "get": {
         "tags": [
@@ -2546,6 +2639,8 @@
               "content_viewed",
               "accounts_linked",
               "accounts_unlinked",
+              "file_tagged",
+              "file_untagged",
               "report_exported",
               "comparison_deleted"
             ],
@@ -2936,6 +3031,14 @@
               }
             ],
             "title": "Mapping Source"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -2947,6 +3050,26 @@
           "preview"
         ],
         "title": "CaseFileOut"
+      },
+      "CaseFileTagsRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tags"
+        ],
+        "title": "CaseFileTagsRequest",
+        "description": "Replaces the file's tags (F10). Each tag is trimmed and inner runs of spaces become one\nspace; repeats (ignoring case) are dropped. Tags are the examiner's labels only: they never\nchange what is compared, any score or any gate."
       },
       "CaseFilesResponse": {
         "properties": {

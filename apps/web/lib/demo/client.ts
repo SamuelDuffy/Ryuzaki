@@ -236,6 +236,10 @@ export class DemoApiClient implements ApiClient {
     return this.noCases();
   }
 
+  async setCaseFileTags(): Promise<CaseFileOut> {
+    return this.noCases();
+  }
+
   async getCaseHistory(): Promise<CaseHistory> {
     return this.noCases();
   }
