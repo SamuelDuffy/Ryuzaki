@@ -451,6 +451,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/research/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_runs_v1_research_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Analyses */
+        get: operations["list_analyses_v1_research_analyses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/runs/{run_id}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run File
+         * @description One allowlisted JSON file of a run, unchanged. 404 for anything else.
+         */
+        get: operations["get_run_file_v1_research_runs__run_id___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/analyses/{analysis_id}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Analysis File
+         * @description One allowlisted JSON file of an analysis, unchanged. 404 for anything else.
+         */
+        get: operations["get_analysis_file_v1_research_analyses__analysis_id___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1693,6 +1767,42 @@ export interface components {
             audit_entry_sha256?: string | null;
             /** Code Version */
             code_version?: string | null;
+        };
+        /** ResearchAnalysesResponse */
+        ResearchAnalysesResponse: {
+            /** Root */
+            root: string;
+            /** Analyses */
+            analyses: components["schemas"]["ResearchAnalysis"][];
+        };
+        /** ResearchAnalysis */
+        ResearchAnalysis: {
+            /** Analysis Id */
+            analysis_id: string;
+            /** Files */
+            files: string[];
+        };
+        /** ResearchRun */
+        ResearchRun: {
+            /** Run Id */
+            run_id: string;
+            /** Files */
+            files: string[];
+            /** Experiment Id */
+            experiment_id?: string | null;
+            /** Run Category */
+            run_category?: string | null;
+            /** Dataset Source */
+            dataset_source?: string | null;
+            /** Generated At Utc */
+            generated_at_utc?: string | null;
+        };
+        /** ResearchRunsResponse */
+        ResearchRunsResponse: {
+            /** Root */
+            root: string;
+            /** Runs */
+            runs: components["schemas"]["ResearchRun"][];
         };
         /** ReviewLink */
         ReviewLink: {
@@ -3393,6 +3503,110 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_runs_v1_research_runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchRunsResponse"];
+                };
+            };
+        };
+    };
+    list_analyses_v1_research_analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchAnalysesResponse"];
+                };
+            };
+        };
+    };
+    get_run_file_v1_research_runs__run_id___filename__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_analysis_file_v1_research_analyses__analysis_id___filename__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

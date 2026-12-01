@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
@@ -28,6 +29,7 @@ from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
 from .removed_sample import removed_sample_router
 from .request_id import RequestIdMiddleware, current_request_id
+from .research import default_artifacts_dir, research_router
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
@@ -94,6 +96,7 @@ def create_app(
     alternatives_phraser: AlternativesPhraser | None = None,
     mapper: Mapper | None = None,
     audit: AuditLog | None = None,
+    artifacts_dir: Path | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
@@ -122,6 +125,8 @@ def create_app(
     app.state.review_phraser = review_phraser if review_phraser is not None else phraser_from_env()
     app.state.alternatives_phraser = alternatives_phraser or alternatives_phraser_from_env()
     app.state.mapper = mapper if mapper is not None else mapper_from_env()
+    # Read-only research artifacts (W3-E): committed run summaries under artifacts/.
+    app.state.artifacts_dir = artifacts_dir or default_artifacts_dir()
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
@@ -132,6 +137,7 @@ def create_app(
     app.include_router(account_sample_router)
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
+    app.include_router(research_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)

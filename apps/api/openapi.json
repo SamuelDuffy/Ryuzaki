@@ -1908,6 +1908,152 @@
           }
         }
       }
+    },
+    "/v1/research/runs": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "List Runs",
+        "operationId": "list_runs_v1_research_runs_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchRunsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/analyses": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "List Analyses",
+        "operationId": "list_analyses_v1_research_analyses_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchAnalysesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/runs/{run_id}/{filename}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Run File",
+        "description": "One allowlisted JSON file of a run, unchanged. 404 for anything else.",
+        "operationId": "get_run_file_v1_research_runs__run_id___filename__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/analyses/{analysis_id}/{filename}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Analysis File",
+        "description": "One allowlisted JSON file of an analysis, unchanged. 404 for anything else.",
+        "operationId": "get_analysis_file_v1_research_analyses__analysis_id___filename__get",
+        "parameters": [
+          {
+            "name": "analysis_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Analysis Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5627,6 +5773,134 @@
         ],
         "title": "ReportResponse",
         "description": "Job metadata around the shared ComparisonReport contract."
+      },
+      "ResearchAnalysesResponse": {
+        "properties": {
+          "root": {
+            "type": "string",
+            "title": "Root"
+          },
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchAnalysis"
+            },
+            "type": "array",
+            "title": "Analyses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "root",
+          "analyses"
+        ],
+        "title": "ResearchAnalysesResponse"
+      },
+      "ResearchAnalysis": {
+        "properties": {
+          "analysis_id": {
+            "type": "string",
+            "title": "Analysis Id"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysis_id",
+          "files"
+        ],
+        "title": "ResearchAnalysis"
+      },
+      "ResearchRun": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "experiment_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experiment Id"
+          },
+          "run_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Category"
+          },
+          "dataset_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Source"
+          },
+          "generated_at_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At Utc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "files"
+        ],
+        "title": "ResearchRun"
+      },
+      "ResearchRunsResponse": {
+        "properties": {
+          "root": {
+            "type": "string",
+            "title": "Root"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchRun"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "root",
+          "runs"
+        ],
+        "title": "ResearchRunsResponse"
       },
       "ReviewLink": {
         "properties": {
