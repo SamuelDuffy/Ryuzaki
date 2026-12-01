@@ -1,0 +1,2082 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "contrasts": "joint: one author draw per replicate for both cells",
+  "method": "author-grouped vertex bootstrap (textstyle_eval.metrics)",
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "cells": {
+  "mixed": "anything else (counted only)",
+  "other_community_other_topic": "disjoint communities and disjoint topics",
+  "other_community_same_topic": "disjoint communities, both sides from one and the same topic",
+  "same_community": "both sides from exactly one and the same community"
+ },
+ "datasets": {
+  "asf_mailing_lists": {
+   "community_topic_conflated": false,
+   "community_unit": "mailing list (dev@P vs user@P)",
+   "negative_cells": {
+    "mixed": 2757,
+    "other_community_other_topic": 3524,
+    "other_community_same_topic": 232,
+    "same_community": 363
+   },
+   "pair_manifest_hash": "fda8d9ecbbcafb9bb4f1a90b83e64eef43320a5b2697b59eeb58eba50aad44f8",
+   "runs": {
+    "w6_asf_val-6e34fec6-fda8d9ec": {
+     "comparators": {
+      "E2": {
+       "n_unscored_pairs_dropped": 0,
+       "settings": {
+        "k10": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 283,
+           "n_negative_pairs": 672,
+           "n_negative_pairs_sharing_a_thread": 6,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9680816957595869,
+             0.9858347736215057
+            ],
+            "n_authors": 287,
+            "n_pairs": 1533,
+            "status": "ok",
+            "value": 0.9780357642777154,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.013361916603427521,
+             0.052429156554452946
+            ],
+            "n_authors": 287,
+            "n_pairs": 1533,
+            "status": "ok",
+            "value": 0.030235162374020158,
+            "warnings": []
+           },
+           "n_negative_authors": 287,
+           "n_negative_pairs": 893,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.7941958841463415,
+             0.9396967654986522
+            ],
+            "n_authors": 287,
+            "n_pairs": 1533,
+            "status": "ok",
+            "value": 0.88125,
+            "warnings": [
+             "achieved_fpr=0.0492721 (fp=44, n_neg=893)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "auc": {
+            "ci95": [
+             0.9631604044001393,
+             0.9958451844524651
+            ],
+            "n_authors": 287,
+            "n_pairs": 696,
+            "status": "ok",
+            "value": 0.9848214285714285,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.1111111111111111
+            ],
+            "n_authors": 287,
+            "n_pairs": 696,
+            "status": "ok",
+            "value": 0.017857142857142856,
+            "warnings": []
+           },
+           "n_negative_authors": 79,
+           "n_negative_pairs": 56,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.7834260919753468,
+             0.9799238864875023
+            ],
+            "n_authors": 287,
+            "n_pairs": 696,
+            "status": "ok",
+            "value": 0.9328125,
+            "warnings": [
+             "achieved_fpr=0.0357143 (fp=2, n_neg=56)"
+            ]
+           }
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.8952906908674041,
+             0.984388877431588
+            ],
+            "n_authors": 287,
+            "n_pairs": 741,
+            "status": "ok",
+            "value": 0.9498452970297029,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.17110702445089096
+            ],
+            "n_authors": 287,
+            "n_pairs": 741,
+            "status": "ok",
+            "value": 0.06930693069306931,
+            "warnings": []
+           },
+           "n_negative_authors": 115,
+           "n_negative_pairs": 101,
+           "n_negative_pairs_sharing_a_thread": 3,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.22303405572755422,
+             0.9463992394864272
+            ],
+            "n_authors": 287,
+            "n_pairs": 741,
+            "status": "ok",
+            "value": 0.790625,
+            "warnings": [
+             "achieved_fpr=0.049505 (fp=5, n_neg=101)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.0800642313084421,
+             0.00623035044851299
+            ],
+            "n_authors": 287,
+            "n_pairs": 1634,
+            "status": "ok",
+            "value": -0.028190467248012552,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.028413496615743796,
+             0.1389732201596957
+            ],
+            "n_authors": 287,
+            "n_pairs": 1634,
+            "status": "ok",
+            "value": 0.039071768319049155,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.09088442037148645,
+             0.003849211505753503
+            ],
+            "n_authors": 287,
+            "n_pairs": 797,
+            "status": "ok",
+            "value": -0.03497613154172563,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.07059661901516982,
+             0.15795680238331672
+            ],
+            "n_authors": 287,
+            "n_pairs": 797,
+            "status": "ok",
+            "value": 0.05144978783592646,
+            "warnings": []
+           },
+           "status": "ok"
+          }
+         },
+         "n_distinct_authors": 287,
+         "n_pairs": 2362,
+         "n_positive_authors": 287,
+         "n_positive_pairs": 640,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.04994192799070848,
+          "achieved_tpr": 0.8078125,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8548761606216431
+         }
+        },
+        "k10_q5": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 279,
+           "n_negative_pairs": 620,
+           "n_negative_pairs_sharing_a_thread": 2,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9400234586613254,
+             0.9668716693117287
+            ],
+            "n_authors": 287,
+            "n_pairs": 1543,
+            "status": "ok",
+            "value": 0.9540438122923589,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.013769536157595866,
+             0.049947469212969116
+            ],
+            "n_authors": 287,
+            "n_pairs": 1543,
+            "status": "ok",
+            "value": 0.028792912513842746,
+            "warnings": []
+           },
+           "n_negative_authors": 287,
+           "n_negative_pairs": 903,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.6886304740274866,
+             0.8323553001876172
+            ],
+            "n_authors": 287,
+            "n_pairs": 1543,
+            "status": "ok",
+            "value": 0.7609375,
+            "warnings": [
+             "achieved_fpr=0.0498339 (fp=45, n_neg=903)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "auc": {
+            "ci95": [
+             0.892242021668632,
+             0.9807176888942793
+            ],
+            "n_authors": 287,
+            "n_pairs": 714,
+            "status": "ok",
+            "value": 0.9467271959459459,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.17244018296973962
+            ],
+            "n_authors": 287,
+            "n_pairs": 714,
+            "status": "ok",
+            "value": 0.05405405405405406,
+            "warnings": []
+           },
+           "n_negative_authors": 98,
+           "n_negative_pairs": 74,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.4801082597657377,
+             0.9322565261044177
+            ],
+            "n_authors": 287,
+            "n_pairs": 714,
+            "status": "ok",
+            "value": 0.5890625,
+            "warnings": [
+             "achieved_fpr=0.0405405 (fp=3, n_neg=74)"
+            ]
+           }
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.8451613499639546,
+             0.954278630471173
+            ],
+            "n_authors": 287,
+            "n_pairs": 765,
+            "status": "ok",
+            "value": 0.9078250000000001,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.02816572331183362,
+             0.23931924882629108
+            ],
+            "n_authors": 287,
+            "n_pairs": 765,
+            "status": "ok",
+            "value": 0.112,
+            "warnings": []
+           },
+           "n_negative_authors": 140,
+           "n_negative_pairs": 125,
+           "n_negative_pairs_sharing_a_thread": 1,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.27560872568036215,
+             0.7944386663932265
+            ],
+            "n_authors": 287,
+            "n_pairs": 765,
+            "status": "ok",
+            "value": 0.5125,
+            "warnings": [
+             "achieved_fpr=0.048 (fp=6, n_neg=125)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.11076296321827621,
+             0.000836103019627992
+            ],
+            "n_authors": 287,
+            "n_pairs": 1668,
+            "status": "ok",
+            "value": -0.0462188122923588,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.004045585592106046,
+             0.20774124583718986
+            ],
+            "n_authors": 287,
+            "n_pairs": 1668,
+            "status": "ok",
+            "value": 0.08320708748615725,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.10830699398016358,
+             0.02527940637860648
+            ],
+            "n_authors": 287,
+            "n_pairs": 839,
+            "status": "ok",
+            "value": -0.038902195945945794,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.08479260484097942,
+             0.19208066974302526
+            ],
+            "n_authors": 287,
+            "n_pairs": 839,
+            "status": "ok",
+            "value": 0.057945945945945945,
+            "warnings": []
+           },
+           "status": "ok"
+          }
+         },
+         "n_distinct_authors": 287,
+         "n_pairs": 2362,
+         "n_positive_authors": 287,
+         "n_positive_pairs": 640,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.04994192799070848,
+          "achieved_tpr": 0.70625,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8292407989501953
+         }
+        },
+        "k25": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 284,
+           "n_negative_pairs": 773,
+           "n_negative_pairs_sharing_a_thread": 30,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9919374835728221,
+             0.9993855787717427
+            ],
+            "n_authors": 287,
+            "n_pairs": 1303,
+            "status": "ok",
+            "value": 0.9967581086280586,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.011221226289295597,
+             0.05537380773764869
+            ],
+            "n_authors": 287,
+            "n_pairs": 1303,
+            "status": "ok",
+            "value": 0.02937720329024677,
+            "warnings": []
+           },
+           "n_negative_authors": 287,
+           "n_negative_pairs": 851,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.9841555977229601,
+             1.0
+            ],
+            "n_authors": 287,
+            "n_pairs": 1303,
+            "status": "ok",
+            "value": 0.9933628318584071,
+            "warnings": [
+             "achieved_fpr=0.0493537 (fp=42, n_neg=851)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "auc": {
+            "ci95": [
+             0.9958622247577367,
+             1.0
+            ],
+            "n_authors": 230,
+            "n_pairs": 492,
+            "status": "ok",
+            "value": 0.9988384955752213,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.0
+            ],
+            "n_authors": 230,
+            "n_pairs": 492,
+            "status": "ok",
+            "value": 0.0,
+            "warnings": []
+           },
+           "n_negative_authors": 52,
+           "n_negative_pairs": 40,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": null,
+            "n_authors": 230,
+            "n_pairs": 492,
+            "status": "ok",
+            "value": 0.995575221238938,
+            "warnings": [
+             "achieved_fpr=0.05 (fp=2, n_neg=40)",
+             "no CI: only 942/1000 replicates estimable (< min_valid_fraction 0.95)"
+            ]
+           }
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.9951097722036346,
+             1.0
+            ],
+            "n_authors": 239,
+            "n_pairs": 504,
+            "status": "ok",
+            "value": 0.998213070115725,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.10258620689655171
+            ],
+            "n_authors": 239,
+            "n_pairs": 504,
+            "status": "ok",
+            "value": 0.019230769230769232,
+            "warnings": []
+           },
+           "n_negative_authors": 69,
+           "n_negative_pairs": 52,
+           "n_negative_pairs_sharing_a_thread": 2,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.9846491228070176,
+             1.0
+            ],
+            "n_authors": 239,
+            "n_pairs": 504,
+            "status": "ok",
+            "value": 0.9933628318584071,
+            "warnings": [
+             "achieved_fpr=0.0384615 (fp=2, n_neg=52)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.0010895100145412587,
+             0.005771032858123772
+            ],
+            "n_authors": 287,
+            "n_pairs": 1355,
+            "status": "ok",
+            "value": 0.0014549614876664396,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.0504898318107858,
+             0.09235790390789511
+            ],
+            "n_authors": 287,
+            "n_pairs": 1355,
+            "status": "ok",
+            "value": -0.010146434059477537,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.0032783584302381466,
+             0.0014816447541404433
+            ],
+            "n_authors": 245,
+            "n_pairs": 544,
+            "status": "ok",
+            "value": -0.0006254254594962871,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.10716698841698839
+            ],
+            "n_authors": 245,
+            "n_pairs": 544,
+            "status": "ok",
+            "value": 0.019230769230769232,
+            "warnings": []
+           },
+           "status": "ok"
+          }
+         },
+         "n_distinct_authors": 287,
+         "n_pairs": 2168,
+         "n_positive_authors": 218,
+         "n_positive_pairs": 452,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.049533799533799536,
+          "achieved_tpr": 0.9911504424778761,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.9013906121253967
+         }
+        },
+        "k25_q5": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 282,
+           "n_negative_pairs": 692,
+           "n_negative_pairs_sharing_a_thread": 7,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9458730680251785,
+             0.9724990920868246
+            ],
+            "n_authors": 287,
+            "n_pairs": 1329,
+            "status": "ok",
+            "value": 0.9602400581225216,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.014918229796961146,
+             0.05950462962962961
+            ],
+            "n_authors": 287,
+            "n_pairs": 1329,
+            "status": "ok",
+            "value": 0.03420752565564424,
+            "warnings": []
+           },
+           "n_negative_authors": 287,
+           "n_negative_pairs": 877,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.7070729813664597,
+             0.871636013816507
+            ],
+            "n_authors": 287,
+            "n_pairs": 1329,
+            "status": "ok",
+            "value": 0.8075221238938053,
+            "warnings": [
+             "achieved_fpr=0.0490308 (fp=43, n_neg=877)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "auc": {
+            "ci95": [
+             0.9563080785188801,
+             0.9954833085019424
+            ],
+            "n_authors": 236,
+            "n_pairs": 514,
+            "status": "ok",
+            "value": 0.9808735369683128,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.0
+            ],
+            "n_authors": 236,
+            "n_pairs": 514,
+            "status": "ok",
+            "value": 0.0,
+            "warnings": []
+           },
+           "n_negative_authors": 80,
+           "n_negative_pairs": 62,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.7832396313364056,
+             0.9955790688726434
+            ],
+            "n_authors": 236,
+            "n_pairs": 514,
+            "status": "ok",
+            "value": 0.8960176991150443,
+            "warnings": [
+             "achieved_fpr=0.0483871 (fp=3, n_neg=62)"
+            ]
+           }
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.883587068931645,
+             0.9725611413043479
+            ],
+            "n_authors": 251,
+            "n_pairs": 537,
+            "status": "ok",
+            "value": 0.9312077043206662,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.012816455696202536,
+             0.2298807954295758
+            ],
+            "n_authors": 251,
+            "n_pairs": 537,
+            "status": "ok",
+            "value": 0.10588235294117647,
+            "warnings": []
+           },
+           "n_negative_authors": 105,
+           "n_negative_pairs": 85,
+           "n_negative_pairs_sharing_a_thread": 0,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.4430597195357835,
+             0.864150312221231
+            ],
+            "n_authors": 251,
+            "n_pairs": 537,
+            "status": "ok",
+            "value": 0.6371681415929203,
+            "warnings": [
+             "achieved_fpr=0.0470588 (fp=4, n_neg=85)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.0817150934137459,
+             0.0101188907379166
+            ],
+            "n_authors": 287,
+            "n_pairs": 1414,
+            "status": "ok",
+            "value": -0.029032353801855315,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.021888890255686366,
+             0.2073669556599142
+            ],
+            "n_authors": 287,
+            "n_pairs": 1414,
+            "status": "ok",
+            "value": 0.07167482728553223,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.10407100037684196,
+             -0.004818628650827605
+            ],
+            "n_authors": 257,
+            "n_pairs": 599,
+            "status": "ok",
+            "value": -0.04966583264764657,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.014065727699530534,
+             0.24178571428571427
+            ],
+            "n_authors": 257,
+            "n_pairs": 599,
+            "status": "ok",
+            "value": 0.10588235294117647,
+            "warnings": []
+           },
+           "status": "ok"
+          }
+         },
+         "n_distinct_authors": 287,
+         "n_pairs": 2168,
+         "n_positive_authors": 218,
+         "n_positive_pairs": 452,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.049533799533799536,
+          "achieved_tpr": 0.75,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8526971340179443
+         }
+        }
+       }
+      }
+     },
+     "eval_split": "val",
+     "run_category": "VALIDATE"
+    }
+   },
+   "topic_unit": "project P",
+   "val_messages_without_list": 0
+  },
+  "convokit_subreddit": {
+   "community_topic_conflated": true,
+   "community_unit": "subreddit",
+   "negative_cells": {
+    "mixed": 85,
+    "other_community_other_topic": 580,
+    "same_community": 534
+   },
+   "pair_manifest_hash": "a64970ba0cd2a12521d6bc8b93a12316df81da0a7989e9110b11541929cbdfd8",
+   "runs": {
+    "r0_val_baselines-9408a591-a64970ba": {
+     "comparators": {
+      "E0": {
+       "n_unscored_pairs_dropped": 0,
+       "settings": {
+        "k10": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 39,
+           "n_negative_pairs": 29,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.8244907571625839,
+             0.903122331495899
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.8661419862593943,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.05033980747067995
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.016611295681063124,
+            "warnings": []
+           },
+           "n_negative_authors": 196,
+           "n_negative_pairs": 301,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.46621662621359233,
+             0.6893287579511216
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.6019417475728155,
+            "warnings": [
+             "achieved_fpr=0.0498339 (fp=15, n_neg=301)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.7024398493387676,
+             0.7966327038733901
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.7505753326141676,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.03967731829573935,
+             0.16304902395740906
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.09259259259259259,
+            "warnings": []
+           },
+           "n_negative_authors": 200,
+           "n_negative_pairs": 270,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.20770450111482722,
+             0.5074471519441389
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.42718446601941745,
+            "warnings": [
+             "achieved_fpr=0.0481481 (fp=13, n_neg=270)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.16628721432211438,
+             -0.06999310670185029
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": -0.11556665364522667,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.02055904936171909,
+             0.14242243097314836
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": 0.07598129691152947,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 806,
+         "n_positive_authors": 200,
+         "n_positive_pairs": 206,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.05,
+          "achieved_tpr": 0.47572815533980584,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.20086438407092194
+         }
+        },
+        "k25": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 62,
+           "n_negative_pairs": 56,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9556199333815929,
+             0.9902073787093798
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.9743840389001679,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.03149813510153336
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.007168458781362007,
+            "warnings": []
+           },
+           "n_negative_authors": 188,
+           "n_negative_pairs": 279,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.8120339979424878,
+             0.9714285714285714
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.8951048951048951,
+            "warnings": [
+             "achieved_fpr=0.046595 (fp=13, n_neg=279)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.8606208026425451,
+             0.9344527458719355
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.8984689552871371,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.04721030042918455,
+             0.17600528634361232
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.10227272727272728,
+            "warnings": []
+           },
+           "n_negative_authors": 199,
+           "n_negative_pairs": 264,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.5069420662100457,
+             0.7770457957957957
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.6643356643356644,
+            "warnings": [
+             "achieved_fpr=0.0492424 (fp=13, n_neg=264)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.10996499033338628,
+             -0.047539837484204955
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": -0.07591508361303079,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.041086174216331345,
+             0.1666746434176713
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": 0.09510426849136527,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 742,
+         "n_positive_authors": 142,
+         "n_positive_pairs": 143,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.048414023372287146,
+          "achieved_tpr": 0.7482517482517482,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.24577473727046736
+         }
+        }
+       }
+      },
+      "E1": {
+       "n_unscored_pairs_dropped": 0,
+       "settings": {
+        "k10": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 39,
+           "n_negative_pairs": 29,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.6977928507361301,
+             0.8104452192169173
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.7540883140341258,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.012480755131964828,
+             0.09579663856746425
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.046511627906976744,
+            "warnings": []
+           },
+           "n_negative_authors": 196,
+           "n_negative_pairs": 301,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.12619834904554197,
+             0.4528394832233479
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.2669902912621359,
+            "warnings": [
+             "achieved_fpr=0.0498339 (fp=15, n_neg=301)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.6726986301699414,
+             0.798707572943099
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.7389787846098524,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.013096550359661398,
+             0.10821206467661691
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.05185185185185185,
+            "warnings": []
+           },
+           "n_negative_authors": 200,
+           "n_negative_pairs": 270,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.10190516560598321,
+             0.4252415458937197
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.20388349514563106,
+            "warnings": [
+             "achieved_fpr=0.0481481 (fp=13, n_neg=270)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.08571604560539754,
+             0.05108933015399942
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": -0.015109529424273349,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.05311542919712302,
+             0.06528790593891509
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": 0.005340223944875107,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 806,
+         "n_positive_authors": 200,
+         "n_positive_pairs": 206,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.05,
+          "achieved_tpr": 0.20388349514563106,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": -0.8028319137532579
+         }
+        },
+        "k25": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 62,
+           "n_negative_pairs": 56,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.8509254631302062,
+             0.9287528520889041
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.8925733764443441,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.006801571980143409,
+             0.09647080178404728
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.03942652329749104,
+            "warnings": []
+           },
+           "n_negative_authors": 188,
+           "n_negative_pairs": 279,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.3283994138464942,
+             0.7122326796097369
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.5734265734265734,
+            "warnings": [
+             "achieved_fpr=0.046595 (fp=13, n_neg=279)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.863351866168063,
+             0.937831486867582
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.9046143250688705,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0072444288608383995,
+             0.0896285224323322
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.041666666666666664,
+            "warnings": []
+           },
+           "n_negative_authors": 199,
+           "n_negative_pairs": 264,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.4027754474272931,
+             0.742435064935065
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.6013986013986014,
+            "warnings": [
+             "achieved_fpr=0.0492424 (fp=13, n_neg=264)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.030290243390160905,
+             0.05765950819085536
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": 0.012040948624526426,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             -0.05426621565485725,
+             0.05903998975067419
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": 0.0022401433691756276,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 742,
+         "n_positive_authors": 142,
+         "n_positive_pairs": 143,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.048414023372287146,
+          "achieved_tpr": 0.5594405594405595,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": -0.6819462087566708
+         }
+        }
+       }
+      }
+     },
+     "eval_split": "val",
+     "run_category": "VALIDATE"
+    },
+    "r0_val_neural-1c1fdcc1-a64970ba": {
+     "comparators": {
+      "E2": {
+       "n_unscored_pairs_dropped": 0,
+       "settings": {
+        "k10": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 39,
+           "n_negative_pairs": 29,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9953004701372051,
+             0.9998555194512505
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.9983549979034286,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.01818514818514818
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.0033222591362126247,
+            "warnings": []
+           },
+           "n_negative_authors": 196,
+           "n_negative_pairs": 301,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.9711503623188406,
+             1.0
+            ],
+            "n_authors": 200,
+            "n_pairs": 507,
+            "status": "ok",
+            "value": 0.9951456310679612,
+            "warnings": [
+             "achieved_fpr=0.0498339 (fp=15, n_neg=301)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.9461851000106252,
+             0.9869479431664819
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.9709277238403452,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.04697724412751678,
+             0.18184083358501962
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.10740740740740741,
+            "warnings": []
+           },
+           "n_negative_authors": 200,
+           "n_negative_pairs": 270,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.6358896564600449,
+             0.9371980676328503
+            ],
+            "n_authors": 200,
+            "n_pairs": 476,
+            "status": "ok",
+            "value": 0.8786407766990292,
+            "warnings": [
+             "achieved_fpr=0.0481481 (fp=13, n_neg=270)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.05146881779684357,
+             -0.011921494423170347
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": -0.02742727406308343,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.043691059574630785,
+             0.18116005150734737
+            ],
+            "n_authors": 200,
+            "n_pairs": 777,
+            "status": "ok",
+            "value": 0.10408514827119479,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 806,
+         "n_positive_authors": 200,
+         "n_positive_pairs": 206,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.05,
+          "achieved_tpr": 0.912621359223301,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.7747918367385864
+         }
+        },
+        "k25": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 62,
+           "n_negative_pairs": 56,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9999999999999999,
+             1.0
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 1.0,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.020761245674740483
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.0035842293906810036,
+            "warnings": []
+           },
+           "n_negative_authors": 188,
+           "n_negative_pairs": 279,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             1.0,
+             1.0
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 1.0,
+            "warnings": [
+             "achieved_fpr=0.046595 (fp=13, n_neg=279)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.9952977706340038,
+             0.9999726210167844
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.9985696122059758,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.04064765985497693,
+             0.17869448473207636
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.10227272727272728,
+            "warnings": []
+           },
+           "n_negative_authors": 199,
+           "n_negative_pairs": 264,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.97202304737516,
+             1.0
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.993006993006993,
+            "warnings": [
+             "achieved_fpr=0.0492424 (fp=13, n_neg=264)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.004702229365996161,
+             -2.7378983215464738e-05
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": -0.0014303877940241572,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.03582349918219474,
+             0.17723238778133124
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": 0.09868849788204627,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 742,
+         "n_positive_authors": 142,
+         "n_positive_pairs": 143,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.048414023372287146,
+          "achieved_tpr": 1.0,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8280803561210632
+         }
+        }
+       }
+      },
+      "E3": {
+       "n_unscored_pairs_dropped": 12,
+       "settings": {
+        "k10": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 39,
+           "n_negative_pairs": 29,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.9952215826774756,
+             0.9998191633594724
+            ],
+            "n_authors": 199,
+            "n_pairs": 499,
+            "status": "ok",
+            "value": 0.9981859938756491,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.0
+            ],
+            "n_authors": 199,
+            "n_pairs": 499,
+            "status": "ok",
+            "value": 0.0,
+            "warnings": []
+           },
+           "n_negative_authors": 195,
+           "n_negative_pairs": 296,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.9655129737111643,
+             1.0
+            ],
+            "n_authors": 199,
+            "n_pairs": 499,
+            "status": "ok",
+            "value": 0.9901477832512315,
+            "warnings": [
+             "achieved_fpr=0.0472973 (fp=14, n_neg=296)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.9416924127739331,
+             0.9792521924938086
+            ],
+            "n_authors": 200,
+            "n_pairs": 469,
+            "status": "ok",
+            "value": 0.962331938219934,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.04923316814764184,
+             0.17883602203981935
+            ],
+            "n_authors": 200,
+            "n_pairs": 469,
+            "status": "ok",
+            "value": 0.10526315789473684,
+            "warnings": []
+           },
+           "n_negative_authors": 200,
+           "n_negative_pairs": 266,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.6537935323383085,
+             0.895
+            ],
+            "n_authors": 200,
+            "n_pairs": 469,
+            "status": "ok",
+            "value": 0.812807881773399,
+            "warnings": [
+             "achieved_fpr=0.0488722 (fp=13, n_neg=266)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.05621610835601806,
+             -0.019659568883132836
+            ],
+            "n_authors": 200,
+            "n_pairs": 765,
+            "status": "ok",
+            "value": -0.03585405565571509,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.04923316814764184,
+             0.17883602203981935
+            ],
+            "n_authors": 200,
+            "n_pairs": 765,
+            "status": "ok",
+            "value": 0.10526315789473684,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 794,
+         "n_positive_authors": 198,
+         "n_positive_pairs": 203,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.049069373942470386,
+          "achieved_tpr": 0.8768472906403941,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8519564270973206
+         }
+        },
+        "k25": {
+         "cells": {
+          "mixed": {
+           "n_negative_authors": 62,
+           "n_negative_pairs": 56,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "not_contrasted",
+           "why": [
+            "mixed windows are counted, not analysed"
+           ]
+          },
+          "other_community_other_topic": {
+           "auc": {
+            "ci95": [
+             0.99848913137988,
+             1.0
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.9995739027997093,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.0,
+             0.0
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.0,
+            "warnings": []
+           },
+           "n_negative_authors": 188,
+           "n_negative_pairs": 279,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.9794520547945206,
+             1.0
+            ],
+            "n_authors": 194,
+            "n_pairs": 422,
+            "status": "ok",
+            "value": 0.993006993006993,
+            "warnings": [
+             "achieved_fpr=0.046595 (fp=13, n_neg=279)"
+            ]
+           }
+          },
+          "other_community_same_topic": {
+           "n_negative_authors": 0,
+           "n_negative_pairs": 0,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "insufficient",
+           "why": [
+            "negative authors 0 < 20",
+            "negative pairs 0 < 20"
+           ]
+          },
+          "same_community": {
+           "auc": {
+            "ci95": [
+             0.9756979470972938,
+             0.9977437465157408
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.9894840008476373,
+            "warnings": []
+           },
+           "fpr_at_val_threshold": {
+            "ci95": [
+             0.04685255028735634,
+             0.18147595647595646
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.10606060606060606,
+            "warnings": []
+           },
+           "n_negative_authors": 199,
+           "n_negative_pairs": 264,
+           "n_negative_pairs_sharing_a_thread": null,
+           "status": "ok",
+           "tpr_at_fpr_0p05": {
+            "ci95": [
+             0.8802170939304895,
+             1.0
+            ],
+            "n_authors": 199,
+            "n_pairs": 407,
+            "status": "ok",
+            "value": 0.9370629370629371,
+            "warnings": [
+             "achieved_fpr=0.0492424 (fp=13, n_neg=264)"
+            ]
+           }
+          }
+         },
+         "contrasts": {
+          "same_community_minus_other_community_other_topic": {
+           "delta_auc": {
+            "ci95": [
+             -0.023512884921831203,
+             -0.0022428313432122956
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": -0.010089901952071934,
+            "warnings": []
+           },
+           "delta_fpr_at_val_threshold": {
+            "ci95": [
+             0.04685255028735634,
+             0.18147595647595646
+            ],
+            "n_authors": 199,
+            "n_pairs": 686,
+            "status": "ok",
+            "value": 0.10606060606060606,
+            "warnings": []
+           },
+           "status": "ok"
+          },
+          "same_community_minus_other_community_same_topic": {
+           "status": "insufficient",
+           "why": [
+            "other_community_same_topic: negative authors 0 < 20",
+            "other_community_same_topic: negative pairs 0 < 20"
+           ]
+          }
+         },
+         "n_distinct_authors": 200,
+         "n_pairs": 742,
+         "n_positive_authors": 142,
+         "n_positive_pairs": 143,
+         "val_threshold": {
+          "achieved_fpr_all_negatives": 0.048414023372287146,
+          "achieved_tpr": 0.986013986013986,
+          "selection": "most permissive threshold with FPR <= 0.05 over all val negatives of this setting (the run's oracle threshold; nothing new fitted)",
+          "threshold": 0.8813936114311218
+         }
+        }
+       }
+      }
+     },
+     "eval_split": "val",
+     "run_category": "VALIDATE"
+    }
+   },
+   "topic_unit": "subreddit"
+  }
+ },
+ "insufficient_rule": {
+  "min_negative_authors": 20,
+  "min_negative_pairs": 20
+ },
+ "not_separable": {
+  "enron_email": "single organisation; the adapter carries no sub-community label",
+  "nus_sms_corpus": "no community or topic metadata in the adapter",
+  "ubuntu_irc": "single channel (#ubuntu): every pair is same-community, nothing to contrast"
+ },
+ "plan": "experiments/notes/community-slices.md",
+ "question": "are same-community different-author pairs harder than different-community ones (topic held as constant as metadata allows)?",
+ "score_semantics": "uncalibrated similarity (raw score, distances negated)"
+}
