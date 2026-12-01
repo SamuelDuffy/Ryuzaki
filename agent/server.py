@@ -4,7 +4,7 @@
 
 Binds to 127.0.0.1 only. POST /extract {"request": str, "files": {file name: [account names]}}
 returns {"extraction": {...}} - the model's reading of the request (intent, scope, names as typed,
-known / questioned with the file each side points to, files; schema in
+known / questioned as a name or a case file name, files; schema in
 textstyle_api.agent_tools.EXTRACT_SCHEMA). The model sees account names only, never message
 text. It never resolves names, chooses actions or runs anything: the API
 (textstyle_api.agent_tools.resolve + validate) does that deterministically, and the examiner

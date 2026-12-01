@@ -401,11 +401,6 @@ def summarise(cases: list[dict[str, Any]], results: list[dict[str, Any]]) -> dic
     }
 
 
-def _rel(path: Path) -> str:
-    p = path.resolve()
-    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else str(path)
-
-
 # ------------------------------------------------------------------ run
 def run(
     cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None, set_path: Path = SET_PATH

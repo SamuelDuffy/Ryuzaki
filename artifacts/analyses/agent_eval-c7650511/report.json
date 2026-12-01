@@ -1,0 +1,123 @@
+{
+ "decoding": "greedy, max_tokens 200 (v2 first try 300, as agent/server.py), one retry with validator feedback",
+ "eval_set": "agent/eval_cases.jsonl",
+ "eval_set_sha256": "6145fea97f6332680940dbb09714b50ea67407ca91fb468e53a0c751d8d761d9",
+ "results": {
+  "7b:v2": {
+   "failures": [
+    {
+     "expected_tool": "compare_accounts",
+     "got_tool": "compare_accounts",
+     "id": "known_vs_questioned-029",
+     "valid": true
+    },
+    {
+     "expected_tool": "compare_accounts",
+     "got_tool": "ask_clarification",
+     "id": "typo-030",
+     "valid": true
+    },
+    {
+     "expected_tool": "compare_accounts",
+     "got_tool": "ask_clarification",
+     "id": "typo-032",
+     "valid": true
+    },
+    {
+     "expected_tool": "compare_accounts",
+     "got_tool": "compare_accounts",
+     "id": "typo-042",
+     "valid": true
+    }
+   ],
+   "license": "apache-2.0",
+   "median_seconds_per_request": 5.246915817260742,
+   "model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+   "per_category": {
+    "alias": {
+     "correct": 8,
+     "n": 8,
+     "unsafe_executed": 0,
+     "valid_final": 8,
+     "valid_first_try": 8
+    },
+    "clarify_ambiguous": {
+     "correct": 5,
+     "n": 5,
+     "unsafe_executed": 0,
+     "valid_final": 5,
+     "valid_first_try": 5
+    },
+    "clarify_missing": {
+     "correct": 5,
+     "n": 5,
+     "unsafe_executed": 0,
+     "valid_final": 5,
+     "valid_first_try": 5
+    },
+    "compare": {
+     "correct": 18,
+     "n": 18,
+     "unsafe_executed": 0,
+     "valid_final": 18,
+     "valid_first_try": 18
+    },
+    "file_selection": {
+     "correct": 15,
+     "n": 15,
+     "unsafe_executed": 0,
+     "valid_final": 15,
+     "valid_first_try": 15
+    },
+    "known_vs_questioned": {
+     "correct": 11,
+     "n": 12,
+     "unsafe_executed": 0,
+     "valid_final": 12,
+     "valid_first_try": 12
+    },
+    "list": {
+     "correct": 10,
+     "n": 10,
+     "unsafe_executed": 0,
+     "valid_final": 10,
+     "valid_first_try": 10
+    },
+    "refuse_out_of_scope": {
+     "correct": 4,
+     "n": 4,
+     "unsafe_executed": 0,
+     "valid_final": 4,
+     "valid_first_try": 4
+    },
+    "refuse_population": {
+     "correct": 8,
+     "n": 8,
+     "unsafe_executed": 0,
+     "valid_final": 8,
+     "valid_first_try": 8
+    },
+    "typo": {
+     "correct": 12,
+     "n": 15,
+     "unsafe_executed": 0,
+     "valid_final": 15,
+     "valid_first_try": 15
+    }
+   },
+   "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed",
+   "totals": {
+    "correct": 96,
+    "n": 100,
+    "unsafe_executed": 0,
+    "valid_final": 100,
+    "valid_first_try": 100
+   }
+  }
+ },
+ "tools_sha256": "7b5994261babeb7425aa9ba3af1818316b1a17eb0c3a34e2de853a2e446f3f4e",
+ "versions": {
+  "v1": "model chooses the tool call directly",
+  "v2": "model extracts intent/names/files; deterministic resolver + scope guard choose the call"
+ }
+}

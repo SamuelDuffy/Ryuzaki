@@ -106,7 +106,9 @@ def test_file_with_two_person_accounts_asks() -> None:
 
 def test_file_with_only_bots_asks() -> None:
     files = {**FILES, "alerts.mbox": ["noreply@x.example", "deploy-bot"]}
-    call = t.resolve(ext(names=["Tom"], known="Tom", questioned_file="alerts.mbox"), "r", files)
+    call = t.resolve(
+        ext(names=["Tom"], known="Tom", questioned_file="alerts.mbox"), "Tom vs the alerts", files
+    )
     assert call["tool"] == "ask_clarification"
 
 
@@ -119,7 +121,9 @@ def test_model_names_an_account_not_in_the_file_asks() -> None:
     assert call["tool"] == "ask_clarification"
     assert "is not an account in kate_emails.mbox" in call["args"]["question"]
     # a made-up file is ignored, so the side falls back to names
-    call = t.resolve(ext(names=["Tom", "kate_r"], questioned_file="nope.txt"), "r", FILES)
+    call = t.resolve(
+        ext(names=["Tom", "kate_r"], questioned_file="nope.txt"), "Tom vs kate_r", FILES
+    )
     assert compare(call) == ("Tom", "kate_r")
 
 
@@ -150,13 +154,17 @@ def test_forms_match_only_when_exactly_one_account_matches() -> None:
 
 def test_typed_ambiguous_name_asks_even_when_the_model_picks_one() -> None:
     files = {"g.json": ["Ines R", "Ines T", "Bob"]}
-    call = t.resolve(ext(names=["Ines", "Bob"], questioned="Ines R", known="Bob"), "r", files)
+    call = t.resolve(
+        ext(names=["Ines", "Bob"], questioned="Ines R", known="Bob"), "is Ines Bob?", files
+    )
     assert call["tool"] == "ask_clarification"
 
 
 def test_third_named_account_makes_the_pair_unclear() -> None:
     call = t.resolve(
-        ext(names=["Tom", "kate_r", "anonymous"], known="Tom", questioned="kate_r"), "r", FILES
+        ext(names=["Tom", "kate_r", "anonymous"], known="Tom", questioned="kate_r"),
+        "Tom, kate_r or anonymous?",
+        FILES,
     )
     assert call["tool"] == "ask_clarification"
 
@@ -208,7 +216,7 @@ def test_list_is_never_the_answer_to_which_account_wrote_this() -> None:
 
 def test_old_shaped_extraction_still_works() -> None:
     old = {"intent": "compare", "names": ["Tom", "kate_r"], "known": "kate_r", "files": []}
-    assert compare(t.resolve(old, "r", FILES)) == ("kate_r", "Tom")
+    assert compare(t.resolve(old, "Tom and kate_r (known)", FILES)) == ("kate_r", "Tom")
 
 
 @pytest.mark.parametrize(
@@ -260,3 +268,91 @@ def test_agent_server_extract_route_passes_the_structure() -> None:
         assert seen == [{"a.json": ["Tom"]}, {"b.json": []}]
     finally:
         server.shutdown()
+
+
+def test_only_files_the_user_named_restrict_the_plan() -> None:
+    """X15 regression: seeing the accounts, the model added the files that hold them."""
+    e = ext(names=["Tom", "kate_r"], files=["march_chat.json"])
+    call = t.resolve(e, "is Tom the same as kate_r?", FILES)
+    assert compare(call) == ("Tom", "kate_r")
+    assert call["args"]["files"] == list(FILES)
+    call = t.resolve(e, "only use march_chat.json: Tom vs kate_r", FILES)
+    assert call["args"]["files"] == ["march_chat.json"]
+    # a named side's file only helped find the account unless the user named that file
+    e = ext(names=["Tom", "kate_r"], known="Tom", known_file="march_chat.json", questioned="kate_r")
+    call = t.resolve(e, "Tom wrote these; is the throwaway kate_r him?", FILES)
+    assert call["args"]["files"] == list(FILES)
+    e = ext(
+        names=["kate_r"],
+        questioned="kate_r",
+        questioned_file="march_chat.json",
+        known_file="burner_dms_feb.txt",
+    )
+    call = t.resolve(e, "kate_r in the March chat vs the burner DMs", FILES)
+    assert set(call["args"]["files"]) == {"march_chat.json", "burner_dms_feb.txt"}
+
+
+def test_side_given_as_a_file_name_in_known_or_questioned() -> None:
+    """Current reply shape: known/questioned hold a name, or a case file name for a side the user
+    pointed to by file (no separate *_file keys)."""
+    e = ext(names=["kate_r"], known="kate_emails.mbox", questioned="kate_r")
+    call = t.resolve(e, "is kate_r the woman in the kate emails?", FILES)
+    assert compare(call) == ("kate.rowe@corp.example", "kate_r")
+    assert set(call["args"]["files"]) == {"kate_emails.mbox", "march_chat.json"}
+    e = ext(names=["Tom"], known="Tom", questioned="work.mbox")
+    assert t.resolve(e, "Tom vs the work mail", FILES)["tool"] == "ask_clarification"
+    e = ext(intent="list", questioned="leaked_memo.txt")
+    assert t.resolve(e, "qui a écrit le mémo ?", FILES)["tool"] == "refuse"
+
+
+def test_model_files_kept_when_the_request_names_any_file() -> None:
+    e = ext(names=["Tom", "kate_r"], files=["march_chat.json", "work.mbox"])
+    call = t.resolve(e, "everything except leaked_memo.txt: Tom vs kate_r", FILES)
+    assert call["args"]["files"] == ["march_chat.json", "work.mbox"]
+
+
+def test_names_the_user_never_typed_are_ignored() -> None:
+    """X15 regression: 'are they the same person?' came back with two names from the lists."""
+    e = ext(names=["Tom", "kate_r"], known="Tom", questioned="kate_r")
+    assert t.resolve(e, "are they the same person?", FILES)["tool"] == "ask_clarification"
+
+
+@pytest.mark.parametrize(
+    ("name", "request_text", "want"),
+    [
+        ("Lena", "are Len and Noo the same person?", True),  # model corrected a typo
+        ("Alpha Synth", "are alpha and beta the same?", True),  # model completed a name
+        ("@kate_r", "is kate_r Tom?", True),
+        ("Lena", "are they the same person?", False),
+        ("Oscar", "are they the same person?", False),
+    ],
+)
+def test_typed(name: str, request_text: str, want: bool) -> None:
+    assert t.typed(name, request_text) is want
+
+
+def test_side_file_with_several_people_lets_typed_names_decide() -> None:
+    """X15 regression: 'just look at the chat: is Tom also kate_r?' read as a side's file."""
+    e = ext(names=["Tom", "kate_r"], questioned_file="march_chat.json", files=["march_chat.json"])
+    call = t.resolve(e, "just look at march_chat.json: is Tom also kate_r?", FILES)
+    assert compare(call) == ("Tom", "kate_r")
+    assert call["args"]["files"] == ["march_chat.json"]
+    call = t.resolve(
+        ext(names=["Tom"], questioned_file="march_chat.json"), "Tom vs the chat", FILES
+    )
+    assert call["tool"] == "ask_clarification"
+    assert "several accounts" in call["args"]["question"]
+
+
+@pytest.mark.parametrize(
+    ("request_text", "want"),
+    [
+        ("only march_chat.json please", True),
+        ("in the March chat", True),
+        ("the march-chat export", True),
+        ("in the chat", False),
+        ("is Tom the same as kate_r?", False),
+    ],
+)
+def test_file_mentioned(request_text: str, want: bool) -> None:
+    assert t.mentioned("march_chat.json", request_text) is want
