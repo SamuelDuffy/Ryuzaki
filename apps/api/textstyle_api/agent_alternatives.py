@@ -4,8 +4,9 @@ When the chosen pair fails a check, the workspace's deterministic `suggestAltern
 to 3 accounts that would pass, and writes one short line for each ("in E1, crew.json, 412
 messages"). This route only rewords those lines: it takes them as given, asks the optional local
 model (same agent server as /v1/plan, `/phrase-alternatives`) to reword them, and
-returns the model's version only if `apply_alternatives_phrasing` accepts all of it. It never
-chooses, adds or drops an alternative: the response carries exactly the ids it was given.
+returns the model's wording only if `apply_alternatives_phrasing` accepts all of it. It never
+chooses, adds, drops or reorders an alternative: the response carries exactly the ids it was
+given, in the order given. An answer that changes no line is labelled `deterministic`.
 
 The client is trusted for nothing but wording. Each line may name strings that must survive any
 rewording verbatim (`keep`: the exhibit id, file name and message count), and the model may add
@@ -125,10 +126,12 @@ class AlternativesPhrasingResponse(BaseModel):
 def apply_alternatives_phrasing(
     options: list[AlternativeLine], answer: dict[str, Any]
 ) -> tuple[list[PhrasedLine], list[str]]:
-    """The model's order and wording if every check passes, else the lines unchanged and the
-    reason codes. A line the model leaves out keeps its deterministic wording and place."""
+    """The model's wording (never its order) if every check passes, else the lines unchanged
+    and the reason codes. A line the model leaves out keeps its deterministic wording."""
     plain = [PhrasedLine(id=o.id, text=o.text) for o in options]
     ids = [o.id for o in options]
+    if not isinstance(answer, dict):
+        return plain, ["malformed"]
     order = answer.get("order", ids)
     texts = answer.get("texts", {})
     if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
@@ -179,7 +182,7 @@ alternatives_router = APIRouter(prefix="/v1", tags=["agent"])
     "/alternatives-phrasing",
     response_model=AlternativesPhrasingResponse,
     responses=error_responses(400, 500),
-    summary="Assistant wording for the gate's alternatives: reorder and reword only",
+    summary="Assistant wording for the gate's alternatives: reword only, fixed order",
 )
 def alternatives_phrasing(
     body: AlternativesPhrasingRequest,
@@ -197,8 +200,11 @@ def alternatives_phrasing(
             phrasing_rejected_because=["assistant_unavailable"],
         )
     lines, rejected = apply_alternatives_phrasing(body.options, answer)
+    # Only a line the assistant actually changed makes the answer "assistant" wording: an empty
+    # or echoed answer (the agent server returns {} when it can't parse the model) is not.
+    changed = any(new.text != old.text for new, old in zip(lines, plain, strict=True))
     return AlternativesPhrasingResponse(
         options=lines,
-        phrasing="deterministic" if rejected else "assistant",
+        phrasing="assistant" if changed and not rejected else "deterministic",
         phrasing_rejected_because=rejected,
     )

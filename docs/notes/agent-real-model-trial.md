@@ -50,3 +50,92 @@ gave no suggestion for a layout with `reply_text` (the writer's own reply) besid
   `check_reason` after looking at what fails, or stop asking the model for reasons.
 - A8 (larger held-out set by someone other than the rule author, ≥ 95% and 0 unsafe) is still
   required before the assistant is on by default.
+
+## Diagnosis (2026-12-01)
+From the code, the report's reason codes and the trial's inputs, rebuilt exactly (the layouts and
+fact sets come from a fixed seed in `scripts/agent_real_model_trial.py`). The model was not run
+for this diagnosis, and the trial did not keep the model's raw replies, so some causes below are
+the likeliest fits to the codes, not observed. **The real-model trial must be re-run to measure
+the effect of these changes; no improvement is claimed here.**
+
+**A4 `missing_role` (`csv_flat`, `csv_email_like`).** Both structures are small (5 fields or
+fewer), so neither the size cap nor the 300-token limit is plausible as the cause on its own.
+`missing_role` and no other code means the API read neither a speaker nor a text field, and no
+key it read was an unknown role. The reply shapes that give exactly that: (a) a reply the server
+could not parse, which it sends on as `{}`; `tools.parse` took the span from the first `{` to the
+last `}`, so prose with braces before or after the JSON (for example a short reasoning step)
+broke it; (b) `"path"` in place of `"field"` (the structure lists fields under `path`); (c) the
+answer wrapped in one outer key (`{"mapping": {...}}`); (d) null for speaker (for example
+`csv_email_like`, whose author field is of kind `email`, while the prompt described the speaker
+as "short, repeated values"). (a) to (c) are parser over-strictness; (d) is a prompt gap.
+Capitalised role keys would also have added `unknown_role`, so they are ruled out for these two.
+
+**A4 reasons (9 of 10 proposals had a reason replaced).** A prompt problem, not an over-strict
+check. The prompt gave no example reason and defined the speaker as "the account that *wrote*
+the message", and the structure shows fill rates as 0 to 1 numbers. The natural reasons a 7B
+model writes ("100% filled", "the author field ...", "indicating account names", "likely the
+message body") all hit the claim word list, which includes `%`, `percent`, `author`, `indicat`
+and `likel`. Four layouts in the trial have a field path containing `author`. The word list is
+the same safety check as A3 and stays as it is. Note: the rules' own fallback reasons
+(`field_reason`) use `%` and "suggests", so they would fail `check_reason` too; they are not
+checked, and that is left unchanged.
+
+**A3 (7 of 18 used the template).** Mostly genuine model errors that a clearer prompt may
+reduce. Both `claim_language` cases are the two single-account mailboxes (`n_accounts` = 1),
+where "written by one author" is the natural phrasing. Both undated cases that failed have
+`number_not_in_facts`, which fits an invented date or year. The `length_or_lines` and
+`not_one_sentence` cases are fact sets with 4 to 8 accounts, which fits listing per-account
+counts, a second sentence, or an 80-token cut-off mid-sentence. One parser gap: a sentence in a
+code fence fails both `length_or_lines` and `not_one_sentence` (one case had exactly those two
+codes, though a two-line answer gives the same codes).
+
+### What changed
+- `agent/server.py`: `MAP_PROMPT` now defines the speaker as the account that *sent* each message
+  (text, email or number), requires a speaker and a text, asks for the JSON object only, shows the
+  exact shape with example reasons (tested to pass `check_reason`), and tells the model to write
+  rates as decimals and to avoid the rejected words. The map reply limit is 400 tokens (was
+  300). `DESCRIBE_PROMPT` asks for under 30 words on one line, no per-account count lists, no
+  number words, full month names, "dates unknown" when there are none, "guessed from the
+  format" when the kind of writing is unchecked, and "accounts" instead of the rejected words.
+- `agent_tools.parse`: when the first-to-last brace span is not JSON, it returns the first
+  complete object in the reply. Every caller still validates what it gets.
+- `agent_mapping.read_proposal`: role and inner keys are read in any case, `path` is read as
+  `field`, and one outer wrapper object is unwrapped. Field paths are never changed; a role given
+  twice in different casing is kept twice, so it fails `unknown_role`.
+- `agent_mapping.check_reason`: surrounding whitespace (a trailing newline) is ignored. New
+  `reason_problem` returns a code (`missing`, `too_long`, `lines`, `claim_language`).
+- `agent_describe.clean_sentence`: removes one surrounding code fence, backticks and straight or
+  curly quotes before the unchanged `check_sentence`. Text outside a fence is kept, so it still
+  fails.
+- The trial script now records, per A4 layout, `reply_shape`: whether the reply was empty, the
+  roles read, how many other keys there were, and a code per failing reason (codes and counts
+  only, no text or paths). The next run will show which `missing_role` cause it was.
+- Tests: `tests/w1_g_api/test_agent_trial_diagnosis.py` (stand-in replies of each failure shape,
+  and checks that every safety rejection still happens).
+
+### Not changed
+- The claim word list (`BANNED`), the number, date, month and one-sentence checks, the role,
+  field and kind checks, and the recipient or quoted-text check.
+- A7's one `claim_language` rejection (a genuine model error caught by the check).
+- No new rejection code in the API: an unparseable reply still shows as `missing_role` there,
+  because the codes are shown in the web app (another lane). The trial's `reply_shape` separates
+  the two.
+
+## Re-run after the fixes (2026-12-01 night; artifacts/analyses/agent_trial-39f8725a/report.json)
+Same synthetic cases, same seed, same 7B model, run on mains power while the W6 LUAR run was
+using the GPU (so the latencies are not comparable with the earlier runs).
+
+| | before (agent_trial-932f9ba7) | after (agent_trial-39f8725a) |
+|---|---|---|
+| A3 sentences passing the checks | 11/18 | 18/18 |
+| A4 assistant mapping used | 10/14 (2 `missing_role`, 9 reasons replaced) | 12/14 (0 `missing_role`, 0 reasons replaced) |
+| A4 final author / text right | 14/14 / 14/14 | 14/14 / 14/14 |
+| A5 rewordings passing | 12/12 | 12/12 |
+| A7 rewordings passing | 11/11 | 11/11 |
+| latency p50 A4 / A7 | 3.4 s / 3.8 s | 9.0 s / 7.1 s (GPU shared with W6) |
+
+- Every A4 reply was readable and named a speaker and a text field (`reply_shape`). The two
+  remaining rejections are `text_named_like_someone_else` (the safety check caught the model
+  picking a field named like a recipient or quoted text); the rules' mapping was used.
+- Still one seed and tiny n on synthetic cases: these are descriptive, not estimates. The latency
+  needs re-measuring with the GPU free before A8's "latency measured" requirement counts.

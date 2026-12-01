@@ -56,3 +56,5 @@ markers = ["slow: loads real models or data; excluded from make check"]
 [tool.ruff.lint.per-file-ignores]
 # Markdown table embedded as a string.
 "packages/core/textstyle_core/fixtures/generator.py" = ["E501"]
+# A8 held-out set: one request string per line, kept verbatim for review.
+"scripts/a8_build_set.py" = ["E501", "RUF001"]  # native punctuation is deliberate
