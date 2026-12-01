@@ -36,7 +36,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   border-radius: 6px;
-  border: 1px solid var(--control);
+  border: 1px solid #7a8798; /* 3:1 against white (WCAG 1.4.11), as the agent panel input */
   background: var(--surface);
   color: var(--ink);
   font: inherit;

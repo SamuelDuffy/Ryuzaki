@@ -87,8 +87,8 @@ test("tags: add, show on cards, filter by tag, remove by keyboard (no service)",
   await addTag(page, "E2", "disputed");
 
   // Cards show their tags (read as part of the card's name).
-  await expect(pool.getByRole("button", { name: /harbor-crew\.json.*Tags: disputed, seized phone\./ })).toBeVisible();
-  await expect(pool.getByRole("button", { name: /osei-sent\.mbox.*Tags: work email, disputed\./ })).toBeVisible();
+  await expect(pool.getByRole("button", { name: /harbor-crew\.json.*Your tags: disputed, seized phone\./ })).toBeVisible();
+  await expect(pool.getByRole("button", { name: /osei-sent\.mbox.*Your tags: work email, disputed\./ })).toBeVisible();
 
   // Filter by tag: only matching cards, the change is announced.
   const tagGroup = pool.getByRole("group", { name: "Show files by tag" });
@@ -154,7 +154,7 @@ test("tags: a saved case loads its tags and saves each change", async ({ page })
   await bar.getByRole("button", { name: "Open" }).click();
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   const pool = page.getByRole("region", { name: "Files in this case" });
-  await expect(pool.getByRole("button", { name: /saved-chat\.txt.*Tags: seized phone\./ })).toBeVisible();
+  await expect(pool.getByRole("button", { name: /saved-chat\.txt.*Your tags: seized phone\./ })).toBeVisible();
   // Opening writes nothing back.
   expect(seen.some((x) => x.method === "PUT")).toBe(false);
 
@@ -168,7 +168,7 @@ test("tags: a saved case loads its tags and saves each change", async ({ page })
   await expect.poll(() => seen.filter((x) => x.method === "PUT").map((x) => JSON.parse(x.body)).at(-1)).toEqual({
     tags: ["disputed"],
   });
-  await expect(pool.getByRole("button", { name: /saved-chat\.txt.*Tags: disputed\./ })).toBeVisible();
+  await expect(pool.getByRole("button", { name: /saved-chat\.txt.*Your tags: disputed\./ })).toBeVisible();
   // Settles: no repeated writes once the service agrees.
   await page.waitForTimeout(300);
   expect(seen.filter((x) => x.method === "PUT")).toHaveLength(2);

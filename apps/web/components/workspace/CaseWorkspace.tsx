@@ -556,7 +556,12 @@ export function CaseWorkspace() {
                 </label>
                 <p id={`pool-${side}-note`} className={s.linkPoolNote}>
                   Adds {names} to {ref.account} as one sample. Ryuzaki treats them as one person only because you linked
-                  them; it doesn’t check that they are. Off by default for each comparison.
+                  them; it doesn’t check that they are.{" "}
+                  {linkedTo[side].some((p) => p.basis === null || p.basis === "account_names")
+                    ? "A link based only on similar names, or with no recorded basis, is a lead, not a reason to treat accounts as one person. "
+                    : ""}
+                  Pooled samples are not validated: the score was calibrated on single accounts, so a pooled side is
+                  outside its calibrated conditions, however many messages it adds. Off by default for each comparison.
                 </p>
                 {poolProblems[side] && (
                   <p className={s.linkPoolProblem} role="alert">

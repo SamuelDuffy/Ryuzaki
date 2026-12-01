@@ -937,6 +937,8 @@ export interface components {
             name?: string | null;
             /** Notes */
             notes?: string | null;
+            /** Notes Base Revision */
+            notes_base_revision?: number | null;
             known?: components["schemas"]["CaseChoice"] | null;
             questioned?: components["schemas"]["CaseChoice"] | null;
             /** Retention Days */
@@ -2723,6 +2725,15 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
