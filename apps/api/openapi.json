@@ -768,6 +768,57 @@
         }
       }
     },
+    "/v1/alternatives-phrasing": {
+      "post": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "Assistant wording for the gate's alternatives: reorder and reword only",
+        "operationId": "alternatives_phrasing_v1_alternatives_phrasing_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlternativesPhrasingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlternativesPhrasingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases": {
       "get": {
         "tags": [
@@ -1787,6 +1838,109 @@
           "last"
         ],
         "title": "AccountSampleResponse"
+      },
+      "AlternativeLine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]$",
+            "title": "Id",
+            "description": "Opaque id (a, b, c), in the fixed order."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "keep": {
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Keep",
+            "description": "Parts of `text` any rewording must keep verbatim (exhibit id, file, count)."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "AlternativeLine",
+        "description": "One suggestion's deterministic line, as the workspace shows it. No account name."
+      },
+      "AlternativesPhrasingRequest": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "known",
+              "questioned"
+            ],
+            "title": "Side",
+            "description": "Which side the alternatives would replace."
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/AlternativeLine"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Options"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "options"
+        ],
+        "title": "AlternativesPhrasingRequest"
+      },
+      "AlternativesPhrasingResponse": {
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PhrasedLine"
+            },
+            "type": "array",
+            "title": "Options",
+            "description": "Exactly the ids given, in the assistant's order when accepted."
+          },
+          "phrasing": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "assistant"
+            ],
+            "title": "Phrasing"
+          },
+          "phrasing_rejected_because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Phrasing Rejected Because"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": "Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "options",
+          "phrasing"
+        ],
+        "title": "AlternativesPhrasingResponse"
       },
       "Body_account_sample_v1_account_sample_post": {
         "properties": {
@@ -4324,6 +4478,25 @@
           "warnings"
         ],
         "title": "ParsePreviewResponse"
+      },
+      "PhrasedLine": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "PhrasedLine"
       },
       "PlanApprovalRequest": {
         "properties": {

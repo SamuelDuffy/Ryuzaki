@@ -322,7 +322,11 @@ Tasks:
   author and text right in 14/14 (docs/notes/agent-real-model-trial.md).
 - ◐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
   The rules are deterministic; the agent only phrases them. Deterministic suggestions done
-  (docs/notes/A3.md); ☐ assistant phrasing.
+  (docs/notes/A3.md). Assistant phrasing built: POST /v1/alternatives-phrasing; the local model
+  may only reorder and reword each suggestion's line (exhibit, file, count kept verbatim; no
+  added numbers, exhibits or files; no claim or identity words), labelled when used; tested
+  with a stand-in (docs/notes/A5.md). ☐ real 7B trial (section added to
+  scripts/agent_real_model_trial.py, not run).
 - ✅ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
 - ◐ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
   templates, possible AI text) and produces warnings only. Built: POST /v1/plan-review with 11

@@ -13,6 +13,11 @@ falls back to a template when it fails. POST /review {"warnings": [{id, text, ac
 {"review": {"order": [ids], "texts": {id: text}}}: the skeptical reviewer's deterministic
 warnings (A7), reordered and reworded only; the API (textstyle_api.agent_review) rejects any
 answer that adds a warning, a number or a likelihood claim.
+POST /phrase-alternatives {"side": "known"|"questioned", "options": [{id, text}]} returns
+{"phrasing": {"order": [ids], "texts": {id: text}}}: the short lines under the gate's
+deterministic alternatives (A5), reordered and reworded only; the API
+(textstyle_api.agent_alternatives) rejects any answer that adds or drops an alternative, a
+number, an exhibit id or a file name, or uses likelihood or identity language.
 POST /map {"structure": {...}} returns {"proposal": {...}}:
 which fields of an unrecognised CSV/JSON file hold the account, the message text, the time and
 the conversation, from the file's STRUCTURE only (field paths, kinds, fill rates, sample rows
@@ -81,6 +86,17 @@ REVIEW_PROMPT = (
     "never say a warning can be ignored. Reply with ONE JSON object and nothing else: "
     '{"order": [warning ids], "texts": {warning id: reworded text}}.'
 )
+MAX_ALTERNATIVES_CHARS = 2000
+ALTERNATIVES_PROMPT = (
+    "You help a forensic examiner read a short list of accounts that fixed checks found usable "
+    "on one side of a planned writing comparison. Each item is one line saying which exhibit "
+    "(E1, E2, ...) and file the account is in and how many messages it has. Put the items in "
+    "the order the examiner should read them and reword each line in plain, short English. "
+    "Keep every exhibit id, file name and number exactly as given; add no new facts, numbers, "
+    "files, accounts or advice. Never say how likely anything is, never say who wrote "
+    "anything, and never say one item is better than another. Reply with ONE JSON object and "
+    'nothing else: {"order": [item ids], "texts": {item id: reworded line}}.'
+)
 
 
 class Extractor:
@@ -110,6 +126,16 @@ class Extractor:
         it and keeps the deterministic warnings when anything fails."""
         user = f"Warnings: {json.dumps(warnings, sort_keys=True)}"
         out = self._chat(REVIEW_PROMPT, user, max_tokens=600)
+        try:
+            return tools.parse(out)
+        except (ValueError, json.JSONDecodeError):
+            return {}
+
+    def phrase_alternatives(self, side: str, options: list[dict[str, Any]]) -> dict[str, Any]:
+        """Order and rewording of the alternatives' lines. Unchecked here: the API validates
+        it and keeps the deterministic lines when anything fails."""
+        user = f"Side: {side}\nItems: {json.dumps(options, sort_keys=True)}"
+        out = self._chat(ALTERNATIVES_PROMPT, user, max_tokens=300)
         try:
             return tools.parse(out)
         except (ValueError, json.JSONDecodeError):
@@ -170,6 +196,26 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
                 return
             self._send(200, {"review": extract.review(warnings), "model": extract.name})
 
+        def _alternatives(self) -> None:
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(min(n, 64_000)))
+                side, options = body["side"], body["options"]
+                if (
+                    side not in ("known", "questioned")
+                    or not isinstance(options, list)
+                    or not all(isinstance(o, dict) for o in options)
+                    or len(json.dumps(options)) > MAX_ALTERNATIVES_CHARS
+                ):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                self._send(400, {"error": "expected {side, options: [{...}]} (<= 2000 chars)"})
+                return
+            self._send(
+                200,
+                {"phrasing": extract.phrase_alternatives(side, options), "model": extract.name},
+            )
+
         def _map(self) -> None:
             try:
                 n = int(self.headers.get("Content-Length", "0"))
@@ -190,6 +236,9 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
                 return
             if self.path == "/review":
                 self._review()
+                return
+            if self.path == "/phrase-alternatives":
+                self._alternatives()
                 return
             if self.path == "/map":
                 self._map()
@@ -226,7 +275,7 @@ def main() -> None:
     ap.add_argument("--model", choices=sorted(MODELS), default="7b")
     a = ap.parse_args()
     server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Extractor(a.model)))
-    routes = "/extract, /describe, /review and /map"
+    routes = "/extract, /describe, /review, /phrase-alternatives and /map"
     print(f"agent server on http://127.0.0.1:{a.port}: {routes}", flush=True)
     server.serve_forever()
 

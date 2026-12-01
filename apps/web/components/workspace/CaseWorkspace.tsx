@@ -490,6 +490,7 @@ export function CaseWorkspace() {
                 questioned={questioned}
                 files={files}
                 rules={rules}
+                client={clientFor("live")}
                 onPick={(side, ref) => pick(side, ref.fileId, ref.account)}
               />
               <ReviewItems review={reviewed.review} lead="Automatic check:" />
