@@ -446,8 +446,8 @@ NOT_AUTHOR_OR_TEXT = frozenset(
         "receiver",
         "cc",
         "bcc",
-        "reply",
-        "replied",
+        # Not "reply"/"replied": `reply_text` is usually the writer's own reply; the replied-to
+        # message is caught by "to" (`reply_to.author`, `in_reply_to`).
         "parent",
         "quoted",
         "quote",

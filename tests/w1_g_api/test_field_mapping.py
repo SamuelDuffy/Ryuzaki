@@ -556,6 +556,23 @@ def _reply_records() -> list[dict[str, Any]]:
     ]
 
 
+def test_reply_text_is_the_writers_own_reply() -> None:
+    """Found in the real-model trial: `reply_text` beside `quoted_text` is the writer's reply."""
+    rows = [
+        {
+            "sender": NAMES[i % 2],
+            "reply_text": f"fine by me {MARKER} {i}",
+            "quoted_text": f"we should move the meeting to thursday because the room is busy {i}",
+        }
+        for i in range(48)
+    ]
+    mapping, _ = heuristic_mapping(_structure(rows))
+    assert mapping is not None
+    assert mapping["speaker"] == "sender" and mapping["text"] == "reply_text"
+    assert not not_author_or_text("reply_text")
+    assert not_author_or_text("in_reply_to.author") and not_author_or_text("replied_to.body")
+
+
 def _structure(rows: list[dict[str, Any]]) -> Any:
     return file_structure(json.dumps(rows).encode(), max_bytes=10**6)
 

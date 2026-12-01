@@ -311,13 +311,15 @@ Tasks:
   bar; nothing runs without a click.
 - ◐ A3 File descriptions: one sentence written by the local model from the file's facts only
   (format, accounts, counts, dates), shown next to those facts. Built and tested with a stand-in
-  model (docs/notes/A3.md); ☐ try on the real 7B once the GPU is free. Content summaries: later,
+  model (docs/notes/A3.md). Real 7B trial (docs/notes/agent-real-model-trial.md, artifacts/analyses/agent_trial-4e3cb932): 11/18
+  synthetic sentences passed the checks; the rest fell back to the template. Content summaries: later,
   opt-in, 🧑 (examiner bias risk).
 - ◐ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
   redacted sample rows and proposes a mapping; deterministic code applies it; the examiner
   previews and approves; the mapping is saved with the case. Built and tested with a
-  stand-in model plus a labelled rule-based fallback (docs/notes/F7b-A4.md); ☐ try on the
-  real 7B once the GPU is free.
+  stand-in model plus a labelled rule-based fallback (docs/notes/F7b-A4.md). Real 7B trial: 10/14
+  synthetic layouts used as proposed, the other 4 rejected and replaced by the rules; final
+  author and text right in 14/14 (docs/notes/agent-real-model-trial.md).
 - ◐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
   The rules are deterministic; the agent only phrases them. Deterministic suggestions done
   (docs/notes/A3.md); ☐ assistant phrasing.
@@ -328,7 +330,7 @@ Tasks:
   register, links, bot or shared names, near-minimum sizes, AI-era dates), shown under the
   proposal and in the question's checks, recorded as `plan_reviewed` (ids only). The local model
   may only reorder and reword, and is tested with a stand-in (docs/notes/A7.md).
-  ☐ Try the phrasing on the real 7B once the GPU is free.
+  Real 7B trial: 10/11 rewordings passed the checks (docs/notes/agent-real-model-trial.md).
 - ☐ A8 Agent evaluation before default-on: a larger held-out set written by someone other than
   the rule author, covering multi-step and non-English requests. Needs ≥ 95% correct and 0
   unsafe, with latency and battery measured on this Mac.
