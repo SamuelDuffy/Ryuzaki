@@ -1,6 +1,6 @@
 """Build the deployable "luar" model profile for the API (W3-F).
 
-    uv run python scripts/build_profile.py [--out data/models]
+    uv run python scripts/build_profile.py [--out data/models] [--with-candidate email_technical]
 
 For each register with a validated W3-A run it refits, through the SAME code path as the
 validation runs (textstyle_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
@@ -12,8 +12,9 @@ author-counted rule adopted by the owner 2026-11-26):
   sms    Reddit train -> NUS SMS val calibration half       (W3-A run 5 LUAR-only)
   irc    Ubuntu train -> Ubuntu val (X11) calibration half (W3-A chat run, 2026-11-25)
 
-Declared-only variants (VARIANTS; W6 candidate): email_technical = ASF train -> ASF val
-calibration half, reachable only when the examiner declares writing_register
+Declared-only variants (VARIANTS; W6 candidate, OPT-IN with --with-candidate <name>; the
+default build leaves them out and reproduces the deployed profile): email_technical = ASF
+train -> ASF val calibration half, reachable only when the examiner declares writing_register
 "email_technical"; it uses the email AI-gate thresholds and carries its own report labels.
 
 Each register also carries case-condition validation tables (textstyle_eval.case_validation:
@@ -40,6 +41,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from textstyle_eval.artifacts.compute import by_unit
 from textstyle_eval.artifacts.io import sha256_file, write_json
 from textstyle_eval.case_validation import condition_tables
 from textstyle_eval.fusion_run import fit_policy
@@ -105,11 +107,15 @@ BANDS: dict[str, list[dict[str, Any]]] = {
 VARIANTS: dict[str, dict[str, Any]] = {
     "email_technical": {
         "variant_of": "email",
-        "train": "w6_asf_train-0e65b5ee-fda8d9ec",
-        "val": "w6_asf_val-6e34fec6-fda8d9ec",
+        # re-run after the 2026-12-01 audit (unit-aware pairs and halves); the earlier
+        # fda8d9ec runs / fb143e7b reference are superseded (docs/notes/W6.md)
+        "train": "w6_asf_train-0e65b5ee-6a18eaf7",
+        "val": "w6_asf_val-6e34fec6-6a18eaf7",
         # ", <n> authors" is appended from the reference run's fusion.json (and checked)
         "population": "ASF technical mailing lists, val calibration half",
-        "reference": "w6_asf_luar_q5_slicemax_auth-fb143e7b",
+        "reference": "w6_asf_luar_q5_slicemax_auth-423c2dd4",
+        # the build refuses the candidate unless this per-cell validation passes
+        "validation": "artifacts/analyses/w6_cells-d5791eae/report.json",
         # OPEN OWNER DECISION (W6, 2026-12-01): require >= 10 questioned messages on this
         # route because of the thin 10x5 same-project margin (4.7%). None = off: the frozen
         # recipe's >= 5 questioned applies. An int replaces the policy minimum (fewer
@@ -155,14 +161,15 @@ def _variant_population(name: str, v: dict[str, Any]) -> str:
 
 
 def _check_variant_authors(name: str, fp: Any, population: str) -> None:
-    n = len(set(fp.cal_half.author_a) | set(fp.cal_half.author_b))
+    cal = by_unit(fp.cal_half)  # people (split units), not addresses
+    n = len(set(cal.author_a) | set(cal.author_b))
     if not population.endswith(f", {n} authors"):
         raise SystemExit(f"{name}: refit calibration half has {n} authors, label says otherwise")
 
 
 def _tables(fp: Any, reg: str, population: str, reference: str, min_q: int) -> Any:
     return condition_tables(
-        pd.read_parquet(RUNS / reference / "predictions.parquet"),
+        by_unit(pd.read_parquet(RUNS / reference / "predictions.parquet")),
         support_log10_lr=fp.policy.support_log10_lr,
         inconsistent_log10_lr=fp.policy.inconsistent_log10_lr,
         min_questioned_messages=min_q,
@@ -251,6 +258,14 @@ def topic_warning_tables(paths: list[Path]) -> dict[str, dict[str, Any]]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/models"))
+    ap.add_argument(
+        "--with-candidate",
+        action="append",
+        default=[],
+        choices=sorted(VARIANTS),
+        help="include a declared-only candidate route (not frozen); default: none, which "
+        "reproduces the deployed profile byte for byte",
+    )
     a = ap.parse_args()
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
@@ -313,7 +328,10 @@ def main() -> None:
             "topic_warning": topic.get(reg),
             "bands": meta_bands,
         }
-    for reg, v in VARIANTS.items():
+    for reg in sorted(set(a.with_candidate)):
+        v = VARIANTS[reg]
+        if json.loads(Path(v["validation"]).read_text()).get("passes") is not True:
+            raise SystemExit(f"{reg}: per-cell validation {v['validation']} does not pass")
         population = _variant_population(reg, v)
         fp = fit_policy(
             RUNS / v["train"], RUNS / v["val"], ["E2"], population=population, **POLICY_KW

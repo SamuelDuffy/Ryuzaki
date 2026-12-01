@@ -168,9 +168,9 @@ def main() -> None:
     ap.add_argument("--n-known", type=int, default=20)
     ap.add_argument("--n-questioned", type=int, default=10)
     ap.add_argument(
-        "--fusion-run", type=Path, default=RUNS / "w6_asf_luar_q5_slicemax_auth-fb143e7b"
+        "--fusion-run", type=Path, default=RUNS / "w6_asf_luar_q5_slicemax_auth-423c2dd4"
     )
-    ap.add_argument("--val-run", type=Path, default=RUNS / "w6_asf_val-6e34fec6-fda8d9ec")
+    ap.add_argument("--val-run", type=Path, default=RUNS / "w6_asf_val-6e34fec6-6a18eaf7")
     ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
     a = ap.parse_args()
     lr_check = validated_lr_check(a.candidate, a.fusion_run, a.val_run)

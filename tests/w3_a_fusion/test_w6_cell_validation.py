@@ -67,3 +67,54 @@ def test_cells_split_negative_sets_and_apply_rule() -> None:
     assert by[(25, "negative_same_topic")]["passes_false_supports_rule"] is True
     assert by[(25, "all")]["same_author"]["true_supports"]["value"] == 1.0
     assert by[(25, "all")]["n_authors"] == 30
+
+
+def _all_cells(n: int = 30) -> pd.DataFrame:
+    """Every predeclared cell (10x5, 10x10, 25x5, 25x25), clean separation."""
+    parts = []
+    for k, q in W6.EXPECTED_CELLS:
+        f = (
+            _frame()
+            .query("messages_per_side == @k")
+            .assign(
+                questioned_size=np.nan if q == k else q,
+                score=lambda d: np.where(d.label == 1, 2.0, -2.0),
+            )
+        )
+        parts.append(f.head(3 * n))
+    return pd.concat(parts, ignore_index=True)
+
+
+def test_verdict_passes_only_with_every_cell() -> None:
+    rows = W6.cell_rows(_all_cells(), support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    v = W6.verdict(rows)
+    assert v["status"] == "pass" and v["passes"] is True
+    assert not v["missing"] and not v["insufficient"] and not v["failed"]
+
+
+def test_empty_predictions_do_not_pass() -> None:
+    empty = _frame().iloc[:0]
+    rows = W6.cell_rows(empty, support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    assert rows == []
+    v = W6.verdict(rows)
+    assert v["passes"] is False and v["status"] == "unavailable"
+    assert len(v["missing"]) == len(W6.EXPECTED_CELLS) * len(W6.NEG_SETS)
+
+
+def test_missing_cell_is_unavailable() -> None:
+    # _frame has only symmetric cells (10x10, 25x25): 10x5 and 25x5 are missing
+    rows = W6.cell_rows(_frame(), support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    clean = [r for r in rows if r["known"] == 25]  # the 10x10 cell fails the rule; drop it
+    v = W6.verdict(clean)
+    assert v["passes"] is False and v["status"] == "unavailable"
+    assert "10x5|all" in v["missing"] and "10x10|negative_same_topic" in v["missing"]
+
+
+def test_thin_cell_is_unavailable_and_a_failure_wins() -> None:
+    thin = _all_cells(n=5)  # 5 pairs per side per cell < MIN_PAIRS
+    rows = W6.cell_rows(thin, support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    assert {r["status"] for r in rows} == {"unavailable"}
+    assert W6.verdict(rows)["status"] == "unavailable"
+    full = W6.cell_rows(_all_cells(), support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    full[0] = {**full[0], "status": "fail"}
+    assert W6.verdict(full)["status"] == "fail"

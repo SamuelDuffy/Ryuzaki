@@ -30,7 +30,12 @@ from textstyle_core.decision import (
 )
 from textstyle_core.fusion import LogisticFusion
 
-from textstyle_eval.artifacts.compute import PREDICTION_COLUMNS, compute_all
+from textstyle_eval.artifacts.compute import (
+    PREDICTION_COLUMNS,
+    UNIT_COLUMNS,
+    by_unit,
+    compute_all,
+)
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
 
 FUSION_VERSION = "1"
@@ -41,7 +46,7 @@ def _wide(preds: pd.DataFrame, comps: Sequence[str]) -> pd.DataFrame:
     meta = meta[
         [
             c
-            for c in PREDICTION_COLUMNS
+            for c in (*PREDICTION_COLUMNS, *(u for u in UNIT_COLUMNS if u in meta.columns))
             if c not in ("comparator", "pair_id", "raw_score", "score", "score_semantics")
         ]
     ]
@@ -57,9 +62,12 @@ def _author_half(author: str, salt: str) -> int:
 
 
 def _split_val(wide: pd.DataFrame, salt: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Pairs whose two authors fall in different halves are dropped (author-disjoint halves)."""
-    ha = wide["author_a"].map(lambda a: _author_half(a, salt))
-    hb = wide["author_b"].map(lambda a: _author_half(a, salt))
+    """Pairs whose two authors fall in different halves are dropped (author-disjoint halves).
+    With split units (one person's several addresses) the unit is hashed, so a person's
+    addresses all land in the same half (audit 2026-12-01)."""
+    units = by_unit(wide)
+    ha = units["author_a"].map(lambda a: _author_half(a, salt))
+    hb = units["author_b"].map(lambda a: _author_half(a, salt))
     return wide[(ha == 0) & (hb == 0)], wide[(ha == 1) & (hb == 1)]
 
 
@@ -156,7 +164,8 @@ def fit_policy(
         # Extra calibration pairs from other non-test runs (e.g. the target genre's TRAIN
         # authors when fusion is fitted on another dataset). Their authors must never appear
         # in the evaluation half (author-disjoint splits guarantee it; checked here).
-        ev_authors = set(eval_half["author_a"]) | set(eval_half["author_b"])
+        ev_units = by_unit(eval_half)
+        ev_authors = set(ev_units["author_a"]) | set(ev_units["author_b"])
         extra = []
         for run in extra_cal_runs:
             ex = pd.read_parquet(run / "predictions.parquet")
@@ -165,7 +174,8 @@ def fit_policy(
             if known_sizes:
                 ex = ex[ex["messages_per_side"].astype(int).isin(known_sizes)]
             wex = _wide(ex, comps)
-            if (set(wex["author_a"]) | set(wex["author_b"])) & ev_authors:
+            ux = by_unit(wex)
+            if (set(ux["author_a"]) | set(ux["author_b"])) & ev_authors:
                 raise ValueError(f"{run.name}: shares authors with the evaluation half")
             extra.append(wex)
         cal_half = pd.concat([cal_half, *extra])
@@ -174,8 +184,9 @@ def fit_policy(
     llr_cal = cal.log10_lr(s_cal)
     cal_slices: dict[str, Any] | None = None
     # authors only for the author-counted rule, so earlier runs stay byte-identical
+    cal_units = by_unit(cal_half)  # people, not addresses, when split units are recorded
     cal_authors = (
-        (cal_half["author_a"].to_numpy(), cal_half["author_b"].to_numpy())
+        (cal_units["author_a"].to_numpy(), cal_units["author_b"].to_numpy())
         if threshold_rank == "conformal_authors"
         else None
     )
@@ -297,11 +308,12 @@ def run_fusion(
 
     def table(df: pd.DataFrame) -> dict[str, Any]:
         pos, neg = df[df.label == 1], df[df.label == 0]
+        units = by_unit(df)
         out: dict[str, Any] = {
             "n_pairs": len(df),
             "n_pos": len(pos),
             "n_neg": len(neg),
-            "n_authors": len(set(df.author_a) | set(df.author_b)),
+            "n_authors": len(set(units.author_a) | set(units.author_b)),
         }
         for d in ("SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"):
             out[f"pos_{d}"] = int((pos.decision == d).sum())
@@ -359,7 +371,7 @@ def run_fusion(
         raw_score=llr_eval,
         score=llr_eval,
         score_semantics="calibrated_log10_likelihood_ratio",
-    )[list(PREDICTION_COLUMNS)]
+    )[[*PREDICTION_COLUMNS, *(c for c in UNIT_COLUMNS if c in eval_df.columns)]]
     preds.to_parquet(out / "predictions.parquet", index=False)
     metrics, curves, slices = compute_all(
         preds,
@@ -426,7 +438,9 @@ def run_fusion(
                 "population": population,
                 "n_same": cal.n_same,
                 "n_diff": cal.n_diff,
-                "n_cal_authors": len(set(cal_half.author_a) | set(cal_half.author_b)),
+                "n_cal_authors": len(
+                    set(by_unit(cal_half).author_a) | set(by_unit(cal_half).author_b)
+                ),
             },
             "thresholds": {
                 "support_log10_lr": sup,

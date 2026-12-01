@@ -35,6 +35,7 @@ from typing import Any, cast
 import numpy as np
 import pandas as pd
 from textstyle_api.scoring_wiring import choose_route
+from textstyle_eval.artifacts.compute import by_unit
 from textstyle_eval.artifacts.io import write_json
 from textstyle_eval.case_validation import condition_tables
 from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, tpr_at_fpr
@@ -43,6 +44,41 @@ N_RESAMPLES = 1000
 SEED = 0
 MAX_FALSE_SUPPORTS = 0.05  # predeclared: point estimate, every cell, both negative sets
 NEG_SETS = ("all", "negative_same_topic")
+# Predeclared W6 size cells (known x questioned; docs/notes/W6.md). Every cell must be present
+# for BOTH negative sets with enough pairs, or the verdict is not a pass (audit 2026-12-01:
+# all() over zero generated rows passed).
+EXPECTED_CELLS = ((10, 5), (10, 10), (25, 5), (25, 25))
+MIN_PAIRS = 20  # per side (same-author, different-author) per row: min_slice_pos/neg of the recipe
+
+
+def verdict(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """PASS only if every predeclared (cell, negative set) row exists, has >= MIN_PAIRS pairs
+    on each side and meets the rule. Missing or thin evidence -> UNAVAILABLE, never a pass."""
+    by = {(r["known"], r["questioned"], r["negatives"]): r for r in rows}
+    missing = [
+        f"{k}x{q}|{neg}" for k, q in EXPECTED_CELLS for neg in NEG_SETS if (k, q, neg) not in by
+    ]
+    expected = [by[(k, q, n)] for k, q in EXPECTED_CELLS for n in NEG_SETS if (k, q, n) in by]
+    thin = [
+        f"{r['known']}x{r['questioned']}|{r['negatives']}"
+        for r in expected
+        if r["status"] == "unavailable"
+    ]
+    failed = [
+        f"{r['known']}x{r['questioned']}|{r['negatives']}"
+        for r in expected
+        if r["status"] == "fail"
+    ]
+    status = "fail" if failed else "unavailable" if (missing or thin) else "pass"
+    return {
+        "status": status,
+        "passes": status == "pass",
+        "expected_cells": [f"{k}x{q}" for k, q in EXPECTED_CELLS],
+        "min_pairs_per_side": MIN_PAIRS,
+        "missing": missing,
+        "insufficient": thin,
+        "failed": failed,
+    }
 
 
 def _tpr_at_fpr(g: pd.DataFrame) -> dict[str, Any]:
@@ -66,6 +102,7 @@ def cell_rows(
     """One row per (known, questioned) cell and negative set. ``df`` holds the evaluation half
     with ``score`` = calibrated log10 LR, ``label``, ``stratum``, authors and sizes."""
     rows: list[dict[str, Any]] = []
+    df = by_unit(df)  # count and resample people (split units), not addresses
     for neg in NEG_SETS:
         sub = df if neg == "all" else df[(df.label == 1) | (df.stratum == neg)]
         tables = condition_tables(
@@ -82,6 +119,11 @@ def cell_rows(
             k, q = t["condition_known_messages"], t["condition_questioned_messages"]
             g = sub[(sub.messages_per_side.astype(int) == k) & (q_all == q)]
             fs = t["different_author"]["supports"]
+            rule = fs["value"] is not None and fs["value"] <= MAX_FALSE_SUPPORTS
+            enough = (
+                t["same_author"]["n_pairs"] >= MIN_PAIRS
+                and t["different_author"]["n_pairs"] >= MIN_PAIRS
+            )
             rows.append(
                 {
                     "known": k,
@@ -101,8 +143,8 @@ def cell_rows(
                     },
                     "tpr_at_fpr_0_05": _tpr_at_fpr(g),
                     "cllr": t["cllr"],
-                    "passes_false_supports_rule": fs["value"] is not None
-                    and fs["value"] <= MAX_FALSE_SUPPORTS,
+                    "passes_false_supports_rule": rule,
+                    "status": ("pass" if rule else "fail") if enough else "unavailable",
                 }
             )
     return rows
@@ -112,7 +154,7 @@ def sealed_cells(
     pred: pd.DataFrame, pol: dict[str, Any], label: str
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """Per-cell rows for raw predictions scored through the profile route the API takes."""
-    df = pred[(pred.comparator == "E2") & pred.raw_score.notna()].copy()
+    df = by_unit(pred[(pred.comparator == "E2") & pred.raw_score.notna()]).copy()
     k = df.messages_per_side.astype(int)
     q = df.questioned_size.fillna(df.messages_per_side).astype(int)
     routes = [choose_route(pol, int(a), int(b)) for a, b in zip(k, q, strict=True)]
@@ -169,11 +211,13 @@ def _sealed_main(args: argparse.Namespace) -> None:
         "register": args.register,
         **info,
         "rule": f"false SUPPORTS <= {MAX_FALSE_SUPPORTS} (point estimate) in every cell, "
-        "all negatives and same-project negatives",
+        "all negatives and same-project negatives; every predeclared cell required with "
+        f">= {MIN_PAIRS} pairs per side (else unavailable)",
         "bootstrap": {"method": "author-grouped vertex", "B": N_RESAMPLES, "seed": SEED},
         "cells": rows,
     }
-    report["passes"] = all(r["passes_false_supports_rule"] for r in rows)
+    report["verdict"] = verdict(rows)
+    report["passes"] = report["verdict"]["passes"]
     h = hashlib.sha256(json.dumps(report, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = args.out / f"w6_sealed_cells-{h}"
     dest.mkdir(parents=True, exist_ok=True)
@@ -214,9 +258,10 @@ def main() -> None:
             "support_log10_lr": th["support_log10_lr"],
             "inconsistent_log10_lr": th["inconsistent_log10_lr"],
         },
-        "n_authors_evaluation_half": len(set(ev.author_a) | set(ev.author_b)),
+        "n_authors_evaluation_half": len(set(by_unit(ev).author_a) | set(by_unit(ev).author_b)),
         "rule": f"false SUPPORTS <= {MAX_FALSE_SUPPORTS} (point estimate) in every cell, "
-        "all negatives and same-project negatives",
+        "all negatives and same-project negatives; every predeclared cell required with "
+        f">= {MIN_PAIRS} pairs per side (else unavailable)",
         "bootstrap": {"method": "author-grouped vertex", "B": N_RESAMPLES, "seed": SEED},
         "cells": cell_rows(
             ev,
@@ -226,7 +271,8 @@ def main() -> None:
             label=args.fusion_run.name,
         ),
     }
-    report["passes"] = all(r["passes_false_supports_rule"] for r in report["cells"])
+    report["verdict"] = verdict(report["cells"])
+    report["passes"] = report["verdict"]["passes"]
     if args.profile is not None:
         report["comparison"] = _compare(ev, args.val_run, args.profile, args.compare_register)
     h = hashlib.sha256(json.dumps(report, sort_keys=True, default=str).encode()).hexdigest()[:8]
