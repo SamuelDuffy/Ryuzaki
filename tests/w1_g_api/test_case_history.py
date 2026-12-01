@@ -25,7 +25,7 @@ CHAT = make_chat({"Alpha Synth": 48, "Beta Synth": 48}, words=f"synthetic line {
 PLAN_FILES = {"chat.txt": ["Alpha Synth", "Beta Synth"]}
 
 
-def _fake_extractor(request: str, files: list[str]) -> dict[str, Any]:
+def _fake_extractor(request: str, files: dict[str, list[str]]) -> dict[str, Any]:
     return {"intent": "compare", "names": ["Alpha Synth", "Beta Synth"], "files": []}
 
 

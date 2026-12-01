@@ -2,9 +2,11 @@
 
     ~/.local/mlx-venv/bin/python -I agent/server.py [--port 8765] [--model 7b]
 
-Binds to 127.0.0.1 only. POST /extract {"request": str, "files": [file names]} returns
-{"extraction": {...}} - the model's reading of the request (intent, names as typed, known /
-questioned, files). It never resolves names, chooses actions or runs anything: the API
+Binds to 127.0.0.1 only. POST /extract {"request": str, "files": {file name: [account names]}}
+returns {"extraction": {...}} - the model's reading of the request (intent, scope, names as typed,
+known / questioned as a name or a case file name, files; schema in
+textstyle_api.agent_tools.EXTRACT_SCHEMA). The model sees account names only, never message
+text. It never resolves names, chooses actions or runs anything: the API
 (textstyle_api.agent_tools.resolve + validate) does that deterministically, and the examiner
 approves the plan. POST /describe {"facts": {...}} returns {"sentence": str}: one sentence about a
 case file written from its facts only (format, counts, dates, kind of writing; no names, no
@@ -178,9 +180,9 @@ class Extractor:
         except (ValueError, json.JSONDecodeError):
             return {}
 
-    def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
-        user = f"Files in the case: {sorted(files)}\nRequest: {request}"
-        out = self._chat(tools.EXTRACT_PROMPT, user, max_tokens=200)
+    def __call__(self, request: str, files: dict[str, list[str]]) -> dict[str, Any]:
+        user = tools.extract_user(request, files)
+        out = self._chat(tools.EXTRACT_PROMPT, user, max_tokens=300)
         try:
             ext = tools.parse(out)
         except (ValueError, json.JSONDecodeError):
@@ -277,19 +279,24 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(min(n, 64_000)))
-                req, files = body["request"], body.get("files", [])
+                req, files = body["request"], body.get("files", {})
+                if isinstance(files, list):  # older clients: file names only
+                    files = {str(f): [] for f in files}
                 if (
                     not isinstance(req, str)
-                    or not isinstance(files, list)
+                    or not isinstance(files, dict)
+                    or not all(isinstance(v, list) for v in files.values())
                     or len(req) > MAX_REQUEST_CHARS
                 ):
                     raise ValueError
-            except (ValueError, KeyError, json.JSONDecodeError):
-                self._send(400, {"error": "expected {request: str (<= 2000 chars), files: [str]}"})
+            except (ValueError, KeyError, AttributeError, json.JSONDecodeError):
+                self._send(
+                    400,
+                    {"error": "expected {request: str (<= 2000 chars), files: {file: [accounts]}}"},
+                )
                 return
-            self._send(
-                200, {"extraction": extract(req, [str(f) for f in files]), "model": extract.name}
-            )
+            structure = {str(f): [str(a) for a in accs] for f, accs in files.items()}
+            self._send(200, {"extraction": extract(req, structure), "model": extract.name})
 
         def log_message(self, format: str, *args: Any) -> None:
             return  # never log request text

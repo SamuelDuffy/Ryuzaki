@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from .agent_plan import AGENT_ENV
+from .agent_tools import shared_or_bot as _shared_or_bot
 from .cases import Store
 from .errors import ApiError, error_responses, not_found
 from .transport import (
@@ -235,24 +236,6 @@ def _gap_days(k: ReviewSide, q: ReviewSide) -> int | None:
     if q1 < k0:
         return (k0 - q1).days
     return 0
-
-
-_ROLE = re.compile(
-    r"^(?:no-?reply|do-?not-?reply|admin|administrator|support|info|team|help|helpdesk|sales"
-    r"|office|contact|service|notifications?|alerts?|system|mailer-daemon|postmaster|webmaster"
-    r"|newsletter|updates?)$",
-    re.IGNORECASE,
-)
-_BOT = re.compile(r"(?:^|[\s._\-\[(])bot(?:$|[\s._\-\d\])])|[a-z]Bot$|\[bot\]", re.IGNORECASE)
-
-
-def _shared_or_bot(name: str) -> str | None:
-    local = name.split("@", 1)[0] if "@" in name else name
-    if _BOT.search(local) or (local != name and _BOT.search(name)):
-        return "looks like a bot"
-    if _ROLE.match(local.strip()):
-        return "looks like a shared or role account"
-    return None
 
 
 def _stem(name: str) -> str:

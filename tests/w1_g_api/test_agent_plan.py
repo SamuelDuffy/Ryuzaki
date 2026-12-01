@@ -11,7 +11,7 @@ FILES = {"general.json": ["Bob", "Sally", "Ines R", "Ines T"], "memes.json": ["B
 
 
 def _client(extraction: dict[str, Any] | Exception) -> TestClient:
-    def fake(request: str, files: list[str]) -> dict[str, Any]:
+    def fake(request: str, files: dict[str, list[str]]) -> dict[str, Any]:
         if isinstance(extraction, Exception):
             raise extraction
         return extraction

@@ -248,6 +248,9 @@ ASK_KINDS = (
     ("Which accounts should be treated as one", "alias_not_two_names"),
     ("What would you like", "intent_unclear"),
     ("rephrase", "invalid_call"),
+    ("is not an account in", "side_name_not_in_file"),
+    ("has several accounts", "side_file_several_accounts"),
+    ("has no person account", "side_file_no_person"),
 )
 
 

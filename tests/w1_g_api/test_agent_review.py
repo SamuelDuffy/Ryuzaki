@@ -430,7 +430,7 @@ def test_agent_server_review_route_with_a_fake_model() -> None:
         def review(self, warnings: list[dict[str, Any]]) -> dict[str, Any]:
             return {"order": [w["id"] for w in reversed(warnings)]}
 
-        def __call__(self, request: str, files: list[str]) -> dict[str, Any]:
+        def __call__(self, request: str, files: dict[str, list[str]]) -> dict[str, Any]:
             return {"intent": "unclear"}
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), mod.make_handler(Fake()))
