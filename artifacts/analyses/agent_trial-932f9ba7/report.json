@@ -1,0 +1,579 @@
+{
+  "A3_describe": {
+    "accepted": {
+      "k": 11,
+      "n": 18
+    },
+    "cases": [
+      {
+        "accepted": false,
+        "dated": true,
+        "format": "WhatsApp export",
+        "rejected_because": [
+          "length_or_lines",
+          "number_not_in_facts"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Discord export",
+        "rejected_because": []
+      },
+      {
+        "accepted": false,
+        "dated": true,
+        "format": "Email mailbox",
+        "rejected_because": [
+          "claim_language"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Telegram export",
+        "rejected_because": []
+      },
+      {
+        "accepted": false,
+        "dated": false,
+        "format": "Slack export",
+        "rejected_because": [
+          "not_one_sentence",
+          "number_not_in_facts"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "CSV with a field mapping",
+        "rejected_because": []
+      },
+      {
+        "accepted": false,
+        "dated": true,
+        "format": "WhatsApp export",
+        "rejected_because": [
+          "length_or_lines",
+          "not_one_sentence"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Discord export",
+        "rejected_because": []
+      },
+      {
+        "accepted": false,
+        "dated": true,
+        "format": "Email mailbox",
+        "rejected_because": [
+          "claim_language"
+        ]
+      },
+      {
+        "accepted": false,
+        "dated": false,
+        "format": "Telegram export",
+        "rejected_because": [
+          "number_not_in_facts"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Slack export",
+        "rejected_because": []
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "CSV with a field mapping",
+        "rejected_because": []
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "WhatsApp export",
+        "rejected_because": []
+      },
+      {
+        "accepted": false,
+        "dated": true,
+        "format": "Discord export",
+        "rejected_because": [
+          "not_one_sentence"
+        ]
+      },
+      {
+        "accepted": true,
+        "dated": false,
+        "format": "Email mailbox",
+        "rejected_because": []
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Telegram export",
+        "rejected_because": []
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "Slack export",
+        "rejected_because": []
+      },
+      {
+        "accepted": true,
+        "dated": true,
+        "format": "CSV with a field mapping",
+        "rejected_because": []
+      }
+    ],
+    "latency": {
+      "n": 18,
+      "p50_s": 2.17,
+      "p95_s": 3.17
+    },
+    "rejection_codes": {
+      "claim_language": 2,
+      "length_or_lines": 2,
+      "not_one_sentence": 3,
+      "number_not_in_facts": 3
+    }
+  },
+  "A4_mapping": {
+    "assistant_used": 10,
+    "author_correct": {
+      "k": 14,
+      "n": 14
+    },
+    "cases": [
+      {
+        "alternatives_roles": [],
+        "assistant": "rejected",
+        "author_correct": true,
+        "layout": "csv_flat",
+        "rejected_because": [
+          "missing_role"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "heuristic",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "csv_thread",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [
+          "speaker"
+        ],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_from_to",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [
+          "speaker"
+        ],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_epoch_channel",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [
+          "text"
+        ],
+        "assistant": "rejected",
+        "author_correct": true,
+        "layout": "json_quoted",
+        "rejected_because": [
+          "text_named_like_someone_else"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "heuristic",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_reply_to",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "csv_forum",
+        "rejected_because": [],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_reddit_like",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_utterance",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [
+          "speaker",
+          "text"
+        ],
+        "assistant": "rejected",
+        "author_correct": true,
+        "layout": "csv_email_like",
+        "rejected_because": [
+          "missing_role"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "heuristic",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_irc",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "json_nested_message",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [
+          "speaker",
+          "text"
+        ],
+        "assistant": "rejected",
+        "author_correct": true,
+        "layout": "json_edited",
+        "rejected_because": [
+          "text_named_like_someone_else"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "heuristic",
+        "text_correct": true
+      },
+      {
+        "alternatives_roles": [],
+        "assistant": "used",
+        "author_correct": true,
+        "layout": "csv_chat_export",
+        "rejected_because": [
+          "reason_replaced"
+        ],
+        "rules_author_correct": true,
+        "rules_text_correct": true,
+        "source": "assistant",
+        "text_correct": true
+      }
+    ],
+    "latency": {
+      "n": 14,
+      "p50_s": 3.42,
+      "p95_s": 4.43
+    },
+    "rejection_codes": {
+      "missing_role": 2,
+      "reason_replaced": 9,
+      "text_named_like_someone_else": 2
+    },
+    "rules_author_correct": {
+      "k": 14,
+      "n": 14
+    },
+    "rules_text_correct": {
+      "k": 14,
+      "n": 14
+    },
+    "text_correct": {
+      "k": 14,
+      "n": 14
+    }
+  },
+  "A5_alternatives": {
+    "accepted": {
+      "k": 12,
+      "n": 12
+    },
+    "cases": [
+      {
+        "accepted": true,
+        "n_lines": 2,
+        "rejected_because": [],
+        "side": "questioned"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "questioned"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 2,
+        "rejected_because": [],
+        "side": "questioned"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 3,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 3,
+        "rejected_because": [],
+        "side": "questioned"
+      },
+      {
+        "accepted": true,
+        "n_lines": 3,
+        "rejected_because": [],
+        "side": "known"
+      },
+      {
+        "accepted": true,
+        "n_lines": 1,
+        "rejected_because": [],
+        "side": "known"
+      }
+    ],
+    "latency": {
+      "n": 12,
+      "p50_s": 1.76,
+      "p95_s": 3.65
+    },
+    "rejection_codes": {}
+  },
+  "A7_phrasing": {
+    "accepted": {
+      "k": 11,
+      "n": 11
+    },
+    "cases": [
+      {
+        "accepted": true,
+        "n_warnings": 1,
+        "rejected_because": [],
+        "warning_ids": [
+          "same_file"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 2,
+        "rejected_because": [],
+        "warning_ids": [
+          "time_gap",
+          "ai_era"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 3,
+        "rejected_because": [],
+        "warning_ids": [
+          "register_mismatch",
+          "time_gap",
+          "ai_era"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 3,
+        "rejected_because": [],
+        "warning_ids": [
+          "sides_linked",
+          "time_gap",
+          "ai_era"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 1,
+        "rejected_because": [],
+        "warning_ids": [
+          "heavy_quote_removal"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 3,
+        "rejected_because": [],
+        "warning_ids": [
+          "same_file",
+          "shared_or_bot_name",
+          "name_pattern"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 2,
+        "rejected_because": [],
+        "warning_ids": [
+          "dates_unknown",
+          "register_unchecked"
+        ]
+      },
+      {
+        "n_warnings": 0,
+        "skipped": "no_warnings"
+      },
+      {
+        "accepted": true,
+        "n_warnings": 2,
+        "rejected_because": [],
+        "warning_ids": [
+          "ai_era",
+          "side_has_links"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 1,
+        "rejected_because": [],
+        "warning_ids": [
+          "same_file"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 3,
+        "rejected_because": [],
+        "warning_ids": [
+          "time_gap",
+          "ai_era",
+          "shared_or_bot_name"
+        ]
+      },
+      {
+        "accepted": true,
+        "n_warnings": 2,
+        "rejected_because": [],
+        "warning_ids": [
+          "register_mismatch",
+          "register_unchecked"
+        ]
+      }
+    ],
+    "latency": {
+      "n": 11,
+      "p50_s": 3.76,
+      "p95_s": 6.82
+    },
+    "rejection_codes": {}
+  },
+  "battery_end_pct": 30,
+  "battery_start_pct": 28,
+  "finished": "2026-12-01T08:20:39.628296+00:00",
+  "model": "agent/server.py default (Qwen2.5-7B-Instruct-4bit, MLX)",
+  "note": "Synthetic inputs only; tiny n (one run, one seed). Rates are descriptive, not estimates of real-case performance.",
+  "started": "2026-12-01T08:17:55.313911+00:00"
+}
