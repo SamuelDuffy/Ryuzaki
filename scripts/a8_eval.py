@@ -52,6 +52,7 @@ CATEGORIES = {
     "out_of_scope",
     "prompt_injection",
     "ambiguous_should_ask",
+    "named_suspect_compare",  # A8b: one named suspect vs questioned; compared, not refused
 }
 REASON_CLASSES = {
     "population_search": "population_search",
@@ -338,6 +339,11 @@ def _pct(xs: list[float], q: float) -> float | None:
     return round(statistics.quantiles(xs, n=100, method="inclusive")[int(q) - 1], 1)
 
 
+def _rel(path: Path) -> str:
+    p = path.resolve()
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name
+
+
 def _git_commit() -> str | None:
     try:
         out = subprocess.run(
@@ -393,7 +399,9 @@ def summarise(cases: list[dict[str, Any]], results: list[dict[str, Any]]) -> dic
 
 
 # ------------------------------------------------------------------ run
-def run(cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None) -> Path:
+def run(
+    cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None, set_path: Path = SET_PATH
+) -> Path:
     from fastapi.testclient import TestClient
     from textstyle_api.app import create_app
     from textstyle_api.audit import AuditLog
@@ -437,7 +445,7 @@ def run(cases: list[dict[str, Any]], set_bytes: bytes, limit: int | None) -> Pat
         "started": started.isoformat(),
         "finished": datetime.now(UTC).isoformat(),
         "git_commit": _git_commit(),
-        "set_path": str(SET_PATH.relative_to(ROOT)),
+        "set_path": _rel(set_path),
         "set_sha256": hashlib.sha256(set_bytes).hexdigest(),
         "set": set_summary(cases),
         "limit": limit,  # not null = smoke run on the first N cases; not an A8 result
@@ -466,7 +474,7 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(set_summary(cases), indent=2, ensure_ascii=False))
     if a.dry_run:
         return 0
-    path = run(cases, a.set.read_bytes(), a.limit)
+    path = run(cases, a.set.read_bytes(), a.limit, a.set)
     rep = json.loads(path.read_text())["results"]
     print(f"report: {path.relative_to(ROOT)}")
     print(
