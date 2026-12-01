@@ -169,6 +169,20 @@ def _allowed_months(f: FileFacts) -> set[str]:
     }
 
 
+_FENCE = re.compile(r"^```[A-Za-z]*[ \t]*\n(.*?)\n?```$", re.DOTALL)
+
+
+def clean_sentence(out: str) -> str:
+    """The model's reply without harmless wrapping: surrounding whitespace, one code fence
+    (```...```), and surrounding backticks or straight / curly double quotes. Nothing inside
+    the sentence is changed; `check_sentence` then checks it in full."""
+    s = out.strip()
+    fenced = _FENCE.match(s)
+    if fenced:
+        s = fenced.group(1).strip()
+    return s.strip('`"“”').strip()
+
+
 def check_sentence(text: str, facts: FileFacts) -> list[str]:
     """Reason codes the sentence fails (empty = accepted). Deterministic, no model."""
     problems: list[str] = []
@@ -234,7 +248,7 @@ def describe(
         out = model(body.facts.model_dump(mode="json"))
     except Exception:  # optional infrastructure; fail closed
         raise ApiError(503, "agent_unavailable", "The local agent did not answer.") from None
-    sentence = out.strip().strip('"').strip()
+    sentence = clean_sentence(out)
     problems = check_sentence(sentence, body.facts)
     if problems:
         return DescribeResponse(

@@ -98,27 +98,56 @@ class MappingProposalResponse(BaseModel):
     )
 
 
+def reason_problem(text: object) -> str | None:
+    """Why a reason fails (a code, never the text), or None when it passes. A reason is one
+    short line with no claim language (same word list as /v1/describe). Surrounding whitespace
+    is ignored; the word check is never relaxed."""
+    if not isinstance(text, str) or not text.strip():
+        return "missing"
+    s = text.strip()
+    if len(s) > MAX_REASON_CHARS:
+        return "too_long"
+    if "\n" in s:
+        return "lines"
+    if BANNED.search(s):
+        return "claim_language"
+    return None
+
+
 def check_reason(text: object) -> bool:
-    """A reason is one short line with no claim language (same word list as /v1/describe)."""
-    return (
-        isinstance(text, str)
-        and 0 < len(text.strip()) <= MAX_REASON_CHARS
-        and "\n" not in text
-        and not BANNED.search(text)
-    )
+    return reason_problem(text) is None
+
+
+def _key(k: object) -> str:
+    return str(k).strip().lower()
 
 
 def read_proposal(raw: dict[str, Any]) -> tuple[dict[str, str], dict[str, object]]:
     """The model's answer -> (role -> path, role -> reason). Accepts {"role": {"field", "reason"}}
-    or {"role": "path"}; anything else for a role is ignored (and then fails the checks)."""
+    or {"role": "path"}; anything else for a role is ignored (and then fails the checks).
+
+    Tolerated format variations (the values are still checked as usual): role and inner keys in
+    any case ("Speaker", "Field"), "path" in place of "field" (the structure calls fields
+    paths), and the whole answer wrapped in one outer object ({"mapping": {...}}). Field paths
+    are never changed: a path in the wrong case fails `check_mapping`."""
+    if len(raw) == 1 and not any(_key(k) in ROLES for k in raw):
+        (inner,) = raw.values()
+        if isinstance(inner, dict):
+            raw = inner
     mapping: dict[str, str] = {}
     reasons: dict[str, object] = {}
-    for role, value in raw.items():
-        if isinstance(value, dict) and isinstance(value.get("field"), str):
-            mapping[str(role)] = value["field"]
-            reasons[str(role)] = value.get("reason")
+    for key, value in raw.items():
+        role = _key(key)
+        if role in mapping:  # the same role twice ("text" and "Text"): keep both, so it fails
+            role = str(key)
+        if isinstance(value, dict):
+            inner_keys = {_key(k): v for k, v in value.items()}
+            field = inner_keys.get("field", inner_keys.get("path"))
+            if isinstance(field, str) and field:
+                mapping[role] = field
+                reasons[role] = inner_keys.get("reason")
         elif isinstance(value, str) and value:
-            mapping[str(role)] = value
+            mapping[role] = value
     return mapping, reasons
 
 

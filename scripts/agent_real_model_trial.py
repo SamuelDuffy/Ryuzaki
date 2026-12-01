@@ -37,8 +37,13 @@ from textstyle_api.agent_alternatives import (
     alternatives_phraser_from_env,
     apply_alternatives_phrasing,
 )
-from textstyle_api.agent_describe import FileFacts, check_sentence, describer_from_env
-from textstyle_api.agent_mapping import mapper_from_env, propose
+from textstyle_api.agent_describe import (
+    FileFacts,
+    check_sentence,
+    clean_sentence,
+    describer_from_env,
+)
+from textstyle_api.agent_mapping import mapper_from_env, propose, read_proposal, reason_problem
 from textstyle_api.agent_review import (
     PlanReviewRequest,
     ReviewLink,
@@ -48,7 +53,7 @@ from textstyle_api.agent_review import (
     phraser_from_env,
     review,
 )
-from textstyle_api.field_mapping import file_structure
+from textstyle_api.field_mapping import ROLES, file_structure
 
 ROOT = Path(__file__).resolve().parents[1]
 RNG = random.Random(20261130)
@@ -508,6 +513,21 @@ def alternatives_cases(n: int) -> list[tuple[str, list[AlternativeLine]]]:
 
 
 # ------------------------------------------------------------------ run
+def proposal_shape(raw: dict[str, Any]) -> dict[str, Any]:
+    """What the model's mapping reply looked like, as codes and counts only (no paths, no
+    reasons): an empty reply (also what the server sends when it could not parse one), the
+    roles read from it, how many other keys it had, and why each reason failed."""
+    mapping, reasons = read_proposal(raw)
+    return {
+        "reply_empty": not raw,
+        "roles_read": sorted(r for r in mapping if r in ROLES),
+        "n_other_keys": sum(r not in ROLES for r in mapping),
+        "reason_problems": {
+            r: p for r in sorted(mapping) if r in ROLES and (p := reason_problem(reasons.get(r)))
+        },
+    }
+
+
 def timed(fn: Any, *args: Any) -> tuple[Any, float]:
     t0 = time.perf_counter()
     try:
@@ -547,7 +567,16 @@ def main() -> None:
         data, author, text = layout_rows(kind)
         s = file_structure(data, max_bytes=10_000_000)
         heur = propose(s, None)
-        res, dt = timed(propose, s, mapper)
+        raw_seen: list[dict[str, Any]] = []
+
+        def recording(
+            structure: dict[str, Any], seen: list[dict[str, Any]] = raw_seen, call: Any = mapper
+        ) -> dict[str, Any]:
+            out: dict[str, Any] = call(structure)
+            seen.append(out)
+            return out
+
+        res, dt = timed(propose, s, recording)
         a4_lat.append(dt)
         if isinstance(res, Exception):
             a4.append({"layout": kind, "error": type(res).__name__})
@@ -564,6 +593,7 @@ def main() -> None:
                 "rules_author_correct": heur.mapping is not None and heur.mapping.speaker == author,
                 "rules_text_correct": heur.mapping is not None and heur.mapping.text == text,
                 "alternatives_roles": sorted(res.alternatives),
+                "reply_shape": proposal_shape(raw_seen[0]) if raw_seen else None,
             }
         )
         print(
@@ -581,7 +611,7 @@ def main() -> None:
         if isinstance(out, Exception):
             a3.append({"error": type(out).__name__})
             continue
-        problems = check_sentence(out.strip().strip('"').strip(), f)
+        problems = check_sentence(clean_sentence(out), f)
         a3.append(
             {
                 "format": f.format,
