@@ -232,7 +232,10 @@ class PooledAccount(_Out):
     link_basis: LinkBasis | None = None
     """What the examiner based the link on (code only); None = not recorded."""
     n_messages_used: int
-    """Usable messages this account added to the side."""
+    """Usable messages this account added to the side, after de-duplication."""
+    n_duplicates_removed: int = 0
+    """Usable messages of this account dropped because the same message (timestamp + text) was
+    already in the pooled side, e.g. overlapping exports."""
 
 
 class EvidenceFile(_Out):

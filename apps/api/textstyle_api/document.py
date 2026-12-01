@@ -179,7 +179,9 @@ def _pooled(f: EvidenceFile) -> str:
     items = "".join(
         f"<li>{_e(p.speaker)}{' in ' + _e(p.file_id) if p.file_id else ''}: "
         f"{p.n_messages_used} messages, file SHA-256 <code>{_e(p.sha256)}</code>, basis of the "
-        f"link: {_e(p.link_basis or 'not recorded')}</li>"
+        f"link: {_e(p.link_basis or 'not recorded')}"
+        f"{f'; {p.n_duplicates_removed} repeated messages removed' if p.n_duplicates_removed else ''}"
+        "</li>"
         for p in f.pooled_with
     )
     return f"<ul>{items}</ul>"

@@ -152,6 +152,7 @@ def test_audit_records_hashes_and_basis_codes_only(pc: TestClient, audit: AuditL
             "file_id": "E3",
             "link_basis": "case_documents",
             "n_messages": 20,
+            "n_duplicates_removed": 0,
         }
     ]
     assert "pooled_b" not in entry
@@ -214,7 +215,7 @@ def test_calibration_band_is_chosen_on_the_pooled_sizes(
     alias = _chat({"ana.synth": [_forum(i + 200) for i in range(60)]})
     b = _chat({"Cy Synth": [_forum(i + 500) for i in range(20)]})
 
-    def run(pool: bool) -> Any:
+    def run(pool: bool, alias: str = alias) -> Any:
         files = [
             ("file_a", ("a.txt", a.encode(), "text/plain")),
             ("file_b", ("b.txt", b.encode(), "text/plain")),
@@ -231,3 +232,46 @@ def test_calibration_band_is_chosen_on_the_pooled_sizes(
     pooled = run(True)
     assert pooled["quality_a"]["eligible_messages"] == 120
     assert pooled["calibration_population"] == "synthetic band population"
+    [note] = [x for x in pooled["limitations"] if x.startswith("Pooled known side")]
+    assert "The calibration (synthetic band population) was fitted on single accounts" in note
+    assert note.count(". ") == 2  # three sentences: combined, assumption, calibration
+    # A re-export of the same 60 messages adds nothing, so the band is not reached.
+    repeat = _chat({"ana.synth": [_forum(i) for i in range(60)]})
+    deduped = run(True, repeat)
+    assert deduped["quality_a"]["eligible_messages"] == 60
+    assert deduped["calibration_population"] == "synthetic forum population"
+
+
+def _copy_as(chat: str, old: str, new: str, extra_spaces: bool = False) -> str:
+    """The same messages (same times, same text) exported again under another account name."""
+    out = chat.replace(f"] {old}: ", f"] {new}: ")
+    return out.replace(" line ", "   line ") if extra_spaces else out
+
+
+def test_repeated_messages_across_pooled_files_are_counted_once(
+    pc: TestClient, audit: AuditLog
+) -> None:
+    # An overlapping export: Ana's 30 messages again (whitespace differs) plus 10 new ones.
+    known = make_chat({"Ana Synth": 30}, words=f"known line {MARKER}")
+    overlap = _copy_as(known, "Ana Synth", "ana.synth", extra_spaces=True)
+    new = make_chat({"ana.synth": 40}, words=f"alias line {MARKER}").splitlines()[30:]
+    alias = overlap + "\n".join(new) + "\n"
+    body = _report(pc, _post(pc, (alias,), pool_a=[ALIAS]))
+    [p] = body["evidence"]["file_a"]["pooled_with"]
+    assert p["n_messages_used"] == 10 and p["n_duplicates_removed"] == 30
+    assert body["evidence"]["file_a"]["n_messages_used"] == 40
+    assert body["report"]["quality_a"]["eligible_messages"] == 40
+    [entry] = [e for e in audit.entries() if e["event"] == "comparison_created"]
+    assert entry["pooled_a"][0]["n_duplicates_removed"] == 30
+    assert entry["pooled_a"][0]["n_messages"] == 10
+    html = pc.get(f"/v1/comparisons/{body['job_id']}/report/document").text
+    assert "30 repeated messages removed" in html
+
+
+def test_same_text_at_another_time_is_not_a_repeat(pc: TestClient) -> None:
+    alias = make_chat({"ana.synth": 30}, words=f"known line {MARKER}").replace(
+        "2026-01-01", "2026-02-01"
+    )
+    body = _report(pc, _post(pc, (alias,), pool_a=[ALIAS]))
+    assert body["evidence"]["file_a"]["pooled_with"][0]["n_duplicates_removed"] == 0
+    assert body["evidence"]["file_a"]["n_messages_used"] == 60

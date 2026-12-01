@@ -182,7 +182,7 @@ test("report: a pooled side is labelled as the examiner's assumption", async ({ 
       format: "whatsapp",
       speaker: "Ana Vale",
       n_messages_used: 70,
-      pooled_with: [{ sha256: "ce".repeat(32), n_bytes: 500, format: "whatsapp", speaker: "ana.vale", file_id: "E9", link_basis: "case_documents", n_messages_used: 30 }],
+      pooled_with: [{ sha256: "ce".repeat(32), n_bytes: 500, format: "whatsapp", speaker: "ana.vale", file_id: "E9", link_basis: "case_documents", n_messages_used: 30, n_duplicates_removed: 12 }],
     },
     file_b: { sha256: "cd".repeat(32), n_bytes: 400, format: "whatsapp", speaker: "M", n_messages_used: 12, pooled_with: [] },
     declared_register: null,
@@ -225,7 +225,7 @@ test("report: a pooled side is labelled as the examiner's assumption", async ({ 
   const pooled = page.getByTestId("ws-pooled");
   await expect(pooled).toContainText("Known writing pooled from 2 accounts you linked as one person (your assumption)");
   await expect(pooled).toContainText("Ana Vale: 40 messages (the chosen account)");
-  await expect(pooled).toContainText("ana.vale in E9: 30 messages, link basis: case documents");
+  await expect(pooled).toContainText("ana.vale in E9: 30 messages, link basis: case documents; 12 repeated messages removed");
   await expect(pooled).toContainText("Ryuzaki did not establish that these accounts are one person.");
   await expect(pooled).not.toContainText("Questioned writing pooled");
   await expect(page.getByTestId("ws-question")).toContainText("70 messages used (pooled with 1 linked account)");

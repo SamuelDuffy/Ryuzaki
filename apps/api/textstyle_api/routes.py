@@ -20,6 +20,7 @@ from .errors import ApiError, error_responses, not_found
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
 from .log_redaction import SafeStr
 from .parsing import (
+    PooledPart,
     UnusableUpload,
     eligible_texts,
     has_speaker,
@@ -311,12 +312,18 @@ def _check_pool_sides(
         )
 
 
-def _pool_note(side: str, pooled: list[PooledAccount]) -> str:
+def _pool_note(side: str, pooled: list[PooledAccount], population: str | None) -> str:
+    calibration = (
+        f"The calibration ({population}) was fitted on single accounts"
+        if population
+        else "Any calibration was fitted on single accounts"
+    )
     return (
         f"Pooled {side} side: the messages of {len(pooled) + 1} accounts the examiner linked as "
         "one person were combined into one sample. The link is the examiner's assumption, not "
         "something Ryuzaki established; if the accounts are not one person, this result does "
-        "not hold."
+        f"not hold. {calibration}, so a pooled side is outside the conditions the score was "
+        "calibrated on."
     )
 
 
@@ -490,7 +497,7 @@ def _register_checks(svc: Services, sides: list[list[str]]) -> list[RegisterVerd
     return out
 
 
-def _pooled_out(p: _Pooled) -> PooledAccount:
+def _pooled_out(p: _Pooled, part: PooledPart) -> PooledAccount:
     return PooledAccount(
         sha256=sha256_hex(p.data),
         n_bytes=len(p.data),
@@ -498,7 +505,8 @@ def _pooled_out(p: _Pooled) -> PooledAccount:
         speaker=p.item.speaker,
         file_id=p.item.file_id,
         link_basis=p.item.link_basis,
-        n_messages_used=len(eligible_texts(p.parsed).get(p.item.speaker, [])),
+        n_messages_used=part.n_used,
+        n_duplicates_removed=part.n_duplicates_removed,
     )
 
 
@@ -657,13 +665,13 @@ async def create_comparison(
     # marks it insufficient and the result is INCONCLUSIVE.
     # Pooled sides (F6b) go through the same selection, windows and quality gate, so every
     # gate and the calibration band see the pooled sizes.
-    corpus_a, quality_a = prepare_pooled_side(
+    corpus_a, quality_a, parts_a = prepare_pooled_side(
         [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
         corpus_id=f"{job_id}-A",
         author_slot="A",
         quality_config=svc.settings.quality,
     )
-    corpus_b, quality_b = prepare_pooled_side(
+    corpus_b, quality_b, parts_b = prepare_pooled_side(
         [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
         corpus_id=f"{job_id}-B",
         author_slot="B",
@@ -678,10 +686,10 @@ async def create_comparison(
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Scoring failed.") from None
 
-    pooled_out_a = [_pooled_out(p) for p in pooled_a]
-    pooled_out_b = [_pooled_out(p) for p in pooled_b]
+    pooled_out_a = [_pooled_out(p, x) for p, x in zip(pooled_a, parts_a, strict=True)]
+    pooled_out_b = [_pooled_out(p, x) for p, x in zip(pooled_b, parts_b, strict=True)]
     notes = [
-        _pool_note(side, out)
+        _pool_note(side, out, report.calibration_population)
         for side, out in (("known", pooled_out_a), ("questioned", pooled_out_b))
         if out
     ]
@@ -786,6 +794,7 @@ async def create_comparison(
                         "file_id": p.file_id,
                         "link_basis": p.link_basis,
                         "n_messages": p.n_messages_used,
+                        "n_duplicates_removed": p.n_duplicates_removed,
                     }
                     for p in out
                 ]

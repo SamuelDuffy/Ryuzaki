@@ -186,6 +186,9 @@ function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
                   {p.speaker}
                   {p.file_id ? ` in ${p.file_id}` : ""}: {p.n_messages_used.toLocaleString("en-GB")} messages, link basis:{" "}
                   {p.link_basis ? (BASIS_TEXT[p.link_basis] ?? p.link_basis) : "not recorded"}
+                  {p.n_duplicates_removed
+                    ? `; ${p.n_duplicates_removed.toLocaleString("en-GB")} repeated message${p.n_duplicates_removed === 1 ? "" : "s"} removed`
+                    : ""}
                 </li>
               ))}
             </ul>
