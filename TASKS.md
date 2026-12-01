@@ -280,7 +280,9 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F2 Real file intake: Add files → /v1/parse-preview (WhatsApp, Discord, Telegram, email,
   chat), with counts, dates, SHA-256 and never text.
 - ✅ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
-  and delete controls. No message text in logs (rule 4). (docs/notes/F3.md; notes UI still to do.)
+  and delete controls. No message text in logs (rule 4). Case notes panel in the workspace:
+  explicit save, save time, unsaved-change warnings, `note_saved` audited by revision, length
+  and hash only (docs/notes/F3.md).
 - ✅ F4 Rules from the deployed profile: GET /v1/models/{profile}/rules; the workspace reads
   them (and falls back to a labelled built-in copy when the service is off). Each file's kind of
   writing comes from the register gate (docs/notes/F4.md).

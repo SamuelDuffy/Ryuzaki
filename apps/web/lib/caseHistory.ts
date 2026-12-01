@@ -112,6 +112,12 @@ export function describeEvent(e: CaseEvent): string {
       const keep = e.retention_days != null ? `, now kept ${plural(e.retention_days, "day")}` : "";
       return `Changed ${what}${keep}`;
     }
+    case "note_saved": {
+      // Revision and length only: the notes' text is kept with the case, not in the trail.
+      const which = e.note_revision != null ? ` (save ${e.note_revision.toLocaleString("en-GB")})` : "";
+      const len = e.note_length == null ? "" : e.note_length === 0 ? ", now empty" : `, ${plural(e.note_length, "character")}`;
+      return `You saved the case notes${which}${len}`;
+    }
     case "plan_proposed":
       return PROPOSED[e.tool ?? ""] ?? "The assistant answered a request";
     case "plan_approved":

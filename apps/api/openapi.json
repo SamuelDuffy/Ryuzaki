@@ -2496,6 +2496,7 @@
               "case_created",
               "case_file_added",
               "case_updated",
+              "note_saved",
               "case_file_deleted",
               "plan_proposed",
               "plan_approved",
@@ -2570,6 +2571,28 @@
               }
             ],
             "title": "Changed"
+          },
+          "note_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Revision"
+          },
+          "note_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Length"
           },
           "retention_days": {
             "anyOf": [
@@ -3034,6 +3057,23 @@
           "notes": {
             "type": "string",
             "title": "Notes"
+          },
+          "notes_revision": {
+            "type": "integer",
+            "title": "Notes Revision",
+            "default": 0
+          },
+          "notes_saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Saved At"
           },
           "files": {
             "items": {

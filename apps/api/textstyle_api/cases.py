@@ -76,6 +76,7 @@ _CASE_EVENTS = frozenset(
         "case_created",
         "case_file_added",
         "case_updated",
+        "note_saved",
         "case_file_deleted",
         "plan_proposed",
         "plan_approved",
@@ -348,10 +349,28 @@ class CaseStore:
     def update(self, case: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             before = {_link_key(k): k for k in case.get("links", [])}
+            now = _iso(self._clock())
             case.update(changes)
-            case["updated_at"] = _iso(self._clock())
+            case["updated_at"] = now
+            if "notes" in changes:
+                # The examiner's notes are one document per case; each save is a new revision.
+                case["notes_revision"] = case.get("notes_revision", 0) + 1
+                case["notes_saved_at"] = now
             self._write(case)
-            fields: dict[str, Any] = {"changed": sorted(changes)}
+            if "notes" in changes:
+                # Revision, length and hash only: the notes are examiner text (rule 4).
+                self._audit.append(
+                    "note_saved",
+                    case_id=case["case_id"],
+                    note_revision=case["notes_revision"],
+                    note_length=len(changes["notes"]),
+                    note_sha256=sha256_hex(changes["notes"]),
+                )
+            others = sorted(k for k in changes if k != "notes")
+            if not others:
+                log.info("case notes saved case=%s", SafeStr(case["case_id"]))
+                return case
+            fields: dict[str, Any] = {"changed": others}
             choices = changes.get("choices")
             if choices is not None:
                 for side in _SIDES:
@@ -519,6 +538,8 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
             questioned=CaseChoice(**choices["questioned"]) if choices["questioned"] else None,
         ),
         notes=case["notes"],
+        notes_revision=case.get("notes_revision", 0),
+        notes_saved_at=case.get("notes_saved_at"),
         links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
     )
@@ -618,7 +639,7 @@ async def update_case(
     changes: dict[str, Any] = {}
     if "name" in sent and body.name is not None:
         changes["name"] = body.name
-    if "notes" in sent and body.notes is not None:
+    if "notes" in sent and body.notes is not None and body.notes != case["notes"]:
         changes["notes"] = body.notes
     if "retention_days" in sent and body.retention_days is not None:
         days = _retention(svc.settings, body.retention_days)

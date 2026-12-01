@@ -76,12 +76,20 @@ def test_history_lists_case_events_in_order(cc: TestClient) -> None:
         json={"notes": f"note {MARKER}", "known": {"file_id": "E1", "account": "Alpha Synth"}},
     )
     events = _history(cc, case_id)
-    assert [e["event"] for e in events] == ["case_created", "case_file_added", "case_updated"]
+    assert [e["event"] for e in events] == [
+        "case_created",
+        "case_file_added",
+        "note_saved",
+        "case_updated",
+    ]
     assert [e["seq"] for e in events] == sorted(e["seq"] for e in events)
     added = events[1]
     assert added["file_id"] == "E1" and added["format"] == "txt"
     assert added["file_sha256"] == sha256_hex(CHAT.encode())
-    assert events[2]["changed"] == ["choices", "notes"]
+    assert events[2]["note_revision"] == 1 and events[2]["note_length"] == len(f"note {MARKER}")
+    # The notes' hash stays in the trail; the history does not return it.
+    assert "note_sha256" not in events[2]
+    assert events[3]["changed"] == ["choices"]
     assert all(len(e["entry_sha256"]) == 64 and e["time"] for e in events)
 
 

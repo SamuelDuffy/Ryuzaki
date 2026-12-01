@@ -349,6 +349,12 @@ class CaseSummary(_Out):
 class CaseResponse(CaseSummary):
     choices: CaseChoices
     notes: str
+    """The examiner's free-text notes on the case. Kept with the case only, never in the audit
+    trail or logs (each save is recorded as `note_saved` with revision, length and SHA-256)."""
+    notes_revision: int = 0
+    """How many times the notes were saved (0 = never)."""
+    notes_saved_at: datetime | None = None
+    """When the notes were last saved (None = never)."""
     files: list[CaseFileOut]
     links: list[CaseLink]
     """Accounts the examiner linked as one person (F6)."""
@@ -390,6 +396,7 @@ CaseEventName = Literal[
     "case_created",
     "case_file_added",
     "case_updated",
+    "note_saved",
     "case_file_deleted",
     "plan_proposed",
     "plan_approved",
@@ -415,6 +422,11 @@ class CaseEvent(_Out):
     format: str | None = None
     changed: list[str] | None = None
     """case_updated: names of the fields that changed (never their values)."""
+    note_revision: int | None = None
+    """note_saved: which save of the case's notes this was (1 = the first)."""
+    note_length: int | None = None
+    """note_saved: length of the saved notes in characters (never the text; its SHA-256 stays
+    in the trail and is not returned)."""
     retention_days: int | None = None
     delete_after: datetime | None = None
     tool: str | None = None
