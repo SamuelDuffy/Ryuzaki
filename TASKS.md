@@ -257,9 +257,12 @@ Phase 1 rule in CLAUDE.md still applies.
 ## WAVE 5 — Calibration coverage (method)
 - ✅ W5 IRC 100-known calibration band, sealed-tested and adopted (docs/notes/W5.md).
 - ◐ W6 Technical email from ASF mailing lists (docs/notes/W6.md). 867 eligible authors;
-  owner chose a 34/33/33 split with a leakage guard. Then: LUAR train/val runs → fusion and
-  calibration → validation against the predeclared criteria (≤ 5% false SUPPORTS in every
-  cell, including same-project negatives) → 🧑 freeze → sealed test.
+  owner chose a 34/33/33 split with a leakage guard. LUAR train/val runs, fusion and
+  calibration (`w6_asf_luar_q5_slicemax_auth-fb143e7b`, 130 calibration authors) and
+  validation done 2026-12-01: **passes** the predeclared ≤ 5% false SUPPORTS in every cell on
+  157 evaluation authors, same-project included (thinnest: 10×5 same-project 8/170 = 4.7%;
+  `artifacts/analyses/w6_cells-80795c75`). LRs differ from Enron's, so it stays a separate
+  population. Next: 🧑 freeze decision (and how cases reach the route) → profile → sealed test.
   Done when: technical email is a separate calibrated population in a deployed profile.
 - ☐ W7 Rename internal identifiers textstyle → ryuzaki, at the next profile rebuild
   (docs/backlog/rename-identifiers.md).
