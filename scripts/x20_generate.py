@@ -1,14 +1,18 @@
-"""X20 generation stage: style-imitation rewrites with a LOCAL open model (no network, no cost).
+"""X20 / X20b generation stage: style-imitation rewrites with a LOCAL open model (no network,
+no cost). The same attacker for both plans: model, revision, prompt and sampling are fixed here
+and X20b must not change them (experiments/notes/X20b.md: identical to X20 C2).
 
 Runs in the separate mlx environment, NOT the project venv:
 
-    ~/.local/mlx-venv/bin/python -I scripts/x20_generate.py data/derived/x20 <round>
+    ~/.local/mlx-venv/bin/python -I scripts/x20_generate.py data/derived/<plan> <round>
 
 Reads <dir>/jobs_r<round>.jsonl ({"job", "examples", "text", "n", "greedy"} per line, written
 by `x20_forgery.py`) and appends {"job", "i", "text"} lines to <dir>/cands_r<round>.jsonl.
 Resumable: (job, i) pairs already present are skipped. Sampled candidates use a fixed seed per
 (job, i), so a rerun reproduces them. Text stays under data/ (gitignored) and is never printed.
-Internal red-team evaluation only (experiments/notes/X20.md).
+Prints throughput (s per generation) and an ETA every 100 generations; with `--count` it only
+prints how many generations a round still needs (no model load, safe while the GPU is busy).
+Internal red-team evaluation only (experiments/notes/X20.md, X20b.md).
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ import json
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 MODEL = "mlx-community/Qwen2.5-7B-Instruct-4bit"
 REVISION = "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed"
@@ -37,12 +42,10 @@ def _clip(text: str, n: int) -> str:
     return " ".join(text.split()[:n])
 
 
-def main() -> None:
-    import mlx.core as mx  # type: ignore[import-not-found]  # mlx env only
-    from mlx_lm import generate, load  # type: ignore[import-not-found]
-    from mlx_lm.sample_utils import make_sampler  # type: ignore[import-not-found]
-
-    d, rnd = Path(sys.argv[1]), int(sys.argv[2])
+def pending(
+    d: Path, rnd: int
+) -> tuple[list[dict[str, Any]], list[tuple[dict[str, Any], int]], int]:
+    """(jobs, (job, i) still to generate, number already done) for one round (resumable)."""
     jobs = [json.loads(line) for line in (d / f"jobs_r{rnd}.jsonl").open(encoding="utf-8")]
     out_path = d / f"cands_r{rnd}.jsonl"
     done: set[tuple[str, int]] = set()
@@ -51,9 +54,22 @@ def main() -> None:
             r = json.loads(line)
             done.add((r["job"], r["i"]))
     todo = [(j, i) for j in jobs for i in range(j["n"]) if (j["job"], i) not in done]
-    print(f"round {rnd}: {len(done)} done, {len(todo)} to go", flush=True)
-    if not todo:
+    return jobs, todo, len(done)
+
+
+def main() -> None:
+    args = [a for a in sys.argv[1:] if a != "--count"]
+    d, rnd = Path(args[0]), int(args[1])
+    _, todo, n_done = pending(d, rnd)
+    print(f"round {rnd}: {n_done} done, {len(todo)} to go", flush=True)
+    if not todo or "--count" in sys.argv:
         return
+
+    import mlx.core as mx  # type: ignore[import-not-found]  # mlx env only
+    from mlx_lm import generate, load  # type: ignore[import-not-found]
+    from mlx_lm.sample_utils import make_sampler  # type: ignore[import-not-found]
+
+    out_path = d / f"cands_r{rnd}.jsonl"
     model, tok = load(MODEL, revision=REVISION)
     sampler = make_sampler(temp=TEMP, top_p=TOP_P)
     t0 = time.time()

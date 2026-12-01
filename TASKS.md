@@ -270,9 +270,14 @@ Phase 1 rule in CLAUDE.md still applies.
   🧑 approval per new source (docs/backlog/calibration-data.md).
 
 ## WAVE 6 — Robustness and red team
-- ◐ X20 Style forgery against LUAR (experiments/notes/X20.md, predeclared). Result goes into
-  the report's limitations. A new gate is added only if it meets the predeclared defence
-  criterion, then a fresh validation and 🧑 freeze.
+- ✅ X20 Style forgery against LUAR (experiments/notes/X20.md, predeclared): C2 false SUPPORTS
+  11/40 = 27.5% [15, 42.5], in the report limitations. LUAR-vs-STAR disagreement flagged 75%
+  at 5% false alarms, in sample only: defence criterion not met, no gate.
+- ◐ X20b Out-of-sample test of that detector (experiments/notes/X20b.md, predeclared
+  2026-12-01): rule frozen on X20's authors, applied once to 59 fresh val targets + 2
+  genuine-only authors (val eval half nearly used up by X20, so both calibration halves).
+  Plan, code and dry-run manifest done; generation (~13–20 h GPU) waits for 🧑 approval and a
+  free GPU. Pass → proposed gate, fresh validation, 🧑 freeze; fail → no gate.
 - ✅ X18 Topic-overlap warning (wired into the report).
 - ☐ Community homogeneity: tight groups write alike (docs/backlog/community-homogeneity.md).
 
@@ -362,7 +367,7 @@ Tasks:
 - ☐ W3-B LLM zero-shot comparator 🧑💰 · ☐ W4-C AWS deploy 🧑💰.
 
 ## Suggested order
-W6 and X20 (running) → F3, F4, F5 (workspace works end to end) → A2 (agent panel) →
+W6 (running), X20b (planned, needs GPU) → F3, F4, F5 (workspace works end to end) → A2 (agent panel) →
 F6–F8 with A3–A7 → A8 before the agent is on by default → F9 → W7 at the next profile rebuild.
 Still out of scope: the Agentic **ML Audit Lab** (outline 10C etc.: agents that investigate
 model runs). The case-preparation agent in Wave 8 is a different, in-scope thing.
