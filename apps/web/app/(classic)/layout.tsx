@@ -6,7 +6,10 @@ export default function ClassicLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="site-header">
-        <Link href="/">Ryuzaki</Link> <Link href="/classic">Classic compare</Link>
+        {/* A named landmark for the two site links; <nav> is a plain block, so the look is unchanged. */}
+        <nav aria-label="Site">
+          <Link href="/">Ryuzaki</Link> <Link href="/classic">Classic compare</Link>
+        </nav>
       </header>
       <main id="main" className="classic-main">{children}</main>
     </>

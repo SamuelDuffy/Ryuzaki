@@ -1,6 +1,6 @@
 """POST /v1/alternatives-phrasing (A5): assistant wording for the gate's alternatives. The
-stand-in model may only reorder and reword the deterministic lines. All names are synthetic; no
-real model runs."""
+stand-in model may only reword the deterministic lines (the order is fixed). All names are
+synthetic; no real model runs."""
 
 from __future__ import annotations
 
