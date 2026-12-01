@@ -15,15 +15,18 @@ Errors carry a fixed reason code plus the core message, which holds positions on
 
 from __future__ import annotations
 
+import hashlib
+import unicodedata
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from textstyle_core.ingest import (
     ParseConfig,
     ParseError,
     ParseResult,
+    RawMessage,
     list_speakers,
     parse,
     prepare_corpus,
@@ -207,3 +210,86 @@ def prepare_side(
         quality_config=quality_config,
     )
     return prepared.corpus, prepared.quality
+
+
+@dataclass(frozen=True)
+class PooledPart:
+    """What one pooled (non-first) account added to its side, after de-duplication."""
+
+    n_used: int
+    """Usable messages it added."""
+    n_duplicates_removed: int
+    """Usable messages dropped because the same message was already in the pooled union."""
+
+
+def _message_key(m: RawMessage) -> str:
+    """SHA-256 of (UTC timestamp if present, text with Unicode NFC and whitespace collapsed)."""
+    ts = m.timestamp_utc.isoformat() if m.timestamp_utc is not None else ""
+    text = " ".join(unicodedata.normalize("NFC", m.text).split())
+    return hashlib.sha256(f"{ts}\x00{text}".encode()).hexdigest()
+
+
+def prepare_pooled_side(
+    parts: list[tuple[ParseResult, str]],
+    *,
+    corpus_id: str,
+    author_slot: AuthorSlot,
+    quality_config: QualityConfig,
+) -> tuple[Corpus, QualityReport, list[PooledPart]]:
+    """One side made of several accounts the examiner linked as one person (F6b): the union of
+    each (file, exact speaker) account's messages, in the order given (the side's own account
+    first), then the same selection, windows and quality gate as `prepare_side`. Other
+    speakers' messages never enter, even when they share a name with a pooled account in
+    another file. One part is exactly `prepare_side`.
+
+    Overlapping exports must not inflate the sample (and so the calibration band): a message of
+    a pooled account is dropped when its `_message_key` already occurred in the union. The side's
+    own account is kept exactly as it is without pooling. Returns one `PooledPart` per pooled
+    account (`parts[1:]`)."""
+    if len(parts) == 1:
+        parsed, speaker = parts[0]
+        corpus, quality = prepare_side(
+            parsed,
+            speaker,
+            corpus_id=corpus_id,
+            author_slot=author_slot,
+            quality_config=quality_config,
+        )
+        return corpus, quality, []
+    own_parsed, own_speaker = parts[0]
+    raws = [m for m in own_parsed.messages if m.speaker == own_speaker]
+    seen = {_message_key(m) for m in raws}
+    added: list[PooledPart] = []
+    for parsed, speaker in parts[1:]:
+        n_used = n_dup = 0
+        for m in parsed.messages:
+            if m.speaker != speaker:
+                continue
+            usable = classify(m.text, m.speaker).reason is None
+            key = _message_key(m)
+            if key in seen:
+                n_dup += usable
+                continue
+            seen.add(key)
+            raws.append(m)
+            n_used += usable
+        added.append(PooledPart(n_used, n_dup))
+    merged = ParseResult(
+        source_id=own_parsed.source_id,
+        format=own_parsed.format,
+        # Re-indexed in order, so message ids stay unique across the pooled files.
+        messages=tuple(replace(m, index=i) for i, m in enumerate(raws)),
+        n_unparsed_lines=sum(p.n_unparsed_lines for p, _ in parts),
+        n_bad_timestamps=sum(p.n_bad_timestamps for p, _ in parts),
+    )
+    prepared = prepare_corpus(
+        merged,
+        # Only names still present: a pooled account may add nothing after de-duplication.
+        {m.speaker for m in raws},
+        corpus_id=corpus_id,
+        author_slot=author_slot,
+        author_id=own_speaker,
+        platform="upload",
+        quality_config=quality_config,
+    )
+    return prepared.corpus, prepared.quality, added

@@ -47,12 +47,15 @@ from .settings import Clock, Settings
 from .transport import (
     CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
+    CASE_TAG_MAX_CHARS,
+    CASE_TAGS_MAX,
     CaseChoice,
     CaseChoices,
     CaseCreateRequest,
     CaseEvent,
     CaseFileOut,
     CaseFilesResponse,
+    CaseFileTagsRequest,
     CaseHistoryResponse,
     CaseLink,
     CaseListResponse,
@@ -76,6 +79,7 @@ _CASE_EVENTS = frozenset(
         "case_created",
         "case_file_added",
         "case_updated",
+        "note_saved",
         "case_file_deleted",
         "plan_proposed",
         "plan_approved",
@@ -84,6 +88,8 @@ _CASE_EVENTS = frozenset(
         "content_viewed",
         "accounts_linked",
         "accounts_unlinked",
+        "file_tagged",
+        "file_untagged",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -345,13 +351,72 @@ class CaseStore:
             )
             return True
 
+    def set_tags(
+        self, case: dict[str, Any], file_id: str, tags: builtins.list[str]
+    ) -> dict[str, Any] | None:
+        """Replace a file's tags (F10); one `file_tagged` / `file_untagged` event per change.
+        Tags are the examiner's labels: kept in clear in the case, but written to the audit
+        trail as SHA-256 only (like the case name), since a label may name a person."""
+        with self._lock:
+            entry: dict[str, Any] | None = next(
+                (f for f in case["files"] if f["file_id"] == file_id), None
+            )
+            if entry is None:
+                return None
+            before: builtins.list[str] = entry.get("tags", [])
+            old = {t.casefold() for t in before}
+            new = {t.casefold() for t in tags}
+            added = [t for t in tags if t.casefold() not in old]
+            removed = [t for t in before if t.casefold() not in new]
+            if tags == before:
+                return entry
+            entry["tags"] = tags
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+            try:
+                for event, changed in (("file_untagged", removed), ("file_tagged", added)):
+                    for t in changed:
+                        self._audit.append(
+                            event,
+                            case_id=case["case_id"],
+                            file_id=file_id,
+                            tag_sha256=sha256_hex(t),
+                            n_tags=len(tags),
+                        )
+            except OSError:
+                entry["tags"] = before
+                self._write(case)
+                raise
+            log.info(
+                "case file tags set case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id)
+            )
+            return entry
+
     def update(self, case: dict[str, Any], changes: dict[str, Any]) -> dict[str, Any]:
         with self._lock:
             before = {_link_key(k): k for k in case.get("links", [])}
+            now = _iso(self._clock())
             case.update(changes)
-            case["updated_at"] = _iso(self._clock())
+            case["updated_at"] = now
+            if "notes" in changes:
+                # The examiner's notes are one document per case; each save is a new revision.
+                case["notes_revision"] = case.get("notes_revision", 0) + 1
+                case["notes_saved_at"] = now
             self._write(case)
-            fields: dict[str, Any] = {"changed": sorted(changes)}
+            if "notes" in changes:
+                # Revision, length and hash only: the notes are examiner text (rule 4).
+                self._audit.append(
+                    "note_saved",
+                    case_id=case["case_id"],
+                    note_revision=case["notes_revision"],
+                    note_length=len(changes["notes"]),
+                    note_sha256=sha256_hex(changes["notes"]),
+                )
+            others = sorted(k for k in changes if k != "notes")
+            if not others:
+                log.info("case notes saved case=%s", SafeStr(case["case_id"]))
+                return case
+            fields: dict[str, Any] = {"changed": others}
             choices = changes.get("choices")
             if choices is not None:
                 for side in _SIDES:
@@ -507,6 +572,7 @@ async def _file_out(
         added_at=f["added_at"],
         preview=preview,
         mapping_source=f.get("mapping_source"),
+        tags=f.get("tags", []),
     )
 
 
@@ -519,6 +585,8 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
             questioned=CaseChoice(**choices["questioned"]) if choices["questioned"] else None,
         ),
         notes=case["notes"],
+        notes_revision=case.get("notes_revision", 0),
+        notes_saved_at=case.get("notes_saved_at"),
         links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
     )
@@ -619,7 +687,7 @@ async def update_case(
     changes: dict[str, Any] = {}
     if "name" in sent and body.name is not None:
         changes["name"] = body.name
-    if "notes" in sent and body.notes is not None:
+    if "notes" in sent and body.notes is not None and body.notes != case["notes"]:
         changes["notes"] = body.notes
     if "retention_days" in sent and body.retention_days is not None:
         days = _retention(svc.settings, body.retention_days)
@@ -754,6 +822,53 @@ async def add_case_file(
         )
     except OSError:
         raise _audit_failed() from None
+    return await _file_out(svc, store, case, entry)
+
+
+_SPACES = re.compile(r"\s+")
+_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+
+
+def _clean_tags(raw: list[str]) -> list[str]:
+    """Trim, collapse spaces, drop empties and repeats (ignoring case). Errors never echo a tag."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for i, t in enumerate(raw):
+        if _CONTROL.search(t.replace("\t", " ").replace("\n", " ")):
+            raise ApiError(422, "invalid_tag", f"tags[{i}]: control characters aren't allowed.")
+        tag = _SPACES.sub(" ", t).strip()
+        if not tag:
+            continue
+        if len(tag) > CASE_TAG_MAX_CHARS:
+            raise ApiError(
+                422, "tag_too_long", f"tags[{i}]: at most {CASE_TAG_MAX_CHARS} characters."
+            )
+        if tag.casefold() in seen:
+            continue
+        seen.add(tag.casefold())
+        out.append(tag)
+    if len(out) > CASE_TAGS_MAX:
+        raise ApiError(422, "too_many_tags", f"A file can have at most {CASE_TAGS_MAX} tags.")
+    return out
+
+
+@cases_router.put(
+    "/{case_id}/files/{file_id}/tags",
+    response_model=CaseFileOut,
+    responses=error_responses(400, 404, 422, 500),
+    summary="Replace a file's tags (the examiner's own labels; never used in scoring)",
+)
+async def set_case_file_tags(
+    case_id: CaseIdPath, file_id: FileIdPath, body: CaseFileTagsRequest, svc: Svc, store: Store
+) -> CaseFileOut:
+    case = _get(store, case_id)
+    tags = _clean_tags(body.tags)
+    try:
+        entry = store.set_tags(case, file_id, tags)
+    except OSError:
+        raise _audit_failed() from None
+    if entry is None:
+        raise not_found()
     return await _file_out(svc, store, case, entry)
 
 

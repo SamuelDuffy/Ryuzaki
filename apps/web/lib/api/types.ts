@@ -88,7 +88,22 @@ export type ComparisonInput = {
    *  the checks didn't run. Recorded with the comparison. */
   review_warning_ids?: string[];
   review_phrasing?: PlanReviewResponse["phrasing"];
+  /** F6b, opt-in: linked accounts to pool into the known (a) or questioned (b) side. The link
+   *  is the examiner's assumption; the API refuses an account on both sides (pool_overlap). */
+  pool_a?: PoolEntry[];
+  pool_b?: PoolEntry[];
 };
+
+/** A linked account to pool into a side: the file holding it, the exact account name, its
+ *  exhibit and the link's basis code. Sent as `pool_files` + the JSON `pool_a` / `pool_b`. */
+export type PoolEntry = {
+  file: File;
+  speaker: string;
+  file_id?: string;
+  link_basis?: CaseLink["basis"];
+};
+/** A pooled account as the report records it (F6b). */
+export type PooledAccount = Schemas["PooledAccount"];
 
 export const WRITING_REGISTERS = [
   ["sms", "Text messages (SMS)"],

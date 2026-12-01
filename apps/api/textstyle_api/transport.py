@@ -210,6 +210,34 @@ class JobStatusResponse(_Out):
     warnings: list[str]
 
 
+LinkBasis = Literal["account_names", "case_documents", "examiner_knowledge", "other"]
+"""Why the examiner linked two accounts: similar account names, case documents (such as
+subscriber records), their own knowledge, or something else (explained in a note)."""
+
+MAX_POOLED = 8
+"""Linked accounts that can be pooled into one side of a comparison (F6b)."""
+
+
+class PooledAccount(_Out):
+    """A linked account whose messages were pooled into a side (F6b). The link is the
+    examiner's assumption that the accounts are one person; Ryuzaki did not establish it."""
+
+    sha256: str
+    """SHA-256 of the file the account was read from."""
+    n_bytes: int
+    format: ChatFormat
+    speaker: str
+    file_id: str | None = None
+    """The exhibit the account is in, when the client named it."""
+    link_basis: LinkBasis | None = None
+    """What the examiner based the link on (code only); None = not recorded."""
+    n_messages_used: int
+    """Usable messages this account added to the side, after de-duplication."""
+    n_duplicates_removed: int = 0
+    """Usable messages of this account dropped because the same message (timestamp + text) was
+    already in the pooled side, e.g. overlapping exports."""
+
+
 class EvidenceFile(_Out):
     """An uploaded evidence file, identified by content hash (the file itself is not kept
     beyond the job)."""
@@ -223,6 +251,9 @@ class EvidenceFile(_Out):
     """`mapped` files only: the field mapping the file was read with."""
     mapping_source: MappingSource | None = None
     """`mapped` files: where the approved mapping came from, when the client said so."""
+    pooled_with: list[PooledAccount] = []
+    """Linked accounts the examiner chose to pool into this side (F6b); empty = this account
+    only. When set, `n_messages_used` counts the whole pooled side."""
 
 
 class Evidence(_Out):
@@ -292,6 +323,27 @@ class _In(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class PooledAccountIn(_In):
+    """One linked account to pool into a side of a comparison (F6b), sent as a JSON array in the
+    `pool_a` / `pool_b` form fields. The examiner linked it to that side's account as one
+    person; the API checks only that it exists and is on one side only."""
+
+    file: int = Field(ge=0, lt=MAX_POOLED * 2)
+    """Index into the `pool_files` uploads."""
+    speaker: str = Field(min_length=1, max_length=200)
+    file_id: str | None = Field(default=None, pattern=CASE_FILE_ID_PATTERN)
+    """The account's exhibit label (recorded, not checked against a case)."""
+    link_basis: LinkBasis | None = None
+    """The basis code of the examiner's link; None = not recorded."""
+
+
+class PooledRef(_Out):
+    """comparison_started: a pooled account's exhibit and link basis (never its name)."""
+
+    file_id: str | None = None
+    link_basis: LinkBasis | None = None
+
+
 class CaseChoice(_Out):
     file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
     account: str = Field(min_length=1, max_length=200)
@@ -303,15 +355,13 @@ class CaseChoices(_Out):
     questioned: CaseChoice | None = None
 
 
-LinkBasis = Literal["account_names", "case_documents", "examiner_knowledge", "other"]
-"""Why the examiner linked two accounts: similar account names, case documents (such as
-subscriber records), their own knowledge, or something else (explained in a note)."""
 LINK_NOTE_MAX = 200
 
 
 class CaseLink(_Out):
-    """Two accounts the examiner linked as one person. Recorded only: a comparison still uses
-    one account per side, so linked accounts are never combined."""
+    """Two accounts the examiner linked as one person. A comparison uses one account per side
+    unless the examiner opts in to pooling linked accounts into a side (F6b: `pool_a` /
+    `pool_b` on POST /v1/comparisons)."""
 
     a: CaseChoice
     b: CaseChoice
@@ -333,6 +383,9 @@ class CaseFileOut(_Out):
     """Facts read from the file when it was added (counts and hashes, never message text)."""
     mapping_source: MappingSource | None = None
     """Mapped files: where the approved mapping (`preview.mapping`) came from."""
+    tags: list[str] = []
+    """The examiner's own labels for the file (F10), in the order added. Labels only: they
+    never change what is compared, any score or any gate."""
 
 
 class CaseSummary(_Out):
@@ -349,6 +402,12 @@ class CaseSummary(_Out):
 class CaseResponse(CaseSummary):
     choices: CaseChoices
     notes: str
+    """The examiner's free-text notes on the case. Kept with the case only, never in the audit
+    trail or logs (each save is recorded as `note_saved` with revision, length and SHA-256)."""
+    notes_revision: int = 0
+    """How many times the notes were saved (0 = never)."""
+    notes_saved_at: datetime | None = None
+    """When the notes were last saved (None = never)."""
     files: list[CaseFileOut]
     links: list[CaseLink]
     """Accounts the examiner linked as one person (F6)."""
@@ -381,6 +440,20 @@ class CaseUpdateRequest(_In):
     """Replaces the whole list of linked accounts."""
 
 
+CASE_TAG_MAX_CHARS = 40
+"""A tag's length after trimming."""
+CASE_TAGS_MAX = 12
+"""At most this many tags on one file."""
+
+
+class CaseFileTagsRequest(_In):
+    """Replaces the file's tags (F10). Each tag is trimmed and inner runs of spaces become one
+    space; repeats (ignoring case) are dropped. Tags are the examiner's labels only: they never
+    change what is compared, any score or any gate."""
+
+    tags: list[Annotated[str, Field(max_length=200)]] = Field(max_length=50)
+
+
 # --- Case history and plan approvals (F8) ------------------------------------------------------
 # The history is read back from the audit trail: ids, hashes, counts and times only. Names,
 # notes, filenames and message text are never in an event (the trail holds names as SHA-256
@@ -390,6 +463,7 @@ CaseEventName = Literal[
     "case_created",
     "case_file_added",
     "case_updated",
+    "note_saved",
     "case_file_deleted",
     "plan_proposed",
     "plan_approved",
@@ -398,6 +472,8 @@ CaseEventName = Literal[
     "content_viewed",
     "accounts_linked",
     "accounts_unlinked",
+    "file_tagged",
+    "file_untagged",
     "report_exported",
     "comparison_deleted",
 ]
@@ -415,6 +491,11 @@ class CaseEvent(_Out):
     format: str | None = None
     changed: list[str] | None = None
     """case_updated: names of the fields that changed (never their values)."""
+    note_revision: int | None = None
+    """note_saved: which save of the case's notes this was (1 = the first)."""
+    note_length: int | None = None
+    """note_saved: length of the saved notes in characters (never the text; its SHA-256 stays
+    in the trail and is not returned)."""
     retention_days: int | None = None
     delete_after: datetime | None = None
     tool: str | None = None
@@ -452,6 +533,10 @@ class CaseEvent(_Out):
     """Where the approved mapping came from: assistant, heuristic or examiner."""
     mapping_proposal: MappingProposalShown | None = None
     """The suggestion shown before the mapping was approved (field paths and codes only)."""
+    pooled_known: list[PooledRef] | None = None
+    pooled_questioned: list[PooledRef] | None = None
+    """comparison_started (F6b): linked accounts pooled into that side, as exhibit and basis
+    code (the accounts are in the trail as SHA-256 only). None = that side was not pooled."""
 
 
 class CaseHistoryResponse(_Out):

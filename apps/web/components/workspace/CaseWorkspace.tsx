@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiError, errorText, type ViewRecord } from "@/lib/api/client";
 import type { FieldMapping, MappingProposalShown, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
-import { ROLES, setMapping } from "@/lib/fieldMapping";
+import { ROLES, mappingOf, setMapping } from "@/lib/fieldMapping";
 import { clientFor } from "@/lib/mode";
 import {
   CASE_TITLE,
@@ -29,7 +29,8 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
-import type { AliasLink } from "@/lib/aliases";
+import { BASIS_TEXT, refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
+import { linkedAccounts, poolProblem, type PooledRef } from "@/lib/pooling";
 import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
@@ -41,6 +42,9 @@ import { AliasPanel } from "./AliasPanel";
 import { REMOVED_TEXT_ID, RemovedText, type ChosenAccount } from "./RemovedText";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
+import { TagEditor, TagFilter, TileTags } from "./FileTags";
+import { caseTags, hasTag, type FileTags } from "@/lib/tags";
+import { CaseNotes, NOTES_TITLE_ID } from "./CaseNotes";
 
 type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
@@ -137,7 +141,11 @@ export function CaseWorkspace() {
   const [rules, setRules] = useState<WsRules>(DEMO_RULES);
   const [comparing, setComparing] = useState(false);
   const [links, setLinks] = useState<AliasLink[]>([]);
-  const saved = useSavedCase({ uploads, known, questioned, links, setLinks, rules, setFiles, setKnown, setQuestioned, setSelected });
+  /** F10: the examiner's tags by exhibit id. Labels only: never sent to a comparison. */
+  const [tags, setTags] = useState<FileTags>({});
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [poolStatus, setPoolStatus] = useState("");
+  const saved = useSavedCase({ uploads, known, questioned, links, setLinks, tags, setTags, rules, setFiles, setKnown, setQuestioned, setSelected });
 
   // Rules come from the deployed profile; the demo copy is used only if the service is off.
   useEffect(() => {
@@ -170,18 +178,63 @@ export function CaseWorkspace() {
       questioned?.fileId === fileId && { account: questioned.account, role: "questioned" as const },
       known?.fileId === fileId && { account: known.account, role: "known" as const },
     ].filter((c): c is ChosenAccount => !!c);
+  // F6b: pooling linked accounts into a side is opt-in per comparison. It is kept as the key of
+  // the account it was ticked for, and cleared whenever that side changes (another account,
+  // Swap, Clear, an opened case), so it is never carried over to a different comparison.
+  const [poolFor, setPoolFor] = useState<{ known: string | null; questioned: string | null }>({
+    known: null,
+    questioned: null,
+  });
+  const knownKey = known ? refKey(known) : null;
+  const questionedKey = questioned ? refKey(questioned) : null;
+  useEffect(() => setPoolFor((p) => (p.known === null ? p : { ...p, known: null })), [knownKey]);
+  useEffect(() => setPoolFor((p) => (p.questioned === null ? p : { ...p, questioned: null })), [questionedKey]);
+  const pooling = { known: !!known && poolFor.known === refKey(known), questioned: !!questioned && poolFor.questioned === refKey(questioned) };
+  const linkedTo = { known: linkedAccounts(links, known), questioned: linkedAccounts(links, questioned) };
+  const pooled = {
+    known: pooling.known ? linkedTo.known : [],
+    questioned: pooling.questioned ? linkedTo.questioned : [],
+  };
+  const unsendable = (ref: AccountRef): string | null => {
+    const f = uploads.current.get(ref.fileId);
+    if (!f) return "is in a demo file, which has no messages to send.";
+    if (mappingOf(f)) return "is in a records file read with a field mapping, which can’t be included yet.";
+    return null;
+  };
+  const poolProblems = {
+    known: pooling.known ? poolProblem("known", pooled.known, questioned, pooled.questioned, unsendable) : null,
+    questioned: pooling.questioned ? poolProblem("questioned", pooled.questioned, known, pooled.known, unsendable) : null,
+  };
+  const poolBlocked = !!(poolProblems.known || poolProblems.questioned);
   const problems = checks.filter((c) => c.tone === "problem").length;
-  const ready = !!known && !!questioned && problems === 0;
+  const ready = !!known && !!questioned && problems === 0 && !poolBlocked;
   const blockReason =
     !known || !questioned
       ? "Choose both sides to compare."
-      : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+      : problems === 0
+        ? "Fix the linked-accounts problem above, or untick it, to compare."
+        : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+  const poolEntries = (list: PooledRef[]) =>
+    list.map((p) => ({
+      file: uploads.current.get(p.ref.fileId) as File,
+      speaker: p.ref.account,
+      file_id: p.ref.fileId,
+      link_basis: p.basis,
+    }));
 
-  const shown = files.filter(
-    (f) =>
-      filter === "all" ||
-      (filter === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
+  const allTags = caseTags(tags, files.map((f) => f.id));
+  const tagCounts = Object.fromEntries(
+    allTags.map((t) => [t, files.filter((f) => hasTag(tags[f.id] ?? [], t)).length]),
   );
+  // A filter on a tag that no file has any more shows every file again.
+  const activeTag = tagFilter && allTags.find((t) => hasTag([t], tagFilter)) ? tagFilter : null;
+  const visibleFor = (key: Filter, tag: string | null) =>
+    files.filter(
+      (f) =>
+        (key === "all" || (key === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules))) &&
+        (!tag || hasTag(tags[f.id] ?? [], tag)),
+    );
+  const shown = visibleFor(filter, activeTag);
   const file = files.find((f) => f.id === selected) ?? files[0];
   const reg = REGISTERS[file.register];
   const rule = rules.byRegister[file.register];
@@ -227,13 +280,17 @@ export function CaseWorkspace() {
 
   const chooseFilter = (key: Filter) => {
     setFilter(key);
-    const visible = files.filter(
-      (f) =>
-        key === "all" ||
-        (key === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
-    );
+    const visible = visibleFor(key, activeTag);
     if (!visible.some((f) => f.id === selected) && visible[0])
       setSelected(visible[0].id);
+  };
+
+  const chooseTag = (tag: string | null) => {
+    setTagFilter(tag);
+    const visible = visibleFor(filter, tag);
+    if (!visible.some((f) => f.id === selected) && visible[0]) setSelected(visible[0].id);
+    const n = `${visible.length} file${visible.length === 1 ? "" : "s"}`;
+    setPoolStatus(tag ? `Showing ${n} tagged ${tag}.` : `Showing ${n}, any tag.`);
   };
 
   /** Read each chosen file with the local API (counts only come back, never text). */
@@ -285,6 +342,7 @@ export function CaseWorkspace() {
     }
     setFiles((cur) => [...cur, ...added]);
     setFilter("all");
+    setTagFilter(null);
     setSelected(added[0].id);
     setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
   };
@@ -319,6 +377,12 @@ export function CaseWorkspace() {
       setStatus("Demo files have no messages to compare. Add real files to run a comparison.");
       return;
     }
+    // Compare leaves the page: unsaved notes would be lost, so they are saved or discarded first.
+    if (saved.notesDirty) {
+      setStatus("Your case notes have unsaved changes. Save or discard them, then compare.");
+      document.getElementById(NOTES_TITLE_ID)?.focus();
+      return;
+    }
     if (rules.source !== "profile") {
       setStatus("The Ryuzaki service isn’t running with a calibrated profile, so nothing can be compared yet.");
       return;
@@ -337,6 +401,9 @@ export function CaseWorkspace() {
         ...(reviewed.review
           ? { review_warning_ids: reviewed.review.warnings.map((w) => w.id), review_phrasing: reviewed.review.phrasing }
           : {}),
+        // F6b: only when the examiner ticked "Include linked accounts" for that side.
+        ...(pooled.known.length ? { pool_a: poolEntries(pooled.known) } : {}),
+        ...(pooled.questioned.length ? { pool_b: poolEntries(pooled.questioned) } : {}),
       });
       const back = saved.saved ? `&case=${saved.saved.case_id}` : "";
       router.push(`/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
@@ -463,6 +530,42 @@ export function CaseWorkspace() {
             <span>or with someone else?</span>
           </p>
           <p className={s.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
+          {(["known", "questioned"] as const).map((side) => {
+            const ref = side === "known" ? known : questioned;
+            if (!ref || !linkedTo[side].length) return null;
+            const names = linkedTo[side]
+              .map((p) => `${p.ref.account} in ${p.ref.fileId} (${p.basis ? `basis: ${BASIS_TEXT[p.basis]}` : "basis not recorded"})`)
+              .join("; ");
+            return (
+              <div key={side} className={s.linkPool} data-testid={`pool-${side}`}>
+                <label className={s.linkPoolLabel}>
+                  <input
+                    type="checkbox"
+                    checked={pooling[side]}
+                    aria-describedby={`pool-${side}-note`}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setPoolFor((p) => ({ ...p, [side]: on ? refKey(ref) : null }));
+                      setStatus(on ? `Linked accounts will be included in the ${side} writing.` : `Only ${ref.account} will be used as ${side} writing.`);
+                    }}
+                  />
+                  <span>
+                    <span className={s.linkPoolSide}>{side === "known" ? "Known writing" : "Questioned writing"}:</span> Include
+                    linked accounts (your assumption)
+                  </span>
+                </label>
+                <p id={`pool-${side}-note`} className={s.linkPoolNote}>
+                  Adds {names} to {ref.account} as one sample. Ryuzaki treats them as one person only because you linked
+                  them; it doesn’t check that they are. Off by default for each comparison.
+                </p>
+                {poolProblems[side] && (
+                  <p className={s.linkPoolProblem} role="alert">
+                    {poolProblems[side]}
+                  </p>
+                )}
+              </div>
+            );
+          })}
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
               {checks.map((c) => (
@@ -568,6 +671,8 @@ export function CaseWorkspace() {
 
         <AliasPanel files={files} links={links} setLinks={setLinks} known={known} questioned={questioned} />
 
+        <CaseNotes c={saved} />
+
         <div className={s.main}>
           <section aria-labelledby="pool-title" className={s.pool}>
             <div className={s.poolHead}>
@@ -588,6 +693,11 @@ export function CaseWorkspace() {
                 ))}
               </div>
             </div>
+            <TagFilter tags={allTags} counts={tagCounts} active={activeTag} onChoose={chooseTag} />
+            <p className={s.srOnly} role="status">
+              {poolStatus}
+            </p>
+            {shown.length === 0 && <p className={s.factNote}>No files match these filters.</p>}
             <div className={s.grid}>
               {shown.map((f) => {
                 const st = tileStatus(f, rules);
@@ -611,6 +721,7 @@ export function CaseWorkspace() {
                     <span className={s.tileDesc}>
                       {f.format}. {f.covers}.
                     </span>
+                    <TileTags tags={tags[f.id] ?? []} />
                     <span className={st.ok ? s.statusOk : s.statusProblem}>
                       {st.text}
                     </span>
@@ -638,6 +749,19 @@ export function CaseWorkspace() {
             </div>
             <dl className={s.facts}>
               <FileDescription file={file} described={described} />
+              <dt>Tags</dt>
+              <dd>
+                <TagEditor
+                  key={file.id}
+                  fileId={file.id}
+                  tags={tags[file.id] ?? []}
+                  known={allTags}
+                  onChange={(next, said) => {
+                    setTags((cur) => ({ ...cur, [file.id]: next }));
+                    setPoolStatus(said);
+                  }}
+                />
+              </dd>
               <dt>Format</dt>
               <dd>{file.format}</dd>
               {file.mapping && (

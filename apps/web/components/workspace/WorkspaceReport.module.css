@@ -94,6 +94,12 @@
 .list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .notice { margin: 0; font-size: 16px; }
 
+/* F6b: a side pooled from linked accounts (dashed: the examiner's assumption). */
+.pooled { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border: 1px dashed var(--control); border-radius: 6px; font-size: 15px; }
+.pooledHead { margin: 0; font-weight: 700; }
+.pooledList { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
+.pooledNote { margin: 0; font-size: 14px; color: var(--muted); }
+
 .link {
   color: var(--blue);
   font-weight: 600;

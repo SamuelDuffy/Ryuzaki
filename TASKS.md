@@ -283,14 +283,18 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F2 Real file intake: Add files → /v1/parse-preview (WhatsApp, Discord, Telegram, email,
   chat), with counts, dates, SHA-256 and never text.
 - ✅ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
-  and delete controls. No message text in logs (rule 4). (docs/notes/F3.md; notes UI still to do.)
+  and delete controls. No message text in logs (rule 4). Case notes panel in the workspace:
+  explicit save, save time, unsaved-change warnings, `note_saved` audited by revision, length
+  and hash only (docs/notes/F3.md).
 - ✅ F4 Rules from the deployed profile: GET /v1/models/{profile}/rules; the workspace reads
   them (and falls back to a labelled built-in copy when the service is off). Each file's kind of
   writing comes from the register gate (docs/notes/F4.md).
 - ✅ F5 Compare runs the validated pipeline on the two uploaded files and opens a report
   view in the workspace's own style (docs/notes/F5.md).
 - ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
-  (docs/notes/F6.md). Linked accounts are a recorded note; they can't yet be pooled into one side.
+  (docs/notes/F6.md). F6b: the examiner can opt in, per comparison, to pool linked accounts into the
+  known or questioned side ("Include linked accounts (your assumption)"); gates run on the pooled
+  sample, an account is never on both sides, and the report and audit say it is their assumption.
 - ✅ F7 "Review removed text" for cleaning (docs/notes/F7a.md), and a field-mapping screen for
   unknown formats (docs/notes/F7b-A4.md). Blind visual, examiner and accessibility reviews done
   (2026-11-30); fixes and owner-approved polish applied.
@@ -298,6 +302,9 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F9 The case workspace is the main screen at `/` (owner, 2026-12-01); its report is at
   `/report/<job>`. Old `/mock/workspace` links redirect. The classic flow stays at `/classic`,
   `/compare` and `/demo/*` (retire only if the owner asks).
+- ◐ F10 Examiner tags on case files: add/remove short labels per file, chips on the cards,
+  filter by tag; saved with the case, audited as `file_tagged`/`file_untagged` (tag hashed).
+  Labels only: never used in scoring or gates (docs/notes/F10.md). Built, awaiting owner visual OK.
 
 ## WAVE 8 — Agentic case preparation · local model only, no paid API · owns agent/, apps/api/textstyle_api/agent_*.py, workspace agent panel
 Principles (outline Mode F + docs/backlog/forensic-scope.md):

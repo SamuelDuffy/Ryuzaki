@@ -1,0 +1,23 @@
+/* Case notes (F3). Layout only; the panel, labels, hints and buttons reuse the workspace, agent
+   panel and linked-accounts classes. The text box matches the agent panel's input. */
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 760px; }
+.text {
+  min-height: 160px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #7a8798; /* 3:1 against white (WCAG 1.4.11), as the agent panel input */
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.text:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.unsaved { font-size: 13px; font-weight: 600; color: var(--ink); }
+.problem { margin: 0; font-size: 13px; font-weight: 600; color: var(--orange); }
+
+@media (forced-colors: active) {
+  .text { border: 1px solid CanvasText; }
+}

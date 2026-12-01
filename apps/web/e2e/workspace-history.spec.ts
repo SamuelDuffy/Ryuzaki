@@ -50,7 +50,7 @@ const HISTORY = {
     ev(4, "plan_approved", { tool: "compare_accounts", known_file_id: "E1", questioned_file_id: "E2" }),
     ev(5, "comparison_started", { job_id: "job-old-1234", decision: "INCONCLUSIVE" }),
     ev(6, "comparison_deleted", { job_id: "job-old-1234" }),
-    ev(7, "comparison_started", { job_id: "job-new-5678", decision: "SUPPORTS" }),
+    ev(7, "comparison_started", { job_id: "job-new-5678", decision: "SUPPORTS", pooled_known: [{ file_id: "E3", link_basis: "case_documents" }] }),
     ev(8, "report_exported", { job_id: "job-new-5678" }),
   ],
 };
@@ -108,6 +108,7 @@ test("history: lists the case's events in plain words, exports the setup, closes
   await expect(items.nth(3)).toContainText("The assistant proposed a comparison");
   await expect(items.nth(4)).toContainText("You approved the assistant’s proposal: questioned writing in E2, known writing in E1");
   await expect(items.nth(5)).toContainText("Comparison run (job job-old-). Result: inconclusive");
+  await expect(items.nth(7)).toContainText("Known writing included 1 linked account (E3), your assumption");
   await expect(items.nth(6)).toContainText("Comparison report deleted (job job-old-)");
   await expect(items.nth(8)).toContainText("Printable report opened (job job-new-)");
   await expect(items.nth(0).locator("time")).toHaveAttribute("datetime", "2026-11-29T12:00:00Z");
@@ -137,6 +138,8 @@ test("history: lists the case's events in plain words, exports the setup, closes
   expect(setup.known).toEqual({ file_id: "E1", account: "Dee" });
   expect(setup.questioned).toEqual({ file_id: "E2", account: "M" });
   expect(setup.rules).toEqual({ source: "deployed profile", model_profile: "luar", model_version: VERSION });
+  expect(setup.pooled.known).toEqual([{ file_id: "E3", link_basis: "case_documents" }]);
+  expect(setup.pooled.questioned).toBeNull();
   // No file names, case name or notes.
   expect(text).not.toContain("dee-texts.txt");
   expect(text).not.toContain("Synthetic inquiry");

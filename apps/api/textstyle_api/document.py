@@ -173,6 +173,30 @@ def _mapping_rows(a: EvidenceFile, b: EvidenceFile) -> str:
     )
 
 
+def _pooled(f: EvidenceFile) -> str:
+    if not f.pooled_with:
+        return "none (this account only)"
+    items = "".join(
+        f"<li>{_e(p.speaker)}{' in ' + _e(p.file_id) if p.file_id else ''}: "
+        f"{p.n_messages_used} messages, file SHA-256 <code>{_e(p.sha256)}</code>, basis of the "
+        f"link: {_e(p.link_basis or 'not recorded')}"
+        f"{f'; {p.n_duplicates_removed} repeated messages removed' if p.n_duplicates_removed else ''}"
+        "</li>"
+        for p in f.pooled_with
+    )
+    return f"<ul>{items}</ul>"
+
+
+def _pool_rows(a: EvidenceFile, b: EvidenceFile) -> str:
+    """F6b: linked accounts the examiner pooled into a side. Their assumption, not a finding."""
+    if not a.pooled_with and not b.pooled_with:
+        return ""
+    return (
+        '<tr><th scope="row">Linked accounts pooled in (the examiner\'s assumption that they are '
+        f"one person; not established by Ryuzaki)</th><td>{_pooled(a)}</td><td>{_pooled(b)}</td></tr>"
+    )
+
+
 def _quality(q: QualityReport) -> str:
     warns = ", ".join(q.warnings) or "none"
     return (
@@ -211,6 +235,7 @@ def render_document(
 <tr><th scope="row">File SHA-256</th><td><code>{_e(ev.file_a.sha256)}</code></td><td><code>{_e(ev.file_b.sha256)}</code></td></tr>
 <tr><th scope="row">File size, format</th><td>{ev.file_a.n_bytes} bytes, {_e(ev.file_a.format)}</td><td>{ev.file_b.n_bytes} bytes, {_e(ev.file_b.format)}</td></tr>
 {_mapping_rows(ev.file_a, ev.file_b)}
+{_pool_rows(ev.file_a, ev.file_b)}
 <tr><th scope="row">Messages used</th><td>{ev.file_a.n_messages_used}</td><td>{ev.file_b.n_messages_used}</td></tr>
 <tr><th scope="row">Input quality</th><td>{_quality(r.quality_a)}</td><td>{_quality(r.quality_b)}</td></tr>
 </tbody></table>

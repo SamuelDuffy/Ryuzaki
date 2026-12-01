@@ -15,6 +15,15 @@ const CHANGED: Record<string, string> = {
   retention_days: "how long the case is kept",
 };
 
+type PooledRefs = CaseEvent["pooled_known"];
+
+/** F6b: ". Known writing included 1 linked account (E3), your assumption". */
+function pooledText(side: string, refs: PooledRefs): string {
+  if (!refs?.length) return "";
+  const where = refs.map((r) => r.file_id ?? "an exhibit").join(", ");
+  return `. ${side[0].toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
+}
+
 const PROPOSED: Record<string, string> = {
   compare_accounts: "The assistant proposed a comparison",
   list_accounts: "The assistant listed the accounts",
@@ -112,6 +121,12 @@ export function describeEvent(e: CaseEvent): string {
       const keep = e.retention_days != null ? `, now kept ${plural(e.retention_days, "day")}` : "";
       return `Changed ${what}${keep}`;
     }
+    case "note_saved": {
+      // Revision and length only: the notes' text is kept with the case, not in the trail.
+      const which = e.note_revision != null ? ` (save ${e.note_revision.toLocaleString("en-GB")})` : "";
+      const len = e.note_length == null ? "" : e.note_length === 0 ? ", now empty" : `, ${plural(e.note_length, "character")}`;
+      return `You saved the case notes${which}${len}`;
+    }
     case "plan_proposed":
       return PROPOSED[e.tool ?? ""] ?? "The assistant answered a request";
     case "plan_approved":
@@ -132,7 +147,7 @@ export function describeEvent(e: CaseEvent): string {
         e.warning_ids == null
           ? ""
           : `. Automatic checks shown before it${e.review_phrasing === "assistant" ? " (worded by the assistant)" : ""}: ${warningsText(e.warning_ids)}`;
-      return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}${checks}`;
+      return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}${checks}${pooledText("known", e.pooled_known)}${pooledText("questioned", e.pooled_questioned)}`;
     }
     case "content_viewed": {
       const where = e.file_id ? ` in ${e.file_id}` : "";
@@ -151,6 +166,11 @@ export function describeEvent(e: CaseEvent): string {
         ? `You linked two accounts as one person${how}${where}. ${basis}`
         : `You unlinked two accounts${where}`;
     }
+    // F10: the tag text stays with the case; the trail holds it as SHA-256 only.
+    case "file_tagged":
+      return `You added a tag to ${e.file_id ?? "a file"}`;
+    case "file_untagged":
+      return `You removed a tag from ${e.file_id ?? "a file"}`;
     case "report_exported":
       return `Printable report opened${job(e)}`;
     case "comparison_deleted":
@@ -174,7 +194,17 @@ export const SETUP_KIND = "ryuzaki-comparison-setup";
  * accounts, the rules' source and profile version, and the job id. No message text, no notes,
  * no file names.
  */
-export function comparisonSetup(c: CaseResponse, rules: WsRules, jobId: string | null, exportedAt: Date) {
+export function comparisonSetup(
+  c: CaseResponse,
+  rules: WsRules,
+  jobId: string | null,
+  exportedAt: Date,
+  /** The latest comparison's `comparison_started` event: which linked accounts it pooled. */
+  started?: CaseEvent | null,
+) {
+  // F6b: exhibits and basis codes of the linked accounts pooled into each side of that job.
+  const pool = (refs: PooledRefs) =>
+    refs?.length ? refs.map((r) => ({ file_id: r.file_id ?? null, link_basis: r.link_basis ?? null })) : null;
   return {
     kind: SETUP_KIND,
     version: 1,
@@ -197,5 +227,10 @@ export function comparisonSetup(c: CaseResponse, rules: WsRules, jobId: string |
       model_version: rules.version,
     },
     job_id: jobId,
+    pooled: {
+      known: pool(started?.pooled_known),
+      questioned: pool(started?.pooled_questioned),
+      note: "Linked accounts pooled into a side by the examiner (their assumption that the accounts are one person; not established by Ryuzaki). null = that side used one account.",
+    },
   };
 }

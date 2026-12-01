@@ -109,6 +109,13 @@
 .rulesSource { font-size: 13px; color: var(--muted); }
 .questionLabel { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
 .questionNote { margin: -4px 0 0; font-size: 13px; color: var(--muted); }
+/* F6b: "Include linked accounts" per side (dashed = the examiner's assumption, like a suggestion). */
+.linkPool { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border: 1px dashed var(--control); border-radius: 6px; }
+.linkPoolLabel { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px; cursor: pointer; }
+.linkPoolLabel input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.linkPoolSide { font-weight: 700; }
+.linkPoolNote { margin: 0; font-size: 14px; color: var(--muted); }
+.linkPoolProblem { margin: 0; padding: 10px 12px; border-radius: 6px; background: var(--orange-tint); color: var(--orange-ink); font-size: 14px; }
 .sentence {
   margin: 0;
   display: flex;

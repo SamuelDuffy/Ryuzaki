@@ -341,10 +341,11 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                     "alias_links",
                     "note",
                     f"The {side} account {_who(s)} is linked to {n} other account"
-                    f"{'' if n == 1 else 's'}. Only this account's own messages are compared; "
-                    "linked accounts are not pooled.",
-                    "If a linked account holds more writing of the same kind, consider "
-                    "choosing it instead.",
+                    f"{'' if n == 1 else 's'}. Only this account's own messages are compared "
+                    "unless you tick “Include linked accounts” for this comparison.",
+                    "If you include them, the result rests on your link being right: the report "
+                    "says so. Otherwise, if a linked account holds more writing of the same "
+                    "kind, consider choosing it instead.",
                 )
                 break
 

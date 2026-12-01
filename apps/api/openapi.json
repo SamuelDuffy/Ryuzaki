@@ -1241,6 +1241,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/files/{file_id}/tags": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace a file's tags (the examiner's own labels; never used in scoring)",
+        "operationId": "set_case_file_tags_v1_cases__case_id__files__file_id__tags_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseFileTagsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseFileOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/files/{file_id}/content": {
       "get": {
         "tags": [
@@ -2257,6 +2350,48 @@
             ],
             "title": "Mapping Source B",
             "description": "Where file_b's approved mapping came from (printed on the report)."
+          },
+          "pool_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Files",
+            "description": "F6b: files holding the linked accounts named in pool_a / pool_b (a file may repeat file_a or file_b). Records files that need a mapping can't be pooled yet."
+          },
+          "pool_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool A",
+            "description": "F6b, opt-in: JSON array of linked accounts to pool into the KNOWN side ([{file: index into pool_files, speaker, file_id?, link_basis?}]). The examiner linked them as one person; that is their assumption. Gates run on the pooled sample."
+          },
+          "pool_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool B",
+            "description": "F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap)."
           }
         },
         "type": "object",
@@ -2496,6 +2631,7 @@
               "case_created",
               "case_file_added",
               "case_updated",
+              "note_saved",
               "case_file_deleted",
               "plan_proposed",
               "plan_approved",
@@ -2504,6 +2640,8 @@
               "content_viewed",
               "accounts_linked",
               "accounts_unlinked",
+              "file_tagged",
+              "file_untagged",
               "report_exported",
               "comparison_deleted"
             ],
@@ -2570,6 +2708,28 @@
               }
             ],
             "title": "Changed"
+          },
+          "note_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Revision"
+          },
+          "note_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Length"
           },
           "retention_days": {
             "anyOf": [
@@ -2821,6 +2981,34 @@
                 "type": "null"
               }
             ]
+          },
+          "pooled_known": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PooledRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pooled Known"
+          },
+          "pooled_questioned": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PooledRef"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pooled Questioned"
           }
         },
         "additionalProperties": false,
@@ -2866,6 +3054,14 @@
               }
             ],
             "title": "Mapping Source"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -2877,6 +3073,26 @@
           "preview"
         ],
         "title": "CaseFileOut"
+      },
+      "CaseFileTagsRequest": {
+        "properties": {
+          "tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tags"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tags"
+        ],
+        "title": "CaseFileTagsRequest",
+        "description": "Replaces the file's tags (F10). Each tag is trimmed and inner runs of spaces become one\nspace; repeats (ignoring case) are dropped. Tags are the examiner's labels only: they never\nchange what is compared, any score or any gate."
       },
       "CaseFilesResponse": {
         "properties": {
@@ -2976,7 +3192,7 @@
           "source"
         ],
         "title": "CaseLink",
-        "description": "Two accounts the examiner linked as one person. Recorded only: a comparison still uses\none account per side, so linked accounts are never combined."
+        "description": "Two accounts the examiner linked as one person. A comparison uses one account per side\nunless the examiner opts in to pooling linked accounts into a side (F6b: `pool_a` /\n`pool_b` on POST /v1/comparisons)."
       },
       "CaseListResponse": {
         "properties": {
@@ -3034,6 +3250,23 @@
           "notes": {
             "type": "string",
             "title": "Notes"
+          },
+          "notes_revision": {
+            "type": "integer",
+            "title": "Notes Revision",
+            "default": 0
+          },
+          "notes_saved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes Saved At"
           },
           "files": {
             "items": {
@@ -3786,6 +4019,14 @@
               }
             ],
             "title": "Mapping Source"
+          },
+          "pooled_with": {
+            "items": {
+              "$ref": "#/components/schemas/PooledAccount"
+            },
+            "type": "array",
+            "title": "Pooled With",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -4716,6 +4957,119 @@
           "phrasing"
         ],
         "title": "PlanReviewResponse"
+      },
+      "PooledAccount": {
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "json",
+              "whatsapp",
+              "discord",
+              "telegram",
+              "email",
+              "mapped"
+            ],
+            "title": "Format"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "link_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Basis"
+          },
+          "n_messages_used": {
+            "type": "integer",
+            "title": "N Messages Used"
+          },
+          "n_duplicates_removed": {
+            "type": "integer",
+            "title": "N Duplicates Removed",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sha256",
+          "n_bytes",
+          "format",
+          "speaker",
+          "n_messages_used"
+        ],
+        "title": "PooledAccount",
+        "description": "A linked account whose messages were pooled into a side (F6b). The link is the\nexaminer's assumption that the accounts are one person; Ryuzaki did not establish it."
+      },
+      "PooledRef": {
+        "properties": {
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "link_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PooledRef",
+        "description": "comparison_started: a pooled account's exhibit and link basis (never its name)."
       },
       "ProfileRulesResponse": {
         "properties": {
