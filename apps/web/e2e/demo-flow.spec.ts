@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const badge = (page: Page) => page.getByRole("note", { name: "Demo fixture notice" });
 
 test("demo flow: inputs -> speakers -> report -> delete", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/classic");
   await expect(badge(page)).toHaveCount(0);
   await page.getByRole("link", { name: /Try demo mode/ }).click();
 

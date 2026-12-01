@@ -339,7 +339,7 @@ export function CaseWorkspace() {
           : {}),
       });
       const back = saved.saved ? `&case=${saved.saved.case_id}` : "";
-      router.push(`/mock/workspace/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
+      router.push(`/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
     } catch (err) {
       setStatus(errorText(err, "The comparison could not be run. Is the Ryuzaki service running?"));
       setComparing(false);

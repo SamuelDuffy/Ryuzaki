@@ -19,7 +19,8 @@ PROFILE=./data/models/profile-luar-2c424d74.pkl \
 TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
   docker compose up --build
 ```
-- Web UI: http://localhost:3000/compare (the demo, with no model, is at `/demo/compare`).
+- Web UI: http://localhost:3000/ (the case workspace). The classic one-pair flow is at `/compare`
+  (its demo, with no model, at `/demo/compare`).
 - API: http://localhost:8000/docs; `GET /v1/models` lists the `luar` profile when the
   bundle loaded.
 - Building needs internet once, to fetch base images, Python packages and the pinned LUAR

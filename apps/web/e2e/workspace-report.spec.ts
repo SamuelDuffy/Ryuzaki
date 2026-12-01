@@ -135,7 +135,7 @@ test("workspace report: SUPPORTS shows the question, plain-words LR, population 
       note: "Synthetic note.",
     },
   });
-  await page.goto("/mock/workspace/report/job-sup?known=E7&questioned=E8");
+  await page.goto("/report/job-sup?known=E7&questioned=E8");
 
   const decision = page.getByTestId("ws-decision");
   await expect(decision).toContainText("Evidence supports common authorship");
@@ -166,7 +166,7 @@ test("workspace report: SUPPORTS shows the question, plain-words LR, population 
   await expect(record.locator("dt:has-text('Model profile') + dd")).toHaveText("luar");
   await expect(record.locator("dt:has-text('Model version') + dd")).toHaveText("profile-luar:profile-luar-test:luar@synthetic");
   await expect(page.getByTestId("ws-deadline")).toContainText("Deleted automatically on");
-  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/mock/workspace");
+  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/");
   expect(seen.filter((x) => x === "GET /v1/comparisons/job-sup").length).toBeGreaterThanOrEqual(2);
 
   await page.getByRole("button", { name: "Delete report now" }).click();
@@ -186,7 +186,7 @@ test("workspace report: INCONCLUSIVE looks different and gives its reasons", asy
     limitations: ["Writing-style consistency is not identity: a result never establishes who wrote a text."],
     case_validation: null,
   });
-  await page.goto("/mock/workspace/report/job-inc?known=E7&questioned=not-an-exhibit");
+  await page.goto("/report/job-inc?known=E7&questioned=not-an-exhibit");
 
   const decision = page.getByTestId("ws-decision");
   await expect(decision).toContainText("Inconclusive: no decision is made");
@@ -206,7 +206,7 @@ test("workspace report: INCONCLUSIVE looks different and gives its reasons", asy
 
 test("workspace report: a job that ended without a report says so", async ({ page }) => {
   await stubJob(page, "job-fail", "FAILED_PERMANENT", {});
-  await page.goto("/mock/workspace/report/job-fail");
+  await page.goto("/report/job-fail");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("ended without a report (status FAILED_PERMANENT)");
 });
 
@@ -232,7 +232,7 @@ test("workspace report: a mapped file lists the fields used and where the mappin
     file_b: { ...evidence.file_b, format: "mapped", mapping: { speaker: "user", text: "message" } },
   };
   await stubJob(page, "job-map", "INCONCLUSIVE", INCONCLUSIVE, mapped);
-  await page.goto("/mock/workspace/report/job-map?known=E7&questioned=E8");
+  await page.goto("/report/job-map?known=E7&questioned=E8");
   const record = page.getByTestId("ws-record");
   const known = record.locator("dt:has-text('Known file fields used') + dd");
   await expect(known).toHaveText("Author (who wrote each message): author.nameMessage text: bodyTime: created_at");
@@ -249,7 +249,7 @@ test("workspace report: a mapped file lists the fields used and where the mappin
 
 test("workspace report: files read directly have no field rows", async ({ page }) => {
   await stubJob(page, "job-plain", "INCONCLUSIVE", INCONCLUSIVE);
-  await page.goto("/mock/workspace/report/job-plain?known=E7&questioned=E8");
+  await page.goto("/report/job-plain?known=E7&questioned=E8");
   const record = page.getByTestId("ws-record");
   await expect(record.locator("dt:has-text('Model profile')")).toBeVisible();
   await expect(record.getByText("fields used")).toHaveCount(0);

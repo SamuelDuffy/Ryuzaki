@@ -292,7 +292,9 @@ e2e test. Synthetic data only in fixtures.
   unknown formats (docs/notes/F7b-A4.md). Blind visual, examiner and accessibility reviews done
   (2026-11-30); fixes and owner-approved polish applied.
 - ✅ F8 Case audit log view, and export of the comparison setup and report (docs/notes/F8.md).
-- ☐ F9 🧑 Make the workspace the main screen; keep or retire the classic /compare flow.
+- ✅ F9 The case workspace is the main screen at `/` (owner, 2026-12-01); its report is at
+  `/report/<job>`. Old `/mock/workspace` links redirect. The classic flow stays at `/classic`,
+  `/compare` and `/demo/*` (retire only if the owner asks).
 
 ## WAVE 8 — Agentic case preparation · local model only, no paid API · owns agent/, apps/api/textstyle_api/agent_*.py, workspace agent panel
 Principles (outline Mode F + docs/backlog/forensic-scope.md):

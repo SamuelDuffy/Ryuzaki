@@ -14,6 +14,19 @@ which links the exact run directory.
 
 ---
 
+## 2026-11-30 to 12-01: workspace becomes the main screen; F7, A4, A7 built and reviewed; first real 7B trial
+- F7a "Review removed text", F7b field mapping for unknown CSV/JSON, A4 mapping proposals, A7
+  automatic pre-compare checks (warnings only). Three blind reviews (visual, examiner, WCAG):
+  content viewing, link changes and the checks shown at Compare are now in the audit trail; the
+  mapping can't silently pick a recipient or quoted field. Notes: `docs/notes/F7a.md`,
+  `F7b-A4.md`, `A7.md`, `F6.md`.
+- Owner decisions: the question asks about writing style ("Is the writing style of … consistent
+  with the writer of …"); name suggestions involving the questioned account are held back;
+  links need a basis; the case workspace is the main screen at `/` (F9).
+- Real 7B trial on synthetic cases (`docs/notes/agent-real-model-trial.md`,
+  `artifacts/analyses/agent_trial-4e3cb932/report.json`): mapping proposal used 10/14, final
+  mapping right 14/14; descriptions 11/18 passed checks; warning rewording 10/11. One rule fixed.
+
 ## 2026-11-30 (night): X22 time gap on chat: same pattern as email, slightly stronger
 Repeat of X21 on #ubuntu IRC chat, 774 train nicks (experiments/notes/X22.md,
 artifacts/analyses/x22_time_gap_irc-8e2057a5/). SMS could not be tested: the NUS corpus has only

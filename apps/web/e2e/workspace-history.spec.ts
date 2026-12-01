@@ -88,11 +88,11 @@ async function mockApi(page: Page, extra?: (r: Seen, route: Route) => Promise<vo
 
 test("history: lists the case's events in plain words, exports the setup, closes back to its button", async ({ page }) => {
   await mockApi(page);
-  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await page.goto(`/?case=${CASE_ID}`);
   const bar = page.getByRole("region", { name: "Saved case" });
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   // The case id is not left in the address bar.
-  await expect(page).toHaveURL(/\/mock\/workspace$/);
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/);
 
   const toggle = bar.getByRole("button", { name: "Case history" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -154,18 +154,18 @@ test("history: Compare from a saved case records it, and Back to the case reopen
     if (r.path === "/v1/comparisons/job-ws") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(job) });
     return undefined;
   });
-  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await page.goto(`/?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   await expect(page.getByText(/Rules from the deployed profile/)).toBeVisible();
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/mock/workspace/report/job-ws\\?known=E1&questioned=E2&case=${CASE_ID}$`));
+  await expect(page).toHaveURL(new RegExp(`/report/job-ws\\?known=E1&questioned=E2&case=${CASE_ID}$`));
   const create = seen.find((x) => x.path === "/v1/comparisons");
   expect(create?.body).toMatch(new RegExp(`name="case_id"\\r?\\n\\r?\\n${CASE_ID}`));
   // The automatic checks didn't run (service answered 404): nothing claimed about them.
   expect(create?.body).not.toMatch(/name="review_warning_ids"/);
 
   const back = page.getByRole("link", { name: "Back to the case" });
-  await expect(back).toHaveAttribute("href", `/mock/workspace?case=${CASE_ID}`);
+  await expect(back).toHaveAttribute("href", `/?case=${CASE_ID}`);
   const opens = seen.filter((x) => x.path === `/v1/cases/${CASE_ID}`).length;
   await back.click();
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
@@ -190,7 +190,7 @@ test("history: viewing text, alias links and the checks shown before Compare are
       ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(history) })
       : undefined,
   );
-  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await page.goto(`/?case=${CASE_ID}`);
   const bar = page.getByRole("region", { name: "Saved case" });
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   await bar.getByRole("button", { name: "Case history" }).click();
@@ -224,7 +224,7 @@ test("history: Compare sends the checks shown, and viewing a stored file's text 
     if (r.path === "/v1/comparisons/job-ws") return ok(job);
     return undefined;
   });
-  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await page.goto(`/?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   await expect(page.getByText(/Rules from the deployed profile/)).toBeVisible();
 
@@ -240,7 +240,7 @@ test("history: Compare sends the checks shown, and viewing a stored file's text 
   const question = page.locator("section[aria-labelledby='q-title']");
   await expect(question.getByTestId("review-warning")).toContainText("27 months");
   await page.getByRole("button", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(/\/mock\/workspace\/report\/job-ws/);
+  await expect(page).toHaveURL(/\/report\/job-ws/);
   const create = seen.find((x) => x.path === "/v1/comparisons")!;
   expect(create.body).toMatch(/name="review_warning_ids"\r?\n\r?\n\["time_gap"\]/);
   expect(create.body).toMatch(/name="review_phrasing"\r?\n\r?\ndeterministic/);
@@ -248,8 +248,8 @@ test("history: Compare sends the checks shown, and viewing a stored file's text 
 
 test("history: a report not run from a case links back to a fresh workspace; a bad case id is dropped", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/mock/workspace/report/job-x?known=E1&questioned=E2&case=..%2Fetc");
-  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/mock/workspace");
+  await page.goto("/report/job-x?known=E1&questioned=E2&case=..%2Fetc");
+  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/");
 });
 
 test("history: on a saved case the assistant's proposal and the approval are recorded", async ({ page }) => {
@@ -269,7 +269,7 @@ test("history: on a saved case the assistant's proposal and the approval are rec
       return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(ev(9, "plan_approved", { tool: "compare_accounts" })) });
     return undefined;
   });
-  await page.goto(`/mock/workspace?case=${CASE_ID}`);
+  await page.goto(`/?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   const box = page.getByLabel("Describe the question in your own words");
   await box.fill("did Dee write the messages from M?");
