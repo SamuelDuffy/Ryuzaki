@@ -7,6 +7,7 @@ import { when } from "./AccountPreview";
 import s from "./workspace.module.css";
 import p from "./AgentPanel.module.css";
 import a from "./AccountPreview.module.css";
+import r from "./RemovedText.module.css";
 
 /** The id the "Review removed text" toggle points its `aria-controls` at while open. */
 export const REMOVED_TEXT_ID = "removed-text";
@@ -173,16 +174,18 @@ function Review({
             <p className={p.hint}>Nothing was removed from this file.</p>
           ) : (
             <>
-              <p className={p.hint}>What Ryuzaki leaves out of this file. Shown here only; not saved.</p>
-              <ul className={a.list} aria-label="Removed text by reason">
+              <p className={`${p.hint} ${r.intro}`}>What Ryuzaki leaves out of this file. Shown here only; not saved.</p>
+              <ul className={`${a.list} ${r.reasons}`} aria-label="Removed text by reason">
                 {sample.groups.map(group)}
               </ul>
             </>
           ))}
       </div>
-      <button type="button" className={s.inlineAction} onClick={onClose}>
-        Hide removed text
-      </button>
+      <div className={r.footer}>
+        <button type="button" className={s.inlineAction} onClick={onClose}>
+          Hide removed text
+        </button>
+      </div>
     </div>
   );
 }

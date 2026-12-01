@@ -21,7 +21,7 @@
   box-sizing: border-box;
   padding: 0 12px;
   border-radius: 6px;
-  border: 1px solid #8a97a8;
+  border: 1px solid #7a8798; /* 3:1 against white (WCAG 1.4.11) */
   background: var(--surface);
   color: var(--ink);
   font: inherit;
@@ -58,6 +58,8 @@
 }
 .checksTitle { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); }
 .buttons { justify-content: flex-start; }
+/* On phones the row's buttons share each line evenly instead of one wrapping alone. */
+@media (max-width: 720px) { .fillNarrow > button { flex: 1 1 auto; } }
 
 @media (max-width: 720px) {
   .panel { padding: 18px 16px; }

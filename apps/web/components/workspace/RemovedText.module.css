@@ -1,0 +1,4 @@
+/* Removed text (F7a). Spacing only: every reason row and the closing link share one divider rhythm. */
+.reasons > li:first-child { border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+.intro { margin-bottom: 4px; }
+.footer { border-top: 1px solid var(--rule-soft); padding-top: 10px; }

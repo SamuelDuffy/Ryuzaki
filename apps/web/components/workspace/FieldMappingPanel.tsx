@@ -182,7 +182,7 @@ export function FieldMappingPanel({
         </p>
       )}
 
-      <div className={s.actionButtons + " " + p.buttons}>
+      <div className={`${s.actionButtons} ${p.buttons} ${p.fillNarrow}`}>
         {/* A busy button stays enabled and focusable (aria-disabled, clicks ignored), so the
             keyboard focus isn't dropped while the request runs. */}
         <button
