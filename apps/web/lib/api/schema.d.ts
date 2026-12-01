@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/alternatives-phrasing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assistant wording for the gate's alternatives: reorder and reword only */
+        post: operations["alternatives_phrasing_v1_alternatives_phrasing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases": {
         parameters: {
             query?: never;
@@ -429,6 +446,55 @@ export interface components {
             first: components["schemas"]["SampleMessage"][];
             /** Last */
             last: components["schemas"]["SampleMessage"][];
+        };
+        /**
+         * AlternativeLine
+         * @description One suggestion's deterministic line, as the workspace shows it. No account name.
+         */
+        AlternativeLine: {
+            /**
+             * Id
+             * @description Opaque id (a, b, c), in the fixed order.
+             */
+            id: string;
+            /** Text */
+            text: string;
+            /**
+             * Keep
+             * @description Parts of `text` any rewording must keep verbatim (exhibit id, file, count).
+             */
+            keep?: string[];
+        };
+        /** AlternativesPhrasingRequest */
+        AlternativesPhrasingRequest: {
+            /**
+             * Side
+             * @description Which side the alternatives would replace.
+             * @enum {string}
+             */
+            side: "known" | "questioned";
+            /** Options */
+            options: components["schemas"]["AlternativeLine"][];
+        };
+        /** AlternativesPhrasingResponse */
+        AlternativesPhrasingResponse: {
+            /**
+             * Options
+             * @description Exactly the ids given, in the assistant's order when accepted.
+             */
+            options: components["schemas"]["PhrasedLine"][];
+            /**
+             * Phrasing
+             * @enum {string}
+             */
+            phrasing: "deterministic" | "assistant";
+            /** Phrasing Rejected Because */
+            phrasing_rejected_because?: string[];
+            /**
+             * Note
+             * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
+             */
+            note: string;
         };
         /** Body_account_sample_v1_account_sample_post */
         Body_account_sample_v1_account_sample_post: {
@@ -1248,6 +1314,13 @@ export interface components {
             /** Warnings */
             warnings: string[];
             mapping?: components["schemas"]["FieldMapping"] | null;
+        };
+        /** PhrasedLine */
+        PhrasedLine: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
         };
         /**
          * PlanApprovalRequest
@@ -2299,6 +2372,48 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    alternatives_phrasing_v1_alternatives_phrasing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AlternativesPhrasingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativesPhrasingResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

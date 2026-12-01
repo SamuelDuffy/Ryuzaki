@@ -12,6 +12,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .account_sample import account_sample_router
+from .agent_alternatives import (
+    AlternativesPhraser,
+    alternatives_phraser_from_env,
+    alternatives_router,
+)
 from .agent_describe import Describer, describe_router, describer_from_env
 from .agent_mapping import Mapper, mapper_from_env, mapping_router
 from .agent_plan import Extractor, extractor_from_env, plan_router
@@ -86,6 +91,7 @@ def create_app(
     extractor: Extractor | None = None,
     describer: Describer | None = None,
     review_phraser: Phraser | None = None,
+    alternatives_phraser: AlternativesPhraser | None = None,
     mapper: Mapper | None = None,
     audit: AuditLog | None = None,
 ) -> FastAPI:
@@ -114,12 +120,14 @@ def create_app(
     app.state.extractor = extractor if extractor is not None else extractor_from_env()
     app.state.describer = describer if describer is not None else describer_from_env()
     app.state.review_phraser = review_phraser if review_phraser is not None else phraser_from_env()
+    app.state.alternatives_phraser = alternatives_phraser or alternatives_phraser_from_env()
     app.state.mapper = mapper if mapper is not None else mapper_from_env()
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
     app.include_router(describe_router)
     app.include_router(review_router)
+    app.include_router(alternatives_router)
     app.include_router(cases_router)
     app.include_router(account_sample_router)
     app.include_router(removed_sample_router)

@@ -1,4 +1,4 @@
-"""Real local-model trial for the assistant features built with a stand-in model (A3, A4, A7).
+"""Real local-model trial for the assistant features built with a stand-in model (A3-A5, A7).
 
 Runs synthetic cases through the product's own code paths, with the local agent server
 (agent/server.py, default Qwen2.5-7B-Instruct-4bit) behind TEXTSTYLE_AGENT_URL:
@@ -6,6 +6,8 @@ Runs synthetic cases through the product's own code paths, with the local agent 
 - A4 field mapping: agent_mapping.propose (validator + fallback); correctness against the
   known author/text fields of each synthetic layout.
 - A7 warning phrasing: agent_review.review + apply_phrasing.
+- A5 alternatives' wording: agent_alternatives.apply_alternatives_phrasing on the lines the
+  workspace writes for the gate's alternatives (no account names).
 
 All inputs are generated here (fictional, synthetic). The report holds counts, reason codes,
 latencies and battery readings only: no model text, no record values.
@@ -30,6 +32,11 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from textstyle_api.agent_alternatives import (
+    AlternativeLine,
+    alternatives_phraser_from_env,
+    apply_alternatives_phrasing,
+)
 from textstyle_api.agent_describe import FileFacts, check_sentence, describer_from_env
 from textstyle_api.agent_mapping import mapper_from_env, propose
 from textstyle_api.agent_review import (
@@ -478,6 +485,28 @@ def review_cases() -> list[PlanReviewRequest]:
     return out
 
 
+# ------------------------------------------------------------------ A5 lines (synthetic)
+def alternatives_cases(n: int) -> list[tuple[str, list[AlternativeLine]]]:
+    """The lines the workspace writes under a blocked pair: exhibit id, file name, count."""
+    exts = ["json", "txt", "mbox", "csv", "zip"]
+    out = []
+    for i in range(n):
+        lines = []
+        for j in range(RNG.randint(1, 3)):
+            fid = f"E{RNG.randint(1, 12)}"
+            fname = f"{word()}-{word()}.{RNG.choice(exts)}"
+            count = f"{RNG.randint(5, 4000):,}"
+            lines.append(
+                AlternativeLine(
+                    id="abc"[j],
+                    text=f"in {fid}, {fname}, {count} messages",
+                    keep=[fid, fname, count],
+                )
+            )
+        out.append(("known" if i % 3 else "questioned", lines))
+    return out
+
+
 # ------------------------------------------------------------------ run
 def timed(fn: Any, *args: Any) -> tuple[Any, float]:
     t0 = time.perf_counter()
@@ -504,7 +533,8 @@ def main() -> None:
     if not url:
         raise SystemExit("set TEXTSTYLE_AGENT_URL (the agent server's /extract URL)")
     describer, mapper, phraser = describer_from_env(), mapper_from_env(), phraser_from_env()
-    assert describer and mapper and phraser
+    alt_phraser = alternatives_phraser_from_env()
+    assert describer and mapper and phraser and alt_phraser
     report: dict[str, Any] = {
         "battery_start_pct": battery(),
         "started": datetime.now(UTC).isoformat(),
@@ -590,6 +620,26 @@ def main() -> None:
             f"A7 {len(warnings)} warnings: accepted={not problems} {problems} {dt:.1f}s", flush=True
         )
 
+    # A5
+    a5: list[dict[str, Any]] = []
+    a5_lat: list[float] = []
+    for side, lines in alternatives_cases(12):
+        ans, dt = timed(alt_phraser, side, [{"id": o.id, "text": o.text} for o in lines])
+        a5_lat.append(dt)
+        if isinstance(ans, Exception):
+            a5.append({"n_lines": len(lines), "error": type(ans).__name__})
+            continue
+        _, problems = apply_alternatives_phrasing(lines, ans)
+        a5.append(
+            {
+                "side": side,
+                "n_lines": len(lines),
+                "accepted": not problems,
+                "rejected_because": problems,
+            }
+        )
+        print(f"A5 {len(lines)} lines: accepted={not problems} {problems} {dt:.1f}s", flush=True)
+
     def rate(rows: list[dict[str, Any]], key: str) -> dict[str, Any]:
         ok = [r for r in rows if key in r]
         return {"k": sum(bool(r[key]) for r in ok), "n": len(ok)}
@@ -618,6 +668,12 @@ def main() -> None:
         "latency": lat(a7_lat),
         "accepted": rate(a7, "accepted"),
         "rejection_codes": dict(Counter(c for r in a7 for c in r.get("rejected_because", []))),
+    }
+    report["A5_alternatives"] = {
+        "cases": a5,
+        "latency": lat(a5_lat),
+        "accepted": rate(a5, "accepted"),
+        "rejection_codes": dict(Counter(c for r in a5 for c in r.get("rejected_because", []))),
     }
     report["note"] = (
         "Synthetic inputs only; tiny n (one run, one seed). Rates are descriptive, "

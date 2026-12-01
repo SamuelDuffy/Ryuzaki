@@ -29,6 +29,9 @@ export type PlanResponse = Schemas["PlanResponse"];
 export type PlanReviewRequest = Schemas["PlanReviewRequest"];
 export type PlanReviewResponse = Schemas["PlanReviewResponse"];
 export type ReviewWarning = Schemas["ReviewWarning"];
+/** A5: the gate's alternatives' lines (no account names) and their checked wording. */
+export type AlternativesPhrasingRequest = Schemas["AlternativesPhrasingRequest"];
+export type AlternativesPhrasingResponse = Schemas["AlternativesPhrasingResponse"];
 export type DescribeRequest = Schemas["DescribeRequest"];
 export type DescribeResponse = Schemas["DescribeResponse"];
 export type CaseResponse = Schemas["CaseResponse"];

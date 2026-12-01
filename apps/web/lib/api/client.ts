@@ -1,5 +1,7 @@
 import type {
   AccountSample,
+  AlternativesPhrasingRequest,
+  AlternativesPhrasingResponse,
   CaseCreateRequest,
   CaseEvent,
   CaseFileOut,
@@ -58,6 +60,9 @@ export interface ApiClient {
   /** Skeptical review of a chosen pair (A7): warnings only, from structure (names, counts,
    *  dates, cleaning counts, links). Never blocks, never changes a choice or a score. */
   planReview(input: PlanReviewRequest): Promise<PlanReviewResponse>;
+  /** Wording for the gate's alternatives (A5): the local assistant may reorder and reword the
+   *  given lines only; the API checks it and returns the lines unchanged if anything fails. */
+  alternativesPhrasing(input: AlternativesPhrasingRequest): Promise<AlternativesPhrasingResponse>;
   /** Saved cases on this machine (files, choices, notes; deleted at `delete_after`). */
   listCases(): Promise<CaseSummary[]>;
   createCase(input: CaseCreateRequest): Promise<CaseResponse>;
@@ -269,6 +274,10 @@ export class HttpApiClient implements ApiClient {
 
   planReview(input: PlanReviewRequest): Promise<PlanReviewResponse> {
     return this.request("POST", "/v1/plan-review", input);
+  }
+
+  alternativesPhrasing(input: AlternativesPhrasingRequest): Promise<AlternativesPhrasingResponse> {
+    return this.request("POST", "/v1/alternatives-phrasing", input);
   }
 
   async listCases(): Promise<CaseSummary[]> {

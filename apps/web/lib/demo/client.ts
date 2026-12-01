@@ -3,6 +3,7 @@
 // bundled synthetic example files, so no user text enters demo mode.
 import { ApiError, type ApiClient } from "../api/client";
 import type {
+  AlternativesPhrasingResponse,
   CaseEvent,
   AccountSample,
   CaseFileOut,
@@ -191,6 +192,11 @@ export class DemoApiClient implements ApiClient {
   /** Demo mode has no API to review a pair with: no warnings are made up. */
   async planReview(): Promise<PlanReviewResponse> {
     throw new ApiError(501, "The reviewer isn’t available in demo mode.", "unsupported_in_demo");
+  }
+
+  /** Nor an assistant to word the alternatives: the fixed wording stays. */
+  async alternativesPhrasing(): Promise<AlternativesPhrasingResponse> {
+    throw new ApiError(503, "Demo mode has no local assistant.", "agent_unavailable");
   }
 
   // Saved cases keep real files on this machine; demo mode never stores anything.

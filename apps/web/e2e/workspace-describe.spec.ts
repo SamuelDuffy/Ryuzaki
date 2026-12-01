@@ -100,6 +100,8 @@ test("alternatives: a blocked pair suggests known writing of the same kind; pick
   const options = alt.getByRole("list").getByRole("button");
   await expect(options).toHaveText(["wrenfield", "mothlight", "dovetail"]);
   await expect(alt).toContainText("in E1, harbor-crew.json, 412 messages");
+  // No API to word them here: the fixed lines, with no assistant label.
+  await expect(page.getByTestId("alternatives-worded")).toHaveCount(0);
 
   // Keyboard: focus the suggestion and press Enter.
   await page.getByRole("button", { name: "Use wrenfield in E1 as known writing" }).focus();
@@ -119,4 +121,78 @@ test("alternatives: when no known writing would pass, questioned options say the
   const alt = page.getByTestId("alternatives");
   await expect(alt).toContainText("this changes the question");
   await expect(alt.getByRole("list").getByRole("button")).toHaveText(["k_osei", "mothlight", "dovetail"]);
+});
+
+type PhrasingLine = { id: string; text: string; keep: string[] };
+
+/** Blocks the pair as in the test above, with /v1/alternatives-phrasing answered by `answer`. */
+async function blockedWithPhrasing(page: Page, answer: (lines: PhrasingLine[]) => unknown): Promise<string[]> {
+  const sent: string[] = [];
+  await page.route("**/v1/alternatives-phrasing", async (route) => {
+    const body = route.request().postData() ?? "";
+    sent.push(body);
+    const lines = (JSON.parse(body) as { options: PhrasingLine[] }).options;
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer(lines)) });
+  });
+  await page.goto("/mock/workspace");
+  await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
+  await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
+  await page.getByRole("button", { name: /osei-sent\.mbox/ }).click();
+  await page.getByRole("button", { name: "Use kofi.osei@example.org as known writing" }).click();
+  await expect(page.getByText(/Different kinds of writing/)).toBeVisible();
+  return sent;
+}
+
+test("alternatives: the assistant's order and wording are shown, labelled; no account names are sent", async ({ page }) => {
+  const sent = await blockedWithPhrasing(page, (lines) => ({
+    options: [...lines].reverse().map((l) => ({ id: l.id, text: `${l.keep[2]} messages in ${l.keep[0]} (${l.keep[1]})` })),
+    phrasing: "assistant",
+    phrasing_rejected_because: [],
+    note: "Wording only.",
+  }));
+  const alt = page.getByTestId("alternatives");
+  await expect(alt.getByRole("list").getByRole("button")).toHaveText(["dovetail", "mothlight", "wrenfield"]);
+  await expect(alt).toContainText("wrenfield 412 messages in E1 (harbor-crew.json)");
+  await expect(page.getByTestId("alternatives-worded")).toHaveText(
+    "Ordered and reworded by the local assistant. The suggestions themselves come from fixed checks.",
+  );
+  // The fixed intro and the buttons' names don't change.
+  await expect(alt).toContainText("Use one only if you know the candidate wrote it");
+  await expect(page.getByRole("button", { name: "Use wrenfield in E1 as known writing" })).toBeVisible();
+
+  const body = JSON.parse(sent[0]);
+  expect(body.side).toBe("known");
+  expect(body.options[0]).toEqual({
+    id: "a",
+    text: "in E1, harbor-crew.json, 412 messages",
+    keep: ["E1", "harbor-crew.json", "412"],
+  });
+  for (const name of ["wrenfield", "mothlight", "dovetail", "k_osei", "kofi.osei"]) expect(sent[0]).not.toContain(name);
+});
+
+test("alternatives: rejected assistant wording keeps the fixed lines, unlabelled", async ({ page }) => {
+  await blockedWithPhrasing(page, (lines) => ({
+    options: lines.map((l) => ({ id: l.id, text: l.text })),
+    phrasing: "deterministic",
+    phrasing_rejected_because: ["claim_language"],
+    note: "Wording only.",
+  }));
+  const alt = page.getByTestId("alternatives");
+  await expect(alt.getByRole("list").getByRole("button")).toHaveText(["wrenfield", "mothlight", "dovetail"]);
+  await expect(alt).toContainText("in E1, harbor-crew.json, 412 messages");
+  await expect(page.getByTestId("alternatives-worded")).toHaveCount(0);
+});
+
+test("alternatives: an answer that drops an alternative is not used, even labelled assistant", async ({ page }) => {
+  const sent = await blockedWithPhrasing(page, (lines) => ({
+    options: lines.slice(1).map((l) => ({ id: l.id, text: `${l.keep[2]} messages in ${l.keep[0]}` })),
+    phrasing: "assistant",
+    phrasing_rejected_because: [],
+    note: "Wording only.",
+  }));
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
+  const alt = page.getByTestId("alternatives");
+  await expect(alt.getByRole("list").getByRole("button")).toHaveText(["wrenfield", "mothlight", "dovetail"]);
+  await expect(alt).toContainText("in E1, harbor-crew.json, 412 messages");
+  await expect(page.getByTestId("alternatives-worded")).toHaveCount(0);
 });
