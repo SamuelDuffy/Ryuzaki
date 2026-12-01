@@ -55,26 +55,54 @@ MODELS = {
 MAX_REQUEST_CHARS = 2000
 MAX_FACTS_CHARS = 4000
 MAX_STRUCTURE_CHARS = 24_000
+# Example reasons shown to the model; each must pass the API's reason check (tested).
+MAP_EXAMPLE_REASONS = {
+    "speaker": "Short repeated text: median 2 words, distinct rate 0.08, fill rate 1.0.",
+    "text": "Longest varied text: median 14 words, distinct rate 1.0, fill rate 1.0.",
+    "timestamp": "Holds ISO times, fill rate 1.0.",
+}
+# Words the API's checks reject (textstyle_api.agent_describe.BANNED); named in the prompts so
+# the model avoids them. The checks themselves stay as they are.
+AVOID_WORDS = (
+    "author, writer, wrote, written, identity, likely, probably, possibly, suggests, "
+    "indicates, matches, style, tone"
+)
 MAP_PROMPT = (
     "You map the fields of a message file for a forensic examiner. You get the file's "
     "STRUCTURE as JSON: field paths, each field's kind (text, timestamp, number, email, ...), "
     "fill_rate, distinct_rate (low = repeated values such as account names), median_words, and "
     "sample rows where every value is replaced by its kind and size. You never see the "
-    "messages. Choose: 'speaker' (the account that wrote the message: short, repeated values), "
-    "'text' (the message itself: the longest varied text), and if present 'timestamp' (ISO "
-    "times or epoch seconds) and 'conversation_id' (thread, channel or conversation). Use only "
-    "field paths from the structure, each at most once. Answer with JSON only, in this shape: "
-    '{"speaker": {"field": "<path>", "reason": "<short reason>"}, "text": {...}, '
-    '"timestamp": {...} or null, "conversation_id": {...} or null}. Each reason is one short '
-    "line about the structure; say nothing about who wrote anything."
+    "messages. Choose: 'speaker' (the account that sent each message: short, repeated values; "
+    "it may be a text, email or number field), 'text' (the message itself: the longest varied "
+    "text), and if present 'timestamp' (ISO times or epoch seconds) and 'conversation_id' "
+    "(thread, channel or conversation). Always choose a 'speaker' and a 'text' field. Use only "
+    "field paths from the structure, copied exactly, each at most once.\n"
+    "Reply with ONE JSON object and nothing else: no explanation before or after it and no "
+    "code fence. Use exactly these lowercase keys, with 'field' and 'reason' inside each role:\n"
+    '{"speaker": {"field": "<path>", "reason": "' + MAP_EXAMPLE_REASONS["speaker"] + '"}, '
+    '"text": {"field": "<path>", "reason": "' + MAP_EXAMPLE_REASONS["text"] + '"}, '
+    '"timestamp": {"field": "<path>", "reason": "' + MAP_EXAMPLE_REASONS["timestamp"] + '"}, '
+    '"conversation_id": null}\n'
+    "Use null for a role the file does not have. Each reason is one line under 100 characters "
+    "about the field's kind, length, distinct rate and fill rate only, like the examples. "
+    "Write rates as decimals (fill rate 1.0), never with a percent sign or the word percent. "
+    "Do not repeat field names in a reason. Never use these words in a reason: " + AVOID_WORDS + "."
 )
 DESCRIBE_PROMPT = (
     "You write ONE plain sentence describing a case file for a forensic examiner, using ONLY "
     "the facts given as JSON. Mention the format, the number of accounts, the number of "
-    "messages and the date range when given, and the kind of writing. Write numbers as digits, "
-    "exactly as they appear in the facts; never compute new numbers (no totals, averages, "
-    "durations or percentages). Say nothing about who wrote the messages, their style or tone, "
-    "or how likely anything is. Output the sentence only."
+    "messages, the date range when given, and the kind of writing. Keep it under 30 words and "
+    "200 characters, on one line, ending with a single full stop.\n"
+    "Numbers: write them as digits, exactly as they appear in the facts. Never compute new "
+    "numbers (no totals, averages, durations or percentages) and do not list the per-account "
+    "counts. Do not use number words such as one, single, both or pair: write 1 account.\n"
+    "Dates: write them like 2021-03-05 or 5 March 2021, with month names in full and no "
+    "abbreviations. When first_message_date is null, write that the dates are unknown and give "
+    "no date, month or year. When kind_of_writing_checked is false, write that the kind of "
+    "writing was guessed from the format.\n"
+    "Say nothing about who wrote the messages, their style or tone, or how likely anything is. "
+    "Call the people accounts. Never use these words: " + AVOID_WORDS + ", or any weekday.\n"
+    "Output the sentence only: no quotes, no label, no markdown."
 )
 MAX_REVIEW_CHARS = 8000
 REVIEW_PROMPT = (
@@ -144,7 +172,7 @@ class Extractor:
     def map_fields(self, structure: dict[str, Any]) -> dict[str, Any]:
         """A proposed mapping from the structure only. Unchecked here: the API validates it."""
         user = f"Structure: {json.dumps(structure, sort_keys=True)}"
-        out = self._chat(MAP_PROMPT, user, max_tokens=300)
+        out = self._chat(MAP_PROMPT, user, max_tokens=400)
         try:
             return tools.parse(out)
         except (ValueError, json.JSONDecodeError):

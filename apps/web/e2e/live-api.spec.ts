@@ -5,7 +5,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 const API = "http://localhost:8000";
 const CORS = {
-  // The app's own origin (the port is configurable, see playwright.config.ts).
+  // The page origin follows E2E_PORT (playwright.config.ts), so parallel worktrees pass too.
   "Access-Control-Allow-Origin": `http://127.0.0.1:${process.env.E2E_PORT ?? 3107}`,
   "Access-Control-Allow-Credentials": "true",
 };

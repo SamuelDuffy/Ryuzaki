@@ -52,11 +52,29 @@ TOOLS: dict[str, dict[str, Any]] = {
 
 
 def parse(text: str) -> dict[str, Any]:
-    """Extract the first JSON object from model output."""
+    """Extract the first JSON object from model output.
+
+    The usual reply is one object, possibly inside a code fence: the span from the first "{" to
+    the last "}" is tried first. When that span is not one object (prose with braces around it,
+    or a second object after it), the first complete object found is returned instead. Only the
+    parsing is lenient: every caller validates the object it gets.
+    """
     start, end = text.find("{"), text.rfind("}")
     if start < 0 or end <= start:
         raise ValueError("no JSON object in the reply")
-    obj = json.loads(text[start : end + 1])
+    try:
+        obj = json.loads(text[start : end + 1])
+    except json.JSONDecodeError:
+        obj = None
+        decoder = json.JSONDecoder()
+        pos = start
+        while pos >= 0 and obj is None:
+            try:  # a decode starting at "{" can only give an object
+                obj, _ = decoder.raw_decode(text, pos)
+            except json.JSONDecodeError:
+                pos = text.find("{", pos + 1)
+        if obj is None:
+            raise ValueError("no complete JSON object in the reply") from None
     if not isinstance(obj, dict):
         raise ValueError("reply is not a JSON object")
     return obj

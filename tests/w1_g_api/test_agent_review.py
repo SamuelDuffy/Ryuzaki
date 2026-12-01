@@ -451,3 +451,21 @@ def test_agent_server_review_route_with_a_fake_model() -> None:
         assert e.value.code == 400
     finally:
         server.shutdown()
+
+
+@pytest.mark.parametrize("answer", [{}, {"order": []}, {"texts": {}}])
+def test_an_answer_that_changes_nothing_is_not_labelled_assistant(
+    make_client: Callable[..., TestClient], answer: dict[str, Any]
+) -> None:
+    """The agent server answers {} when it can't parse the model: no 'assistant' label then."""
+    c, _ = _with(make_client, answer)
+    out = c.post("/v1/plan-review", json={**SEVERAL, "phrase": True}).json()
+    assert out["phrasing"] == "deterministic"
+    assert out["phrasing_rejected_because"] == []
+
+
+def test_a_non_object_answer_is_malformed(make_client: Callable[..., TestClient]) -> None:
+    c, _ = _with(make_client, ["not", "an", "object"])  # type: ignore[arg-type]
+    out = c.post("/v1/plan-review", json={**SEVERAL, "phrase": True}).json()
+    assert out["phrasing"] == "deterministic"
+    assert out["phrasing_rejected_because"] == ["malformed"]

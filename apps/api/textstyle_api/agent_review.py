@@ -592,8 +592,15 @@ def plan_review(
         except Exception:  # optional infrastructure: the deterministic warnings stand
             rejected = ["assistant_unavailable"]
         else:
-            warnings, rejected = apply_phrasing(warnings, answer)
-            phrasing = "deterministic" if rejected else "assistant"
+            before = [(w.id, w.text) for w in warnings]
+            if isinstance(answer, dict):
+                warnings, rejected = apply_phrasing(warnings, answer)
+            else:
+                rejected = ["malformed"]
+            # Only an answer that actually changed the order or a line's wording is labelled
+            # "assistant": the agent server answers {} when it can't parse the model's reply.
+            changed = [(w.id, w.text) for w in warnings] != before
+            phrasing = "assistant" if changed and not rejected else "deterministic"
     if body.case_id is not None:
         try:
             store.record(
