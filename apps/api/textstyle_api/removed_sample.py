@@ -39,7 +39,7 @@ from textstyle_core.normalize import EligibilityConfig, classify, style_view
 
 from .cases import Store
 from .errors import ApiError, error_responses
-from .routes import Svc, _parse, _read_upload
+from .routes import Svc, _parse, _read_upload, mapping_form
 from .transport import (
     CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
@@ -246,6 +246,9 @@ async def removed_sample(
             "(first to last) instead of the first `n`."
         ),
     ] = False,
+    mapping: Annotated[
+        str | None, Form(max_length=2000, description="Field mapping (see /v1/parse-preview).")
+    ] = None,
     case_id: Annotated[
         str | None,
         Form(
@@ -261,8 +264,9 @@ async def removed_sample(
 ) -> RemovedSampleResponse:
     response.headers["Cache-Control"] = "no-store"
     store.check_view(case_id, file_id)
-    data, fmt = await _read_upload(file, "file", svc)
-    parsed = _parse(svc, data, fmt, "file")
+    fm = mapping_form(mapping, "mapping")
+    data, fmt = await _read_upload(file, "file", svc, fm)
+    parsed = _parse(svc, data, fmt, "file", fm)
     out = _Collector(n, spread)
     found = _messages(parsed, speaker, out)
     if fmt == "email":

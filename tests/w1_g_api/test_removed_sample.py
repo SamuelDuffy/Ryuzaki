@@ -206,3 +206,16 @@ def test_never_logged_stored_or_audited(
     assert MARKER not in caplog.text and "Alpha Synth" not in caplog.text
     assert audit.entries() == []
     assert not cases_dir.exists() or not any(cases_dir.rglob("*"))
+
+
+def test_mapped_records_file_needs_and_uses_its_mapping(client: TestClient) -> None:
+    """A CSV the examiner mapped is read with that mapping, as account-sample does."""
+    rows = ["who,body"] + [
+        f"Synth A,{'> quoted line' if k % 4 == 0 else f'own words {k}'}" for k in range(24)
+    ]
+    csv_bytes = ("\n".join(rows) + "\n").encode()
+    r = _post(client, csv_bytes, name="records.csv")
+    assert r.status_code == 422 and r.json()["code"] == "needs_mapping"
+    r = _post(client, csv_bytes, name="records.csv", mapping='{"speaker": "who", "text": "body"}')
+    assert r.status_code == 200, r.text
+    assert sum(g["count"] for g in r.json()["groups"]) > 0

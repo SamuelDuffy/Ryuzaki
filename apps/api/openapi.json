@@ -2202,6 +2202,19 @@
             "description": "True: the examples of each reason are spread evenly across the file (first to last) instead of the first `n`.",
             "default": false
           },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "Field mapping (see /v1/parse-preview)."
+          },
           "case_id": {
             "anyOf": [
               {

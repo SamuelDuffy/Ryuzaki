@@ -586,6 +586,11 @@ export interface components {
              */
             spread: boolean;
             /**
+             * Mapping
+             * @description Field mapping (see /v1/parse-preview).
+             */
+            mapping?: string | null;
+            /**
              * Case Id
              * @description Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text).
              */

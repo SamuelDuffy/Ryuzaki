@@ -351,6 +351,8 @@ export class HttpApiClient implements ApiClient {
     if (opts.speaker !== undefined) form.append("speaker", opts.speaker);
     if (opts.spread) form.append("spread", "true");
     appendRecord(form, record);
+    const m = mappingOf(file)?.mapping;
+    if (m) form.append("mapping", JSON.stringify(m));
     return this.request("POST", "/v1/removed-sample", form);
   }
 }
