@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
-from pydantic import TypeAdapter, ValidationError
+from pydantic import Field, TypeAdapter, ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
 
@@ -24,7 +24,7 @@ from .parsing import (
     eligible_texts,
     has_speaker,
     parse_upload,
-    prepare_side,
+    prepare_pooled_side,
     preview,
     refine_format,
 )
@@ -34,6 +34,7 @@ from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
     CASE_ID_PATTERN,
+    MAX_POOLED,
     ChatFormat,
     DemoExamplesResponse,
     Evidence,
@@ -45,6 +46,8 @@ from .transport import (
     ModelProfileOut,
     ModelsResponse,
     ParsePreviewResponse,
+    PooledAccount,
+    PooledAccountIn,
     ProfileRulesResponse,
     RegisterVerdict,
     ReportResponse,
@@ -242,6 +245,81 @@ def _review_ids(raw: str | None) -> list[ReviewWarningId] | None:
         ) from None
 
 
+_POOL: TypeAdapter[list[PooledAccountIn]] = TypeAdapter(
+    Annotated[list[PooledAccountIn], Field(min_length=1, max_length=MAX_POOLED)]
+)
+
+
+def _pool_form(raw: str | None, field: str) -> list[PooledAccountIn]:
+    """Linked accounts to pool into a side (F6b), as a JSON array. Errors never echo it."""
+    if raw is None:
+        return []
+    try:
+        return _POOL.validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400,
+            "malformed_request",
+            f"{field}: expected a JSON array of 1 to {MAX_POOLED} linked accounts "
+            "({file, speaker, file_id?, link_basis?}).",
+        ) from None
+
+
+@dataclass(frozen=True)
+class _Pooled:
+    item: PooledAccountIn
+    parsed: ParseResult
+    data: bytes
+    fmt: ChatFormat
+
+
+def _pool_side(
+    items: list[PooledAccountIn],
+    files: list[tuple[bytes, ChatFormat, ParseResult]],
+    field: str,
+) -> list[_Pooled]:
+    out = []
+    for i, item in enumerate(items):
+        if item.file >= len(files):
+            raise ApiError(422, "invalid_pool", f"{field}[{i}] names a file that was not sent.")
+        data, fmt, parsed = files[item.file]
+        if not has_speaker(parsed, item.speaker):
+            # Exact name match only. Do not echo the requested name back.
+            raise ApiError(422, "speaker_not_found", f"{field}[{i}] has no messages in its file.")
+        out.append(_Pooled(item, parsed, data, fmt))
+    return out
+
+
+def _check_pool_sides(
+    side_a: list[tuple[str, str]], side_b: list[tuple[str, str]], pooled: bool
+) -> None:
+    """Each side as (file sha256, exact speaker) accounts, its own account first. An account
+    is never pooled twice into a side, and never pooled into a side when it is on the other."""
+    for side, name in ((side_a, "known"), (side_b, "questioned")):
+        if len(set(side)) < len(side):
+            raise ApiError(
+                422,
+                "pool_duplicate",
+                f"The {name} side lists the same account more than once.",
+            )
+    if pooled and (set(side_a[1:]) & set(side_b) or set(side_b[1:]) & set(side_a)):
+        raise ApiError(
+            422,
+            "pool_overlap",
+            "A linked account to pool is on the other side of the comparison. An account can "
+            "be on one side only: unlink it or compare without pooling.",
+        )
+
+
+def _pool_note(side: str, pooled: list[PooledAccount]) -> str:
+    return (
+        f"Pooled {side} side: the messages of {len(pooled) + 1} accounts the examiner linked as "
+        "one person were combined into one sample. The link is the examiner's assumption, not "
+        "something Ryuzaki established; if the accounts are not one person, this result does "
+        "not hold."
+    )
+
+
 def _mapping_dict(m: FieldMapping) -> dict[str, str]:
     return {k: v for k, v in m.model_dump().items() if v is not None}
 
@@ -412,6 +490,18 @@ def _register_checks(svc: Services, sides: list[list[str]]) -> list[RegisterVerd
     return out
 
 
+def _pooled_out(p: _Pooled) -> PooledAccount:
+    return PooledAccount(
+        sha256=sha256_hex(p.data),
+        n_bytes=len(p.data),
+        format=p.fmt,
+        speaker=p.item.speaker,
+        file_id=p.item.file_id,
+        link_basis=p.item.link_basis,
+        n_messages_used=len(eligible_texts(p.parsed).get(p.item.speaker, [])),
+    )
+
+
 def _status(job: Job) -> JobStatusResponse:
     return JobStatusResponse(
         job_id=job.job_id,
@@ -496,6 +586,32 @@ async def create_comparison(
         MappingSource | None,
         Form(description="Where file_b's approved mapping came from (printed on the report)."),
     ] = None,
+    pool_files: Annotated[
+        list[UploadFile] | None,
+        File(
+            description="F6b: files holding the linked accounts named in pool_a / pool_b (a "
+            "file may repeat file_a or file_b). Records files that need a mapping can't be "
+            "pooled yet."
+        ),
+    ] = None,
+    pool_a: Annotated[
+        str | None,
+        Form(
+            max_length=4000,
+            description="F6b, opt-in: JSON array of linked accounts to pool into the KNOWN side "
+            "([{file: index into pool_files, speaker, file_id?, link_basis?}]). The examiner "
+            "linked them as one person; that is their assumption. Gates run on the pooled "
+            "sample.",
+        ),
+    ] = None,
+    pool_b: Annotated[
+        str | None,
+        Form(
+            max_length=4000,
+            description="F6b, opt-in: the same for the QUESTIONED side. An account is never "
+            "pooled into a side when it is on the other side (422 pool_overlap).",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     cases: CaseStore = request.app.state.cases
     if case_id is not None and cases.get(case_id) is None:
@@ -506,6 +622,12 @@ async def create_comparison(
     fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")
     shown_ids = _review_ids(review_warning_ids)
     phrasing = review_phrasing if shown_ids is not None else None
+    items_a, items_b = _pool_form(pool_a, "pool_a"), _pool_form(pool_b, "pool_b")
+    uploads_pool = pool_files or []
+    if len(uploads_pool) > 2 * MAX_POOLED:
+        raise ApiError(422, "invalid_pool", f"At most {2 * MAX_POOLED} pool_files.")
+    if uploads_pool and {it.file for it in items_a + items_b} != set(range(len(uploads_pool))):
+        raise ApiError(422, "invalid_pool", "Every pool file must hold a pooled account.")
     data_a, fmt_a = await _read_upload(file_a, "file_a", svc, fm_a)
     data_b, fmt_b = await _read_upload(file_b, "file_b", svc, fm_b)
     parsed_a = _parse(svc, data_a, fmt_a, "file_a", fm_a)
@@ -517,19 +639,32 @@ async def create_comparison(
         if not has_speaker(parsed, speaker):
             # Exact name match only. Do not echo the requested name back.
             raise ApiError(422, "speaker_not_found", f"{field} has no messages in its file.")
+    pool_read: list[tuple[bytes, ChatFormat, ParseResult]] = []
+    for i, up in enumerate(uploads_pool):
+        field = f"pool_files[{i}]"
+        data, fmt = await _read_upload(up, field, svc)
+        pool_read.append((data, fmt, _parse(svc, data, fmt, field)))
+    pooled_a = _pool_side(items_a, pool_read, "pool_a")
+    pooled_b = _pool_side(items_b, pool_read, "pool_b")
+    sha_a, sha_b = sha256_hex(data_a), sha256_hex(data_b)
+    _check_pool_sides(
+        [(sha_a, speaker_a)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_a],
+        [(sha_b, speaker_b)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_b],
+        pooled=bool(pooled_a or pooled_b),
+    )
     job_id = str(uuid.uuid4())
     # A speaker whose messages are all excluded still gets a report: the quality gate
     # marks it insufficient and the result is INCONCLUSIVE.
-    corpus_a, quality_a = prepare_side(
-        parsed_a,
-        speaker_a,
+    # Pooled sides (F6b) go through the same selection, windows and quality gate, so every
+    # gate and the calibration band see the pooled sizes.
+    corpus_a, quality_a = prepare_pooled_side(
+        [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
         corpus_id=f"{job_id}-A",
         author_slot="A",
         quality_config=svc.settings.quality,
     )
-    corpus_b, quality_b = prepare_side(
-        parsed_b,
-        speaker_b,
+    corpus_b, quality_b = prepare_pooled_side(
+        [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
         corpus_id=f"{job_id}-B",
         author_slot="B",
         quality_config=svc.settings.quality,
@@ -542,6 +677,16 @@ async def create_comparison(
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Scoring failed.") from None
+
+    pooled_out_a = [_pooled_out(p) for p in pooled_a]
+    pooled_out_b = [_pooled_out(p) for p in pooled_b]
+    notes = [
+        _pool_note(side, out)
+        for side, out in (("known", pooled_out_a), ("questioned", pooled_out_b))
+        if out
+    ]
+    if notes:
+        report = report.model_copy(update={"limitations": [*report.limitations, *notes]})
 
     stages: list[Stage] = ["VALIDATED", "PREPROCESSED"]
     if report.components:
@@ -565,22 +710,24 @@ async def create_comparison(
     report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
     evidence = Evidence(
         file_a=EvidenceFile(
-            sha256=sha256_hex(data_a),
+            sha256=sha_a,
             n_bytes=len(data_a),
             format=fmt_a,
             speaker=speaker_a,
             n_messages_used=len(corpus_a.messages),
             mapping=fm_a,
             mapping_source=None if fm_a is None else mapping_source_a,
+            pooled_with=pooled_out_a,
         ),
         file_b=EvidenceFile(
-            sha256=sha256_hex(data_b),
+            sha256=sha_b,
             n_bytes=len(data_b),
             format=fmt_b,
             speaker=speaker_b,
             n_messages_used=len(corpus_b.messages),
             mapping=fm_b,
             mapping_source=None if fm_b is None else mapping_source_b,
+            pooled_with=pooled_out_b,
         ),
         declared_register=writing_register,
         review_warning_ids=shown_ids,
@@ -629,6 +776,23 @@ async def create_comparison(
                 )
                 if src is not None
             },
+            # F6b: linked accounts pooled into a side, as hashes and basis codes only. The link
+            # is the examiner's assumption, never established here.
+            **{
+                k: [
+                    {
+                        "file_sha256": p.sha256,
+                        "account_sha256": sha256_hex(p.speaker),
+                        "file_id": p.file_id,
+                        "link_basis": p.link_basis,
+                        "n_messages": p.n_messages_used,
+                    }
+                    for p in out
+                ]
+                for k, out in (("pooled_a", pooled_out_a), ("pooled_b", pooled_out_b))
+                if out
+            },
+            **({"pool_link_source": "examiner_assumption"} if pooled_out_a or pooled_out_b else {}),
         )
         if case_id is not None:
             cases.record(
@@ -642,6 +806,14 @@ async def create_comparison(
                     if shown_ids is not None
                     else {}
                 ),
+                **{
+                    k: [{"file_id": p.file_id, "link_basis": p.link_basis} for p in out]
+                    for k, out in (
+                        ("pooled_known", pooled_out_a),
+                        ("pooled_questioned", pooled_out_b),
+                    )
+                    if out
+                },
             )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.

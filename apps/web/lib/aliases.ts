@@ -27,7 +27,7 @@ export const BASIS_TEXT: Record<LinkBasis, string> = {
 
 export const BASIS_NOTE_MAX = 200;
 
-/** Two accounts the examiner linked as one person. Recorded only; never combined in a comparison. */
+/** Two accounts the examiner linked as one person. Only combined in a comparison when the examiner ticks "Include linked accounts" (F6b). */
 export interface AliasLink {
   a: AccountRef;
   b: AccountRef;

@@ -101,7 +101,7 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
 
   // A chosen side that is linked: only that account's messages are compared.
   await page.getByRole("button", { name: "Use mothlight as known writing" }).click();
-  await expect(panel.getByText("Known writing uses only mothlight’s messages. Its linked accounts are not added.")).toBeVisible();
+  await expect(panel.getByText("Known writing uses only mothlight’s messages unless you tick “Include linked accounts” in the question.")).toBeVisible();
 
   await panel.getByRole("button", { name: "Unlink mothlight in E1 and mothlight_ in E4" }).click();
   await expect(panel.getByRole("heading", { name: "Linked accounts" })).toBeFocused();

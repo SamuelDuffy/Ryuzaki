@@ -95,7 +95,8 @@ function BasisFields({ id, value, onChange }: { id: string; value: Basis; onChan
 /**
  * Linked accounts (F6) and name-based suggestions (A6). The examiner links two accounts they
  * believe are one person; a suggestion is only applied when they press Link. Links are a
- * recorded note on the case: a comparison still uses exactly one account per side.
+ * recorded note on the case: a comparison uses one account per side unless the examiner ticks
+ * "Include linked accounts" for that comparison (F6b, CaseWorkspace).
  */
 export function AliasPanel({
   files,
@@ -178,7 +179,7 @@ export function AliasPanel({
   const sideNote = (role: string, r: AccountRef | null) => {
     const g = r && groups.get(refKey(r));
     if (!r || g === undefined) return null;
-    return `${role} uses only ${r.account}’s messages. Its linked accounts are not added.`;
+    return `${role} uses only ${r.account}’s messages unless you tick “Include linked accounts” in the question.`;
   };
   const sideNotes = [sideNote("Questioned writing", questioned), sideNote("Known writing", known)].filter(Boolean);
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -234,8 +235,8 @@ export function AliasPanel({
       <div id="alias-body" className={l.body}>
       <p className={p.resultText}>
         Link accounts you believe are one person, such as a nickname and an email address. Links are
-        kept with the case as your record. A comparison still uses one account on each side, so
-        linked accounts are never combined. Suggestions use account names only, never messages.
+        kept with the case as your record. A comparison uses one account on each side unless you
+        tick “Include linked accounts” for it. Suggestions use account names only, never messages.
       </p>
       {shown.length > 0 && (
         <div className={l.group}>

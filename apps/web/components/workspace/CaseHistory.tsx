@@ -62,7 +62,8 @@ export function CaseHistory({
   const jobId = latestJob(events);
 
   const exportSetup = () => {
-    download(`comparison-setup-${caseId.slice(0, 8)}.json`, comparisonSetup(saved, rules, jobId, new Date()));
+    const started = events.findLast((e) => e.event === "comparison_started" && e.job_id === jobId);
+    download(`comparison-setup-${caseId.slice(0, 8)}.json`, comparisonSetup(saved, rules, jobId, new Date(), started));
     setNote("Downloaded the comparison setup. It holds ids, hashes, counts and your choices, never message text.");
   };
 

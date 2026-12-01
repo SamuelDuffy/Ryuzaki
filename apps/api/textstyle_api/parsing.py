@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from textstyle_core.ingest import (
@@ -203,6 +203,48 @@ def prepare_side(
         corpus_id=corpus_id,
         author_slot=author_slot,
         author_id=speaker,
+        platform="upload",
+        quality_config=quality_config,
+    )
+    return prepared.corpus, prepared.quality
+
+
+def prepare_pooled_side(
+    parts: list[tuple[ParseResult, str]],
+    *,
+    corpus_id: str,
+    author_slot: AuthorSlot,
+    quality_config: QualityConfig,
+) -> tuple[Corpus, QualityReport]:
+    """One side made of several accounts the examiner linked as one person (F6b): the union of
+    each (file, exact speaker) account's messages, in the order given (the side's own account
+    first), then the same selection, windows and quality gate as `prepare_side`. Other
+    speakers' messages never enter, even when they share a name with a pooled account in
+    another file. One part is exactly `prepare_side`."""
+    if len(parts) == 1:
+        parsed, speaker = parts[0]
+        return prepare_side(
+            parsed,
+            speaker,
+            corpus_id=corpus_id,
+            author_slot=author_slot,
+            quality_config=quality_config,
+        )
+    raws = [m for p, s in parts for m in p.messages if m.speaker == s]
+    merged = ParseResult(
+        source_id=parts[0][0].source_id,
+        format=parts[0][0].format,
+        # Re-indexed in order, so message ids stay unique across the pooled files.
+        messages=tuple(replace(m, index=i) for i, m in enumerate(raws)),
+        n_unparsed_lines=sum(p.n_unparsed_lines for p, _ in parts),
+        n_bad_timestamps=sum(p.n_bad_timestamps for p, _ in parts),
+    )
+    prepared = prepare_corpus(
+        merged,
+        {s for _, s in parts},
+        corpus_id=corpus_id,
+        author_slot=author_slot,
+        author_id=parts[0][1],
         platform="upload",
         quality_config=quality_config,
     )

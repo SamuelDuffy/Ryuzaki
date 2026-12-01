@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiError, errorText, type ViewRecord } from "@/lib/api/client";
 import type { FieldMapping, MappingProposalShown, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
-import { ROLES, setMapping } from "@/lib/fieldMapping";
+import { ROLES, mappingOf, setMapping } from "@/lib/fieldMapping";
 import { clientFor } from "@/lib/mode";
 import {
   CASE_TITLE,
@@ -29,7 +29,8 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/demo/caseWorkspace";
-import type { AliasLink } from "@/lib/aliases";
+import { BASIS_TEXT, refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
+import { linkedAccounts, poolProblem, type PooledRef } from "@/lib/pooling";
 import { AccountPreview } from "./AccountPreview";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
@@ -170,12 +171,49 @@ export function CaseWorkspace() {
       questioned?.fileId === fileId && { account: questioned.account, role: "questioned" as const },
       known?.fileId === fileId && { account: known.account, role: "known" as const },
     ].filter((c): c is ChosenAccount => !!c);
+  // F6b: pooling linked accounts into a side is opt-in per comparison. It is kept as the key of
+  // the account it was ticked for, and cleared whenever that side changes (another account,
+  // Swap, Clear, an opened case), so it is never carried over to a different comparison.
+  const [poolFor, setPoolFor] = useState<{ known: string | null; questioned: string | null }>({
+    known: null,
+    questioned: null,
+  });
+  const knownKey = known ? refKey(known) : null;
+  const questionedKey = questioned ? refKey(questioned) : null;
+  useEffect(() => setPoolFor((p) => (p.known === null ? p : { ...p, known: null })), [knownKey]);
+  useEffect(() => setPoolFor((p) => (p.questioned === null ? p : { ...p, questioned: null })), [questionedKey]);
+  const pooling = { known: !!known && poolFor.known === refKey(known), questioned: !!questioned && poolFor.questioned === refKey(questioned) };
+  const linkedTo = { known: linkedAccounts(links, known), questioned: linkedAccounts(links, questioned) };
+  const pooled = {
+    known: pooling.known ? linkedTo.known : [],
+    questioned: pooling.questioned ? linkedTo.questioned : [],
+  };
+  const unsendable = (ref: AccountRef): string | null => {
+    const f = uploads.current.get(ref.fileId);
+    if (!f) return "is in a demo file, which has no messages to send.";
+    if (mappingOf(f)) return "is in a records file read with a field mapping, which can’t be included yet.";
+    return null;
+  };
+  const poolProblems = {
+    known: pooling.known ? poolProblem("known", pooled.known, questioned, pooled.questioned, unsendable) : null,
+    questioned: pooling.questioned ? poolProblem("questioned", pooled.questioned, known, pooled.known, unsendable) : null,
+  };
+  const poolBlocked = !!(poolProblems.known || poolProblems.questioned);
   const problems = checks.filter((c) => c.tone === "problem").length;
-  const ready = !!known && !!questioned && problems === 0;
+  const ready = !!known && !!questioned && problems === 0 && !poolBlocked;
   const blockReason =
     !known || !questioned
       ? "Choose both sides to compare."
-      : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+      : problems === 0
+        ? "Fix the linked-accounts problem above, or untick it, to compare."
+        : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
+  const poolEntries = (list: PooledRef[]) =>
+    list.map((p) => ({
+      file: uploads.current.get(p.ref.fileId) as File,
+      speaker: p.ref.account,
+      file_id: p.ref.fileId,
+      link_basis: p.basis,
+    }));
 
   const shown = files.filter(
     (f) =>
@@ -337,6 +375,9 @@ export function CaseWorkspace() {
         ...(reviewed.review
           ? { review_warning_ids: reviewed.review.warnings.map((w) => w.id), review_phrasing: reviewed.review.phrasing }
           : {}),
+        // F6b: only when the examiner ticked "Include linked accounts" for that side.
+        ...(pooled.known.length ? { pool_a: poolEntries(pooled.known) } : {}),
+        ...(pooled.questioned.length ? { pool_b: poolEntries(pooled.questioned) } : {}),
       });
       const back = saved.saved ? `&case=${saved.saved.case_id}` : "";
       router.push(`/report/${encodeURIComponent(job.job_id)}?known=${K.file.id}&questioned=${Q.file.id}${back}`);
@@ -463,6 +504,42 @@ export function CaseWorkspace() {
             <span>or with someone else?</span>
           </p>
           <p className={s.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
+          {(["known", "questioned"] as const).map((side) => {
+            const ref = side === "known" ? known : questioned;
+            if (!ref || !linkedTo[side].length) return null;
+            const names = linkedTo[side]
+              .map((p) => `${p.ref.account} in ${p.ref.fileId} (${p.basis ? `basis: ${BASIS_TEXT[p.basis]}` : "basis not recorded"})`)
+              .join("; ");
+            return (
+              <div key={side} className={s.linkPool} data-testid={`pool-${side}`}>
+                <label className={s.linkPoolLabel}>
+                  <input
+                    type="checkbox"
+                    checked={pooling[side]}
+                    aria-describedby={`pool-${side}-note`}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setPoolFor((p) => ({ ...p, [side]: on ? refKey(ref) : null }));
+                      setStatus(on ? `Linked accounts will be included in the ${side} writing.` : `Only ${ref.account} will be used as ${side} writing.`);
+                    }}
+                  />
+                  <span>
+                    <span className={s.linkPoolSide}>{side === "known" ? "Known writing" : "Questioned writing"}:</span> Include
+                    linked accounts (your assumption)
+                  </span>
+                </label>
+                <p id={`pool-${side}-note`} className={s.linkPoolNote}>
+                  Adds {names} to {ref.account} as one sample. Ryuzaki treats them as one person only because you linked
+                  them; it doesn’t check that they are. Off by default for each comparison.
+                </p>
+                {poolProblems[side] && (
+                  <p className={s.linkPoolProblem} role="alert">
+                    {poolProblems[side]}
+                  </p>
+                )}
+              </div>
+            );
+          })}
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
               {checks.map((c) => (

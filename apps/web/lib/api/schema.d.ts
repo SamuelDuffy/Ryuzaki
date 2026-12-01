@@ -613,6 +613,21 @@ export interface components {
              * @description Where file_b's approved mapping came from (printed on the report).
              */
             mapping_source_b?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Pool Files
+             * @description F6b: files holding the linked accounts named in pool_a / pool_b (a file may repeat file_a or file_b). Records files that need a mapping can't be pooled yet.
+             */
+            pool_files?: string[] | null;
+            /**
+             * Pool A
+             * @description F6b, opt-in: JSON array of linked accounts to pool into the KNOWN side ([{file: index into pool_files, speaker, file_id?, link_basis?}]). The examiner linked them as one person; that is their assumption. Gates run on the pooled sample.
+             */
+            pool_a?: string | null;
+            /**
+             * Pool B
+             * @description F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap).
+             */
+            pool_b?: string | null;
         };
         /** Body_get_file_structure_v1_file_structure_post */
         Body_get_file_structure_v1_file_structure_post: {
@@ -753,6 +768,10 @@ export interface components {
             /** Mapping Source */
             mapping_source?: string | null;
             mapping_proposal?: components["schemas"]["MappingProposalShown"] | null;
+            /** Pooled Known */
+            pooled_known?: components["schemas"]["PooledRef"][] | null;
+            /** Pooled Questioned */
+            pooled_questioned?: components["schemas"]["PooledRef"][] | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -785,8 +804,9 @@ export interface components {
         };
         /**
          * CaseLink
-         * @description Two accounts the examiner linked as one person. Recorded only: a comparison still uses
-         *     one account per side, so linked accounts are never combined.
+         * @description Two accounts the examiner linked as one person. A comparison uses one account per side
+         *     unless the examiner opts in to pooling linked accounts into a side (F6b: `pool_a` /
+         *     `pool_b` on POST /v1/comparisons).
          */
         CaseLink: {
             a: components["schemas"]["CaseChoice"];
@@ -1066,6 +1086,11 @@ export interface components {
             mapping?: components["schemas"]["FieldMapping"] | null;
             /** Mapping Source */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Pooled With
+             * @default []
+             */
+            pooled_with: components["schemas"]["PooledAccount"][];
         };
         /** FieldInfo */
         FieldInfo: {
@@ -1419,6 +1444,40 @@ export interface components {
              * @default Warnings only: they never block the comparison, change a choice or a score.
              */
             note: string;
+        };
+        /**
+         * PooledAccount
+         * @description A linked account whose messages were pooled into a side (F6b). The link is the
+         *     examiner's assumption that the accounts are one person; Ryuzaki did not establish it.
+         */
+        PooledAccount: {
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email" | "mapped";
+            /** Speaker */
+            speaker: string;
+            /** File Id */
+            file_id?: string | null;
+            /** Link Basis */
+            link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
+            /** N Messages Used */
+            n_messages_used: number;
+        };
+        /**
+         * PooledRef
+         * @description comparison_started: a pooled account's exhibit and link basis (never its name).
+         */
+        PooledRef: {
+            /** File Id */
+            file_id?: string | null;
+            /** Link Basis */
+            link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
         };
         /**
          * ProfileRulesResponse

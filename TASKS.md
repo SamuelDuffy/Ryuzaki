@@ -287,7 +287,9 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F5 Compare runs the validated pipeline on the two uploaded files and opens a report
   view in the workspace's own style (docs/notes/F5.md).
 - ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
-  (docs/notes/F6.md). Linked accounts are a recorded note; they can't yet be pooled into one side.
+  (docs/notes/F6.md). F6b: the examiner can opt in, per comparison, to pool linked accounts into the
+  known or questioned side ("Include linked accounts (your assumption)"); gates run on the pooled
+  sample, an account is never on both sides, and the report and audit say it is their assumption.
 - ✅ F7 "Review removed text" for cleaning (docs/notes/F7a.md), and a field-mapping screen for
   unknown formats (docs/notes/F7b-A4.md). Blind visual, examiner and accessibility reviews done
   (2026-11-30); fixes and owner-approved polish applied.

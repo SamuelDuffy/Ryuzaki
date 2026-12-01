@@ -12,6 +12,7 @@ import type {
   ValidatedRate,
 } from "@/lib/api/types";
 import { clientFor } from "@/lib/mode";
+import { BASIS_TEXT } from "@/lib/aliases";
 import { DECISION_DISPLAY, SEMANTICS_LABEL, warningText } from "@/lib/semantics";
 import ws from "./workspace.module.css";
 import s from "./WorkspaceReport.module.css";
@@ -146,10 +147,56 @@ function ExhibitSide({
       <span className={ws.slotName}>{file ? file.speaker : "Account unavailable"}</span>
       <span className={ws.slotWhere}>
         {file
-          ? `${file.n_messages_used.toLocaleString("en-GB")} messages used, ${file.format} file`
+          ? `${file.n_messages_used.toLocaleString("en-GB")} messages used${
+              file.pooled_with?.length
+                ? ` (pooled with ${file.pooled_with.length} linked account${file.pooled_with.length === 1 ? "" : "s"})`
+                : ""
+            }, ${file.format} file`
           : "The report has no evidence record"}
       </span>
     </span>
+  );
+}
+
+/** F6b: a side pooled from accounts the examiner linked. Their assumption, stated as such. */
+function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
+  const sides = (
+    [
+      ["Known", ev?.file_a],
+      ["Questioned", ev?.file_b],
+    ] as const
+  ).filter(([, f]) => f && f.pooled_with && f.pooled_with.length > 0);
+  if (!sides.length) return null;
+  return (
+    <div className={s.pooled} data-testid="ws-pooled">
+      {sides.map(([label, f]) => {
+        const pooled = f!.pooled_with ?? [];
+        const own = f!.n_messages_used - pooled.reduce((n, p) => n + p.n_messages_used, 0);
+        return (
+          <div key={label}>
+            <p className={s.pooledHead}>
+              {label} writing pooled from {pooled.length + 1} accounts you linked as one person (your assumption)
+            </p>
+            <ul className={s.pooledList}>
+              <li>
+                {f!.speaker}: {own.toLocaleString("en-GB")} messages (the chosen account)
+              </li>
+              {pooled.map((p) => (
+                <li key={`${p.sha256}-${p.speaker}`}>
+                  {p.speaker}
+                  {p.file_id ? ` in ${p.file_id}` : ""}: {p.n_messages_used.toLocaleString("en-GB")} messages, link basis:{" "}
+                  {p.link_basis ? (BASIS_TEXT[p.link_basis] ?? p.link_basis) : "not recorded"}
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+      <p className={s.pooledNote}>
+        Ryuzaki did not establish that these accounts are one person. It compared them as one sample because you linked
+        them. If they are not one person, this result does not hold. The checks and sizes below are for the pooled sample.
+      </p>
+    </div>
   );
 }
 
@@ -523,6 +570,7 @@ export function WorkspaceReport({
             <span>or with someone else?</span>
           </p>
           <p className={ws.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
+          <PooledSides ev={ev} />
         </section>
 
         <Verdict r={r} />

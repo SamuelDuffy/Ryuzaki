@@ -20,6 +20,7 @@ import type {
   PlanResponse,
   PlanReviewRequest,
   PlanReviewResponse,
+  PoolEntry,
   DescribeRequest,
   DescribeResponse,
   FieldMapping,
@@ -245,6 +246,23 @@ export class HttpApiClient implements ApiClient {
       form.append("review_warning_ids", JSON.stringify(input.review_warning_ids));
       if (input.review_phrasing) form.append("review_phrasing", input.review_phrasing);
     }
+    // F6b: each distinct file once in pool_files; the entries point at it by index.
+    const poolFiles: File[] = [];
+    const entries = (side: PoolEntry[] | undefined) =>
+      (side ?? []).map((e) => {
+        if (!poolFiles.includes(e.file)) poolFiles.push(e.file);
+        return {
+          file: poolFiles.indexOf(e.file),
+          speaker: e.speaker,
+          ...(e.file_id ? { file_id: e.file_id } : {}),
+          ...(e.link_basis ? { link_basis: e.link_basis } : {}),
+        };
+      });
+    const poolA = entries(input.pool_a);
+    const poolB = entries(input.pool_b);
+    for (const f of poolFiles) form.append("pool_files", f);
+    if (poolA.length) form.append("pool_a", JSON.stringify(poolA));
+    if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
     return this.request("POST", "/v1/comparisons", form);
   }
 
