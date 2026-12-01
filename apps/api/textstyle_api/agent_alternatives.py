@@ -3,7 +3,7 @@
 When the chosen pair fails a check, the workspace's deterministic `suggestAlternatives` picks up
 to 3 accounts that would pass, and writes one short line for each ("in E1, crew.json, 412
 messages"). This route only rewords those lines: it takes them as given, asks the optional local
-model (same agent server as /v1/plan, `/phrase-alternatives`) to reorder and reword them, and
+model (same agent server as /v1/plan, `/phrase-alternatives`) to reword them, and
 returns the model's version only if `apply_alternatives_phrasing` accepts all of it. It never
 chooses, adds or drops an alternative: the response carries exactly the ids it was given.
 
@@ -112,7 +112,7 @@ class PhrasedLine(BaseModel):
 class AlternativesPhrasingResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
     options: list[PhrasedLine] = Field(
-        description="Exactly the ids given, in the assistant's order when accepted."
+        description="Exactly the ids given, always in the fixed ranking (the model can't reorder)."
     )
     phrasing: ReviewPhrasing
     phrasing_rejected_because: list[str] = Field(default_factory=list)
@@ -162,7 +162,8 @@ def apply_alternatives_phrasing(
         new_text[oid] = t.strip()
     if problems:
         return plain, sorted(set(problems))
-    ordered = [x for x in order if x in by_id] + [x for x in ids if x not in order]
+    # The fixed ranking always stands: an order from the model is checked but not used.
+    ordered = ids
     return [PhrasedLine(id=x, text=new_text.get(x, by_id[x].text)) for x in ordered], []
 
 

@@ -134,7 +134,7 @@ async function blockedWithPhrasing(page: Page, answer: (lines: PhrasingLine[]) =
     const lines = (JSON.parse(body) as { options: PhrasingLine[] }).options;
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer(lines)) });
   });
-  await page.goto("/mock/workspace");
+  await page.goto("/");
   await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   await page.getByRole("button", { name: /osei-sent\.mbox/ }).click();
@@ -154,7 +154,7 @@ test("alternatives: the assistant's order and wording are shown, labelled; no ac
   await expect(alt.getByRole("list").getByRole("button")).toHaveText(["dovetail", "mothlight", "wrenfield"]);
   await expect(alt).toContainText("wrenfield 412 messages in E1 (harbor-crew.json)");
   await expect(page.getByTestId("alternatives-worded")).toHaveText(
-    "Ordered and reworded by the local assistant. The suggestions themselves come from fixed checks.",
+    "Reworded by the local assistant. The suggestions and their order come from fixed checks.",
   );
   // The fixed intro and the buttons' names don't change.
   await expect(alt).toContainText("Use one only if you know the candidate wrote it");

@@ -480,7 +480,7 @@ export interface components {
         AlternativesPhrasingResponse: {
             /**
              * Options
-             * @description Exactly the ids given, in the assistant's order when accepted.
+             * @description Exactly the ids given, always in the fixed ranking (the model can't reorder).
              */
             options: components["schemas"]["PhrasedLine"][];
             /**

@@ -60,7 +60,7 @@ def test_assistant_off_returns_the_lines_labelled_deterministic(client: TestClie
     assert "Wording only" in out["note"]
 
 
-def test_model_may_reorder_and_reword(make_client: Callable[..., TestClient]) -> None:
+def test_model_may_reword_but_not_reorder(make_client: Callable[..., TestClient]) -> None:
     c, calls = _with(
         make_client,
         {
@@ -73,12 +73,12 @@ def test_model_may_reorder_and_reword(make_client: Callable[..., TestClient]) ->
     )
     out = c.post("/v1/alternatives-phrasing", json=BODY).json()
     assert out["phrasing"] == "assistant" and out["phrasing_rejected_because"] == []
-    # None dropped: "b" was left out of the order and goes last.
-    assert [o["id"] for o in out["options"]] == ["c", "a", "b"]
-    assert out["options"][0]["text"] == "57 messages in E3 (s-tips.txt)"
+    # The fixed ranking stands whatever order the model gives; none dropped.
+    assert [o["id"] for o in out["options"]] == ["a", "b", "c"]
     # "a" had no new text: its deterministic wording stands.
-    assert out["options"][1]["text"] == "in E1, s-crew.json, 412 messages"
-    assert out["options"][2]["text"] == "E1 (s-crew.json): 1,204 messages"
+    assert out["options"][0]["text"] == "in E1, s-crew.json, 412 messages"
+    assert out["options"][1]["text"] == "E1 (s-crew.json): 1,204 messages"
+    assert out["options"][2]["text"] == "57 messages in E3 (s-tips.txt)"
     # The model sees the side and each line's id and text only (not the keep list).
     side, options = calls[0]
     assert side == "known"
@@ -142,7 +142,7 @@ def test_apply_never_adds_or_drops_an_alternative() -> None:
     req = AlternativesPhrasingRequest.model_validate(BODY)
     out, rejected = apply_alternatives_phrasing(req.options, {"order": ["b"], "texts": {}})
     assert rejected == []
-    assert sorted(o.id for o in out) == ["a", "b", "c"] and out[0].id == "b"
+    assert [o.id for o in out] == ["a", "b", "c"]  # fixed ranking, whatever order the model gives
     out, rejected = apply_alternatives_phrasing(req.options, {})
     assert rejected == [] and [o.text for o in out] == [o.text for o in req.options]
 

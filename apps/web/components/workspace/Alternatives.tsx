@@ -7,7 +7,7 @@ import { suggestAlternatives, type CaseFile, type SideRef, type WsRules } from "
 import s from "./workspace.module.css";
 
 export const ALTERNATIVES_WORDED =
-  "Ordered and reworded by the local assistant. The suggestions themselves come from fixed checks.";
+  "Reworded by the local assistant. The suggestions and their order come from fixed checks.";
 
 /**
  * Assistant wording for the alternatives' lines (A5). Asks POST /v1/alternatives-phrasing once
