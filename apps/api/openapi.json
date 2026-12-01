@@ -773,7 +773,7 @@
         "tags": [
           "agent"
         ],
-        "summary": "Assistant wording for the gate's alternatives: reorder and reword only",
+        "summary": "Assistant wording for the gate's alternatives: reword only, fixed order",
         "operationId": "alternatives_phrasing_v1_alternatives_phrasing_post",
         "requestBody": {
           "content": {

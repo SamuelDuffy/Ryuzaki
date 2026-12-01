@@ -172,6 +172,18 @@ def test_basis_and_note_are_stored_but_only_the_code_is_audited(
     assert MARKER not in json.dumps(history)
 
 
+def test_a_link_saved_with_a_basis_cannot_lose_it(cc: TestClient) -> None:
+    """Review 2026-12-01: re-sending a link that was stored with a basis as `basis: null` used to
+    erase the basis silently (only links new to the case needed one)."""
+    case_id = _case_with_two_files(cc)
+    link = _link(("E1", "mothlight"), ("E2", "mothlight_"), basis="case_documents")
+    assert cc.patch(f"/v1/cases/{case_id}", json={"links": [link]}).status_code == 200
+    r = cc.patch(f"/v1/cases/{case_id}", json={"links": [{**link, "basis": None}]})
+    assert r.status_code == 422 and r.json()["code"] == "link_basis_missing"
+    (got,) = cc.get(f"/v1/cases/{case_id}").json()["links"]
+    assert got["basis"] == "case_documents"
+
+
 def test_note_too_long_is_refused(cc: TestClient) -> None:
     case_id = _case_with_two_files(cc)
     link = _link(("E1", "mothlight"), ("E2", "mothlight_"), basis="other", note="x" * 201)
