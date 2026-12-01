@@ -120,3 +120,22 @@ codes, though a two-line answer gives the same codes).
 - No new rejection code in the API: an unparseable reply still shows as `missing_role` there,
   because the codes are shown in the web app (another lane). The trial's `reply_shape` separates
   the two.
+
+## Re-run after the fixes (2026-12-01 night; artifacts/analyses/agent_trial-39f8725a/report.json)
+Same synthetic cases, same seed, same 7B model, run on mains power while the W6 LUAR run was
+using the GPU (so the latencies are not comparable with the earlier runs).
+
+| | before (agent_trial-932f9ba7) | after (agent_trial-39f8725a) |
+|---|---|---|
+| A3 sentences passing the checks | 11/18 | 18/18 |
+| A4 assistant mapping used | 10/14 (2 `missing_role`, 9 reasons replaced) | 12/14 (0 `missing_role`, 0 reasons replaced) |
+| A4 final author / text right | 14/14 / 14/14 | 14/14 / 14/14 |
+| A5 rewordings passing | 12/12 | 12/12 |
+| A7 rewordings passing | 11/11 | 11/11 |
+| latency p50 A4 / A7 | 3.4 s / 3.8 s | 9.0 s / 7.1 s (GPU shared with W6) |
+
+- Every A4 reply was readable and named a speaker and a text field (`reply_shape`). The two
+  remaining rejections are `text_named_like_someone_else` (the safety check caught the model
+  picking a field named like a recipient or quoted text); the rules' mapping was used.
+- Still one seed and tiny n on synthetic cases: these are descriptive, not estimates. The latency
+  needs re-measuring with the GPU free before A8's "latency measured" requirement counts.
