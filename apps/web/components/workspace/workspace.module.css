@@ -281,6 +281,8 @@
 }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; }
+/* Long field paths and names wrap instead of widening the column. */
+.facts dt, .facts dd { overflow-wrap: anywhere; }
 .factNote { color: var(--muted); }
 .hash { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .inlineAction {
@@ -362,6 +364,7 @@
   .slot { min-width: 0; width: 100%; }
   .account { grid-template-columns: minmax(0, 1fr); grid-template-areas: "id" "ruler" "picks"; }
   .actionButtons { justify-content: flex-start; }
+  .facts { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Windows High Contrast and other forced palettes: backgrounds are dropped, so states need borders. */

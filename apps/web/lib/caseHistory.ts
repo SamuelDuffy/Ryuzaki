@@ -80,6 +80,16 @@ const MAPPING_SOURCE: Record<string, string> = {
   examiner: "chosen by the examiner",
 };
 
+/** F7b: the suggestion that was on screen before the mapping was approved (field paths only). */
+function proposalShown(p: NonNullable<CaseEvent["mapping_proposal"]>, approved: Record<string, string>): string {
+  const by = p.source === "assistant" ? "the assistant" : "fixed rules";
+  if (!p.mapping) return `No suggestion from ${by} was available`;
+  const suggested = Object.entries(p.mapping).filter(([, v]) => v != null);
+  const same =
+    suggested.length === Object.keys(approved).length && suggested.every(([k, v]) => approved[k] === v);
+  return `A suggestion from ${by} was shown${same ? "" : ` and changed (it suggested ${suggested.map(([k, v]) => `${k} = ${v}`).join(", ")})`}`;
+}
+
 /** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
 export function describeEvent(e: CaseEvent): string {
   switch (e.event) {
@@ -90,7 +100,9 @@ export function describeEvent(e: CaseEvent): string {
     case "case_file_added":
       return `Added ${e.file_id ?? "a file"}${e.format ? ` (${e.format}` : ""}${
         e.format && e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")})` : e.format ? ")" : ""
-      }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}`;
+      }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}${
+        e.mapping && e.mapping_proposal ? `. ${proposalShown(e.mapping_proposal, e.mapping)}` : ""
+      }`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

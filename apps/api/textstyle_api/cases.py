@@ -40,6 +40,7 @@ from starlette.datastructures import Headers
 
 from .audit import AuditLog, sha256_hex
 from .errors import ApiError, error_responses, not_found
+from .field_mapping import file_structure
 from .log_redaction import SafeStr
 from .routes import Svc, parse_preview
 from .settings import Clock, Settings
@@ -58,6 +59,7 @@ from .transport import (
     CaseResponse,
     CaseSummary,
     CaseUpdateRequest,
+    MappingProposalShown,
     ParsePreviewResponse,
     PlanApprovalRequest,
 )
@@ -250,9 +252,11 @@ class CaseStore:
         data: bytes,
         preview: dict[str, Any],
         mapping_source: str | None = None,
+        mapping_proposal: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """`preview["mapping"]` (mapped files) is kept with the file so reopening the case
-        reads it the same way; the audit records its field paths only, never values."""
+        reads it the same way; the audit records its field paths only, never values, with
+        where it came from and the suggestion that was shown before it was approved."""
         with self._lock:
             path = self._file_path(case["case_id"], file_id)
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -267,6 +271,8 @@ class CaseStore:
             if mapping is not None:
                 entry["mapping"] = mapping
                 entry["mapping_source"] = mapping_source
+                if mapping_proposal is not None:
+                    entry["mapping_proposal"] = mapping_proposal
             case["files"].append(entry)
             case["updated_at"] = entry["added_at"]
             self._write(case)
@@ -282,6 +288,11 @@ class CaseStore:
                         {
                             "mapping": {k: v for k, v in mapping.items() if v is not None},
                             "mapping_source": mapping_source,
+                            **(
+                                {"mapping_proposal": mapping_proposal}
+                                if mapping_proposal is not None
+                                else {}
+                            ),
                         }
                         if mapping is not None
                         else {}
@@ -676,7 +687,17 @@ async def add_case_file(
         Literal["assistant", "heuristic", "examiner"] | None,
         Form(description="Where the approved mapping came from (recorded in the audit trail)."),
     ] = None,
+    mapping_proposal: Annotated[
+        str | None,
+        Form(
+            max_length=4000,
+            description="The suggestion shown before the mapping was approved, as JSON "
+            "{source, mapping, rejected_because} (field paths and check codes only). Recorded "
+            "in the audit trail even when the approved mapping differs from it.",
+        ),
+    ] = None,
 ) -> CaseFileOut:
+    shown = _proposal_form(mapping_proposal)
     case = _get(store, case_id)
     taken = {f["file_id"] for f in case["files"]}
     if len(taken) >= svc.settings.max_case_files:
@@ -693,13 +714,41 @@ async def add_case_file(
     data = await file.read()
     filename = (file.filename or "")[-255:]
     source = mapping_source if preview.mapping is not None else None
+    proposal = None
+    if shown is not None and preview.mapping is not None:
+        # Only the file's own listed field paths may be recorded (never free text).
+        listed = {
+            f.path for f in file_structure(data, max_bytes=svc.settings.max_file_bytes).fields
+        }
+        suggested = shown.mapping.model_dump().values() if shown.mapping else []
+        if any(p is not None and p not in listed for p in suggested):
+            raise ApiError(
+                400,
+                "invalid_mapping_proposal",
+                "mapping_proposal: the suggested fields aren't among the file's listed fields.",
+            )
+        proposal = shown.model_dump(mode="json")
     try:
         entry = store.add_file(
-            case, file_id, filename, data, preview.model_dump(mode="json"), source
+            case, file_id, filename, data, preview.model_dump(mode="json"), source, proposal
         )
     except OSError:
         raise _audit_failed() from None
     return await _file_out(svc, store, case, entry)
+
+
+def _proposal_form(raw: str | None) -> MappingProposalShown | None:
+    """The suggestion shown before approval (JSON form field). Errors never echo it."""
+    if raw is None or not raw.strip():
+        return None
+    try:
+        return MappingProposalShown.model_validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400,
+            "invalid_mapping_proposal",
+            "mapping_proposal: expected a JSON object {source, mapping, rejected_because}.",
+        ) from None
 
 
 @cases_router.get(

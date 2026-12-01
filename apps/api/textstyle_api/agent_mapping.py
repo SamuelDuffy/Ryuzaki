@@ -8,7 +8,10 @@ as /v1/plan and /v1/describe: TEXTSTYLE_AGENT_URL with its last path part change
 returns its proposed mapping {speaker, text, timestamp?, conversation_id?} with a short reason
 per field. Deterministic code checks the proposal against the structure (`check_mapping`) and
 the reasons against a fixed rule set; a failing proposal is replaced by the heuristic mapping
-(`source: "heuristic"`, `assistant: "rejected"`, with the reason codes). With the assistant off
+(`source: "heuristic"`, `assistant: "rejected"`, with the reason codes). A proposal whose author
+or text field is named like a recipient or a quoted / replied-to message is rejected the same
+way. Either proposal comes with `alternatives`: other fields that could also hold the author or
+the text, found by deterministic code (never the model). With the assistant off
 or not answering, the heuristic mapping is returned, labelled as such. Nothing is applied here:
 the examiner previews the counts (parse-preview with the mapping) and approves.
 
@@ -34,10 +37,12 @@ from .field_mapping import (
     ROLES,
     FileStructureResponse,
     NotMappable,
+    alternatives,
     check_mapping,
     field_reason,
     file_structure,
     heuristic_mapping,
+    named_like_someone_else,
 )
 from .routes import Svc, _read_upload
 from .transport import FieldMapping
@@ -86,6 +91,11 @@ class MappingProposalResponse(BaseModel):
     rejected_because: list[str] = Field(
         default_factory=list, description="Codes of the checks the assistant's proposal failed."
     )
+    alternatives: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description="Role (speaker, text) -> other field paths that could also hold it, added "
+        "by deterministic code (not the model) so the examiner checks which one is right.",
+    )
 
 
 def check_reason(text: object) -> bool:
@@ -123,7 +133,7 @@ def propose(s: FileStructureResponse, model: Mapper | None) -> MappingProposalRe
             status = "unavailable"
         if raw is not None:
             mapping, model_reasons = read_proposal(raw)
-            rejected = check_mapping(s, mapping)
+            rejected = check_mapping(s, mapping) or named_like_someone_else(mapping)
             if not rejected:
                 by_path = {f.path: f for f in s.fields}
                 reasons: dict[str, str] = {}
@@ -141,6 +151,7 @@ def propose(s: FileStructureResponse, model: Mapper | None) -> MappingProposalRe
                     mapping=FieldMapping(**{r: p for r, p in mapping.items() if r in ROLES}),
                     reasons=reasons,
                     rejected_because=rejected,
+                    alternatives=alternatives(s, mapping),
                 )
             status = "rejected"
     fallback, why = heuristic_mapping(s)
@@ -150,6 +161,7 @@ def propose(s: FileStructureResponse, model: Mapper | None) -> MappingProposalRe
         mapping=None if fallback is None else FieldMapping(**fallback),
         reasons=why,
         rejected_because=rejected,
+        alternatives={} if fallback is None else alternatives(s, fallback),
     )
 
 

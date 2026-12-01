@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from textstyle_core.schemas import ComparisonReport, ScoreSemantics
@@ -165,6 +165,21 @@ class FieldMapping(_Out):
     """Thread, channel or conversation (optional)."""
 
 
+MappingSource = Literal["assistant", "heuristic", "examiner"]
+MappingCheckCode = Annotated[str, Field(pattern=r"^[a-z_]{1,48}$")]
+
+
+class MappingProposalShown(_Out):
+    """The suggestion the examiner was shown before approving a field mapping (recorded even
+    when the approved mapping differs from it). Field paths and check codes only."""
+
+    source: Literal["assistant", "heuristic"]
+    mapping: FieldMapping | None = None
+    """The suggested mapping; None when no suggestion could be made."""
+    rejected_because: list[MappingCheckCode] = Field(default_factory=list, max_length=20)
+    """Codes of the checks the assistant's own proposal failed."""
+
+
 class ParsePreviewResponse(_Out):
     format: ChatFormat
     parser_version: str
@@ -206,6 +221,8 @@ class EvidenceFile(_Out):
     n_messages_used: int
     mapping: FieldMapping | None = None
     """`mapped` files only: the field mapping the file was read with."""
+    mapping_source: MappingSource | None = None
+    """`mapped` files: where the approved mapping came from, when the client said so."""
 
 
 class Evidence(_Out):
@@ -302,7 +319,7 @@ class CaseFileOut(_Out):
     added_at: datetime
     preview: ParsePreviewResponse
     """Facts read from the file when it was added (counts and hashes, never message text)."""
-    mapping_source: Literal["assistant", "heuristic", "examiner"] | None = None
+    mapping_source: MappingSource | None = None
     """Mapped files: where the approved mapping (`preview.mapping`) came from."""
 
 
@@ -418,6 +435,8 @@ class CaseEvent(_Out):
     """case_file_added for a mapped file: role -> field path (names of fields, never values)."""
     mapping_source: str | None = None
     """Where the approved mapping came from: assistant, heuristic or examiner."""
+    mapping_proposal: MappingProposalShown | None = None
+    """The suggestion shown before the mapping was approved (field paths and codes only)."""
 
 
 class CaseHistoryResponse(_Out):

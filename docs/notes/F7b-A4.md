@@ -130,7 +130,65 @@ ones:
   still look like column names) would expose them to the local model; it runs on this machine.
 - The mapping registry is per tab: a file mapped but not saved in a case must be mapped again
   after a reload (same as other unsaved uploads).
-- The selects truncate long field summaries in the narrow detail column; the full text is in the
-  option list.
-- The printable report document doesn't print the mapping yet (it is in the report JSON's
-  evidence and the audit trail).
+
+## Blind review fixes
+1. **Wrong field could silently win (blocker).** `field_mapping.NOT_AUTHOR_OR_TEXT` lists path
+   words that mark someone else's account or text (to, recipient(s), receiver, cc, bcc, reply,
+   replied, parent, quoted, quote(s), context, mention(s/ed), edited, original, forwarded,
+   forward, fwd, target). Any part of a dotted path counts (`in_reply_to.author`,
+   `recipient.name`, `quoted_text`). The heuristic never picks such a field for Author or Message
+   text. An assistant proposal that does is rejected by code (`speaker_named_like_someone_else`,
+   `text_named_like_someone_else`) and replaced by the heuristic. The examiner can still choose
+   such a field by hand: `check_mapping` is unchanged.
+   `alternatives(structure, mapping)` names the other fields that could also hold the author
+   (author-kind, ≤ 3 median words, and named like an author or recipient, or repeated ≤ 50%
+   distinct; numbers only when named) or the text (text filled ≥ 50%, median > 3 words), up to 5
+   per role. `MappingProposalResponse.alternatives` carries them for assistant and rules
+   proposals alike, and the panel shows "Other fields could also be the author / the text: x, y —
+   check which is right." The "Account" select is now "Author (who wrote each message)", and the
+   check sentences say "author".
+2. **The suggestion shown is recorded.** `POST /v1/cases/{id}/files` takes `mapping_proposal`
+   (`MappingProposalShown`: `source`, `mapping`, `rejected_because`; field paths and codes only).
+   The suggested paths must be among the file's listed fields (otherwise 400
+   `invalid_mapping_proposal`, not echoed). The file entry and the `case_file_added` audit entry
+   keep it next to `mapping` and `mapping_source`, and `CaseEvent.mapping_proposal` returns it in
+   the history. The history line says "A suggestion from the assistant / fixed rules was shown"
+   and, when the approved mapping differs, what it suggested.
+3. **Report document.** `POST /v1/comparisons` takes `mapping_source_a/b` (the web client sends
+   them from the registry), `EvidenceFile.mapping_source` keeps them, and the printable document's
+   evidence table gets "Fields used" (role → field path) and "Field mapping source" rows when either
+   file was mapped ("not recorded" when the client didn't say). `comparison_created` also
+   records `mapping_source_a/b`.
+4. **Cleaning row** of a mapped file says "N records with no author or no text" (same wording
+   as the mapping preview, which now also says "author").
+5. **Time hint** under the Time select: "Without a time, the date-gap and AI-era checks can't
+   run." Intro copy: "No message text is read or shown until you preview."
+6. **Selects** list bare field paths. The selected field's kind, fill rate, median words (and
+   distinct share when low) is in a hint line under each select, linked with
+   `aria-describedby`. The hint takes the second column of the existing label/select grid (an
+   empty first cell), so no CSS was added for it.
+7. **Accessibility.** The duplicate-field error has an id, `role="alert"` and the `.error`
+   class, and names the clashing roles ("Message text and Conversation both use the same
+   field."). The clashing selects get `aria-invalid` and `aria-describedby` to it. Author and
+   Message text have `aria-required="true"`. Suggest and Preview are no longer `disabled` while
+   busy: `aria-disabled` + `aria-busy`, clicks ignored, and a polite status ("Suggesting…",
+   "Reading…") sits at the end of the button row. On an error the focus goes back to the button
+   that started the request. `workspace.module.css`: `.facts dt, .facts dd { overflow-wrap:
+   anywhere; }` and, under 720px, `.facts { grid-template-columns: minmax(0, 1fr); }`. On desktop
+   the first only lets an unbreakable string wrap instead of overflowing. The `max-content`
+   label column is sized the same, and the report's `.card dd` already wrapped this way.
+   Below 720px, detail and report facts stack (term above value).
+
+Tests: pytest `test_field_mapping.py` 23 → 29 (recipient vs sender, quoted vs body,
+alternatives for rules and assistant + assistant rejection codes, proposal recorded in audit and
+history with bad proposals refused unechoed, report document "Fields used" rows and their
+absence for unmapped files). Playwright `workspace-mapping.spec.ts` 4 → 6 (alternatives shown;
+hints, aria-required, busy Suggest keeps focus with aria-disabled and status text, focus returns
+on error), and the existing ones check the new wording, the Cleaning row, the clash error's
+role/id/aria-invalid/aria-describedby, and that `mapping_proposal` is sent on saving.
+
+Still open: the workspace's on-screen report ("Model and record") doesn't list the fields used
+(the printable document and report JSON do). Alternatives are by field statistics and names
+only: two equally plausible author fields with neutral names are both listed, but a wrong field
+with a neutral name and no plausible rival still isn't flagged (the preview's account list is the
+examiner's check).

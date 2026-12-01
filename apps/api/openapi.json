@@ -1904,6 +1904,19 @@
             ],
             "title": "Mapping Source",
             "description": "Where the approved mapping came from (recorded in the audit trail)."
+          },
+          "mapping_proposal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Proposal",
+            "description": "The suggestion shown before the mapping was approved, as JSON {source, mapping, rejected_because} (field paths and check codes only). Recorded in the audit trail even when the approved mapping differs from it."
           }
         },
         "type": "object",
@@ -2056,6 +2069,40 @@
             ],
             "title": "Review Phrasing",
             "description": "How those warnings were worded: deterministic (rules) or assistant."
+          },
+          "mapping_source_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source A",
+            "description": "Where file_a's approved mapping came from (printed on the report)."
+          },
+          "mapping_source_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source B",
+            "description": "Where file_b's approved mapping came from (printed on the report)."
           }
         },
         "type": "object",
@@ -2574,6 +2621,16 @@
               }
             ],
             "title": "Mapping Source"
+          },
+          "mapping_proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MappingProposalShown"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3494,6 +3551,22 @@
                 "type": "null"
               }
             ]
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
           }
         },
         "additionalProperties": false,
@@ -3930,6 +4003,17 @@
             "type": "array",
             "title": "Rejected Because",
             "description": "Codes of the checks the assistant's proposal failed."
+          },
+          "alternatives": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Alternatives",
+            "description": "Role (speaker, text) -> other field paths that could also hold it, added by deterministic code (not the model) so the examiner checks which one is right."
           }
         },
         "additionalProperties": false,
@@ -3940,6 +4024,44 @@
           "mapping"
         ],
         "title": "MappingProposalResponse"
+      },
+      "MappingProposalShown": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "assistant",
+              "heuristic"
+            ],
+            "title": "Source"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejected_because": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z_]{1,48}$"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Rejected Because"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "MappingProposalShown",
+        "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
       "ModelProfileOut": {
         "properties": {

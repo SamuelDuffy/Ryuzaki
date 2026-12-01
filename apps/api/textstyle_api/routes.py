@@ -41,6 +41,7 @@ from .transport import (
     FieldMapping,
     HealthResponse,
     JobStatusResponse,
+    MappingSource,
     ModelProfileOut,
     ModelsResponse,
     ParsePreviewResponse,
@@ -487,6 +488,14 @@ async def create_comparison(
         ReviewPhrasing | None,
         Form(description="How those warnings were worded: deterministic (rules) or assistant."),
     ] = None,
+    mapping_source_a: Annotated[
+        MappingSource | None,
+        Form(description="Where file_a's approved mapping came from (printed on the report)."),
+    ] = None,
+    mapping_source_b: Annotated[
+        MappingSource | None,
+        Form(description="Where file_b's approved mapping came from (printed on the report)."),
+    ] = None,
 ) -> JobStatusResponse:
     cases: CaseStore = request.app.state.cases
     if case_id is not None and cases.get(case_id) is None:
@@ -562,6 +571,7 @@ async def create_comparison(
             speaker=speaker_a,
             n_messages_used=len(corpus_a.messages),
             mapping=fm_a,
+            mapping_source=None if fm_a is None else mapping_source_a,
         ),
         file_b=EvidenceFile(
             sha256=sha256_hex(data_b),
@@ -570,6 +580,7 @@ async def create_comparison(
             speaker=speaker_b,
             n_messages_used=len(corpus_b.messages),
             mapping=fm_b,
+            mapping_source=None if fm_b is None else mapping_source_b,
         ),
         declared_register=writing_register,
         review_warning_ids=shown_ids,
@@ -610,6 +621,14 @@ async def create_comparison(
                 if shown_ids is not None
                 else {}
             ),
+            **{
+                k: src
+                for k, src in (
+                    ("mapping_source_a", evidence.file_a.mapping_source),
+                    ("mapping_source_b", evidence.file_b.mapping_source),
+                )
+                if src is not None
+            },
         )
         if case_id is not None:
             cases.record(
