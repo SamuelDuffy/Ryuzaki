@@ -2,6 +2,9 @@
 
 import { useRef, useState, type RefObject } from "react";
 import {
+  BASIS_NOTE_MAX,
+  BASIS_OPTIONS,
+  BASIS_TEXT,
   linked,
   linkGroups,
   pairKey,
@@ -10,6 +13,7 @@ import {
   suggestAliases,
   type AccountRef,
   type AliasLink,
+  type LinkBasis,
 } from "@/lib/aliases";
 import type { CaseFile } from "@/lib/demo/caseWorkspace";
 import s from "./workspace.module.css";
@@ -31,6 +35,62 @@ function Account({ r, files, filled }: { r: AccountRef; files: CaseFile[]; fille
 }
 
 const label = (r: AccountRef) => `${r.account} in ${r.fileId}`;
+
+/** "Basis: case documents" under a linked pair; old links say the basis wasn't recorded. */
+const basisLine = (k: AliasLink) =>
+  !k.basis ? "Basis not recorded" : `Basis: ${BASIS_TEXT[k.basis]}${k.note ? ` (${k.note})` : ""}`;
+
+type Basis = { basis: LinkBasis | ""; note: string };
+
+/** Why a basis can't be used yet, or "" when it can. */
+const basisProblem = (b: Basis) =>
+  !b.basis ? "Choose what the link is based on." : b.basis === "other" && !b.note.trim() ? "Add a short note for Other." : "";
+
+/** The basis select and note, as rows of the agent panel's label/field grid. */
+function BasisFields({ id, value, onChange }: { id: string; value: Basis; onChange: (b: Basis) => void }) {
+  const needNote = value.basis === "other" && !value.note.trim();
+  return (
+    <>
+      <label className={p.label} htmlFor={`${id}-basis`}>
+        Based on
+      </label>
+      <select
+        id={`${id}-basis`}
+        className={p.select}
+        aria-required="true"
+        value={value.basis}
+        onChange={(e) => onChange({ ...value, basis: e.target.value as LinkBasis | "" })}
+      >
+        <option value="">Not chosen</option>
+        {BASIS_OPTIONS.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <label className={p.label} htmlFor={`${id}-note`}>
+        Note
+      </label>
+      <input
+        id={`${id}-note`}
+        className={p.input}
+        type="text"
+        maxLength={BASIS_NOTE_MAX}
+        autoComplete="off"
+        aria-required={value.basis === "other"}
+        aria-describedby={`${id}-note-hint`}
+        value={value.note}
+        onChange={(e) => onChange({ ...value, note: e.target.value })}
+      />
+      <span />
+      <span id={`${id}-note-hint`} className={p.hint}>
+        {needNote
+          ? "Add a short note for Other."
+          : `Optional, up to ${BASIS_NOTE_MAX} characters. Kept with the case, not in the audit trail.`}
+      </span>
+    </>
+  );
+}
 
 /**
  * Linked accounts (F6) and name-based suggestions (A6). The examiner links two accounts they
@@ -55,6 +115,9 @@ export function AliasPanel({
   const [open, setOpen] = useState(false);
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
+  const [manualBasis, setManualBasis] = useState<Basis>({ basis: "", note: "" });
+  /** The suggestion being linked: its basis is asked for before the link is made. */
+  const [confirming, setConfirming] = useState<{ key: string } & Basis | null>(null);
   const [status, setStatus] = useState("");
   const [revealedFor, setRevealedFor] = useState<string | null>(null);
   const linkedHeading = useRef<HTMLHeadingElement>(null);
@@ -88,12 +151,16 @@ export function AliasPanel({
         : linked(shown, a, b)
           ? "These accounts are already linked."
           : "";
+  // The note's own hint says when Other needs a note; this line asks for the basis itself.
+  const manualBasisProblem = a && b && !manualProblem && !manualBasis.basis ? basisProblem(manualBasis) : "";
 
   const focusLater = (el: RefObject<HTMLHeadingElement | null>) =>
     requestAnimationFrame(() => (el.current ?? panelHeading.current)?.focus());
 
-  const add = (x: AccountRef, y: AccountRef, source: AliasLink["source"]) => {
-    setLinks([...shown, { a: x, b: y, source }]);
+  const add = (x: AccountRef, y: AccountRef, source: AliasLink["source"], basis: Basis) => {
+    if (!basis.basis) return;
+    setLinks([...shown, { a: x, b: y, source, basis: basis.basis, note: basis.note.trim() || null }]);
+    setConfirming(null);
     // Focus moves to the linked list, which says what was linked: no status line as well, so
     // it isn't announced twice.
     setStatus("");
@@ -182,6 +249,7 @@ export function AliasPanel({
                   <Account r={k.a} files={files} filled />
                   <Account r={k.b} files={files} filled />
                 </p>
+                <p className={p.hint}>{basisLine(k)}</p>
                 <div className={l.foot}>
                   <span className={p.hint}>
                     {k.source === "suggestion" ? "Linked by you from a name suggestion" : "Linked by you"}
@@ -206,7 +274,7 @@ export function AliasPanel({
           <h3 className={s.h3}>Suggestions from account names</h3>
           <p className={p.hint}>
             Similar names are only a lead: different people can pick similar names. Nothing is
-            linked until you press Link.
+            linked until you press Link and confirm what the link is based on.
           </p>
           {held.length > 0 && (
             <p className={p.hint}>
@@ -223,39 +291,88 @@ export function AliasPanel({
             </p>
           )}
           <ul className={l.list}>
-            {suggestions.map((g) => (
-              <li key={pairKey(g.a, g.b)} className={`${p.result} ${p.proposal}`}>
-                <p className={p.sides}>
-                  <Account r={g.a} files={files} filled={false} />
-                  <Account r={g.b} files={files} filled={false} />
-                </p>
-                <div className={l.foot}>
-                  <span className={p.hint}>{g.reason}</span>
-                  <span className={s.actionButtons}>
-                    <button
-                      type="button"
-                      className={s.secondary}
-                      aria-label={`Dismiss the suggestion ${label(g.a)} and ${label(g.b)}`}
-                      onClick={() => {
-                        setDismissed(new Set([...dismissed, pairKey(g.a, g.b)]));
-                        setStatus(`Dismissed the suggestion ${label(g.a)} and ${label(g.b)}.`);
-                        focusLater(panelHeading);
-                      }}
-                    >
-                      Dismiss
-                    </button>
-                    <button
-                      type="button"
-                      className={s.secondary}
-                      aria-label={`Link ${label(g.a)} and ${label(g.b)} as one person`}
-                      onClick={() => add(g.a, g.b, "suggestion")}
-                    >
-                      Link
-                    </button>
-                  </span>
-                </div>
-              </li>
-            ))}
+            {suggestions.map((g) => {
+              const key = pairKey(g.a, g.b);
+              const pending = confirming?.key === key ? confirming : null;
+              const fieldsId = `alias-s-${suggestions.indexOf(g)}`;
+              return (
+                <li key={key} className={`${p.result} ${p.proposal}`}>
+                  <p className={p.sides}>
+                    <Account r={g.a} files={files} filled={false} />
+                    <Account r={g.b} files={files} filled={false} />
+                  </p>
+                  {pending && (
+                    <>
+                      <div
+                        className={p.edit}
+                        role="group"
+                        aria-label={`Basis for linking ${label(g.a)} and ${label(g.b)}`}
+                      >
+                        <BasisFields id={fieldsId} value={pending} onChange={(v) => setConfirming({ key, ...v })} />
+                      </div>
+                      {!pending.basis && <p className={p.hint}>{basisProblem(pending)}</p>}
+                    </>
+                  )}
+                  <div className={l.foot}>
+                    <span className={p.hint}>{g.reason}</span>
+                    <span className={s.actionButtons}>
+                      {pending ? (
+                        <>
+                          <button
+                            type="button"
+                            className={s.secondary}
+                            aria-label={`Cancel linking ${label(g.a)} and ${label(g.b)}`}
+                            onClick={() => {
+                              setConfirming(null);
+                              requestAnimationFrame(() => document.getElementById(`${fieldsId}-link`)?.focus());
+                            }}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className={s.secondary}
+                            aria-label={`Confirm link ${label(g.a)} and ${label(g.b)} as one person`}
+                            disabled={!!basisProblem(pending)}
+                            onClick={() => add(g.a, g.b, "suggestion", pending)}
+                          >
+                            Confirm link
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className={s.secondary}
+                            aria-label={`Dismiss the suggestion ${label(g.a)} and ${label(g.b)}`}
+                            onClick={() => {
+                              setDismissed(new Set([...dismissed, pairKey(g.a, g.b)]));
+                              setStatus(`Dismissed the suggestion ${label(g.a)} and ${label(g.b)}.`);
+                              focusLater(panelHeading);
+                            }}
+                          >
+                            Dismiss
+                          </button>
+                          <button
+                            type="button"
+                            id={`${fieldsId}-link`}
+                            className={s.secondary}
+                            aria-label={`Link ${label(g.a)} and ${label(g.b)} as one person`}
+                            onClick={() => {
+                              // Similar names are the likely basis, but the examiner still confirms it.
+                              setConfirming({ key, basis: "account_names", note: "" });
+                              requestAnimationFrame(() => document.getElementById(`${fieldsId}-basis`)?.focus());
+                            }}
+                          >
+                            Link
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
@@ -286,18 +403,20 @@ export function AliasPanel({
                 </option>
               ))}
             </select>
+            <BasisFields id="alias-manual" value={manualBasis} onChange={setManualBasis} />
           </div>
-          {manualProblem && <p className={p.hint}>{manualProblem}</p>}
+          {(manualProblem || manualBasisProblem) && <p className={p.hint}>{manualProblem || manualBasisProblem}</p>}
           <div className={`${s.actionButtons} ${p.buttons}`}>
             <button
               type="button"
               className={s.secondary}
-              disabled={!a || !b || !!manualProblem}
+              disabled={!a || !b || !!manualProblem || !!basisProblem(manualBasis)}
               onClick={() => {
                 if (!a || !b) return;
-                add(a, b, "examiner");
+                add(a, b, "examiner", manualBasis);
                 setFirst("");
                 setSecond("");
+                setManualBasis({ basis: "", note: "" });
               }}
             >
               Link as one person

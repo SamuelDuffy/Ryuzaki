@@ -136,3 +136,20 @@ other change.
   hashed when given, nothing in logs or the trail). Playwright `workspace-removed.spec.ts`
   (not-recorded line, no `case_id` sent, status line, no `aria-live` in the section) and
   `workspace-history.spec.ts` (a stored file's request carries `case_id` and `file_id`).
+
+## Follow-ups (blind examiner review)
+- **Scoped to the chosen accounts.** When the file holds the current questioned and/or known
+  account, the section asks only for those, one `/v1/removed-sample` call per account (`speaker`),
+  rather than extending the API to several speakers: the existing per-request `content_viewed`
+  record then names each account (hashed) exactly as sent. A line says "Showing: Ana Vale
+  (questioned writing)." with a "Whole file" button to widen (one call without `speaker`), and
+  "Chosen account(s) only" to narrow again; focus stays on the button. With two accounts each
+  gets its name above its list. A change of scope or of the chosen accounts refetches and drops
+  the old text.
+- **Spread sampling.** `spread=true` picks the `n` examples of each reason evenly from the first
+  to the last occurrence (`spread_pick`), instead of the first `n`. The UI always sends it; the
+  example line says "2 of 4, spread across the file."
+- `ApiClient.removedSample(file, {n, speaker, spread}, record)` (was `(file, n, record)`).
+- Tests: `test_removed_sample.py` (+2, spread positions and `spread_pick`). Playwright
+  `workspace-removed.spec.ts` (+2: one chosen account, widen/narrow and the requests; both
+  accounts in one file → two requests and two lists) and the existing test checks `spread`.

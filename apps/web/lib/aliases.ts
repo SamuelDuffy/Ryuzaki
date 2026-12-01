@@ -6,11 +6,36 @@ export interface AccountRef {
   account: string;
 }
 
+/** What the examiner based a link on (the API's `LinkBasis` codes). */
+export type LinkBasis = "account_names" | "case_documents" | "examiner_knowledge" | "other";
+
+/** The choices, as offered when linking. */
+export const BASIS_OPTIONS: { value: LinkBasis; label: string }[] = [
+  { value: "account_names", label: "Similar account names" },
+  { value: "case_documents", label: "Case documents (e.g. subscriber records)" },
+  { value: "examiner_knowledge", label: "Examiner’s own knowledge" },
+  { value: "other", label: "Other" },
+];
+
+/** How a basis reads after "Basis:" under a linked pair and in the case history. */
+export const BASIS_TEXT: Record<LinkBasis, string> = {
+  account_names: "similar account names",
+  case_documents: "case documents",
+  examiner_knowledge: "examiner’s own knowledge",
+  other: "other",
+};
+
+export const BASIS_NOTE_MAX = 200;
+
 /** Two accounts the examiner linked as one person. Recorded only; never combined in a comparison. */
 export interface AliasLink {
   a: AccountRef;
   b: AccountRef;
   source: "examiner" | "suggestion";
+  /** Null or missing: not recorded (a link saved before the basis was asked for). */
+  basis?: LinkBasis | null;
+  /** The examiner's short note on the basis (kept with the case; never in the audit trail). */
+  note?: string | null;
 }
 
 export interface AliasSuggestion {

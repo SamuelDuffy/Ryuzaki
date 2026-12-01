@@ -3,6 +3,7 @@
 // examiner's own choices. Never message text.
 import type { CaseEvent, CaseResponse } from "./api/types";
 import type { WsRules } from "./demo/caseWorkspace";
+import { BASIS_TEXT } from "./aliases";
 import { DECISION_DISPLAY } from "./semantics";
 
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
@@ -144,8 +145,10 @@ export function describeEvent(e: CaseEvent): string {
     case "accounts_unlinked": {
       const how = e.link_source === "suggestion" ? " from a name suggestion" : "";
       const where = e.a_file_id && e.b_file_id ? ` (in ${e.a_file_id} and ${e.b_file_id})` : "";
+      // The basis code only: the examiner's note is kept with the case, not in the trail.
+      const basis = e.link_basis ? `Basis: ${BASIS_TEXT[e.link_basis]}` : "Basis not recorded";
       return e.event === "accounts_linked"
-        ? `You linked two accounts as one person${how}${where}`
+        ? `You linked two accounts as one person${how}${where}. ${basis}`
         : `You unlinked two accounts${where}`;
     }
     case "report_exported":

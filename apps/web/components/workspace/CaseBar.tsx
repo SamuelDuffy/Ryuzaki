@@ -34,6 +34,9 @@ const toLinks = (links: AliasLink[], stored: Set<string>): CaseLink[] =>
       a: { file_id: k.a.fileId, account: k.a.account },
       b: { file_id: k.b.fileId, account: k.b.account },
       source: k.source,
+      basis: k.basis ?? null,
+      // Trimmed as the service stores it, so a saved link compares equal and isn't re-sent.
+      basis_note: k.note?.trim() || null,
     }));
 
 const fromLinks = (links: CaseLink[] | undefined): AliasLink[] =>
@@ -41,11 +44,13 @@ const fromLinks = (links: CaseLink[] | undefined): AliasLink[] =>
     a: { fileId: k.a.file_id, account: k.a.account },
     b: { fileId: k.b.file_id, account: k.b.account },
     source: k.source,
+    basis: k.basis ?? null,
+    note: k.basis_note ?? null,
   }));
 
 const linksKey = (links: CaseLink[] | undefined) =>
   fromLinks(links)
-    .map((k) => `${pairKey(k.a, k.b)}\u0002${k.source}`)
+    .map((k) => `${pairKey(k.a, k.b)}\u0002${k.source}\u0002${k.basis ?? ""}\u0002${k.note ?? ""}`)
     .join("\u0003");
 
 function sameChoice(a: CaseChoice | null | undefined, c: CaseChoice | null): boolean {

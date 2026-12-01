@@ -2196,6 +2196,12 @@
             "title": "N",
             "default": 3
           },
+          "spread": {
+            "type": "boolean",
+            "title": "Spread",
+            "description": "True: the examples of each reason are spread evenly across the file (first to last) instead of the first `n`.",
+            "default": false
+          },
           "case_id": {
             "anyOf": [
               {
@@ -2575,6 +2581,23 @@
             ],
             "title": "Link Source"
           },
+          "link_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Basis"
+          },
           "a_file_id": {
             "anyOf": [
               {
@@ -2747,6 +2770,35 @@
               "suggestion"
             ],
             "title": "Source"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "basis_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Note"
           }
         },
         "additionalProperties": false,
@@ -5020,6 +5072,24 @@
           },
           "b": {
             "$ref": "#/components/schemas/ReviewRef"
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis",
+            "description": "The basis code the examiner recorded (None = not recorded)."
           }
         },
         "additionalProperties": false,

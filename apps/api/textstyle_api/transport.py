@@ -303,6 +303,12 @@ class CaseChoices(_Out):
     questioned: CaseChoice | None = None
 
 
+LinkBasis = Literal["account_names", "case_documents", "examiner_knowledge", "other"]
+"""Why the examiner linked two accounts: similar account names, case documents (such as
+subscriber records), their own knowledge, or something else (explained in a note)."""
+LINK_NOTE_MAX = 200
+
+
 class CaseLink(_Out):
     """Two accounts the examiner linked as one person. Recorded only: a comparison still uses
     one account per side, so linked accounts are never combined."""
@@ -311,6 +317,12 @@ class CaseLink(_Out):
     b: CaseChoice
     source: Literal["examiner", "suggestion"]
     """`suggestion`: the examiner accepted a name-based suggestion; `examiner`: linked by hand."""
+    basis: LinkBasis | None = None
+    """What the examiner based the link on. None = not recorded (links saved before the basis
+    existed). Required for a link added now."""
+    basis_note: str | None = Field(default=None, max_length=LINK_NOTE_MAX)
+    """The examiner's short note on the basis (required when `basis` is `other`). Kept with the
+    case only: never written to the audit trail, because it may name people."""
 
 
 class CaseFileOut(_Out):
@@ -427,6 +439,9 @@ class CaseEvent(_Out):
     """content_viewed: how many removed examples or messages were shown."""
     link_source: Literal["examiner", "suggestion"] | None = None
     """accounts_linked / accounts_unlinked: linked by hand or from a name-based suggestion."""
+    link_basis: LinkBasis | None = None
+    """accounts_linked / accounts_unlinked: the basis code the examiner gave (never their note);
+    None = not recorded."""
     a_file_id: str | None = None
     b_file_id: str | None = None
     """accounts_linked / accounts_unlinked: the exhibits of the two linked accounts (the
@@ -531,7 +546,7 @@ class RemovedGroup(_Out):
     has_examples: bool
     """False when there is no text to show (empty messages, skipped items)."""
     examples: list[RemovedExample]
-    """The first examples in file order, at most `n`."""
+    """At most `n` examples in file order: the first ones, or spread across the file."""
 
 
 class RemovedSampleResponse(_Out):

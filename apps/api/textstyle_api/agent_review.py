@@ -33,7 +33,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from .agent_plan import AGENT_ENV
 from .cases import Store
 from .errors import ApiError, error_responses, not_found
-from .transport import CASE_FILE_ID_PATTERN, CASE_ID_PATTERN, ReviewPhrasing, ReviewWarningId
+from .transport import (
+    CASE_FILE_ID_PATTERN,
+    CASE_ID_PATTERN,
+    LinkBasis,
+    ReviewPhrasing,
+    ReviewWarningId,
+)
 
 Phraser = Callable[[list[dict[str, str]]], dict[str, Any]]
 
@@ -145,6 +151,18 @@ class ReviewLink(BaseModel):
     model_config = ConfigDict(extra="forbid")
     a: ReviewRef
     b: ReviewRef
+    basis: LinkBasis | None = Field(
+        default=None, description="The basis code the examiner recorded (None = not recorded)."
+    )
+
+
+# How a recorded basis reads in a warning (the examiner's note is never sent here).
+_BASIS_TEXT: dict[str, str] = {
+    "account_names": "similar account names",
+    "case_documents": "case documents",
+    "examiner_knowledge": "your own knowledge",
+    "other": "another reason (see your note)",
+}
 
 
 class PlanReviewRequest(BaseModel):
@@ -266,6 +284,32 @@ def _groups(links: list[ReviewLink]) -> dict[tuple[str, str], tuple[str, str]]:
     return {x: find(x) for x in list(parent)}
 
 
+def _basis_action(
+    links: list[ReviewLink],
+    groups: dict[tuple[str, str], tuple[str, str]],
+    root: tuple[str, str],
+) -> str:
+    """The sides_linked action: what the links joining the two sides were recorded as based on."""
+    inside = [k for k in links if groups.get((k.a.file_id, k.a.account)) == root]
+    known = sorted({_BASIS_TEXT[k.basis] for k in inside if k.basis is not None})
+    missing = any(k.basis is None for k in inside)
+    many = len(inside) > 1
+    parts = []
+    if known:
+        parts.append(
+            f"You recorded the link{'s' if many else ''} as based on {' and '.join(known)}."
+        )
+        if known == [_BASIS_TEXT["account_names"]]:
+            parts.append("Similar names alone are only a lead.")
+    if missing:
+        parts.append(
+            f"No basis was recorded for {'some of these links' if known or many else 'the link'};"
+            " note what it was based on."
+        )
+    parts.append("Don't count the link and the comparison as two separate pieces of support.")
+    return " ".join(parts)
+
+
 def review(body: PlanReviewRequest) -> list[ReviewWarning]:
     """Every warning the fixed checks raise for this pair, in priority order."""
     k, q = body.known, body.questioned
@@ -286,8 +330,7 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
             "warning",
             f"You linked {_who(q)} and {_who(k)} as one person earlier in this case. Comparing "
             "them now is not independent of that link.",
-            "Note what the link was based on. Don't count the link and the comparison as two "
-            "separate pieces of support.",
+            _basis_action(body.links, groups, groups[kk]),
         )
     else:
         for side, key, s in (("questioned", qk, q), ("known", kk, k)):

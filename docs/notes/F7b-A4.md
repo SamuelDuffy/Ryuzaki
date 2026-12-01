@@ -192,3 +192,12 @@ Still open: the workspace's on-screen report ("Model and record") doesn't list t
 only: two equally plausible author fields with neutral names are both listed, but a wrong field
 with a neutral name and no plausible rival still isn't flagged (the preview's account list is the
 examiner's check).
+
+## Follow-ups (blind examiner review)
+- **"Fields used" on the on-screen report.** `WorkspaceReport.tsx` "Model and record" shows, for
+  each mapped side, "Known/Questioned file fields used" (role → field path, same labels as the
+  printable document) and "… field mapping source" ("not recorded" when the client didn't say),
+  from `evidence.file_a/b.mapping` and `mapping_source`. Unmapped sides add no rows. The wording
+  is duplicated from `document.py` (`MAPPING_ROLES`, `MAPPING_SOURCE_TEXT`); keep the two in step.
+- Playwright `workspace-report.spec.ts` (+2: mapped sides with and without a recorded source;
+  no rows for files read directly).

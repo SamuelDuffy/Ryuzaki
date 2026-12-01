@@ -194,6 +194,36 @@ def test_links_between_sides_direct_and_through_a_third_account() -> None:
     assert [x.id for x in w] == ["side_has_links"] and "linked to 1 other account." in w[0].text
 
 
+def test_sides_linked_action_names_the_recorded_basis() -> None:
+    k, q = side(), side(file_id="E2", account="beta_synth")
+    ends = {
+        "a": {"file_id": "E1", "account": "alpha_synth"},
+        "b": {"file_id": "E2", "account": "beta_synth"},
+    }
+
+    def action(links: list[dict[str, Any]]) -> str:
+        (w,) = review(PlanReviewRequest.model_validate(body(k, q, links=links)))
+        assert w.id == "sides_linked"
+        return w.action
+
+    docs = action([{**ends, "basis": "case_documents"}])
+    assert "You recorded the link as based on case documents." in docs
+    assert "note what it was based on" not in docs
+    names = action([{**ends, "basis": "account_names"}])
+    assert "based on similar account names" in names and "only a lead" in names
+    # Not recorded (an old link): ask for it, as before.
+    assert "No basis was recorded for the link; note what it was based on." in action([ends])
+    chain: list[dict[str, Any]] = [
+        {"a": ends["a"], "b": {"file_id": "E3", "account": "c"}, "basis": "examiner_knowledge"},
+        {"a": {"file_id": "E3", "account": "c"}, "b": ends["b"]},
+    ]
+    mixed = action(chain)
+    assert "based on your own knowledge" in mixed and "some of these links" in mixed
+    # An unknown basis code is refused by the request model.
+    with pytest.raises(ValueError):
+        PlanReviewRequest.model_validate(body(k, q, links=[{**ends, "basis": "hunch"}]))
+
+
 def test_ai_era_only_when_the_sides_straddle_the_date() -> None:
     k = side(first_message_date="2021-01-01", last_message_date="2021-06-01")
     q = side(

@@ -15,6 +15,15 @@ export const REMOVED_TEXT_ID = "removed-text";
 const plural = (n: number, one: string, many: string) =>
   `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 
+/** A chosen account in this file: the removed text defaults to these accounts. */
+export type ChosenAccount = { account: string; role: "questioned" | "known" };
+
+const ROLE_TEXT = { questioned: "questioned writing", known: "known writing" } as const;
+const who = (c: ChosenAccount) => `${c.account} (${ROLE_TEXT[c.role]})`;
+
+/** One fetched result: the whole file (account null) or one chosen account. */
+type Part = { account: ChosenAccount | null; sample: RemovedSample };
+
 function countText(g: RemovedGroup): string {
   if (g.scope === "part") return `cut from ${plural(g.count, "message", "messages")}`;
   if (g.scope === "item") return plural(g.count, "line or item", "lines or items");
@@ -22,15 +31,19 @@ function countText(g: RemovedGroup): string {
 }
 
 /**
- * Review removed text (F7a): what cleaning left out of the file, per reason, with a few examples.
- * Text is fetched only when the section is opened, held in this component's state only (never
- * stored, logged or saved with the case) and dropped when it is hidden or the file changes.
+ * Review removed text (F7a): what cleaning left out of the file, per reason, with a few examples
+ * spread across the file. When the file holds the chosen questioned and/or known account, only
+ * those accounts are asked for (one request each, so the record names each account); "Whole
+ * file" widens it. Text is fetched only when the section is opened, held in this component's
+ * state only (never stored, logged or saved with the case) and dropped when it is hidden, the
+ * scope changes or the file changes.
  */
 export function RemovedText({
   open,
   upload,
   client,
   record,
+  accounts,
   onClose,
 }: {
   open: boolean;
@@ -38,12 +51,14 @@ export function RemovedText({
   client: ApiClient;
   /** The file of a saved case: opening this section is then recorded in its history. */
   record?: ViewRecord;
+  /** The chosen questioned/known accounts that are in this file (questioned first). */
+  accounts: ChosenAccount[];
   onClose: () => void;
 }) {
   // Nothing is rendered while closed, so the detail's spacing is unchanged until it is opened.
   return open ? (
     <div id={REMOVED_TEXT_ID}>
-      <Review upload={upload} client={client} record={record} onClose={onClose} />
+      <Review upload={upload} client={client} record={record} accounts={accounts} onClose={onClose} />
     </div>
   ) : null;
 }
@@ -52,35 +67,57 @@ function Review({
   upload,
   client,
   record,
+  accounts,
   onClose,
 }: {
   upload: File | undefined;
   client: ApiClient;
   record: ViewRecord | undefined;
+  accounts: ChosenAccount[];
   onClose: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [sample, setSample] = useState<RemovedSample | null>(null);
+  const [wholeFile, setWholeFile] = useState(false);
+  const [parts, setParts] = useState<Part[] | null>(null);
   const [error, setError] = useState("");
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const id = useId();
   const caseId = record?.caseId;
   const fileId = record?.fileId;
+  const scoped = !wholeFile && accounts.length > 0;
+  // A stable key for the effect: the accounts asked for, or the whole file.
+  const scopeKey = scoped ? JSON.stringify(accounts.map((c) => [c.account, c.role])) : "";
 
   useEffect(() => {
     heading.current?.focus();
+  }, []);
+
+  useEffect(() => {
     if (!upload) return;
     let live = true;
-    client
-      .removedSample(upload, 3, caseId && fileId ? { caseId, fileId } : undefined)
-      .then((x) => live && setSample(x))
+    setParts(null);
+    setError("");
+    setShown(new Set());
+    const rec = caseId && fileId ? { caseId, fileId } : undefined;
+    const asked: (ChosenAccount | null)[] = scopeKey
+      ? (JSON.parse(scopeKey) as [string, ChosenAccount["role"]][]).map(([account, role]) => ({ account, role }))
+      : [null];
+    Promise.all(
+      asked.map((c) =>
+        client
+          .removedSample(upload, { n: 3, spread: true, ...(c ? { speaker: c.account } : {}) }, rec)
+          .then((sample): Part => ({ account: c, sample })),
+      ),
+    )
+      .then((x) => live && setParts(x))
       .catch((e) => live && setError(errorText(e, "The removed text could not be read. Is the Ryuzaki service running?")));
     return () => {
       live = false;
     };
-  }, [upload, client, caseId, fileId]);
+  }, [upload, client, caseId, fileId, scopeKey]);
 
-  const loading = !!upload && !sample && !error;
+  const loading = !!upload && !parts && !error;
+  const nKinds = parts ? parts.reduce((n, x) => n + x.sample.groups.length, 0) : 0;
 
   const toggle = (reason: string) =>
     setShown((old) => {
@@ -101,9 +138,10 @@ function Review({
     </li>
   );
 
-  const group = (g: RemovedGroup) => {
-    const listId = `${id}-${g.reason}`;
-    const isShown = shown.has(g.reason);
+  const group = (g: RemovedGroup, k: number) => {
+    const key = `${k}-${g.reason}`;
+    const listId = `${id}-${key}`;
+    const isShown = shown.has(key);
     return (
       <li key={g.reason} className={a.message}>
         <span>
@@ -117,7 +155,7 @@ function Review({
               aria-expanded={isShown}
               aria-controls={listId}
               aria-label={`${isShown ? "Hide" : "Show"} examples: ${g.label}`}
-              onClick={() => toggle(g.reason)}
+              onClick={() => toggle(key)}
             >
               {isShown ? "Hide examples" : "Show examples"}
             </button>
@@ -129,7 +167,7 @@ function Review({
                       ? g.count === 1
                         ? "The only one."
                         : `All ${g.count.toLocaleString("en-GB")}.`
-                      : `The first ${g.examples.length} of ${g.count.toLocaleString("en-GB")}.`}
+                      : `${g.examples.length} of ${g.count.toLocaleString("en-GB")}, spread across the file.`}
                   </p>
                   <ol className={a.list} aria-label={`Examples: ${g.label}`}>
                     {g.examples.map(example)}
@@ -154,13 +192,17 @@ function Review({
       </p>
       {upload && !record && <p className={p.hint}>Not recorded: this file isn’t in a saved case.</p>}
       {!upload && <p className={p.hint}>Demo files have no removed text to show.</p>}
+      {upload && accounts.length > 0 && (
+        <p className={p.hint}>
+          {scoped ? `Showing: ${accounts.map(who).join(" and ")}. ` : "Showing: the whole file. "}
+          <button type="button" className={s.inlineAction} onClick={() => setWholeFile(scoped)}>
+            {scoped ? "Whole file" : accounts.length === 1 ? "Chosen account only" : "Chosen accounts only"}
+          </button>
+        </p>
+      )}
       {upload && (
         <p className={p.hint} role="status">
-          {loading
-            ? "Reading…"
-            : sample
-              ? `Loaded: ${plural(sample.groups.length, "kind", "kinds")} of removed text`
-              : ""}
+          {loading ? "Reading…" : parts ? `Loaded: ${plural(nKinds, "kind", "kinds")} of removed text` : ""}
         </p>
       )}
       {error && (
@@ -169,15 +211,31 @@ function Review({
         </p>
       )}
       <div>
-        {sample &&
-          (sample.groups.length === 0 ? (
-            <p className={p.hint}>Nothing was removed from this file.</p>
+        {parts &&
+          (nKinds === 0 ? (
+            <p className={p.hint}>
+              {scoped ? `Nothing was removed from ${accounts.length === 1 ? "this account" : "these accounts"}.` : "Nothing was removed from this file."}
+            </p>
           ) : (
             <>
-              <p className={`${p.hint} ${r.intro}`}>What Ryuzaki leaves out of this file. Shown here only; not saved.</p>
-              <ul className={`${a.list} ${r.reasons}`} aria-label="Removed text by reason">
-                {sample.groups.map(group)}
-              </ul>
+              <p className={`${p.hint} ${r.intro}`}>
+                What Ryuzaki leaves out of {scoped ? (accounts.length === 1 ? "this account" : "these accounts") : "this file"}. Shown here only; not saved.
+              </p>
+              {parts.map((x, k) => (
+                <div key={x.account?.account ?? ""}>
+                  {parts.length > 1 && x.account && <p className={p.label}>{who(x.account)}</p>}
+                  {x.sample.groups.length === 0 ? (
+                    <p className={p.hint}>Nothing was removed.</p>
+                  ) : (
+                    <ul
+                      className={`${a.list} ${r.reasons}`}
+                      aria-label={x.account ? `Removed text by reason: ${x.account.account}` : "Removed text by reason"}
+                    >
+                      {x.sample.groups.map((g) => group(g, k))}
+                    </ul>
+                  )}
+                </div>
+              ))}
             </>
           ))}
       </div>

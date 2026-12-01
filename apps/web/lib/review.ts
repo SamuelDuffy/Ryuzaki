@@ -58,6 +58,8 @@ export function reviewRequest(
     links: links.map((l) => ({
       a: { file_id: l.a.fileId, account: l.a.account },
       b: { file_id: l.b.fileId, account: l.b.account },
+      // The basis code only: the examiner's note stays in the case.
+      basis: l.basis ?? null,
     })),
     min_known: rule?.minKnown ?? null,
     min_questioned: rule?.minQuestioned ?? null,

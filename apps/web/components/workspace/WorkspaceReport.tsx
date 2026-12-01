@@ -26,6 +26,40 @@ type State =
   | { kind: "ready"; status: JobStatus | null; response: ReportResponse }
   | { kind: "deleted" };
 
+/** Field mapping wording, the same as the printable document (document.py). */
+const MAPPING_ROLES = [
+  ["speaker", "Author (who wrote each message)"],
+  ["text", "Message text"],
+  ["timestamp", "Time"],
+  ["conversation_id", "Conversation"],
+] as const;
+const MAPPING_SOURCE_TEXT: Record<string, string> = {
+  assistant: "suggested by the local assistant, checked and approved by the examiner",
+  heuristic: "suggested by fixed rules, checked and approved by the examiner",
+  examiner: "chosen by the examiner",
+};
+
+/** "Fields used" and "Field mapping source" for a side read with a field mapping (F7b). */
+function MappingFacts({ side, file }: { side: string; file: EvidenceFile | undefined }) {
+  const m = file?.mapping;
+  if (!m) return null;
+  return (
+    <>
+      <dt>{side} file fields used</dt>
+      <dd>
+        {MAPPING_ROLES.filter(([role]) => m[role]).map(([role, text], i) => (
+          <span key={role}>
+            {i > 0 && <br />}
+            {text}: <code>{m[role]}</code>
+          </span>
+        ))}
+      </dd>
+      <dt>{side} file field mapping source</dt>
+      <dd>{MAPPING_SOURCE_TEXT[file.mapping_source ?? ""] ?? "not recorded"}</dd>
+    </>
+  );
+}
+
 const CASE_HREF = "/mock/workspace";
 const UNAVAILABLE = "unavailable";
 
@@ -539,6 +573,8 @@ export function WorkspaceReport({
               <dd className={ws.hash}>{ev?.file_a.sha256 ?? UNAVAILABLE}</dd>
               <dt>Questioned file SHA-256</dt>
               <dd className={ws.hash}>{ev?.file_b.sha256 ?? UNAVAILABLE}</dd>
+              <MappingFacts side="Known" file={ev?.file_a} />
+              <MappingFacts side="Questioned" file={ev?.file_b} />
               <dt>Report SHA-256</dt>
               <dd className={ws.hash}>{response.report_sha256 ?? UNAVAILABLE}</dd>
               <dt>Audit entry</dt>

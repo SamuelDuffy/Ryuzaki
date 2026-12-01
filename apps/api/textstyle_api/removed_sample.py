@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import parseaddr, parsedate_to_datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, TypeVar
 
 from fastapi import APIRouter, File, Form, Response, UploadFile
 from textstyle_core.ingest import ParseResult
@@ -81,9 +81,24 @@ class _Found:
     examples: list[RemovedExample] = field(default_factory=list)
 
 
+_T = TypeVar("_T")
+
+
+def spread_pick(items: list[_T], n: int) -> list[_T]:
+    """`n` items evenly spaced from the first to the last (all of them when there are no more
+    than `n`), in their original order."""
+    if len(items) <= n:
+        return list(items)
+    if n == 1:
+        return [items[0]]
+    step = (len(items) - 1) / (n - 1)
+    return [items[round(i * step)] for i in range(n)]
+
+
 class _Collector:
-    def __init__(self, n: int) -> None:
+    def __init__(self, n: int, spread: bool = False) -> None:
         self.n = n
+        self.spread = spread
         self.found: dict[RemovedReason, _Found] = {}
 
     def add(
@@ -113,7 +128,8 @@ class _Collector:
             f = self.found.get(reason)
             if f is None or not f.count:
                 continue
-            examples = sorted(f.examples, key=lambda e: e.position)[: self.n]
+            ordered = sorted(f.examples, key=lambda e: e.position)
+            examples = spread_pick(ordered, self.n) if self.spread else ordered[: self.n]
             out.append(
                 RemovedGroup(
                     reason=reason,
@@ -223,6 +239,13 @@ async def removed_sample(
     file: Annotated[UploadFile, File()],
     speaker: Annotated[str | None, Form(min_length=1, max_length=200)] = None,
     n: Annotated[int, Form(ge=1, le=REMOVED_SAMPLE_MAX)] = 3,
+    spread: Annotated[
+        bool,
+        Form(
+            description="True: the examples of each reason are spread evenly across the file "
+            "(first to last) instead of the first `n`."
+        ),
+    ] = False,
     case_id: Annotated[
         str | None,
         Form(
@@ -240,7 +263,7 @@ async def removed_sample(
     store.check_view(case_id, file_id)
     data, fmt = await _read_upload(file, "file", svc)
     parsed = _parse(svc, data, fmt, "file")
-    out = _Collector(n)
+    out = _Collector(n, spread)
     found = _messages(parsed, speaker, out)
     if fmt == "email":
         found = _email_parts(data, speaker, out) or found

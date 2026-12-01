@@ -82,8 +82,12 @@ export interface ApiClient {
   accountSample(file: File, speaker: string, n?: number, record?: ViewRecord): Promise<AccountSample>;
   /** What cleaning left out of the file: a count per reason and up to `n` (at most 5) examples
    *  of the removed text. The text is for display only: never store or log it. */
-  removedSample(file: File, n?: number, record?: ViewRecord): Promise<RemovedSample>;
+  removedSample(file: File, opts?: RemovedSampleOptions, record?: ViewRecord): Promise<RemovedSample>;
 }
+
+/** `n` examples per reason (default 3); `speaker`: one account only; `spread`: examples spread
+ *  evenly across the file instead of the first `n`. */
+export type RemovedSampleOptions = { n?: number; speaker?: string; spread?: boolean };
 
 /** A file of a saved case: viewing its text is then recorded in the case history (which file,
  *  hashed account, how many shown; never the text). Without it nothing is recorded. */
@@ -340,10 +344,12 @@ export class HttpApiClient implements ApiClient {
     return this.request("POST", "/v1/account-sample", form);
   }
 
-  removedSample(file: File, n = 3, record?: ViewRecord): Promise<RemovedSample> {
+  removedSample(file: File, opts: RemovedSampleOptions = {}, record?: ViewRecord): Promise<RemovedSample> {
     const form = new FormData();
     form.append("file", file);
-    form.append("n", String(n));
+    form.append("n", String(opts.n ?? 3));
+    if (opts.speaker !== undefined) form.append("speaker", opts.speaker);
+    if (opts.spread) form.append("spread", "true");
     appendRecord(form, record);
     return this.request("POST", "/v1/removed-sample", form);
   }

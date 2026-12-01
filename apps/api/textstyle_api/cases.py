@@ -120,6 +120,8 @@ def _link_fields(link: dict[str, Any]) -> dict[str, Any]:
         "b_file_id": b["file_id"],
         "b_account_sha256": sha256_hex(b["account"]),
         "link_source": link["source"],
+        # The basis code only: the examiner's note may name people, so it stays in the case.
+        "link_basis": link.get("basis"),
     }
 
 
@@ -543,9 +545,14 @@ def _audit_failed() -> ApiError:
     return ApiError(500, "internal_error", "Could not record the audit trail.")
 
 
-def _checked_links(links: list[CaseLink], speakers: dict[str, set[str]]) -> list[dict[str, Any]]:
+def _checked_links(
+    links: list[CaseLink],
+    speakers: dict[str, set[str]],
+    existing: set[frozenset[tuple[str, str]]],
+) -> list[dict[str, Any]]:
     """Every linked account must exist in the case; no account linked to itself; no repeats.
-    Errors never echo an account name."""
+    A link that is new (not in `existing`) needs a basis, and a note when the basis is `other`;
+    links saved before the basis existed keep `basis: null`. Errors never echo a name or note."""
     out: list[dict[str, Any]] = []
     seen: set[frozenset[tuple[str, str]]] = set()
     for i, link in enumerate(links):
@@ -558,7 +565,16 @@ def _checked_links(links: list[CaseLink], speakers: dict[str, set[str]]) -> list
         if key in seen:
             raise ApiError(422, "duplicate_link", f"links[{i}]: these accounts are already linked.")
         seen.add(key)
-        out.append(link.model_dump())
+        note = (link.basis_note or "").strip() or None
+        if link.basis is None and key not in existing:
+            raise ApiError(
+                422, "link_basis_missing", f"links[{i}]: say what the link is based on (basis)."
+            )
+        if link.basis == "other" and note is None:
+            raise ApiError(
+                422, "link_note_missing", f"links[{i}]: a basis of 'other' needs a short note."
+            )
+        out.append({**link.model_dump(), "basis_note": note})
     return out
 
 
@@ -616,7 +632,8 @@ async def update_case(
         for f in case["files"]
     }
     if "links" in sent and body.links is not None:
-        changes["links"] = _checked_links(body.links, speakers)
+        existing = {_link_key(k) for k in case.get("links", [])}
+        changes["links"] = _checked_links(body.links, speakers, existing)
     if sent & set(_SIDES):
         choices = dict(case["choices"])
         for side in _SIDES:

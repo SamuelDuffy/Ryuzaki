@@ -69,9 +69,29 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
   const link = panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" });
   await link.focus();
   await page.keyboard.press("Enter");
+  // Link asks for the basis first: similar names is pre-selected, but nothing is linked until
+  // the examiner confirms it.
+  const basis = panel.getByRole("group", { name: "Basis for linking mothlight in E1 and mothlight_ in E4" });
+  await expect(basis.getByLabel("Based on")).toBeFocused();
+  await expect(basis.getByLabel("Based on")).toHaveValue("account_names");
+  await expect(panel.getByRole("heading", { name: "Treated as one person (your assumption)" })).toHaveCount(0);
+  // Cancel puts focus back on Link and links nothing.
+  await panel.getByRole("button", { name: "Cancel linking mothlight in E1 and mothlight_ in E4" }).click();
+  await expect(link).toBeFocused();
+  await expect(basis).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  const confirm = panel.getByRole("button", { name: "Confirm link mothlight in E1 and mothlight_ in E4 as one person" });
+  // Other needs a note before it can be confirmed.
+  await basis.getByLabel("Based on").selectOption("other");
+  await expect(confirm).toBeDisabled();
+  await expect(basis.getByText("Add a short note for Other.")).toBeVisible();
+  await basis.getByLabel("Based on").selectOption("account_names");
+  await confirm.focus();
+  await page.keyboard.press("Enter");
   const linkedHeading = panel.getByRole("heading", { name: "Treated as one person (your assumption)" });
   await expect(linkedHeading).toBeFocused();
   await expect(panel.getByText("Linked by you from a name suggestion")).toBeVisible();
+  await expect(panel.getByText("Basis: similar account names")).toBeVisible();
   // Focus on the linked list says it; the status line stays quiet so it isn't heard twice.
   await expect(panel.getByRole("status")).toHaveText("");
   await expect(link).toHaveCount(0);
@@ -104,9 +124,23 @@ test("link two accounts by hand, and see a warning when both sides are linked", 
   await expect(panel.getByText("Choose two different accounts.")).toBeVisible();
   await expect(button).toBeDisabled();
   await panel.getByLabel("Second account").selectOption({ label: "wrenfield (in E1, harbor-crew.json)" });
+  // A basis is required: nothing is pre-selected for a link made by hand.
+  await expect(panel.getByText("Choose what the link is based on.")).toBeVisible();
+  await expect(button).toBeDisabled();
+  const based = panel.getByLabel("Based on");
+  await expect(based).toHaveAttribute("aria-required", "true");
+  await based.selectOption({ label: "Other" });
+  await expect(panel.getByText("Add a short note for Other.")).toBeVisible();
+  await expect(button).toBeDisabled();
+  await panel.getByLabel("Note").fill("  synthetic shared device note  ");
+  await expect(button).toBeEnabled();
+  await based.selectOption({ label: "Case documents (e.g. subscriber records)" });
+  await panel.getByLabel("Note").fill("");
   await button.click();
   await expect(panel.getByText("Linked by you", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Basis: case documents", { exact: true })).toBeVisible();
   await expect(panel.getByLabel("First account")).toHaveValue("");
+  await expect(panel.getByLabel("Based on")).toHaveValue("");
 
   await page.getByRole("button", { name: /^E3/ }).click();
   await page.getByRole("button", { name: "Use Dee as questioned writing" }).click();
@@ -194,6 +228,8 @@ test("links are saved with the case and restored when it is opened", async ({ pa
   const panel = page.getByRole("region", { name: "Linked accounts" });
   await panel.getByRole("button", { name: "Linked accounts details" }).click();
   await expect(panel.getByRole("button", { name: "Unlink bob in E1 and bob_ in E2" })).toBeVisible();
+  // A link saved before the basis was asked for says so; opening doesn't re-save it.
+  await expect(panel.getByText("Basis not recorded")).toBeVisible();
   expect(seen.some((x) => x.method === "PATCH")).toBe(false);
 
   // A stored file of a saved case: showing messages is recorded against it.
@@ -208,15 +244,24 @@ test("links are saved with the case and restored when it is opened", async ({ pa
   // A new link is saved; an unlinked one is removed from the case.
   await panel.getByLabel("First account").selectOption({ label: "Ana Vale (in E1, chat-a.txt)" });
   await panel.getByLabel("Second account").selectOption({ label: "bob_ (in E2, chat-b.txt)" });
+  await panel.getByLabel("Based on").selectOption("other");
+  await panel.getByLabel("Note").fill("  per subscriber record  ");
   await panel.getByRole("button", { name: "Link as one person" }).click();
+  await expect(panel.getByText("Basis: other (per subscriber record)")).toBeVisible();
   await expect
     .poll(() => seen.filter((x) => x.method === "PATCH").map((x) => JSON.parse(x.body).links?.length))
     .toContain(2);
   const patch = seen.filter((x) => x.method === "PATCH").at(-1)!;
   expect(JSON.parse(patch.body)).toEqual({
     links: [
-      { a: { file_id: "E1", account: "bob" }, b: { file_id: "E2", account: "bob_" }, source: "suggestion" },
-      { a: { file_id: "E1", account: "Ana Vale" }, b: { file_id: "E2", account: "bob_" }, source: "examiner" },
+      { a: { file_id: "E1", account: "bob" }, b: { file_id: "E2", account: "bob_" }, source: "suggestion", basis: null, basis_note: null },
+      {
+        a: { file_id: "E1", account: "Ana Vale" },
+        b: { file_id: "E2", account: "bob_" },
+        source: "examiner",
+        basis: "other",
+        basis_note: "per subscriber record",
+      },
     ],
   });
   await panel.getByRole("button", { name: "Unlink bob in E1 and bob_ in E2" }).click();
@@ -257,14 +302,24 @@ test("saving a case keeps links between its files, not links to demo files", asy
   const panel = page.getByRole("region", { name: "Linked accounts" });
   await panel.getByRole("button", { name: "Linked accounts details" }).click();
   await panel.getByRole("button", { name: "Link Ana Vale in E7 and Ana Vale in E8 as one person" }).click();
+  await panel.getByRole("button", { name: "Confirm link Ana Vale in E7 and Ana Vale in E8 as one person" }).click();
   await panel.getByRole("button", { name: "Link mothlight in E1 and mothlight_ in E4 as one person" }).click();
+  await panel.getByRole("group", { name: "Basis for linking mothlight in E1 and mothlight_ in E4" }).getByLabel("Based on").selectOption("examiner_knowledge");
+  await panel.getByRole("button", { name: "Confirm link mothlight in E1 and mothlight_ in E4 as one person" }).click();
+  await expect(panel.getByText("Basis: examiner’s own knowledge")).toBeVisible();
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Case name").fill("Synthetic inquiry");
   await bar.getByRole("button", { name: "Save case" }).click();
   await expect(bar.getByText("Saved on this computer")).toBeVisible();
   const patch = seen.find((x) => x.method === "PATCH")!;
   expect(JSON.parse(patch.body).links).toEqual([
-    { a: { file_id: "E7", account: "Ana Vale" }, b: { file_id: "E8", account: "Ana Vale" }, source: "suggestion" },
+    {
+      a: { file_id: "E7", account: "Ana Vale" },
+      b: { file_id: "E8", account: "Ana Vale" },
+      source: "suggestion",
+      basis: "account_names",
+      basis_note: null,
+    },
   ]);
 });
 

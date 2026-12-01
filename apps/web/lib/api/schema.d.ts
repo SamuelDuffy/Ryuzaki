@@ -580,6 +580,12 @@ export interface components {
              */
             n: number;
             /**
+             * Spread
+             * @description True: the examples of each reason are spread evenly across the file (first to last) instead of the first `n`.
+             * @default false
+             */
+            spread: boolean;
+            /**
              * Case Id
              * @description Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text).
              */
@@ -663,6 +669,8 @@ export interface components {
             n_shown?: number | null;
             /** Link Source */
             link_source?: ("examiner" | "suggestion") | null;
+            /** Link Basis */
+            link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
             /** A File Id */
             a_file_id?: string | null;
             /** B File Id */
@@ -717,6 +725,10 @@ export interface components {
              * @enum {string}
              */
             source: "examiner" | "suggestion";
+            /** Basis */
+            basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
+            /** Basis Note */
+            basis_note?: string | null;
         };
         /** CaseListResponse */
         CaseListResponse: {
@@ -1499,6 +1511,11 @@ export interface components {
         ReviewLink: {
             a: components["schemas"]["ReviewRef"];
             b: components["schemas"]["ReviewRef"];
+            /**
+             * Basis
+             * @description The basis code the examiner recorded (None = not recorded).
+             */
+            basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
         };
         /** ReviewRef */
         ReviewRef: {

@@ -179,7 +179,7 @@ test("history: viewing text, alias links and the checks shown before Compare are
     events: [
       ev(0, "content_viewed", { kind: "removed_text", file_id: "E7", reasons: ["bot"], n_shown: 3 }),
       ev(1, "content_viewed", { kind: "account_messages", file_id: "E2", n_shown: 6 }),
-      ev(2, "accounts_linked", { a_file_id: "E1", b_file_id: "E2", link_source: "suggestion" }),
+      ev(2, "accounts_linked", { a_file_id: "E1", b_file_id: "E2", link_source: "suggestion", link_basis: "case_documents" }),
       ev(3, "accounts_unlinked", { a_file_id: "E1", b_file_id: "E2", link_source: "suggestion" }),
       ev(4, "comparison_started", { job_id: "job-new-5678", decision: "SUPPORTS", warning_ids: ["same_file", "dates_unknown"], review_phrasing: "deterministic" }),
       ev(5, "content_viewed", { kind: "removed_text", file_id: "E1", reasons: ["bot", "quoted_lines", "signature"], n_shown: 7 }),
@@ -197,7 +197,9 @@ test("history: viewing text, alias links and the checks shown before Compare are
   const items = page.getByRole("region", { name: "Case history" }).getByRole("listitem");
   await expect(items.nth(0)).toContainText("Viewed 3 removed examples (bot messages) in E7");
   await expect(items.nth(1)).toContainText("Viewed 6 messages of one account in E2");
-  await expect(items.nth(2)).toContainText("You linked two accounts as one person from a name suggestion (in E1 and E2)");
+  await expect(items.nth(2)).toContainText(
+    "You linked two accounts as one person from a name suggestion (in E1 and E2). Basis: case documents",
+  );
   await expect(items.nth(3)).toContainText("You unlinked two accounts (in E1 and E2)");
   await expect(items.nth(4)).toContainText(
     "Automatic checks shown before it: 2 warnings, both sides from the same file; dates unknown on a side",
@@ -229,7 +231,7 @@ test("history: Compare sends the checks shown, and viewing a stored file's text 
   // Removed text of a stored file: the request names the case and the exhibit.
   const detail = page.locator("#file-detail");
   await detail.getByRole("button", { name: "Review removed text" }).click();
-  await expect(detail.getByText("Nothing was removed from this file.")).toBeVisible();
+  await expect(detail.getByText(/^Nothing was removed from (this file|this account|these accounts)\.$/)).toBeVisible();
   await expect(detail.getByText("Not recorded", { exact: false })).toHaveCount(0);
   const removed = seen.find((x) => x.path === "/v1/removed-sample")!;
   expect(removed.body).toMatch(new RegExp(`name="case_id"\\r?\\n\\r?\\n${CASE_ID}`));

@@ -38,7 +38,7 @@ import { REVIEW_RUNNING, REVIEW_UNAVAILABLE, ReviewItems, reviewStatusText, useP
 import { reviewRequest } from "@/lib/review";
 import { FieldMappingPanel } from "./FieldMappingPanel";
 import { AliasPanel } from "./AliasPanel";
-import { REMOVED_TEXT_ID, RemovedText } from "./RemovedText";
+import { REMOVED_TEXT_ID, RemovedText, type ChosenAccount } from "./RemovedText";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 
@@ -164,6 +164,12 @@ export function CaseWorkspace() {
   /** Viewing a stored file's text is recorded in the saved case's history. */
   const viewRecord = (fileId: string): ViewRecord | undefined =>
     saved.saved?.files.some((f) => f.file_id === fileId) ? { caseId: saved.saved.case_id, fileId } : undefined;
+  /** The chosen questioned/known accounts in a file: its removed text defaults to them. */
+  const chosenIn = (fileId: string): ChosenAccount[] =>
+    [
+      questioned?.fileId === fileId && { account: questioned.account, role: "questioned" as const },
+      known?.fileId === fileId && { account: known.account, role: "known" as const },
+    ].filter((c): c is ChosenAccount => !!c);
   const problems = checks.filter((c) => c.tone === "problem").length;
   const ready = !!known && !!questioned && problems === 0;
   const blockReason =
@@ -693,6 +699,7 @@ export function CaseWorkspace() {
               upload={uploads.current.get(file.id)}
               client={clientFor("live")}
               record={viewRecord(file.id)}
+              accounts={chosenIn(file.id)}
               onClose={() => {
                 setRemovedFor(null);
                 removedToggle.current?.focus();

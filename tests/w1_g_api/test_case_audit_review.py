@@ -168,6 +168,7 @@ def _link(a: tuple[str, str], b: tuple[str, str], source: str) -> dict[str, Any]
         "a": {"file_id": a[0], "account": a[1]},
         "b": {"file_id": b[0], "account": b[1]},
         "source": source,
+        "basis": "account_names" if source == "suggestion" else "case_documents",
     }
 
 
@@ -183,6 +184,7 @@ def test_each_link_and_unlink_is_recorded_with_hashed_accounts(
     assert cc.patch(f"/v1/cases/{case_id}", json={"links": [two]}).status_code == 200
     linked, unlinked = _events(audit, "accounts_linked"), _events(audit, "accounts_unlinked")
     assert [e["link_source"] for e in linked] == ["suggestion", "examiner"]
+    assert [e["link_basis"] for e in linked] == ["account_names", "case_documents"]
     assert linked[0]["a_file_id"] == "E1" and linked[0]["b_file_id"] == "E2"
     assert linked[0]["a_account_sha256"] == sha256_hex(NAME)
     assert linked[0]["b_account_sha256"] == sha256_hex(f"Gamma {MARKER}")
@@ -194,6 +196,8 @@ def test_each_link_and_unlink_is_recorded_with_hashed_accounts(
     history = cc.get(f"/v1/cases/{case_id}/history").json()
     kinds = [e["event"] for e in history["events"] if e["event"].startswith("accounts_")]
     assert kinds == ["accounts_linked", "accounts_linked", "accounts_unlinked"]
+    bases = [e["link_basis"] for e in history["events"] if e["event"].startswith("accounts_")]
+    assert bases == ["account_names", "case_documents", "account_names"]
     assert MARKER not in json.dumps(history)
     assert not any(k.endswith("sha256") and "account" in k for e in history["events"] for k in e)
 

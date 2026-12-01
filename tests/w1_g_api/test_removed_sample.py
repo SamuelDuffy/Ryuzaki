@@ -74,6 +74,33 @@ def test_counts_and_examples_per_reason(client: TestClient) -> None:
     assert q["examples"][0]["text"] == f"> an earlier line {MARKER}"
 
 
+def test_spread_takes_examples_across_the_file(client: TestClient) -> None:
+    lines = [_line(k, "Helper [bot]", f"reminder posted {MARKER} {k}") for k in range(10)]
+    lines.append(_line(10, "Alpha Synth", "a usable line"))
+    chat = "\n".join(lines) + "\n"
+    first = _groups(_post(client, chat, n="3").json())["bot"]["examples"]
+    assert [e["position"] for e in first] == [1, 2, 3]
+    spread = _groups(_post(client, chat, n="3", spread="true").json())["bot"]
+    # Evenly spaced from the first to the last removed message, in file order.
+    assert [e["position"] for e in spread["examples"]] == [1, 5, 10]
+    assert spread["count"] == 10
+    # One example: the first; no more examples than there are.
+    one = _groups(_post(client, chat, n="1", spread="true").json())["bot"]["examples"]
+    assert [e["position"] for e in one] == [1]
+    few = _groups(_post(client, _chat(), n="5", spread="true").json())["bot"]["examples"]
+    assert [e["text"] for e in few] == [f"reminder posted {MARKER} {k}" for k in (1, 2, 3)]
+
+
+def test_spread_pick_is_even_and_ordered() -> None:
+    from textstyle_api.removed_sample import spread_pick
+
+    items = list(range(100))
+    assert spread_pick(items, 5) == [0, 25, 50, 74, 99]  # round(24.75)=25, round(74.25)=74
+    assert spread_pick(items[:4], 5) == [0, 1, 2, 3]
+    picked = spread_pick(items[:7], 5)
+    assert picked == sorted(set(picked)) and len(picked) == 5
+
+
 def test_one_account_only(client: TestClient) -> None:
     g = _groups(_post(client, _chat(), speaker="Beta Synth").json())
     assert set(g) == {"system", "quote", "forward"}

@@ -63,13 +63,13 @@ const status = (job_id: string, s: string) => ({
   warnings: [],
 });
 
-function reportBody(job_id: string, s: string, report: Record<string, unknown>) {
+function reportBody(job_id: string, s: string, report: Record<string, unknown>, ev: unknown = evidence) {
   return {
     job_id,
     status: s,
     generated_at: "2026-11-29T10:00:00Z",
     deletion_deadline: "2026-11-29T11:00:00Z",
-    evidence,
+    evidence: ev,
     report_sha256: "ef".repeat(32),
     audit_entry_sha256: "12".repeat(32),
     code_version: "synthetic-code",
@@ -85,7 +85,13 @@ function reportBody(job_id: string, s: string, report: Record<string, unknown>) 
 }
 
 /** Stub one job: the status is SCORING on the first poll, then the terminal state. */
-async function stubJob(page: Page, job_id: string, terminal: string, report: Record<string, unknown>) {
+async function stubJob(
+  page: Page,
+  job_id: string,
+  terminal: string,
+  report: Record<string, unknown>,
+  ev: unknown = evidence,
+) {
   const seen: string[] = [];
   let polls = 0;
   await page.route("**/v1/**", (route) => {
@@ -97,7 +103,7 @@ async function stubJob(page: Page, job_id: string, terminal: string, report: Rec
       return json(route, 200, status(job_id, polls++ === 0 ? "SCORING" : terminal));
     if (path === `/v1/comparisons/${job_id}` && req.method() === "DELETE")
       return route.fulfill({ status: 204, headers: cors(route) });
-    if (path === `/v1/comparisons/${job_id}/report`) return json(route, 200, reportBody(job_id, terminal, report));
+    if (path === `/v1/comparisons/${job_id}/report`) return json(route, 200, reportBody(job_id, terminal, report, ev));
     return route.fulfill({ status: 404, headers: cors(route), body: "{}" });
   });
   return seen;
@@ -202,4 +208,49 @@ test("workspace report: a job that ended without a report says so", async ({ pag
   await stubJob(page, "job-fail", "FAILED_PERMANENT", {});
   await page.goto("/mock/workspace/report/job-fail");
   await expect(page.getByRole("main").getByRole("alert")).toContainText("ended without a report (status FAILED_PERMANENT)");
+});
+
+const INCONCLUSIVE = {
+  decision: "INCONCLUSIVE",
+  abstention_reason: "register_mismatch",
+  calibrated_score: null,
+  log10_likelihood_ratio: null,
+  calibration_population: null,
+  limitations: [],
+  case_validation: null,
+};
+
+test("workspace report: a mapped file lists the fields used and where the mapping came from", async ({ page }) => {
+  const mapped = {
+    ...evidence,
+    file_a: {
+      ...evidence.file_a,
+      format: "mapped",
+      mapping: { speaker: "author.name", text: "body", timestamp: "created_at", conversation_id: null },
+      mapping_source: "heuristic",
+    },
+    file_b: { ...evidence.file_b, format: "mapped", mapping: { speaker: "user", text: "message" } },
+  };
+  await stubJob(page, "job-map", "INCONCLUSIVE", INCONCLUSIVE, mapped);
+  await page.goto("/mock/workspace/report/job-map?known=E7&questioned=E8");
+  const record = page.getByTestId("ws-record");
+  const known = record.locator("dt:has-text('Known file fields used') + dd");
+  await expect(known).toHaveText("Author (who wrote each message): author.nameMessage text: bodyTime: created_at");
+  await expect(known.locator("code")).toHaveText(["author.name", "body", "created_at"]);
+  await expect(record.locator("dt:has-text('Known file field mapping source') + dd")).toHaveText(
+    "suggested by fixed rules, checked and approved by the examiner",
+  );
+  await expect(record.locator("dt:has-text('Questioned file fields used') + dd")).toHaveText(
+    "Author (who wrote each message): userMessage text: message",
+  );
+  // The client didn't say where the questioned mapping came from.
+  await expect(record.locator("dt:has-text('Questioned file field mapping source') + dd")).toHaveText("not recorded");
+});
+
+test("workspace report: files read directly have no field rows", async ({ page }) => {
+  await stubJob(page, "job-plain", "INCONCLUSIVE", INCONCLUSIVE);
+  await page.goto("/mock/workspace/report/job-plain?known=E7&questioned=E8");
+  const record = page.getByTestId("ws-record");
+  await expect(record.locator("dt:has-text('Model profile')")).toBeVisible();
+  await expect(record.getByText("fields used")).toHaveCount(0);
 });
