@@ -41,6 +41,8 @@ import { AliasPanel } from "./AliasPanel";
 import { REMOVED_TEXT_ID, RemovedText, type ChosenAccount } from "./RemovedText";
 import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
+import { TagEditor, TagFilter, TileTags } from "./FileTags";
+import { caseTags, hasTag, type FileTags } from "@/lib/tags";
 
 type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
@@ -137,7 +139,11 @@ export function CaseWorkspace() {
   const [rules, setRules] = useState<WsRules>(DEMO_RULES);
   const [comparing, setComparing] = useState(false);
   const [links, setLinks] = useState<AliasLink[]>([]);
-  const saved = useSavedCase({ uploads, known, questioned, links, setLinks, rules, setFiles, setKnown, setQuestioned, setSelected });
+  /** F10: the examiner's tags by exhibit id. Labels only: never sent to a comparison. */
+  const [tags, setTags] = useState<FileTags>({});
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [poolStatus, setPoolStatus] = useState("");
+  const saved = useSavedCase({ uploads, known, questioned, links, setLinks, tags, setTags, rules, setFiles, setKnown, setQuestioned, setSelected });
 
   // Rules come from the deployed profile; the demo copy is used only if the service is off.
   useEffect(() => {
@@ -177,11 +183,19 @@ export function CaseWorkspace() {
       ? "Choose both sides to compare."
       : `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
 
-  const shown = files.filter(
-    (f) =>
-      filter === "all" ||
-      (filter === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
+  const allTags = caseTags(tags, files.map((f) => f.id));
+  const tagCounts = Object.fromEntries(
+    allTags.map((t) => [t, files.filter((f) => hasTag(tags[f.id] ?? [], t)).length]),
   );
+  // A filter on a tag that no file has any more shows every file again.
+  const activeTag = tagFilter && allTags.find((t) => hasTag([t], tagFilter)) ? tagFilter : null;
+  const visibleFor = (key: Filter, tag: string | null) =>
+    files.filter(
+      (f) =>
+        (key === "all" || (key === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules))) &&
+        (!tag || hasTag(tags[f.id] ?? [], tag)),
+    );
+  const shown = visibleFor(filter, activeTag);
   const file = files.find((f) => f.id === selected) ?? files[0];
   const reg = REGISTERS[file.register];
   const rule = rules.byRegister[file.register];
@@ -227,13 +241,17 @@ export function CaseWorkspace() {
 
   const chooseFilter = (key: Filter) => {
     setFilter(key);
-    const visible = files.filter(
-      (f) =>
-        key === "all" ||
-        (key === "usable" ? isUsableFile(f, rules) : !isUsableFile(f, rules)),
-    );
+    const visible = visibleFor(key, activeTag);
     if (!visible.some((f) => f.id === selected) && visible[0])
       setSelected(visible[0].id);
+  };
+
+  const chooseTag = (tag: string | null) => {
+    setTagFilter(tag);
+    const visible = visibleFor(filter, tag);
+    if (!visible.some((f) => f.id === selected) && visible[0]) setSelected(visible[0].id);
+    const n = `${visible.length} file${visible.length === 1 ? "" : "s"}`;
+    setPoolStatus(tag ? `Showing ${n} tagged ${tag}.` : `Showing ${n}, any tag.`);
   };
 
   /** Read each chosen file with the local API (counts only come back, never text). */
@@ -285,6 +303,7 @@ export function CaseWorkspace() {
     }
     setFiles((cur) => [...cur, ...added]);
     setFilter("all");
+    setTagFilter(null);
     setSelected(added[0].id);
     setStatus(`Added ${added.map((a) => a.id).join(", ")}.`);
   };
@@ -588,6 +607,11 @@ export function CaseWorkspace() {
                 ))}
               </div>
             </div>
+            <TagFilter tags={allTags} counts={tagCounts} active={activeTag} onChoose={chooseTag} />
+            <p className={s.srOnly} role="status">
+              {poolStatus}
+            </p>
+            {shown.length === 0 && <p className={s.factNote}>No files match these filters.</p>}
             <div className={s.grid}>
               {shown.map((f) => {
                 const st = tileStatus(f, rules);
@@ -611,6 +635,7 @@ export function CaseWorkspace() {
                     <span className={s.tileDesc}>
                       {f.format}. {f.covers}.
                     </span>
+                    <TileTags tags={tags[f.id] ?? []} />
                     <span className={st.ok ? s.statusOk : s.statusProblem}>
                       {st.text}
                     </span>
@@ -638,6 +663,19 @@ export function CaseWorkspace() {
             </div>
             <dl className={s.facts}>
               <FileDescription file={file} described={described} />
+              <dt>Tags</dt>
+              <dd>
+                <TagEditor
+                  key={file.id}
+                  fileId={file.id}
+                  tags={tags[file.id] ?? []}
+                  known={allTags}
+                  onChange={(next, said) => {
+                    setTags((cur) => ({ ...cur, [file.id]: next }));
+                    setPoolStatus(said);
+                  }}
+                />
+              </dd>
               <dt>Format</dt>
               <dd>{file.format}</dd>
               {file.mapping && (

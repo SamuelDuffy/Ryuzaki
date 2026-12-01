@@ -6,6 +6,7 @@ import type { CaseChoice, CaseLink, CaseResponse, CaseSummary } from "@/lib/api/
 import { pairKey, type AliasLink } from "@/lib/aliases";
 import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
 import { clientFor } from "@/lib/mode";
+import { tagsKey, type FileTags } from "@/lib/tags";
 import { CaseHistory } from "./CaseHistory";
 import s from "./workspace.module.css";
 import b from "./CaseBar.module.css";
@@ -70,6 +71,9 @@ export function useSavedCase(w: {
   /** Accounts linked as one person (F6): saved with the case like the choices. */
   links: AliasLink[];
   setLinks: (l: AliasLink[]) => void;
+  /** Examiner tags (F10): saved per stored file like the choices; never used in scoring. */
+  tags: FileTags;
+  setTags: Dispatch<SetStateAction<FileTags>>;
   rules: WsRules;
   setFiles: Dispatch<SetStateAction<CaseFile[]>>;
   setKnown: (r: SideRef | null) => void;
@@ -119,7 +123,10 @@ export function useSavedCase(w: {
     const client = clientFor("live");
     const created = await write(async () => {
       let c = await client.createCase({ name, retention_days: retentionDays });
-      for (const [id, f] of w.uploads.current) await client.addCaseFile(c.case_id, f, id);
+      for (const [id, f] of w.uploads.current) {
+        await client.addCaseFile(c.case_id, f, id);
+        if (w.tags[id]?.length) await client.setCaseFileTags(c.case_id, id, w.tags[id]);
+      }
       const stored = new Set(w.uploads.current.keys());
       const links = toLinks(w.links, stored);
       c = await client.updateCase(c.case_id, {
@@ -174,6 +181,28 @@ export function useSavedCase(w: {
     }, "The linked accounts could not be saved to the case.");
   }, [saved, w.links, write]);
 
+  // Save a stored file's tags whenever they change. The service's cleaned list is taken back,
+  // so the two always agree (and this never loops).
+  useEffect(() => {
+    if (!saved) return;
+    const changed = saved.files.filter((f) => tagsKey(w.tags[f.file_id]) !== tagsKey(f.tags));
+    if (!changed.length) return;
+    const caseId = saved.case_id;
+    const setTags = w.setTags;
+    for (const f of changed) {
+      const want = w.tags[f.file_id] ?? [];
+      void write(async () => {
+        const out = await clientFor("live").setCaseFileTags(caseId, f.file_id, want);
+        setTags((cur) => (tagsKey(cur[out.file_id]) === tagsKey(want) ? { ...cur, [out.file_id]: out.tags ?? [] } : cur));
+        setSaved((cur) =>
+          cur && cur.case_id === caseId
+            ? { ...cur, files: cur.files.map((x) => (x.file_id === out.file_id ? { ...x, tags: out.tags } : x)) }
+            : cur,
+        );
+      }, `The tags on ${f.file_id} could not be saved to the case.`);
+    }
+  }, [saved, w.tags, w.setTags, write]);
+
   const open = async (caseId: string) => {
     const client = clientFor("live");
     setMessage("Opening the case…");
@@ -187,6 +216,7 @@ export function useSavedCase(w: {
       w.setKnown(ref(c.choices.known));
       w.setQuestioned(ref(c.choices.questioned));
       w.setLinks(fromLinks(c.links));
+      w.setTags(Object.fromEntries(c.files.map((f) => [f.file_id, f.tags ?? []])));
       if (cards[0]) w.setSelected(cards[0].id);
       setSaved(c);
       setState("saved");
@@ -241,6 +271,7 @@ export function useSavedCase(w: {
     w.setKnown(null);
     w.setQuestioned(null);
     w.setLinks([]);
+    w.setTags({});
     w.setSelected(FILES[0].id);
     setMessage(`Deleted “${name}” and its files from this computer.`);
     void refresh();

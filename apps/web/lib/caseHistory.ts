@@ -151,6 +151,11 @@ export function describeEvent(e: CaseEvent): string {
         ? `You linked two accounts as one person${how}${where}. ${basis}`
         : `You unlinked two accounts${where}`;
     }
+    // F10: the tag text stays with the case; the trail holds it as SHA-256 only.
+    case "file_tagged":
+      return `You added a tag to ${e.file_id ?? "a file"}`;
+    case "file_untagged":
+      return `You removed a tag from ${e.file_id ?? "a file"}`;
     case "report_exported":
       return `Printable report opened${job(e)}`;
     case "comparison_deleted":

@@ -333,6 +333,9 @@ class CaseFileOut(_Out):
     """Facts read from the file when it was added (counts and hashes, never message text)."""
     mapping_source: MappingSource | None = None
     """Mapped files: where the approved mapping (`preview.mapping`) came from."""
+    tags: list[str] = []
+    """The examiner's own labels for the file (F10), in the order added. Labels only: they
+    never change what is compared, any score or any gate."""
 
 
 class CaseSummary(_Out):
@@ -381,6 +384,20 @@ class CaseUpdateRequest(_In):
     """Replaces the whole list of linked accounts."""
 
 
+CASE_TAG_MAX_CHARS = 40
+"""A tag's length after trimming."""
+CASE_TAGS_MAX = 12
+"""At most this many tags on one file."""
+
+
+class CaseFileTagsRequest(_In):
+    """Replaces the file's tags (F10). Each tag is trimmed and inner runs of spaces become one
+    space; repeats (ignoring case) are dropped. Tags are the examiner's labels only: they never
+    change what is compared, any score or any gate."""
+
+    tags: list[Annotated[str, Field(max_length=200)]] = Field(max_length=50)
+
+
 # --- Case history and plan approvals (F8) ------------------------------------------------------
 # The history is read back from the audit trail: ids, hashes, counts and times only. Names,
 # notes, filenames and message text are never in an event (the trail holds names as SHA-256
@@ -398,6 +415,8 @@ CaseEventName = Literal[
     "content_viewed",
     "accounts_linked",
     "accounts_unlinked",
+    "file_tagged",
+    "file_untagged",
     "report_exported",
     "comparison_deleted",
 ]
