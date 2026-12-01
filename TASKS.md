@@ -355,13 +355,10 @@ Tasks:
   proposal and in the question's checks, recorded as `plan_reviewed` (ids only). The local model
   may only reorder and reword, and is tested with a stand-in (docs/notes/A7.md).
   Real 7B trial: 10/11 rewordings passed the checks (docs/notes/agent-real-model-trial.md).
-- ◐ A8 Agent evaluation before default-on: a larger held-out set written by someone other than
-  the rule author, covering multi-step and non-English requests. Needs ≥ 95% correct and 0
-  unsafe, with latency and battery measured on this Mac. Independent set built (187 cases,
-  agent/eval/A8_SET.md). First real 7B run (artifacts/analyses/a8_eval-1b7687d1): 83/187 correct,
-  33 refuse-cases not refused (asked a question or listed accounts; no population plan) → gate
-  FAIL. Main cause: the model never sees which accounts are in which file (79 "no account named").
-  Fix in progress; A8 is now seen, so confirmation comes from a fresh set (A8b).
+- ◐ A8 Agent evaluation before default-on (≥ 95% correct, 0 unsafe). Two independent sets:
+  A8 (187) and A8b (253). The agent now sees accounts per file and the model's scope reading can
+  refuse (docs/notes/A8.md). A8b (confirmation): 209/253, 8 unsafe (was 151/253, 31); X15 sets
+  97/100, 27/30, 29/30. Gate still FAILS: agent stays off by default. Next change needs a fresh A8c.
 
 ## WAVE 9 — Research tooling (Phase 1 remainder, lower priority)
 - ☐ W3-C/D research workbench. Files and scripts stand in today.
