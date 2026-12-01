@@ -731,7 +731,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -744,6 +744,10 @@ export interface components {
             format?: string | null;
             /** Changed */
             changed?: string[] | null;
+            /** Note Revision */
+            note_revision?: number | null;
+            /** Note Length */
+            note_length?: number | null;
             /** Retention Days */
             retention_days?: number | null;
             /** Delete After */
@@ -886,6 +890,13 @@ export interface components {
             choices: components["schemas"]["CaseChoices"];
             /** Notes */
             notes: string;
+            /**
+             * Notes Revision
+             * @default 0
+             */
+            notes_revision: number;
+            /** Notes Saved At */
+            notes_saved_at?: string | null;
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
             /** Links */

@@ -44,6 +44,7 @@ import s from "./workspace.module.css";
 import { CaseBar, nextExhibitNumber, useSavedCase } from "./CaseBar";
 import { TagEditor, TagFilter, TileTags } from "./FileTags";
 import { caseTags, hasTag, type FileTags } from "@/lib/tags";
+import { CaseNotes, NOTES_TITLE_ID } from "./CaseNotes";
 
 type Filter = "all" | "usable" | "attention";
 type Side = "known" | "questioned";
@@ -376,6 +377,12 @@ export function CaseWorkspace() {
       setStatus("Demo files have no messages to compare. Add real files to run a comparison.");
       return;
     }
+    // Compare leaves the page: unsaved notes would be lost, so they are saved or discarded first.
+    if (saved.notesDirty) {
+      setStatus("Your case notes have unsaved changes. Save or discard them, then compare.");
+      document.getElementById(NOTES_TITLE_ID)?.focus();
+      return;
+    }
     if (rules.source !== "profile") {
       setStatus("The Ryuzaki service isn’t running with a calibrated profile, so nothing can be compared yet.");
       return;
@@ -663,6 +670,8 @@ export function CaseWorkspace() {
         />
 
         <AliasPanel files={files} links={links} setLinks={setLinks} known={known} questioned={questioned} />
+
+        <CaseNotes c={saved} />
 
         <div className={s.main}>
           <section aria-labelledby="pool-title" className={s.pool}>

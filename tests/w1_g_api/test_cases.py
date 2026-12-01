@@ -241,6 +241,7 @@ def test_audit_trail_has_no_text_or_notes(cc: TestClient, audit: AuditLog) -> No
     assert [e["event"] for e in entries] == [
         "case_created",
         "case_file_added",
+        "note_saved",
         "case_updated",
         "case_file_deleted",
         "case_deleted",
@@ -248,8 +249,13 @@ def test_audit_trail_has_no_text_or_notes(cc: TestClient, audit: AuditLog) -> No
     assert verify_entries(entries) == []
     dumped = json.dumps(entries)
     assert MARKER not in dumped and "Alpha Synth" not in dumped
-    updated = entries[2]
-    assert updated["changed"] == ["choices", "notes"]
+    note = entries[2]
+    assert note["note_revision"] == 1
+    assert note["note_length"] == len(f"note {MARKER}")
+    assert note["note_sha256"] == sha256_hex(f"note {MARKER}")
+    updated = entries[3]
+    # Notes are recorded by `note_saved`, not as a changed field.
+    assert updated["changed"] == ["choices"]
     assert updated["known_account_sha256"] == sha256_hex("Alpha Synth")
     assert entries[1]["file_sha256"] == sha256_hex(CHAT.encode())
 
@@ -278,3 +284,57 @@ def test_stale_preview_shape_is_read_again(cc: TestClient, cases_dir: Path) -> N
     f = cc.get(f"/v1/cases/{case_id}").json()["files"][0]
     assert f["preview"]["n_messages"] == 20
     assert json.loads(meta_path.read_text())["files"][0]["preview"]["n_messages"] == 20
+
+
+def test_notes_revision_time_and_audit(
+    cc: TestClient, audit: AuditLog, clock: FakeClock, cases_dir: Path
+) -> None:
+    case = _create(cc)
+    case_id = case["case_id"]
+    assert case["notes_revision"] == 0 and case["notes_saved_at"] is None
+    url = f"/v1/cases/{case_id}"
+    clock.advance(timedelta(hours=2))
+    body = cc.patch(url, json={"notes": f"first {MARKER}"}).json()
+    assert body["notes_revision"] == 1
+    assert body["notes_saved_at"].startswith("2026-01-01T02:00")
+    assert body["notes"] == f"first {MARKER}"
+    # Saving the same text again changes nothing and records nothing.
+    n = len(audit.entries())
+    clock.advance(timedelta(hours=1))
+    same = cc.patch(url, json={"notes": f"first {MARKER}"}).json()
+    assert same["notes_revision"] == 1 and same["notes_saved_at"] == body["notes_saved_at"]
+    assert len(audit.entries()) == n
+    # A new text is a new revision; clearing the notes is a save too.
+    assert cc.patch(url, json={"notes": "second"}).json()["notes_revision"] == 2
+    cleared = cc.patch(url, json={"notes": ""}).json()
+    assert cleared["notes_revision"] == 3 and cleared["notes"] == ""
+    saves = [e for e in audit.entries() if e["event"] == "note_saved"]
+    assert [(e["note_revision"], e["note_length"]) for e in saves] == [
+        (1, len(f"first {MARKER}")),
+        (2, 6),
+        (3, 0),
+    ]
+    assert saves[1]["note_sha256"] == sha256_hex("second")
+    # A notes-only save is not also a case_updated event.
+    assert not any(e["event"] == "case_updated" for e in audit.entries())
+    assert MARKER not in json.dumps(audit.entries())
+    # Kept on disk with the case.
+    meta = json.loads((cases_dir / case_id / "case.json").read_text())
+    assert meta["notes_revision"] == 3
+    # Too long is refused without echoing the text.
+    r = cc.patch(url, json={"notes": MARKER * 1000})
+    assert r.status_code == 400 and MARKER not in r.text
+
+
+def test_case_saved_before_note_revisions_still_opens(cc: TestClient, cases_dir: Path) -> None:
+    case_id = _create(cc)["case_id"]
+    meta_path = cases_dir / case_id / "case.json"
+    meta = json.loads(meta_path.read_text())
+    meta["notes"] = "older note"
+    meta.pop("notes_revision", None)
+    meta.pop("notes_saved_at", None)
+    meta_path.write_text(json.dumps(meta))
+    body = cc.get(f"/v1/cases/{case_id}").json()
+    assert body["notes"] == "older note"
+    assert body["notes_revision"] == 0 and body["notes_saved_at"] is None
+    assert cc.patch(f"/v1/cases/{case_id}", json={"notes": "newer"}).json()["notes_revision"] == 1

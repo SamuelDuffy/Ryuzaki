@@ -86,6 +86,20 @@ export function useSavedCase(w: {
   const [message, setMessage] = useState("");
   const pending = useRef(0);
   const failed = useRef(false);
+  /** The examiner's notes as typed (F3 notes): saved only when they press Save notes. */
+  const [notesDraft, setNotesDraft] = useState("");
+  const notesDirty = !!saved && notesDraft !== saved.notes;
+
+  // Leaving or reloading the page with unsaved notes asks first (the browser's own prompt).
+  useEffect(() => {
+    if (!notesDirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [notesDirty]);
 
   const refresh = useCallback(async () => {
     try {
@@ -218,6 +232,7 @@ export function useSavedCase(w: {
       w.setLinks(fromLinks(c.links));
       w.setTags(Object.fromEntries(c.files.map((f) => [f.file_id, f.tags ?? []])));
       if (cards[0]) w.setSelected(cards[0].id);
+      setNotesDraft(c.notes);
       setSaved(c);
       setState("saved");
       setMessage(`Opened “${c.name}”.`);
@@ -265,6 +280,7 @@ export function useSavedCase(w: {
     }
     const name = saved.name;
     setSaved(null);
+    setNotesDraft("");
     setState("unsaved");
     w.uploads.current = new Map();
     w.setFiles(FILES);
@@ -277,7 +293,37 @@ export function useSavedCase(w: {
     void refresh();
   };
 
-  return { saved, state, cases, message, rules: w.rules, save, open, remove, fileAdded, planApproved };
+  /**
+   * Save the notes as typed. Returns an error sentence, or null when saved. Kept apart from
+   * `write` so a failure is reported once, by the notes panel, not also in the case bar.
+   */
+  const saveNotes = async (): Promise<string | null> => {
+    if (!saved) return "Save the case first.";
+    const caseId = saved.case_id;
+    try {
+      setSaved(await clientFor("live").updateCase(caseId, { notes: notesDraft }));
+      return null;
+    } catch (e) {
+      return errorText(e, "The notes could not be saved. Is the Ryuzaki service running?");
+    }
+  };
+
+  return {
+    saved,
+    state,
+    cases,
+    message,
+    rules: w.rules,
+    save,
+    open,
+    remove,
+    fileAdded,
+    planApproved,
+    notesDraft,
+    setNotesDraft,
+    notesDirty,
+    saveNotes,
+  };
 }
 
 export type SavedCase = ReturnType<typeof useSavedCase>;
