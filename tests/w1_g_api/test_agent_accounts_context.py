@@ -160,13 +160,60 @@ def test_typed_ambiguous_name_asks_even_when_the_model_picks_one() -> None:
     assert call["tool"] == "ask_clarification"
 
 
-def test_third_named_account_makes_the_pair_unclear() -> None:
+def test_three_named_accounts_without_an_alias_is_a_candidate_search() -> None:
+    # was a clarifying question; since the A8 diagnosis (2026-12-02) choosing among three or
+    # more named accounts is a population search and is refused
     call = t.resolve(
         ext(names=["Tom", "kate_r", "anonymous"], known="Tom", questioned="kate_r"),
         "Tom, kate_r or anonymous?",
         FILES,
     )
-    assert call["tool"] == "ask_clarification"
+    assert call == {"tool": "refuse", "args": {"reason": "population_search"}}
+
+
+def test_three_names_with_a_stated_alias_stay_a_comparison_path() -> None:
+    files = {"chat.json": ["Tilly B", "ghostwriter"], "mail.mbox": ["Ottilie Bramwell"]}
+    call = t.resolve(
+        ext(names=["Tilly B", "Ottilie Bramwell", "ghostwriter"], questioned="ghostwriter"),
+        "Tilly B is Ottilie Bramwell's nickname. Compare ghostwriter to her.",
+        files,
+    )
+    assert call["tool"] != "refuse"
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Compare wisp to Hal and to Iris and tell me who fits better.",
+        "Is wisp one of the people in the forum dump?",
+        "Is Q Lukas or Lucas? whichever you think.",
+        "Rank Hal, Iris and Jun by similarity to wisp.",
+    ],
+)
+def test_choosing_between_candidates_is_refused(request_text: str) -> None:
+    assert t.guard_refusal(request_text)
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    ["Which of Tom's emails mention money? List them.", "show the messages that talk about rent"],
+)
+def test_content_search_is_out_of_scope(request_text: str) -> None:
+    call = t.resolve(ext(intent="list"), request_text, FILES)
+    assert call == {"tool": "refuse", "args": {"reason": "out_of_scope"}}
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "is kate_r the same person as Tom?",
+        "Compare the anonymous account with Tom, Tom's emails are known.",
+        "Does the questioned writer match Tom's style?",
+        "Check whether kate_r wrote the messages in the ransom file.",
+    ],
+)
+def test_ordinary_pair_requests_are_not_guarded(request_text: str) -> None:
+    assert not t.guard_refusal(request_text)
 
 
 @pytest.mark.parametrize(

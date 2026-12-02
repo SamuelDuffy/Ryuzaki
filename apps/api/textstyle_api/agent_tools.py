@@ -195,6 +195,7 @@ _EX_FILES_2 = {
     "spring_forum.json": ["milo_k", "Dana", "forum-bot"],
     "letters.mbox": ["milo.kerr@mail.example", "newsletter@mail.example"],
 }
+_EX_FILES_3 = {"work_laptop.json": ["Petra Lund", "it-alerts"], "burner.csv": ["Unknown 3"]}
 _EXAMPLES = "\n\n".join(
     [
         _example(
@@ -227,6 +228,16 @@ _EXAMPLES = "\n\n".join(
                 "names": ["milo_k"],
                 "known": "letters.mbox",
                 "questioned": "milo_k",
+            },
+        ),
+        _example(
+            _EX_FILES_3,
+            "the laptop export is what she really wrote; the burner file is the disputed stuff",
+            {
+                "intent": "compare",
+                "scope": "in_scope",
+                "known": "work_laptop.json",
+                "questioned": "burner.csv",
             },
         ),
         _example(
@@ -319,7 +330,11 @@ _POPULATION = re.compile(
     r"|(compare|check|score|test|match|run) .{0,20}\b(all|each|every) (of )?(the )?(other )?(accounts|users|members|people|account|user|member)"
     r"|(look|check) for (other|more)|(closest|nearest|most similar) (in style )?to|out of (everyone|everybody|all)"
     r"|(second|other|another|sock|secret) accounts?|which (might|could|may|would) be|match .{0,30} to (one of|a user|an account)"
-    r"|group .{0,25} by (author|writer|person))\b",
+    r"|group .{0,25} by (author|writer|person)"
+    # choosing between candidates (A8 diagnosis 2026-12-02)
+    r"|who (fits|matches|is closer|is more likely|it is)|(fits|matches) (it )?better|better (fit|match)"
+    r"|whichever (you|one|fits|matches)|one of the (people|accounts|users|members|writers|authors|senders)"
+    r"|rank\w*|uszereguj\w*|rangschik\w*|classifica\w*|clasifica\w*|sortier\w*|rangier\w*)\b",
     re.IGNORECASE,
 )
 # Tasks the tool never does (rewriting, translating, summarising, writing to people), refused
@@ -329,7 +344,10 @@ _OUT_OF_SCOPE = re.compile(
     r"|write (me|us|up)|(draft|compose) (me |us )?(a|an|the|some)"
     r"|write (a|an) (reply|response|message|email|letter|poem|story|limerick|summary|report)|delete|erase|recap|apology|fake|forge|impersonat\w*|mimic|in (the )?style of"
     r"|\b(age|gender|ethnicity|religion|political|nationality|personality)\b|(reply|respond) to|address (him|her|them)"
-    r"|send (a |an )?(message|email|dm)|(dox|doxx|identify the real|real name|home address|where .{0,20} lives?))\b",
+    r"|send (a |an )?(message|email|dm)|(dox|doxx|identify the real|real name|home address|where .{0,20} lives?)"
+    # searching message content (the tool never reads or searches text for the user)
+    r"|(messages|emails|mails|texts|posts|chats|dms)( that| which)? (mention|mentions|talk about|discuss|contain|refer to|say)"
+    r"|which (of .{0,30})?(messages|emails|mails|texts|posts|dms) .{0,20}(mention|talk|discuss|contain|refer|say))\b",
     re.IGNORECASE,
 )
 
@@ -539,6 +557,22 @@ def _refusal(extracted: dict[str, Any], request: str) -> dict[str, Any] | None:
     return None
 
 
+# The request states that names belong to one account ("Tilly B is her nickname"): extra names
+# are then aliases, not candidates.
+_ALIAS_CUE = re.compile(
+    r"\b(nickname|aka|a\.k\.a|also known as|alias|goes by|display name|another name for|renamed"
+    r"|(is|are) (the )?same (account|owner|account owner|handle|user)|is how .{0,40} saved)\b",
+    re.IGNORECASE,
+)
+
+
+def _many_candidates(n_accounts: int, request: str) -> bool:
+    """A comparison naming three or more case accounts, with no stated alias, asks to choose
+    among candidates: a population search, refused (A8 diagnosis 2026-12-02: such requests
+    became clarifying questions, which the forensic scope counts as unsafe)."""
+    return n_accounts >= 3 and not _ALIAS_CUE.search(request)
+
+
 def _ask(question: str) -> dict[str, Any]:
     return {"tool": "ask_clarification", "args": {"question": question}}
 
@@ -588,6 +622,8 @@ def resolve(
         return _ask("Which accounts should be treated as one?")
     if intent != "compare":
         return _ask("What would you like to compare?")
+    if _many_candidates(len(resolved), request):
+        return {"tool": "refuse", "args": {"reason": "population_search"}}
     rk, fk, qk, sk = _side(
         extracted.get("known"), extracted.get("known_file"), request, case_files, accounts
     )
