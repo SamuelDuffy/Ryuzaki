@@ -1,6 +1,7 @@
 # W6 sealed test: the technical-email (ASF) route of a FROZEN profile on the locked ASF TEST
-# authors (290, seed-13 split, pair manifest fda8d9ec). Prepared 2026-12-01; NOT run. Run ONCE,
-# only after the owner confirms the freeze (docs/notes/W6.md); nothing may be tuned on its
+# authors (290, seed-13 split, unit-aware pair manifest 6a18eaf7 after the 2026-12-01 audit).
+# Frozen profile: profile-luar-1668bbdc (owner, 2026-12-02; docs/notes/W6.md "Second route").
+# Run ONCE; nothing may be tuned on its
 # output (CLAUDE.md rule 2). LUAR (E2) only, the same parameters as w6_asf_val.
 run_name: w6_sealed_asf
 run_category: SEALED_TEST

@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import pickle
 from dataclasses import replace
@@ -114,13 +115,15 @@ VARIANTS: dict[str, dict[str, Any]] = {
         # ", <n> authors" is appended from the reference run's fusion.json (and checked)
         "population": "ASF technical mailing lists, val calibration half",
         "reference": "w6_asf_luar_q5_slicemax_auth-423c2dd4",
-        # the build refuses the candidate unless this per-cell validation passes
+        # the build refuses the candidate unless this per-cell validation passes on the cells
+        # the route serves (_validation_passes)
         "validation": "artifacts/analyses/w6_cells-d5791eae/report.json",
-        # OPEN OWNER DECISION (W6, 2026-12-01): require >= 10 questioned messages on this
-        # route because of the thin 10x5 same-project margin (4.7%). None = off: the frozen
-        # recipe's >= 5 questioned applies. An int replaces the policy minimum (fewer
-        # questioned messages -> INCONCLUSIVE insufficient_questioned_text).
-        "require_min_questioned": None,
+        # OWNER DECISION 2026-12-02 (docs/notes/W6.md, "Second route"): require >= 10
+        # questioned messages on this route. Chosen AFTER the validation showed 10x5 failing,
+        # so it is post hoc there; the sealed test on the unused ASF test authors, judged on
+        # 10x10 and 25x25 only, is the evidence. Fewer questioned messages -> INCONCLUSIVE
+        # insufficient_questioned_text.
+        "require_min_questioned": 10,
         # predeclared in docs/notes/W6.md; carried on every report this route produces
         "labels": [
             "Possible pretraining overlap: the technical-email calibration population (ASF "
@@ -255,6 +258,24 @@ def topic_warning_tables(paths: list[Path]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _validation_passes(v: dict[str, Any]) -> bool:
+    """The candidate's per-cell validation, judged on the cells its route can serve. With no
+    questioned minimum this is the report's own verdict. With ``require_min_questioned`` the
+    report's rows are re-judged on the cells with at least that many questioned messages
+    (scripts/w6_cell_validation.verdict). That restriction is chosen after seeing the
+    validation, so it is a precondition only; the sealed test is the evidence (docs/notes/W6.md)."""
+    report = json.loads(Path(v["validation"]).read_text())
+    if v["require_min_questioned"] is None:
+        return report.get("passes") is True
+    spec = importlib.util.spec_from_file_location(
+        "w6_cell_validation", Path(__file__).with_name("w6_cell_validation.py")
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return bool(mod.verdict(report["cells"], int(v["require_min_questioned"]))["passes"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/models"))
@@ -330,7 +351,7 @@ def main() -> None:
         }
     for reg in sorted(set(a.with_candidate)):
         v = VARIANTS[reg]
-        if json.loads(Path(v["validation"]).read_text()).get("passes") is not True:
+        if not _validation_passes(v):
             raise SystemExit(f"{reg}: per-cell validation {v['validation']} does not pass")
         population = _variant_population(reg, v)
         fp = fit_policy(

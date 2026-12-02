@@ -51,14 +51,23 @@ EXPECTED_CELLS = ((10, 5), (10, 10), (25, 5), (25, 25))
 MIN_PAIRS = 20  # per side (same-author, different-author) per row: min_slice_pos/neg of the recipe
 
 
-def verdict(rows: list[dict[str, Any]]) -> dict[str, Any]:
-    """PASS only if every predeclared (cell, negative set) row exists, has >= MIN_PAIRS pairs
-    on each side and meets the rule. Missing or thin evidence -> UNAVAILABLE, never a pass."""
+def expected_cells(min_questioned: int = 5) -> tuple[tuple[int, int], ...]:
+    """The predeclared cells a route can serve: a route that requires >= ``min_questioned``
+    questioned messages answers INCONCLUSIVE below it, so those cells are out of its scope
+    (W6 second route, predeclared 2026-12-02: >= 10 questioned -> 10x10 and 25x25)."""
+    return tuple((k, q) for k, q in EXPECTED_CELLS if q >= min_questioned)
+
+
+def verdict(rows: list[dict[str, Any]], min_questioned: int = 5) -> dict[str, Any]:
+    """PASS only if every predeclared (cell, negative set) row the route can serve exists, has
+    >= MIN_PAIRS pairs on each side and meets the rule. Missing or thin evidence ->
+    UNAVAILABLE, never a pass. No servable cell at all -> UNAVAILABLE."""
+    cells = expected_cells(min_questioned)
     by = {(r["known"], r["questioned"], r["negatives"]): r for r in rows}
-    missing = [
-        f"{k}x{q}|{neg}" for k, q in EXPECTED_CELLS for neg in NEG_SETS if (k, q, neg) not in by
-    ]
-    expected = [by[(k, q, n)] for k, q in EXPECTED_CELLS for n in NEG_SETS if (k, q, n) in by]
+    missing = [f"{k}x{q}|{neg}" for k, q in cells for neg in NEG_SETS if (k, q, neg) not in by]
+    if not cells:
+        missing = ["no predeclared cell has >= min_questioned questioned messages"]
+    expected = [by[(k, q, n)] for k, q in cells for n in NEG_SETS if (k, q, n) in by]
     thin = [
         f"{r['known']}x{r['questioned']}|{r['negatives']}"
         for r in expected
@@ -73,7 +82,8 @@ def verdict(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "status": status,
         "passes": status == "pass",
-        "expected_cells": [f"{k}x{q}" for k, q in EXPECTED_CELLS],
+        "expected_cells": [f"{k}x{q}" for k, q in cells],
+        "min_questioned_messages": min_questioned,
         "min_pairs_per_side": MIN_PAIRS,
         "missing": missing,
         "insufficient": thin,
@@ -216,7 +226,7 @@ def _sealed_main(args: argparse.Namespace) -> None:
         "bootstrap": {"method": "author-grouped vertex", "B": N_RESAMPLES, "seed": SEED},
         "cells": rows,
     }
-    report["verdict"] = verdict(rows)
+    report["verdict"] = verdict(rows, info["min_questioned_messages"])
     report["passes"] = report["verdict"]["passes"]
     h = hashlib.sha256(json.dumps(report, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = args.out / f"w6_sealed_cells-{h}"
@@ -271,7 +281,7 @@ def main() -> None:
             label=args.fusion_run.name,
         ),
     }
-    report["verdict"] = verdict(report["cells"])
+    report["verdict"] = verdict(report["cells"], min_q)
     report["passes"] = report["verdict"]["passes"]
     if args.profile is not None:
         report["comparison"] = _compare(ev, args.val_run, args.profile, args.compare_register)

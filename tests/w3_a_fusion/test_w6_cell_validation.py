@@ -118,3 +118,17 @@ def test_thin_cell_is_unavailable_and_a_failure_wins() -> None:
     full = W6.cell_rows(_all_cells(), support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
     full[0] = {**full[0], "status": "fail"}
     assert W6.verdict(full)["status"] == "fail"
+
+
+def test_route_with_questioned_minimum_is_judged_on_its_cells_only() -> None:
+    rows = W6.cell_rows(_all_cells(), support=1.0, inconsistent=-1.0, min_questioned=5, label="t")
+    rows = [
+        {**r, "status": "fail"} if (r["known"], r["questioned"]) == (10, 5) else r for r in rows
+    ]
+    assert W6.verdict(rows)["status"] == "fail"
+    v = W6.verdict(rows, 10)
+    assert v["passes"] is True and v["expected_cells"] == ["10x10", "25x25"]
+    # the served cells must still be present
+    only_q5 = [r for r in rows if r["questioned"] == 5]
+    assert W6.verdict(only_q5, 10)["status"] == "unavailable"
+    assert W6.verdict(rows, 50)["status"] == "unavailable"  # no servable cell
