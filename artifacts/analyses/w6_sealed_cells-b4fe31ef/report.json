@@ -1,0 +1,209 @@
+{
+ "bootstrap": {
+  "B": 1000,
+  "method": "author-grouped vertex",
+  "seed": 0
+ },
+ "calibration_population": "ASF technical mailing lists, val calibration half, 123 authors",
+ "cells": [
+  {
+   "cllr": 0.31860727631585234,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.011163454144391918,
+     "ci_upper": 0.04031869664046659,
+     "denominator": 1739,
+     "numerator": 41,
+     "value": 0.023576768257619323
+    },
+    "n_authors": 264,
+    "n_pairs": 1739
+   },
+   "known": 10,
+   "n_authors": 264,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 10,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.004449733285762769,
+     "ci_upper": 0.020378467066307353,
+     "denominator": 662,
+     "numerator": 8,
+     "value": 0.012084592145015106
+    },
+    "n_authors": 264,
+    "n_pairs": 662,
+    "true_supports": {
+     "ci_lower": 0.6991272542125052,
+     "ci_upper": 0.7812523891437309,
+     "denominator": 662,
+     "numerator": 490,
+     "value": 0.7401812688821753
+    }
+   },
+   "status": "pass",
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.7787902388369679,
+    "ci_upper": 0.8880408585146515,
+    "value": 0.8413897280966768
+   }
+  },
+  {
+   "cllr": 0.15801315299458565,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.010304860145148899,
+     "denominator": 1729,
+     "numerator": 7,
+     "value": 0.004048582995951417
+    },
+    "n_authors": 264,
+    "n_pairs": 1729
+   },
+   "known": 25,
+   "n_authors": 264,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 25,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01774780100747042,
+     "denominator": 478,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 206,
+    "n_pairs": 478,
+    "true_supports": {
+     "ci_lower": 0.8084643817204301,
+     "ci_upper": 0.8801674595458018,
+     "denominator": 478,
+     "numerator": 404,
+     "value": 0.8451882845188284
+    }
+   },
+   "status": "pass",
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.9759756819829217,
+    "ci_upper": 1.0,
+    "value": 0.9916317991631799
+   }
+  },
+  {
+   "cllr": 0.3547465791533559,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.010654715500081713,
+     "ci_upper": 0.06798361522198731,
+     "denominator": 580,
+     "numerator": 20,
+     "value": 0.034482758620689655
+    },
+    "n_authors": 264,
+    "n_pairs": 580
+   },
+   "known": 10,
+   "n_authors": 264,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 10,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.004449733285762769,
+     "ci_upper": 0.020378467066307353,
+     "denominator": 662,
+     "numerator": 8,
+     "value": 0.012084592145015106
+    },
+    "n_authors": 264,
+    "n_pairs": 662,
+    "true_supports": {
+     "ci_lower": 0.6991272542125052,
+     "ci_upper": 0.7812523891437309,
+     "denominator": 662,
+     "numerator": 490,
+     "value": 0.7401812688821753
+    }
+   },
+   "status": "pass",
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.656627286763674,
+    "ci_upper": 0.88942060361828,
+    "value": 0.8202416918429003
+   }
+  },
+  {
+   "cllr": 0.18869560048596506,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01835373014927405,
+     "denominator": 572,
+     "numerator": 3,
+     "value": 0.005244755244755245
+    },
+    "n_authors": 260,
+    "n_pairs": 572
+   },
+   "known": 25,
+   "n_authors": 261,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 25,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01774780100747042,
+     "denominator": 478,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 206,
+    "n_pairs": 478,
+    "true_supports": {
+     "ci_lower": 0.8084643817204301,
+     "ci_upper": 0.8801674595458018,
+     "denominator": 478,
+     "numerator": 404,
+     "value": 0.8451882845188284
+    }
+   },
+   "status": "pass",
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.9645723356573705,
+    "ci_upper": 0.997992367877886,
+    "value": 0.9853556485355649
+   }
+  }
+ ],
+ "min_questioned_messages": 10,
+ "n_authors": 264,
+ "n_pairs_outside_route": 4608,
+ "n_pairs_scored": 4608,
+ "passes": true,
+ "profile": "profile-luar-1668bbdc.pkl",
+ "register": "email_technical",
+ "rule": "false SUPPORTS <= 0.05 (point estimate) in every cell, all negatives and same-project negatives; every predeclared cell required with >= 20 pairs per side (else unavailable)",
+ "run": "w6_sealed_asf-233bb5e4-6a18eaf7",
+ "split": "test",
+ "thresholds": {
+  "inconsistent_log10_lr": -0.7403133891659053,
+  "support_log10_lr": 0.8326627007707305
+ },
+ "verdict": {
+  "expected_cells": [
+   "10x10",
+   "25x25"
+  ],
+  "failed": [],
+  "insufficient": [],
+  "min_pairs_per_side": 20,
+  "min_questioned_messages": 10,
+  "missing": [],
+  "passes": true,
+  "status": "pass"
+ }
+}

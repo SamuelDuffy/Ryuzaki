@@ -9,9 +9,10 @@ one, and the method's measured error rates for cases like this one.
 It compares writing styles. **It does not identify people,** and by design it has no
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
-> Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29),
-> deployed profile `profile-luar-2c424d74`. **Not accredited for casework.** Validated genres: forum posts,
-> email, SMS, IRC chat (English).
+> Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29;
+> W6 technical email 2026-12-03), deployed profile `profile-luar-1668bbdc`. **Not accredited for
+> casework.** Validated genres: forum posts, email, technical email (≥ 10 questioned messages),
+> SMS, IRC chat (English).
 
 ## Sealed test results (unseen test authors, run once)
 Primary metric (predeclared): the share of same-author pairs found (TPR) while at most 5% of
@@ -24,8 +25,13 @@ Author-grouped 95% CIs.
 | Email (Enron) | 41 | 0.793 [0.558, 0.893] | 0.948 | 0% (upper bound 8.6%) |
 | IRC (Ubuntu) | 386 | 0.733 [0.667, 0.795] | 0.948 | 2.5% [0.8, 4.7] |
 | SMS (NUS) | 47 | 0.656 [0.482, 0.840] | 0.943 | 1.1% [0, 5.2] |
+| Technical email (ASF lists, W6)† | 290 | 0.903 [0.852, 0.942] | 0.984 | 3.4% [1.1, 6.8] |
 
 \* Possible pretraining overlap: LUAR was trained on Reddit.
+† Declared genre only, 10–25 known and 10–25 questioned messages; fewer than 10 questioned →
+INCONCLUSIVE. People (merged addresses) are the units. Primary metric on same-project
+negatives; sealed run `artifacts/runs/w6_sealed_asf-233bb5e4-6a18eaf7`, write-up
+[`docs/notes/W6.md`](docs/notes/W6.md).
 
 - Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, runs
   `artifacts/runs/w4a_sealed_*`, write-up [`docs/notes/W4-A.md`](docs/notes/W4-A.md).

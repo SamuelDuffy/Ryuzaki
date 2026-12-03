@@ -14,6 +14,20 @@ which links the exact run directory.
 
 ---
 
+## 2026-12-03: technical email passes its sealed test and is deployed (`docs/notes/W6.md`)
+- The frozen profile `profile-luar-1668bbdc` was scored once on the locked ASF test split (290
+  people). Its route serves only cases with at least 10 questioned messages.
+- Predeclared rule (false SUPPORTS ≤ 5% at 10 × 10 and 25 × 25, all and same-project
+  negatives): pass. Worst cell: 10 × 10 same-project, 3.4% [1.1, 6.8]. Primary TPR at
+  FPR ≤ 5% = 0.903 [0.852, 0.942].
+- Deployed: README, model card, validation report §0c, demo/offline docs and compose now name
+  1668bbdc; the classic compare form lists "technical email". Other genres are unchanged.
+- Agent regressions after the Dec 2 A8 fixes (seen sets): X15 97/100, 28/30, 29/30, 0 unsafe;
+  A8 131/187 with 4 unsafe (was 135, 4); A8b 222/253 with 1 unsafe (was 209, 8). The A8c blind
+  confirmation has not been run yet.
+
+---
+
 ## 2026-11-30 to 12-01: workspace becomes the main screen; F7, A4, A7 built and reviewed; first real 7B trial
 - F7a "Review removed text", F7b field mapping for unknown CSV/JSON, A4 mapping proposals, A7
   automatic pre-compare checks (warnings only). Three blind reviews (visual, examiner, WCAG):

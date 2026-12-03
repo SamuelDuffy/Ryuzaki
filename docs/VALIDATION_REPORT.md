@@ -1,8 +1,9 @@
 # Ryuzaki: method validation report
 
 Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0);
-**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b). Deployed:
-`profile-luar-2c424d74` = db84891f with the AI-gate thresholds corrected (W5 notes).
+**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b). **Technical-email route sealed-tested 2026-12-03 on `profile-luar-1668bbdc`** (section 0c).
+Deployed: `profile-luar-1668bbdc` = `profile-luar-2c424d74` (db84891f with the AI-gate
+thresholds corrected, W5 notes) plus the technical-email route.
 Sections 1–6 still describe validation-split behaviour (DRAFT of 2026-11-24, with the run-5
 thresholds since replaced by author-counted ones; see ADR-thresholds-authors). Every figure
 cites the artifact it was read from (rule 3). Charts are in `docs/figures/`.
@@ -46,6 +47,28 @@ messages.
 - Sources: `artifacts/analyses/w5_compare-irc-test-2a6e5234`,
   `artifacts/analyses/w4a_apply-irc-test-a3a2bbf7`,
   `artifacts/runs/w5_sealed_irc_fresh_asym-7cd49e51-3a6242b5`.
+
+## 0c. Technical email (W6, ASF mailing lists; `docs/notes/W6.md`)
+Frozen profile `profile-luar-1668bbdc`; locked ASF test split (290 people, seed-13 split),
+scored once. Route serves only cases with ≥ 10 questioned messages (decided 2026-12-02, after
+10 × 5 failed on validation; this sealed test is the evidence for that narrower route).
+
+| Condition (negatives) | False SUPPORTS | True SUPPORTS | False INCONSISTENT | TPR @ FPR ≤ 5% |
+|---|---|---|---|---|
+| 10 × 10 (all) | 2.4% [1.1, 4.0] (41/1,739) | 74.0% (490/662) | 1.2% | 0.841 |
+| 10 × 10 (same project) | 3.4% [1.1, 6.8] (20/580) | 74.0% | 1.2% | 0.820 |
+| 25 × 25 (all) | 0.4% [0, 1.0] (7/1,729) | 84.5% (404/478) | 0% | 0.992 |
+| 25 × 25 (same project) | 0.5% [0, 1.8] (3/572) | 84.5% | 0% | 0.985 |
+
+- Predeclared rule (false SUPPORTS ≤ 5% point estimate in 10 × 10 and 25 × 25, all and
+  same-project negatives, ≥ 20 pairs per side): **pass**. Adopted.
+- Primary (same-project negatives, author-grouped bootstrap): TPR @ FPR ≤ 5% = 0.903
+  [0.852, 0.942], 290 people, 2,292 pairs. Over all 4,608 served pairs: ROC-AUC 0.984,
+  Cllr 0.244.
+- The 10 × 10 same-project upper CI bound (6.8%) is above 5%; the rule judges point estimates.
+- Sources: `artifacts/analyses/w6_sealed_cells-b4fe31ef`,
+  `artifacts/analyses/w4a_apply-email_technical-test-ce1d5856`,
+  `artifacts/runs/w6_sealed_asf-233bb5e4-6a18eaf7`.
 
 ## 1. What the method claims, and what it does not
 - **Claim:** given two collections of messages, it reports whether their *writing style* is

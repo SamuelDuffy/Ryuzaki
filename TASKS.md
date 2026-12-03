@@ -256,16 +256,11 @@ Phase 1 rule in CLAUDE.md still applies.
 
 ## WAVE 5 — Calibration coverage (method)
 - ✅ W5 IRC 100-known calibration band, sealed-tested and adopted (docs/notes/W5.md).
-- ◐ W6 Technical email from ASF mailing lists (docs/notes/W6.md). 867 eligible authors;
-  owner chose a 34/33/33 split with a leakage guard. ~~First validation (`fb143e7b`, "passes")
-  and candidate `profile-luar-74b54ae5`~~: **invalid** (audit 2026-12-01: same-person negatives,
-  person groups across the fusion halves, empty-report pass). Fixed (unit-aware pairs,
-  halves, counts, bootstrap; candidate opt-in) and re-run 2026-12-01 (pairs `6a18eaf7`, fusion
-  `w6_asf_luar_q5_slicemax_auth-423c2dd4`, 123 calibration / 141 evaluation people):
-  **fails** the predeclared ≤ 5% false SUPPORTS in cell 10×5 (all 26/475 = 5.5%,
-  same-project 13/154 = 8.4%; `artifacts/analyses/w6_cells-d5791eae`); other cells pass.
-  No freeze, no candidate. Next: 🧑 decide whether to predeclare a narrower route (e.g.
-  ≥ 10 questioned) with fresh evidence, or close W6.
+- ✅ W6 Technical email from ASF mailing lists (docs/notes/W6.md). First route (10×5 and up)
+  failed validation after the 2026-12-01 audit fixes. Owner predeclared a narrower route
+  (≥ 10 questioned) on 2026-12-02; frozen `profile-luar-1668bbdc` passed the sealed test on the
+  locked ASF test split on 2026-12-03 (10×10 false SUPPORTS 2.4% all / 3.4% same-project;
+  25×25 0.4% / 0.5%; primary TPR@5% 0.903 [0.852, 0.942], 290 people). Deployed.
   Done when: technical email is a separate calibrated population in a deployed profile.
 - ☐ W7 Rename internal identifiers textstyle → ryuzaki, at the next profile rebuild
   (docs/backlog/rename-identifiers.md).

@@ -108,6 +108,7 @@ export type PooledAccount = Schemas["PooledAccount"];
 export const WRITING_REGISTERS = [
   ["sms", "Text messages (SMS)"],
   ["email", "Email"],
+  ["email_technical", "Technical email, e.g. software-project mailing lists (needs 10+ questioned messages)"],
   ["forum", "Forum / social media posts"],
   ["irc", "Group chat (IRC-style)"],
   ["essay", "Essays (not calibrated: always inconclusive)"],

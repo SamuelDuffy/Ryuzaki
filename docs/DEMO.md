@@ -35,7 +35,7 @@ CI (rule 8), so the deployed profile is LUAR only. Latency: `timings.json` in ea
 Not the planned error explorer. Instead, run a held-out validation pair through the API and
 open the printable report:
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-2c424d74.pkl \
+TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
   uv run python scripts/acceptance_api.py --register sms --n 6
 ```
 Then, in the web app (`/compare`), upload a pair and open "printable report for signature".
@@ -61,7 +61,7 @@ exclusions in the quality cards. Demo reports never contain a model result.
 
 ## 7b. Real service (needs local data)
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-2c424d74.pkl \
+TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
 TEXTSTYLE_AUDIT_LOG=/tmp/textstyle-audit.jsonl \
   uv run uvicorn textstyle_api.main:app &
 cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev   # /compare
