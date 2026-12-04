@@ -63,7 +63,18 @@ export interface WsRules {
   profile: string;
   version: string;
   byRegister: Partial<Record<Register, RegisterRule>>;
+  /** W6: declared-only "technical email" (software-project mailing lists). Never detected from
+   *  the writing; the examiner declares it per comparison, when both sides are email. */
+  technicalEmail?: RegisterRule;
 }
+
+/** What the examiner can declare for one comparison (sent as writing_register). */
+export type Declared = "email_technical" | null;
+export const TECHNICAL_EMAIL = {
+  label: "Technical email",
+  examples: "software-project mailing lists",
+  calibration: "Measured on Apache Software Foundation mailing-list writers. A result says how this pair compares with the differences between those writers; other technical communities may behave differently.",
+} as const;
 
 const std = (population: string, max = 25): RegisterRule => ({
   population, minKnown: 10, minQuestioned: 5, maxKnown: max, maxQuestioned: max,
@@ -111,7 +122,16 @@ export function rulesFromProfile(p: {
       ...(b ? { band: { minKnown: b.min_known, minQuestioned: b.min_questioned, maxKnown: b.max_known_used, maxQuestioned: b.max_questioned_used, population: b.calibration_population } } : {}),
     };
   }
-  return { source: "profile", profile: p.model_profile, version: p.model_version, byRegister };
+  const t = p.registers.email_technical;
+  return {
+    source: "profile",
+    profile: p.model_profile,
+    version: p.model_version,
+    byRegister,
+    ...(t
+      ? { technicalEmail: { population: t.calibration_population, minKnown: t.min_known, minQuestioned: t.min_questioned, maxKnown: t.max_known_used, maxQuestioned: t.max_questioned_used } }
+      : {}),
+  };
 }
 
 /** Ruler marks for one kind of writing: questioned minimum, known minimum, default cap, band. */
@@ -280,13 +300,28 @@ function used(n: number, max: number): string {
   return n > max ? `${max} are used, sampled evenly` : `all ${n} are used`;
 }
 
+/** True when the examiner may declare "technical email" for this pair: both chosen accounts are in
+ *  email files and the deployed profile has that calibration. */
+export function canDeclareTechnical(
+  known: SideRef | null,
+  questioned: SideRef | null,
+  files: CaseFile[] = FILES,
+  rules: WsRules = DEMO_RULES,
+): boolean {
+  const K = findAccount(known, files);
+  const Q = findAccount(questioned, files);
+  return !!rules.technicalEmail && K?.file.register === "email" && Q?.file.register === "email";
+}
+
 /** The checks shown before Compare. Mirrors the API's gate order; AI-text and topic run later. */
 export function checkPair(
   known: SideRef | null,
   questioned: SideRef | null,
   files: CaseFile[] = FILES,
   rules: WsRules = DEMO_RULES,
+  declared: Declared = null,
 ): Check[] {
+  const technical = declared === "email_technical" && canDeclareTechnical(known, questioned, files, rules);
   const K = findAccount(known, files);
   const Q = findAccount(questioned, files);
   const out: Check[] = [];
@@ -307,11 +342,17 @@ export function checkPair(
       `Different kinds of writing: ${rq.label.toLowerCase()} questioned, ${rk.label.toLowerCase()} known. People write differently in each, and Ryuzaki is only validated within one kind. Find known ${rq.label.toLowerCase()} (${rq.examples}) from the candidate. ${where}`,
     );
   } else {
-    ok(`Same kind of writing on both sides: ${rk.label.toLowerCase()}.`);
+    ok(
+      technical
+        ? "Same kind of writing on both sides: technical email (declared by you)."
+        : `Same kind of writing on both sides: ${rk.label.toLowerCase()}.`,
+    );
   }
   const kn = K.account.messages;
   const qn = Q.account.messages;
-  const rule = rules.byRegister[Q.file.register] ?? rules.byRegister[K.file.register];
+  const rule = technical
+    ? rules.technicalEmail
+    : (rules.byRegister[Q.file.register] ?? rules.byRegister[K.file.register]);
   if (!rule) {
     problem(`No calibration for ${rq.label.toLowerCase()} in this profile.`);
     return out;

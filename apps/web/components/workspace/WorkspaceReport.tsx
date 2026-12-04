@@ -428,7 +428,7 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
       {cv ? (
         <div data-testid="ws-validation">
           <p className={s.small}>
-            {cv.writing_register} validation pairs with {cv.condition_known_messages} known and{" "}
+            {cv.writing_register.replaceAll("_", " ")} validation pairs with {cv.condition_known_messages} known and{" "}
             {cv.condition_questioned_messages} questioned messages (this case: {cv.case_known_messages} and{" "}
             {cv.case_questioned_messages}). Calibrated on {cv.calibration_population}. Run{" "}
             <code>{cv.validated_run}</code>.

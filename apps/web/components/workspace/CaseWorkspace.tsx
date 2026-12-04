@@ -11,6 +11,8 @@ import {
   FILES,
   DEMO_RULES,
   REGISTERS,
+  TECHNICAL_EMAIL,
+  canDeclareTechnical,
   checkPair,
   fileFromPreview,
   findAccount,
@@ -164,7 +166,14 @@ export function CaseWorkspace() {
   }, []);
 
   const described = useFileDescriptions(files, clientFor("live"));
-  const checks = checkPair(known, questioned, files, rules);
+  // W6: "technical email" is declared per comparison (never detected). It is cleared whenever
+  // either side changes, so it is never carried over to a different comparison.
+  const pairKey = known && questioned ? `${refKey(known)}|${refKey(questioned)}` : null;
+  const [technicalFor, setTechnicalFor] = useState<string | null>(null);
+  useEffect(() => setTechnicalFor(null), [pairKey]);
+  const canTechnical = canDeclareTechnical(known, questioned, files, rules);
+  const technical = canTechnical && technicalFor !== null && technicalFor === pairKey;
+  const checks = checkPair(known, questioned, files, rules, technical ? "email_technical" : null);
   const reviewed = usePlanReview(
     reviewRequest(known, questioned, files, rules, links, { source: "question", caseId: saved.saved?.case_id }),
     clientFor("live"),
@@ -397,6 +406,7 @@ export function CaseWorkspace() {
         speaker_b: Q.account.name,
         model_profile: rules.profile,
         case_id: saved.saved?.case_id,
+        ...(technical ? { writing_register: "email_technical" as const } : {}),
         // The automatic checks shown for this pair, so the record ties them to the comparison.
         ...(reviewed.review
           ? { review_warning_ids: reviewed.review.warnings.map((w) => w.id), review_phrasing: reviewed.review.phrasing }
@@ -571,6 +581,30 @@ export function CaseWorkspace() {
               </div>
             );
           })}
+          {canTechnical && pairKey && (
+            <div className={s.linkPool} data-testid="declare-technical">
+              <label className={s.linkPoolLabel}>
+                <input
+                  type="checkbox"
+                  checked={technical}
+                  aria-describedby="declare-technical-note"
+                  onChange={(e) => {
+                    const on = e.target.checked;
+                    setTechnicalFor(on ? pairKey : null);
+                    setStatus(on ? "Both sides declared as technical email." : "Both sides treated as ordinary email.");
+                  }}
+                />
+                <span>
+                  Both sides are {TECHNICAL_EMAIL.label.toLowerCase()} ({TECHNICAL_EMAIL.examples}), stated by you
+                </span>
+              </label>
+              <p id="declare-technical-note" className={s.linkPoolNote}>
+                Uses its own calibration. {TECHNICAL_EMAIL.calibration} It needs at least{" "}
+                {rules.technicalEmail?.minQuestioned} questioned messages for a conclusion. Ryuzaki can’t detect this kind of
+                writing by itself, so it relies on your statement, and the report records it.
+              </p>
+            </div>
+          )}
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
               {checks.map((c) => (
