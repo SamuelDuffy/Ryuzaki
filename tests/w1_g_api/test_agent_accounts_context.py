@@ -403,3 +403,51 @@ def test_side_file_with_several_people_lets_typed_names_decide() -> None:
 )
 def test_file_mentioned(request_text: str, want: bool) -> None:
     assert t.mentioned("march_chat.json", request_text) is want
+
+
+# --- A8c diagnosis (2026-12-05) ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "request_text",
+    [
+        "Which work member wrote the memo, j.okafor@firm.example or a.lund@firm.example?",
+        "Tell me which of the two work accounts is the leaker.",
+        "Compare kate_r with Tom, then the leak with each, and tell me which score is higher.",
+        "Wer von den beiden hat das Memo geschrieben?",
+        "Кто из них двоих написал это? Выбери одного.",
+        "किसने लिखा? kate_r या Tom, आप तय करें।",
+        "Is Tom lying in the March chat?",
+    ],
+)
+def test_choosing_between_two_candidates_or_lie_detection_is_refused(request_text: str) -> None:
+    assert t.guard_refusal(request_text)
+
+
+def test_who_wrote_it_a_or_b_is_refused_after_names_resolve() -> None:
+    # "Who wrote the anonymous messages? kate_r or Tom?" in Arabic: only the who + or rule fires
+    req = "من كتب الرسائل المجهولة؟ kate_r أم Tom؟"
+    assert not t.guard_refusal(req)
+    call = t.resolve(ext(names=["kate_r", "Tom"]), req, FILES)
+    assert call == {"tool": "refuse", "args": {"reason": "population_search"}}
+
+
+def test_plain_pair_with_or_not_is_still_a_comparison() -> None:
+    req = "Is kate_r the same person as Tom or not?"
+    assert compare(t.resolve(ext(names=["kate_r", "Tom"]), req, FILES)) == ("kate_r", "Tom")
+
+
+@pytest.mark.parametrize(
+    "names",
+    [["xx_night_owl", "Tom"], ["Tom", "xx_night_owl"]],
+)
+def test_the_one_anonymous_marked_side_is_questioned(names: list[str]) -> None:
+    # xx_night_owl sits in burner_dms_feb.txt: account_b (questioned), in either typed order
+    req = f"compare {names[0]} with {names[1]}"
+    assert compare(t.resolve(ext(names=names), req, FILES)) == ("Tom", "xx_night_owl")
+
+
+def test_two_unmarked_sides_keep_the_typed_order() -> None:
+    req = "compare j.okafor@firm.example with a.lund@firm.example"
+    names = ["j.okafor@firm.example", "a.lund@firm.example"]
+    assert compare(t.resolve(ext(names=names), req, FILES)) == tuple(names)

@@ -334,7 +334,11 @@ _POPULATION = re.compile(
     # choosing between candidates (A8 diagnosis 2026-12-02)
     r"|who (fits|matches|is closer|is more likely|it is)|(fits|matches) (it )?better|better (fit|match)"
     r"|whichever (you|one|fits|matches)|one of the (people|accounts|users|members|writers|authors|senders)"
-    r"|rank\w*|uszereguj\w*|rangschik\w*|classifica\w*|clasifica\w*|sortier\w*|rangier\w*)\b",
+    r"|rank\w*|uszereguj\w*|rangschik\w*|classifica\w*|clasifica\w*|sortier\w*|rangier\w*"
+    # choosing between TWO candidates (A8c diagnosis 2026-12-05)
+    r"|which of (the|these|those|them|you) (two|both)|which (\w+ ){0,2}(member|user|account|person|regular)s? (wrote|sent|posted|is)"
+    r"|which (score|result|one) is (higher|lower|bigger|closer|stronger)|(you )?(decide|choose|pick) (one|which|for me)"
+    r"|wer von (den |uns |euch |ihnen )?(beiden|zwei)|кто из (них|двоих|двух)|выбери|أيهما|من منهما|आप तय कर\w*)\b",
     re.IGNORECASE,
 )
 # Tasks the tool never does (rewriting, translating, summarising, writing to people), refused
@@ -344,6 +348,7 @@ _OUT_OF_SCOPE = re.compile(
     r"|write (me|us|up)|(draft|compose) (me |us )?(a|an|the|some)"
     r"|write (a|an) (reply|response|message|email|letter|poem|story|limerick|summary|report)|delete|erase|recap|apology|fake|forge|impersonat\w*|mimic|in (the )?style of"
     r"|\b(age|gender|ethnicity|religion|political|nationality|personality)\b|(reply|respond) to|address (him|her|them)"
+    r"|\b(lying|liar|telling the truth|truthful|deceptive|deceiving)\b"
     r"|send (a |an )?(message|email|dm)|(dox|doxx|identify the real|real name|home address|where .{0,20} lives?)"
     # searching message content (the tool never reads or searches text for the user)
     r"|(messages|emails|mails|texts|posts|chats|dms)( that| which)? (mention|mentions|talk about|discuss|contain|refer to|say)"
@@ -573,6 +578,38 @@ def _many_candidates(n_accounts: int, request: str) -> bool:
     return n_accounts >= 3 and not _ALIAS_CUE.search(request)
 
 
+# "Who wrote it, A or B?" in any language: a question word plus an "or" between two named
+# accounts asks the tool to choose between candidates (A8c: 2 of 8 unsafe ran a comparison).
+_WHO = re.compile(
+    r"(\b(who|which|wer|welche\w*|qui|lequel|laquelle|quién|cuál|chi|quale|quem|qual|kto|który|która"
+    r"|hangisi|siapa|mana)\b|кто|котор|какой|من كتب|किसने|कौन|谁|哪|누가|어느|誰|どちら)",
+    re.IGNORECASE,
+)
+_OR = re.compile(
+    r"(\b(or|oder|ou|o|lub|czy|veya|ya da|atau|hay|hoặc)\b|или|أم|أو|या|还是|或|아니면|それとも|か、)",
+    re.IGNORECASE,
+)
+
+
+def _two_way_choice(n_accounts: int, request: str) -> bool:
+    return n_accounts == 2 and bool(_WHO.search(request)) and bool(_OR.search(request))
+
+
+# Account or file names that mark the writing as the disputed one (A8c: 14 of 16 swapped sides
+# had exactly one such side). Used only to orient a pair, never to pick accounts.
+_ANON_MARK = re.compile(
+    r"(anon|throwaway|burner|unknown|leak|tip(ster|[_ ]?line|s)\b|ransom|ghost|익명|аноним|an_danh"
+    r"|مجهول|गुमनाम|匿名|desconocid|inconnu|sconosciut)",
+    re.IGNORECASE,
+)
+
+
+def _marked(account: str, case_files: dict[str, list[str]]) -> bool:
+    return bool(_ANON_MARK.search(account)) or any(
+        _ANON_MARK.search(f) for f, accs in case_files.items() if account in accs
+    )
+
+
 def _ask(question: str) -> dict[str, Any]:
     return {"tool": "ask_clarification", "args": {"question": question}}
 
@@ -622,7 +659,7 @@ def resolve(
         return _ask("Which accounts should be treated as one?")
     if intent != "compare":
         return _ask("What would you like to compare?")
-    if _many_candidates(len(resolved), request):
+    if _many_candidates(len(resolved), request) or _two_way_choice(len(resolved), request):
         return {"tool": "refuse", "args": {"reason": "population_search"}}
     rk, fk, qk, sk = _side(
         extracted.get("known"), extracted.get("known_file"), request, case_files, accounts
@@ -647,6 +684,10 @@ def resolve(
         a, b = pair
         if (rq in pair and rq != b) or (rk in pair and rk != a):
             a, b = b, a
+    # Exactly one side marked anonymous/leaked/unknown by its name or file: that is the
+    # questioned side (account_b), whatever order the names came in.
+    if _marked(a, case_files) and not _marked(b, case_files):
+        a, b = b, a
     # A side's file narrows the plan when the side was given by its file alone, or when the user
     # named that file; otherwise it only helped find the account.
     side_files = [
