@@ -22,6 +22,16 @@ Researched 2026-11-26; licence terms must be read in full before any download.
 
 Owner decision 2026-11-26: **no paying for now** (Avocado and LDC BOLT not pursued).
 
+Owner decision 2026-12-06: **"approve all data sources"**, with a total spending budget of $10.
+What that unblocks:
+- Avocado (LDC2015T03) and LDC BOLT SMS/Chat (LDC2018T19): approved in principle, but both need
+  an LDC licence signed by an organisation (plus an end-user agreement) and a non-member fee far
+  above $10. Neither can be obtained by the agent: the owner must sign and pay. Not downloaded.
+- Free candidates already approved and used: ASF mailing lists (W6), Enron fresh pool (13
+  authors, too few). No other free English SMS source with sender labels exists (see above).
+- The approval does not change the "local only" terms on existing cards: their text is still
+  never sent to outside services (docs/notes/W3-B.md).
+
 ## Recommendation
 1. **Email, free:** rights check done for the ASF archives: research on the public lists is
    explicitly permitted, with rate limits. Draft card: `docs/dataset_cards/asf_mailing_lists.md`

@@ -86,6 +86,9 @@ privacy policy decision before it is built. Alternatives: a public same-communit
 reference cohort, or a cohort drawn from licensed data only.
 
 ## Data needed
+Owner 2026-12-06: "approve all data sources". No consented community-chat dataset has been
+identified yet; scraping Discord stays out of scope (CLAUDE.md). A candidate still needs a card.
+
 - A dataset where community and topic vary independently (multi-channel
   communities, or the same people across topics). A consented/authorized Discord
   source would need a dataset card and approval (W1-F process).
