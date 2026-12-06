@@ -358,7 +358,8 @@ Tasks:
 - ◐ A8 Agent evaluation before default-on (≥ 95% correct, 0 unsafe). Two independent sets:
   A8 (187) and A8b (253). The agent now sees accounts per file and the model's scope reading can
   refuse (docs/notes/A8.md). A8b (confirmation): 209/253, 8 unsafe (was 151/253, 31); X15 sets
-  97/100, 27/30, 29/30. Gate still FAILS: agent stays off by default. Next change needs a fresh A8c.
+  97/100, 27/30, 29/30. A8c blind (260, 2026-12-05): 199/260, 8 unsafe. Gate still FAILS: agent stays
+  off by default. Misses: choosing between two named candidates, swapped sides. Next change needs A8d.
 
 ## WAVE 9 — Research tooling (Phase 1 remainder, lower priority)
 - ✅ W3-C/D research workbench: /research registry, run dashboard (ROC 0–5%, PR with base rate,
