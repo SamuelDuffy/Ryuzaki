@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x24_asf_val-4eeafdc9-6a18eaf7",
+ "timings": {
+  "E1": {
+   "cache": [],
+   "n_pairs": 9050,
+   "p50_ms": 4.386707907542586,
+   "p95_ms": 11.385774926748114,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1w": {
+   "cache": [],
+   "n_pairs": 9050,
+   "p50_ms": 4.384292056784034,
+   "p95_ms": 11.24979763990267,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

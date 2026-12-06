@@ -14,6 +14,14 @@ which links the exact run directory.
 
 ---
 
+## 2026-12-05: X24, within-community feature scaling (community homogeneity step 3)
+Tight communities may write alike, so hand-built style features scaled by everyone's spread
+could under-weight what separates members. X24 (`experiments/notes/X24.md`, predeclared) scaled
+E1's features by the spread inside each subreddit / ASF project instead, fitted on train only,
+CPU only. Not shown to help: Reddit same-topic TPR@5% difference +0.010 [−0.064, +0.058] (k10,
+200 authors), ASF also inconclusive. E1 is unchanged; the option stays in code for a future
+community dataset. Remaining community steps need such data and an owner decision.
+
 ## 2026-12-05: research workbench (W3-C/D) and a GPU-free agent trial
 - **Research workbench** at `/research` (classic header): a run registry with distinct authors,
   a run dashboard (primary metric, slices, ROC zoomed to 0–5% FPR, precision–recall with the base

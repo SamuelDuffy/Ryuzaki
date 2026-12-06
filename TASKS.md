@@ -277,7 +277,9 @@ Phase 1 rule in CLAUDE.md still applies.
   Plan, code and dry-run manifest done; generation (~13–20 h GPU) waits for 🧑 approval and a
   free GPU. Pass → proposed gate, fresh validation, 🧑 freeze; fail → no gate.
 - ✅ X18 Topic-overlap warning (wired into the report).
-- ☐ Community homogeneity: tight groups write alike (docs/backlog/community-homogeneity.md).
+- ◐ Community homogeneity: tight groups write alike (docs/backlog/community-homogeneity.md).
+  Steps 1–3 done on existing data (community slices; S-norm X4/X5; within-community scaling X24,
+  not shown to help). Steps 4–5 need a community dataset and an owner decision.
 
 ## WAVE 7 — Case workspace (frontend) · owns apps/web/app/mock/workspace → apps/web/app/(workspace)/, components/workspace/
 Every major screen ends with a blind Playwright review (visual, examiner, accessibility) and an
