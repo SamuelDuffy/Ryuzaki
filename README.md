@@ -1,7 +1,7 @@
-# TextStyle
+# Ryuzaki
 
 **Authorship verification with calibrated, honest answers.** Given a *questioned* text and
-someone's *known* writing, TextStyle weighs whether the writing style is consistent with a
+someone's *known* writing, Ryuzaki weighs whether the writing style is consistent with a
 common author. It reports a validation-calibrated **likelihood ratio** with its reference
 population, a categorical SUPPORTS / INCONSISTENT / INCONCLUSIVE label where validation allows
 one, and the method's measured error rates for cases like this one.
@@ -9,9 +9,10 @@ one, and the method's measured error rates for cases like this one.
 It compares writing styles. **It does not identify people,** and by design it has no
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
-> Status: research prototype with a completed sealed test (2026-11-26, frozen profile
-> `profile-luar-4ca64b1d`). **Not accredited for casework.** Validated genres: forum posts,
-> email, SMS, IRC chat (English).
+> Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29;
+> W6 technical email 2026-12-03), deployed profile `profile-luar-1668bbdc`. **Not accredited for
+> casework.** Validated genres: forum posts, email, technical email (≥ 10 questioned messages),
+> SMS, IRC chat (English).
 
 ## Sealed test results (unseen test authors, run once)
 Primary metric (predeclared): the share of same-author pairs found (TPR) while at most 5% of
@@ -24,11 +25,22 @@ Author-grouped 95% CIs.
 | Email (Enron) | 41 | 0.793 [0.558, 0.893] | 0.948 | 0% (upper bound 8.6%) |
 | IRC (Ubuntu) | 386 | 0.733 [0.667, 0.795] | 0.948 | 2.5% [0.8, 4.7] |
 | SMS (NUS) | 47 | 0.656 [0.482, 0.840] | 0.943 | 1.1% [0, 5.2] |
+| Technical email (ASF lists, W6)† | 290 | 0.903 [0.852, 0.942] | 0.984 | 3.4% [1.1, 6.8] |
 
 \* Possible pretraining overlap: LUAR was trained on Reddit.
+† Declared genre only, 10–25 known and 10–25 questioned messages; fewer than 10 questioned →
+INCONCLUSIVE. People (merged addresses) are the units. Primary metric on same-project
+negatives; sealed run `artifacts/runs/w6_sealed_asf-233bb5e4-6a18eaf7`, write-up
+[`docs/notes/W6.md`](docs/notes/W6.md).
 
 - Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json`, runs
   `artifacts/runs/w4a_sealed_*`, write-up [`docs/notes/W4-A.md`](docs/notes/W4-A.md).
+- **IRC with more known text (W5):** cases with at least 100 known and 10 questioned
+  messages use their own calibration. On 1,959 fresh nicks, 100 × 10 beat 25 × 10 beyond the
+  CI: TPR 0.933 vs 0.888, difference +0.044 [+0.002, +0.096]. In deployed decisions it says
+  SUPPORTS for 92.2% of true pairs at 3.5% false SUPPORTS, against 63.3% at 0.8% for 25 × 10.
+  The forum, email and SMS thresholds are unchanged from the W4-A profile.
+  Write-up [`docs/notes/W5.md`](docs/notes/W5.md).
 - The thresholds count calibration *authors*
   ([ADR](docs/decisions/ADR-thresholds-authors.md)). Email and SMS have few, so they rarely
   give a categorical SUPPORTS (email 0–11%, SMS 2–52% of true pairs). Their reports rest on
@@ -52,6 +64,7 @@ Author-grouped 95% CIs.
 ## Quick start
 ```bash
 uv sync --all-packages --all-extras              # Python 3.11; model extras pull torch
+(cd apps/web && npm ci)                          # Node 22; needed by make check's web build
 make check                                       # ruff, mypy, pytest, web lint+build
 make bench-smoke                                 # synthetic DEMO_FIXTURE run, then verify
 uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute every metric
@@ -98,7 +111,10 @@ uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute 
 ## Principles (from CLAUDE.md)
 - Authors are split before pairs are built. Nothing is fitted on test data; the sealed test
   was run once on a frozen profile.
-- Every displayed number traces to a checksummed artifact that the verifier recomputes.
+- Every displayed number traces to a checksummed artifact. The verifier recomputes it from the
+  run's `predictions.parquet`. Prediction files stay local: they are derived from datasets with
+  limited licences, so git ignores them. On a fresh clone the verifier reports **PARTIAL**: it
+  checks every other file against `checksums.sha256` and prints the predictions' recorded hash.
 - Raw cosine is an "uncalibrated similarity", never a probability; LRs name their
   calibration population.
 - Insufficient or out-of-domain input → INCONCLUSIVE.

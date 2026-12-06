@@ -96,5 +96,38 @@ def test_openapi_documents_error_schema_not_default_422() -> None:
     spec = json.loads(render_spec())
     assert "HTTPValidationError" not in spec["components"]["schemas"]
     post = spec["paths"]["/v1/comparisons"]["post"]["responses"]
-    assert set(post) == {"201", "400", "413", "415", "422", "500"}
+    assert set(post) == {"201", "400", "404", "413", "415", "422", "500"}
     assert "ComparisonReport" in spec["components"]["schemas"]
+
+
+def test_rules_route_serves_profile_rules_and_404s_for_mock(
+    make_client: Callable[..., TestClient],
+) -> None:
+    from textstyle_api.scoring import MockScorer, ModelProfile
+    from textstyle_core.schemas import ComparisonReport
+
+    class _Pipe:
+        def __call__(self, *a: object, **k: object) -> ComparisonReport:
+            raise AssertionError("not called")
+
+        def rules(self) -> dict[str, object]:
+            return {
+                "irc": {
+                    "calibration_population": "synthetic irc",
+                    "min_known": 10,
+                    "min_questioned": 5,
+                    "max_known_used": 25,
+                    "max_questioned_used": 25,
+                    "bands": [],
+                }
+            }
+
+    real = ModelProfile("real", "v1", False, "synthetic", MockScorer(), pipeline=_Pipe())
+    client = make_client(profiles={"real": real})
+    r = client.get("/v1/models/real/rules")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["registers"]["irc"]["min_known"] == 10
+    assert "irc" not in body["unsupported_registers"] and "essay" in body["unsupported_registers"]
+    assert make_client().get("/v1/models/mock/rules").status_code == 404
+    assert client.get("/v1/models/nope/rules").status_code == 404

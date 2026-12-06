@@ -1,6 +1,9 @@
-# TextStyle: method validation report
+# Ryuzaki: method validation report
 
-Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0).
+Status: **sealed test run 2026-11-26 on frozen profile `profile-luar-4ca64b1d`** (section 0);
+**IRC 100-known band sealed-tested 2026-11-29 on `profile-luar-db84891f`** (section 0b). **Technical-email route sealed-tested 2026-12-03 on `profile-luar-1668bbdc`** (section 0c).
+Deployed: `profile-luar-1668bbdc` = `profile-luar-2c424d74` (db84891f with the AI-gate
+thresholds corrected, W5 notes) plus the technical-email route.
 Sections 1–6 still describe validation-split behaviour (DRAFT of 2026-11-24, with the run-5
 thresholds since replaced by author-counted ones; see ADR-thresholds-authors). Every figure
 cites the artifact it was read from (rule 3). Charts are in `docs/figures/`.
@@ -23,6 +26,49 @@ against the hardest different-author pairs. Author-grouped 95% CIs.
 - False exclusions: IRC 10 × 5 and 10 × 10 at 4.4% [2.3, 6.5].
 - Sources: `artifacts/analyses/w4a_apply-*-test-*/report.json` and
   `artifacts/runs/w4a_sealed_*`.
+
+## 0b. IRC with more known text (W5; `docs/notes/W5.md`)
+Frozen profile `profile-luar-db84891f`; fresh IRC nicks (110–199 lines) never in any split.
+The first sealed pass could not form 100-known same-author pairs (design error, recorded). The
+second pass, declared before running, drew them as 100 known + q questioned from disjoint
+messages.
+
+| Condition | TPR @ FPR ≤ 5% | True SUPPORTS | False SUPPORTS |
+|---|---|---|---|
+| 25 known × 10 questioned (default route) | 0.888 | 63.3% | 0.8% |
+| 100 × 10 (band) | 0.933 | 92.2% | 3.5% |
+| 100 × 25 (band) | — | 99.7% | 2.9% |
+
+- Predeclared primary: 100 × 10 minus 25 × 10 = +0.044, 95% CI [+0.002, +0.096] (joint
+  author bootstrap, 1,959 nicks). Adopted.
+- The band raises the false-SUPPORTS rate (still ≤ 5%) in exchange for many more true
+  SUPPORTS. Cases with 5–9 questioned messages keep the default route (100 × 5 failed the
+  validation rule).
+- Sources: `artifacts/analyses/w5_compare-irc-test-2a6e5234`,
+  `artifacts/analyses/w4a_apply-irc-test-a3a2bbf7`,
+  `artifacts/runs/w5_sealed_irc_fresh_asym-7cd49e51-3a6242b5`.
+
+## 0c. Technical email (W6, ASF mailing lists; `docs/notes/W6.md`)
+Frozen profile `profile-luar-1668bbdc`; locked ASF test split (290 people, seed-13 split),
+scored once. Route serves only cases with ≥ 10 questioned messages (decided 2026-12-02, after
+10 × 5 failed on validation; this sealed test is the evidence for that narrower route).
+
+| Condition (negatives) | False SUPPORTS | True SUPPORTS | False INCONSISTENT | TPR @ FPR ≤ 5% |
+|---|---|---|---|---|
+| 10 × 10 (all) | 2.4% [1.1, 4.0] (41/1,739) | 74.0% (490/662) | 1.2% | 0.841 |
+| 10 × 10 (same project) | 3.4% [1.1, 6.8] (20/580) | 74.0% | 1.2% | 0.820 |
+| 25 × 25 (all) | 0.4% [0, 1.0] (7/1,729) | 84.5% (404/478) | 0% | 0.992 |
+| 25 × 25 (same project) | 0.5% [0, 1.8] (3/572) | 84.5% | 0% | 0.985 |
+
+- Predeclared rule (false SUPPORTS ≤ 5% point estimate in 10 × 10 and 25 × 25, all and
+  same-project negatives, ≥ 20 pairs per side): **pass**. Adopted.
+- Primary (same-project negatives, author-grouped bootstrap): TPR @ FPR ≤ 5% = 0.903
+  [0.852, 0.942], 290 people, 2,292 pairs. Over all 4,608 served pairs: ROC-AUC 0.984,
+  Cllr 0.244.
+- The 10 × 10 same-project upper CI bound (6.8%) is above 5%; the rule judges point estimates.
+- Sources: `artifacts/analyses/w6_sealed_cells-b4fe31ef`,
+  `artifacts/analyses/w4a_apply-email_technical-test-ce1d5856`,
+  `artifacts/runs/w6_sealed_asf-233bb5e4-6a18eaf7`.
 
 ## 1. What the method claims, and what it does not
 - **Claim:** given two collections of messages, it reports whether their *writing style* is
@@ -117,6 +163,8 @@ Source: `fusion.json` → `evaluation_half` in the runs listed in §3.
 | **Very little questioned text** | One questioned message gives LRs with Cllr above 1 in some corpora (worse than uninformative). It is gated to INCONCLUSIVE. | W3-A runs 1–2 (`experiments/notes/W3A.md`) |
 | **Machine translation** (en→de/ja→en) | Steady weakening: LUAR ROC-AUC 0.73 normal → 0.59 after en→de→ja→en. False matches do not rise; same-author pairs slide toward INCONSISTENT. | X10a, `artifacts/runs/x10a_rj_backtranslation-6b66de6b-25405272` |
 | **AI-assisted questioned text, human-written history** | The true author is almost never recognised: LUAR TPR at the human-text threshold 0.77 → 0.02 (Enron) and 0.98 → 0.04 (SMS). **Risk: false exclusion.** | X10b, `artifacts/analyses/x10b_enron-840a748d`, `x10b_sms-243005ea` |
+| **Same topic, different people** (forum) | Most false SUPPORTS are same-subreddit pairs: 14/188 (7.4%) vs 3/198 (1.5%) for random pairs, concentrated on a few generic-sounding writers. When the two sides share unusually many content words, false SUPPORTS reach 9/63 (14.3%, CI 1.4–33) vs 15/543 (2.8%). The readable habits look alike too, so they don't catch it. **Risk: false inclusion** when the realistic alternatives share the subject. | W3-E `docs/failure_analysis.md`; X18 `artifacts/analyses/x18_topic_warning-forum-*` |
+| **Short sample on a different subject** (IRC) | 14 of 27 false INCONSISTENT are at 10 known × 5 questioned; the two samples share few words and the writer's habits really differ. Not time drift. **Risk: false exclusion.** | W3-E `artifacts/analyses/w3e_failures-irc-c241c0b8` |
 | **AI-assisted text on BOTH sides** | **Different people match:** LUAR false matches at the human-text threshold rise from 5% to 81% (Enron, regenerate) and 24.5% (SMS); char n-grams reach 88–97%. **Risk: false inclusion**, invisible to a policy calibrated on human text. | X10b (same artifacts) |
 
 **Pattern:** when a person's writing changes (disguise, register, a new context, machine
@@ -124,7 +172,13 @@ translation), the method tends to *fail to recognise them* rather than *match so
 INCONSISTENT is therefore weaker evidence than SUPPORTS. **The exception is AI-assisted text on
 both sides, which produces false matches.**
 
-**Mitigations (X13, `experiments/notes/X13.md`; not yet wired into the policy):**
+**Text quantity (X17):** with 10 questioned messages, more *known* text helps up to about
+100–250 messages (IRC AUC 0.970 → 0.985, paired gain +0.014 [+0.006, +0.024]); beyond that
+there is no further gain. The deployed profile uses at most 25 known messages for IRC; W5
+(`docs/notes/W5.md`) tests a larger cap against a fresh population.
+
+**Mitigations (X13, `experiments/notes/X13.md`; register and AI gates are now in the deployed
+policy, see section 0):**
 - **Register gate** (→ INCONCLUSIVE): it flags 99.4% of same-editor article-vs-talk pairs with
   0.5% false alarms on same-register pairs (10 messages per side).
 - **AI-assisted-text gate** (advisory): it detects one local model's rewrites with AUC
@@ -144,9 +198,13 @@ both sides, which produces false matches.**
 - [x] Run the sealed test splits, once and with frozen settings (2026-11-26, section 0).
 - [x] X10: the effect of AI-assisted writing measured (above). [ ] Test other generators, and partial human edits.
 - [x] Wire the register and AI-text gates into the decision policy; per-genre AI-gate thresholds.
-- [ ] Automate the register- and genre-mismatch check (→ INCONCLUSIVE).
-- [ ] Larger evaluation populations: Ubuntu IRC (X11 done: 386 nicks, LUAR 0.994 at 25 vs 25; W3-A calibration still to do) and the Aston 100 Idiolects corpus
-  (the owner must apply for access).
+- [x] Automate the register mismatch check (→ INCONCLUSIVE); the genre is now declared by
+  the examiner, with the automatic check reported.
+- [ ] Topic-overlap caution in the report (X18 validated for forum; ships with the next profile).
+- [ ] Larger known samples (X17 → W5, IRC first; predeclared criteria in `docs/notes/W5.md`).
+- [x] Ubuntu IRC calibrated and sealed-tested (386 test nicks).
+- [ ] More email and SMS calibration authors; the Aston 100 Idiolects corpus (the owner must
+  apply for access).
 - [x] Explanations: readable habits confirmed per genre (X16; illustration, not the LR basis).
 - [ ] Possible pretraining overlap: Reddit for LUAR, Wikipedia and blogs for RoBERTa-family
   models. A sealed, never-published test set would remove this doubt.

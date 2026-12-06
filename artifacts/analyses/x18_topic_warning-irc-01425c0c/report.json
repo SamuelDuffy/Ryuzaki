@@ -1,0 +1,53 @@
+{
+ "cutoff": 0.10147621651175509,
+ "cutoff_rule": "90% quantile of calibration-half different-author overlap",
+ "eval": {
+  "false_supports_not_warned": {
+   "ci": [
+    0.002421234310542203,
+    0.034013812086195354
+   ],
+   "denominator": 834,
+   "n_authors": 189,
+   "numerator": 12,
+   "value": 0.014388489208633094
+  },
+  "false_supports_warned": {
+   "ci": [
+    0.0,
+    0.13004670329670326
+   ],
+   "denominator": 105,
+   "n_authors": 115,
+   "numerator": 3,
+   "value": 0.02857142857142857
+  },
+  "n_false_supports": 15,
+  "share_of_false_supports_warned": 0.2,
+  "share_of_true_supports_warned": 0.3480565371024735,
+  "warning_rate_different_author": {
+   "ci": [
+    0.07670193706477153,
+    0.15123589254490544
+   ],
+   "denominator": 939,
+   "n_authors": 189,
+   "numerator": 105,
+   "value": 0.11182108626198083
+  },
+  "warning_rate_same_author": {
+   "ci": [
+    0.21358638743455502,
+    0.27227748691099474
+   ],
+   "denominator": 955,
+   "n_authors": 191,
+   "numerator": 232,
+   "value": 0.24293193717277486
+  }
+ },
+ "n_cal_negative_pairs": 988,
+ "profile": "profile-luar-4ca64b1d.pkl",
+ "reference_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+ "register": "irc"
+}

@@ -101,3 +101,28 @@ def test_invariants_hold_for_random_datasets(
     assigned = [a for v in sm.authors.values() for a in v]
     assert len(assigned) == len(set(assigned)) == n_authors
     _check_invariants(sm, split_msgs, pm)
+
+
+def test_asymmetric_positive_fallback(message_factory: MessageFactory) -> None:
+    # 24 messages per author: k=15 symmetric positives need 30 (none); k+q fits for q=5 (20)
+    # but not q=10 (25).
+    msgs = message_factory()
+    base = {"messages_per_side": (15,), "strata": ("positive_random",), "questioned_sizes": (5, 10)}
+    sm, split_msgs, off = _build(msgs, PairSamplerConfig(**base))
+    assert not [p for p in off.pairs if p.label == 1]
+    _, _, on = _build(msgs, PairSamplerConfig(**base, asymmetric_positive_fallback=True))
+    _check_invariants(sm, split_msgs, on)
+    asym = [p for p in on.pairs if ":asym:" in p.pair_id]
+    assert asym and all(p.label == 1 and p.questioned_size == 5 for p in asym)
+    assert all(len(p.message_ids_a) == 15 and len(p.message_ids_b) == 5 for p in asym)
+    assert len({p.author_a for p in asym}) == len(asym)  # one per author
+    assert on.shortfalls == off.shortfalls  # symmetric shortfall still reported
+
+
+def test_asymmetric_fallback_off_keeps_manifest_hash(messages: list[Message]) -> None:
+    cfg = PairSamplerConfig(messages_per_side=(3,), questioned_sizes=(2,))
+    _, _, a = _build(messages, cfg)
+    _, _, b = _build(messages, cfg.model_copy(update={"asymmetric_positive_fallback": False}))
+    assert a.manifest_hash == b.manifest_hash
+    _, _, c = _build(messages, cfg.model_copy(update={"asymmetric_positive_fallback": True}))
+    assert c.manifest_hash != a.manifest_hash  # the option is part of the manifest when on

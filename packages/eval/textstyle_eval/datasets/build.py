@@ -16,6 +16,7 @@ from typing import Any
 
 import yaml
 
+from textstyle_eval.datasets.asf_lists import AsfListsAdapter
 from textstyle_eval.datasets.audit import AuditConfig
 from textstyle_eval.datasets.base import BaseAdapter
 from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
@@ -37,6 +38,7 @@ GATED_DATASETS = frozenset(
         "rj_adversarial",
         "million_authors_corpus",
         "ubuntu_irc",
+        "asf_mailing_lists",
     }
 )
 
@@ -55,7 +57,10 @@ def _utc(value: Any) -> datetime | None:
 
 def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
     name = cfg["dataset"]
-    audit = AuditConfig(**cfg.get("audit", {}))
+    audit_cfg = dict(cfg.get("audit", {}))
+    if "exclude_if_eligible_under" in audit_cfg:
+        audit_cfg["exclude_if_eligible_under"] = tuple(audit_cfg["exclude_if_eligible_under"])
+    audit = AuditConfig(**audit_cfg)
     source = base_dir / cfg["source"]
     if name == "synthetic_fixture":
         return SyntheticFixtureAdapter(source, audit_config=audit)
@@ -87,6 +92,8 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
     if name == "rj_adversarial":
         tasks = cfg.get("tasks")
         return RjAdversarialAdapter(source, tasks=tasks, **common)
+    if name == "asf_mailing_lists":
+        return AsfListsAdapter(source, **common)
     if name == "ubuntu_irc":
         return UbuntuIrcAdapter(
             source,

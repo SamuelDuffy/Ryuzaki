@@ -357,3 +357,18 @@ def test_sealed_run_writes_a_verifiable_manifest(tmp_path: Path) -> None:
     assert m["thresholds_and_selection_split"]["selection_split"] == "none"
     assert m["test_pair_count"] and m["test_pair_count"] > 0
     assert verify_run(res.run_dir) == []
+
+
+def test_verify_without_predictions_is_partial(run_dir: Path, tmp_path: Path) -> None:
+    import shutil
+
+    from textstyle_eval.artifacts.verify import verify_without_predictions
+
+    copy = tmp_path / "copy"
+    shutil.copytree(run_dir, copy)
+    (copy / "predictions.parquet").unlink()
+    problems, digest = verify_without_predictions(copy)
+    assert problems == [] and digest is not None and len(digest) == 64
+    (copy / "metrics.json").write_text((copy / "metrics.json").read_text() + " ")
+    problems, _ = verify_without_predictions(copy)
+    assert any("metrics.json" in p for p in problems)  # tampering still caught

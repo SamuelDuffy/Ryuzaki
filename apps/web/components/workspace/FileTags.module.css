@@ -1,0 +1,72 @@
+/* Examiner tags (F10): layout only. Colours, type and buttons come from the workspace tokens
+   (.root) and its .secondary / .filter look, so tags match the existing style. */
+.tileTags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tileChip {
+  padding: 1px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.editor { display: flex; flex-direction: column; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  background: var(--blue-tint);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.chipX { font-size: 16px; line-height: 1; color: var(--muted); }
+.add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.input {
+  min-height: 40px;
+  width: 200px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid #7a8798; /* 3:1 against white (WCAG 1.4.11), as the agent panel input */
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.add .addButton { min-height: 40px; }
+.message { margin: 0; font-size: 14px; color: var(--orange); }
+.message:empty { display: none; }
+
+.filterRow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filterLabel { font-size: 13px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+.filterChip {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.filterChip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff !important; }
+.count { font-weight: 400; margin-left: 4px; }
+.empty { margin: 0; color: var(--muted); }
+
+@media (forced-colors: active) {
+  .tileChip, .chip, .filterChip { border: 1px solid CanvasText; }
+  .filterChip[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText !important;
+    border-color: Highlight;
+  }
+}

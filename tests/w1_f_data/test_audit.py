@@ -70,3 +70,37 @@ def test_find_near_duplicate_pairs_orders_ids() -> None:
 def test_short_texts_only_checked_exactly() -> None:
     msgs = [_m("a", "u1", "lol"), _m("b", "u2", "lol!"), _m("c", "u3", "lol")]
     assert find_near_duplicate_pairs(msgs) == [("a", "c")]
+
+
+def test_fresh_population_excludes_authors_eligible_elsewhere() -> None:
+    vocab = [
+        "amber",
+        "birch",
+        "cedar",
+        "delta",
+        "ember",
+        "fjord",
+        "glade",
+        "heron",
+        "indigo",
+        "jasper",
+        "kelp",
+        "lumen",
+    ]
+
+    def text(i: int, j: int) -> str:  # every message distinct (no near-duplicates)
+        return " ".join(f"{vocab[(i * 5 + k * j) % len(vocab)]}{i}{k}" for k in range(6))
+
+    msgs = [_m(f"a{i}", "prolific", text(i, 1)) for i in range(12)]
+    msgs += [_m(f"b{i}", "modest", text(i + 40, 3)) for i in range(6)]
+    kw = {"dataset_id": "t", "author_id_semantics": "synthetic"}
+    main = audit_messages(msgs, config=AuditConfig(min_messages=10), **kw)
+    fresh = audit_messages(
+        msgs, config=AuditConfig(min_messages=5, exclude_if_eligible_under=(10, 0)), **kw
+    )
+    assert main.eligible_authors == ["prolific"]
+    assert fresh.eligible_authors == ["modest"]  # disjoint from the main build
+    assert {m.author_id for m in fresh.clean_messages} == {"modest"}
+    assert any("fresh population" in w for w in fresh.audit.warnings)
+    default = audit_messages(msgs, config=AuditConfig(min_messages=5), **kw)
+    assert set(default.eligible_authors) == {"prolific", "modest"}  # option off: unchanged

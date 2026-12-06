@@ -1,0 +1,20 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "x24_reddit_val-c7392858-a64970ba",
+ "timings": {
+  "E1": {
+   "cache": [],
+   "n_pairs": 1548,
+   "p50_ms": 3.034749999642372,
+   "p95_ms": 6.251662457361817,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1w": {
+   "cache": [],
+   "n_pairs": 1548,
+   "p50_ms": 3.0089380452409387,
+   "p95_ms": 6.245125329587609,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

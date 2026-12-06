@@ -10,8 +10,10 @@ from textstyle_core.ingest import ParseError
 from textstyle_core.ingest.importers import (
     clean_sender_bodies,
     detect_format,
+    detect_format_from,
     import_discord,
     import_email,
+    import_email_bytes,
     import_mapped,
     import_slack,
     import_telegram,
@@ -246,3 +248,52 @@ def test_reply_links_are_kept_for_behavioural_evidence(tmp_path: Path) -> None:
     p.write_text(raw)
     (m,) = import_email([p], source_id="m").messages
     assert (m.source_message_id, m.reply_to) == ("<2@x>", "<1@x>")
+
+
+def _mbox(tmp_path: Path) -> Path:
+    msgs = [
+        ("Gil Park <gil@example.test>", "Mon, 04 Jan 2021 10:00:00 +0000", "note\n>From dock"),
+        ("Hana Ito <hana@example.test>", "Tue, 05 Jan 2021 11:30:00 +0000", "second note"),
+        ("Gil Park <gil@example.test>", "Wed, 06 Jan 2021 09:15:00 +0000", "third note"),
+    ]
+    body = "".join(
+        f"From {a.split('<')[1][:-1]} {d}\nFrom: {a}\nTo: list@example.test\nSubject: s\n"
+        f"Date: {d}\nMessage-ID: <m{i}@example.test>\n"
+        f"Content-Type: text/plain; charset=utf-8\n\n{t}\n\n"
+        for i, (a, d, t) in enumerate(msgs)
+    )
+    p = tmp_path / "list.mbox"
+    p.write_text(body)
+    return p
+
+
+def test_email_bytes_matches_path_import(tmp_path: Path) -> None:
+    """An in-memory upload parses exactly like the same file on disk (mbox and eml)."""
+    p = _mbox(tmp_path)
+    by_path = import_email([p], source_id="mail")
+    by_bytes = import_email_bytes(p.read_bytes(), is_mbox=True, source_id="mail")
+    assert by_bytes == by_path
+    assert [m.speaker for m in by_bytes.messages] == [
+        "gil@example.test",
+        "hana@example.test",
+        "gil@example.test",
+    ]
+    one = tmp_path / "one.eml"
+    one.write_bytes(
+        b"From: Ivo <ivo@example.test>\nDate: Mon, 04 Jan 2021 10:00:00 +0000\n"
+        b"Content-Type: text/plain\n\nshort reply\n"
+    )
+    assert import_email_bytes(one.read_bytes(), is_mbox=False, source_id="mail") == import_email(
+        [one], source_id="mail"
+    )
+
+
+def test_detect_format_from_name_and_head() -> None:
+    wa = "31/12/20, 21:41 - Ana Vale: hey\n01/01/21, 9:05 - Ben Ruiz: yes\n"
+    assert detect_format_from("chat.txt", wa) == "whatsapp_txt"
+    assert detect_format_from("log.txt", "[2024-01-01 10:00:00] ana: hi\n") is None
+    assert detect_format_from("server.json", '{"guild": {}, "messages": []}') == "discord_json"
+    tg = '{"messages": [], "personal_chat": 1}'
+    assert detect_format_from("result.json", tg) == "telegram_json"
+    assert detect_format_from("box.MBOX", "") == "email"
+    assert detect_format_from("empty.txt", "") is None

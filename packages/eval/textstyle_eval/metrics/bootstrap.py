@@ -165,7 +165,7 @@ def iid_pair_bootstrap(
     """DIAGNOSTIC ONLY: i.i.d. pair resampling, which ignores author reuse.
 
     Exists to show how much author grouping changes the interval. Do not report it as
-    the uncertainty of a TextStyle metric (outline 09A.7).
+    the uncertainty of a Ryuzaki metric (outline 09A.7).
     """
     return _run(
         pairs,

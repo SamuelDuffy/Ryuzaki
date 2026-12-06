@@ -1,4 +1,4 @@
-"""TextStyle async pipeline stack (outline 11, 13). Synth-only until the deploy gate.
+"""Ryuzaki async pipeline stack (outline 11, 13). Synth-only until the deploy gate.
 
 Cost posture: no NAT gateway (tasks run in public subnets with public IPs and reach
 S3/DynamoDB through free gateway endpoints), no load balancer, on-demand DynamoDB,
@@ -39,7 +39,7 @@ def _ctx_int(scope: Construct, key: str, default: int) -> int:
     return default if value is None else int(value)
 
 
-class TextStyleStack(cdk.Stack):
+class RyuzakiStack(cdk.Stack):
     def __init__(self, scope: Construct, construct_id: str, **kwargs: Any) -> None:
         super().__init__(scope, construct_id, **kwargs)
 

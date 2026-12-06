@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w5_sealed_irc_fresh-46a9888b-a6d5c25c",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 29384,
+     "misses": 60724
+    }
+   ],
+   "n_pairs": 45054,
+   "p50_ms": 52.598166395910084,
+   "p95_ms": 744.3763334071264,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

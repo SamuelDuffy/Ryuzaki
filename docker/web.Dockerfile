@@ -1,4 +1,4 @@
-# TextStyle web UI (production build). The API address is fixed at build time.
+# Ryuzaki web UI (production build). The API address is fixed at build time.
 FROM node:22-slim AS build
 WORKDIR /web
 COPY apps/web/package.json apps/web/package-lock.json ./

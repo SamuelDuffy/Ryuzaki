@@ -9,7 +9,12 @@ from typing import Any
 import pandas as pd
 from textstyle_core.schemas import MetricRecord, RunManifest
 
-from .compute import LEGACY_PREDICTION_COLUMNS, PREDICTION_COLUMNS, compute_all
+from .compute import (
+    LEGACY_PREDICTION_COLUMNS,
+    PREDICTION_COLUMNS,
+    UNIT_PREDICTION_COLUMNS,
+    compute_all,
+)
 from .io import canonical_json, check_checksums, sha256_file
 
 FORBIDDEN_COLUMNS = ("text", "content", "message", "message_text")
@@ -17,6 +22,31 @@ FORBIDDEN_COLUMNS = ("text", "content", "message", "message_text")
 
 def _load(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+PREDICTIONS = "predictions.parquet"
+
+
+def verify_without_predictions(run_dir: Path) -> tuple[list[str], str | None]:
+    """For a run whose predictions file is not present (prediction files stay local: they are
+    derived from datasets with limited licences, so git ignores them). Checks every OTHER listed
+    file against checksums.sha256 and returns (problems, recorded sha256 of the predictions).
+    Metrics cannot be recomputed without the predictions; callers must report this as PARTIAL,
+    never as a full verification."""
+    problems = [p for p in check_checksums(run_dir) if p != f"missing file {PREDICTIONS}"]
+    recorded = None
+    ck = run_dir / "checksums.sha256"
+    if ck.exists():
+        for line in ck.read_text(encoding="utf-8").splitlines():
+            digest, rel = line.split("  ", 1)
+            if rel == PREDICTIONS:
+                recorded = digest
+    if recorded is None:
+        problems.append(f"{PREDICTIONS} is not listed in checksums.sha256")
+    RunManifest.model_validate(_load(run_dir / "manifest.json"))
+    for row in _load(run_dir / "metrics.json")["records"]:
+        MetricRecord.model_validate(row["record"])
+    return problems, recorded
 
 
 def verify_run(run_dir: Path) -> list[str]:
@@ -27,7 +57,8 @@ def verify_run(run_dir: Path) -> list[str]:
     preds_path = run_dir / "predictions.parquet"
     preds = pd.read_parquet(preds_path)
 
-    if list(preds.columns) not in (list(PREDICTION_COLUMNS), list(LEGACY_PREDICTION_COLUMNS)):
+    known = (PREDICTION_COLUMNS, LEGACY_PREDICTION_COLUMNS, UNIT_PREDICTION_COLUMNS)
+    if list(preds.columns) not in [list(c) for c in known]:
         problems.append(f"unexpected prediction columns {list(preds.columns)}")
     if any(c in preds.columns for c in FORBIDDEN_COLUMNS):
         problems.append("predictions contain a text-like column")

@@ -1,0 +1,42 @@
+{
+ "abs_llr_diff_count_changed": null,
+ "abs_llr_diff_count_same": 1.1102230246251565e-15,
+ "abs_llr_diff_max_by_condition": {
+  "10x10": 3.885780586188048e-16,
+  "25x10": 4.440892098500626e-16,
+  "25x25": 1.1102230246251565e-15
+ },
+ "abs_llr_diff_quantiles": {
+  "0.5": 3.0531133177191805e-16,
+  "0.9": 7.771561172376096e-16,
+  "1.0": 1.1102230246251565e-15
+ },
+ "abstention_reasons": {
+  "evidence_between_thresholds": 2
+ },
+ "answered_agrees_with_validated": 4,
+ "api_decisions": {
+  "INCONCLUSIVE": 2,
+  "INCONSISTENT": 2,
+  "SUPPORTS": 2
+ },
+ "api_false_inconsistent": 0,
+ "api_false_supports": 0,
+ "bundle": "profile-luar-2c424d74.pkl",
+ "case_validation_conditions": {
+  "10x10": 2,
+  "25x10": 2,
+  "25x25": 2
+ },
+ "genre_declared": true,
+ "http_errors": 0,
+ "max_abs_llr_diff_when_scored": 1.1102230246251565e-15,
+ "n_answered": 4,
+ "n_pairs": 6,
+ "n_pairs_count_changed": 0,
+ "n_same_author": 3,
+ "n_scored": 6,
+ "register": "irc",
+ "scored_with_case_validation": 6,
+ "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16"
+}

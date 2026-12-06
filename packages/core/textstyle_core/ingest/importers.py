@@ -346,10 +346,26 @@ def _as_email(data: bytes) -> EmailMessage:
     return msg
 
 
+def split_mbox(data: bytes) -> list[bytes]:
+    """Split an mbox (mboxo/mboxrd) into raw messages, the same rule as `mailbox.mbox`:
+    a line starting with ``From `` opens a message. Works in memory (no temp files)."""
+    out: list[bytes] = []
+    cur: list[bytes] = []
+    for line in data.splitlines(keepends=True):
+        if line.startswith(b"From "):
+            if cur:
+                out.append(b"".join(cur))
+            cur = []
+            continue
+        cur.append(line)
+    if cur and any(ln.strip() for ln in cur):
+        out.append(b"".join(cur))
+    return out
+
+
 def import_email(
     paths: Iterable[Path], *, source_id: str, config: ParseConfig | None = None
 ) -> ParseResult:
-    cfg = config or ParseConfig()
     raw_msgs: list[EmailMessage] = []
     for p in sorted(paths):
         if p.suffix.lower() == ".mbox":
@@ -358,6 +374,21 @@ def import_email(
                 raw_msgs.append(_as_email(boxed.as_bytes()))
         else:
             raw_msgs.append(_as_email(p.read_bytes()))
+    return _import_email_messages(raw_msgs, source_id=source_id, config=config)
+
+
+def import_email_bytes(
+    data: bytes, *, is_mbox: bool, source_id: str, config: ParseConfig | None = None
+) -> ParseResult:
+    """`import_email` for an in-memory upload: one ``.eml`` message or a whole ``.mbox``."""
+    parts = split_mbox(data) if is_mbox else [data]
+    return _import_email_messages([_as_email(b) for b in parts], source_id=source_id, config=config)
+
+
+def _import_email_messages(
+    raw_msgs: list[EmailMessage], *, source_id: str, config: ParseConfig | None
+) -> ParseResult:
+    cfg = config or ParseConfig()
     skipped = bad_ts = 0
     # (sender, stripped text, time, thread, message id, in-reply-to), kept in input order.
     rows: list[tuple[str, str, datetime | None, str | None, str | None, str | None]] = []
@@ -486,13 +517,22 @@ def detect_format(path: Path) -> ImportFormat | None:
     """Best-effort format guess from the path and a small prefix of the content."""
     if path.is_dir():
         return "slack_export" if (path / "users.json").is_file() else None
-    suffix = path.suffix.lower()
-    if suffix in (".mbox", ".eml"):
+    if path.suffix.lower() in (".mbox", ".eml"):
         return "email"
     head = path.read_text(encoding="utf-8", errors="replace")[:4000]
+    return detect_format_from(path.name, head)
+
+
+def detect_format_from(name: str, head: str) -> ImportFormat | None:
+    """`detect_format` for a file name plus the first ~4,000 characters of its content
+    (uploads). Directory formats (Slack exports) can't be detected this way."""
+    suffix = Path(name).suffix.lower()
+    if suffix in (".mbox", ".eml"):
+        return "email"
     if suffix == ".txt":
         first = [ln for ln in head.split("\n") if ln.strip()][:20]
-        if sum(1 for ln in first if _wa_header(style_view(ln))) >= max(1, len(first) // 2):
+        n_wa = sum(1 for ln in first if _wa_header(style_view(ln)))
+        if first and n_wa >= max(1, len(first) // 2):
             return "whatsapp_txt"
         return None
     if suffix == ".json":

@@ -1,0 +1,30 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  "E2"
+ ],
+ "known_sizes": [
+  100
+ ],
+ "max_fnr": 0.05,
+ "max_fpr": 0.05,
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "method": "platt",
+ "min_known": 1,
+ "min_questioned": 5,
+ "min_slice_neg": 20,
+ "min_slice_pos": 20,
+ "size_features": true,
+ "threshold_mode": "slice_max",
+ "threshold_rank": "conformal_authors",
+ "train_run": "w5_ubuntu_big_train-15213ce8-f54d1e29",
+ "val_run": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
+ "version": "1"
+}

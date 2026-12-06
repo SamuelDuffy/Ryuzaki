@@ -1,0 +1,29 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 290,
+ "n_pairs": 9212,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_length_matched": 1,
+  "test:k10:positive_cross_topic": 496,
+  "test:k10:positive_same_topic": 2,
+  "test:k25:negative_length_matched": 3,
+  "test:k25:negative_same_topic": 8,
+  "test:k25:positive_cross_topic": 544,
+  "test:k25:positive_same_topic": 138,
+  "train:k10:positive_cross_topic": 512,
+  "train:k10:positive_same_topic": 4,
+  "train:k25:negative_length_matched": 2,
+  "train:k25:negative_same_topic": 6,
+  "train:k25:positive_cross_topic": 550,
+  "train:k25:positive_same_topic": 120,
+  "val:k10:negative_length_matched": 2,
+  "val:k10:positive_cross_topic": 506,
+  "val:k10:positive_same_topic": 2,
+  "val:k25:negative_length_matched": 5,
+  "val:k25:negative_same_topic": 4,
+  "val:k25:positive_cross_topic": 552,
+  "val:k25:positive_same_topic": 144
+ },
+ "run_id": "w6_asf_train-0e65b5ee-6a18eaf7",
+ "split": "train"
+}

@@ -1,0 +1,32 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 1000,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E1",
+   "kind": "stylometry",
+   "params": {}
+  },
+  {
+   "id": "E1w",
+   "kind": "stylometry_within_topic",
+   "params": {
+    "min_group_size": 10,
+    "min_messages": 20
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml",
+ "eval_split": "val",
+ "fit_dataset_config": null,
+ "hypothesis_id": "X24",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "VALIDATE",
+ "run_name": "x24_asf_val"
+}

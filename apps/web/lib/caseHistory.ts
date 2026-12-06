@@ -1,0 +1,236 @@
+// Case history wording and the "comparison setup" export (F8).
+// Both use only what the API returns for a saved case: ids, hashes, counts, times and the
+// examiner's own choices. Never message text.
+import type { CaseEvent, CaseResponse } from "./api/types";
+import type { WsRules } from "./demo/caseWorkspace";
+import { BASIS_TEXT } from "./aliases";
+import { DECISION_DISPLAY } from "./semantics";
+
+const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+
+const CHANGED: Record<string, string> = {
+  name: "the case name",
+  notes: "the notes",
+  choices: "the known and questioned choice",
+  retention_days: "how long the case is kept",
+};
+
+type PooledRefs = CaseEvent["pooled_known"];
+
+/** F6b: ". Known writing included 1 linked account (E3), your assumption". */
+function pooledText(side: string, refs: PooledRefs): string {
+  if (!refs?.length) return "";
+  const where = refs.map((r) => r.file_id ?? "an exhibit").join(", ");
+  return `. ${side[0].toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
+}
+
+const PROPOSED: Record<string, string> = {
+  compare_accounts: "The assistant proposed a comparison",
+  list_accounts: "The assistant listed the accounts",
+  propose_alias_merge: "The assistant suggested two names may be one person",
+  refuse: "The assistant declined a request outside what Ryuzaki does",
+  ask_clarification: "The assistant asked for more information",
+};
+
+/** Removal reasons (F7a), in the plain words of the removed-text section, lower case. */
+const REMOVED_REASON: Record<string, string> = {
+  system: "system notices",
+  bot: "bot messages",
+  quote: "quote-only messages",
+  forward: "forwarded messages",
+  empty: "empty messages",
+  media: "media placeholders",
+  quoted_lines: "quoted lines",
+  quoted_reply: "quoted earlier emails",
+  forwarded_part: "forwarded email text",
+  signature: "signatures",
+};
+
+const list = (xs: string[]) =>
+  xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+
+/** The skeptical reviewer's warning ids (A7), in a few plain words each. */
+const REVIEW_WARNING: Record<string, string> = {
+  sides_linked: "sides linked as one person",
+  same_file: "both sides from the same file",
+  register_mismatch: "different kinds of writing",
+  time_gap: "long time between the sides",
+  ai_era: "only one side after AI assistants",
+  dates_unknown: "dates unknown on a side",
+  heavy_quote_removal: "much quoted text removed",
+  shared_or_bot_name: "shared or bot-like account",
+  name_pattern: "numbered account names",
+  small_side: "close to the minimum size",
+  side_has_links: "a side has linked accounts",
+  register_unchecked: "kind of writing guessed from the format",
+};
+
+/** The automatic checks' warnings in plain words, or "no warnings". */
+const warningsText = (ids: string[]) =>
+  ids.length ? `${plural(ids.length, "warning")}, ${ids.map((i) => REVIEW_WARNING[i] ?? i).join("; ")}` : "no warnings";
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** Date and time of an event, in the examiner's time zone. */
+export const eventTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+const job = (e: CaseEvent) => (e.job_id ? ` (job ${e.job_id.slice(0, 8)})` : "");
+
+const MAPPING_SOURCE: Record<string, string> = {
+  assistant: "suggested by the assistant, approved by the examiner",
+  heuristic: "suggested by fixed rules, approved by the examiner",
+  examiner: "chosen by the examiner",
+};
+
+/** F7b: the suggestion that was on screen before the mapping was approved (field paths only). */
+function proposalShown(p: NonNullable<CaseEvent["mapping_proposal"]>, approved: Record<string, string>): string {
+  const by = p.source === "assistant" ? "the assistant" : "fixed rules";
+  if (!p.mapping) return `No suggestion from ${by} was available`;
+  const suggested = Object.entries(p.mapping).filter(([, v]) => v != null);
+  const same =
+    suggested.length === Object.keys(approved).length && suggested.every(([k, v]) => approved[k] === v);
+  return `A suggestion from ${by} was shown${same ? "" : ` and changed (it suggested ${suggested.map(([k, v]) => `${k} = ${v}`).join(", ")})`}`;
+}
+
+/** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
+export function describeEvent(e: CaseEvent): string {
+  switch (e.event) {
+    case "case_created":
+      return e.retention_days != null && e.delete_after
+        ? `Case saved, to be kept ${plural(e.retention_days, "day")} (until ${day(e.delete_after)})`
+        : "Case saved";
+    case "case_file_added":
+      return `Added ${e.file_id ?? "a file"}${e.format ? ` (${e.format}` : ""}${
+        e.format && e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")})` : e.format ? ")" : ""
+      }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}${
+        e.mapping && e.mapping_proposal ? `. ${proposalShown(e.mapping_proposal, e.mapping)}` : ""
+      }`;
+    case "case_file_deleted":
+      return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
+    case "case_updated": {
+      const parts = (e.changed ?? []).map((c) => CHANGED[c] ?? c);
+      const what = parts.length ? parts.join(" and ") : "the case";
+      const keep = e.retention_days != null ? `, now kept ${plural(e.retention_days, "day")}` : "";
+      return `Changed ${what}${keep}`;
+    }
+    case "note_saved": {
+      // Revision and length only: the notes' text is kept with the case, not in the trail.
+      const which = e.note_revision != null ? ` (save ${e.note_revision.toLocaleString("en-GB")})` : "";
+      const len = e.note_length == null ? "" : e.note_length === 0 ? ", now empty" : `, ${plural(e.note_length, "character")}`;
+      return `You saved the case notes${which}${len}`;
+    }
+    case "plan_proposed":
+      return PROPOSED[e.tool ?? ""] ?? "The assistant answered a request";
+    case "plan_approved":
+      return e.questioned_file_id && e.known_file_id
+        ? `You approved the assistant’s proposal: questioned writing in ${e.questioned_file_id}, known writing in ${e.known_file_id}`
+        : "You approved the assistant’s proposal";
+    case "plan_reviewed": {
+      const what = e.reviewed === "proposal" ? "the assistant’s proposal" : "the question";
+      const where =
+        e.questioned_file_id && e.known_file_id
+          ? ` (questioned writing in ${e.questioned_file_id}, known writing in ${e.known_file_id})`
+          : "";
+      return `Automatic checks ran on ${what}${where}: ${warningsText(e.warning_ids ?? [])}`;
+    }
+    case "comparison_started": {
+      const d = e.decision && e.decision in DECISION_DISPLAY ? DECISION_DISPLAY[e.decision as keyof typeof DECISION_DISPLAY].title : null;
+      const checks =
+        e.warning_ids == null
+          ? ""
+          : `. Automatic checks shown before it${e.review_phrasing === "assistant" ? " (worded by the assistant)" : ""}: ${warningsText(e.warning_ids)}`;
+      return `Comparison run${job(e)}${d ? `. Result: ${d.toLowerCase()}` : ""}${checks}${pooledText("known", e.pooled_known)}${pooledText("questioned", e.pooled_questioned)}`;
+    }
+    case "content_viewed": {
+      const where = e.file_id ? ` in ${e.file_id}` : "";
+      const n = e.n_shown ?? 0;
+      if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
+      const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
+      return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
+    }
+    case "accounts_linked":
+    case "accounts_unlinked": {
+      const how = e.link_source === "suggestion" ? " from a name suggestion" : "";
+      const where = e.a_file_id && e.b_file_id ? ` (in ${e.a_file_id} and ${e.b_file_id})` : "";
+      // The basis code only: the examiner's note is kept with the case, not in the trail.
+      const basis = e.link_basis ? `Basis: ${BASIS_TEXT[e.link_basis]}` : "Basis not recorded";
+      return e.event === "accounts_linked"
+        ? `You linked two accounts as one person${how}${where}. ${basis}`
+        : `You unlinked two accounts${where}`;
+    }
+    // F10: the tag text stays with the case; the trail holds it as SHA-256 only.
+    case "file_tagged":
+      return `You added a tag to ${e.file_id ?? "a file"}`;
+    case "file_untagged":
+      return `You removed a tag from ${e.file_id ?? "a file"}`;
+    case "report_exported":
+      return `Printable report opened${job(e)}`;
+    case "comparison_deleted":
+      return `Comparison report deleted${job(e)}`;
+    default:
+      return "Recorded event";
+  }
+}
+
+/** The last comparison run from this case that has not been deleted, if any. */
+export function latestJob(events: CaseEvent[]): string | null {
+  const deleted = new Set(events.filter((e) => e.event === "comparison_deleted").map((e) => e.job_id));
+  const started = events.filter((e) => e.event === "comparison_started" && e.job_id && !deleted.has(e.job_id));
+  return started.at(-1)?.job_id ?? null;
+}
+
+export const SETUP_KIND = "ryuzaki-comparison-setup";
+
+/**
+ * What was compared and with which rules: case id, exhibits (hash, format, counts), the chosen
+ * accounts, the rules' source and profile version, and the job id. No message text, no notes,
+ * no file names.
+ */
+export function comparisonSetup(
+  c: CaseResponse,
+  rules: WsRules,
+  jobId: string | null,
+  exportedAt: Date,
+  /** The latest comparison's `comparison_started` event: which linked accounts it pooled. */
+  started?: CaseEvent | null,
+) {
+  // F6b: exhibits and basis codes of the linked accounts pooled into each side of that job.
+  const pool = (refs: PooledRefs) =>
+    refs?.length ? refs.map((r) => ({ file_id: r.file_id ?? null, link_basis: r.link_basis ?? null })) : null;
+  return {
+    kind: SETUP_KIND,
+    version: 1,
+    exported_at: exportedAt.toISOString(),
+    case_id: c.case_id,
+    exhibits: c.files.map((f) => ({
+      file_id: f.file_id,
+      sha256: f.preview.sha256,
+      format: f.preview.format,
+      parser_version: f.preview.parser_version,
+      n_bytes: f.preview.n_bytes,
+      n_messages: f.preview.n_messages,
+      n_accounts: f.preview.speakers.length,
+    })),
+    known: c.choices.known ?? null,
+    questioned: c.choices.questioned ?? null,
+    rules: {
+      source: rules.source === "profile" ? "deployed profile" : "built-in copy (service not running a calibrated profile)",
+      model_profile: rules.profile,
+      model_version: rules.version,
+    },
+    job_id: jobId,
+    pooled: {
+      known: pool(started?.pooled_known),
+      questioned: pool(started?.pooled_questioned),
+      note: "Linked accounts pooled into a side by the examiner (their assumption that the accounts are one person; not established by Ryuzaki). null = that side used one account.",
+    },
+  };
+}

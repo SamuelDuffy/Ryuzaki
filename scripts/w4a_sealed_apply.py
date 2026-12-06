@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from textstyle_api.scoring_wiring import choose_route
 from textstyle_core.calibration import cllr
 from textstyle_eval.artifacts.io import write_json
 from textstyle_eval.case_validation import condition_tables
@@ -39,6 +40,8 @@ HARDEST = {
     "email": "negative_same_conversation",
     "sms": "negative_length_matched",
     "irc": "negative_length_matched",
+    # W6 technical email (ASF): topic = project, so this is same-project negatives
+    "email_technical": "negative_same_topic",
 }
 
 
@@ -85,52 +88,63 @@ def main() -> None:
     with a.profile.open("rb") as f:
         bundle = pickle.load(f)  # our own frozen artifact
     pol = bundle["policies"][a.register]
-    fitted, policy = pol["fitted"], pol["fitted"].policy
+    policy = pol["fitted"].policy  # default route (top-level report fields)
     df = pred[pred.comparator == "E2"].copy()
     df["k"] = df.messages_per_side.astype(int)
     df["q"] = df.questioned_size.fillna(df.messages_per_side).astype(int)
-    kmin, kmax = pol["size_range"]["known"]
-    _, qmax = pol["size_range"]["questioned"]
-    gated = df[
-        (df.q >= policy.min_questioned_messages)
-        & (df.k >= kmin)
-        & (df.k <= kmax)
-        & (df.q <= qmax)
-        & df.raw_score.notna()
-    ].copy()
+    # Each pair takes the route the API would take for a case of its sizes (choose_route); it
+    # is kept only if its sizes are inside that route's calibrated range (e.g. 100 known x 5
+    # questioned: the API cuts the known side to 25, which the 25-known pairs already cover).
+    routes = [choose_route(pol, int(k), int(q)) for k, q in zip(df.k, df.q, strict=True)]
+    df["route"] = [-1 if r["band"] is None else pol["bands"].index(r["band"]) for r in routes]
+    keep = []
+    for r, k, q, s in zip(routes, df.k, df.q, df.raw_score, strict=True):
+        (kmin, kmax), (_, qmax) = r["size_range"]["known"], r["size_range"]["questioned"]
+        keep.append(
+            q >= r["fitted"].policy.min_questioned_messages
+            and kmin <= k <= kmax
+            and q <= qmax
+            and pd.notna(s)
+        )
+    gated = df[keep].copy()
+    by_route = {-1: pol} | dict(enumerate(pol.get("bands") or []))
     gated["llr"] = [
-        fitted.log10_lr({"E2": float(s)}, int(k), int(q))
-        for s, k, q in zip(gated.raw_score, gated.k, gated.q, strict=True)
+        by_route[r]["fitted"].log10_lr({"E2": float(s)}, int(k), int(q))
+        for s, k, q, r in zip(gated.raw_score, gated.k, gated.q, gated.route, strict=True)
     ]
     hard = gated[(gated.label == 1) | (gated.stratum == HARDEST[a.register])]
     primary = _ps(hard, f"primary:{HARDEST[a.register]}")
     allp = _ps(gated, "all_gated")
-    tables = condition_tables(
-        gated.assign(score=gated.llr),
-        support_log10_lr=policy.support_log10_lr,
-        inconsistent_log10_lr=policy.inconsistent_log10_lr,
-        min_questioned_messages=policy.min_questioned_messages,
-        register=a.register,
-        population=policy.population,
-        run_id=a.run.name,
-    )
-    val_tables = {
-        (t["condition_known_messages"], t["condition_questioned_messages"]): t
-        for t in pol.get("case_validation") or []
-    }
     conditions: list[dict[str, Any]] = []
-    for t in tables:
-        key = (t["condition_known_messages"], t["condition_questioned_messages"])
-        v = val_tables.get(key)
-        conditions.append(
-            {
+    for rid in sorted(set(gated.route)):
+        rp = by_route[rid]["fitted"].policy
+        g = gated[gated.route == rid]
+        tables = condition_tables(
+            g.assign(score=g.llr),
+            support_log10_lr=rp.support_log10_lr,
+            inconsistent_log10_lr=rp.inconsistent_log10_lr,
+            min_questioned_messages=rp.min_questioned_messages,
+            register=a.register,
+            population=rp.population,
+            run_id=a.run.name,
+        )
+        val_tables = {
+            (t["condition_known_messages"], t["condition_questioned_messages"]): t
+            for t in by_route[rid].get("case_validation") or []
+        }
+        for t in tables:
+            key = (t["condition_known_messages"], t["condition_questioned_messages"])
+            v = val_tables.get(key)
+            row: dict[str, Any] = {
                 "condition": f"{key[0]}x{key[1]}",
                 "this_run": {k: t[k] for k in ("same_author", "different_author", "cllr")},
                 "validation_estimate": None
                 if v is None
                 else {k: v[k] for k in ("same_author", "different_author", "cllr")},
             }
-        )
+            if rid >= 0:
+                row["calibration_band"] = rp.population
+            conditions.append(row)
     y = gated.label.to_numpy()
     report = {
         "register": a.register,
@@ -158,6 +172,18 @@ def main() -> None:
         else None,
         "conditions": conditions,
     }
+    if pol.get("bands"):  # absent for band-less profiles, so their reports stay identical
+        report["bands"] = [
+            {
+                "population": b["fitted"].policy.population,
+                "min_known": b["min_known"],
+                "min_questioned": b["min_questioned"],
+                "support_log10_lr": b["fitted"].policy.support_log10_lr,
+                "inconsistent_log10_lr": b["fitted"].policy.inconsistent_log10_lr,
+                "n_gated_pairs": int((gated.route == i).sum()),
+            }
+            for i, b in enumerate(pol["bands"])
+        ]
     h = hashlib.sha256(json.dumps(report, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = a.out / f"w4a_apply-{a.register}-{split}-{h}"
     dest.mkdir(parents=True, exist_ok=True)

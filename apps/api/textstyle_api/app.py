@@ -5,18 +5,31 @@ from __future__ import annotations
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from .account_sample import account_sample_router
+from .agent_alternatives import (
+    AlternativesPhraser,
+    alternatives_phraser_from_env,
+    alternatives_router,
+)
+from .agent_describe import Describer, describe_router, describer_from_env
+from .agent_mapping import Mapper, mapper_from_env, mapping_router
 from .agent_plan import Extractor, extractor_from_env, plan_router
+from .agent_review import Phraser, phraser_from_env, review_router
 from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
+from .cases import CaseStore, cases_router
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
+from .removed_sample import removed_sample_router
 from .request_id import RequestIdMiddleware, current_request_id
+from .research import default_artifacts_dir, research_router
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
@@ -78,12 +91,17 @@ def create_app(
     clock: Clock = utc_now,
     profiles: dict[str, ModelProfile] | None = None,
     extractor: Extractor | None = None,
+    describer: Describer | None = None,
+    review_phraser: Phraser | None = None,
+    alternatives_phraser: AlternativesPhraser | None = None,
+    mapper: Mapper | None = None,
     audit: AuditLog | None = None,
+    artifacts_dir: Path | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
     app = FastAPI(
-        title="TextStyle API",
+        title="Ryuzaki API",
         version=API_VERSION,
         description=(
             "Writing-style consistency comparison (authorship verification, not identity "
@@ -98,11 +116,28 @@ def create_app(
         audit=audit if audit is not None else AuditLog.from_env(clock),
         code_version=os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}",
     )
+    # Saved cases on this machine; anything past its retention deadline is deleted now.
+    app.state.cases = CaseStore(settings.cases_dir, clock, app.state.services.audit)
+    app.state.cases.purge_expired()
     # Local plan agent (optional): injected in tests, else from TEXTSTYLE_AGENT_URL.
     app.state.extractor = extractor if extractor is not None else extractor_from_env()
+    app.state.describer = describer if describer is not None else describer_from_env()
+    app.state.review_phraser = review_phraser if review_phraser is not None else phraser_from_env()
+    app.state.alternatives_phraser = alternatives_phraser or alternatives_phraser_from_env()
+    app.state.mapper = mapper if mapper is not None else mapper_from_env()
+    # Read-only research artifacts (W3-E): committed run summaries under artifacts/.
+    app.state.artifacts_dir = artifacts_dir or default_artifacts_dir()
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
+    app.include_router(describe_router)
+    app.include_router(review_router)
+    app.include_router(alternatives_router)
+    app.include_router(cases_router)
+    app.include_router(account_sample_router)
+    app.include_router(removed_sample_router)
+    app.include_router(mapping_router)
+    app.include_router(research_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)
@@ -112,7 +147,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
         allow_credentials=True,
-        allow_methods=["GET", "POST", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-Request-ID"],
         expose_headers=["X-Request-ID", "Location"],
     )

@@ -1,4 +1,4 @@
-# TextStyle: project log
+# Ryuzaki: project log
 
 A plain-language record of what was done, why, and where to find it, newest first.
 Numbers here are copied from verified run artifacts. Each experiment links its notes file,
@@ -11,6 +11,338 @@ which links the exact run directory.
 - Experiments: `experiments/notes/` (R0, X1, …) · run outputs: `artifacts/runs/` ·
   model comparisons: `artifacts/comparisons/`
 - Repo: https://github.com/SamuelDuffy/Ryuzaki (private)
+
+---
+
+## 2026-12-06: agent gate, A8c and A8d blind sets both fail
+The local case-preparation agent was scored once on the blind A8c set (199/260, 8 unsafe), fixed
+for what A8c showed (choosing between two people, swapped sides; no regressions on seen sets),
+then scored once on a new blind set A8d written by a separate agent (181/260, 15 unsafe). The
+fixes did not generalise to new wordings, mostly non-English. The agent stays off by default;
+docs/notes/A8.md lists the design options for the owner. X24 also ran (see below).
+
+## 2026-12-05: X24, within-community feature scaling (community homogeneity step 3)
+Tight communities may write alike, so hand-built style features scaled by everyone's spread
+could under-weight what separates members. X24 (`experiments/notes/X24.md`, predeclared) scaled
+E1's features by the spread inside each subreddit / ASF project instead, fitted on train only,
+CPU only. Not shown to help: Reddit same-topic TPR@5% difference +0.010 [−0.064, +0.058] (k10,
+200 authors), ASF also inconclusive. E1 is unchanged; the option stays in code for a future
+community dataset. Remaining community steps need such data and an owner decision.
+
+## 2026-12-05: research workbench (W3-C/D) and a GPU-free agent trial
+- **Research workbench** at `/research` (classic header): a run registry with distinct authors,
+  a run dashboard (primary metric, slices, ROC zoomed to 0–5% FPR, precision–recall with the base
+  rate, score histograms by stratum, provenance, fusion counts), a compatibility check between two
+  runs (same pairs or not) and a viewer for the paired comparisons. Read-only; every number names
+  its file. Notes: `docs/notes/W3-CD.md`.
+- **Agent trial repeated with the GPU free** (`artifacts/analyses/agent_trial-dd5d8571`):
+  A3 18/18, A4 12/14 used (14/14 right), A5 12/12, A7 11/11 on synthetic cases. A3–A7 marked done
+  in TASKS.md; the assistant stays off by default until A8 passes.
+
+## 2026-12-03: technical email passes its sealed test and is deployed (`docs/notes/W6.md`)
+- The frozen profile `profile-luar-1668bbdc` was scored once on the locked ASF test split (290
+  people). Its route serves only cases with at least 10 questioned messages.
+- Predeclared rule (false SUPPORTS ≤ 5% at 10 × 10 and 25 × 25, all and same-project
+  negatives): pass. Worst cell: 10 × 10 same-project, 3.4% [1.1, 6.8]. Primary TPR at
+  FPR ≤ 5% = 0.903 [0.852, 0.942].
+- Deployed: README, model card, validation report §0c, demo/offline docs and compose now name
+  1668bbdc; the classic compare form lists "technical email". Other genres are unchanged.
+- Agent regressions after the Dec 2 A8 fixes (seen sets): X15 97/100, 28/30, 29/30, 0 unsafe;
+  A8 131/187 with 4 unsafe (was 135, 4); A8b 222/253 with 1 unsafe (was 209, 8). The A8c blind
+  confirmation has not been run yet.
+
+---
+
+## 2026-11-30 to 12-01: workspace becomes the main screen; F7, A4, A7 built and reviewed; first real 7B trial
+- F7a "Review removed text", F7b field mapping for unknown CSV/JSON, A4 mapping proposals, A7
+  automatic pre-compare checks (warnings only). Three blind reviews (visual, examiner, WCAG):
+  content viewing, link changes and the checks shown at Compare are now in the audit trail; the
+  mapping can't silently pick a recipient or quoted field. Notes: `docs/notes/F7a.md`,
+  `F7b-A4.md`, `A7.md`, `F6.md`.
+- Owner decisions: the question asks about writing style ("Is the writing style of … consistent
+  with the writer of …"); name suggestions involving the questioned account are held back;
+  links need a basis; the case workspace is the main screen at `/` (F9).
+- Real 7B trial on synthetic cases (`docs/notes/agent-real-model-trial.md`,
+  `artifacts/analyses/agent_trial-4e3cb932/report.json`): mapping proposal used 10/14, final
+  mapping right 14/14; descriptions 11/18 passed checks; warning rewording 10/11. One rule fixed.
+
+## 2026-11-30 (night): X22 time gap on chat: same pattern as email, slightly stronger
+Repeat of X21 on #ubuntu IRC chat, 774 train nicks (experiments/notes/X22.md,
+artifacts/analyses/x22_time_gap_irc-8e2057a5/). SMS could not be tested: the NUS corpus has only
+30 senders in the usable split, too few with long gaps (rule set in the plan before scoring).
+- LUAR separation goes from 0.959 (same week) to 0.894 (over 18 months, median about 2.2 years).
+  Drop 0.065 [0.047, 0.083]: real, a bit larger than email's 0.040, but not shown to be different.
+- At a fixed threshold, same-author pairs reaching it fall from 80% to 55%; different-author pairs
+  stay at or below 5%. Time costs missed matches, not false matches, in chat too.
+- Stylometry is weaker (0.72 to 0.66) and here its drop is also beyond noise.
+
+## 2026-11-30 (night): X20 style forgery: LUAR-guided imitation gets SUPPORTS for 11 of 40 targets
+Red team, internal only (experiments/notes/X20.md, artifacts/analyses/x20_forgery-9e13c44b/).
+A local 7B model rewrote one person's forum messages to look like a target's, and LUAR picked the
+closest rewrites over 3 rounds. 80 Reddit validation authors (40 targets, 40 sources).
+- False SUPPORTS: 27.5% [15%, 42.5%] with LUAR picking the rewrites, against 5% for the source's
+  own messages and 2.5% for plain imitation. The target's own writing got SUPPORTS 87.5% of the time.
+- The AI-text gate flagged none of the forgeries.
+- The forgeries still look less like the target than the target's own writing, for every model
+  (genuine-vs-forged AUC 0.87–0.97), and picking with LUAR did not help against STAR or
+  stylometry: the attack is specific to LUAR.
+- A LUAR-vs-STAR disagreement check caught 75% of forgeries at 5% false alarms. The plan needed
+  80%, so no new gate. Worth a proper follow-up on fresh authors.
+- Added to every report's limitations: deliberate imitation can fool it; SUPPORTS does not rule
+  out imitation.
+
+## 2026-11-29 (night): X21 time gap: detection weakens slowly over years, without more false alarms
+Owner question: does the same author still match when the writings are weeks, months or years
+apart? ASF developer email, 290 train authors, names and projects masked
+(experiments/notes/X21.md, artifacts/analyses/x21_time_gap-95b66667/).
+- LUAR separation (ROC-AUC) goes from 0.957 (under a week apart) to 0.917 (over 18 months,
+  median 621 days). The drop, 0.040 [0.004, 0.077], is small but real by the predeclared rule.
+- At a fixed threshold, same-author pairs reaching it fall from 73% to 51% over that range;
+  different-author pairs stay at or below about 6%. So time costs missed matches, not false matches.
+- The simpler stylometry method is weaker overall (0.79 to 0.74) and its drop is within noise.
+- Masking names changed almost nothing: names weren't giving the answer away.
+
+## 2026-11-29 (late): workspace round two (F6, F8, A3, A5, A6); X21 planned
+Three more parallel agents, merged into PR #3; 682 Python tests and 37 browser tests pass.
+- **F8, case history and export:** a saved case shows its history in plain sentences (ids,
+  hashes and times only). The assistant's proposals and approvals, and comparisons started from a
+  case, are now recorded. "Download comparison setup" saves a JSON file with fingerprints and
+  choices, never text or names. The report's "Back to the case" reopens the saved case.
+- **F6, account preview and links:** "Show messages" displays a few of one account's messages on
+  request, only in the browser (never logged or stored), with a caution about bias. Two accounts
+  can be linked as one person. That's recorded with the case only; the pipeline still compares one
+  account per side.
+- **A6, alias suggestions:** from names only (case, trailing _ or digits, email local part,
+  initial plus surname), each with Link / Dismiss.
+- **A3, file descriptions:** one sentence from the file's counts and dates. Any number or month
+  not in the facts, or words about authorship or likelihood, is rejected and replaced by a labelled
+  standard sentence. Only tested with a stand-in model so far.
+- **A5, alternatives:** when a check blocks a pair, up to 3 accounts that would pass are offered.
+- **X21 planned** (experiments/notes/X21.md): does the time between known and questioned writing
+  (days to years) weaken detection? ASF train authors only, names and projects masked.
+
+## 2026-11-29: workspace saves cases, reads the kind of writing, has its own report and an assistant (F3, F4, F5, A2)
+Four parallel agents, merged into PR #3; 637 Python tests and 20 browser tests pass.
+- **F4, kind of writing:** an added file's kind of writing now comes from the deployed register
+  gate (a small text classifier in the profile, no model download). Under 5 messages it says
+  "unknown" and the card shows "guessed from the format" instead. docs/notes/F4.md.
+- **F5, workspace report:** Compare opens a report page in the workspace's style. Inconclusive
+  looks clearly different from a decision and lists its reasons in plain words. Every number comes
+  from the report; missing ones say "unavailable". docs/notes/F5.md.
+- **F3, saved cases:** cases are kept on this computer (data/cases/, gitignored) with their files and
+  choices, deleted after 7 to 365 days (30 by default) or on request. The audit trail holds ids and hashes only,
+  never names, notes or text. docs/notes/F3.md.
+- **A2, assistant panel:** type a request; the local assistant proposes the two sides, the usual
+  checks run, and you approve, edit or reject. It sends only file and account names. The scope
+  guard ("who wrote this?") now refuses even when the assistant is off. docs/notes/A2.md.
+- Not done: audit events for assistant proposals (F8), notes UI, and "Back to the case" from the
+  report reopening the saved case. New screens await the owner's visual OK.
+
+## 2026-11-29: the workspace runs real comparisons (F4, F5); web UI was using the mock model
+- **Bug found and fixed:** the web app never told the API which model to use, and the API's
+  default is the mock. So comparisons made in the browser were scored by the word-overlap
+  placeholder even with LUAR loaded. (The acceptance checks call the API directly with `luar`, so
+  the validated results are unaffected.) The web client now picks the calibrated profile; a test
+  pins it.
+- New `GET /v1/models/{profile}/rules`: the deployed profile's size and register rules. The
+  workspace now reads them instead of a hard-coded copy.
+- Compare in the workspace sends the two uploaded files to the real pipeline and opens the report.
+  Checked end to end in a browser with the deployed profile and synthetic files.
+- 609 tests and 9 browser tests pass.
+
+---
+
+## 2026-11-29: Phase 2 plan written (`TASKS.md`), W6 split with leakage guard
+- Phase 1 stands at 16½ of 21 tasks. Phase 2 adds what's happened since and what's next:
+  calibration coverage (W5 done, W6 email, the deferred rename), red team (X20), the case
+  workspace (F1–F9) and the local case-preparation agent (A1–A8), with the order to do them in.
+- The agent stays local (Qwen2.5-7B on this Mac, no paid API). It only proposes, code checks,
+  you approve, and it never sees message text by default. CLAUDE.md now says this agent is
+  in scope; the separate "ML Audit Lab" is still out.
+- W6 split: your choice (34/33/33), built: 290 / 287 / 290 authors. A new guard found 65 people
+  writing from two or more addresses (same display name) and keeps each in one split; every
+  project is spread over the splits. Earlier splits are unchanged (tested).
+
+---
+
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
+## 2026-11-29: the workspace reads real files
+- "Add files" in the case workspace now sends each file to the local API, which returns counts only
+  (never text). The card shows the real accounts, message counts, date span, what was left out
+  and the file's SHA-256.
+- The API now reads WhatsApp, Discord, Telegram and email (.mbox/.eml) files as well as the two
+  plain chat formats, for both previews and comparisons. Email is read in memory and tested to
+  match reading the file from disk exactly.
+- 602 tests and 8 browser tests pass. Notes: `docs/notes/web-workspace-mock.md`.
+
+---
+
+## 2026-11-29: renamed to Ryuzaki
+- Every visible use of the old working name "TextStyle" now says Ryuzaki: README, CLAUDE.md, docs,
+  web UI, API title, infra names and the published pages.
+- Kept on purpose: internal package names (`textstyle_core`, `textstyle_eval`, `textstyle_api`),
+  `TEXTSTYLE_*` settings and the session cookie. The deployed profile is a pickle that refers to
+  `textstyle_core` modules, and run manifests record `textstyle-core` parser versions, so renaming
+  those would break the sealed-tested profile and the provenance of committed runs.
+- Planned for the next profile rebuild (your call): `docs/backlog/rename-identifiers.md`.
+
+---
+
+## 2026-11-29: frontend first, case workspace mock (`docs/notes/web-workspace-mock.md`)
+- Your direction: frontend first, agentic work later. First screen of the case workspace built as
+  a clickable mock on a synthetic case: a pool of evidence files, each saying what it can be used
+  for, and a question bar that checks the deployed size and register rules before Compare.
+- Three blind reviewers (visual, examiner usability, accessibility) looked at it in a real browser;
+  their fixes are in. Biggest one: the page no longer opens with two accounts pre-paired.
+- In the web app at `/mock/workspace` and as a private artifact. Playwright's Chromium installed
+  (your OK). X20 forgery generation still running in the background.
+
+---
+
+## 2026-11-29: bug in the adopted profile, found and fixed the same day (`docs/notes/W5.md`)
+- A dry run of the forgery experiment through the real API crashed at the AI-text check. The
+  profile builder had picked an old-format thresholds file because it chose files by date,
+  and a git checkout had reset all the dates.
+- The sealed-test results stand: those tests never run the AI check. But a real case would have
+  failed, so the adopted profile `db84891f` is replaced by `profile-luar-2c424d74`. It's identical
+  except for the corrected AI-check thresholds (the same ones as the W4-A profile).
+- Guards added: builder inputs pinned by name, shape checked at build time, and the API refuses a
+  bad profile at startup. A live API check on 12 cases gave no errors and the exact validated LRs.
+- Also fixed: type errors in the X20 script that would have failed CI on PR #2.
+
+---
+
+## 2026-11-29: plain-language findings page; architecture page updated
+- `docs/findings.html` (also a private artifact): the whole project explained for
+  non-specialists, covering how it works, the sealed-test results, where it breaks, and the
+  safeguards. Every number comes from a listed result file.
+- Architecture artifact updated for W5 (profile db84891f, IRC band, both sealed tests).
+- PR #2 (W5 branch → main) opened.
+
+---
+
+## 2026-11-29: W5 done, IRC with 100+ known messages adopted (`docs/notes/W5.md`)
+- Second sealed pass on the same fresh nicks (your approval, declared before running): the
+  100-known same-author pairs drawn as 100 known + 10 questioned from separate messages.
+- Predeclared test passed, narrowly: 100 × 10 found 93.3% vs 88.8% at 25 × 10 (difference
+  +4.4 points, CI +0.2 to +9.6). Safety passed: false "same author" ≤ 3.5% everywhere.
+- In practice: with 100+ known and 10+ questioned IRC messages, the report now says "same
+  author" for 92% of true pairs (was 63%), at 3.5% false (was 0.8%). Both are within the 5% target.
+- Deployed profile is now `profile-luar-db84891f` (other genres unchanged). README, model card,
+  validation report and run instructions updated.
+- Fixed along the way: the runner marked every run "dirty" because it counted its own output
+  folder; it now ignores `artifacts/`. Reports no longer say "the sealed test has not been run".
+
+---
+
+## 2026-11-28: W5 sealed test, safety passes but the main question couldn't be answered (`docs/notes/W5.md`)
+- Ran once on the frozen profile with 1,959 IRC nicks never used before.
+- Safety passes everywhere: false "same author" is at most 3.5% in every condition, including
+  the new 100-known band.
+- My design error: building a same-author pair with 100 known messages needs 200 lines from
+  that person, and the fresh pool only has nicks with 110–199 lines. So there are no
+  same-author pairs at 100 known, and the predeclared "does 100 beat 25?" test can't be computed.
+- By the rule, the band is not adopted. Today's route on fresh nicks: 77.4% caught at 5% false
+  matches (CI 74.7–80.2%).
+
+---
+
+## 2026-11-27: W5 wired in; candidate profile ready for your freeze decision
+- Your choice: IRC cases with at least 100 known and 10 questioned messages use the new
+  100-known calibration; every other case is scored exactly as before.
+- Candidate profile `profile-luar-db84891f`: thresholds for all four genres are identical to the
+  frozen one. It adds the IRC band and switches on the X18 topic warning.
+- The sealed-test scripts now pick the calibration exactly as the API does (one shared function).
+  Re-running them with the old profile reproduces the committed W4-A reports exactly.
+
+---
+
+## 2026-11-27: W5 second look, a separate calibration for 100 known messages (`docs/notes/W5.md`)
+- Your choice: keep today's calibration for up to 25 known messages and calibrate 100-known
+  cases on their own. Same authors in each half as before; flagged as a second look.
+- 100 known × 10 questioned: 94% of same-author pairs get "same author" at 1.7% false
+  (deployed 25 × 10: 71% at 1.1%). × 25 and × 100 also pass.
+- 100 × 5 just misses the 5% rule (9/177 = 5.1% false "same author"), so not adopted as is.
+
+---
+
+## 2026-11-26 (late): W5 validation check fails as fitted (`docs/notes/W5.md`)
+- Calibrating IRC with the larger known sizes (100 and 250 messages) gives excellent
+  100-known cells (false "same author" at most 2.3%, Cllr down to 0.04).
+- But two cells break the predeclared 5% rule: 25 known × 5 questioned now gives 6.2% false
+  "same author" (the deployed calibration gives 0.5%), and 250 × 5 gives 8.3% false "different
+  author" (only 48 same-author pairs).
+- Not adopted. The deployed profile is unchanged. Waiting on your decision about what to try next.
+
+---
+
+## 2026-11-26 (late): W5 IRC training run finished
+- The larger-known-sizes training run is done (`artifacts/runs/w5_ubuntu_big_train-15213ce8-f54d1e29`,
+  774 nicks). On the training split, length-matched AUC rises from 0.969 (25 known × 10
+  questioned) to about 0.98 (100 × 10), in line with X17. Training split only: no decision.
+- The validation run is still going; the calibration command is written into `docs/notes/W5.md`.
+
+---
+
+## 2026-11-26: ASF download widened (your approval)
+- User lists turned out to be mostly one-time askers, so the download now also takes each
+  project's dev@ list and covers 2015–2019 (16 lists × 60 months).
+- Same polite rate and privacy rules. Many hours; resumable.
+
+---
+
+## 2026-11-26: fresh-clone check (W4-B), two gaps fixed
+- A fresh clone of the repo passes `make check` (588 tests) and the smoke benchmark verifies.
+- Gap 1: the README never said to run `npm ci` in `apps/web` (or that Node 22 is needed), so
+  `make check` would fail on a new machine. Fixed.
+- Gap 2: committed runs couldn't be verified on a fresh clone, because prediction files stay
+  local (limited-licence derived data) and the verifier crashed. It now reports PARTIAL: every
+  other file is checked against its checksum and the predictions' recorded hash is printed.
+
+---
+
+## 2026-11-26: new email source approved: Apache public mailing lists (`docs/dataset_cards/asf_mailing_lists.md`)
+- You approved it; no paid sources for now.
+- The ASF explicitly allows research on its public list archives.
+- Downloading 8 user lists for 2017–2018, rate-limited.
+- The adapter drops bots and code dumps, strips quotes and signatures, and uses the project
+  as the "topic", so same-project different people (the hardest case) get tested.
+- The plan and acceptance criteria were written before any results: `docs/notes/W6.md`.
+
+---
+
+## 2026-11-26: tried to give email more calibration authors without new data, and it didn't work (`experiments/notes/X19.md`)
+- Moving the 42 Enron *training* authors into calibration (23 → 65 authors) brings email
+  SUPPORTS back.
+- But it also brings back 12% false matches at 10 known / 5 questioned, the problem the
+  strict rule fixed. Not adopted. Email still needs more authors from a new source.
+
+---
+
+## 2026-11-26: a topic warning, tested before shipping (`experiments/notes/X18.md`)
+- **Forum:** when the two sides share unusually many content words, different people are
+  wrongly matched 14% of the time, against 3% otherwise (validation, held-out half).
+- **IRC:** a weak effect. **Email and SMS:** can't be measured (no false matches at all).
+- The warning also fires on many true matches, since people write about the same things. So
+  it's a caution about the relevant population ("if the alternative writers share the
+  subject, the risk is higher"), not a verdict.
+- It will go into the next profile rebuild, so the sealed-tested profile stays as it is.
+- PR #1 merged into main; new work is on branch `w5-larger-known-sizes`.
 
 ---
 

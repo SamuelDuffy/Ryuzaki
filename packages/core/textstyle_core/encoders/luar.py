@@ -9,7 +9,7 @@ weights into a stock `transformers.RobertaModel` plus a linear head:
     per episode:   self-attention softmax(X X^T / sqrt(768)) X over the E documents
                    -> max over E -> Linear(768, 512)
 
-Mapping to TextStyle: each message in a window is one LUAR document (32 tokens).
+Mapping to Ryuzaki: each message in a window is one LUAR document (32 tokens).
 LUAR was trained on episodes of 1-16 documents and evaluated at 16 (Rivera-Soto et al.
 2021 §2; docs/references/luar.md). A window with more than MAX_DOCS_PER_EPISODE messages
 is split into ceil(n/16) balanced contiguous sub-episodes. Each is encoded, and the

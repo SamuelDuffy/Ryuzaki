@@ -1,0 +1,27 @@
+{
+ "bootstrap": {
+  "ci_level": 0.95,
+  "n_resamples": 200,
+  "seed": 0
+ },
+ "comparators": [
+  {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  }
+ ],
+ "dataset_config": "packages/eval/textstyle_eval/datasets/configs/ubuntu_irc_big.yaml",
+ "eval_split": "val",
+ "fit_dataset_config": null,
+ "hypothesis_id": "W5",
+ "max_fprs": [
+  0.05,
+  0.01
+ ],
+ "run_category": "VALIDATE",
+ "run_name": "w5_ubuntu_big_val"
+}

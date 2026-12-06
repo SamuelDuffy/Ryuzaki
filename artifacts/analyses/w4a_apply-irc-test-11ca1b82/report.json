@@ -1,0 +1,1168 @@
+{
+ "bands": [
+  {
+   "inconsistent_log10_lr": -1.2179162443072904,
+   "min_known": 100,
+   "min_questioned": 10,
+   "n_gated_pairs": 11754,
+   "population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+   "support_log10_lr": 0.4371016178402976
+  }
+ ],
+ "calibration_population": "ubuntu_irc val calibration-half nicks",
+ "cllr_all_gated": 0.37731204623279546,
+ "conditions": [
+  {
+   "condition": "10x5",
+   "this_run": {
+    "cllr": 0.5799491668799904,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.38969349831293615,
+      "ci_upper": 0.4462137515366289,
+      "denominator": 3918,
+      "numerator": 1638,
+      "value": 0.41807044410413474
+     },
+     "inconsistent": {
+      "ci_lower": 0.5397710945663532,
+      "ci_upper": 0.5971358295846684,
+      "denominator": 3918,
+      "numerator": 2226,
+      "value": 0.5681470137825421
+     },
+     "misleading_lr": {
+      "ci_lower": 0.13251405431215763,
+      "ci_upper": 0.17199854631466294,
+      "denominator": 3918,
+      "numerator": 594,
+      "value": 0.15160796324655437
+     },
+     "n_authors": 1959,
+     "n_pairs": 3918,
+     "supports": {
+      "ci_lower": 0.00754953331629325,
+      "ci_upper": 0.020579937027525995,
+      "denominator": 3918,
+      "numerator": 54,
+      "value": 0.013782542113323124
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.55895865237366,
+      "ci_upper": 0.6028586013272078,
+      "denominator": 1959,
+      "numerator": 1138,
+      "value": 0.5809086268504339
+     },
+     "inconsistent": {
+      "ci_lower": 0.037251148545176124,
+      "ci_upper": 0.05615109749872384,
+      "denominator": 1959,
+      "numerator": 91,
+      "value": 0.046452271567126086
+     },
+     "misleading_lr": {
+      "ci_lower": 0.19652884124553344,
+      "ci_upper": 0.2322741194486983,
+      "denominator": 1959,
+      "numerator": 418,
+      "value": 0.2133741704951506
+     },
+     "n_authors": 1959,
+     "n_pairs": 1959,
+     "supports": {
+      "ci_lower": 0.35222052067381315,
+      "ci_upper": 0.3946018376722818,
+      "denominator": 1959,
+      "numerator": 730,
+      "value": 0.37263910158244
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.6374054162651804,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.41919116312828886,
+      "ci_upper": 0.6392822948887906,
+      "denominator": 195,
+      "numerator": 103,
+      "value": 0.5282051282051282
+     },
+     "inconsistent": {
+      "ci_lower": 0.346525133282559,
+      "ci_upper": 0.5685412401491994,
+      "denominator": 195,
+      "numerator": 89,
+      "value": 0.4564102564102564
+     },
+     "misleading_lr": {
+      "ci_lower": 0.1016022421889845,
+      "ci_upper": 0.29842931937172773,
+      "denominator": 195,
+      "numerator": 37,
+      "value": 0.18974358974358974
+     },
+     "n_authors": 175,
+     "n_pairs": 195,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.06091370558375635,
+      "denominator": 195,
+      "numerator": 3,
+      "value": 0.015384615384615385
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.47643979057591623,
+      "ci_upper": 0.6178010471204188,
+      "denominator": 191,
+      "numerator": 104,
+      "value": 0.5445026178010471
+     },
+     "inconsistent": {
+      "ci_lower": 0.041884816753926704,
+      "ci_upper": 0.1099476439790576,
+      "denominator": 191,
+      "numerator": 14,
+      "value": 0.07329842931937172
+     },
+     "misleading_lr": {
+      "ci_lower": 0.13612565445026178,
+      "ci_upper": 0.24607329842931938,
+      "denominator": 191,
+      "numerator": 36,
+      "value": 0.18848167539267016
+     },
+     "n_authors": 191,
+     "n_pairs": 191,
+     "supports": {
+      "ci_lower": 0.31413612565445026,
+      "ci_upper": 0.4451570680628271,
+      "denominator": 191,
+      "numerator": 73,
+      "value": 0.38219895287958117
+     }
+    }
+   }
+  },
+  {
+   "condition": "10x10",
+   "this_run": {
+    "cllr": 0.4565314410029774,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.2705491817741232,
+      "ci_upper": 0.32318992168222677,
+      "denominator": 3918,
+      "numerator": 1168,
+      "value": 0.29811128126595204
+     },
+     "inconsistent": {
+      "ci_lower": 0.666912065368135,
+      "ci_upper": 0.721656859261891,
+      "denominator": 3918,
+      "numerator": 2715,
+      "value": 0.6929555895865237
+     },
+     "misleading_lr": {
+      "ci_lower": 0.07811838611667428,
+      "ci_upper": 0.11139500869199963,
+      "denominator": 3918,
+      "numerator": 369,
+      "value": 0.09418070444104135
+     },
+     "n_authors": 1959,
+     "n_pairs": 3918,
+     "supports": {
+      "ci_lower": 0.004510096337815508,
+      "ci_upper": 0.013958961289310526,
+      "denominator": 3918,
+      "numerator": 35,
+      "value": 0.008933129147524248
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.48697039305768247,
+      "ci_upper": 0.530895865237366,
+      "denominator": 1959,
+      "numerator": 996,
+      "value": 0.5084226646248086
+     },
+     "inconsistent": {
+      "ci_lower": 0.026544155181214904,
+      "ci_upper": 0.042368555385400714,
+      "denominator": 1959,
+      "numerator": 67,
+      "value": 0.034201123021949976
+     },
+     "misleading_lr": {
+      "ci_lower": 0.15109749872383868,
+      "ci_upper": 0.183256763654926,
+      "denominator": 1959,
+      "numerator": 326,
+      "value": 0.16641143440530884
+     },
+     "n_authors": 1959,
+     "n_pairs": 1959,
+     "supports": {
+      "ci_lower": 0.43440530883103623,
+      "ci_upper": 0.47881572230729963,
+      "denominator": 1959,
+      "numerator": 896,
+      "value": 0.45737621235324144
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.4692308194976038,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.24284241531664214,
+      "ci_upper": 0.4638569742889082,
+      "denominator": 195,
+      "numerator": 69,
+      "value": 0.35384615384615387
+     },
+     "inconsistent": {
+      "ci_lower": 0.5041672601243887,
+      "ci_upper": 0.7378121370499419,
+      "denominator": 195,
+      "numerator": 122,
+      "value": 0.6256410256410256
+     },
+     "misleading_lr": {
+      "ci_lower": 0.04875145180023232,
+      "ci_upper": 0.21164477285166938,
+      "denominator": 195,
+      "numerator": 23,
+      "value": 0.11794871794871795
+     },
+     "n_authors": 175,
+     "n_pairs": 195,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.06535163060198952,
+      "denominator": 195,
+      "numerator": 4,
+      "value": 0.020512820512820513
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.387434554973822,
+      "ci_upper": 0.5287958115183246,
+      "denominator": 191,
+      "numerator": 88,
+      "value": 0.4607329842931937
+     },
+     "inconsistent": {
+      "ci_lower": 0.010471204188481676,
+      "ci_upper": 0.05759162303664921,
+      "denominator": 191,
+      "numerator": 6,
+      "value": 0.031413612565445025
+     },
+     "misleading_lr": {
+      "ci_lower": 0.09424083769633508,
+      "ci_upper": 0.193717277486911,
+      "denominator": 191,
+      "numerator": 27,
+      "value": 0.14136125654450263
+     },
+     "n_authors": 191,
+     "n_pairs": 191,
+     "supports": {
+      "ci_lower": 0.4397905759162304,
+      "ci_upper": 0.5760471204188481,
+      "denominator": 191,
+      "numerator": 97,
+      "value": 0.5078534031413613
+     }
+    }
+   }
+  },
+  {
+   "condition": "25x5",
+   "this_run": {
+    "cllr": 0.48697955058557185,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.37770700458515777,
+      "ci_upper": 0.4325432231843857,
+      "denominator": 3917,
+      "numerator": 1582,
+      "value": 0.40388052080673986
+     },
+     "inconsistent": {
+      "ci_lower": 0.5543148125502902,
+      "ci_upper": 0.6085243372943326,
+      "denominator": 3917,
+      "numerator": 2285,
+      "value": 0.583354608118458
+     },
+     "misleading_lr": {
+      "ci_lower": 0.11707005957404865,
+      "ci_upper": 0.15556328496515057,
+      "denominator": 3917,
+      "numerator": 532,
+      "value": 0.13581822823589482
+     },
+     "n_authors": 1959,
+     "n_pairs": 3917,
+     "supports": {
+      "ci_lower": 0.007377673932826739,
+      "ci_upper": 0.0191274250345543,
+      "denominator": 3917,
+      "numerator": 50,
+      "value": 0.012764871074802144
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.573238897396631,
+      "ci_upper": 0.6176620724859623,
+      "denominator": 1959,
+      "numerator": 1165,
+      "value": 0.5946911689637571
+     },
+     "inconsistent": {
+      "ci_lower": 0.008677896886166412,
+      "ci_upper": 0.018899948953547716,
+      "denominator": 1959,
+      "numerator": 27,
+      "value": 0.013782542113323124
+     },
+     "misleading_lr": {
+      "ci_lower": 0.12760336906584993,
+      "ci_upper": 0.15722307299642674,
+      "denominator": 1959,
+      "numerator": 279,
+      "value": 0.14241960183767227
+     },
+     "n_authors": 1959,
+     "n_pairs": 1959,
+     "supports": {
+      "ci_lower": 0.36905308831036243,
+      "ci_upper": 0.41297856049004594,
+      "denominator": 1959,
+      "numerator": 767,
+      "value": 0.39152628892291985
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.48113399862893114,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.25403910823265663,
+      "ci_upper": 0.531839806455803,
+      "denominator": 183,
+      "numerator": 71,
+      "value": 0.3879781420765027
+     },
+     "inconsistent": {
+      "ci_lower": 0.4610677521361771,
+      "ci_upper": 0.7417677448337826,
+      "denominator": 183,
+      "numerator": 111,
+      "value": 0.6065573770491803
+     },
+     "misleading_lr": {
+      "ci_lower": 0.08651785714285716,
+      "ci_upper": 0.2741160261058738,
+      "denominator": 183,
+      "numerator": 31,
+      "value": 0.16939890710382513
+     },
+     "n_authors": 171,
+     "n_pairs": 183,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.031254090314136125,
+      "denominator": 183,
+      "numerator": 1,
+      "value": 0.00546448087431694
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.4973821989528796,
+      "ci_upper": 0.6335078534031413,
+      "denominator": 191,
+      "numerator": 109,
+      "value": 0.5706806282722513
+     },
+     "inconsistent": {
+      "ci_lower": 0.010340314136125774,
+      "ci_upper": 0.05235602094240838,
+      "denominator": 191,
+      "numerator": 5,
+      "value": 0.02617801047120419
+     },
+     "misleading_lr": {
+      "ci_lower": 0.06282722513089005,
+      "ci_upper": 0.14659685863874344,
+      "denominator": 191,
+      "numerator": 19,
+      "value": 0.09947643979057591
+     },
+     "n_authors": 191,
+     "n_pairs": 191,
+     "supports": {
+      "ci_lower": 0.3403141361256545,
+      "ci_upper": 0.47643979057591623,
+      "denominator": 191,
+      "numerator": 77,
+      "value": 0.4031413612565445
+     }
+    }
+   }
+  },
+  {
+   "condition": "25x10",
+   "this_run": {
+    "cllr": 0.3338154231683085,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.31723742025753554,
+      "ci_upper": 0.37140742509827634,
+      "denominator": 3917,
+      "numerator": 1343,
+      "value": 0.3428644370691856
+     },
+     "inconsistent": {
+      "ci_lower": 0.6197324145020056,
+      "ci_upper": 0.6755919167535842,
+      "denominator": 3917,
+      "numerator": 2543,
+      "value": 0.6492213428644371
+     },
+     "misleading_lr": {
+      "ci_lower": 0.09000951718064178,
+      "ci_upper": 0.1239709493553206,
+      "denominator": 3917,
+      "numerator": 417,
+      "value": 0.10645902476384989
+     },
+     "n_authors": 1959,
+     "n_pairs": 3917,
+     "supports": {
+      "ci_lower": 0.003772380655878296,
+      "ci_upper": 0.01360460116711368,
+      "denominator": 3917,
+      "numerator": 31,
+      "value": 0.00791422006637733
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.34199846860643185,
+      "ci_upper": 0.38489025012761613,
+      "denominator": 1959,
+      "numerator": 711,
+      "value": 0.36294027565084225
+     },
+     "inconsistent": {
+      "ci_lower": 0.0010209290454313426,
+      "ci_upper": 0.006636038795303726,
+      "denominator": 1959,
+      "numerator": 7,
+      "value": 0.0035732516590096988
+     },
+     "misleading_lr": {
+      "ci_lower": 0.03777437468095967,
+      "ci_upper": 0.05666156202143951,
+      "denominator": 1959,
+      "numerator": 91,
+      "value": 0.046452271567126086
+     },
+     "n_authors": 1959,
+     "n_pairs": 1959,
+     "supports": {
+      "ci_lower": 0.6110260336906586,
+      "ci_upper": 0.6544282797345584,
+      "denominator": 1959,
+      "numerator": 1241,
+      "value": 0.633486472690148
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.3245558732944256,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.1748592731582066,
+      "ci_upper": 0.4278784648187633,
+      "denominator": 183,
+      "numerator": 54,
+      "value": 0.29508196721311475
+     },
+     "inconsistent": {
+      "ci_lower": 0.5603270878372969,
+      "ci_upper": 0.8154142011834319,
+      "denominator": 183,
+      "numerator": 127,
+      "value": 0.6939890710382514
+     },
+     "misleading_lr": {
+      "ci_lower": 0.04021423694093549,
+      "ci_upper": 0.1879725736798241,
+      "denominator": 183,
+      "numerator": 19,
+      "value": 0.10382513661202186
+     },
+     "n_authors": 171,
+     "n_pairs": 183,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.04717399799039857,
+      "denominator": 183,
+      "numerator": 2,
+      "value": 0.01092896174863388
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.21465968586387435,
+      "ci_upper": 0.34554973821989526,
+      "denominator": 191,
+      "numerator": 53,
+      "value": 0.2774869109947644
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.02617801047120419,
+      "denominator": 191,
+      "numerator": 2,
+      "value": 0.010471204188481676
+     },
+     "misleading_lr": {
+      "ci_lower": 0.010471204188481676,
+      "ci_upper": 0.06282722513089005,
+      "denominator": 191,
+      "numerator": 7,
+      "value": 0.03664921465968586
+     },
+     "n_authors": 191,
+     "n_pairs": 191,
+     "supports": {
+      "ci_lower": 0.6492146596858639,
+      "ci_upper": 0.774869109947644,
+      "denominator": 191,
+      "numerator": 136,
+      "value": 0.7120418848167539
+     }
+    }
+   }
+  },
+  {
+   "condition": "25x25",
+   "this_run": {
+    "cllr": 0.26311422047018385,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.3107164089778334,
+      "ci_upper": 0.3673455030102944,
+      "denominator": 3917,
+      "numerator": 1326,
+      "value": 0.33852438090375286
+     },
+     "inconsistent": {
+      "ci_lower": 0.6146679415002325,
+      "ci_upper": 0.6720388876698267,
+      "denominator": 3917,
+      "numerator": 2525,
+      "value": 0.6446259892775082
+     },
+     "misleading_lr": {
+      "ci_lower": 0.11943354747496719,
+      "ci_upper": 0.15949716116355692,
+      "denominator": 3917,
+      "numerator": 537,
+      "value": 0.13709471534337503
+     },
+     "n_authors": 1959,
+     "n_pairs": 3917,
+     "supports": {
+      "ci_lower": 0.010362530706581843,
+      "ci_upper": 0.025115898848072395,
+      "denominator": 3917,
+      "numerator": 66,
+      "value": 0.01684962981873883
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.07146503318019398,
+      "ci_upper": 0.09495916283818273,
+      "denominator": 1959,
+      "numerator": 163,
+      "value": 0.08320571720265442
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.0018812702784500868,
+      "denominator": 1959,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0005104645227156713,
+      "ci_upper": 0.005104645227156712,
+      "denominator": 1959,
+      "numerator": 5,
+      "value": 0.002552322613578356
+     },
+     "n_authors": 1959,
+     "n_pairs": 1959,
+     "supports": {
+      "ci_lower": 0.9050408371618173,
+      "ci_upper": 0.9285349668198061,
+      "denominator": 1959,
+      "numerator": 1796,
+      "value": 0.9167942827973455
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.258429756158888,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.18084367612293145,
+      "ci_upper": 0.44099835586408476,
+      "denominator": 183,
+      "numerator": 55,
+      "value": 0.3005464480874317
+     },
+     "inconsistent": {
+      "ci_lower": 0.5272558027079304,
+      "ci_upper": 0.7981019658821382,
+      "denominator": 183,
+      "numerator": 123,
+      "value": 0.6721311475409836
+     },
+     "misleading_lr": {
+      "ci_lower": 0.07565159987573783,
+      "ci_upper": 0.2613844235033259,
+      "denominator": 183,
+      "numerator": 29,
+      "value": 0.15846994535519127
+     },
+     "n_authors": 171,
+     "n_pairs": 183,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.0774204906860518,
+      "denominator": 183,
+      "numerator": 5,
+      "value": 0.0273224043715847
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.015706806282722512,
+      "ci_upper": 0.07329842931937172,
+      "denominator": 191,
+      "numerator": 8,
+      "value": 0.041884816753926704
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.019128194175846325,
+      "denominator": 191,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.019128194175846325,
+      "denominator": 191,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 191,
+     "n_pairs": 191,
+     "supports": {
+      "ci_lower": 0.9267015706806283,
+      "ci_upper": 0.9842931937172775,
+      "denominator": 191,
+      "numerator": 183,
+      "value": 0.9581151832460733
+     }
+    }
+   }
+  },
+  {
+   "calibration_band": "ubuntu_irc val calibration-half nicks (100 known messages)",
+   "condition": "100x10",
+   "this_run": {
+    "cllr": null,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.19623931845558343,
+      "ci_upper": 0.24161341412316348,
+      "denominator": 3918,
+      "numerator": 852,
+      "value": 0.21745788667687596
+     },
+     "inconsistent": {
+      "ci_lower": 0.721480049127803,
+      "ci_upper": 0.7734673912576608,
+      "denominator": 3918,
+      "numerator": 2929,
+      "value": 0.7475752935171006
+     },
+     "misleading_lr": {
+      "ci_lower": 0.05837932220919535,
+      "ci_upper": 0.08879771100666087,
+      "denominator": 3918,
+      "numerator": 286,
+      "value": 0.07299642674834099
+     },
+     "n_authors": 1959,
+     "n_pairs": 3918,
+     "supports": {
+      "ci_lower": 0.025386993014022214,
+      "ci_upper": 0.0453175310562798,
+      "denominator": 3918,
+      "numerator": 137,
+      "value": 0.03496681980602348
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "inconsistent": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "misleading_lr": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "n_authors": 0,
+     "n_pairs": 0,
+     "supports": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.1327157738463926,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.10225601604278077,
+      "ci_upper": 0.2995187373443178,
+      "denominator": 177,
+      "numerator": 34,
+      "value": 0.192090395480226
+     },
+     "inconsistent": {
+      "ci_lower": 0.6823461407684461,
+      "ci_upper": 0.8838830370858021,
+      "denominator": 177,
+      "numerator": 140,
+      "value": 0.7909604519774012
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.08512158054711244,
+      "denominator": 177,
+      "numerator": 5,
+      "value": 0.02824858757062147
+     },
+     "n_authors": 160,
+     "n_pairs": 177,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.06061529933481152,
+      "denominator": 177,
+      "numerator": 3,
+      "value": 0.01694915254237288
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.028901734104046242,
+      "ci_upper": 0.09248554913294797,
+      "denominator": 173,
+      "numerator": 10,
+      "value": 0.057803468208092484
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "misleading_lr": {
+      "ci_lower": 0.005780346820809248,
+      "ci_upper": 0.046242774566473986,
+      "denominator": 173,
+      "numerator": 4,
+      "value": 0.023121387283236993
+     },
+     "n_authors": 173,
+     "n_pairs": 173,
+     "supports": {
+      "ci_lower": 0.9075144508670521,
+      "ci_upper": 0.9710982658959537,
+      "denominator": 173,
+      "numerator": 163,
+      "value": 0.9421965317919075
+     }
+    }
+   }
+  },
+  {
+   "calibration_band": "ubuntu_irc val calibration-half nicks (100 known messages)",
+   "condition": "100x25",
+   "this_run": {
+    "cllr": null,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.19091309389440295,
+      "ci_upper": 0.2385291760963409,
+      "denominator": 3918,
+      "numerator": 841,
+      "value": 0.21465033180193976
+     },
+     "inconsistent": {
+      "ci_lower": 0.7314004531095273,
+      "ci_upper": 0.7825441493087608,
+      "denominator": 3918,
+      "numerator": 2965,
+      "value": 0.7567636549259826
+     },
+     "misleading_lr": {
+      "ci_lower": 0.05117827472489592,
+      "ci_upper": 0.08236329298652245,
+      "denominator": 3918,
+      "numerator": 258,
+      "value": 0.06584992343032159
+     },
+     "n_authors": 1959,
+     "n_pairs": 3918,
+     "supports": {
+      "ci_lower": 0.019432776992202017,
+      "ci_upper": 0.039144345368428486,
+      "denominator": 3918,
+      "numerator": 112,
+      "value": 0.02858601327207759
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "inconsistent": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "misleading_lr": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "n_authors": 0,
+     "n_pairs": 0,
+     "supports": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.10192127856919603,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.09150140056022409,
+      "ci_upper": 0.2886768015071432,
+      "denominator": 177,
+      "numerator": 32,
+      "value": 0.1807909604519774
+     },
+     "inconsistent": {
+      "ci_lower": 0.6666666666666666,
+      "ci_upper": 0.8811248073959939,
+      "denominator": 177,
+      "numerator": 139,
+      "value": 0.7853107344632768
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.10130993479094741,
+      "denominator": 177,
+      "numerator": 7,
+      "value": 0.03954802259887006
+     },
+     "n_authors": 160,
+     "n_pairs": 177,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.09358656074147631,
+      "denominator": 177,
+      "numerator": 6,
+      "value": 0.03389830508474576
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 173,
+     "n_pairs": 173,
+     "supports": {
+      "ci_lower": 0.9789027253493151,
+      "ci_upper": 1.0,
+      "denominator": 173,
+      "numerator": 173,
+      "value": 1.0
+     }
+    }
+   }
+  },
+  {
+   "calibration_band": "ubuntu_irc val calibration-half nicks (100 known messages)",
+   "condition": "100x100",
+   "this_run": {
+    "cllr": null,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.056064376456833286,
+      "ci_upper": 0.08570094232161267,
+      "denominator": 3918,
+      "numerator": 277,
+      "value": 0.07069933639612047
+     },
+     "inconsistent": {
+      "ci_lower": 0.9127285321466804,
+      "ci_upper": 0.9422885434064998,
+      "denominator": 3918,
+      "numerator": 3635,
+      "value": 0.9277692700357325
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0018074807783498175,
+      "ci_upper": 0.009990160336649453,
+      "denominator": 3918,
+      "numerator": 21,
+      "value": 0.005359877488514548
+     },
+     "n_authors": 1959,
+     "n_pairs": 3918,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.004048608613408997,
+      "denominator": 3918,
+      "numerator": 6,
+      "value": 0.0015313935681470138
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "inconsistent": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "misleading_lr": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     },
+     "n_authors": 0,
+     "n_pairs": 0,
+     "supports": {
+      "ci_lower": null,
+      "ci_upper": null,
+      "denominator": 0,
+      "numerator": 0,
+      "value": null
+     }
+    }
+   },
+   "validation_estimate": {
+    "cllr": 0.04060484235538612,
+    "different_author": {
+     "inconclusive": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.09090909090909091,
+      "denominator": 177,
+      "numerator": 6,
+      "value": 0.03389830508474576
+     },
+     "inconsistent": {
+      "ci_lower": 0.9006055900621118,
+      "ci_upper": 1.0,
+      "denominator": 177,
+      "numerator": 170,
+      "value": 0.96045197740113
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.0379746835443038,
+      "denominator": 177,
+      "numerator": 1,
+      "value": 0.005649717514124294
+     },
+     "n_authors": 160,
+     "n_pairs": 177,
+     "supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.0379746835443038,
+      "denominator": 177,
+      "numerator": 1,
+      "value": 0.005649717514124294
+     }
+    },
+    "same_author": {
+     "inconclusive": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "misleading_lr": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.021097274650684894,
+      "denominator": 173,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 173,
+     "n_pairs": 173,
+     "supports": {
+      "ci_lower": 0.9789027253493151,
+      "ci_upper": 1.0,
+      "denominator": 173,
+      "numerator": 173,
+      "value": 1.0
+     }
+    }
+   }
+  }
+ ],
+ "n_gated_authors": 1959,
+ "n_gated_pairs": 41136,
+ "primary": {
+  "metric": "TPR at FPR <= 5% of calibrated log10 LR",
+  "negatives": "negative_length_matched",
+  "tpr_at_fpr_0p01_exploratory": {
+   "ci": [
+    0.38034966819806026,
+    0.5274502297090352
+   ],
+   "n_authors": 1959,
+   "n_pairs": 25464,
+   "status": "ok",
+   "value": 0.4643185298621746,
+   "warnings": [
+    "achieved_fpr=0.00995596 (fp=156, n_neg=15669)"
+   ]
+  },
+  "tpr_at_fpr_0p05": {
+   "ci": [
+    0.7466054109239408,
+    0.8016360387953038
+   ],
+   "n_authors": 1959,
+   "n_pairs": 25464,
+   "status": "ok",
+   "value": 0.7739663093415008,
+   "warnings": [
+    "achieved_fpr=0.0499713 (fp=783, n_neg=15669)"
+   ]
+  }
+ },
+ "profile": "profile-luar-db84891f.pkl",
+ "register": "irc",
+ "roc_auc_all_gated": {
+  "ci": [
+   0.9587104502958983,
+   0.9659655759921699
+  ],
+  "n_authors": 1959,
+  "n_pairs": 41136,
+  "status": "ok",
+  "value": 0.962474606462571,
+  "warnings": []
+ },
+ "run": "w5_sealed_irc_fresh-46a9888b-a6d5c25c",
+ "run_category": "SEALED_TEST",
+ "split": "test",
+ "thresholds": {
+  "inconsistent_log10_lr": -0.631701047033698,
+  "min_questioned_messages": 5,
+  "support_log10_lr": 0.7205871580632868
+ }
+}

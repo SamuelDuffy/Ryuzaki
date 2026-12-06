@@ -1,0 +1,22 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 774,
+ "n_pairs": 25866,
+ "pair_manifest_shortfalls": {
+  "test:k100:positive_random": 21,
+  "test:k10:negative_length_matched": 1,
+  "test:k250:negative_length_matched": 119,
+  "test:k250:negative_random": 119,
+  "test:k250:positive_random": 293,
+  "train:k100:positive_random": 41,
+  "train:k250:negative_length_matched": 241,
+  "train:k250:negative_random": 241,
+  "train:k250:positive_random": 557,
+  "val:k100:positive_random": 17,
+  "val:k250:negative_length_matched": 120,
+  "val:k250:negative_random": 120,
+  "val:k250:positive_random": 270
+ },
+ "run_id": "w5_ubuntu_big_train-15213ce8-f54d1e29",
+ "split": "train"
+}

@@ -1,0 +1,733 @@
+{
+ "bootstrap": {
+  "B": 1000,
+  "method": "author-grouped vertex",
+  "seed": 0
+ },
+ "calibration_population": "asf_mailing_lists val calibration-half authors",
+ "cells": [
+  {
+   "cllr": 0.40872974068448314,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.010469840750436303,
+     "ci_upper": 0.06299389941122224,
+     "denominator": 534,
+     "numerator": 17,
+     "value": 0.031835205992509365
+    },
+    "n_authors": 157,
+    "n_pairs": 534
+   },
+   "known": 10,
+   "n_authors": 157,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 5,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.011299435028248588,
+     "ci_upper": 0.0449438202247191,
+     "denominator": 356,
+     "numerator": 10,
+     "value": 0.028089887640449437
+    },
+    "n_authors": 157,
+    "n_pairs": 356,
+    "true_supports": {
+     "ci_lower": 0.5777729885057471,
+     "ci_upper": 0.7017151233075435,
+     "denominator": 356,
+     "numerator": 228,
+     "value": 0.6404494382022472
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.5366477813749763,
+    "ci_upper": 0.8425716505524862,
+    "value": 0.75
+   }
+  },
+  {
+   "cllr": 0.30262882955555837,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.003430384877464226,
+     "ci_upper": 0.03962264150943396,
+     "denominator": 534,
+     "numerator": 9,
+     "value": 0.016853932584269662
+    },
+    "n_authors": 157,
+    "n_pairs": 534
+   },
+   "known": 10,
+   "n_authors": 157,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 10,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0026455026455026454,
+     "ci_upper": 0.023529411764705882,
+     "denominator": 356,
+     "numerator": 4,
+     "value": 0.011235955056179775
+    },
+    "n_authors": 157,
+    "n_pairs": 356,
+    "true_supports": {
+     "ci_lower": 0.6306818181818182,
+     "ci_upper": 0.754103044496487,
+     "denominator": 356,
+     "numerator": 247,
+     "value": 0.6938202247191011
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.7138514553476759,
+    "ci_upper": 0.9385037941027097,
+    "value": 0.8230337078651685
+   }
+  },
+  {
+   "cllr": 0.4510832166120272,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.024171532284600138,
+     "denominator": 515,
+     "numerator": 5,
+     "value": 0.009708737864077669
+    },
+    "n_authors": 157,
+    "n_pairs": 515
+   },
+   "known": 25,
+   "n_authors": 157,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 5,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.017241379310344827,
+     "ci_upper": 0.06357290308561493,
+     "denominator": 234,
+     "numerator": 9,
+     "value": 0.038461538461538464
+    },
+    "n_authors": 114,
+    "n_pairs": 234,
+    "true_supports": {
+     "ci_lower": 0.5126024159663866,
+     "ci_upper": 0.6709401709401709,
+     "denominator": 234,
+     "numerator": 139,
+     "value": 0.594017094017094
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.6220366035326665,
+    "ci_upper": 0.8319652796633179,
+    "value": 0.7008547008547008
+   }
+  },
+  {
+   "cllr": 0.16581228874400505,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.015245492371705957,
+     "denominator": 515,
+     "numerator": 2,
+     "value": 0.003883495145631068
+    },
+    "n_authors": 157,
+    "n_pairs": 515
+   },
+   "known": 25,
+   "n_authors": 157,
+   "negatives": "all",
+   "passes_false_supports_rule": true,
+   "questioned": 25,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.012711864406779662,
+     "denominator": 234,
+     "numerator": 1,
+     "value": 0.004273504273504274
+    },
+    "n_authors": 114,
+    "n_pairs": 234,
+    "true_supports": {
+     "ci_lower": 0.7499465811965812,
+     "ci_upper": 0.8717948717948718,
+     "denominator": 234,
+     "numerator": 190,
+     "value": 0.811965811965812
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.9564816464718461,
+    "ci_upper": 1.0,
+    "value": 0.9914529914529915
+   }
+  },
+  {
+   "cllr": 0.46717411654947805,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.005521875466626851,
+     "ci_upper": 0.11803355436851472,
+     "denominator": 170,
+     "numerator": 8,
+     "value": 0.047058823529411764
+    },
+    "n_authors": 146,
+    "n_pairs": 170
+   },
+   "known": 10,
+   "n_authors": 157,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 5,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.011299435028248588,
+     "ci_upper": 0.0449438202247191,
+     "denominator": 356,
+     "numerator": 10,
+     "value": 0.028089887640449437
+    },
+    "n_authors": 157,
+    "n_pairs": 356,
+    "true_supports": {
+     "ci_lower": 0.5777729885057471,
+     "ci_upper": 0.7017151233075435,
+     "denominator": 356,
+     "numerator": 228,
+     "value": 0.6404494382022472
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.39982620320855633,
+    "ci_upper": 0.8665004237820191,
+    "value": 0.6685393258426966
+   }
+  },
+  {
+   "cllr": 0.3539740280021758,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07648190045248868,
+     "denominator": 170,
+     "numerator": 4,
+     "value": 0.023529411764705882
+    },
+    "n_authors": 146,
+    "n_pairs": 170
+   },
+   "known": 10,
+   "n_authors": 157,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 10,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0026455026455026454,
+     "ci_upper": 0.023529411764705882,
+     "denominator": 356,
+     "numerator": 4,
+     "value": 0.011235955056179775
+    },
+    "n_authors": 157,
+    "n_pairs": 356,
+    "true_supports": {
+     "ci_lower": 0.6306818181818182,
+     "ci_upper": 0.754103044496487,
+     "denominator": 356,
+     "numerator": 247,
+     "value": 0.6938202247191011
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.4387738095238096,
+    "ci_upper": 0.9371758358803371,
+    "value": 0.7528089887640449
+   }
+  },
+  {
+   "cllr": 0.48529046821755706,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.05682177790563866,
+     "denominator": 159,
+     "numerator": 2,
+     "value": 0.012578616352201259
+    },
+    "n_authors": 139,
+    "n_pairs": 159
+   },
+   "known": 25,
+   "n_authors": 153,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 5,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.017241379310344827,
+     "ci_upper": 0.06357290308561493,
+     "denominator": 234,
+     "numerator": 9,
+     "value": 0.038461538461538464
+    },
+    "n_authors": 114,
+    "n_pairs": 234,
+    "true_supports": {
+     "ci_lower": 0.5126024159663866,
+     "ci_upper": 0.6709401709401709,
+     "denominator": 234,
+     "numerator": 139,
+     "value": 0.594017094017094
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.5545882697341232,
+    "ci_upper": 0.8421111901375059,
+    "value": 0.6752136752136753
+   }
+  },
+  {
+   "cllr": 0.17530300653270825,
+   "different_author": {
+    "false_supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.026189644434205572,
+     "denominator": 159,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 139,
+    "n_pairs": 159
+   },
+   "known": 25,
+   "n_authors": 153,
+   "negatives": "negative_same_topic",
+   "passes_false_supports_rule": true,
+   "questioned": 25,
+   "same_author": {
+    "false_inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.012711864406779662,
+     "denominator": 234,
+     "numerator": 1,
+     "value": 0.004273504273504274
+    },
+    "n_authors": 114,
+    "n_pairs": 234,
+    "true_supports": {
+     "ci_lower": 0.7499465811965812,
+     "ci_upper": 0.8717948717948718,
+     "denominator": 234,
+     "numerator": 190,
+     "value": 0.811965811965812
+    }
+   },
+   "tpr_at_fpr_0_05": {
+    "ci_lower": 0.9285409035409036,
+    "ci_upper": 1.0,
+    "value": 0.9829059829059829
+   }
+  }
+ ],
+ "comparison": {
+  "cells": [
+   {
+    "cllr": 0.5115474412244216,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.016130664751208043,
+      "denominator": 534,
+      "numerator": 2,
+      "value": 0.003745318352059925
+     },
+     "n_authors": 157,
+     "n_pairs": 534
+    },
+    "known": 10,
+    "n_authors": 157,
+    "negatives": "all",
+    "passes_false_supports_rule": true,
+    "questioned": 5,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 356,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 356,
+     "true_supports": {
+      "ci_lower": 0.2017246506095748,
+      "ci_upper": 0.307909604519774,
+      "denominator": 356,
+      "numerator": 90,
+      "value": 0.25280898876404495
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.5366477813749763,
+     "ci_upper": 0.8425716505524862,
+     "value": 0.75
+    }
+   },
+   {
+    "cllr": 0.3993590844260629,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.01599100394790775,
+      "denominator": 534,
+      "numerator": 2,
+      "value": 0.003745318352059925
+     },
+     "n_authors": 157,
+     "n_pairs": 534
+    },
+    "known": 10,
+    "n_authors": 157,
+    "negatives": "all",
+    "passes_false_supports_rule": true,
+    "questioned": 10,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 356,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 356,
+     "true_supports": {
+      "ci_lower": 0.21874573087431695,
+      "ci_upper": 0.34054351054351056,
+      "denominator": 356,
+      "numerator": 99,
+      "value": 0.27808988764044945
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.7138514553476759,
+     "ci_upper": 0.9385037941027097,
+     "value": 0.8230337078651685
+    }
+   },
+   {
+    "cllr": 0.5662408407744808,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 515,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 515
+    },
+    "known": 25,
+    "n_authors": 157,
+    "negatives": "all",
+    "passes_false_supports_rule": true,
+    "questioned": 5,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.013043478260869565,
+      "denominator": 234,
+      "numerator": 1,
+      "value": 0.004273504273504274
+     },
+     "n_authors": 114,
+     "n_pairs": 234,
+     "true_supports": {
+      "ci_lower": 0.13135593220338984,
+      "ci_upper": 0.2543601492321066,
+      "denominator": 234,
+      "numerator": 44,
+      "value": 0.18803418803418803
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.6220366035326665,
+     "ci_upper": 0.8319652796633179,
+     "value": 0.7008547008547008
+    }
+   },
+   {
+    "cllr": 0.33711510777510834,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 515,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 515
+    },
+    "known": 25,
+    "n_authors": 157,
+    "negatives": "all",
+    "passes_false_supports_rule": true,
+    "questioned": 25,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.03184065408347414,
+      "denominator": 234,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 114,
+     "n_pairs": 234,
+     "true_supports": {
+      "ci_lower": 0.34051724137931033,
+      "ci_upper": 0.4957636020509899,
+      "denominator": 234,
+      "numerator": 98,
+      "value": 0.4188034188034188
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.9564816464718461,
+     "ci_upper": 1.0,
+     "value": 0.9914529914529915
+    }
+   },
+   {
+    "cllr": 0.5756052508800503,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.02494977611194782,
+      "denominator": 170,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 146,
+     "n_pairs": 170
+    },
+    "known": 10,
+    "n_authors": 157,
+    "negatives": "negative_same_topic",
+    "passes_false_supports_rule": true,
+    "questioned": 5,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 356,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 356,
+     "true_supports": {
+      "ci_lower": 0.2017246506095748,
+      "ci_upper": 0.307909604519774,
+      "denominator": 356,
+      "numerator": 90,
+      "value": 0.25280898876404495
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.39982620320855633,
+     "ci_upper": 0.8665004237820191,
+     "value": 0.6685393258426966
+    }
+   },
+   {
+    "cllr": 0.45402708844247863,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.03225806451612903,
+      "denominator": 170,
+      "numerator": 1,
+      "value": 0.0058823529411764705
+     },
+     "n_authors": 146,
+     "n_pairs": 170
+    },
+    "known": 10,
+    "n_authors": 157,
+    "negatives": "negative_same_topic",
+    "passes_false_supports_rule": true,
+    "questioned": 10,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.023222164603325157,
+      "denominator": 356,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 157,
+     "n_pairs": 356,
+     "true_supports": {
+      "ci_lower": 0.21874573087431695,
+      "ci_upper": 0.34054351054351056,
+      "denominator": 356,
+      "numerator": 99,
+      "value": 0.27808988764044945
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.4387738095238096,
+     "ci_upper": 0.9371758358803371,
+     "value": 0.7528089887640449
+    }
+   },
+   {
+    "cllr": 0.6154692991841305,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.026189644434205572,
+      "denominator": 159,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 139,
+     "n_pairs": 159
+    },
+    "known": 25,
+    "n_authors": 153,
+    "negatives": "negative_same_topic",
+    "passes_false_supports_rule": true,
+    "questioned": 5,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.013043478260869565,
+      "denominator": 234,
+      "numerator": 1,
+      "value": 0.004273504273504274
+     },
+     "n_authors": 114,
+     "n_pairs": 234,
+     "true_supports": {
+      "ci_lower": 0.13135593220338984,
+      "ci_upper": 0.2543601492321066,
+      "denominator": 234,
+      "numerator": 44,
+      "value": 0.18803418803418803
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.5545882697341232,
+     "ci_upper": 0.8421111901375059,
+     "value": 0.6752136752136753
+    }
+   },
+   {
+    "cllr": 0.3766780436229593,
+    "different_author": {
+     "false_supports": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.026189644434205572,
+      "denominator": 159,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 139,
+     "n_pairs": 159
+    },
+    "known": 25,
+    "n_authors": 153,
+    "negatives": "negative_same_topic",
+    "passes_false_supports_rule": true,
+    "questioned": 25,
+    "same_author": {
+     "false_inconsistent": {
+      "ci_lower": 0.0,
+      "ci_upper": 0.03184065408347414,
+      "denominator": 234,
+      "numerator": 0,
+      "value": 0.0
+     },
+     "n_authors": 114,
+     "n_pairs": 234,
+     "true_supports": {
+      "ci_lower": 0.34051724137931033,
+      "ci_upper": 0.4957636020509899,
+      "denominator": 234,
+      "numerator": 98,
+      "value": 0.4188034188034188
+     }
+    },
+    "tpr_at_fpr_0_05": {
+     "ci_lower": 0.9285409035409036,
+     "ci_upper": 1.0,
+     "value": 0.9829059829059829
+    }
+   }
+  ],
+  "log10_lr_difference_by_cell": [
+   {
+    "known": 10,
+    "median_abs_difference": 0.6968026246985622,
+    "median_w6_minus_deployed_log10_lr": -0.6093532117980546,
+    "n_pairs": 890,
+    "questioned": 5
+   },
+   {
+    "known": 10,
+    "median_abs_difference": 0.6306748152181226,
+    "median_w6_minus_deployed_log10_lr": -0.5594673447556362,
+    "n_pairs": 890,
+    "questioned": 10
+   },
+   {
+    "known": 25,
+    "median_abs_difference": 0.7672260825880175,
+    "median_w6_minus_deployed_log10_lr": -0.760425927135389,
+    "n_pairs": 749,
+    "questioned": 5
+   },
+   {
+    "known": 25,
+    "median_abs_difference": 0.8777716611611239,
+    "median_w6_minus_deployed_log10_lr": -0.8777716611611239,
+    "n_pairs": 749,
+    "questioned": 25
+   }
+  ],
+  "population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+  "profile": "profile-luar-db84891f.pkl",
+  "register": "email",
+  "thresholds": {
+   "inconsistent_log10_lr": -1.2370494610292238,
+   "support_log10_lr": 1.4222805610128997
+  }
+ },
+ "fusion_run": "w6_asf_luar_q5_slicemax_auth-fb143e7b",
+ "half": "validation evaluation half (authors disjoint from the calibration half)",
+ "n_authors_evaluation_half": 157,
+ "passes": true,
+ "rule": "false SUPPORTS <= 0.05 (point estimate) in every cell, all negatives and same-project negatives",
+ "thresholds": {
+  "inconsistent_log10_lr": -0.8185344191576813,
+  "support_log10_lr": 0.8617526240000205
+ },
+ "val_run": "w6_asf_val-6e34fec6-fda8d9ec"
+}

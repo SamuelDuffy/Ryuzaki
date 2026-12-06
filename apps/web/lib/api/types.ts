@@ -15,9 +15,54 @@ export type ReportResponse = Schemas["ReportResponse"];
 export type JobStatus = Schemas["JobStatusResponse"];
 export type ParsePreviewResponse = Schemas["ParsePreviewResponse"];
 export type SpeakerSummary = Schemas["SpeakerSummary"];
+/** The deployed register gate's reading of a file or speaker (no text; score is uncalibrated). */
+export type RegisterVerdict = Schemas["RegisterVerdict"];
 export type DemoExample = Schemas["DemoExample"];
 export type DemoFile = Schemas["DemoFile"];
 export type ErrorResponse = Schemas["ErrorResponse"];
+export type ModelsResponse = Schemas["ModelsResponse"];
+export type ProfileRules = Schemas["ProfileRulesResponse"];
+export type RegisterRules = Schemas["RegisterRules"];
+export type PlanRequest = Schemas["PlanRequest"];
+export type PlanResponse = Schemas["PlanResponse"];
+/** A7: the skeptical reviewer's request (structure only) and its warnings. */
+export type PlanReviewRequest = Schemas["PlanReviewRequest"];
+export type PlanReviewResponse = Schemas["PlanReviewResponse"];
+export type ReviewWarning = Schemas["ReviewWarning"];
+/** A5: the gate's alternatives' lines (no account names) and their checked wording. */
+export type AlternativesPhrasingRequest = Schemas["AlternativesPhrasingRequest"];
+export type AlternativesPhrasingResponse = Schemas["AlternativesPhrasingResponse"];
+export type DescribeRequest = Schemas["DescribeRequest"];
+export type DescribeResponse = Schemas["DescribeResponse"];
+export type CaseResponse = Schemas["CaseResponse"];
+export type CaseSummary = Schemas["CaseSummary"];
+export type CaseFileOut = Schemas["CaseFileOut"];
+export type CaseChoice = Schemas["CaseChoice"];
+export type CaseCreateRequest = Schemas["CaseCreateRequest"];
+export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
+/** One audit-trail event of a saved case (ids, hashes, counts and times only). */
+export type CaseEvent = Schemas["CaseEvent"];
+export type CaseHistory = Schemas["CaseHistoryResponse"];
+export type PlanApprovalRequest = Schemas["PlanApprovalRequest"];
+export type CaseLink = Schemas["CaseLink"];
+/** A few of one account's messages (F6): shown on request, never stored or logged. */
+export type AccountSample = Schemas["AccountSampleResponse"];
+export type SampleMessage = Schemas["SampleMessage"];
+/** What cleaning left out of one file (F7a): shown on request, never stored or logged. */
+export type RemovedSample = Schemas["RemovedSampleResponse"];
+export type RemovedGroup = Schemas["RemovedGroup"];
+export type RemovedExample = Schemas["RemovedExample"];
+/** F7b/A4: which fields of a CSV / JSON record hold the account, text, time and conversation. */
+export type FieldMapping = Schemas["FieldMapping"];
+/** Structure of an unrecognised record file: field paths, kinds, fill rates and sample rows
+ *  with every value replaced by its shape (never a value from the file). */
+export type FileStructure = Schemas["FileStructureResponse"];
+export type FieldInfo = Schemas["FieldInfo"];
+export type ValueShape = Schemas["ValueShape"];
+export type MappingProposal = Schemas["MappingProposalResponse"];
+export type MappingSource = NonNullable<CaseFileOut["mapping_source"]>;
+/** The suggestion shown before a mapping was approved (recorded with the case file). */
+export type MappingProposalShown = Schemas["MappingProposalShown"];
 
 export type Decision = ComparisonReport["decision"];
 export type ScoreSemantics = ComponentScore["score_semantics"];
@@ -30,16 +75,40 @@ export type ComparisonInput = {
   file_b: File;
   speaker_a: string;
   speaker_b: string;
+  /** Model profile to score with; omitted = the API's first calibrated (non-mock) profile. */
+  model_profile?: string;
   /** Examiner-declared genre of both files; omitted = detected automatically. */
   writing_register?: WritingRegister;
   /** Printed on the signable report and recorded in the audit trail. */
   case_reference?: string;
   examiner?: string;
+  /** Saved case the comparison runs from: recorded in that case's history. */
+  case_id?: string;
+  /** Ids of the automatic pre-compare checks shown for this pair ([] = none fired); omitted =
+   *  the checks didn't run. Recorded with the comparison. */
+  review_warning_ids?: string[];
+  review_phrasing?: PlanReviewResponse["phrasing"];
+  /** F6b, opt-in: linked accounts to pool into the known (a) or questioned (b) side. The link
+   *  is the examiner's assumption; the API refuses an account on both sides (pool_overlap). */
+  pool_a?: PoolEntry[];
+  pool_b?: PoolEntry[];
 };
+
+/** A linked account to pool into a side: the file holding it, the exact account name, its
+ *  exhibit and the link's basis code. Sent as `pool_files` + the JSON `pool_a` / `pool_b`. */
+export type PoolEntry = {
+  file: File;
+  speaker: string;
+  file_id?: string;
+  link_basis?: CaseLink["basis"];
+};
+/** A pooled account as the report records it (F6b). */
+export type PooledAccount = Schemas["PooledAccount"];
 
 export const WRITING_REGISTERS = [
   ["sms", "Text messages (SMS)"],
   ["email", "Email"],
+  ["email_technical", "Technical email, e.g. software-project mailing lists (needs 10+ questioned messages)"],
   ["forum", "Forum / social media posts"],
   ["irc", "Group chat (IRC-style)"],
   ["essay", "Essays (not calibrated: always inconclusive)"],

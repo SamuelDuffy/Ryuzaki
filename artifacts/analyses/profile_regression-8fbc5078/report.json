@@ -1,0 +1,41 @@
+{
+ "candidate": {
+  "bundle_sha256": "4f7dde064bd45c63ba132174fd31f948bf0cea7487334994f36cb3874150ba9d",
+  "profile": "profile-luar-74b54ae5"
+ },
+ "candidate_only_registers": [
+  "email_technical"
+ ],
+ "deployed": {
+  "bundle_sha256": "c4b71acd266a05c25d5e22be5698acacc81e21f9a6b6bc516d0d09bbc654b066",
+  "profile": "profile-luar-2c424d74"
+ },
+ "identical": true,
+ "metadata_other_identical": {
+  "ai_gate": true,
+  "comparator": true,
+  "register_gate": true,
+  "sides": true,
+  "unsupported_registers": true
+ },
+ "metadata_registers_identical": {
+  "email": true,
+  "forum": true,
+  "irc": true,
+  "sms": true
+ },
+ "registers_identical": {
+  "email": true,
+  "forum": true,
+  "irc": true,
+  "sms": true
+ },
+ "shared_identical": {
+  "ai_gate": true,
+  "ai_gate_thresholds": true,
+  "comparator": true,
+  "profile": true,
+  "register_gate": true,
+  "register_gate_threshold": true
+ }
+}

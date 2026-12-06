@@ -5,7 +5,7 @@ Upstream ships three tab-separated files (train/dev/test, e.g.
 Each row is one contrastive task with three utterances, A, U1 and U2, and per-slot
 columns `ID <s>`, `Author <s>`, `Conversation ID <s>`, `Subreddit <s>`, plus
 `Same Author Label`. The adapter flattens rows into unique utterances keyed by ID,
-ignores the published split (TextStyle re-splits by author) and reports how
+ignores the published split (Ryuzaki re-splits by author) and reports how
 many authors the published files put in more than one split.
 """
 

@@ -53,7 +53,7 @@ proceedings PDF.
 - **Conclusion (§5):** neural authorship models are **not universal**. The training data must be
   carefully controlled to learn the desired invariances.
 
-## Implications for TextStyle
+## Implications for Ryuzaki
 1. **Cap at 16 messages per LUAR window.** Our adapter (`encoders/luar.py`) maps one Window to one
    episode with one message per document, and doesn't limit the message count. 32 tokens per
    message matches training. Windows of short chat messages can hold far more than 16 messages,

@@ -1,0 +1,2809 @@
+{
+ "ai_gate": {
+  "model_sha256": "15fb52b8e090cebde6047b89b6aa43c6888ddd465bd7cabfbe79cd8eca1ce434",
+  "per_genre_tau": {
+   "email": {
+    "10": 0.6925306791826813,
+    "5": 0.6433006464193376
+   },
+   "essay": {
+    "10": 0.7033821073375033,
+    "5": 0.6546761969149044
+   },
+   "forum": {
+    "10": 0.6588351610495816,
+    "5": 0.629273115490043
+   },
+   "irc": {
+    "10": 0.47569019066487617,
+    "5": 0.45246527204176923
+   },
+   "sms": {
+    "10": 0.5033052037966631,
+    "5": 0.37863754031338137
+   },
+   "wiki_article": {
+    "10": 0.7250110985437314,
+    "5": 0.7178465761601915
+   },
+   "wiki_talk": {
+    "10": 0.7932617258839233,
+    "5": 0.7783503659942412
+   }
+  },
+  "thresholds_report": "artifacts/analyses/ai_gate_thresholds-aac7075f/report.json"
+ },
+ "bundle_sha256": "c4b71acd266a05c25d5e22be5698acacc81e21f9a6b6bc516d0d09bbc654b066",
+ "comparator": {
+  "id": "E2",
+  "kind": "luar",
+  "params": {
+   "min_window_fraction": 0.0,
+   "window_tokens": 1000000
+  }
+ },
+ "profile": "luar",
+ "register_gate": {
+  "model_sha256": "765621d4ea2bd8a975f468b94a75a62ec3924e1e329384ee0d9e9839f3e1c31e",
+  "report": "artifacts/analyses/register_gate-a058bfd7/report.json",
+  "threshold": 0.7
+ },
+ "registers": {
+  "email": {
+   "bands": [],
+   "case_validation": [
+    {
+     "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+     "cllr": 0.6567232949997761,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.576875,
+       "ci_upper": 0.9762043189368771,
+       "denominator": 42,
+       "numerator": 34,
+       "value": 0.8095238095238095
+      },
+      "inconsistent": {
+       "ci_lower": 0.023795681063122937,
+       "ci_upper": 0.423125,
+       "denominator": 42,
+       "numerator": 8,
+       "value": 0.19047619047619047
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.5715496368038739,
+       "denominator": 42,
+       "numerator": 12,
+       "value": 0.2857142857142857
+      },
+      "n_authors": 18,
+      "n_pairs": 42,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 42,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8146980318621478,
+       "ci_upper": 1.0,
+       "denominator": 36,
+       "numerator": 36,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.08333333333333333,
+       "ci_upper": 0.3611111111111111,
+       "denominator": 36,
+       "numerator": 8,
+       "value": 0.2222222222222222
+      },
+      "n_authors": 18,
+      "n_pairs": 36,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+     "writing_register": "email"
+    },
+    {
+     "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+     "cllr": 0.5393454157796448,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.4,
+       "ci_upper": 0.9428571428571428,
+       "denominator": 42,
+       "numerator": 30,
+       "value": 0.7142857142857143
+      },
+      "inconsistent": {
+       "ci_lower": 0.05714285714285714,
+       "ci_upper": 0.6,
+       "denominator": 42,
+       "numerator": 12,
+       "value": 0.2857142857142857
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4707282913165265,
+       "denominator": 42,
+       "numerator": 9,
+       "value": 0.21428571428571427
+      },
+      "n_authors": 18,
+      "n_pairs": 42,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 42,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8146980318621478,
+       "ci_upper": 1.0,
+       "denominator": 36,
+       "numerator": 36,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.027777777777777776,
+       "ci_upper": 0.2777777777777778,
+       "denominator": 36,
+       "numerator": 5,
+       "value": 0.1388888888888889
+      },
+      "n_authors": 18,
+      "n_pairs": 36,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+     "writing_register": "email"
+    },
+    {
+     "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+     "cllr": 0.5335761514664283,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.5861350574712644,
+       "ci_upper": 1.0,
+       "denominator": 41,
+       "numerator": 36,
+       "value": 0.8780487804878049
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.41386494252873557,
+       "denominator": 41,
+       "numerator": 5,
+       "value": 0.12195121951219512
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4130622188905547,
+       "denominator": 41,
+       "numerator": 8,
+       "value": 0.1951219512195122
+      },
+      "n_authors": 18,
+      "n_pairs": 41,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 41,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.781980639089466,
+       "ci_upper": 1.0,
+       "denominator": 30,
+       "numerator": 30,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.21801936091053398,
+       "denominator": 30,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.16666666666666666,
+       "denominator": 30,
+       "numerator": 2,
+       "value": 0.06666666666666667
+      },
+      "n_authors": 15,
+      "n_pairs": 30,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.21801936091053398,
+       "denominator": 30,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+     "writing_register": "email"
+    },
+    {
+     "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+     "cllr": 0.3566997722420535,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 25,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.4,
+       "ci_upper": 1.0,
+       "denominator": 41,
+       "numerator": 32,
+       "value": 0.7804878048780488
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.6,
+       "denominator": 41,
+       "numerator": 9,
+       "value": 0.21951219512195122
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.43223379629629616,
+       "denominator": 41,
+       "numerator": 6,
+       "value": 0.14634146341463414
+      },
+      "n_authors": 18,
+      "n_pairs": 41,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18530196813785216,
+       "denominator": 41,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.781980639089466,
+       "ci_upper": 1.0,
+       "denominator": 30,
+       "numerator": 30,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.21801936091053398,
+       "denominator": 30,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.21801936091053398,
+       "denominator": 30,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 15,
+      "n_pairs": 30,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.21801936091053398,
+       "denominator": 30,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+     "writing_register": "email"
+    }
+   ],
+   "inconsistent_log10_lr": -1.2370494610292238,
+   "min_questioned_messages": 5,
+   "population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "style_features": {
+    "features": [],
+    "population_quantile_levels": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "source_analysis": "artifacts/analyses/x16_feature_explain-04604277"
+   },
+   "support_log10_lr": 1.4222805610128997,
+   "topic_warning": {
+    "cutoff": 0.14694317022016354,
+    "measurable": false,
+    "not_warned": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "denominator": 155,
+     "n_authors": 18,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "source_analysis": "artifacts/analyses/x18_topic_warning-email-17776c55",
+    "warned": {
+     "ci": [
+      null,
+      null
+     ],
+     "denominator": 11,
+     "n_authors": 9,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "train_run": "w3a_enron_v2_train-aa4c3c59-375f9185",
+   "val_run": "w3a_enron_v2_val-c8a1a926-375f9185",
+   "validated_reference_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee"
+  },
+  "forum": {
+   "bands": [],
+   "case_validation": [
+    {
+     "calibration_population": "convokit_subreddit val calibration-half authors",
+     "cllr": 0.3416595321569081,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.10690485748695305,
+       "ci_upper": 0.3645790245553341,
+       "denominator": 151,
+       "numerator": 34,
+       "value": 0.2251655629139073
+      },
+      "inconsistent": {
+       "ci_lower": 0.5813432237369688,
+       "ci_upper": 0.8640549295774648,
+       "denominator": 151,
+       "numerator": 110,
+       "value": 0.7284768211920529
+      },
+      "misleading_lr": {
+       "ci_lower": 0.03634740259740261,
+       "ci_upper": 0.23754076086956516,
+       "denominator": 151,
+       "numerator": 19,
+       "value": 0.12582781456953643
+      },
+      "n_authors": 99,
+      "n_pairs": 151,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.12232679609736866,
+       "denominator": 151,
+       "numerator": 7,
+       "value": 0.046357615894039736
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.15841584158415842,
+       "ci_upper": 0.3207633719923836,
+       "denominator": 104,
+       "numerator": 25,
+       "value": 0.2403846153846154
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.02941904484566103,
+       "denominator": 104,
+       "numerator": 1,
+       "value": 0.009615384615384616
+      },
+      "misleading_lr": {
+       "ci_lower": 0.02830188679245283,
+       "ci_upper": 0.11538461538461539,
+       "denominator": 104,
+       "numerator": 7,
+       "value": 0.0673076923076923
+      },
+      "n_authors": 100,
+      "n_pairs": 104,
+      "supports": {
+       "ci_lower": 0.6666666666666666,
+       "ci_upper": 0.8316831683168316,
+       "denominator": 104,
+       "numerator": 78,
+       "value": 0.75
+      }
+     },
+     "validated_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+     "writing_register": "forum"
+    },
+    {
+     "calibration_population": "convokit_subreddit val calibration-half authors",
+     "cllr": 0.25684700316345155,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.07939184065517423,
+       "ci_upper": 0.3154470198675496,
+       "denominator": 151,
+       "numerator": 28,
+       "value": 0.18543046357615894
+      },
+      "inconsistent": {
+       "ci_lower": 0.6442922139416148,
+       "ci_upper": 0.9048123486682809,
+       "denominator": 151,
+       "numerator": 119,
+       "value": 0.7880794701986755
+      },
+      "misleading_lr": {
+       "ci_lower": 0.019715119165839144,
+       "ci_upper": 0.19858058608058593,
+       "denominator": 151,
+       "numerator": 14,
+       "value": 0.09271523178807947
+      },
+      "n_authors": 99,
+      "n_pairs": 151,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.09603902439024387,
+       "denominator": 151,
+       "numerator": 4,
+       "value": 0.026490066225165563
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.057692307692307696,
+       "ci_upper": 0.17310779816513758,
+       "denominator": 104,
+       "numerator": 12,
+       "value": 0.11538461538461539
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.02941904484566103,
+       "denominator": 104,
+       "numerator": 1,
+       "value": 0.009615384615384616
+      },
+      "misleading_lr": {
+       "ci_lower": 0.00980392156862745,
+       "ci_upper": 0.09433962264150944,
+       "denominator": 104,
+       "numerator": 5,
+       "value": 0.04807692307692308
+      },
+      "n_authors": 100,
+      "n_pairs": 104,
+      "supports": {
+       "ci_lower": 0.8130841121495327,
+       "ci_upper": 0.94,
+       "denominator": 104,
+       "numerator": 91,
+       "value": 0.875
+      }
+     },
+     "validated_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+     "writing_register": "forum"
+    },
+    {
+     "calibration_population": "convokit_subreddit val calibration-half authors",
+     "cllr": 0.2233562216555222,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.09089539978094197,
+       "ci_upper": 0.3077044025157233,
+       "denominator": 152,
+       "numerator": 29,
+       "value": 0.19078947368421054
+      },
+      "inconsistent": {
+       "ci_lower": 0.6484597776324394,
+       "ci_upper": 0.8935140946010511,
+       "denominator": 152,
+       "numerator": 119,
+       "value": 0.7828947368421053
+      },
+      "misleading_lr": {
+       "ci_lower": 0.006802721088435374,
+       "ci_upper": 0.1550851961337895,
+       "denominator": 152,
+       "numerator": 10,
+       "value": 0.06578947368421052
+      },
+      "n_authors": 92,
+      "n_pairs": 152,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.09232919254658384,
+       "denominator": 152,
+       "numerator": 4,
+       "value": 0.02631578947368421
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.057971014492753624,
+       "ci_upper": 0.21739130434782608,
+       "denominator": 69,
+       "numerator": 9,
+       "value": 0.13043478260869565
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.05205805786307971,
+       "denominator": 69,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.05205805786307971,
+       "denominator": 69,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 69,
+      "n_pairs": 69,
+      "supports": {
+       "ci_lower": 0.782608695652174,
+       "ci_upper": 0.9420289855072463,
+       "denominator": 69,
+       "numerator": 60,
+       "value": 0.8695652173913043
+      }
+     },
+     "validated_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+     "writing_register": "forum"
+    },
+    {
+     "calibration_population": "convokit_subreddit val calibration-half authors",
+     "cllr": 0.1509663339270272,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 25,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.02876677381499057,
+       "ci_upper": 0.19878881987577635,
+       "denominator": 152,
+       "numerator": 16,
+       "value": 0.10526315789473684
+      },
+      "inconsistent": {
+       "ci_lower": 0.7104982006297796,
+       "ci_upper": 0.9338312345896442,
+       "denominator": 152,
+       "numerator": 127,
+       "value": 0.8355263157894737
+      },
+      "misleading_lr": {
+       "ci_lower": 0.007808027194656493,
+       "ci_upper": 0.1503765744708479,
+       "denominator": 152,
+       "numerator": 10,
+       "value": 0.06578947368421052
+      },
+      "n_authors": 92,
+      "n_pairs": 152,
+      "supports": {
+       "ci_lower": 0.00641025641025641,
+       "ci_upper": 0.1371542033235581,
+       "denominator": 152,
+       "numerator": 9,
+       "value": 0.05921052631578947
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.043478260869565216,
+       "denominator": 69,
+       "numerator": 1,
+       "value": 0.014492753623188406
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.05205805786307971,
+       "denominator": 69,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.05205805786307971,
+       "denominator": 69,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 69,
+      "n_pairs": 69,
+      "supports": {
+       "ci_lower": 0.9565217391304348,
+       "ci_upper": 1.0,
+       "denominator": 69,
+       "numerator": 68,
+       "value": 0.9855072463768116
+      }
+     },
+     "validated_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+     "writing_register": "forum"
+    }
+   ],
+   "inconsistent_log10_lr": -0.6609450174486697,
+   "min_questioned_messages": 5,
+   "population": "convokit_subreddit val calibration-half authors",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "style_features": {
+    "features": [
+     {
+      "auc": 0.6838392857142858,
+      "auc_ci": [
+       0.5443002148294662,
+       0.8011250686298844
+      ],
+      "n_authors": 49,
+      "name": "terminal_none",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.08,
+       0.08,
+       0.1,
+       0.1,
+       0.12,
+       0.2,
+       0.2,
+       0.2,
+       0.28,
+       0.3,
+       0.4,
+       0.5,
+       0.643,
+       1.0
+      ],
+      "statistic": "terminal_none.pooled",
+      "within_q50": 0.09999999999999999,
+      "within_q90": 0.3
+     },
+     {
+      "auc": 0.6376634541423465,
+      "auc_ci": [
+       0.5205636847113944,
+       0.7340748301352653
+      ],
+      "n_authors": 49,
+      "name": "uppercase_ratio",
+      "population_quantiles": [
+       0.008602,
+       0.019814,
+       0.021905,
+       0.023721,
+       0.025451,
+       0.026891,
+       0.028268,
+       0.029518,
+       0.030452,
+       0.031466,
+       0.032153,
+       0.033602,
+       0.03514,
+       0.036515,
+       0.03876,
+       0.041515,
+       0.045682,
+       0.049605,
+       0.056674,
+       0.065917,
+       0.113553
+      ],
+      "statistic": "uppercase_ratio.pooled",
+      "within_q50": 0.006241795373860468,
+      "within_q90": 0.021766016074664066
+     },
+     {
+      "auc": 0.6307589285714286,
+      "auc_ci": [
+       0.5074038461538461,
+       0.7456961145537462
+      ],
+      "n_authors": 49,
+      "name": "comma_rate",
+      "population_quantiles": [
+       0.0,
+       0.004,
+       0.009751,
+       0.013486,
+       0.016788,
+       0.020868,
+       0.023342,
+       0.025396,
+       0.027956,
+       0.030447,
+       0.032114,
+       0.033542,
+       0.035936,
+       0.038806,
+       0.041707,
+       0.04452,
+       0.048056,
+       0.05042,
+       0.055393,
+       0.061567,
+       0.140351
+      ],
+      "statistic": "comma_rate.pooled",
+      "within_q50": 0.010450190290541166,
+      "within_q90": 0.0255932025247214
+     }
+    ],
+    "population_quantile_levels": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "source_analysis": "artifacts/analyses/x16_feature_explain-04604277"
+   },
+   "support_log10_lr": 0.5899083826717423,
+   "topic_warning": {
+    "cutoff": 0.136905369638804,
+    "measurable": true,
+    "not_warned": {
+     "ci": [
+      0.0022610699909102728,
+      0.08025054466230937
+     ],
+     "denominator": 543,
+     "n_authors": 100,
+     "numerator": 15,
+     "value": 0.027624309392265192
+    },
+    "source_analysis": "artifacts/analyses/x18_topic_warning-forum-3c6312c2",
+    "warned": {
+     "ci": [
+      0.014492753623188406,
+      0.3333333333333333
+     ],
+     "denominator": 63,
+     "n_authors": 67,
+     "numerator": 9,
+     "value": 0.14285714285714285
+    }
+   },
+   "train_run": "w3a_reddit_train-833970de-728df6a3",
+   "val_run": "w3a_reddit_val-6999bac0-728df6a3",
+   "validated_reference_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac"
+  },
+  "irc": {
+   "bands": [
+    {
+     "case_validation": [
+      {
+       "calibration_population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+       "cllr": 0.1327157738463926,
+       "condition_known_messages": 100,
+       "condition_questioned_messages": 10,
+       "different_author": {
+        "inconclusive": {
+         "ci_lower": 0.10225601604278077,
+         "ci_upper": 0.2995187373443178,
+         "denominator": 177,
+         "numerator": 34,
+         "value": 0.192090395480226
+        },
+        "inconsistent": {
+         "ci_lower": 0.6823461407684461,
+         "ci_upper": 0.8838830370858021,
+         "denominator": 177,
+         "numerator": 140,
+         "value": 0.7909604519774012
+        },
+        "misleading_lr": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.08512158054711244,
+         "denominator": 177,
+         "numerator": 5,
+         "value": 0.02824858757062147
+        },
+        "n_authors": 160,
+        "n_pairs": 177,
+        "supports": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.06061529933481152,
+         "denominator": 177,
+         "numerator": 3,
+         "value": 0.01694915254237288
+        }
+       },
+       "same_author": {
+        "inconclusive": {
+         "ci_lower": 0.028901734104046242,
+         "ci_upper": 0.09248554913294797,
+         "denominator": 173,
+         "numerator": 10,
+         "value": 0.057803468208092484
+        },
+        "inconsistent": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "misleading_lr": {
+         "ci_lower": 0.005780346820809248,
+         "ci_upper": 0.046242774566473986,
+         "denominator": 173,
+         "numerator": 4,
+         "value": 0.023121387283236993
+        },
+        "n_authors": 173,
+        "n_pairs": 173,
+        "supports": {
+         "ci_lower": 0.9075144508670521,
+         "ci_upper": 0.9710982658959537,
+         "denominator": 173,
+         "numerator": 163,
+         "value": 0.9421965317919075
+        }
+       },
+       "validated_run": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+       "writing_register": "irc"
+      },
+      {
+       "calibration_population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+       "cllr": 0.10192127856919603,
+       "condition_known_messages": 100,
+       "condition_questioned_messages": 25,
+       "different_author": {
+        "inconclusive": {
+         "ci_lower": 0.09150140056022409,
+         "ci_upper": 0.2886768015071432,
+         "denominator": 177,
+         "numerator": 32,
+         "value": 0.1807909604519774
+        },
+        "inconsistent": {
+         "ci_lower": 0.6666666666666666,
+         "ci_upper": 0.8811248073959939,
+         "denominator": 177,
+         "numerator": 139,
+         "value": 0.7853107344632768
+        },
+        "misleading_lr": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.10130993479094741,
+         "denominator": 177,
+         "numerator": 7,
+         "value": 0.03954802259887006
+        },
+        "n_authors": 160,
+        "n_pairs": 177,
+        "supports": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.09358656074147631,
+         "denominator": 177,
+         "numerator": 6,
+         "value": 0.03389830508474576
+        }
+       },
+       "same_author": {
+        "inconclusive": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "inconsistent": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "misleading_lr": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "n_authors": 173,
+        "n_pairs": 173,
+        "supports": {
+         "ci_lower": 0.9789027253493151,
+         "ci_upper": 1.0,
+         "denominator": 173,
+         "numerator": 173,
+         "value": 1.0
+        }
+       },
+       "validated_run": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+       "writing_register": "irc"
+      },
+      {
+       "calibration_population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+       "cllr": 0.04060484235538612,
+       "condition_known_messages": 100,
+       "condition_questioned_messages": 100,
+       "different_author": {
+        "inconclusive": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.09090909090909091,
+         "denominator": 177,
+         "numerator": 6,
+         "value": 0.03389830508474576
+        },
+        "inconsistent": {
+         "ci_lower": 0.9006055900621118,
+         "ci_upper": 1.0,
+         "denominator": 177,
+         "numerator": 170,
+         "value": 0.96045197740113
+        },
+        "misleading_lr": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.0379746835443038,
+         "denominator": 177,
+         "numerator": 1,
+         "value": 0.005649717514124294
+        },
+        "n_authors": 160,
+        "n_pairs": 177,
+        "supports": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.0379746835443038,
+         "denominator": 177,
+         "numerator": 1,
+         "value": 0.005649717514124294
+        }
+       },
+       "same_author": {
+        "inconclusive": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "inconsistent": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "misleading_lr": {
+         "ci_lower": 0.0,
+         "ci_upper": 0.021097274650684894,
+         "denominator": 173,
+         "numerator": 0,
+         "value": 0.0
+        },
+        "n_authors": 173,
+        "n_pairs": 173,
+        "supports": {
+         "ci_lower": 0.9789027253493151,
+         "ci_upper": 1.0,
+         "denominator": 173,
+         "numerator": 173,
+         "value": 1.0
+        }
+       },
+       "validated_run": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+       "writing_register": "irc"
+      }
+     ],
+     "inconsistent_log10_lr": -1.2179162443072904,
+     "min_known": 100,
+     "min_questioned": 10,
+     "population": "ubuntu_irc val calibration-half nicks (100 known messages)",
+     "size_range": {
+      "known": [
+       100,
+       100
+      ],
+      "questioned": [
+       5,
+       100
+      ]
+     },
+     "support_log10_lr": 0.4371016178402976,
+     "train_run": "w5_ubuntu_big_train-15213ce8-f54d1e29",
+     "val_run": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
+     "validated_reference_run": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d"
+    }
+   ],
+   "case_validation": [
+    {
+     "calibration_population": "ubuntu_irc val calibration-half nicks",
+     "cllr": 0.6374054162651804,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.41919116312828886,
+       "ci_upper": 0.6392822948887906,
+       "denominator": 195,
+       "numerator": 103,
+       "value": 0.5282051282051282
+      },
+      "inconsistent": {
+       "ci_lower": 0.346525133282559,
+       "ci_upper": 0.5685412401491994,
+       "denominator": 195,
+       "numerator": 89,
+       "value": 0.4564102564102564
+      },
+      "misleading_lr": {
+       "ci_lower": 0.1016022421889845,
+       "ci_upper": 0.29842931937172773,
+       "denominator": 195,
+       "numerator": 37,
+       "value": 0.18974358974358974
+      },
+      "n_authors": 175,
+      "n_pairs": 195,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.06091370558375635,
+       "denominator": 195,
+       "numerator": 3,
+       "value": 0.015384615384615385
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.47643979057591623,
+       "ci_upper": 0.6178010471204188,
+       "denominator": 191,
+       "numerator": 104,
+       "value": 0.5445026178010471
+      },
+      "inconsistent": {
+       "ci_lower": 0.041884816753926704,
+       "ci_upper": 0.1099476439790576,
+       "denominator": 191,
+       "numerator": 14,
+       "value": 0.07329842931937172
+      },
+      "misleading_lr": {
+       "ci_lower": 0.13612565445026178,
+       "ci_upper": 0.24607329842931938,
+       "denominator": 191,
+       "numerator": 36,
+       "value": 0.18848167539267016
+      },
+      "n_authors": 191,
+      "n_pairs": 191,
+      "supports": {
+       "ci_lower": 0.31413612565445026,
+       "ci_upper": 0.4451570680628271,
+       "denominator": 191,
+       "numerator": 73,
+       "value": 0.38219895287958117
+      }
+     },
+     "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+     "writing_register": "irc"
+    },
+    {
+     "calibration_population": "ubuntu_irc val calibration-half nicks",
+     "cllr": 0.4692308194976038,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.24284241531664214,
+       "ci_upper": 0.4638569742889082,
+       "denominator": 195,
+       "numerator": 69,
+       "value": 0.35384615384615387
+      },
+      "inconsistent": {
+       "ci_lower": 0.5041672601243887,
+       "ci_upper": 0.7378121370499419,
+       "denominator": 195,
+       "numerator": 122,
+       "value": 0.6256410256410256
+      },
+      "misleading_lr": {
+       "ci_lower": 0.04875145180023232,
+       "ci_upper": 0.21164477285166938,
+       "denominator": 195,
+       "numerator": 23,
+       "value": 0.11794871794871795
+      },
+      "n_authors": 175,
+      "n_pairs": 195,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.06535163060198952,
+       "denominator": 195,
+       "numerator": 4,
+       "value": 0.020512820512820513
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.387434554973822,
+       "ci_upper": 0.5287958115183246,
+       "denominator": 191,
+       "numerator": 88,
+       "value": 0.4607329842931937
+      },
+      "inconsistent": {
+       "ci_lower": 0.010471204188481676,
+       "ci_upper": 0.05759162303664921,
+       "denominator": 191,
+       "numerator": 6,
+       "value": 0.031413612565445025
+      },
+      "misleading_lr": {
+       "ci_lower": 0.09424083769633508,
+       "ci_upper": 0.193717277486911,
+       "denominator": 191,
+       "numerator": 27,
+       "value": 0.14136125654450263
+      },
+      "n_authors": 191,
+      "n_pairs": 191,
+      "supports": {
+       "ci_lower": 0.4397905759162304,
+       "ci_upper": 0.5760471204188481,
+       "denominator": 191,
+       "numerator": 97,
+       "value": 0.5078534031413613
+      }
+     },
+     "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+     "writing_register": "irc"
+    },
+    {
+     "calibration_population": "ubuntu_irc val calibration-half nicks",
+     "cllr": 0.48113399862893114,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.25403910823265663,
+       "ci_upper": 0.531839806455803,
+       "denominator": 183,
+       "numerator": 71,
+       "value": 0.3879781420765027
+      },
+      "inconsistent": {
+       "ci_lower": 0.4610677521361771,
+       "ci_upper": 0.7417677448337826,
+       "denominator": 183,
+       "numerator": 111,
+       "value": 0.6065573770491803
+      },
+      "misleading_lr": {
+       "ci_lower": 0.08651785714285716,
+       "ci_upper": 0.2741160261058738,
+       "denominator": 183,
+       "numerator": 31,
+       "value": 0.16939890710382513
+      },
+      "n_authors": 171,
+      "n_pairs": 183,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.031254090314136125,
+       "denominator": 183,
+       "numerator": 1,
+       "value": 0.00546448087431694
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.4973821989528796,
+       "ci_upper": 0.6335078534031413,
+       "denominator": 191,
+       "numerator": 109,
+       "value": 0.5706806282722513
+      },
+      "inconsistent": {
+       "ci_lower": 0.010340314136125774,
+       "ci_upper": 0.05235602094240838,
+       "denominator": 191,
+       "numerator": 5,
+       "value": 0.02617801047120419
+      },
+      "misleading_lr": {
+       "ci_lower": 0.06282722513089005,
+       "ci_upper": 0.14659685863874344,
+       "denominator": 191,
+       "numerator": 19,
+       "value": 0.09947643979057591
+      },
+      "n_authors": 191,
+      "n_pairs": 191,
+      "supports": {
+       "ci_lower": 0.3403141361256545,
+       "ci_upper": 0.47643979057591623,
+       "denominator": 191,
+       "numerator": 77,
+       "value": 0.4031413612565445
+      }
+     },
+     "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+     "writing_register": "irc"
+    },
+    {
+     "calibration_population": "ubuntu_irc val calibration-half nicks",
+     "cllr": 0.3245558732944256,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.1748592731582066,
+       "ci_upper": 0.4278784648187633,
+       "denominator": 183,
+       "numerator": 54,
+       "value": 0.29508196721311475
+      },
+      "inconsistent": {
+       "ci_lower": 0.5603270878372969,
+       "ci_upper": 0.8154142011834319,
+       "denominator": 183,
+       "numerator": 127,
+       "value": 0.6939890710382514
+      },
+      "misleading_lr": {
+       "ci_lower": 0.04021423694093549,
+       "ci_upper": 0.1879725736798241,
+       "denominator": 183,
+       "numerator": 19,
+       "value": 0.10382513661202186
+      },
+      "n_authors": 171,
+      "n_pairs": 183,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.04717399799039857,
+       "denominator": 183,
+       "numerator": 2,
+       "value": 0.01092896174863388
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.21465968586387435,
+       "ci_upper": 0.34554973821989526,
+       "denominator": 191,
+       "numerator": 53,
+       "value": 0.2774869109947644
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.02617801047120419,
+       "denominator": 191,
+       "numerator": 2,
+       "value": 0.010471204188481676
+      },
+      "misleading_lr": {
+       "ci_lower": 0.010471204188481676,
+       "ci_upper": 0.06282722513089005,
+       "denominator": 191,
+       "numerator": 7,
+       "value": 0.03664921465968586
+      },
+      "n_authors": 191,
+      "n_pairs": 191,
+      "supports": {
+       "ci_lower": 0.6492146596858639,
+       "ci_upper": 0.774869109947644,
+       "denominator": 191,
+       "numerator": 136,
+       "value": 0.7120418848167539
+      }
+     },
+     "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+     "writing_register": "irc"
+    },
+    {
+     "calibration_population": "ubuntu_irc val calibration-half nicks",
+     "cllr": 0.258429756158888,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 25,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.18084367612293145,
+       "ci_upper": 0.44099835586408476,
+       "denominator": 183,
+       "numerator": 55,
+       "value": 0.3005464480874317
+      },
+      "inconsistent": {
+       "ci_lower": 0.5272558027079304,
+       "ci_upper": 0.7981019658821382,
+       "denominator": 183,
+       "numerator": 123,
+       "value": 0.6721311475409836
+      },
+      "misleading_lr": {
+       "ci_lower": 0.07565159987573783,
+       "ci_upper": 0.2613844235033259,
+       "denominator": 183,
+       "numerator": 29,
+       "value": 0.15846994535519127
+      },
+      "n_authors": 171,
+      "n_pairs": 183,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.0774204906860518,
+       "denominator": 183,
+       "numerator": 5,
+       "value": 0.0273224043715847
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.015706806282722512,
+       "ci_upper": 0.07329842931937172,
+       "denominator": 191,
+       "numerator": 8,
+       "value": 0.041884816753926704
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.019128194175846325,
+       "denominator": 191,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.019128194175846325,
+       "denominator": 191,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 191,
+      "n_pairs": 191,
+      "supports": {
+       "ci_lower": 0.9267015706806283,
+       "ci_upper": 0.9842931937172775,
+       "denominator": 191,
+       "numerator": 183,
+       "value": 0.9581151832460733
+      }
+     },
+     "validated_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+     "writing_register": "irc"
+    }
+   ],
+   "inconsistent_log10_lr": -0.631701047033698,
+   "min_questioned_messages": 5,
+   "population": "ubuntu_irc val calibration-half nicks",
+   "size_range": {
+    "known": [
+     10,
+     25
+    ],
+    "questioned": [
+     1,
+     25
+    ]
+   },
+   "style_features": {
+    "features": [
+     {
+      "auc": 0.7071624548736463,
+      "auc_ci": [
+       0.6141326457763338,
+       0.8014038841261263
+      ],
+      "n_authors": 100,
+      "name": "initial_capital_message",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.04,
+       0.04,
+       0.08,
+       0.1,
+       0.12,
+       0.16,
+       0.2,
+       0.2,
+       0.28,
+       0.36,
+       0.4,
+       0.6,
+       0.84,
+       1.0
+      ],
+      "statistic": "initial_capital_message.pooled",
+      "within_q50": 0.08000000000000007,
+      "within_q90": 0.20000000000000004
+     },
+     {
+      "auc": 0.7033104693140794,
+      "auc_ci": [
+       0.613120397689769,
+       0.7928077503311581
+      ],
+      "n_authors": 100,
+      "name": "lowercase_only_message",
+      "population_quantiles": [
+       0.0,
+       0.1,
+       0.2,
+       0.3,
+       0.4,
+       0.4,
+       0.48,
+       0.5,
+       0.56,
+       0.6,
+       0.6,
+       0.68,
+       0.704,
+       0.8,
+       0.8,
+       0.8,
+       0.88,
+       0.9,
+       0.96,
+       1.0,
+       1.0
+      ],
+      "statistic": "lowercase_only_message.pooled",
+      "within_q50": 0.1,
+      "within_q90": 0.30000000000000004
+     },
+     {
+      "auc": 0.702956678700361,
+      "auc_ci": [
+       0.6075864480462926,
+       0.7906454335089068
+      ],
+      "n_authors": 100,
+      "name": "terminal_none",
+      "population_quantiles": [
+       0.0,
+       0.2,
+       0.3,
+       0.4,
+       0.4,
+       0.5,
+       0.56,
+       0.6,
+       0.6,
+       0.6,
+       0.68,
+       0.7,
+       0.7,
+       0.76,
+       0.8,
+       0.8,
+       0.8,
+       0.88,
+       0.9,
+       1.0,
+       1.0
+      ],
+      "statistic": "terminal_none.pooled",
+      "within_q50": 0.12,
+      "within_q90": 0.31200000000000044
+     },
+     {
+      "auc": 0.6989350180505416,
+      "auc_ci": [
+       0.607962477155041,
+       0.793320843114241
+      ],
+      "n_authors": 100,
+      "name": "terminal_period",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.04,
+       0.04,
+       0.08,
+       0.1,
+       0.1,
+       0.17,
+       0.2,
+       0.3,
+       0.4,
+       0.56,
+       0.96
+      ],
+      "statistic": "terminal_period.pooled",
+      "within_q50": 0.04,
+      "within_q90": 0.2
+     },
+     {
+      "auc": 0.6846570397111914,
+      "auc_ci": [
+       0.597946164874552,
+       0.7620394049787492
+      ],
+      "n_authors": 100,
+      "name": "uppercase_ratio",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.002902,
+       0.005028,
+       0.006997,
+       0.009588,
+       0.011513,
+       0.013797,
+       0.016109,
+       0.01877,
+       0.021091,
+       0.02292,
+       0.024873,
+       0.02707,
+       0.03003,
+       0.033242,
+       0.037037,
+       0.040973,
+       0.049571,
+       0.059745,
+       0.15
+      ],
+      "statistic": "uppercase_ratio.pooled",
+      "within_q50": 0.010001711784412982,
+      "within_q90": 0.029667159486199628
+     },
+     {
+      "auc": 0.647687349930494,
+      "auc_ci": [
+       0.5430363734042497,
+       0.7458763076886233
+      ],
+      "n_authors": 100,
+      "name": "apostrophe_omission",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.125833,
+       0.25,
+       0.35,
+       0.5,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "statistic": "apostrophe_omission.pooled",
+      "within_q50": 0.0,
+      "within_q90": 0.5
+     },
+     {
+      "auc": 0.625783393501805,
+      "auc_ci": [
+       0.5466593313029856,
+       0.7049195413961039
+      ],
+      "n_authors": 100,
+      "name": "comma_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.01001,
+       0.013468,
+       0.016969,
+       0.020961,
+       0.02381,
+       0.026882,
+       0.029428,
+       0.031915,
+       0.034483,
+       0.03819,
+       0.041547,
+       0.04543,
+       0.05144,
+       0.057419,
+       0.062748,
+       0.068275,
+       0.082934,
+       0.181818
+      ],
+      "statistic": "comma_rate.pooled",
+      "within_q50": 0.014354066985645932,
+      "within_q90": 0.04856118791602663
+     },
+     {
+      "auc": 0.6060866425992779,
+      "auc_ci": [
+       0.5207761821705427,
+       0.6861193558446186
+      ],
+      "n_authors": 100,
+      "name": "ellipsis_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.003552,
+       0.005903,
+       0.009569,
+       0.012346,
+       0.016458,
+       0.022472,
+       0.032258,
+       0.086957
+      ],
+      "statistic": "ellipsis_rate.pooled",
+      "within_q50": 0.000921896895051259,
+      "within_q90": 0.017167381974248927
+     }
+    ],
+    "population_quantile_levels": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "source_analysis": "artifacts/analyses/x16_feature_explain-04604277"
+   },
+   "support_log10_lr": 0.7205871580632868,
+   "topic_warning": {
+    "cutoff": 0.10147621651175509,
+    "measurable": true,
+    "not_warned": {
+     "ci": [
+      0.002421234310542203,
+      0.034013812086195354
+     ],
+     "denominator": 834,
+     "n_authors": 189,
+     "numerator": 12,
+     "value": 0.014388489208633094
+    },
+    "source_analysis": "artifacts/analyses/x18_topic_warning-irc-01425c0c",
+    "warned": {
+     "ci": [
+      0.0,
+      0.13004670329670326
+     ],
+     "denominator": 105,
+     "n_authors": 115,
+     "numerator": 3,
+     "value": 0.02857142857142857
+    }
+   },
+   "train_run": "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+   "val_run": "x11_ubuntu_val-d2804431-cb31e9ca",
+   "validated_reference_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16"
+  },
+  "sms": {
+   "bands": [],
+   "case_validation": [
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.47516405785019444,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.3998684210526317,
+       "ci_upper": 1.0,
+       "denominator": 35,
+       "numerator": 26,
+       "value": 0.7428571428571429
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.6001315789473682,
+       "denominator": 35,
+       "numerator": 9,
+       "value": 0.2571428571428571
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.45011363636363627,
+       "denominator": 35,
+       "numerator": 6,
+       "value": 0.17142857142857143
+      },
+      "n_authors": 21,
+      "n_pairs": 35,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.16109761521907962,
+       "denominator": 35,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8456274871844255,
+       "ci_upper": 1.0,
+       "denominator": 44,
+       "numerator": 44,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.045454545454545456,
+       "ci_upper": 0.22727272727272727,
+       "denominator": 44,
+       "numerator": 6,
+       "value": 0.13636363636363635
+      },
+      "n_authors": 22,
+      "n_pairs": 44,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.3465230845557069,
+     "condition_known_messages": 10,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.4105815637065638,
+       "ci_upper": 1.0,
+       "denominator": 35,
+       "numerator": 27,
+       "value": 0.7714285714285715
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.5894184362934362,
+       "denominator": 35,
+       "numerator": 8,
+       "value": 0.22857142857142856
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.23541176470588224,
+       "denominator": 35,
+       "numerator": 2,
+       "value": 0.05714285714285714
+      },
+      "n_authors": 21,
+      "n_pairs": 35,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.16109761521907962,
+       "denominator": 35,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8456274871844255,
+       "ci_upper": 1.0,
+       "denominator": 44,
+       "numerator": 44,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.18181818181818182,
+       "denominator": 44,
+       "numerator": 3,
+       "value": 0.06818181818181818
+      },
+      "n_authors": 22,
+      "n_pairs": 44,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.5571741490519121,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.6967329545454548,
+       "ci_upper": 1.0,
+       "denominator": 36,
+       "numerator": 32,
+       "value": 0.8888888888888888
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.30326704545454525,
+       "denominator": 36,
+       "numerator": 4,
+       "value": 0.1111111111111111
+      },
+      "misleading_lr": {
+       "ci_lower": 0.04162500000000004,
+       "ci_upper": 0.5172733077905491,
+       "denominator": 36,
+       "numerator": 9,
+       "value": 0.25
+      },
+      "n_authors": 22,
+      "n_pairs": 36,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8456274871844255,
+       "ci_upper": 1.0,
+       "denominator": 44,
+       "numerator": 44,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.022727272727272728,
+       "ci_upper": 0.22727272727272727,
+       "denominator": 44,
+       "numerator": 5,
+       "value": 0.11363636363636363
+      },
+      "n_authors": 22,
+      "n_pairs": 44,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.4791458092216536,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.6,
+       "ci_upper": 1.0,
+       "denominator": 36,
+       "numerator": 33,
+       "value": 0.9166666666666666
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4,
+       "denominator": 36,
+       "numerator": 3,
+       "value": 0.08333333333333333
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.5490196078431373,
+       "denominator": 36,
+       "numerator": 9,
+       "value": 0.25
+      },
+      "n_authors": 22,
+      "n_pairs": 36,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.8456274871844255,
+       "ci_upper": 1.0,
+       "denominator": 44,
+       "numerator": 44,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.06818181818181818,
+       "denominator": 44,
+       "numerator": 1,
+       "value": 0.022727272727272728
+      },
+      "n_authors": 22,
+      "n_pairs": 44,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.3894899289765105,
+     "condition_known_messages": 25,
+     "condition_questioned_messages": 25,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.5293343653250775,
+       "ci_upper": 1.0,
+       "denominator": 36,
+       "numerator": 30,
+       "value": 0.8333333333333334
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4706656346749225,
+       "denominator": 36,
+       "numerator": 6,
+       "value": 0.16666666666666666
+      },
+      "misleading_lr": {
+       "ci_lower": 0.029390756302521026,
+       "ci_upper": 0.5359179197994985,
+       "denominator": 36,
+       "numerator": 9,
+       "value": 0.25
+      },
+      "n_authors": 22,
+      "n_pairs": 36,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 36,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.5454545454545454,
+       "ci_upper": 0.8181818181818182,
+       "denominator": 44,
+       "numerator": 30,
+       "value": 0.6818181818181818
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 44,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 22,
+      "n_pairs": 44,
+      "supports": {
+       "ci_lower": 0.18181818181818182,
+       "ci_upper": 0.45454545454545453,
+       "denominator": 44,
+       "numerator": 14,
+       "value": 0.3181818181818182
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.5137088774467286,
+     "condition_known_messages": 50,
+     "condition_questioned_messages": 5,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.5088636363636365,
+       "ci_upper": 1.0,
+       "denominator": 48,
+       "numerator": 40,
+       "value": 0.8333333333333334
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4911363636363634,
+       "denominator": 48,
+       "numerator": 8,
+       "value": 0.16666666666666666
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.4232142857142856,
+       "denominator": 48,
+       "numerator": 7,
+       "value": 0.14583333333333334
+      },
+      "n_authors": 22,
+      "n_pairs": 48,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 48,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.7940927857921773,
+       "ci_upper": 1.0,
+       "denominator": 32,
+       "numerator": 32,
+       "value": 1.0
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.20590721420782265,
+       "denominator": 32,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.09375,
+       "ci_upper": 0.375,
+       "denominator": 32,
+       "numerator": 7,
+       "value": 0.21875
+      },
+      "n_authors": 16,
+      "n_pairs": 32,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.20590721420782265,
+       "denominator": 32,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.39354629912499806,
+     "condition_known_messages": 50,
+     "condition_questioned_messages": 10,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.31246527777777783,
+       "ci_upper": 0.9565448658649399,
+       "denominator": 48,
+       "numerator": 33,
+       "value": 0.6875
+      },
+      "inconsistent": {
+       "ci_lower": 0.04345513413506015,
+       "ci_upper": 0.6875347222222222,
+       "denominator": 48,
+       "numerator": 15,
+       "value": 0.3125
+      },
+      "misleading_lr": {
+       "ci_lower": 0.022714646464646476,
+       "ci_upper": 0.4694586167800453,
+       "denominator": 48,
+       "numerator": 9,
+       "value": 0.1875
+      },
+      "n_authors": 22,
+      "n_pairs": 48,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 48,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.90625,
+       "ci_upper": 1.0,
+       "denominator": 32,
+       "numerator": 31,
+       "value": 0.96875
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.20590721420782265,
+       "denominator": 32,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.09375,
+       "denominator": 32,
+       "numerator": 1,
+       "value": 0.03125
+      },
+      "n_authors": 16,
+      "n_pairs": 32,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.09375,
+       "denominator": 32,
+       "numerator": 1,
+       "value": 0.03125
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    },
+    {
+     "calibration_population": "nus_sms_corpus val calibration-half authors",
+     "cllr": 0.3263990101910882,
+     "condition_known_messages": 50,
+     "condition_questioned_messages": 50,
+     "different_author": {
+      "inconclusive": {
+       "ci_lower": 0.2765356897735073,
+       "ci_upper": 0.932267870302137,
+       "denominator": 48,
+       "numerator": 31,
+       "value": 0.6458333333333334
+      },
+      "inconsistent": {
+       "ci_lower": 0.06773212969786299,
+       "ci_upper": 0.7234643102264928,
+       "denominator": 48,
+       "numerator": 17,
+       "value": 0.3541666666666667
+      },
+      "misleading_lr": {
+       "ci_lower": 0.029411764705882353,
+       "ci_upper": 0.4445578231292516,
+       "denominator": 48,
+       "numerator": 9,
+       "value": 0.1875
+      },
+      "n_authors": 22,
+      "n_pairs": 48,
+      "supports": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.15437251281557451,
+       "denominator": 48,
+       "numerator": 0,
+       "value": 0.0
+      }
+     },
+     "same_author": {
+      "inconclusive": {
+       "ci_lower": 0.625,
+       "ci_upper": 0.90625,
+       "denominator": 32,
+       "numerator": 25,
+       "value": 0.78125
+      },
+      "inconsistent": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.20590721420782265,
+       "denominator": 32,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "misleading_lr": {
+       "ci_lower": 0.0,
+       "ci_upper": 0.20590721420782265,
+       "denominator": 32,
+       "numerator": 0,
+       "value": 0.0
+      },
+      "n_authors": 16,
+      "n_pairs": 32,
+      "supports": {
+       "ci_lower": 0.09375,
+       "ci_upper": 0.375,
+       "denominator": 32,
+       "numerator": 7,
+       "value": 0.21875
+      }
+     },
+     "validated_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+     "writing_register": "sms"
+    }
+   ],
+   "inconsistent_log10_lr": -1.542778372934783,
+   "min_questioned_messages": 5,
+   "population": "nus_sms_corpus val calibration-half authors",
+   "size_range": {
+    "known": [
+     10,
+     50
+    ],
+    "questioned": [
+     1,
+     50
+    ]
+   },
+   "style_features": {
+    "features": [
+     {
+      "auc": 0.763361001893112,
+      "auc_ci": [
+       0.5587793453224663,
+       0.9134344187113048
+      ],
+      "n_authors": 12,
+      "name": "apostrophe_omission",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.071429,
+       0.166667,
+       0.333333,
+       0.454545,
+       0.666667,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "statistic": "apostrophe_omission.pooled",
+      "within_q50": 0.0,
+      "within_q90": 0.531818181818182
+     },
+     {
+      "auc": 0.7317263157894738,
+      "auc_ci": [
+       0.5084559976882432,
+       0.8970872578406469
+      ],
+      "n_authors": 13,
+      "name": "initial_capital_message",
+      "population_quantiles": [
+       0.0,
+       0.269,
+       0.394,
+       0.5,
+       0.6,
+       0.6,
+       0.8,
+       0.9,
+       0.916667,
+       0.958333,
+       0.979167,
+       0.98,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0,
+       1.0
+      ],
+      "statistic": "initial_capital_message.pooled",
+      "within_q50": 0.04083333333333333,
+      "within_q90": 0.20086956521739133
+     },
+     {
+      "auc": 0.7044842105263158,
+      "auc_ci": [
+       0.5706141823250006,
+       0.8371689688534495
+      ],
+      "n_authors": 13,
+      "name": "terminal_none",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.04,
+       0.08,
+       0.12,
+       0.2,
+       0.2,
+       0.22,
+       0.265306,
+       0.301,
+       0.375,
+       0.4,
+       0.448,
+       0.5,
+       0.555556,
+       0.6,
+       0.68,
+       0.718,
+       0.8,
+       0.833333,
+       1.0
+      ],
+      "statistic": "terminal_none.pooled",
+      "within_q50": 0.1,
+      "within_q90": 0.30000000000000004
+     },
+     {
+      "auc": 0.7013894736842106,
+      "auc_ci": [
+       0.536890902463222,
+       0.8404512684520448
+      ],
+      "n_authors": 13,
+      "name": "lowercase_only_message",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.037125,
+       0.1075,
+       0.291667,
+       0.36,
+       0.4,
+       0.5,
+       0.6,
+       0.8
+      ],
+      "statistic": "lowercase_only_message.pooled",
+      "within_q50": 0.0,
+      "within_q90": 0.19999999999999998
+     },
+     {
+      "auc": 0.6940421052631579,
+      "auc_ci": [
+       0.5809755034115912,
+       0.8081632007384478
+      ],
+      "n_authors": 13,
+      "name": "ellipsis_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.001406,
+       0.003378,
+       0.005319,
+       0.007205,
+       0.008949,
+       0.010381,
+       0.013274,
+       0.018536,
+       0.025253,
+       0.035057,
+       0.108696
+      ],
+      "statistic": "ellipsis_rate.pooled",
+      "within_q50": 0.003562196492494273,
+      "within_q90": 0.01948051948051948
+     },
+     {
+      "auc": 0.6921684210526315,
+      "auc_ci": [
+       0.5186944854942833,
+       0.8515166452725617
+      ],
+      "n_authors": 13,
+      "name": "terminal_period",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.1,
+       0.145833,
+       0.2,
+       0.2,
+       0.208333,
+       0.24,
+       0.28,
+       0.3,
+       0.326204,
+       0.377,
+       0.4,
+       0.4,
+       0.4,
+       0.5,
+       0.52,
+       0.6,
+       0.691,
+       1.0
+      ],
+      "statistic": "terminal_period.pooled",
+      "within_q50": 0.12,
+      "within_q90": 0.3
+     },
+     {
+      "auc": 0.6345263157894737,
+      "auc_ci": [
+       0.500531364323046,
+       0.7714454282068445
+      ],
+      "n_authors": 13,
+      "name": "repeated_punct_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.02,
+       0.04,
+       0.04,
+       0.06,
+       0.1,
+       0.4
+      ],
+      "statistic": "repeated_punct_rate.pooled",
+      "within_q50": 0.0,
+      "within_q90": 0.09
+     },
+     {
+      "auc": 0.6209263157894737,
+      "auc_ci": [
+       0.5130695017822066,
+       0.7491301131778155
+      ],
+      "n_authors": 13,
+      "name": "question_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.011186,
+       0.013986,
+       0.016207,
+       0.020207,
+       0.022523,
+       0.024852,
+       0.028571,
+       0.034463,
+       0.038381,
+       0.043098,
+       0.050505,
+       0.053846,
+       0.060606,
+       0.067031,
+       0.078178,
+       0.088428,
+       0.212121
+      ],
+      "statistic": "question_rate.pooled",
+      "within_q50": 0.01196338842253239,
+      "within_q90": 0.04752708980257091
+     },
+     {
+      "auc": 0.5998947368421053,
+      "auc_ci": [
+       0.5118469494291863,
+       0.7117679036214516
+      ],
+      "n_authors": 13,
+      "name": "exclamation_rate",
+      "population_quantiles": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.004819,
+       0.007918,
+       0.010044,
+       0.010989,
+       0.011914,
+       0.01354,
+       0.014815,
+       0.016905,
+       0.018902,
+       0.02035,
+       0.022124,
+       0.024876,
+       0.029644,
+       0.035415,
+       0.04634,
+       0.210526
+      ],
+      "statistic": "exclamation_rate.pooled",
+      "within_q50": 0.009854795868498304,
+      "within_q90": 0.031066634514910377
+     }
+    ],
+    "population_quantile_levels": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "source_analysis": "artifacts/analyses/x16_feature_explain-04604277"
+   },
+   "support_log10_lr": 1.4573607157778097,
+   "topic_warning": {
+    "cutoff": 0.0830601092896175,
+    "measurable": false,
+    "not_warned": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "denominator": 252,
+     "n_authors": 22,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "source_analysis": "artifacts/analyses/x18_topic_warning-sms-a03df5ac",
+    "warned": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "denominator": 70,
+     "n_authors": 19,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "train_run": "w3a_reddit_train-833970de-728df6a3",
+   "val_run": "w3a_nus_val-cb82e57b-e8c5ee64",
+   "validated_reference_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad"
+  }
+ },
+ "sides": "file A = known writing, file B = questioned writing",
+ "unsupported_registers": [
+  "essay",
+  "wiki_article",
+  "wiki_talk"
+ ]
+}

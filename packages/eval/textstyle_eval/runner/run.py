@@ -26,6 +26,7 @@ from textstyle_eval.artifacts.compute import (
     METRIC_DEFINITION_VERSION,
     PREDICTION_COLUMNS,
     PRIMARY,
+    UNIT_PREDICTION_COLUMNS,
     compute_all,
 )
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
@@ -57,6 +58,13 @@ def _git(base: Path, *args: str) -> str | None:
     except (OSError, subprocess.SubprocessError):
         return None
     return out.stdout.strip()
+
+
+def _dirty_tree(base: Path) -> bool | None:
+    """Uncommitted changes outside artifacts/. Run outputs are not code: counting them made
+    every run "dirty" (found in W5, 2026-11-29). None when git is unavailable."""
+    status = _git(base, "status", "--porcelain", "--", ".", ":(exclude)artifacts")
+    return None if status is None else bool(status)
 
 
 def _torch_version() -> str | None:
@@ -105,6 +113,9 @@ def run_benchmark(
     train = [m for m in fit_built.messages if m.split == "train"]
     records = [r for r in pm.pairs if r.split == config.eval_split]
     salt = pm.manifest_hash
+    # split units (one person's several addresses): carried as unit_a/unit_b so counts,
+    # bootstrap and the fusion half split treat a person as one unit. None -> no columns.
+    units = sm.split_units or {}
 
     rows: list[dict[str, Any]] = []
     timings: dict[str, Any] = {}
@@ -136,6 +147,14 @@ def run_benchmark(
                     "raw_score": raw,
                     "score": oriented,
                     "score_semantics": cs.score_semantics,
+                    **(
+                        {
+                            "unit_a": hash_author(units.get(rec.author_a, rec.author_a), salt),
+                            "unit_b": hash_author(units.get(rec.author_b, rec.author_b), salt),
+                        }
+                        if units
+                        else {}
+                    ),
                 }
             )
         for enc in comp.caches:
@@ -150,7 +169,9 @@ def run_benchmark(
         }
 
     run_dir.mkdir(parents=True)
-    preds = pd.DataFrame(rows, columns=list(PREDICTION_COLUMNS))
+    preds = pd.DataFrame(
+        rows, columns=list(UNIT_PREDICTION_COLUMNS if units else PREDICTION_COLUMNS)
+    )
     preds_path = run_dir / "predictions.parquet"
     preds.to_parquet(preds_path, index=False)
     pred_hash = sha256_file(preds_path)
@@ -174,7 +195,6 @@ def run_benchmark(
     eval_authors = {a for r in records for a in (r.author_a, r.author_b)}
     n_pos = sum(1 for r in records if r.label == 1)
     git_sha = _git(base_dir, "rev-parse", "HEAD")
-    status = _git(base_dir, "status", "--porcelain")
     lock = base_dir / "uv.lock"
     manifest = RunManifest(
         run_id=run_id,
@@ -183,7 +203,7 @@ def run_benchmark(
         hypothesis_id=config.hypothesis_id,
         generated_at_utc=datetime.now(UTC),
         git_sha=git_sha,
-        dirty_tree=None if status is None else bool(status),
+        dirty_tree=_dirty_tree(base_dir),
         python_version=platform.python_version(),
         torch_version=_torch_version(),
         hardware_summary=f"{platform.system()} {platform.machine()}",

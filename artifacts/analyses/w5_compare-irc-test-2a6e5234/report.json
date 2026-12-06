@@ -1,0 +1,32 @@
+{
+ "beyond_ci": true,
+ "bootstrap": {
+  "B": 2000,
+  "method": "joint author vertex bootstrap",
+  "seed": 0,
+  "valid": 2000
+ },
+ "ci95": [
+  0.001673563782356885,
+  0.09609205807594984
+ ],
+ "condition_a": {
+  "n_pairs": 3783,
+  "spec": "100x10",
+  "tpr": 0.9325657894736842
+ },
+ "condition_b": {
+  "n_pairs": 3917,
+  "spec": "25x10",
+  "tpr": 0.888208269525268
+ },
+ "difference_a_minus_b": 0.04435751994841619,
+ "metric": "TPR at FPR <= 5% of calibrated log10 LR",
+ "n_authors": 1959,
+ "negatives": "negative_length_matched",
+ "profile": "profile-luar-db84891f.pkl",
+ "register": "irc",
+ "run": "w5_sealed_irc_fresh_asym-7cd49e51-3a6242b5",
+ "run_category": "SEALED_TEST",
+ "split": "test"
+}

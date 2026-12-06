@@ -61,6 +61,23 @@ def slice_name(mps: int | str, neg: str) -> str:
 
 
 LEGACY_PREDICTION_COLUMNS = tuple(c for c in PREDICTION_COLUMNS if c != "questioned_size")
+# Optional, only for datasets whose split manifest groups authors into split units (one
+# person's several addresses; ASF, audit 2026-12-01): pseudonymous unit IDs, which are the
+# independent sampling units for author counts, bootstrap and the fusion half split.
+UNIT_COLUMNS = ("unit_a", "unit_b")
+UNIT_PREDICTION_COLUMNS = (*PREDICTION_COLUMNS, *UNIT_COLUMNS)
+
+
+def by_unit(df: pd.DataFrame) -> pd.DataFrame:
+    """The frame with author_a/author_b replaced by split-unit IDs when recorded (else as is),
+    so author counts and author-grouped bootstrap count PEOPLE, not addresses."""
+    if "unit_a" not in df.columns:
+        return df
+    # rows without a unit (e.g. extra calibration pairs from a run without units) keep their
+    # author ID, which is its own unit
+    return df.assign(
+        author_a=df["unit_a"].fillna(df["author_a"]), author_b=df["unit_b"].fillna(df["author_b"])
+    )
 
 
 def _size_label(k: int, q: Any) -> str:
@@ -142,6 +159,7 @@ def compute_all(
     metrics: list[dict[str, Any]] = []
     curves: list[dict[str, Any]] = []
     slices: list[dict[str, Any]] = []
+    predictions = by_unit(predictions)
     for comp in sorted(predictions["comparator"].unique()):
         cdf = predictions[predictions["comparator"] == comp]
         semantics = str(cdf["score_semantics"].iloc[0])

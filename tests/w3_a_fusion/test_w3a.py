@@ -190,6 +190,39 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
             population="x",
             threshold_mode="nope",
         )
+    # size band (W5): only that known size is fitted and evaluated, and the author halves are
+    # the same as the unfiltered fit's (the salt comes from the full val predictions)
+    from textstyle_eval.fusion_run import fit_policy
+
+    vpred = pd.read_parquet(runs["val"] / "predictions.parquet")
+    k = int(vpred["messages_per_side"].astype(int).mode()[0])  # the best-populated size
+    full = fit_policy(
+        runs["train"], runs["val"], ["E0", "E1"], population="x", salt_override="test-fixed-salt"
+    )
+    band = fit_policy(
+        runs["train"],
+        runs["val"],
+        ["E0", "E1"],
+        known_sizes=[k],
+        population="x",
+        salt_override="test-fixed-salt",
+    )
+    assert set(band.eval_half["messages_per_side"].astype(int)) == {k}
+    full_eval = set(full.eval_half.author_a) | set(full.eval_half.author_b)
+    assert set(band.eval_half.author_a) | set(band.eval_half.author_b) <= full_eval
+    assert not (set(band.cal_half.author_a) | set(band.cal_half.author_b)) & full_eval
+    out3 = run_fusion(
+        runs["train"],
+        runs["val"],
+        ["E0", "E1"],
+        tmp_path,
+        name="band",
+        n_resamples=20,
+        known_sizes=[k],
+        population="x",
+        salt_override="test-fixed-salt",
+    )
+    assert json.loads((out3 / "fusion.json").read_text())["spec"]["known_sizes"] == [k]
 
 
 def test_allowed_errors_rank_rules() -> None:

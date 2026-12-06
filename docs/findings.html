@@ -1,0 +1,397 @@
+<title>What Ryuzaki Found</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<style>
+/* Layout: one reading column (~64ch) with figures that break slightly wider; left-aligned; the
+   likelihood-ratio scale is the single bold element, everything else is quiet type. */
+:root {
+  --paper: #F5F7F5;
+  --surface: #FCFCFB;
+  --ink: #17202B;
+  --muted: #566170;
+  --rule: #D7DCD7;
+  --accent: #2B4C7E;
+  --same: #0C8468;
+  --unsure: #A97C1F;
+  --diff: #9A3D63;
+  --tint-same: #E3F1EC;
+  --tint-unsure: #F4EDDD;
+  --tint-diff: #F3E4EA;
+  --font-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.7rem;
+  --step-3: clamp(2.1rem, 5vw, 3.1rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #12171D;
+    --surface: #1A1F26;
+    --ink: #E6EAEE;
+    --muted: #9AA5B2;
+    --rule: #2C343E;
+    --accent: #8FB0E0;
+    --same: #36A487;
+    --unsure: #B0852C;
+    --diff: #CB6A93;
+    --tint-same: #16302A;
+    --tint-unsure: #302818;
+    --tint-diff: #33202A;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #12171D;
+  --surface: #1A1F26;
+  --ink: #E6EAEE;
+  --muted: #9AA5B2;
+  --rule: #2C343E;
+  --accent: #8FB0E0;
+  --same: #36A487;
+  --unsure: #B0852C;
+  --diff: #CB6A93;
+  --tint-same: #16302A;
+  --tint-unsure: #302818;
+  --tint-diff: #33202A;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 46rem; margin: 0 auto; padding-block: 3.5rem 4rem; display: grid; gap: 4.5rem; }
+section { display: grid; gap: 1.1rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.015em; max-width: 18ch; }
+h2 { font-size: var(--step-2); font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: var(--step-1); font-weight: 600; }
+p { margin: 0; max-width: 64ch; }
+.lede { font-size: 1.2rem; color: var(--ink); max-width: 58ch; }
+.quiet { color: var(--muted); font-size: var(--step--1); }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+strong { font-weight: 600; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* hero */
+.hero { display: grid; gap: 1.4rem; }
+.byline { font-family: var(--font-display); font-size: var(--step--1); color: var(--muted); }
+.scale-wrap { margin-top: 0.6rem; display: grid; gap: 0.6rem; }
+figure { margin: 0; display: grid; gap: 0.7rem; }
+figcaption { font-size: var(--step--1); color: var(--muted); max-width: 64ch; }
+svg text { font-family: var(--font-display); }
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.ax { fill: var(--muted); font-size: 12px; }
+.lbl { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.lbl-sm { fill: var(--muted); font-size: 12px; }
+.gridline { stroke: var(--rule); stroke-width: 1; }
+.zone-same { fill: var(--same); }
+.zone-unsure { fill: var(--unsure); }
+.zone-diff { fill: var(--diff); }
+.bar { fill: var(--accent); }
+.whisker { stroke: var(--ink); stroke-width: 1.5; }
+.hit { fill: transparent; }
+.hit:hover + .bar, .bar:hover { opacity: 0.85; }
+
+/* verdicts */
+.verdicts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.verdict { padding: 0.9rem 1rem; border-radius: 6px; display: grid; gap: 0.3rem; align-content: start; }
+.verdict b { font-family: var(--font-display); font-weight: 650; font-size: 1rem; }
+.verdict span { font-size: var(--step--1); line-height: 1.45; }
+.v-same { background: var(--tint-same); }
+.v-same b { color: var(--same); }
+.v-unsure { background: var(--tint-unsure); }
+.v-unsure b { color: var(--unsure); }
+.v-diff { background: var(--tint-diff); }
+.v-diff b { color: var(--diff); }
+@media (max-width: 560px) { .verdicts { grid-template-columns: 1fr; } }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.4rem 0.9rem; counter-increment: s; }
+.steps li::before {
+  content: counter(s); font-family: var(--font-display); font-weight: 700; color: var(--accent);
+  font-size: 1.15rem; line-height: 1.5; grid-row: span 2;
+}
+.steps b { font-family: var(--font-display); font-weight: 600; }
+
+/* findings list */
+.breaks { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.break { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0.5rem 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid var(--rule); align-items: start; }
+.break h3 { font-size: 1.12rem; }
+.break p { font-size: 1rem; }
+.fig { display: grid; gap: 0.15rem; justify-items: end; text-align: right; }
+.fig .from-to { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-size: 1.45rem; font-weight: 650; white-space: nowrap; }
+.fig .from-to .arrow { color: var(--muted); font-weight: 500; padding-inline: 0.2em; }
+.fig small { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+.good .from-to { color: var(--same); }
+@media (max-width: 600px) {
+  .break { grid-template-columns: 1fr; }
+  .fig { justify-items: start; text-align: left; }
+}
+
+/* compare meters (W5) */
+.meters { display: grid; gap: 0.9rem; }
+.meter { display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 3.6rem; gap: 0.75rem; align-items: center; }
+.meter .name { font-family: var(--font-display); font-size: 0.92rem; font-weight: 600; }
+.track { height: 12px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--same); border-radius: 0 4px 4px 0; }
+.meter .v { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 650; text-align: right; }
+@media (max-width: 480px) { .meter { grid-template-columns: 1fr 3.4rem; } .meter .track { grid-column: 1 / -1; grid-row: 2; } }
+
+.callout { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.1rem 1.25rem; display: grid; gap: 0.6rem; }
+ul.plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.55rem; max-width: 64ch; }
+details { font-size: var(--step--1); color: var(--muted); }
+summary { cursor: pointer; font-family: var(--font-display); }
+.table-wrap { overflow-x: auto; margin-top: 0.6rem; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--ink); min-width: 28rem; }
+th, td { text-align: left; padding: 0.35rem 0.8rem 0.35rem 0; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-display); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-top: 1.5rem; display: grid; gap: 0.6rem; }
+footer p, footer li { font-size: 0.82rem; color: var(--muted); }
+code { font-size: 0.85em; word-break: break-all; }
+</style>
+
+<main>
+  <header class="hero">
+    <p class="byline">Ryuzaki research notes, written for non-specialists, November 2026</p>
+    <h1>Can the way you write show who you are?</h1>
+    <p class="lede">We built a tool that compares two piles of short messages, such as chat lines,
+      emails or forum posts, and asks one narrow question: is the writing style consistent with one
+      person writing both? This page explains what we found, where it works, and where it fails.</p>
+
+    <div class="scale-wrap">
+      <figure>
+        <svg class="chart" viewBox="0 0 720 150" role="img" aria-labelledby="scale-title scale-desc">
+          <title id="scale-title">The strength-of-evidence scale behind every answer</title>
+          <desc id="scale-desc">A scale from "100 times more likely different writers" on the left to "100 times more likely the same writer" on the right. The middle band, between about 4 times different and 5 times same, is answered as can't tell.</desc>
+          <text class="lbl" x="149" y="34" text-anchor="middle">Different writers</text>
+          <text class="lbl" x="367" y="34" text-anchor="middle">Can't tell</text>
+          <text class="lbl" x="578" y="34" text-anchor="middle">Same writer</text>
+          <rect class="zone-diff" x="40" y="48" width="217.9" height="16" rx="4"><title>Evidence points to different writers (likelihood ratio below about 1 in 4.3)</title></rect>
+          <rect class="zone-unsure" x="259.9" y="48" width="213.5" height="16"><title>Too weak either way: the tool says it can't tell</title></rect>
+          <rect class="zone-same" x="475.4" y="48" width="204.6" height="16" rx="4"><title>Evidence points to one writer (likelihood ratio above about 5.3)</title></rect>
+          <g>
+            <line class="gridline" x1="40" y1="72" x2="40" y2="82"/>
+            <line class="gridline" x1="200" y1="72" x2="200" y2="82"/>
+            <line class="gridline" x1="360" y1="72" x2="360" y2="82"/>
+            <line class="gridline" x1="520" y1="72" x2="520" y2="82"/>
+            <line class="gridline" x1="680" y1="72" x2="680" y2="82"/>
+            <text class="ax" x="40" y="98" text-anchor="start">×100</text>
+            <text class="ax" x="200" y="98" text-anchor="middle">×10</text>
+            <text class="ax" x="360" y="98" text-anchor="middle">even</text>
+            <text class="ax" x="520" y="98" text-anchor="middle">×10</text>
+            <text class="ax" x="680" y="98" text-anchor="end">×100</text>
+            <text class="lbl-sm" x="40" y="118" text-anchor="start">more likely if different people wrote them</text>
+            <text class="lbl-sm" x="680" y="118" text-anchor="end">more likely if one person wrote both</text>
+          </g>
+        </svg>
+        <figcaption>Every comparison ends as a number on this scale, called a likelihood ratio. A result
+          of ×10 on the right means the style match is ten times more likely if one person wrote both
+          sets than if two different people did. The band edges shown are the ones used for IRC chat;
+          each kind of writing has its own.</figcaption>
+      </figure>
+      <div class="verdicts">
+        <div class="verdict v-same"><b>Supports</b><span>The style is consistent with one writer, strongly enough to say so.</span></div>
+        <div class="verdict v-unsure"><b>Inconclusive</b><span>Too little evidence, or the input is outside what we tested. No guess is made.</span></div>
+        <div class="verdict v-diff"><b>Inconsistent</b><span>The style points to different writers.</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-what">
+    <h2 id="h-what">What it does, and what it doesn't</h2>
+    <p>It compares <strong>writing style</strong>: word choice, punctuation, capital letters,
+      message length and dozens of habits people don't notice they have. It never says who someone
+      is. A match means "written in a consistent style", which a shared account, a copied phrase or a
+      close colleague can also produce. There is deliberately no "search everyone" mode: you can
+      only compare two specific collections, the way a forensic examiner tests one hypothesis at a time.</p>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">How a comparison works</h2>
+    <ol class="steps">
+      <li><b>Two collections go in.</b><span>The "known" messages are ones we're sure a person wrote. The "questioned" messages are the ones in doubt.</span></li>
+      <li><b>Each side becomes a style fingerprint.</b><span>A published research model called LUAR, trained on Reddit comments from about a million people, turns each collection into a list of 512 numbers that describe how it is written rather than what it is about.</span></li>
+      <li><b>The fingerprints are compared and calibrated.</b><span>How close the two fingerprints are is converted into the likelihood ratio above, using thousands of test pairs where we knew the truth.</span></li>
+      <li><b>Safety checks can stop the answer.</b><span>If there is too little text, the two sides are written in different styles of writing, or the text looks machine-written, the tool answers "Inconclusive" instead of guessing.</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-well">
+    <h2 id="h-well">How well it works</h2>
+    <p>The fair test is on people the system has never seen. We kept a group of writers locked away
+      for each kind of writing, froze every setting, and ran the test exactly once. The question is: when
+      the tool may wrongly match at most 5 in 100 pairs of different people, how many true pairs does
+      it catch?</p>
+    <figure>
+      <svg class="chart" viewBox="0 0 700 228" role="img" aria-labelledby="bars-title bars-desc">
+        <title id="bars-title">True pairs caught while allowing at most 5% false matches, by kind of writing</title>
+        <desc id="bars-desc">Forum posts 85.7%, email 79.3%, IRC chat 73.3%, text messages 65.6%, each with a 95% confidence range.</desc>
+        <line class="gridline" x1="140" y1="12" x2="140" y2="190"/>
+        <line class="gridline" x1="265" y1="12" x2="265" y2="190"/>
+        <line class="gridline" x1="390" y1="12" x2="390" y2="190"/>
+        <line class="gridline" x1="515" y1="12" x2="515" y2="190"/>
+        <line class="gridline" x1="640" y1="12" x2="640" y2="190"/>
+        <text class="ax" x="140" y="210" text-anchor="middle">0%</text>
+        <text class="ax" x="265" y="210" text-anchor="middle">25%</text>
+        <text class="ax" x="390" y="210" text-anchor="middle">50%</text>
+        <text class="ax" x="515" y="210" text-anchor="middle">75%</text>
+        <text class="ax" x="640" y="210" text-anchor="middle">100%</text>
+
+        <text class="lbl" x="128" y="38" text-anchor="end">Forum posts</text>
+        <rect class="bar" x="140" y="24" width="428.5" height="20" rx="0"><title>Forum posts: 85.7% (95% range 76.3–92.9%), 200 unseen writers</title></rect>
+        <line class="whisker" x1="521.5" y1="34" x2="604.5" y2="34"/>
+        <line class="whisker" x1="521.5" y1="28" x2="521.5" y2="40"/><line class="whisker" x1="604.5" y1="28" x2="604.5" y2="40"/>
+        <text class="lbl" x="614" y="39">85.7%</text>
+
+        <text class="lbl" x="128" y="82" text-anchor="end">Email</text>
+        <rect class="bar" x="140" y="68" width="396.5" height="20"><title>Email: 79.3% (95% range 55.8–89.3%), 41 unseen writers</title></rect>
+        <line class="whisker" x1="419" y1="78" x2="586.5" y2="78"/>
+        <line class="whisker" x1="419" y1="72" x2="419" y2="84"/><line class="whisker" x1="586.5" y1="72" x2="586.5" y2="84"/>
+        <text class="lbl" x="596" y="83">79.3%</text>
+
+        <text class="lbl" x="128" y="126" text-anchor="end">IRC chat</text>
+        <rect class="bar" x="140" y="112" width="366.5" height="20"><title>IRC chat: 73.3% (95% range 66.7–79.5%), 386 unseen writers</title></rect>
+        <line class="whisker" x1="473.5" y1="122" x2="537.5" y2="122"/>
+        <line class="whisker" x1="473.5" y1="116" x2="473.5" y2="128"/><line class="whisker" x1="537.5" y1="116" x2="537.5" y2="128"/>
+        <text class="lbl" x="547" y="127">73.3%</text>
+
+        <text class="lbl" x="128" y="170" text-anchor="end">Text messages</text>
+        <rect class="bar" x="140" y="156" width="328" height="20"><title>Text messages: 65.6% (95% range 48.2–84.0%), 47 unseen writers</title></rect>
+        <line class="whisker" x1="381" y1="166" x2="560" y2="166"/>
+        <line class="whisker" x1="381" y1="160" x2="381" y2="172"/><line class="whisker" x1="560" y1="160" x2="560" y2="172"/>
+        <text class="lbl" x="570" y="171">65.6%</text>
+      </svg>
+      <figcaption>Bars show the share of true same-writer pairs caught; the thin lines show the 95%
+        confidence range. Email and text messages had few test writers (41 and 47), hence the wide ranges.
+        Forum results may be flattered because the style model was trained on Reddit.</figcaption>
+      <details>
+        <summary>Show as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kind of writing</th><th>Unseen writers</th><th>Caught</th><th>95% range</th><th>Worst false "same writer" rate</th></tr></thead>
+            <tbody>
+              <tr><td>Forum posts (Reddit)</td><td>200</td><td>85.7%</td><td>76.3–92.9%</td><td>4.3%</td></tr>
+              <tr><td>Email (Enron)</td><td>41</td><td>79.3%</td><td>55.8–89.3%</td><td>0%</td></tr>
+              <tr><td>IRC chat (Ubuntu)</td><td>386</td><td>73.3%</td><td>66.7–79.5%</td><td>2.5%</td></tr>
+              <tr><td>Text messages (NUS SMS)</td><td>47</td><td>65.6%</td><td>48.2–84.0%</td><td>1.1%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+    <p>In the deployed settings, the tool wrongly said "same writer" for at most
+      <span class="num">4.3%</span> of different-person pairs in any condition. For email it is so cautious
+      that it never gives a categorical "same writer" answer at all: with only 23 email writers to calibrate
+      on, it can't promise the error rate, so it reports the evidence strength and leaves the call to the examiner.</p>
+  </section>
+
+  <section aria-labelledby="h-more">
+    <h2 id="h-more">More text helps, up to a point</h2>
+    <p>Giving the tool more known messages from a person helps until about 100 to 250 messages, then stops
+      mattering. In our last test, on 1,959 chat users it had never seen, IRC cases with 100 known messages
+      instead of 25 were given a clear answer far more often:</p>
+    <div class="callout">
+      <div class="meters" role="list">
+        <div class="meter" role="listitem"><span class="name">25 known messages</span><div class="track"><div class="fill" style="width:63.3%"></div></div><span class="v">63%</span></div>
+        <div class="meter" role="listitem"><span class="name">100 known messages</span><div class="track"><div class="fill" style="width:92.2%"></div></div><span class="v">92%</span></div>
+      </div>
+      <p class="quiet">Share of true same-writer pairs that got a "Supports" answer, with 10 questioned messages.
+        The price: false "same writer" answers rose from 0.8% to 3.5%, still inside our 5% limit. The gain
+        in the main measure was small but real (+4.4 points, confidence range +0.2 to +9.6), so it is now switched on.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-breaks">
+    <h2 id="h-breaks">Where it breaks</h2>
+    <p>Most of our experiments tried to break the tool on purpose. The scores below are a ranking score:
+      out of 100 random pairs of one true match and one non-match, how often the true match scores higher.
+      50 is a coin flip; 100 is perfect.</p>
+    <div class="breaks">
+      <article class="break">
+        <div><h3>Changing how you write</h3>
+          <p>The same Wikipedia editor writing an encyclopedia article and then chatting on a talk page looks
+            <em>less</em> like themself than a stranger writing in the same tone. Style of writing outweighs identity.</p></div>
+        <div class="fig"><span class="from-to">94<span class="arrow">→</span>38</span><small>ranking score, same tone vs formal-vs-casual</small></div>
+      </article>
+      <article class="break">
+        <div><h3>Deliberate disguise</h3>
+          <p>People asked to hide their style in an essay succeed: matching falls to near chance for every
+            method we tried.</p></div>
+        <div class="fig"><span class="from-to">78<span class="arrow">→</span>56</span><small>ranking score, normal vs disguised essay</small></div>
+      </article>
+      <article class="break">
+        <div><h3>Running text through translation</h3>
+          <p>Translating an essay to German and Japanese and back to English wipes out much of the style.</p></div>
+        <div class="fig"><span class="from-to">73<span class="arrow">→</span>59</span><small>ranking score, original vs round-trip translation</small></div>
+      </article>
+      <article class="break">
+        <div><h3>AI rewriting</h3>
+          <p>If both collections were rewritten by an AI assistant, different people start to look like one
+            writer, because they now share the AI's style.</p></div>
+        <div class="fig"><span class="from-to">81%</span><small>of different-person email pairs passed as one writer when both sides were AI-rewritten</small></div>
+      </article>
+      <article class="break">
+        <div><h3>Writing about the same subject</h3>
+          <p>On forums, two people discussing the same topic are mistaken for one writer about five times more
+            often than people discussing different things.</p></div>
+        <div class="fig"><span class="from-to">2.8%<span class="arrow">→</span>14%</span><small>false matches, low vs high topic overlap</small></div>
+      </article>
+      <article class="break good">
+        <div><h3>Imitating someone else</h3>
+          <p>Good news: people imitating a famous author did not get falsely matched to other writers any more often than normal writers did.</p></div>
+        <div class="fig"><span class="from-to">no rise</span><small>in false matches from imitation</small></div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-safe">
+    <h2 id="h-safe">What we built because of those failures</h2>
+    <ul class="plain">
+      <li><strong>Automatic "can't tell" answers.</strong> Fewer than 5 questioned messages, a mismatch in
+        style of writing (this check caught 99% of the formal-vs-casual cases with 0.5% false alarms in testing),
+        likely AI-written text, or a kind of writing we never tested.</li>
+      <li><strong>A topic warning</strong> printed on the report when the two sides discuss the same things.</li>
+      <li><strong>Cautious thresholds.</strong> Error limits are counted over people, not over pairs, so a few
+        prolific writers can't make the tool look safer than it is.</li>
+      <li><strong>One-time tests.</strong> Every decision rule was written down before the results were seen, and the
+        locked-away test writers were used only once per frozen version.</li>
+      <li><strong>A printable report with a tamper-evident audit trail</strong>, showing the evidence strength, the error rates measured under the
+        case's own conditions, and the limitations above.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="h-open">
+    <h2 id="h-open">What we don't know yet</h2>
+    <ul class="plain">
+      <li><strong>Deliberate forgery by machine.</strong> We are now testing whether an AI that rewrites text until
+        the style model is fooled can produce false "same writer" answers, and whether other methods notice.
+        Results pending.</li>
+      <li><strong>Email with more writers.</strong> Email currently rests on 23 calibration writers. We are collecting
+        public Apache Software Foundation mailing lists to raise that number.</li>
+      <li><strong>Real casework.</strong> This is a research prototype. It is not accredited for legal use, and all
+        testing so far uses public research collections of English text.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Where the numbers come from. Each figure is read from a saved, checksummed result in the project repository:</p>
+    <ul class="plain">
+      <li>Locked-away tests: <code>artifacts/analyses/w4a_apply-*-test-*</code> and <code>docs/notes/W4-A.md</code></li>
+      <li>More known text (IRC): <code>artifacts/analyses/w5_compare-irc-test-2a6e5234</code>, <code>w4a_apply-irc-test-a3a2bbf7</code>, <code>docs/notes/W5.md</code></li>
+      <li>Changing how you write: experiment X7 (LUAR, 10 messages, 608 editors). Disguise: X8 (100 known vs 20 questioned). Translation: X10a. AI rewriting: X10b. Topic: X18. Gates: X13. Text size: X17. All in <code>experiments/notes/</code>.</li>
+    </ul>
+  </footer>
+</main>

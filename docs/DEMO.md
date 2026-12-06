@@ -12,7 +12,9 @@ python3 -m json.tool $R/manifest.json | grep -E 'run_category|dataset_version|so
 uv run python scripts/verify_artifacts.py $R   # recomputes every metric from predictions
 ```
 Shows: SEALED_TEST, the dataset version, the rights decision id, the pinned LUAR revision,
-and the author count. The verifier recomputes every metric and checks the checksums.
+and the author count. On the machine that ran it, the verifier recomputes every metric and
+checks the checksums. On a fresh clone it reports PARTIAL, because prediction files stay
+local: it checks every other file and prints the predictions' recorded hash.
 
 ## 2. The strict low-FPR regime (1 min)
 - `docs/figures/w3a_false_supports_by_size.png`: false SUPPORTS by text size (validation).
@@ -33,7 +35,7 @@ CI (rule 8), so the deployed profile is LUAR only. Latency: `timings.json` in ea
 Not the planned error explorer. Instead, run a held-out validation pair through the API and
 open the printable report:
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-4ca64b1d.pkl \
+TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
   uv run python scripts/acceptance_api.py --register sms --n 6
 ```
 Then, in the web app (`/compare`), upload a pair and open "printable report for signature".
@@ -59,7 +61,7 @@ exclusions in the quality cards. Demo reports never contain a model result.
 
 ## 7b. Real service (needs local data)
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-4ca64b1d.pkl \
+TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
 TEXTSTYLE_AUDIT_LOG=/tmp/textstyle-audit.jsonl \
   uv run uvicorn textstyle_api.main:app &
 cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev   # /compare

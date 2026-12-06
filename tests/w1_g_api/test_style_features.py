@@ -92,3 +92,23 @@ def test_pipeline_attaches_style_features_for_scored_cases() -> None:
     assert rep.style_features is not None
     assert rep.style_features.features[0].name == "terminal_period"
     assert "not what the likelihood ratio was computed from" in rep.style_features.note
+
+
+def test_topic_note_only_with_a_validated_table_and_high_overlap() -> None:
+    from textstyle_api.explain import topic_note, topic_overlap
+
+    same = ["the coffee grinder burrs need cleaning weekly"] * 5
+    assert topic_overlap(same, same) == 1.0
+    assert topic_overlap(["alpha bravo charlie"], ["delta echo foxtrot"]) == 0.0
+    table = {
+        "cutoff": 0.137,
+        "measurable": True,
+        "warned": {"numerator": 9, "denominator": 63, "value": 9 / 63, "ci": [0.014, 0.333]},
+        "not_warned": {"numerator": 15, "denominator": 543},
+    }
+    note = topic_note(table, 0.5)
+    assert note is not None and "9/63" in note and "15/543" in note
+    assert topic_note(table, 0.1) is None  # below the cut-off
+    assert topic_note(None, 0.9) is None  # profiles without X18 tables: unchanged
+    unmeasured = topic_note({"cutoff": 0.1, "measurable": False}, 0.5)
+    assert unmeasured is not None and "could not be measured" in unmeasured

@@ -21,7 +21,7 @@ from textstyle_core.schemas import Corpus, Message, Pair, PairDifficulty, Split
 
 from textstyle_eval.splits import SPLITS, LeakageError, SplitManifest, canonical_hash
 
-SAMPLER_VERSION = "2"  # 2: + negative_same_conversation
+SAMPLER_VERSION = "2"  # 2: + negative_same_conversation (asymmetric fallback is opt-in config)
 
 Stratum = Literal[
     "positive_same_topic",
@@ -97,6 +97,11 @@ class PairSamplerConfig(_Frozen):
     emit derived pairs whose side B (the questioned text) is a random q-message subset,
     for each q < k. Side A (the known writing) keeps k. Empty = off. Derived pairs use their
     own RNG stream, so the symmetric pairs are unchanged."""
+    asymmetric_positive_fallback: bool = False
+    """W5 second pass: a positive_random author with fewer than 2k messages but at least k + q
+    gets asymmetric same-author pairs drawn directly (k known + q questioned, disjoint, q
+    avoiding the known side's conversations) for each q in questioned_sizes. Own RNG stream;
+    off = byte-identical to earlier manifests."""
 
 
 class PairRecord(_Frozen):
@@ -140,6 +145,10 @@ class PairManifest(_Frozen):
     config: PairSamplerConfig
     pairs: tuple[PairRecord, ...]
     shortfalls: dict[str, int]
+    unit_aware_negatives: bool = False
+    """True when the split manifest groups authors into split units (e.g. one person's several
+    email addresses): negatives then never pair two authors of the same unit (audit
+    2026-12-01). False is left out of the hash, so manifests without units are unchanged."""
     manifest_hash: str
 
     @model_validator(mode="after")
@@ -155,6 +164,8 @@ class PairManifest(_Frozen):
         """Canonical body for hashing and saving. Optional fields that are off are omitted, so
         manifests written before they existed keep identical hashes and files."""
         body = self.model_dump(mode="json", exclude={"manifest_hash", "config", "pairs"})
+        if not body["unit_aware_negatives"]:
+            del body["unit_aware_negatives"]
         body["config"] = _dump_config(self.config)
         body["pairs"] = [_dump_record(r) for r in self.pairs]
         return body
@@ -177,10 +188,13 @@ class PairManifest(_Frozen):
 
 def check_pairs_within_splits(manifest: PairManifest, split_manifest: SplitManifest) -> None:
     a2s = split_manifest.author_to_split()
+    units = split_manifest.split_units or {}
     for p in manifest.pairs:
         for author in (p.author_a, p.author_b):
             if a2s.get(author) != p.split:
                 raise LeakageError(f"pair {p.pair_id}: author is not in split {p.split}")
+        if p.label == 0 and units.get(p.author_a, p.author_a) == units.get(p.author_b, p.author_b):
+            raise LeakageError(f"pair {p.pair_id}: negative pairs two authors of one split unit")
 
 
 def materialize_pair(
@@ -216,8 +230,11 @@ class _SplitSampler:
         k: int,
         config: PairSamplerConfig,
         rng: np.random.Generator,
+        units: Mapping[str, str] | None = None,
     ) -> None:
         self.k = k
+        # author -> split unit; negatives never pair two authors of one unit (one person)
+        self.units: Mapping[str, str] = units or {}
         self.cfg = config
         self.rng = rng
         self.by_author: dict[str, list[Message]] = defaultdict(list)
@@ -274,6 +291,18 @@ class _SplitSampler:
         side_a = self._sample(pool, self.k)
         return side_a, self._sample_avoiding(pool, self.k, side_a)
 
+    def positive_asymmetric(self, a: str, q: int, rng: np.random.Generator) -> Window | None:
+        """k known + q questioned from one author with too few messages for 2k (own RNG)."""
+        pool = self.by_author[a]
+        if len(pool) < self.k + q:
+            return None
+        saved, self.rng = self.rng, rng
+        try:
+            side_a = self._sample(pool, self.k)
+            return side_a, self._sample_avoiding(pool, q, side_a)
+        finally:
+            self.rng = saved
+
     def positive_cross_topic(self, a: str) -> Window | None:
         topics = self.by_author_topic[a]
         names = sorted(topics)
@@ -293,8 +322,14 @@ class _SplitSampler:
                 return side_a, self._sample_avoiding(pool_b, self.k, side_a)
         return None
 
+    def _unrelated(self, a: str, b: str) -> bool:
+        """b is a different person from a: different author and not in a's split unit."""
+        return b != a and self.units.get(a, a) != self.units.get(b, b)
+
     def _other_authors(self, a: str) -> list[str]:
-        others = [b for b in self.authors if b != a and len(self.by_author[b]) >= self.k]
+        others = [
+            b for b in self.authors if self._unrelated(a, b) and len(self.by_author[b]) >= self.k
+        ]
         return [others[i] for i in self.rng.permutation(len(others))]
 
     def negative_random(self, a: str) -> tuple[str, Window] | None:
@@ -313,7 +348,7 @@ class _SplitSampler:
             others = [
                 b
                 for b in self.authors
-                if b != a and len(self.by_author_topic[b].get(t, ())) >= self.k
+                if self._unrelated(a, b) and len(self.by_author_topic[b].get(t, ())) >= self.k
             ]
             if others:
                 b = others[int(self.rng.integers(len(others)))]
@@ -346,7 +381,7 @@ class _SplitSampler:
         The strongest topic control (Wegmann et al. 2022, docs/references/wegmann2022.md).
         """
         convs = sorted(c for c, by_a in self.conv_authors.items() if a in by_a)
-        cands = sorted({b for c in convs for b in self.conv_authors[c] if b != a})
+        cands = sorted({b for c in convs for b in self.conv_authors[c] if self._unrelated(a, b)})
         for i in self.rng.permutation(len(cands)):
             b = cands[i]
             shared = [c for c in convs if b in self.conv_authors[c]]
@@ -369,6 +404,8 @@ def _dump_config(config: PairSamplerConfig) -> dict[str, Any]:
     d = config.model_dump(mode="json")
     if not d["questioned_sizes"]:
         del d["questioned_sizes"]  # keep pre-existing manifest hashes byte-identical
+    if not d["asymmetric_positive_fallback"]:
+        del d["asymmetric_positive_fallback"]  # likewise
     return d
 
 
@@ -407,6 +444,49 @@ def _questioned_pairs(
     return out
 
 
+def _asymmetric_positives(
+    sampler: _SplitSampler,
+    config: PairSamplerConfig,
+    dataset_id: str,
+    split: Split,
+    rng_key: list[int],
+) -> list[PairRecord]:
+    out: list[PairRecord] = []
+    k = sampler.k
+    for q in sorted(set(config.questioned_sizes)):
+        if q >= k:
+            continue
+        rng = np.random.default_rng([*rng_key, 2_000_003, q])
+        n = 0
+        for a in sampler.authors:
+            if len(sampler.by_author[a]) >= 2 * k:
+                continue  # has a symmetric positive; asymmetric pairs are only a fallback
+            for _ in range(config.positives_per_author):
+                win = sampler.positive_asymmetric(a, q, rng)
+                if win is None:
+                    continue
+                side_a, side_b = win
+                out.append(
+                    PairRecord(
+                        pair_id=f"{dataset_id}:{split}:k{k}:positive_random:asym:q{q}:{n:05d}",
+                        split=split,
+                        messages_per_side=k,
+                        stratum="positive_random",
+                        difficulty=STRATUM_DIFFICULTY["positive_random"],
+                        label=1,
+                        author_a=a,
+                        author_b=a,
+                        message_ids_a=tuple(m.message_id for m in side_a),
+                        message_ids_b=tuple(m.message_id for m in side_b),
+                        topics_a=_topics(side_a),
+                        topics_b=_topics(side_b),
+                        questioned_size=q,
+                    )
+                )
+                n += 1
+    return out
+
+
 def sample_pairs(
     messages: Sequence[Message],
     split_manifest: SplitManifest,
@@ -427,7 +507,9 @@ def sample_pairs(
     for si, split in enumerate(SPLITS):
         for k in config.messages_per_side:
             rng = np.random.default_rng([seed, si, k])
-            sampler = _SplitSampler(per_split.get(split, []), k, config, rng)
+            sampler = _SplitSampler(
+                per_split.get(split, []), k, config, rng, split_manifest.split_units
+            )
             for stratum in config.strata:
                 positive = stratum.startswith("positive_")
                 reps = config.positives_per_author if positive else config.negatives_per_author
@@ -474,6 +556,12 @@ def sample_pairs(
                         n_made += 1
                 if n_missing:
                     shortfalls[f"{split}:k{k}:{stratum}"] = n_missing
+                if config.asymmetric_positive_fallback and stratum == "positive_random":
+                    records.extend(
+                        _asymmetric_positives(
+                            sampler, config, split_manifest.dataset_id, split, [seed, si, k]
+                        )
+                    )
             records.extend(
                 _questioned_pairs(
                     [
@@ -498,6 +586,8 @@ def sample_pairs(
         "pairs": [_dump_record(r) for r in records],
         "shortfalls": shortfalls,
     }
+    if split_manifest.split_units:
+        body["unit_aware_negatives"] = True
     manifest = PairManifest.model_validate({**body, "manifest_hash": canonical_hash(body)})
     check_pairs_within_splits(manifest, split_manifest)
     return manifest

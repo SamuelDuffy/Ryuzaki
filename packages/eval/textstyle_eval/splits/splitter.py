@@ -61,11 +61,24 @@ class SplitManifest(BaseModel):
     fractions: dict[Split, float]
     input_fingerprint: str
     authors: dict[Split, tuple[str, ...]]
+    split_units: dict[str, str] | None = None
+    """author -> split unit, only for authors grouped with others (e.g. one person's several
+    email addresses). Units are never split across train/val/test. None: no grouping (and the
+    field is left out of the hash, so older manifests keep their hashes)."""
     manifest_hash: str
 
     @model_validator(mode="after")
     def _check(self) -> SplitManifest:
         check_author_disjoint(self.authors)
+        if self.split_units:
+            where = self.author_to_split()
+            unit_split: dict[str, Split] = {}
+            for a, u in self.split_units.items():
+                s = where.get(a)
+                if s is None:
+                    raise ValueError(f"split unit lists unknown author {a!r}")
+                if unit_split.setdefault(u, s) != s:
+                    raise LeakageError(f"split unit {u!r} spans {unit_split[u]} and {s}")
         if self.manifest_hash != _manifest_hash(self.model_dump(exclude={"manifest_hash"})):
             raise ValueError("split manifest hash does not match its contents")
         return self
@@ -83,6 +96,8 @@ class SplitManifest(BaseModel):
 
 
 def _manifest_hash(body: dict[str, Any]) -> str:
+    if body.get("split_units") is None:
+        body = {k: v for k, v in body.items() if k != "split_units"}
     return canonical_hash(
         {
             **body,
@@ -98,8 +113,24 @@ def assign_authors(
     seed: int,
     fractions: dict[Split, float] | None = None,
     input_fingerprint: str = "",
+    units: Mapping[str, str] | None = None,
+    strata: Mapping[str, str] | None = None,
 ) -> SplitManifest:
-    """Shuffle authors with `seed` and cut them into train/val/test."""
+    """Shuffle authors with `seed` and cut them into train/val/test.
+
+    With `units` (author -> unit id) and/or `strata` (author -> stratum), units are shuffled and
+    cut within each stratum instead, so a unit never crosses splits and every stratum is spread
+    over the splits. Without either, the original author-level split is used unchanged."""
+    if units is not None or strata is not None:
+        return _assign_units(
+            author_ids,
+            dataset_id=dataset_id,
+            seed=seed,
+            fractions=fractions,
+            input_fingerprint=input_fingerprint,
+            units=units or {},
+            strata=strata or {},
+        )
     fr = fractions or {"train": 0.7, "val": 0.15, "test": 0.15}
     if set(fr) != set(SPLITS) or abs(sum(fr.values()) - 1.0) > 1e-9 or min(fr.values()) < 0:
         raise ValueError("fractions must give train/val/test shares that sum to 1")
@@ -131,6 +162,64 @@ def assign_authors(
         "fractions": dict(fr),
         "input_fingerprint": input_fingerprint,
         "authors": authors,
+    }
+    return SplitManifest(**body, manifest_hash=_manifest_hash(body))
+
+
+def _cut(n: int, fr: Mapping[Split, float]) -> tuple[int, int, int]:
+    n_val, n_test = round(n * fr["val"]), round(n * fr["test"])
+    n_train = n - n_val - n_test
+    if n_train < 0:
+        n_test += n_train
+        n_train = 0
+    return n_train, n_val, n_test
+
+
+def _assign_units(
+    author_ids: Sequence[str],
+    *,
+    dataset_id: str,
+    seed: int,
+    fractions: dict[Split, float] | None,
+    input_fingerprint: str,
+    units: Mapping[str, str],
+    strata: Mapping[str, str],
+) -> SplitManifest:
+    fr = fractions or {"train": 0.7, "val": 0.15, "test": 0.15}
+    if set(fr) != set(SPLITS) or abs(sum(fr.values()) - 1.0) > 1e-9 or min(fr.values()) < 0:
+        raise ValueError("fractions must give train/val/test shares that sum to 1")
+    if len(author_ids) != len(set(author_ids)):
+        raise LeakageError("splitter input lists an author more than once")
+    members: dict[str, list[str]] = {}
+    for a in sorted(author_ids):
+        members.setdefault(units.get(a, a), []).append(a)
+    # A unit's stratum: its members' most common stratum (ties: alphabetical).
+    by_stratum: dict[str, list[str]] = {}
+    for u, ms in members.items():
+        counts: dict[str, int] = {}
+        for a in ms:
+            s = strata.get(a, "")
+            counts[s] = counts.get(s, 0) + 1
+        best = min(counts, key=lambda s: (-counts[s], s))
+        by_stratum.setdefault(best, []).append(u)
+    rng = np.random.default_rng(seed)
+    out: dict[Split, list[str]] = {s: [] for s in SPLITS}
+    for stratum in sorted(by_stratum):
+        us = sorted(by_stratum[stratum])
+        shuffled = [us[i] for i in rng.permutation(len(us))]
+        n_train, n_val, _ = _cut(len(shuffled), fr)
+        for i, u in enumerate(shuffled):
+            split: Split = "train" if i < n_train else "val" if i < n_train + n_val else "test"
+            out[split].extend(members[u])
+    grouped = {a: u for u, ms in members.items() if len(ms) > 1 for a in ms}
+    body: dict[str, Any] = {
+        "dataset_id": dataset_id,
+        "splitter_version": SPLITTER_VERSION,
+        "seed": seed,
+        "fractions": dict(fr),
+        "input_fingerprint": input_fingerprint,
+        "authors": {s: tuple(sorted(a)) for s, a in out.items()},
+        "split_units": grouped,
     }
     return SplitManifest(**body, manifest_hash=_manifest_hash(body))
 

@@ -12,6 +12,7 @@ from textstyle_core.schemas import RunCategory, Split
 ComparatorKind = Literal[
     "char_ngram",
     "stylometry",
+    "stylometry_within_topic",
     "stylo_diff_lr",
     "luar",
     "star",

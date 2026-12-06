@@ -1,0 +1,42 @@
+/* Case bar: layout only. Colours, type and buttons come from the workspace tokens (.root)
+   and its .secondary button, so the bar matches the existing look. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 10px 40px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.field { display: flex; align-items: center; gap: 8px; }
+.label { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.name { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.state { color: var(--blue); font-weight: 600; }
+.stateProblem { color: var(--orange); font-weight: 600; }
+.note { margin: 0; color: var(--muted); }
+.confirm { font-weight: 600; }
+.input {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field input.input { width: 220px; max-width: 100%; }
+.message { margin: 0; flex-basis: 100%; color: var(--muted); }
+.message:empty { display: none; }
+
+@media (max-width: 720px) {
+  .bar { padding: 10px 16px; }
+}
+@media (forced-colors: active) {
+  .input { border: 1px solid CanvasText; }
+}

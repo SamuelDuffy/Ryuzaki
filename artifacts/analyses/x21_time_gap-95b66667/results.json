@@ -1,0 +1,557 @@
+{
+ "E2_masked_threshold_fpr5_on_B0": 0.8884498655796051,
+ "by_bin": {
+  "B0 <7d": {
+   "E1_masked": {
+    "auc": 0.7918118679176313,
+    "record": {
+     "ci_lower": 0.7442094143024146,
+     "ci_upper": 0.8346128702928439,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 573,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7918118679176313,
+     "warnings": []
+    }
+   },
+   "E1_unmasked": {
+    "auc": 0.7901181917874985,
+    "record": {
+     "ci_lower": 0.7415604558995256,
+     "ci_upper": 0.8348125639561172,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 573,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7901181917874985,
+     "warnings": []
+    }
+   },
+   "E2_masked": {
+    "auc": 0.9572925551358596,
+    "record": {
+     "ci_lower": 0.9288554053785553,
+     "ci_upper": 0.9807981302103068,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 573,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9572925551358596,
+     "warnings": []
+    }
+   },
+   "E2_masked_at_B0_threshold": {
+    "fpr": 0.053003533568904596,
+    "tpr": 0.7275862068965517
+   },
+   "E2_unmasked": {
+    "auc": 0.9601681491409773,
+    "record": {
+     "ci_lower": 0.9323421595123491,
+     "ci_upper": 0.9826420510523959,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 573,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9601681491409773,
+     "warnings": []
+    }
+   },
+   "median_gap_days_same": 2.016435185185185,
+   "n_distinct_authors": 290,
+   "n_pairs_diff": 283,
+   "n_pairs_same": 290
+  },
+  "B1 7-30d": {
+   "E1_masked": {
+    "auc": 0.793853325643983,
+    "record": {
+     "ci_lower": 0.7503720662461011,
+     "ci_upper": 0.8370171069667556,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 577,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.793853325643983,
+     "warnings": []
+    }
+   },
+   "E1_unmasked": {
+    "auc": 0.8043661091887735,
+    "record": {
+     "ci_lower": 0.7607464798460358,
+     "ci_upper": 0.847076039724394,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 577,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.8043661091887735,
+     "warnings": []
+    }
+   },
+   "E2_masked": {
+    "auc": 0.9622500961168781,
+    "record": {
+     "ci_lower": 0.9342928208027135,
+     "ci_upper": 0.9825168437972266,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 577,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9622500961168781,
+     "warnings": []
+    }
+   },
+   "E2_masked_at_B0_threshold": {
+    "fpr": 0.0625,
+    "tpr": 0.7370242214532872
+   },
+   "E2_unmasked": {
+    "auc": 0.9609405036524413,
+    "record": {
+     "ci_lower": 0.9292221221125089,
+     "ci_upper": 0.9819513394060514,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 290,
+     "n_pairs": 577,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9609405036524413,
+     "warnings": []
+    }
+   },
+   "median_gap_days_same": 16.062858796296297,
+   "n_distinct_authors": 290,
+   "n_pairs_diff": 288,
+   "n_pairs_same": 289
+  },
+  "B2 1-6mo": {
+   "E1_masked": {
+    "auc": 0.7770680252950665,
+    "record": {
+     "ci_lower": 0.7256459928614034,
+     "ci_upper": 0.8216368360678481,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 285,
+     "n_pairs": 559,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7770680252950665,
+     "warnings": []
+    }
+   },
+   "E1_unmasked": {
+    "auc": 0.7873217440282649,
+    "record": {
+     "ci_lower": 0.736491850586377,
+     "ci_upper": 0.8326973891329765,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 285,
+     "n_pairs": 559,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7873217440282649,
+     "warnings": []
+    }
+   },
+   "E2_masked": {
+    "auc": 0.9542743029775469,
+    "record": {
+     "ci_lower": 0.9312141789816107,
+     "ci_upper": 0.9736846651610646,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 285,
+     "n_pairs": 559,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9542743029775469,
+     "warnings": []
+    }
+   },
+   "E2_masked_at_B0_threshold": {
+    "fpr": 0.03597122302158273,
+    "tpr": 0.6583629893238434
+   },
+   "E2_unmasked": {
+    "auc": 0.9533526203947874,
+    "record": {
+     "ci_lower": 0.9280269411232219,
+     "ci_upper": 0.9749843578419621,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 285,
+     "n_pairs": 559,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9533526203947874,
+     "warnings": []
+    }
+   },
+   "median_gap_days_same": 71.9962037037037,
+   "n_distinct_authors": 285,
+   "n_pairs_diff": 278,
+   "n_pairs_same": 281
+  },
+  "B3 6-18mo": {
+   "E1_masked": {
+    "auc": 0.7603249830737983,
+    "record": {
+     "ci_lower": 0.6960459332334332,
+     "ci_upper": 0.8191433192022141,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 239,
+     "n_pairs": 421,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7603249830737983,
+     "warnings": []
+    }
+   },
+   "E1_unmasked": {
+    "auc": 0.7723087339201082,
+    "record": {
+     "ci_lower": 0.7080438212502758,
+     "ci_upper": 0.8290704364722444,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 239,
+     "n_pairs": 421,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7723087339201082,
+     "warnings": []
+    }
+   },
+   "E2_masked": {
+    "auc": 0.9234484315053035,
+    "record": {
+     "ci_lower": 0.8788892935565509,
+     "ci_upper": 0.9580089642338949,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 239,
+     "n_pairs": 421,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9234484315053035,
+     "warnings": []
+    }
+   },
+   "E2_masked_at_B0_threshold": {
+    "fpr": 0.06190476190476191,
+    "tpr": 0.6398104265402843
+   },
+   "E2_unmasked": {
+    "auc": 0.9312119160460393,
+    "record": {
+     "ci_lower": 0.8913972624972734,
+     "ci_upper": 0.9616335596081773,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 239,
+     "n_pairs": 421,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9312119160460393,
+     "warnings": []
+    }
+   },
+   "median_gap_days_same": 267.0124537037037,
+   "n_distinct_authors": 239,
+   "n_pairs_diff": 210,
+   "n_pairs_same": 211
+  },
+  "B4 >18mo": {
+   "E1_masked": {
+    "auc": 0.7368331634386681,
+    "record": {
+     "ci_lower": 0.6557911146914907,
+     "ci_upper": 0.8206773132154478,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 150,
+     "n_pairs": 217,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7368331634386681,
+     "warnings": []
+    }
+   },
+   "E1_unmasked": {
+    "auc": 0.7320761128100578,
+    "record": {
+     "ci_lower": 0.6463219718711528,
+     "ci_upper": 0.8144819289376786,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 150,
+     "n_pairs": 217,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.7320761128100578,
+     "warnings": []
+    }
+   },
+   "E2_masked": {
+    "auc": 0.9171763506625892,
+    "record": {
+     "ci_lower": 0.8609251482213439,
+     "ci_upper": 0.9630638197924123,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 150,
+     "n_pairs": 217,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9171763506625892,
+     "warnings": []
+    }
+   },
+   "E2_masked_at_B0_threshold": {
+    "fpr": 0.018518518518518517,
+    "tpr": 0.5137614678899083
+   },
+   "E2_unmasked": {
+    "auc": 0.9212538226299695,
+    "record": {
+     "ci_lower": 0.868527719097916,
+     "ci_upper": 0.9639216925562969,
+     "defined_at": "textstyle_eval.metrics.ranking.roc_auc@w1e-1",
+     "denominator": null,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=21",
+     "human_title": "ROC-AUC",
+     "metric_id": "roc_auc",
+     "n_authors": 150,
+     "n_pairs": 217,
+     "numerator": null,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": null,
+     "value": 0.9212538226299695,
+     "warnings": []
+    }
+   },
+   "median_gap_days_same": 621.1569560185185,
+   "n_distinct_authors": 150,
+   "n_pairs_diff": 108,
+   "n_pairs_same": 109
+  }
+ },
+ "plan": "experiments/notes/X21.md",
+ "seed": 21,
+ "trend": {
+  "E1_masked": {
+   "auc_B0_minus_B4": 0.05497870447896325,
+   "ci95": [
+    -0.0072514965042006965,
+    0.11137250829827407
+   ],
+   "n_known_authors": 290,
+   "resamples": 1000
+  },
+  "E2_masked": {
+   "auc_B0_minus_B4": 0.04011620447327047,
+   "ci95": [
+    0.003824937841069412,
+    0.07703028096284513
+   ],
+   "n_known_authors": 290,
+   "resamples": 1000
+  }
+ }
+}
