@@ -43,3 +43,6 @@
 - Runs without `eval_population.json` (the W3-A fusion runs) show sizes as "unavailable" in the registry.
 - Histogram bins span each comparator's min–max in that run; panels are not comparable across runs.
 - Visual design follows the existing classic/W3-E pages; not yet shown to the owner.
+
+## Owner decision (2026-12-06)
+The workbench look is approved as built.

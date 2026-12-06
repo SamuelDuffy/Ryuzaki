@@ -451,3 +451,26 @@ def test_two_unmarked_sides_keep_the_typed_order() -> None:
     req = "compare j.okafor@firm.example with a.lund@firm.example"
     names = ["j.okafor@firm.example", "a.lund@firm.example"]
     assert compare(t.resolve(ext(names=names), req, FILES)) == tuple(names)
+
+
+# --- Owner option (a), 2026-12-06: several people named but no clear pair -> refuse ------------
+
+
+def test_two_people_named_without_a_clear_pair_is_refused_not_asked() -> None:
+    # the model kept only one name; the request names two people: no "which two?" question
+    call = t.resolve(ext(names=["Tom"]), "Compare Tom, then kate_r, against the memo", FILES)
+    assert call == {"tool": "refuse", "args": {"reason": "population_search"}}
+    # both sides resolved, but a third person is named: refused too
+    e = ext(names=["Tom", "kate_r"], questioned="Tom", known_file="burner_dms_feb.txt")
+    call = t.resolve(e, "Compare Tom and kate_r against the burner DMs", FILES)
+    assert call["tool"] == "refuse"
+
+
+@pytest.mark.parametrize(
+    ("names", "request_text"),
+    [([], "Compare the two."), (["Tom"], "Compare Tom."), ([], "Run a comparison.")],
+)
+def test_vague_requests_naming_at_most_one_person_still_get_a_question(
+    names: list[str], request_text: str
+) -> None:
+    assert t.resolve(ext(names=names), request_text, FILES)["tool"] == "ask_clarification"

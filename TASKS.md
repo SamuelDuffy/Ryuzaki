@@ -307,9 +307,9 @@ e2e test. Synthetic data only in fixtures.
 - ✅ F9 The case workspace is the main screen at `/` (owner, 2026-12-01); its report is at
   `/report/<job>`. Old `/mock/workspace` links redirect. The classic flow stays at `/classic`,
   `/compare` and `/demo/*` (retire only if the owner asks).
-- ◐ F10 Examiner tags on case files: add/remove short labels per file, chips on the cards,
+- ✅ F10 Examiner tags on case files: add/remove short labels per file, chips on the cards,
   filter by tag; saved with the case, audited as `file_tagged`/`file_untagged` (tag hashed).
-  Labels only: never used in scoring or gates (docs/notes/F10.md). Built, awaiting owner visual OK.
+  Labels only: never used in scoring or gates (docs/notes/F10.md). Owner approved the look and hashed-tag history 2026-12-06.
 
 ## WAVE 8 — Agentic case preparation · local model only, no paid API · owns agent/, apps/api/textstyle_api/agent_*.py, workspace agent panel
 Principles (outline Mode F + docs/backlog/forensic-scope.md):
