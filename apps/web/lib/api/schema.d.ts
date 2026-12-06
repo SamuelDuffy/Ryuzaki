@@ -804,6 +804,16 @@ export interface components {
              * @description F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap).
              */
             pool_b?: string | null;
+            /**
+             * Known File Id
+             * @description With case_id: the case exhibit holding speaker_a. With questioned_file_id, the comparison (accounts and answer) is kept with the case.
+             */
+            known_file_id?: string | null;
+            /**
+             * Questioned File Id
+             * @description With case_id: the case exhibit holding speaker_b.
+             */
+            questioned_file_id?: string | null;
         };
         /** Body_get_file_structure_v1_file_structure_post */
         Body_get_file_structure_v1_file_structure_post: {
@@ -870,10 +880,36 @@ export interface components {
             known?: components["schemas"]["CaseChoice"] | null;
             questioned?: components["schemas"]["CaseChoice"] | null;
         };
+        /**
+         * CaseComparison
+         * @description A comparison run from the case, kept with the case (not in the audit trail, which holds
+         *     account hashes only): which accounts were compared and the answer.
+         */
+        CaseComparison: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            questioned: components["schemas"]["CaseChoice"];
+            /** Known */
+            known: components["schemas"]["CaseChoice"][];
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio?: number | null;
+        };
         /** CaseCreateRequest */
         CaseCreateRequest: {
             /** Name */
             name: string;
+            /** Description */
+            description?: string | null;
             /** Retention Days */
             retention_days?: number | null;
         };
@@ -1028,6 +1064,11 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
              * Created At
              * Format: date-time
              */
@@ -1046,6 +1087,16 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Comparisons
+             * @default 0
+             */
+            n_comparisons: number;
+            /**
+             * N Links
+             * @default 0
+             */
+            n_links: number;
             choices: components["schemas"]["CaseChoices"];
             /** Notes */
             notes: string;
@@ -1060,6 +1111,11 @@ export interface components {
             files: components["schemas"]["CaseFileOut"][];
             /** Links */
             links: components["schemas"]["CaseLink"][];
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["CaseComparison"][];
         };
         /** CaseSummary */
         CaseSummary: {
@@ -1067,6 +1123,11 @@ export interface components {
             case_id: string;
             /** Name */
             name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /**
              * Created At
              * Format: date-time
@@ -1086,6 +1147,16 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Comparisons
+             * @default 0
+             */
+            n_comparisons: number;
+            /**
+             * N Links
+             * @default 0
+             */
+            n_links: number;
         };
         /**
          * CaseUpdateRequest
@@ -1094,6 +1165,8 @@ export interface components {
         CaseUpdateRequest: {
             /** Name */
             name?: string | null;
+            /** Description */
+            description?: string | null;
             /** Notes */
             notes?: string | null;
             /** Notes Base Revision */

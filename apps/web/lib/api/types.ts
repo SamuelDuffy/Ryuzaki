@@ -92,7 +92,12 @@ export type ComparisonInput = {
    *  is the examiner's assumption; the API refuses an account on both sides (pool_overlap). */
   pool_a?: PoolEntry[];
   pool_b?: PoolEntry[];
+  /** With case_id: the case exhibits holding speaker_a / speaker_b, so the case keeps the
+   *  comparison (accounts and answer) in its list. */
+  known_file_id?: string;
+  questioned_file_id?: string;
 };
+export type CaseComparison = Schemas["CaseComparison"];
 
 /** A linked account to pool into a side: the file holding it, the exact account name, its
  *  exhibit and the link's basis code. Sent as `pool_files` + the JSON `pool_a` / `pool_b`. */

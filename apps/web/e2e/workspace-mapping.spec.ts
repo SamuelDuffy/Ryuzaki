@@ -112,7 +112,7 @@ async function mockApi(
 }
 
 async function addRecords(page: Page) {
-  await page.goto("/case");
+  await page.goto("/workspace");
   await page
     .locator('input[type="file"]')
     .setInputFiles({ name: "board-export.json", mimeType: "application/json", buffer: Buffer.from("[]") });
@@ -251,7 +251,7 @@ test("mapping: saving sends the mapping and its source; reopening re-applies it"
       return undefined;
     },
   });
-  await page.goto("/case");
+  await page.goto("/workspace");
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (1 file)" });
   await bar.getByRole("button", { name: "Open" }).click();

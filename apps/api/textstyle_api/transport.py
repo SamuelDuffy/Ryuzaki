@@ -388,15 +388,35 @@ class CaseFileOut(_Out):
     never change what is compared, any score or any gate."""
 
 
+CASE_DESCRIPTION_MAX = 500
+
+
+class CaseComparison(_Out):
+    """A comparison run from the case, kept with the case (not in the audit trail, which holds
+    account hashes only): which accounts were compared and the answer."""
+
+    job_id: str
+    time: datetime
+    questioned: CaseChoice
+    known: list[CaseChoice]
+    """The known side: the first account, then any linked accounts pooled into it."""
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    log10_likelihood_ratio: float | None = None
+
+
 class CaseSummary(_Out):
     case_id: str
     name: str
+    description: str = ""
+    """The examiner's short description of the case (kept with the case, never audited)."""
     created_at: datetime
     updated_at: datetime
     retention_days: int
     delete_after: datetime
     """The case and its files are deleted from this machine at this time."""
     n_files: int
+    n_comparisons: int = 0
+    n_links: int = 0
 
 
 class CaseResponse(CaseSummary):
@@ -411,6 +431,8 @@ class CaseResponse(CaseSummary):
     files: list[CaseFileOut]
     links: list[CaseLink]
     """Accounts the examiner linked as one person (F6)."""
+    comparisons: list[CaseComparison] = []
+    """Comparisons run from this case, oldest first."""
 
 
 class CaseListResponse(_Out):
@@ -424,6 +446,7 @@ class CaseFilesResponse(_Out):
 
 class CaseCreateRequest(_In):
     name: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=CASE_DESCRIPTION_MAX)
     retention_days: int | None = Field(default=None, ge=1)
     """Days the case is kept after it is created; omitted = the server default."""
 
@@ -432,6 +455,7 @@ class CaseUpdateRequest(_In):
     """Only the fields sent are changed. `known`/`questioned` set to null clear that side."""
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=CASE_DESCRIPTION_MAX)
     notes: str | None = Field(default=None, max_length=20_000)
     notes_base_revision: int | None = Field(default=None, ge=0)
     """The `notes_revision` the sent notes were edited from. When sent and the stored notes have

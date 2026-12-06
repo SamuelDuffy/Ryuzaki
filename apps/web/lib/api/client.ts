@@ -235,6 +235,8 @@ export class HttpApiClient implements ApiClient {
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
     if (input.case_id) form.append("case_id", input.case_id);
+    if (input.known_file_id) form.append("known_file_id", input.known_file_id);
+    if (input.questioned_file_id) form.append("questioned_file_id", input.questioned_file_id);
     const ma = mappingOf(input.file_a);
     const mb = mappingOf(input.file_b);
     if (ma) {

@@ -7,7 +7,7 @@ import n from "./SiteNav.module.css";
 
 const LINKS = [
   { href: "/", label: "Compare", match: (p: string) => p === "/" },
-  { href: "/case", label: "Cases", match: (p: string) => p.startsWith("/case") || p.startsWith("/report") },
+  { href: "/case", label: "Cases", match: (p: string) => p.startsWith("/case") || p.startsWith("/workspace") || p.startsWith("/report") },
   { href: "/research", label: "Research", match: (p: string) => p.startsWith("/research") },
   { href: "/about", label: "About", match: (p: string) => p.startsWith("/about") },
 ];

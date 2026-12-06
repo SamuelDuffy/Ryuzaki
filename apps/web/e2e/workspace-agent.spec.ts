@@ -29,7 +29,7 @@ const compareProposal = {
 };
 
 async function ask(page: Page, text: string) {
-  await page.goto("/case");
+  await page.goto("/workspace");
   const box = page.getByLabel("Describe the question in your own words");
   await box.fill(text);
   await box.press("Enter"); // keyboard submit

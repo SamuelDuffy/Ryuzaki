@@ -110,6 +110,6 @@ test("linked from the research workbench, not from the case workspace", async ({
   await page.goto("/research");
   await page.getByRole("link", { name: "Error explorer" }).click();
   await expect(page).toHaveURL(/\/research\/errors/);
-  await page.goto("/case");
+  await page.goto("/workspace");
   await expect(page.locator('a[href="/research/errors"]')).toHaveCount(0);
 });

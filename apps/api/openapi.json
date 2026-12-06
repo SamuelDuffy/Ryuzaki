@@ -2718,6 +2718,32 @@
             ],
             "title": "Pool B",
             "description": "F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap)."
+          },
+          "known_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known File Id",
+            "description": "With case_id: the case exhibit holding speaker_a. With questioned_file_id, the comparison (accounts and answer) is kept with the case."
+          },
+          "questioned_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questioned File Id",
+            "description": "With case_id: the case exhibit holding speaker_b."
           }
         },
         "type": "object",
@@ -2912,6 +2938,60 @@
         "type": "object",
         "title": "CaseChoices"
       },
+      "CaseComparison": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/CaseChoice"
+          },
+          "known": {
+            "items": {
+              "$ref": "#/components/schemas/CaseChoice"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "time",
+          "questioned",
+          "known",
+          "decision"
+        ],
+        "title": "CaseComparison",
+        "description": "A comparison run from the case, kept with the case (not in the audit trail, which holds\naccount hashes only): which accounts were compared and the answer."
+      },
       "CaseCreateRequest": {
         "properties": {
           "name": {
@@ -2919,6 +2999,18 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "retention_days": {
             "anyOf": [
@@ -3547,6 +3639,11 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3569,6 +3666,16 @@
           "n_files": {
             "type": "integer",
             "title": "N Files"
+          },
+          "n_comparisons": {
+            "type": "integer",
+            "title": "N Comparisons",
+            "default": 0
+          },
+          "n_links": {
+            "type": "integer",
+            "title": "N Links",
+            "default": 0
           },
           "choices": {
             "$ref": "#/components/schemas/CaseChoices"
@@ -3607,6 +3714,14 @@
             },
             "type": "array",
             "title": "Links"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/CaseComparison"
+            },
+            "type": "array",
+            "title": "Comparisons",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -3636,6 +3751,11 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3658,6 +3778,16 @@
           "n_files": {
             "type": "integer",
             "title": "N Files"
+          },
+          "n_comparisons": {
+            "type": "integer",
+            "title": "N Comparisons",
+            "default": 0
+          },
+          "n_links": {
+            "type": "integer",
+            "title": "N Links",
+            "default": 0
           }
         },
         "additionalProperties": false,
@@ -3687,6 +3817,18 @@
               }
             ],
             "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "notes": {
             "anyOf": [

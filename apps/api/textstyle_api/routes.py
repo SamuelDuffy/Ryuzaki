@@ -34,6 +34,7 @@ from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
+    CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
     MAX_POOLED,
     ChatFormat,
@@ -625,6 +626,21 @@ async def create_comparison(
             "pooled into a side when it is on the other side (422 pool_overlap).",
         ),
     ] = None,
+    known_file_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_FILE_ID_PATTERN,
+            description="With case_id: the case exhibit holding speaker_a. With "
+            "questioned_file_id, the comparison (accounts and answer) is kept with the case.",
+        ),
+    ] = None,
+    questioned_file_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_FILE_ID_PATTERN,
+            description="With case_id: the case exhibit holding speaker_b.",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     cases: CaseStore = request.app.state.cases
     if case_id is not None and cases.get(case_id) is None:
@@ -829,6 +845,23 @@ async def create_comparison(
                     if out
                 },
             )
+            if known_file_id and questioned_file_id:
+                cases.add_comparison(
+                    case_id,
+                    {
+                        "job_id": job_id,
+                        "time": job.created_at.isoformat(),
+                        "questioned": {"file_id": questioned_file_id, "account": speaker_b},
+                        "known": [{"file_id": known_file_id, "account": speaker_a}]
+                        + [
+                            {"file_id": p.item.file_id, "account": p.item.speaker}
+                            for p in pooled_a
+                            if p.item.file_id
+                        ],
+                        "decision": report.decision,
+                        "log10_likelihood_ratio": report.log10_likelihood_ratio,
+                    },
+                )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.
         log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))

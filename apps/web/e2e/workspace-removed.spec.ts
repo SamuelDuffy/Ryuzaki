@@ -65,7 +65,7 @@ async function mockApi(page: Page) {
 
 test("demo file: the section opens with a caution, has nothing to show, and closes", async ({ page }) => {
   const seen = await mockApi(page);
-  await page.goto("/case");
+  await page.goto("/workspace");
   const detail = page.locator("#file-detail");
   const toggle = detail.getByRole("button", { name: "Review removed text" });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -89,7 +89,7 @@ test("demo file: the section opens with a caution, has nothing to show, and clos
 
 test("uploaded file: removed text is fetched on request, listed by reason, and dropped on hide", async ({ page }) => {
   const seen = await mockApi(page);
-  await page.goto("/case");
+  await page.goto("/workspace");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
   const detail = page.locator("#file-detail");
@@ -149,7 +149,7 @@ const speakerOf = (body: string) => body.match(/name="speaker"\r?\n\r?\n([^\r\n]
 
 test("uploaded file with chosen accounts: removed text of those accounts, widened on request", async ({ page }) => {
   const seen = await mockApi(page);
-  await page.goto("/case");
+  await page.goto("/workspace");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
   await page.getByRole("button", { name: "Use Ana Vale as questioned writing" }).click();
@@ -192,7 +192,7 @@ test("both chosen accounts in one file: one request per account, each shown unde
     if (r.path === "/v1/cases") return ok({ cases: [] });
     return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
   });
-  await page.goto("/case");
+  await page.goto("/workspace");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
   await page.getByRole("button", { name: "Use Ana Vale as questioned writing" }).click();

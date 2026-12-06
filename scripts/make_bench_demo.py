@@ -22,17 +22,68 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "synthetic_only" / "bench_demo"
 
 # Topic-neutral content, so the people differ by HOW they write, not what they talk about.
-SUBJ = ["the boat", "the new jib", "saturday", "the forecast", "the harbour gate", "the dinghy",
-        "the club bbq", "the mooring fee", "the engine", "my shift", "the race", "the tide table",
-        "the paint job", "the ferry", "the storage shed", "the treasurer", "the radio", "the trailer"]
-VERB = ["is sorted", "looks rough", "is still broken", "went fine", "got moved to sunday",
-        "costs way more than last year", "needs another look", "was a nightmare", "is done",
-        "should be ok", "is booked", "got cancelled", "is running late", "is a bit of a mess"]
-EXTRA = ["i think", "apparently", "according to sam", "if the wind holds", "before 9",
-         "after work", "this week", "again", "for once", "by the look of it", "no idea why",
-         "as usual", "hopefully", "for real"]
-ASK = ["anyone free to help", "can someone check", "who has the keys for", "did anyone see",
-       "is anyone going to", "has anyone heard about", "who's bringing", "can we sort"]
+SUBJ = [
+    "the boat",
+    "the new jib",
+    "saturday",
+    "the forecast",
+    "the harbour gate",
+    "the dinghy",
+    "the club bbq",
+    "the mooring fee",
+    "the engine",
+    "my shift",
+    "the race",
+    "the tide table",
+    "the paint job",
+    "the ferry",
+    "the storage shed",
+    "the treasurer",
+    "the radio",
+    "the trailer",
+]
+VERB = [
+    "is sorted",
+    "looks rough",
+    "is still broken",
+    "went fine",
+    "got moved to sunday",
+    "costs way more than last year",
+    "needs another look",
+    "was a nightmare",
+    "is done",
+    "should be ok",
+    "is booked",
+    "got cancelled",
+    "is running late",
+    "is a bit of a mess",
+]
+EXTRA = [
+    "i think",
+    "apparently",
+    "according to sam",
+    "if the wind holds",
+    "before 9",
+    "after work",
+    "this week",
+    "again",
+    "for once",
+    "by the look of it",
+    "no idea why",
+    "as usual",
+    "hopefully",
+    "for real",
+]
+ASK = [
+    "anyone free to help",
+    "can someone check",
+    "who has the keys for",
+    "did anyone see",
+    "is anyone going to",
+    "has anyone heard about",
+    "who's bringing",
+    "can we sort",
+]
 
 
 def raw(rng: random.Random) -> tuple[str, bool]:
@@ -105,7 +156,9 @@ def jo(rng: random.Random) -> str:  # family texting: "x", "love", capitals at s
 STYLE = {"Bob": bob, "Alice": alice, "Carl": carl, "Dee": dee, "Eve": eve, "Fen": fen, "Jo": jo}
 
 
-def stream(people: dict[str, tuple[str, int]], seed: int, start: datetime) -> list[tuple[str, str, datetime]]:
+def stream(
+    people: dict[str, tuple[str, int]], seed: int, start: datetime
+) -> list[tuple[str, str, datetime]]:
     """Interleaved messages: {shown name: (style key, count)}."""
     rng = random.Random(seed)
     slots = [name for name, (_, n) in people.items() for _ in range(n)]
@@ -118,20 +171,39 @@ def stream(people: dict[str, tuple[str, int]], seed: int, start: datetime) -> li
     return out
 
 
-def discord() -> dict:
+def discord() -> dict[str, object]:
     ids = {"Bob": "4101", "Alice": "4102", "Carl": "4103", "Dee": "4104", "HarbourBot": "4199"}
-    msgs = stream({"Bob": ("Bob", 70), "Alice": ("Alice", 60), "Carl": ("Carl", 55), "Dee": ("Dee", 50)},
-                  1, datetime(2024, 3, 2, 9, tzinfo=UTC))
+    msgs = stream(
+        {"Bob": ("Bob", 70), "Alice": ("Alice", 60), "Carl": ("Carl", 55), "Dee": ("Dee", 50)},
+        1,
+        datetime(2024, 3, 2, 9, tzinfo=UTC),
+    )
     out = []
     for i, (name, text, t) in enumerate(msgs):
-        out.append({"id": str(900000 + i), "type": "Default", "timestamp": t.isoformat(),
-                    "content": text, "author": {"id": ids[name], "name": name, "nickname": name, "isBot": False}})
+        out.append(
+            {
+                "id": str(900000 + i),
+                "type": "Default",
+                "timestamp": t.isoformat(),
+                "content": text,
+                "author": {"id": ids[name], "name": name, "nickname": name, "isBot": False},
+            }
+        )
         if i % 25 == 0:
-            out.append({"id": str(990000 + i), "type": "Default", "timestamp": t.isoformat(),
-                        "content": "Reminder: club fees due Friday.",
-                        "author": {"id": ids["HarbourBot"], "name": "HarbourBot", "isBot": True}})
-    return {"guild": {"id": "77", "name": "Harbour Crew (synthetic)"},
-            "channel": {"id": "7701", "name": "general"}, "messages": out}
+            out.append(
+                {
+                    "id": str(990000 + i),
+                    "type": "Default",
+                    "timestamp": t.isoformat(),
+                    "content": "Reminder: club fees due Friday.",
+                    "author": {"id": ids["HarbourBot"], "name": "HarbourBot", "isBot": True},
+                }
+            )
+    return {
+        "guild": {"id": "77", "name": "Harbour Crew (synthetic)"},
+        "channel": {"id": "7701", "name": "general"},
+        "messages": out,
+    }
 
 
 def whatsapp() -> str:
@@ -139,21 +211,40 @@ def whatsapp() -> str:
     return "\n".join(f"{t:%d/%m/%y, %H:%M} - {name}: {text}" for name, text, t in msgs) + "\n"
 
 
-def telegram() -> dict:
-    msgs = stream({"booob43": ("Bob", 40), "nightjar": ("Eve", 40), "Fen": ("Fen", 30)},
-                  3, datetime(2024, 5, 1, 7, tzinfo=UTC))
+def telegram() -> dict[str, object]:
+    msgs = stream(
+        {"booob43": ("Bob", 40), "nightjar": ("Eve", 40), "Fen": ("Fen", 30)},
+        3,
+        datetime(2024, 5, 1, 7, tzinfo=UTC),
+    )
     fid = {"booob43": "user5501", "nightjar": "user5502", "Fen": "user5503"}
-    return {"name": "Harbour tips (synthetic)", "type": "private_supergroup", "id": 5500,
-            "messages": [{"id": 1 + i, "type": "message", "date": t.strftime("%Y-%m-%dT%H:%M:%S"),
-                          "from": name, "from_id": fid[name], "text": text}
-                         for i, (name, text, t) in enumerate(msgs)]}
+    return {
+        "name": "Harbour tips (synthetic)",
+        "type": "private_supergroup",
+        "id": 5500,
+        "messages": [
+            {
+                "id": 1 + i,
+                "type": "message",
+                "date": t.strftime("%Y-%m-%dT%H:%M:%S"),
+                "from": name,
+                "from_id": fid[name],
+                "text": text,
+            }
+            for i, (name, text, t) in enumerate(msgs)
+        ],
+    }
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "harbour-crew-discord.json").write_text(json.dumps(discord(), ensure_ascii=False, indent=1))
+    (OUT / "harbour-crew-discord.json").write_text(
+        json.dumps(discord(), ensure_ascii=False, indent=1)
+    )
     (OUT / "texts-bob25.txt").write_text(whatsapp(), encoding="utf-8")
-    (OUT / "harbour-tips-telegram.json").write_text(json.dumps(telegram(), ensure_ascii=False, indent=1))
+    (OUT / "harbour-tips-telegram.json").write_text(
+        json.dumps(telegram(), ensure_ascii=False, indent=1)
+    )
     (OUT / "README.md").write_text(
         "# Bench demo (synthetic only)\n\nGenerated by `scripts/make_bench_demo.py`. Every person and "
         "message is invented. Ground truth: booob43 (Telegram) is Bob (Discord) = bob25 (texts); "

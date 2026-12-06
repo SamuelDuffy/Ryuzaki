@@ -4,7 +4,7 @@
 // on the right (one or more accounts, possibly across files: the examiner's assumption), the
 // evidence pool underneath, and the result right under Compare. Nicknames are display labels only;
 // the account names as they appear in the files are always shown and are what the report records.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { clientFor } from "@/lib/mode";
 import { SiteNav } from "@/components/site/SiteNav";
@@ -62,6 +62,8 @@ const VERDICT: Record<string, string> = {
   INCONSISTENT: "Inconsistent",
   INCONCLUSIVE: "Inconclusive",
 };
+/** Job states after which the status no longer changes. */
+const DONE = new Set(["COMPLETED", "INCONCLUSIVE", "FAILED_PERMANENT", "FAILED_RETRY_EXHAUSTED", "CANCELLED", "EXPIRED"]);
 const key = (p: Pick) => `${p.fileId}\u0000${p.speaker}`;
 const pct = (v: number | null | undefined) =>
   v == null ? "unavailable" : `${Math.round(v * 1000) / 10} in 100`;
@@ -249,9 +251,7 @@ function TestOutcomes({ rep }: { rep: Rep }) {
   ] as const;
   return (
     <figure className={b.fig}>
-      <figcaption className={b.figTitle}>
-        Outcomes in those tests
-      </figcaption>
+      <figcaption className={b.figTitle}>Outcomes in those tests</figcaption>
       {rows.map(([label, o]) => (
         <div key={label} className={b.outRow}>
           <span className={b.outLabel}>
@@ -321,14 +321,18 @@ function Habits({ rep, q, k }: { rep: Rep; q: string; k: string }) {
               {f.percentile_known != null && (
                 <span
                   className={`${b.habitDot} ${b.dotK}`}
-                  style={{ left: `calc(7px + ${f.percentile_known} * (100% - 14px) / 100)` }}
+                  style={{
+                    left: `calc(7px + ${f.percentile_known} * (100% - 14px) / 100)`,
+                  }}
                   title={`${k}: percentile ${Math.round(f.percentile_known)}`}
                 />
               )}
               {f.percentile_questioned != null && (
                 <span
                   className={`${b.habitDot} ${b.dotQ}`}
-                  style={{ left: `calc(7px + ${f.percentile_questioned} * (100% - 14px) / 100)` }}
+                  style={{
+                    left: `calc(7px + ${f.percentile_questioned} * (100% - 14px) / 100)`,
+                  }}
                   title={`${q}: percentile ${Math.round(f.percentile_questioned)}`}
                 />
               )}
@@ -357,7 +361,7 @@ function Habits({ rep, q, k }: { rep: Rep; q: string; k: string }) {
   );
 }
 
-export function ComparisonBench() {
+export function ComparisonBench({ caseId = null }: { caseId?: string | null }) {
   const [pool, setPool] = useState<PoolFile[]>([]);
   const [questioned, setQuestioned] = useState<Pick | null>(null);
   const [known, setKnown] = useState<Pick[]>([]);
@@ -367,23 +371,57 @@ export function ComparisonBench() {
   const [runs, setRuns] = useState<Run[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef(1);
+  const [caseName, setCaseName] = useState<string | null>(null);
 
-  const addFiles = useCallback(async (files: File[]) => {
-    const added = files.map((file) => ({ id: `E${next.current++}`, file }));
-    setPool((p) => [...p, ...added]);
-    for (const f of added) {
-      let done: PoolFile;
-      try {
-        done = { ...f, preview: await clientFor("live").parsePreview(f.file) };
-      } catch {
-        done = {
-          ...f,
-          error: "Couldn’t read this file. Is the Ryuzaki service running?",
-        };
+  // Case mode: the pool is the case's files; new files are saved to the case.
+  useEffect(() => {
+    if (!caseId) return;
+    let live = true;
+    (async () => {
+      const api = clientFor("live");
+      const k = await api.getCase(caseId);
+      if (!live) return;
+      setCaseName(k.name);
+      const files = await Promise.all(
+        k.files.map(async (f) => ({
+          id: f.file_id,
+          file: await api.getCaseFileContent(caseId, f),
+          preview: f.preview,
+        })),
+      );
+      if (!live) return;
+      next.current =
+        Math.max(0, ...k.files.map((f) => Number(f.file_id.slice(1)))) + 1;
+      setPool(files);
+    })().catch(() => live && setCaseName("(could not open the case)"));
+    return () => {
+      live = false;
+    };
+  }, [caseId]);
+
+  const addFiles = useCallback(
+    async (files: File[]) => {
+      const added = files.map((file) => ({ id: `E${next.current++}`, file }));
+      setPool((p) => [...p, ...added]);
+      for (const f of added) {
+        let done: PoolFile;
+        try {
+          if (caseId) await clientFor("live").addCaseFile(caseId, f.file, f.id);
+          done = {
+            ...f,
+            preview: await clientFor("live").parsePreview(f.file),
+          };
+        } catch {
+          done = {
+            ...f,
+            error: "Couldn’t read this file. Is the Ryuzaki service running?",
+          };
+        }
+        setPool((p) => p.map((x) => (x.id === f.id ? done : x)));
       }
-      setPool((p) => p.map((x) => (x.id === f.id ? done : x)));
-    }
-  }, []);
+    },
+    [caseId],
+  );
 
   const loadDemo = async () => {
     const files = await Promise.all(
@@ -427,6 +465,13 @@ export function ComparisonBench() {
         speaker_a: first.speaker,
         file_b: fileOf(questioned),
         speaker_b: questioned.speaker,
+        ...(caseId
+          ? {
+              case_id: caseId,
+              known_file_id: first.fileId,
+              questioned_file_id: questioned.fileId,
+            }
+          : {}),
         ...(rest.length
           ? {
               pool_a: rest.map((k) => ({
@@ -440,7 +485,7 @@ export function ComparisonBench() {
       let status = job;
       for (
         let i = 0;
-        i < 90 && !["COMPLETED", "FAILED"].includes(status.status);
+        i < 90 && !DONE.has(status.status);
         i++
       ) {
         await new Promise((r) => setTimeout(r, 1000));
@@ -508,6 +553,15 @@ export function ComparisonBench() {
   return (
     <div className={s.root}>
       <SiteNav />
+      {caseId && (
+        <div className={b.caseBar}>
+          <span>
+            Working in case <b>{caseName ?? "…"}</b>. Files you add and every
+            comparison are saved to it.
+          </span>
+          <Link href={`/case/${caseId}`}>Back to the case</Link>
+        </div>
+      )}
 
       <main className={b.main}>
         <h1 className={b.question}>
@@ -674,7 +728,8 @@ export function ComparisonBench() {
                       <div>
                         <dt>Messages compared</dt>
                         <dd>
-                          {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
+                          {cv.case_known_messages} known,{" "}
+                          {cv.case_questioned_messages} questioned
                         </dd>
                       </div>
                     )}
@@ -689,7 +744,8 @@ export function ComparisonBench() {
                   <section className={b.reliability} aria-labelledby="rel-h">
                     <h3 id="rel-h">How reliable results like this are</h3>
                     <p className={b.relNote}>
-                      From tests on other people with the same amount of writing, not from this case.
+                      From tests on other people with the same amount of
+                      writing, not from this case.
                     </p>
                     <div className={b.relGrid}>
                       <dl className={b.relFacts}>
@@ -749,7 +805,7 @@ export function ComparisonBench() {
           <div className={b.poolHead}>
             <h2 id="p-h">Evidence pool</h2>
             <div className={b.poolActions}>
-              {!pool.length && (
+              {!pool.length && !caseId && (
                 <button
                   type="button"
                   className={s.secondary}

@@ -51,6 +51,7 @@ from .transport import (
     CASE_TAGS_MAX,
     CaseChoice,
     CaseChoices,
+    CaseComparison,
     CaseCreateRequest,
     CaseEvent,
     CaseFileOut,
@@ -223,7 +224,7 @@ class CaseStore:
 
     # -- operations -----------------------------------------------------------------------
 
-    def create(self, name: str, retention_days: int) -> dict[str, Any]:
+    def create(self, name: str, retention_days: int, description: str = "") -> dict[str, Any]:
         with self._lock:
             self.purge_expired()
             now = _iso(self._clock())
@@ -231,12 +232,14 @@ class CaseStore:
                 "version": CASE_VERSION,
                 "case_id": secrets.token_hex(16),
                 "name": name,
+                "description": description,
                 "created_at": now,
                 "updated_at": now,
                 "retention_days": retention_days,
                 "notes": "",
                 "choices": {"known": None, "questioned": None},
                 "links": [],
+                "comparisons": [],
                 "files": [],
             }
             self._write(case)
@@ -461,6 +464,18 @@ class CaseStore:
             log.info("case updated case=%s", SafeStr(case["case_id"]))
             return case
 
+    def add_comparison(self, case_id: str, entry: dict[str, Any]) -> None:
+        """Keep a comparison run from the case with the case (account names stay in case.json,
+        like links; the audit trail gets the comparison event with hashes only)."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                return
+            case.setdefault("comparisons", []).append(entry)
+            case["comparisons"] = case["comparisons"][-500:]
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+
     def record(self, case_id: str, event: str, **fields: Any) -> dict[str, Any]:
         """Append a case event to the audit trail (raises OSError if it cannot be written)."""
         entry = self._audit.append(event, case_id=case_id, **fields)
@@ -555,11 +570,14 @@ def _summary(case: dict[str, Any]) -> CaseSummary:
     return CaseSummary(
         case_id=case["case_id"],
         name=case["name"],
+        description=case.get("description", ""),
         created_at=case["created_at"],
         updated_at=case["updated_at"],
         retention_days=case["retention_days"],
         delete_after=CaseStore.delete_after(case),
         n_files=len(case["files"]),
+        n_comparisons=len(case.get("comparisons", [])),
+        n_links=len(case.get("links", [])),
     )
 
 
@@ -609,6 +627,7 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
         notes_saved_at=case.get("notes_saved_at"),
         links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
+        comparisons=[CaseComparison.model_validate(c) for c in case.get("comparisons", [])],
     )
 
 
@@ -677,7 +696,7 @@ def _checked_links(
 async def create_case(body: CaseCreateRequest, svc: Svc, store: Store) -> CaseResponse:
     days = _retention(svc.settings, body.retention_days or svc.settings.case_retention_days)
     try:
-        case = store.create(body.name, days)
+        case = store.create(body.name, days, body.description or "")
     except OSError:
         raise _audit_failed() from None
     return await _case_out(svc, store, case)
@@ -707,6 +726,8 @@ async def update_case(
     changes: dict[str, Any] = {}
     if "name" in sent and body.name is not None:
         changes["name"] = body.name
+    if "description" in sent and body.description is not None:
+        changes["description"] = body.description
     if "notes" in sent and body.notes is not None and body.notes != case["notes"]:
         base = body.notes_base_revision
         if base is not None and base != case.get("notes_revision", 0):

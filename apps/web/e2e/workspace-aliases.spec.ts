@@ -49,7 +49,7 @@ async function mockApi(page: Page, cases: (r: Seen) => unknown = () => undefined
 
 test("suggestions are never applied by themselves; Link, Unlink and Dismiss work by keyboard", async ({ page }) => {
   await page.route("**/v1/**", (route) => route.abort()); // no service needed for names
-  await page.goto("/case");
+  await page.goto("/workspace");
   const panel = page.getByRole("region", { name: "Linked accounts" });
   // A fixed accessible name; the visible Show/Hide text and aria-expanded carry the state, and
   // aria-controls points at the details only while they exist.
@@ -114,7 +114,7 @@ test("suggestions are never applied by themselves; Link, Unlink and Dismiss work
 
 test("link two accounts by hand, and see a warning when both sides are linked", async ({ page }) => {
   await page.route("**/v1/**", (route) => route.abort());
-  await page.goto("/case");
+  await page.goto("/workspace");
   const panel = page.getByRole("region", { name: "Linked accounts" });
   await panel.getByRole("button", { name: "Linked accounts details" }).click();
   const button = panel.getByRole("button", { name: "Link as one person" });
@@ -151,7 +151,7 @@ test("link two accounts by hand, and see a warning when both sides are linked", 
 
 test("account preview: shown only on request, with a caution, and hidden again", async ({ page }) => {
   const seen = await mockApi(page);
-  await page.goto("/case");
+  await page.goto("/workspace");
   // Demo files have no messages. The check is folded until opened.
   await page.locator("#file-detail summary", { hasText: "Check an account" }).click();
   await expect(page.getByText("Demo files have no messages to show.")).toBeVisible();
@@ -222,7 +222,7 @@ test("links are saved with the case and restored when it is opened", async ({ pa
     }
     return undefined;
   });
-  await page.goto("/case");
+  await page.goto("/workspace");
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (2 files)" });
   await bar.getByRole("button", { name: "Open" }).click();
@@ -296,7 +296,7 @@ test("saving a case keeps links between its files, not links to demo files", asy
     if (r.method === "PATCH") return { ...created, ...JSON.parse(r.body) };
     return undefined;
   });
-  await page.goto("/case");
+  await page.goto("/workspace");
   const input = page.locator('input[type="file"]');
   await input.setInputFiles({ name: "chat-a.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
@@ -327,7 +327,7 @@ test("saving a case keeps links between its files, not links to demo files", asy
 });
 
 test("suggestions involving the questioned account are held back until asked for", async ({ page }) => {
-  await page.goto("/case");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   const panel = page.getByRole("region", { name: "Linked accounts" });

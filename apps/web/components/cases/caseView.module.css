@@ -1,0 +1,54 @@
+.crumb { margin: 0 0 -10px; font-size: 14px; color: var(--muted); }
+.crumb a { color: var(--blue); }
+.edit { border: 0; background: none; padding: 0 0 0 4px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+.editForm { display: grid; gap: 8px; flex: 1 1 420px; }
+.editForm input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--control); border-radius: 8px; }
+.openBtn { text-decoration: none; display: inline-block; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.steps li { display: grid; gap: 2px; padding: 14px 18px; color: var(--muted); }
+.steps li + li { border-left: 1px solid var(--rule-soft); }
+.steps b { font-size: 24px; color: var(--off-ink); }
+.steps .done b { color: var(--ink); }
+.steps span { font-size: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 26px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.panel h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+.panelHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; align-items: baseline; }
+.panelNote { color: var(--muted); font-size: 13px; }
+.none { margin: 0; color: var(--muted); font-size: 14px; }
+.mapWrap { overflow-x: auto; }
+.map { width: 100%; min-width: 620px; height: auto; display: block; }
+.emptyMap { margin: 0; color: var(--muted); padding: 30px 0; text-align: center; }
+.edge { stroke-width: 2.5; }
+.eSUPPORTS { stroke: var(--blue); }
+.eINCONSISTENT { stroke: var(--orange); stroke-dasharray: 7 6; }
+.eINCONCLUSIVE { stroke: #9aa4b2; stroke-dasharray: 2 6; stroke-linecap: round; }
+.edgeTag { fill: var(--surface); stroke-width: 1.5; }
+.tSUPPORTS { stroke: var(--blue); }
+.tINCONSISTENT { stroke: var(--orange); }
+.tINCONCLUSIVE { stroke: #9aa4b2; }
+.edgeWord { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+.edgeSub { font-size: 10.5px; fill: var(--muted); }
+.person { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.5; }
+.personName { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.nodeSub { font-size: 11.5px; fill: var(--muted); }
+.faded { opacity: 0.45; }
+.questioned { fill: var(--orange-tint); stroke: var(--orange); stroke-width: 1.5; }
+.qName { font-size: 20px; font-weight: 700; fill: var(--orange-ink); }
+.qLabel { font-size: 14px; font-weight: 700; fill: var(--ink); }
+.cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
+.question + .question { border-top: 1px solid var(--rule-soft); padding-top: 12px; }
+.qHead { margin: 0 0 8px; }
+.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rows li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 15px; }
+.badge { font-size: 13px; font-weight: 700; padding: 2px 9px; border-radius: 6px; }
+.bSUPPORTS { background: var(--blue-tint); color: var(--blue); }
+.bINCONSISTENT { background: var(--orange-tint); color: var(--orange-ink); }
+.bINCONCLUSIVE { background: var(--off); color: var(--off-ink); }
+.when { color: var(--muted); font-size: 13px; }
+.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.people li { display: grid; gap: 2px; }
+.files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 10px; }
+.files li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--rule-soft); border-radius: 10px; }
+.files b { overflow-wrap: anywhere; }
+.ex { justify-self: start; background: var(--manila); color: #3a2a00; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 1px 7px; }
+@media (max-width: 760px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li:nth-child(3) { border-left: 0; } .cols { grid-template-columns: minmax(0, 1fr); } }

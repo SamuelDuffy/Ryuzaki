@@ -1,12 +1,8 @@
 import "@fontsource-variable/schibsted-grotesk";
-import { CaseWorkspace } from "@/components/workspace/CaseWorkspace";
+import { CasesGrid } from "@/components/cases/CasesGrid";
 
-export const metadata = {
-  title: "Case workspace · Ryuzaki",
-  description: "The case workspace: the files of a case, their accounts, and comparisons between them.",
-};
+export const metadata = { title: "Cases · Ryuzaki", description: "Saved cases on this computer." };
 
-/** The main screen (F9): the case workspace. Without the local service it shows the synthetic demo case. */
-export default function WorkspacePage() {
-  return <CaseWorkspace />;
+export default function CasesPage() {
+  return <CasesGrid />;
 }

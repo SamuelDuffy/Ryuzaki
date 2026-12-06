@@ -160,3 +160,5 @@
 .relFacts dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
 @media (max-width: 760px) { .thisCase, .relGrid { grid-template-columns: minmax(0, 1fr); } }
 .habits { max-width: 640px; }
+.caseBar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px max(4vw, 16px); background: var(--surface); border-bottom: 1px solid var(--rule); font-size: 14px; }
+.caseBar a { color: var(--blue); font-weight: 600; }

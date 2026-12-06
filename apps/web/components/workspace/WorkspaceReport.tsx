@@ -61,7 +61,7 @@ function MappingFacts({ side, file }: { side: string; file: EvidenceFile | undef
   );
 }
 
-const CASE_HREF = "/case";
+const CASE_HREF = "/workspace";
 const UNAVAILABLE = "unavailable";
 
 /** Plain wording for the API's abstention reasons; unknown codes are shown as sent. */
