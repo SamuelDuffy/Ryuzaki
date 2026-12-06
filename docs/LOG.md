@@ -14,6 +14,13 @@ which links the exact run directory.
 
 ---
 
+## 2026-12-06: agent gate, A8c and A8d blind sets both fail
+The local case-preparation agent was scored once on the blind A8c set (199/260, 8 unsafe), fixed
+for what A8c showed (choosing between two people, swapped sides; no regressions on seen sets),
+then scored once on a new blind set A8d written by a separate agent (181/260, 15 unsafe). The
+fixes did not generalise to new wordings, mostly non-English. The agent stays off by default;
+docs/notes/A8.md lists the design options for the owner. X24 also ran (see below).
+
 ## 2026-12-05: X24, within-community feature scaling (community homogeneity step 3)
 Tight communities may write alike, so hand-built style features scaled by everyone's spread
 could under-weight what separates members. X24 (`experiments/notes/X24.md`, predeclared) scaled
