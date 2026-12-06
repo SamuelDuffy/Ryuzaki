@@ -1,12 +1,12 @@
 import "@fontsource-variable/schibsted-grotesk";
-import { CaseWorkspace } from "@/components/workspace/CaseWorkspace";
+import { ComparisonBench } from "@/components/workspace/ComparisonBench";
 
 export const metadata = {
-  title: "Case workspace · Ryuzaki",
-  description: "The case workspace: the files of a case, their accounts, and comparisons between them.",
+  title: "Comparison bench · Ryuzaki",
+  description: "Questioned writing on the left, the known writer on the right, the evidence pool below.",
 };
 
-/** The main screen (F9): the case workspace. Without the local service it shows the synthetic demo case. */
-export default function WorkspacePage() {
-  return <CaseWorkspace />;
+/** The comparison bench: one questioned account vs one known person (one or more linked accounts). */
+export default function BenchPage() {
+  return <ComparisonBench />;
 }

@@ -85,8 +85,8 @@ export function AccountPreview({
   );
 
   return (
-    <div className={a.box}>
-      <h3 className={s.h3}>Check an account</h3>
+    <details className={`${a.box} ${s.more}`}>
+      <summary className={s.h3}>Check an account</summary>
       <p className={s.legend}>
         Reading messages can sway your view of the writing. Look only to confirm you have the right
         person.
@@ -160,6 +160,6 @@ export function AccountPreview({
           </div>
         )}
       </div>
-    </div>
+    </details>
   );
 }

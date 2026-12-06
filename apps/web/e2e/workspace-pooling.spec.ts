@@ -70,7 +70,7 @@ async function linkByHand(page: Page, first: string, second: string) {
 /** Three uploads: E7 known account, E8 questioned account, E9 the known account's alias. */
 async function setUp(page: Page) {
   const seen = await mockApi(page);
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByText(/Rules from the deployed profile \(profile-luar-test\)/)).toBeVisible();
   await addFile(page, "known-a.txt", "E7");
   await addFile(page, "questioned.txt", "E8");

@@ -166,7 +166,7 @@ test("workspace report: SUPPORTS shows the question, plain-words LR, population 
   await expect(record.locator("dt:has-text('Model profile') + dd")).toHaveText("luar");
   await expect(record.locator("dt:has-text('Model version') + dd")).toHaveText("profile-luar:profile-luar-test:luar@synthetic");
   await expect(page.getByTestId("ws-deadline")).toContainText("Deleted automatically on");
-  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/case");
   expect(seen.filter((x) => x === "GET /v1/comparisons/job-sup").length).toBeGreaterThanOrEqual(2);
 
   await page.getByRole("button", { name: "Delete report now" }).click();

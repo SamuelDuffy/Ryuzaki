@@ -318,12 +318,9 @@ export function AgentPanel({
         <h2 id="agent-title" className={s.questionLabel}>
           Ask the assistant
         </h2>
-        <span className={s.rulesSource}>
-          Runs on this computer. It sees file and account names, never messages.
-        </span>
       </div>
       <form className={p.form} onSubmit={ask}>
-        <label htmlFor="agent-request" className={p.label}>
+        <label htmlFor="agent-request" className={s.srOnly}>
           Describe the question in your own words
         </label>
         <div className={p.row}>
@@ -343,8 +340,8 @@ export function AgentPanel({
           </button>
         </div>
         <p className={p.hint}>
-          The assistant only proposes. You approve, edit or reject, and nothing is compared until
-          you press Compare.
+          Runs on this computer and only proposes: nothing is compared until you press Compare. It
+          sees file and account names, never messages.
         </p>
       </form>
 

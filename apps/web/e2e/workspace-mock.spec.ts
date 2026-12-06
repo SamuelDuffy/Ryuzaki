@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Case workspace mock (synthetic data): the pre-comparison checks follow the deployed size rules.
 test("workspace mock: opens empty, checks gate Compare, follows the size rules", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByText("Synthetic demo case")).toBeVisible();
   const compare = page.getByRole("button", { name: "Compare", exact: true });
 
@@ -63,7 +63,7 @@ test("workspace mock: an added file's kind of writing comes from the register ga
       }),
     }),
   );
-  await page.goto("/");
+  await page.goto("/case");
   await page.locator('input[type="file"]').setInputFiles({ name: "crew.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
   const detail = page.locator("#file-detail");
@@ -95,7 +95,7 @@ test("workspace mock: added files become cards from the preview API", async ({ p
       }),
     });
   });
-  await page.goto("/");
+  await page.goto("/case");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Added E7.")).toBeVisible();
   const detail = page.locator("#file-detail");
@@ -139,7 +139,7 @@ test("workspace: compare two uploaded files with the calibrated profile", async 
       return ok({ job_id: "job-ws", status: "COMPLETED", stages_completed: [], model_profile: "luar", model_version: "x", created_at: "2026-11-29T00:00:00Z", expires_at: "2026-11-29T01:00:00Z", warnings: [] }, 201);
     return route.fulfill({ status: 404, body: "{}" });
   });
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByText(/Rules from the deployed profile \(profile-luar-test\)/)).toBeVisible();
   const input = page.locator('input[type="file"]');
   await input.setInputFiles({ name: "dee-texts.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
@@ -160,16 +160,16 @@ test("workspace: compare two uploaded files with the calibrated profile", async 
 
 // F9: the workspace is the main screen; old mock links redirect; the classic flow stays reachable.
 test("the case workspace is the main screen and old links still work", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByText("Synthetic demo case")).toBeVisible();
   await page.goto("/mock/workspace");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/case$/);
   await page.goto("/mock/workspace/report/job-1?known=E1&questioned=E2");
   await expect(page).toHaveURL(/\/report\/job-1\?known=E1&questioned=E2$/);
   await page.goto("/classic");
   await expect(page.getByRole("link", { name: "Compare two collections" })).toHaveAttribute("href", "/compare");
-  // The classic header's links are a named navigation landmark (review 2026-12-01; W3-E added one).
+  // One site bar on every page: a named navigation landmark (review 2026-12-01).
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
-  await expect(nav.getByRole("link")).toHaveText(["Ryuzaki", "Classic compare", "Research workbench", "Research: errors"]);
-  await expect(nav.getByRole("link", { name: "Ryuzaki" })).toHaveAttribute("href", "/");
+  await expect(nav.getByRole("link")).toHaveText(["Compare", "Cases", "Research", "About"]);
+  await expect(nav.getByRole("link", { name: "Compare" })).toHaveAttribute("href", "/");
 });

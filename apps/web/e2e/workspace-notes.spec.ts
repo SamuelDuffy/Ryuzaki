@@ -90,11 +90,11 @@ const notesPanel = (page: Page) => page.getByRole("region", { name: "Case notes"
 test("notes: folded when empty; write, save with time, discard, and Compare waits for unsaved notes", async ({ page }) => {
   const seen = await mockApi(page, caseBody());
   // No saved case: no notes panel.
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByRole("region", { name: "Saved case" })).toBeVisible();
   await expect(notesPanel(page)).toHaveCount(0);
 
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   const panel = notesPanel(page);
   const toggle = panel.getByRole("button", { name: "Case notes details" });
@@ -153,7 +153,7 @@ test("notes: folded when empty; write, save with time, discard, and Compare wait
 
 test("notes: an opened case with notes shows them unfolded with the save time", async ({ page }) => {
   await mockApi(page, caseBody({ notes: "Synthetic earlier note", notes_revision: 3, notes_saved_at: "2026-11-30T09:15:00Z" }));
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   const panel = notesPanel(page);
   await expect(panel.getByRole("button", { name: "Case notes details" })).toHaveAttribute("aria-expanded", "true");
   await expect(panel.getByRole("textbox", { name: "Notes" })).toHaveValue("Synthetic earlier note");
@@ -164,7 +164,7 @@ test("notes: an opened case with notes shows them unfolded with the save time", 
 
 test("notes: a failed save says so and keeps the text unsaved", async ({ page }) => {
   await mockApi(page, caseBody(), { failSave: true });
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   const panel = notesPanel(page);
   await panel.getByRole("button", { name: "Case notes details" }).click();
   await panel.getByRole("textbox", { name: "Notes" }).fill("Synthetic note that will not save");
@@ -177,7 +177,7 @@ test("notes: a failed save says so and keeps the text unsaved", async ({ page })
 
 test("notes: leaving the page with unsaved notes asks first", async ({ page }) => {
   await mockApi(page, caseBody());
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   const panel = notesPanel(page);
   await panel.getByRole("button", { name: "Case notes details" }).click();
   await panel.getByRole("textbox", { name: "Notes" }).fill("Synthetic unsaved note");
@@ -190,7 +190,7 @@ test("notes: leaving the page with unsaved notes asks first", async ({ page }) =
 
 test("notes: the case history describes note saves by revision and length only", async ({ page }) => {
   await mockApi(page, caseBody());
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   await page.getByRole("region", { name: "Saved case" }).getByRole("button", { name: "Case history" }).click();
   const items = page.getByRole("region", { name: "Case history" }).getByRole("listitem");
   await expect(items).toHaveCount(3);

@@ -105,11 +105,11 @@ test("API down shows an error, not numbers", async ({ page }) => {
   await expect(page.locator("[data-source]")).toHaveCount(0);
 });
 
-test("linked from the classic header, not from the case workspace", async ({ page }) => {
+test("linked from the research workbench, not from the case workspace", async ({ page }) => {
   await stubResearch(page);
-  await page.goto("/classic");
-  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Research: errors" }).click();
+  await page.goto("/research");
+  await page.getByRole("link", { name: "Error explorer" }).click();
   await expect(page).toHaveURL(/\/research\/errors/);
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.locator('a[href="/research/errors"]')).toHaveCount(0);
 });

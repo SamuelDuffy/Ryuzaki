@@ -112,7 +112,7 @@ async function mockApi(
 }
 
 async function addRecords(page: Page) {
-  await page.goto("/");
+  await page.goto("/case");
   await page
     .locator('input[type="file"]')
     .setInputFiles({ name: "board-export.json", mimeType: "application/json", buffer: Buffer.from("[]") });
@@ -168,6 +168,7 @@ test("mapping: a suggestion is only a proposal; preview, then use, makes a norma
   await expect(page.locator("dd", { hasText: `${AUTHOR}: from.name; Message text: body; Time: sent` })).toBeVisible();
 
   // Later requests for this file carry the approved mapping (account preview here).
+  await page.locator("#file-detail summary", { hasText: "Check an account" }).click();
   await page.getByRole("button", { name: "Show messages" }).click();
   await expect.poll(() => seen.find((x) => x.path === "/v1/account-sample")?.body ?? "").toContain('name="mapping"');
 });
@@ -250,12 +251,13 @@ test("mapping: saving sends the mapping and its source; reopening re-applies it"
       return undefined;
     },
   });
-  await page.goto("/");
+  await page.goto("/case");
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (1 file)" });
   await bar.getByRole("button", { name: "Open" }).click();
   await expect(bar.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
   await expect(page.locator("dd", { hasText: `${AUTHOR}: from.name; Message text: body; Time: sent` })).toBeVisible();
+  await page.locator("#file-detail summary", { hasText: "Check an account" }).click();
   await page.getByRole("button", { name: "Show messages" }).click();
   await expect.poll(() => seen.find((x) => x.path === "/v1/account-sample")?.body ?? "").toContain(JSON.stringify(MAPPING));
 

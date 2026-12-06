@@ -75,7 +75,7 @@ async function mockApi(page: Page, server: { current: Case }) {
 }
 
 async function openCase(page: Page) {
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/case?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
 }
 

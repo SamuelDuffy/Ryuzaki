@@ -62,7 +62,7 @@ async function addFile(page: Page, name: string, id: string) {
 
 async function setUp(page: Page, withTechnical = true, questioned = "anon@example.net") {
   const seen = await mockApi(page, withTechnical);
-  await page.goto("/");
+  await page.goto("/case");
   await expect(page.getByText(/Rules from the deployed profile \(profile-luar-test\)/)).toBeVisible();
   await addFile(page, "known-list.mbox", "E7");
   await addFile(page, "questioned-list.mbox", "E8");

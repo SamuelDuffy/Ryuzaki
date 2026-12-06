@@ -38,3 +38,4 @@
 .drawer summary { cursor: pointer; font-weight: 600; }
 .wrapFacts { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
 .wrapFacts dd, .wrapFacts dt { min-width: 0; overflow-wrap: anywhere; }
+.registry .runId { min-width: 17rem; }

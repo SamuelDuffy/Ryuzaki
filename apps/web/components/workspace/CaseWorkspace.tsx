@@ -1,5 +1,6 @@
 "use client";
 
+import { SiteNav } from "@/components/site/SiteNav";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiError, errorText, type ViewRecord } from "@/lib/api/client";
@@ -464,30 +465,14 @@ export function CaseWorkspace() {
 
   return (
     <div className={s.root}>
+      <SiteNav />
       <header className={s.header}>
         <div className={s.headerLeft}>
-          <span className={s.brand}>Ryuzaki</span>
           <h1 className={s.caseTitle}>{saved.saved?.name ?? CASE_TITLE}</h1>
           {!saved.saved && <span className={s.demoTag}>Synthetic demo case</span>}
         </div>
         <div className={s.headerRight}>
-          <span className={s.localNote}>
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
-            Files stay on this computer
-          </span>
+
           <input
             ref={fileInput}
             type="file"
@@ -607,7 +592,7 @@ export function CaseWorkspace() {
           )}
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
-              {checks.map((c) => (
+              {checks.filter((c) => c.tone !== "todo" || known || questioned).map((c) => (
                 <li
                   key={c.text}
                   className={
@@ -642,10 +627,12 @@ export function CaseWorkspace() {
                   <span>{reviewed.state === "running" ? REVIEW_RUNNING : REVIEW_UNAVAILABLE}</span>
                 </li>
               )}
-              <li className={`${s.check} ${s.checkMuted}`}>
-                <CheckDot tone="todo" />
-                <span>The AI-text and topic checks run when you compare.</span>
-              </li>
+              {(known || questioned) && (
+                <li className={`${s.check} ${s.checkMuted}`}>
+                  <CheckDot tone="todo" />
+                  <span>The AI-text and topic checks run when you compare.</span>
+                </li>
+              )}
             </ul>
             <p className={s.srOnly} role="status">
               {reviewStatusText(reviewed)}
@@ -827,10 +814,14 @@ export function CaseWorkspace() {
                   )
                 )}
               </dd>
-              <dt>Calibration</dt>
-              <dd>{reg.calibration}</dd>
-              <dt>Uses</dt>
-              <dd>{usesRule(file.register, rules)}</dd>
+              <dt>Compared</dt>
+              <dd>
+                <details className={s.more}>
+                  <summary>How this file is compared</summary>
+                  <p>{reg.calibration}</p>
+                  <p>{usesRule(file.register, rules)}</p>
+                </details>
+              </dd>
               <dt>Covers</dt>
               <dd>{file.covers}</dd>
               <dt>Cleaning</dt>
@@ -892,11 +883,14 @@ export function CaseWorkspace() {
             {file.accounts.length > 0 && (
               <div className={s.accountsHead}>
                 <h3 className={s.h3}>Accounts</h3>
-                <p className={s.legend}>
-                  {rule
-                    ? `Bars show message counts. Ticks mark ${rule.minQuestioned} to be questioned, then ${rule.minKnown} to be known, ${rule.maxKnown} used by default${rule.band ? ` and ${rule.band.minKnown} for large-sample calibration` : ""}.`
-                    : "Bars show message counts."}
-                </p>
+                {rule ? (
+                  <details className={`${s.legend} ${s.more}`}>
+                    <summary>Bars show message counts</summary>
+                    {`Ticks mark ${rule.minQuestioned} to be questioned, then ${rule.minKnown} to be known, ${rule.maxKnown} used by default${rule.band ? ` and ${rule.band.minKnown} for large-sample calibration` : ""}.`}
+                  </details>
+                ) : (
+                  <p className={s.legend}>Bars show message counts.</p>
+                )}
                 <ul className={s.accounts}>
                   {file.accounts.map((a) => accountRow(a, false))}
                   {showSmall &&

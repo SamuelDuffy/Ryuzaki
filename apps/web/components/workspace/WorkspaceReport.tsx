@@ -61,11 +61,11 @@ function MappingFacts({ side, file }: { side: string; file: EvidenceFile | undef
   );
 }
 
-const CASE_HREF = "/";
+const CASE_HREF = "/case";
 const UNAVAILABLE = "unavailable";
 
 /** Plain wording for the API's abstention reasons; unknown codes are shown as sent. */
-const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = {
   insufficient_input: "One or both sides have too little usable writing.",
   insufficient_known_text: "The known side has fewer messages than the calibration needs.",
   insufficient_questioned_text: "The questioned side has fewer messages than the calibration needs.",
@@ -102,12 +102,12 @@ function when(iso: string): string {
 }
 
 /** Strength wording on the ENFSI-style bands the classic report uses. */
-function strength(log10Lr: number): string {
+export function strength(log10Lr: number): string {
   const m = Math.abs(log10Lr);
   return m < 1 ? "weak" : m < 2 ? "moderate" : m < 3 ? "moderately strong" : m < 4 ? "strong" : "very strong";
 }
 
-function lrSentence(log10Lr: number): string {
+export function lrSentence(log10Lr: number): string {
   const ratio = Math.pow(10, Math.abs(log10Lr));
   const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1);
   return log10Lr >= 0

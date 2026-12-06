@@ -133,7 +133,7 @@ export function TagEditor({
         {problem}
       </p>
       <p id={hintId} className={`${s.factNote} ${t.empty}`}>
-        {TAGS_HINT}
+        {tags.length === 0 && TAGS_HINT}
       </p>
     </div>
   );

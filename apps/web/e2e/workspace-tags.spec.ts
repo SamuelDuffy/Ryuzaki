@@ -63,7 +63,7 @@ async function addTag(page: Page, fileId: string, tag: string) {
 
 test("tags: add, show on cards, filter by tag, remove by keyboard (no service)", async ({ page }) => {
   await page.route("**/v1/**", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/case");
   const pool = page.getByRole("region", { name: "Files in this case" });
   const detail = page.locator("#file-detail");
 
@@ -148,7 +148,7 @@ test("tags: a saved case loads its tags and saves each change", async ({ page })
     }
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/case");
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (1 file)" });
   await bar.getByRole("button", { name: "Open" }).click();
@@ -192,7 +192,7 @@ test("tags: saving a new case stores the tags of uploaded files only", async ({ 
     if (r.method === "PATCH" && r.path === `/v1/cases/${CASE_ID}`) return ok(current);
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/case");
   // A demo file's tag stays in this tab only.
   await addTag(page, "E1", "demo only");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
