@@ -26,8 +26,8 @@
 .tSUPPORTS { stroke: var(--blue); }
 .tINCONSISTENT { stroke: var(--orange); }
 .tINCONCLUSIVE { stroke: #9aa4b2; }
-.edgeWord { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
-.edgeSub { font-size: 10.5px; fill: var(--muted); }
+.edgeWord { font-size: 13.5px; font-weight: 700; fill: var(--ink); }
+.edgeSub { font-size: 11px; fill: var(--muted); }
 .person { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.5; }
 .personName { font-size: 14px; font-weight: 700; fill: var(--ink); }
 .nodeSub { font-size: 11.5px; fill: var(--muted); }
@@ -52,3 +52,23 @@
 .files b { overflow-wrap: anywhere; }
 .ex { justify-self: start; background: var(--manila); color: #3a2a00; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 1px 7px; }
 @media (max-width: 760px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li:nth-child(3) { border-left: 0; } .cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* Map by platform */
+.laneRule { stroke: var(--rule-soft); stroke-width: 1; }
+.laneTitle { font-size: 18px; font-weight: 700; fill: var(--ink); }
+.laneSub { font-size: 13.5px; fill: var(--muted); }
+.pillQ { fill: var(--orange-tint); stroke: var(--orange); stroke-width: 1.5; }
+.pillK { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.2; }
+.pillName { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
+.pillTag { font-size: 11.5px; fill: var(--orange-ink); font-weight: 600; }
+.edge { fill: none; stroke-width: 2.5; }
+.sameLink { fill: none; stroke: #9aa4b2; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.sameLabel { font-size: 13px; fill: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); align-items: center; padding-top: 8px; }
+.lg { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+.lgS { border-color: var(--blue); }
+.lgX { border-color: var(--orange); border-top-style: dashed; }
+.lgN { border-color: #9aa4b2; border-top-style: dotted; }
+.lgL { border-color: #9aa4b2; border-top-width: 2px; border-top-style: dotted; }
+.legendNote { flex-basis: 100%; }
+.stub { stroke-width: 2.5; }
