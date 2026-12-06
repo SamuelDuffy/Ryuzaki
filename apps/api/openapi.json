@@ -1951,6 +1951,123 @@
         }
       }
     },
+    "/v1/research/comparisons": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "List Comparisons",
+        "description": "Paired comparisons (artifacts/comparisons/<id>/comparison.json) and the runs they read.",
+        "operationId": "list_comparisons_v1_research_comparisons_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchComparisonsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/compatibility": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Compatibility",
+        "description": "Can runs a and b be compared number for number? Only on the same pair manifest (and so\nthe same split manifest, dataset and evaluated split). Anything else gets a warning.",
+        "operationId": "compatibility_v1_research_compatibility_get",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "A"
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompatibilityResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/score-histograms/{run_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Score Histograms",
+        "description": "Raw-score histograms per comparator x messages per side x stratum x label.\n\nAggregated on request from the run's predictions.parquet; only bin counts, pair counts and\ndistinct-author counts leave this function (no pair ids, author ids or single scores).\nScores are each comparator's raw score in its own semantics (uncalibrated).",
+        "operationId": "score_histograms_v1_research_score_histograms__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoreHistogramsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/research/runs/{run_id}/{filename}": {
       "get": {
         "tags": [
@@ -1967,6 +2084,58 @@
             "schema": {
               "type": "string",
               "title": "Run Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/comparisons/{comparison_id}/{filename}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Comparison File",
+        "description": "comparison.json of a paired comparison, unchanged. 404 for anything else.",
+        "operationId": "get_comparison_file_v1_research_comparisons__comparison_id___filename__get",
+        "parameters": [
+          {
+            "name": "comparison_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Comparison Id"
             }
           },
           {
@@ -3795,6 +3964,87 @@
         ],
         "title": "ComparisonReport"
       },
+      "CompatCheck": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "a": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "A"
+          },
+          "b": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "B"
+          },
+          "same": {
+            "type": "boolean",
+            "title": "Same"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "a",
+          "b",
+          "same"
+        ],
+        "title": "CompatCheck"
+      },
+      "CompatibilityResponse": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "compatible": {
+            "type": "boolean",
+            "title": "Compatible"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CompatCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "compatible",
+          "checks",
+          "warnings"
+        ],
+        "title": "CompatibilityResponse"
+      },
       "ComponentScore": {
         "properties": {
           "name": {
@@ -4502,6 +4752,57 @@
           "status"
         ],
         "title": "HealthResponse"
+      },
+      "HistogramGroup": {
+        "properties": {
+          "comparator": {
+            "type": "string",
+            "title": "Comparator"
+          },
+          "messages_per_side": {
+            "type": "string",
+            "title": "Messages Per Side"
+          },
+          "stratum": {
+            "type": "string",
+            "title": "Stratum"
+          },
+          "label": {
+            "type": "integer",
+            "title": "Label"
+          },
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Counts"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "title": "N Pairs"
+          },
+          "n_authors": {
+            "type": "integer",
+            "title": "N Authors"
+          },
+          "n_unscored": {
+            "type": "integer",
+            "title": "N Unscored"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comparator",
+          "messages_per_side",
+          "stratum",
+          "label",
+          "counts",
+          "n_pairs",
+          "n_authors",
+          "n_unscored"
+        ],
+        "title": "HistogramGroup"
       },
       "JobStatusResponse": {
         "properties": {
@@ -5816,6 +6117,67 @@
         ],
         "title": "ResearchAnalysis"
       },
+      "ResearchComparison": {
+        "properties": {
+          "comparison_id": {
+            "type": "string",
+            "title": "Comparison Id"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Files"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Run Ids",
+            "default": []
+          },
+          "n_results": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comparison_id",
+          "files"
+        ],
+        "title": "ResearchComparison"
+      },
+      "ResearchComparisonsResponse": {
+        "properties": {
+          "root": {
+            "type": "string",
+            "title": "Root"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/ResearchComparison"
+            },
+            "type": "array",
+            "title": "Comparisons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "root",
+          "comparisons"
+        ],
+        "title": "ResearchComparisonsResponse"
+      },
       "ResearchRun": {
         "properties": {
           "run_id": {
@@ -5872,6 +6234,72 @@
               }
             ],
             "title": "Generated At Utc"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split"
+          },
+          "n_authors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Authors"
+          },
+          "n_pairs": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Pairs"
+          },
+          "pair_manifest_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pair Manifest Hash"
+          },
+          "git_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Git Sha"
+          },
+          "dirty_tree": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dirty Tree"
           }
         },
         "type": "object",
@@ -6175,6 +6603,68 @@
           "truncated"
         ],
         "title": "SampleMessage"
+      },
+      "ScoreHistogramsResponse": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split"
+          },
+          "statistic": {
+            "type": "string",
+            "title": "Statistic"
+          },
+          "edges": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Edges"
+          },
+          "score_semantics": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Score Semantics"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/HistogramGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "source",
+          "split",
+          "statistic",
+          "edges",
+          "score_semantics",
+          "groups"
+        ],
+        "title": "ScoreHistogramsResponse"
       },
       "SizeBandRules": {
         "properties": {

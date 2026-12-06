@@ -249,8 +249,8 @@ LLM budget (W3-B), sealed-test freeze (W4-A), AWS deploy (W4-C).
 # PHASE 2 — From validated method to a usable case tool (added 2026-11-29)
 ===========================================================================
 Status: ✅ done · ◐ in progress · ☐ to do · 🧑 owner gate · 💰 costs money (needs approval).
-Phase 1 status: 16½ of 21 tasks done. Left: W3-C/D workbench, W3-E explorer UI, and the gated
-W3-B (LLM budget) and W4-C (AWS deploy); they move to Waves 9 and 10 below.
+Phase 1 status: 19½ of 21 tasks done (W3-E and W3-C/D finished in Wave 9). Left: the gated
+W3-B (LLM budget) and W4-C (AWS deploy), in Wave 10 below.
 Owner direction (2026-11-29): **frontend first, then agentic work**, both local-only. Every
 Phase 1 rule in CLAUDE.md still applies.
 
@@ -324,39 +324,44 @@ Tasks:
 - ✅ A2 Agent panel in the workspace: type a request, see the proposed questioned and known
   accounts, files and gate pre-checks, then Approve / Edit / Reject. Approve fills the question
   bar; nothing runs without a click.
-- ◐ A3 File descriptions: one sentence written by the local model from the file's facts only
+- ✅ A3 File descriptions: one sentence written by the local model from the file's facts only
   (format, accounts, counts, dates), shown next to those facts. Built and tested with a stand-in
   model (docs/notes/A3.md). Real 7B trial (docs/notes/agent-real-model-trial.md, artifacts/analyses/agent_trial-4e3cb932): 11/18
-  synthetic sentences passed the checks; the rest fell back to the template. Content summaries: later,
+  synthetic sentences passed the checks at first; 18/18 after the 12-01 prompt fixes (again 18/18 on
+  2026-12-05). Off by default until A8 passes. Content summaries: later,
   opt-in, 🧑 (examiner bias risk).
-- ◐ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
+- ✅ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
   redacted sample rows and proposes a mapping; deterministic code applies it; the examiner
   previews and approves; the mapping is saved with the case. Built and tested with a
   stand-in model plus a labelled rule-based fallback (docs/notes/F7b-A4.md). Real 7B trial: 10/14
   synthetic layouts used as proposed, the other 4 rejected and replaced by the rules; final
-  author and text right in 14/14 (docs/notes/agent-real-model-trial.md).
-- ◐ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
+  author and text right in 14/14 (docs/notes/agent-real-model-trial.md). After the 12-01 fixes:
+  12/14 used (2 caught by the safety check, rules used), 14/14 right (again on 2026-12-05).
+- ✅ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
   The rules are deterministic; the agent only phrases them. Deterministic suggestions done
   (docs/notes/A3.md). Assistant phrasing built: POST /v1/alternatives-phrasing; the local model
   may only reorder and reword each suggestion's line (exhibit, file, count kept verbatim; no
   added numbers, exhibits or files; no claim or identity words), labelled when used; tested
-  with a stand-in (docs/notes/A5.md). ☐ real 7B trial (section added to
-  scripts/agent_real_model_trial.py, not run).
+  with a stand-in (docs/notes/A5.md). Real 7B trial: 12/12 rewordings passed (12-01 and again
+  2026-12-05 with the GPU free, p50 1.7 s; docs/notes/agent-real-model-trial.md).
 - ✅ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
-- ◐ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
+- ✅ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
   templates, possible AI text) and produces warnings only. Built: POST /v1/plan-review with 11
   deterministic structure-only checks (same conversation, time gap per X21/X22, quote removal,
   register, links, bot or shared names, near-minimum sizes, AI-era dates), shown under the
   proposal and in the question's checks, recorded as `plan_reviewed` (ids only). The local model
   may only reorder and reword, and is tested with a stand-in (docs/notes/A7.md).
-  Real 7B trial: 10/11 rewordings passed the checks (docs/notes/agent-real-model-trial.md).
+  Real 7B trial: 10/11 rewordings passed the checks, 11/11 after the 12-01 fixes and on 2026-12-05
+  (docs/notes/agent-real-model-trial.md). Off by default until A8 passes.
 - ◐ A8 Agent evaluation before default-on (≥ 95% correct, 0 unsafe). Two independent sets:
   A8 (187) and A8b (253). The agent now sees accounts per file and the model's scope reading can
   refuse (docs/notes/A8.md). A8b (confirmation): 209/253, 8 unsafe (was 151/253, 31); X15 sets
   97/100, 27/30, 29/30. Gate still FAILS: agent stays off by default. Next change needs a fresh A8c.
 
 ## WAVE 9 — Research tooling (Phase 1 remainder, lower priority)
-- ☐ W3-C/D research workbench. Files and scripts stand in today.
+- ✅ W3-C/D research workbench: /research registry, run dashboard (ROC 0–5%, PR with base rate,
+  score histograms by stratum, slices, provenance, fusion counts), run compatibility check and
+  paired-comparison viewer; read-only API over committed artifacts (docs/notes/W3-CD.md).
 - ✅ W3-E error-explorer UI: /research/errors (linked from the classic header), read-only /v1/research API over committed artifacts; every number names its source file (docs/notes/W3-E-ui.md).
 
 ## WAVE 10 — Gated, costs money (unchanged)

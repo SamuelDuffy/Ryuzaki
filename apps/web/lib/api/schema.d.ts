@@ -485,6 +485,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/research/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Comparisons
+         * @description Paired comparisons (artifacts/comparisons/<id>/comparison.json) and the runs they read.
+         */
+        get: operations["list_comparisons_v1_research_comparisons_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/compatibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compatibility
+         * @description Can runs a and b be compared number for number? Only on the same pair manifest (and so
+         *     the same split manifest, dataset and evaluated split). Anything else gets a warning.
+         */
+        get: operations["compatibility_v1_research_compatibility_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/score-histograms/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Score Histograms
+         * @description Raw-score histograms per comparator x messages per side x stratum x label.
+         *
+         *     Aggregated on request from the run's predictions.parquet; only bin counts, pair counts and
+         *     distinct-author counts leave this function (no pair ids, author ids or single scores).
+         *     Scores are each comparator's raw score in its own semantics (uncalibrated).
+         */
+        get: operations["score_histograms_v1_research_score_histograms__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/research/runs/{run_id}/{filename}": {
         parameters: {
             query?: never;
@@ -497,6 +562,26 @@ export interface paths {
          * @description One allowlisted JSON file of a run, unchanged. 404 for anything else.
          */
         get: operations["get_run_file_v1_research_runs__run_id___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/comparisons/{comparison_id}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Comparison File
+         * @description comparison.json of a paired comparison, unchanged. 404 for anything else.
+         */
+        get: operations["get_comparison_file_v1_research_comparisons__comparison_id___filename__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1080,6 +1165,30 @@ export interface components {
             case_validation?: components["schemas"]["CaseValidation"] | null;
             style_features?: components["schemas"]["StyleFeatures"] | null;
         };
+        /** CompatCheck */
+        CompatCheck: {
+            /** Field */
+            field: string;
+            /** A */
+            a: string | null;
+            /** B */
+            b: string | null;
+            /** Same */
+            same: boolean;
+        };
+        /** CompatibilityResponse */
+        CompatibilityResponse: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Compatible */
+            compatible: boolean;
+            /** Checks */
+            checks: components["schemas"]["CompatCheck"][];
+            /** Warnings */
+            warnings: string[];
+        };
         /** ComponentScore */
         ComponentScore: {
             /** Name */
@@ -1309,6 +1418,25 @@ export interface components {
              * @enum {string}
              */
             status: "ok" | "ready";
+        };
+        /** HistogramGroup */
+        HistogramGroup: {
+            /** Comparator */
+            comparator: string;
+            /** Messages Per Side */
+            messages_per_side: string;
+            /** Stratum */
+            stratum: string;
+            /** Label */
+            label: number;
+            /** Counts */
+            counts: number[];
+            /** N Pairs */
+            n_pairs: number;
+            /** N Authors */
+            n_authors: number;
+            /** N Unscored */
+            n_unscored: number;
         };
         /**
          * JobStatusResponse
@@ -1782,6 +1910,27 @@ export interface components {
             /** Files */
             files: string[];
         };
+        /** ResearchComparison */
+        ResearchComparison: {
+            /** Comparison Id */
+            comparison_id: string;
+            /** Files */
+            files: string[];
+            /**
+             * Run Ids
+             * @default []
+             */
+            run_ids: string[];
+            /** N Results */
+            n_results?: number | null;
+        };
+        /** ResearchComparisonsResponse */
+        ResearchComparisonsResponse: {
+            /** Root */
+            root: string;
+            /** Comparisons */
+            comparisons: components["schemas"]["ResearchComparison"][];
+        };
         /** ResearchRun */
         ResearchRun: {
             /** Run Id */
@@ -1796,6 +1945,18 @@ export interface components {
             dataset_source?: string | null;
             /** Generated At Utc */
             generated_at_utc?: string | null;
+            /** Split */
+            split?: string | null;
+            /** N Authors */
+            n_authors?: number | null;
+            /** N Pairs */
+            n_pairs?: number | null;
+            /** Pair Manifest Hash */
+            pair_manifest_hash?: string | null;
+            /** Git Sha */
+            git_sha?: string | null;
+            /** Dirty Tree */
+            dirty_tree?: boolean | null;
         };
         /** ResearchRunsResponse */
         ResearchRunsResponse: {
@@ -1906,6 +2067,27 @@ export interface components {
             text: string;
             /** Truncated */
             truncated: boolean;
+        };
+        /** ScoreHistogramsResponse */
+        ScoreHistogramsResponse: {
+            /** Run Id */
+            run_id: string;
+            /** Source */
+            source: string;
+            /** Split */
+            split: string | null;
+            /** Statistic */
+            statistic: string;
+            /** Edges */
+            edges: {
+                [key: string]: number[];
+            };
+            /** Score Semantics */
+            score_semantics: {
+                [key: string]: string;
+            };
+            /** Groups */
+            groups: components["schemas"]["HistogramGroup"][];
         };
         /**
          * SizeBandRules
@@ -3552,12 +3734,127 @@ export interface operations {
             };
         };
     };
+    list_comparisons_v1_research_comparisons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResearchComparisonsResponse"];
+                };
+            };
+        };
+    };
+    compatibility_v1_research_compatibility_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompatibilityResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    score_histograms_v1_research_score_histograms__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScoreHistogramsResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_run_file_v1_research_runs__run_id___filename__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 run_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_comparison_file_v1_research_comparisons__comparison_id___filename__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                comparison_id: string;
                 filename: string;
             };
             cookie?: never;

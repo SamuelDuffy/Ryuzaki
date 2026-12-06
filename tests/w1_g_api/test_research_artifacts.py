@@ -124,3 +124,120 @@ def test_committed_runs_have_no_prediction_files_served() -> None:
     c = TestClient(create_app())
     for run in c.get("/v1/research/runs").json()["runs"]:
         assert set(run["files"]) <= set(RUN_FILES)
+
+
+# ---------- W3-C: registry fields, comparisons, compatibility, score histograms ----------
+def _write_run(root: Path, run_id: str, pm: str, split: str = "val") -> Path:
+    d = root / "runs" / run_id
+    d.mkdir(parents=True)
+    (d / "manifest.json").write_text(
+        json.dumps(
+            {
+                "pair_manifest_hash": pm,
+                "split_manifest_hash": "s1",
+                "dataset_source": "syn",
+                "git_sha": "abc",
+                "dirty_tree": False,
+            }
+        )
+    )
+    (d / "config.json").write_text(json.dumps({"eval_split": split}))
+    (d / "eval_population.json").write_text(
+        json.dumps({"split": split, "n_distinct_authors": 4, "n_pairs": 6})
+    )
+    return d
+
+
+def _write_predictions(d: Path) -> None:
+    import pyarrow as pa  # type: ignore[import-untyped]
+    import pyarrow.parquet as pq  # type: ignore[import-untyped]
+
+    rows = {
+        "comparator": ["E2"] * 6,
+        "pair_id": [f"p{i}" for i in range(6)],
+        "messages_per_side": [10] * 6,
+        "stratum": ["positive_same_topic"] * 3 + ["negative_same_topic"] * 3,
+        "label": [1, 1, 1, 0, 0, 0],
+        "author_a": ["a1", "a2", "a3", "a1", "a2", "a3"],
+        "author_b": ["a1", "a2", "a3", "a4", "a4", "a1"],
+        "raw_score": [0.9, 0.8, None, 0.1, 0.2, 0.3],
+        "score_semantics": ["uncalibrated_similarity"] * 6,
+    }
+    pq.write_table(pa.table(rows), d / "predictions.parquet")
+
+
+@pytest.fixture(name="w3c")
+def w3c_fixture(tmp_path: Path) -> TestClient:
+    root = tmp_path / "artifacts"
+    d = _write_run(root, "syn_a-1", "pm1")
+    _write_predictions(d)
+    _write_run(root, "syn_b-1", "pm1")
+    _write_run(root, "syn_c-1", "pm2", split="test")
+    cmp_dir = root / "comparisons" / "cmp-syn"
+    cmp_dir.mkdir(parents=True)
+    (cmp_dir / "comparison.json").write_text(
+        json.dumps({"spec": {"inputs": [{"run_id": "syn_a-1"}]}, "results": [{}, {}]})
+    )
+    (cmp_dir / "notes.txt").write_text("x")
+    return TestClient(create_app(artifacts_dir=root))
+
+
+def test_registry_carries_split_sizes_and_provenance(w3c: TestClient) -> None:
+    runs = {r["run_id"]: r for r in w3c.get("/v1/research/runs").json()["runs"]}
+    a = runs["syn_a-1"]
+    assert (a["split"], a["n_authors"], a["n_pairs"]) == ("val", 4, 6)
+    assert (a["pair_manifest_hash"], a["git_sha"], a["dirty_tree"]) == ("pm1", "abc", False)
+
+
+def test_lists_and_serves_comparisons_only_allowlisted(w3c: TestClient) -> None:
+    body = w3c.get("/v1/research/comparisons").json()
+    assert body["comparisons"] == [
+        {
+            "comparison_id": "cmp-syn",
+            "files": ["comparison.json"],
+            "run_ids": ["syn_a-1"],
+            "n_results": 2,
+        }
+    ]
+    assert w3c.get("/v1/research/comparisons/cmp-syn/comparison.json").status_code == 200
+    assert w3c.get("/v1/research/comparisons/cmp-syn/notes.txt").status_code == 404
+    assert w3c.get("/v1/research/comparisons/..%2Fruns/comparison.json").status_code == 404
+
+
+def test_compatibility_same_pair_manifest(w3c: TestClient) -> None:
+    r = w3c.get("/v1/research/compatibility", params={"a": "syn_a-1", "b": "syn_b-1"}).json()
+    assert r["compatible"] is True
+    assert r["warnings"] == []
+
+
+def test_compatibility_warns_on_different_pairs_and_split(w3c: TestClient) -> None:
+    r = w3c.get("/v1/research/compatibility", params={"a": "syn_a-1", "b": "syn_c-1"}).json()
+    assert r["compatible"] is False
+    fields = {c["field"] for c in r["checks"] if not c["same"]}
+    assert fields == {"pair_manifest_hash", "eval_split"}
+    assert len(r["warnings"]) == 2
+
+
+def test_compatibility_unknown_run_is_404(w3c: TestClient) -> None:
+    r = w3c.get("/v1/research/compatibility", params={"a": "syn_a-1", "b": "../x"})
+    assert r.status_code == 404
+
+
+def test_score_histograms_are_counts_only(w3c: TestClient) -> None:
+    r = w3c.get("/v1/research/score-histograms/syn_a-1")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["source"] == "artifacts/runs/syn_a-1/predictions.parquet"
+    assert len(body["edges"]["E2"]) == 41
+    groups = {(g["stratum"], g["label"]): g for g in body["groups"]}
+    pos = groups[("positive_same_topic", 1)]
+    neg = groups[("negative_same_topic", 0)]
+    assert (pos["n_pairs"], pos["n_unscored"], sum(pos["counts"])) == (3, 1, 2)
+    assert (neg["n_pairs"], neg["n_authors"], sum(neg["counts"])) == (3, 4, 3)
+    # No ids or single scores leave the endpoint.
+    assert "a1" not in r.text and "p0" not in r.text and "0.9," not in r.text
+
+
+def test_score_histograms_missing_predictions_is_404(w3c: TestClient) -> None:
+    assert w3c.get("/v1/research/score-histograms/syn_b-1").status_code == 404
+    assert w3c.get("/v1/research/score-histograms/nope").status_code == 404

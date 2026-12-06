@@ -7,6 +7,40 @@ import type { components } from "./api/schema";
 
 export type ResearchRun = components["schemas"]["ResearchRun"];
 export type ResearchAnalysis = components["schemas"]["ResearchAnalysis"];
+export type ResearchComparison = components["schemas"]["ResearchComparison"];
+export type Compatibility = components["schemas"]["CompatibilityResponse"];
+export type ScoreHistograms = components["schemas"]["ScoreHistogramsResponse"];
+export type HistogramGroup = components["schemas"]["HistogramGroup"];
+
+/** One paired result of artifacts/comparisons/<id>/comparison.json (A − B, author-grouped). */
+export interface ComparisonResult {
+  a?: string;
+  b?: string;
+  key?: string;
+  verdict?: string;
+  record: MetricRecord;
+}
+export interface ComparisonFile {
+  comparison_id: string;
+  spec: Record<string, unknown>;
+  results: ComparisonResult[];
+}
+
+/** fusion.json: deployable decision counts per size on the evaluation half (W3-A). */
+export interface FusionSize {
+  n_authors?: number;
+  n_pairs?: number;
+  n_pos?: number;
+  n_neg?: number;
+  cllr?: number;
+  cllr_min?: number;
+  [k: string]: number | undefined;
+}
+export interface FusionFile {
+  calibration?: { method?: string; population?: string; n_cal_authors?: number; n_same?: number; n_diff?: number };
+  evaluation_half?: Record<string, FusionSize>;
+  [k: string]: unknown;
+}
 
 /** One metric record of metrics.json (packages/eval runner, artifact_schema_version 1). */
 export interface MetricRecord {
@@ -114,6 +148,16 @@ export const research = {
   listAnalyses: () => getJson<{ root: string; analyses: ResearchAnalysis[] }>("/v1/research/analyses"),
   runFile: <T>(runId: string, file: string) =>
     getJson<T>(`/v1/research/runs/${encodeURIComponent(runId)}/${encodeURIComponent(file)}`),
+  listComparisons: () =>
+    getJson<{ root: string; comparisons: ResearchComparison[] }>("/v1/research/comparisons"),
+  comparisonFile: (id: string) =>
+    getJson<ComparisonFile>(`/v1/research/comparisons/${encodeURIComponent(id)}/comparison.json`),
+  compatibility: (a: string, b: string) =>
+    getJson<Compatibility>(
+      `/v1/research/compatibility?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+    ),
+  histograms: (runId: string) =>
+    getJson<ScoreHistograms>(`/v1/research/score-histograms/${encodeURIComponent(runId)}`),
   analysisFile: <T>(id: string, file: string) =>
     getJson<T>(`/v1/research/analyses/${encodeURIComponent(id)}/${encodeURIComponent(file)}`),
 };
@@ -121,6 +165,7 @@ export const research = {
 /** Repo-relative path of a committed file, shown next to every number taken from it. */
 export const runPath = (runId: string, file: string) => `artifacts/runs/${runId}/${file}`;
 export const analysisPath = (id: string, file: string) => `artifacts/analyses/${id}/${file}`;
+export const comparisonPath = (id: string) => `artifacts/comparisons/${id}/comparison.json`;
 
 /** "mps=10vs1|neg=negative_random" -> { mps: "10vs1", neg: "negative_random" }. */
 export function parseSlice(slice: string): { mps: string; neg: string } {
@@ -196,6 +241,8 @@ export const STRATUM_LABELS: Record<string, string> = {
   negative_same_conversation: "Same conversation",
   negative_random: "Random",
   negative_length_matched: "Length-matched",
+  positive_same_topic: "Same topic",
+  positive_cross_topic: "Cross topic",
 };
 
 export function mpsLabel(mps: string): string {

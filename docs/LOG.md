@@ -14,6 +14,16 @@ which links the exact run directory.
 
 ---
 
+## 2026-12-05: research workbench (W3-C/D) and a GPU-free agent trial
+- **Research workbench** at `/research` (classic header): a run registry with distinct authors,
+  a run dashboard (primary metric, slices, ROC zoomed to 0–5% FPR, precision–recall with the base
+  rate, score histograms by stratum, provenance, fusion counts), a compatibility check between two
+  runs (same pairs or not) and a viewer for the paired comparisons. Read-only; every number names
+  its file. Notes: `docs/notes/W3-CD.md`.
+- **Agent trial repeated with the GPU free** (`artifacts/analyses/agent_trial-dd5d8571`):
+  A3 18/18, A4 12/14 used (14/14 right), A5 12/12, A7 11/11 on synthetic cases. A3–A7 marked done
+  in TASKS.md; the assistant stays off by default until A8 passes.
+
 ## 2026-12-03: technical email passes its sealed test and is deployed (`docs/notes/W6.md`)
 - The frozen profile `profile-luar-1668bbdc` was scored once on the locked ASF test split (290
   people). Its route serves only cases with at least 10 questioned messages.

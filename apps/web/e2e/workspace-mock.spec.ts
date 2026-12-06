@@ -170,6 +170,6 @@ test("the case workspace is the main screen and old links still work", async ({ 
   await expect(page.getByRole("link", { name: "Compare two collections" })).toHaveAttribute("href", "/compare");
   // The classic header's links are a named navigation landmark (review 2026-12-01; W3-E added one).
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
-  await expect(nav.getByRole("link")).toHaveText(["Ryuzaki", "Classic compare", "Research: errors"]);
+  await expect(nav.getByRole("link")).toHaveText(["Ryuzaki", "Classic compare", "Research workbench", "Research: errors"]);
   await expect(nav.getByRole("link", { name: "Ryuzaki" })).toHaveAttribute("href", "/");
 });

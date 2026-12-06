@@ -139,3 +139,16 @@ using the GPU (so the latencies are not comparable with the earlier runs).
   picking a field named like a recipient or quoted text); the rules' mapping was used.
 - Still one seed and tiny n on synthetic cases: these are descriptive, not estimates. The latency
   needs re-measuring with the GPU free before A8's "latency measured" requirement counts.
+
+## Third run, GPU free (2026-12-05, artifacts/analyses/agent_trial-dd5d8571/report.json)
+Same script, same synthetic cases, Mac on mains power and no other GPU job. Code unchanged
+since the 12-01 re-trial, so this repeats it and re-measures latency.
+| | passing / used | latency p50 / p95 |
+|---|---|---|
+| A3 sentences | 18/18 | 1.92 s / 2.20 s |
+| A4 assistant mapping used | 12/14 (2 `text_named_like_someone_else`, rules used) | 5.20 s / 5.43 s |
+| A4 final author / text right | 14/14 / 14/14 | |
+| A5 rewordings | 12/12 | 1.70 s / 3.49 s |
+| A7 rewordings | 11/11 | 3.69 s / 6.65 s |
+Still one seed and tiny n on synthetic cases: descriptive only. This settles the "latency needs
+re-measuring with the GPU free" note above for these four features (A8's own latency is separate).

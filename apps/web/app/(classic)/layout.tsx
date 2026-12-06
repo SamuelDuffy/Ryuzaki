@@ -9,7 +9,7 @@ export default function ClassicLayout({ children }: { children: ReactNode }) {
         {/* A named landmark for the site links; <nav> is a plain block, so the look is unchanged. */}
         <nav aria-label="Site">
           <Link href="/">Ryuzaki</Link> <Link href="/classic">Classic compare</Link>{" "}
-          <Link href="/research/errors">Research: errors</Link>
+          <Link href="/research">Research workbench</Link> <Link href="/research/errors">Research: errors</Link>
         </nav>
       </header>
       <main id="main" className="classic-main">{children}</main>
