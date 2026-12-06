@@ -41,7 +41,12 @@ h2{font-size:clamp(24px,2.8vw,30px);line-height:1.15;letter-spacing:-.01em;margi
 .row:last-child{border-bottom:0}
 .row .name{font-weight:600}
 .track{position:relative;height:16px;background:var(--soft);border-radius:8px}
-.span{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:8px;opacity:.9}
+.track{display:flex;overflow:hidden;height:20px}
+.seg{height:100%}.seg.s{background:var(--blue)}.seg.n{background:var(--amber)}
+.set{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-top:10px}
+.key i.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.k.s{background:var(--blue)}.k.n{background:var(--amber)}.k.x{background:var(--red)}
 .val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
 .note{font-size:14px;color:var(--muted);margin:10px 0 0;max-width:75ch}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -60,6 +65,7 @@ footer{padding-block:26px 40px;color:var(--muted);font-size:14px}
 <header class="top band"><div class="wrap">
 <div class="brand">Ryuzaki · briefing for examiners · December 2026</div>
 <h1>What Ryuzaki can and can’t tell you about who wrote something</h1>
+<p class="lede" style="margin-bottom:10px"><b style="color:#fff">With enough writing on both sides, it recognises the real writer in 85–100 of 100 cases for chat, forum posts and technical email, and wrongly matches two different people in under 3 of 100.</b></p>
 <p class="lede">Ryuzaki compares the writing style of two sets of messages: writing you know a person produced, and writing whose author is in question. It gives one of three answers. It never names an author.</p>
 <div class="answers">
 <div class="ans s"><b>Supports</b><p>The questioned writing is consistent with the known writer’s style, more than with other people tested in the same kind of writing.</p></div>
@@ -70,18 +76,20 @@ footer{padding-block:26px 40px;color:var(--muted);font-size:14px}
 
 <main>
 <section class="band"><div class="wrap">
-<h2>When two different people wrote the texts, Ryuzaki wrongly says “Supports” in at most about 4 of 100 comparisons</h2>
-<p class="lead">Tested on people the tool had never seen, once, after every setting was locked. Each grid is 100 comparisons of two different people; red dots are wrong “Supports”. Shown is the worst amount-of-text setting for each kind of writing.</p>
-<div class="grids" id="grids"></div>
-<p class="note">These are measured rates with some uncertainty: for forum posts with 10 known and 5 questioned messages it could be as high as about 8 in 100; business email was tested on only 41 people, so up to about 9 in 100 can’t be ruled out.</p>
-<p class="src">Source: locked final tests, docs/notes/W4-A.md (forum, chat, SMS, business email) and docs/notes/W6.md (technical email); profile profile-luar-1668bbdc.</p>
+<h2>With plenty of text, Ryuzaki recognises the real writer in 85 to 100 of 100 cases for chat, forum posts and technical email</h2>
+<p class="lead">Best case: the most writing tested on each side. Each bar is 100 comparisons where the same person really wrote both sides; the figure on the right is how often two different people were wrongly matched. In these settings it never called the same person “Inconsistent”.</p>
+<div class="bars" id="best"></div>
+<div class="key"><span><i class="k s"></i>Supports (correct)</span><span><i class="k n"></i>Inconclusive</span><span><i class="k x"></i>Inconsistent (wrong)</span></div>
+<p class="note">Text messages and business email stay cautious even with plenty of text: the tool was tuned on only 25 and 23 people for those, so it rarely commits and most real matches come back Inconclusive. In those two, no different-person pair got a wrong “Supports” in testing.</p>
+<p class="src">Source: locked final tests, artifacts/analyses/w4a_apply-irc-test-a3a2bbf7 (chat, 1,959 people), w4a_apply-forum-test-a52797f6 (200), w4a_apply-email_technical-test-ce1d5856 (290), w4a_apply-sms-test-2d36d0f3 (26 people at 50 × 50), w4a_apply-email-test-c242a310 (41).</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-<h2>When it really is the same person, how often Ryuzaki says “Supports” depends heavily on the kind of writing</h2>
-<p class="lead">Ryuzaki is set to be cautious. Where it was trained on few people (SMS, business email) it rarely commits, and most true matches come back Inconclusive. More messages on each side means more matches found.</p>
-<div class="bars" id="bars"></div>
-<p class="src">Source: docs/notes/W4-A.md (“True SUPPORTS”), docs/notes/W6.md. Ranges run from the fewest to the most messages tested.</p>
+<h2>With only the minimum text, wrong “Supports” rise to at most about 4 in 100, and fewer real writers are found</h2>
+<p class="lead">Worst case: the smallest amount of writing allowed for each kind. Each grid is 100 comparisons of two different people; red dots are wrong “Supports”. At these sizes the real writer is found less often too: forum posts 79 in 100, technical email 74, group chat 37, text messages 14, business email 0.</p>
+<div class="grids" id="grids"></div>
+<p class="note">These are measured rates with some uncertainty: for forum posts with 10 known and 5 questioned messages it could be as high as about 8 in 100; business email was tested on only 41 people, so up to about 9 in 100 can’t be ruled out.</p>
+<p class="src">Source: the same locked final tests as above (artifacts/analyses/w4a_apply-*), smallest setting of each; deployed profile profile-luar-1668bbdc.</p>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -112,20 +120,21 @@ footer{padding-block:26px 40px;color:var(--muted);font-size:14px}
 <script>
 {
 const G=[
- ["Forum posts",4.3,"10 known × 5 questioned; 1.7–2.2 in 100 with more text"],
- ["Group chat",2.5,"worst setting; 0.6–2.5 in 100 across settings"],
- ["Technical email",3.4,"10 × 10, people on the same project; 2.4 across everyone, 0.4–0.5 at 25 × 25"],
- ["Text messages",1.1,"at most 2 wrong in 188 comparisons"],
- ["Business email",0,"none seen; tested on 41 people"]];
+ ["Forum posts",4.3,"10 known × 5 questioned"],
+ ["Group chat",1.4,"10 × 5; the highest for chat was 3.5 in 100, at 100 known × 10 questioned"],
+ ["Technical email",3.4,"10 × 10, people on the same project; 2.4 across everyone"],
+ ["Text messages",1.1,"10 × 5; 2 wrong in 188 comparisons"],
+ ["Business email",0,"10 × 5; none seen, tested on 41 people"]];
 document.getElementById("grids").innerHTML=G.map(([n,v,t])=>{
  const red=Math.round(v);let d="";for(let i=0;i<100;i++)d+=`<i class="${i>=100-red?"r":""}"></i>`;
  return `<div class="g"><h3>${n}</h3><div class="dots" role="img" aria-label="${v} in 100 wrongly Supports">${d}</div><div class="big ${v>0?"r":""}">${v} in 100</div><p>${t}</p></div>`}).join("");
+// [name, setting, same person: Supports %, Inconclusive %, Inconsistent %, different people wrongly Supports]
 const B=[
- ["Forum posts",79,98,"79–98 in 100"],
- ["Technical email",74,85,"74–85 in 100"],
- ["Group chat",37,94,"37–94 in 100"],
- ["Text messages",2,52,"2–52 in 100"],
- ["Business email",0,11,"0–11 in 100"]];
-document.getElementById("bars").innerHTML=B.map(([n,a,b,t])=>`<div class="row"><div class="name">${n}</div><div class="track" role="img" aria-label="${t}"><div class="span" style="left:${a}%;width:${Math.max(b-a,1.5)}%"></div></div><div class="val">${t}</div></div>`).join("");
+ ["Group chat","100 known × 25 questioned",99.7,0.3,0,"2.9 in 100"],
+ ["Forum posts","25 × 25",97.9,2.1,0,"1.7 in 100"],
+ ["Technical email","25 × 25",84.5,15.5,0,"0.4 in 100"],
+ ["Text messages","50 × 50",51.9,48.1,0,"0 seen"],
+ ["Business email","25 × 25",11.2,88.8,0,"0 seen"]];
+document.getElementById("best").innerHTML=B.map(([n,set,s,u,x,w])=>`<div class="row"><div class="name">${n}<span class="set">${set}</span></div><div class="track" role="img" aria-label="${n}: ${s} in 100 Supports, ${u} Inconclusive, ${x} Inconsistent"><div class="seg s" style="width:${s}%"></div><div class="seg n" style="width:${u}%"></div></div><div class="val">${s} found<span class="set">${w} wrong</span></div></div>`).join("");
 }
 </script>
