@@ -216,14 +216,6 @@ function EvidenceScale({ lr }: { lr: number }) {
           <span key={t} className={b.tick} style={{ left: pos(t) }} />
         ))}
         <span className={b.mid} style={{ left: pos(0) }} />
-        <span
-          className={`${b.fill} ${lr >= 0 ? b.fillK : b.fillQ}`}
-          style={
-            lr >= 0
-              ? { left: pos(0), width: `calc(${pos(lr)} - 50%)` }
-              : { left: pos(lr), width: `calc(50% - ${pos(lr)})` }
-          }
-        />
         <span className={b.marker} style={{ left: pos(lr) }}>
           <span className={b.markerLabel}>{times}×</span>
         </span>
@@ -258,7 +250,7 @@ function TestOutcomes({ rep }: { rep: Rep }) {
   return (
     <figure className={b.fig}>
       <figcaption className={b.figTitle}>
-        How tests at this size turned out
+        Outcomes in those tests
       </figcaption>
       {rows.map(([label, o]) => (
         <div key={label} className={b.outRow}>
@@ -667,45 +659,54 @@ export function ComparisonBench() {
                         "The evidence doesn’t point clearly either way.")}
                   </p>
                 </div>
-                <dl className={b.stats}>
-                  {rep.log10_likelihood_ratio != null && (
-                    <div>
-                      <dt>Strength</dt>
-                      <dd>{strength(rep.log10_likelihood_ratio)}</dd>
-                    </div>
-                  )}
-                  {cv && (
-                    <>
-                      <div>
-                        <dt>Messages compared</dt>
-                        <dd>
-                          {cv.case_known_messages} known,{" "}
-                          {cv.case_questioned_messages} questioned
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Real matches found in tests</dt>
-                        <dd>{pct(cv.same_author.supports.value)}</dd>
-                      </div>
-                      <div>
-                        <dt>Wrong matches in tests</dt>
-                        <dd>{pct(cv.different_author.supports.value)}</dd>
-                      </div>
-                    </>
-                  )}
-                </dl>
-                <div className={b.charts}>
+                <div className={b.thisCase}>
                   {rep.log10_likelihood_ratio != null && (
                     <EvidenceScale lr={rep.log10_likelihood_ratio} />
                   )}
-                  {cv && <TestOutcomes rep={rep} />}
-                  <Habits rep={rep} q={qLabel} k={kLabel} />
+                  <dl className={b.caseFacts}>
+                    {rep.log10_likelihood_ratio != null && (
+                      <div>
+                        <dt>Strength</dt>
+                        <dd>{strength(rep.log10_likelihood_ratio)}</dd>
+                      </div>
+                    )}
+                    {cv && (
+                      <div>
+                        <dt>Messages compared</dt>
+                        <dd>
+                          {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
                 </div>
                 {rep.log10_likelihood_ratio != null && (
                   <p className={b.small}>
                     {lrSentence(rep.log10_likelihood_ratio)}
                   </p>
                 )}
+                {cv && (
+                  <section className={b.reliability} aria-labelledby="rel-h">
+                    <h3 id="rel-h">How reliable results like this are</h3>
+                    <p className={b.relNote}>
+                      From tests on other people with the same amount of writing, not from this case.
+                    </p>
+                    <div className={b.relGrid}>
+                      <dl className={b.relFacts}>
+                        <div>
+                          <dt>Real matches found</dt>
+                          <dd>{pct(cv.same_author.supports.value)}</dd>
+                        </div>
+                        <div>
+                          <dt>Different people wrongly matched</dt>
+                          <dd>{pct(cv.different_author.supports.value)}</dd>
+                        </div>
+                      </dl>
+                      <TestOutcomes rep={rep} />
+                    </div>
+                  </section>
+                )}
+                <Habits rep={rep} q={qLabel} k={kLabel} />
                 {cv && (
                   <p className={b.small}>
                     Read as{" "}
