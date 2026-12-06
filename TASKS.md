@@ -264,7 +264,8 @@ Phase 1 rule in CLAUDE.md still applies.
   Done when: technical email is a separate calibrated population in a deployed profile.
 - ☐ W7 Rename internal identifiers textstyle → ryuzaki, at the next profile rebuild
   (docs/backlog/rename-identifiers.md).
-- ☐ W8 More calibration writers for thin populations (SMS: 25 calibration authors).
+- ◐ W8 More calibration writers for thin populations (SMS: 25 calibration authors). Free-source search done
+  2026-12-06: none usable as is; owner options listed in docs/backlog/calibration-data.md.
   🧑 approval per new source (docs/backlog/calibration-data.md).
 
 ## WAVE 6 — Robustness and red team
