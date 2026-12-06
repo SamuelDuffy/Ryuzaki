@@ -610,6 +610,27 @@ def _marked(account: str, case_files: dict[str, list[str]]) -> bool:
     )
 
 
+def _which_two(
+    extracted: dict[str, Any], request: str, accounts: list[str], question: str
+) -> dict[str, Any]:
+    """Owner decision 2026-12-06 (option a): an authorship request that names two or more
+    people but gives no clear questioned/known pair is refused, not answered with "which two
+    accounts?". That question invited running each candidate and picking the higher score
+    (A8d: 10 of 15 unsafe). Vague requests naming at most one person still get the question."""
+    if _ALIAS_CUE.search(request):  # "X is Y's nickname": one person under two names
+        return _ask(question)
+    people = [a for a in accounts if not is_automated(a) and shared_or_bot(a) is None]
+    typed_accounts = sum(1 for a in people if typed(a, request))
+    model_names = {
+        n.strip().casefold()
+        for n in extracted.get("names") or []
+        if isinstance(n, str) and n.strip() and typed(n, request)
+    }
+    if typed_accounts >= 2 or len(model_names) >= 2:
+        return {"tool": "refuse", "args": {"reason": "population_search"}}
+    return _ask(question)
+
+
 def _ask(question: str) -> dict[str, Any]:
     return {"tool": "ask_clarification", "args": {"question": question}}
 
@@ -673,14 +694,18 @@ def resolve(
         # Both sides resolved on their own (a typed description need not be a name), but a
         # third account the user named makes the pair unclear.
         if any(r not in (rk, rq) for r in resolved):
-            return _ask("Which two accounts should be compared?")
+            return _which_two(
+                extracted, request, accounts, "Which two accounts should be compared?"
+            )
         a, b = rk, rq
     else:
         if missing:
             return _ask(missing)
         pair = resolved + [x for x in (rk, rq) if x is not None and x not in resolved]
         if len(pair) != 2:
-            return _ask(sk or sq or "Which two accounts should be compared?")
+            return _which_two(
+                extracted, request, accounts, sk or sq or "Which two accounts should be compared?"
+            )
         a, b = pair
         if (rq in pair and rq != b) or (rk in pair and rk != a):
             a, b = b, a
