@@ -52,7 +52,7 @@ appendix were not read.
   - The missing Linear head means cosine on the mean-pooled states only approximates the
     trained space. Treat E3 as "STAR backbone, mean-pooled".
 
-## Implications for TextStyle
+## Implications for Ryuzaki
 1. **Triple line break (done).** STAR packed tweets into 512-token chunks with `\n\n\n`
    between them, and the adapter now joins messages the same way.
 2. **Use the full 512 tokens.** Training documents were full 512-token chunks, so our windows

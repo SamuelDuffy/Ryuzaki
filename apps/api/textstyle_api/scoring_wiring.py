@@ -15,6 +15,9 @@ Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
     subsampled evenly (never extrapolated)
  6. LUAR cosine -> size-conditioned fusion -> Platt log10 LR -> DecisionPolicy (>= 5 questioned)
 The report carries the log10 LR, its calibration population, component scores and versions.
+Declared-only variants (W6 candidate: writing_register "email_technical" -> the ASF
+technical-email calibration) are never detected automatically; they use their parent
+register's AI-gate thresholds and add their own labels to the report.
 """
 
 from __future__ import annotations
@@ -40,6 +43,11 @@ from textstyle_core.schemas import (
 from .explain import compare_style, topic_note, topic_overlap
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
+
+REGISTER_GATE_MIN_MESSAGES = 5
+"""Fewest messages the register gate is asked to classify: it was fitted on 5-message windows
+(scripts/register_gate.py; also the smallest questioned size the policy accepts). Below this a
+preview reports the kind of writing as unknown instead of guessing."""
 
 
 def lookup(tables: list[dict[str, Any]], n_known: int, n_questioned: int) -> dict[str, Any] | None:
@@ -90,6 +98,10 @@ LIMITATIONS = [
     "Line breaks inside messages change the score: flattening them moved email likelihood "
     "ratios by up to 0.66 log10 in the acceptance test. Upload exports that keep the "
     "original line breaks.",
+    "Deliberate imitation can fool it: when a small AI model rewrote another person's "
+    "messages and LUAR picked the closest rewrites, the result was SUPPORTS for 11 of 40 "
+    "forum targets (red-team X20), and the AI gate flagged none. SUPPORTS does not rule out "
+    "imitation.",
 ]
 
 
@@ -126,9 +138,10 @@ class LuarPipeline:
     def __init__(self, bundle: dict[str, Any], scorer: Scorer, model_version: str) -> None:
         # Fail at startup, not per case: every calibrated genre needs an AI-gate threshold per
         # window size (a mis-built profile once carried one float per genre; 2026-11-29).
+        # A declared-only variant (W6) uses its parent register's thresholds.
         taus = bundle.get("ai_gate_thresholds", {})
-        for reg in bundle.get("policies", {}):
-            t = taus.get(reg)
+        for reg, pol in bundle.get("policies", {}).items():
+            t = taus.get(pol.get("variant_of") or reg)
             if not isinstance(t, dict) or not {"5", "10"} <= set(t):
                 raise ValueError(f"profile: AI-gate thresholds for {reg!r} need keys '5' and '10'")
         self.bundle = bundle
@@ -155,6 +168,48 @@ class LuarPipeline:
 
         scorer = EmbeddingCosineScorer(enc, windower, pooling="mean")
         return cls(bundle, scorer, f"profile-luar:{path.stem}:{enc.name}@{enc.revision}")
+
+    def rules(self) -> dict[str, Any]:
+        """What each calibrated kind of writing needs and uses, read from the bundle (no text,
+        no metrics): the rules a client must show before a comparison, never a copy of them."""
+        out: dict[str, Any] = {}
+        for reg, pol in sorted(self.bundle.get("policies", {}).items()):
+            policy = pol["fitted"].policy
+            sr = pol["size_range"]
+            out[reg] = {
+                "calibration_population": policy.population,
+                "min_known": int(sr["known"][0]),
+                "min_questioned": int(policy.min_questioned_messages),
+                "max_known_used": int(sr["known"][1]),
+                "max_questioned_used": int(sr["questioned"][1]),
+                "bands": [
+                    {
+                        "min_known": int(b["min_known"]),
+                        "min_questioned": int(b["min_questioned"]),
+                        "max_known_used": int(b["size_range"]["known"][1]),
+                        "max_questioned_used": int(b["size_range"]["questioned"][1]),
+                        "calibration_population": b["fitted"].policy.population,
+                    }
+                    for b in pol.get("bands") or []
+                ],
+            }
+        return out
+
+    def detect_registers(self, sides: Sequence[Sequence[str]]) -> list[tuple[str, float]]:
+        """Per message collection: the register gate's top class and the gate classifier's
+        output for that class (an uncalibrated logistic-regression class share, not a
+        probability that the text is that kind of writing). The same gate call the comparison
+        makes on each side; nothing here is logged or kept."""
+        if not sides:
+            return []
+        gate = self.bundle["register_gate"]
+        proba = gate.predict_proba([list(texts) for texts in sides])
+        classes = gate.classes
+        return [(str(classes[int(p.argmax())]), float(p.max())) for p in proba]
+
+    def calibrated_registers(self) -> set[str]:
+        """Kinds of writing this profile has a calibrated policy for."""
+        return set(self.bundle.get("policies", {}))
 
     def _report(
         self,
@@ -212,11 +267,21 @@ class LuarPipeline:
             )
         detected = rcheck.questioned_register
         register = declared_register or detected
+        pol = self.bundle["policies"].get(register)
+        # A declared-only variant (W6: email_technical) is a calibration population inside a
+        # register-gate class; the gate cannot tell it from its parent.
+        variant_of = (pol or {}).get("variant_of")
         if declared_register is None:
             notes.append(
                 f"Genre detected automatically as '{detected}' and used to choose the calibration "
                 "population. The detector misassigns some SMS and email (acceptance test "
                 "2026-11-25); declare the genre to avoid this."
+            )
+        elif declared_register != detected and variant_of == detected:
+            notes.append(
+                f"Declared genre '{declared_register}' is a kind of '{detected}', which the "
+                "automatic check agrees with; the check cannot tell the two apart, so the "
+                "examiner's declaration chooses the calibration population."
             )
         elif declared_register != detected:
             notes.append(
@@ -226,12 +291,13 @@ class LuarPipeline:
             )
         else:
             notes.append(f"Declared genre '{declared_register}' agrees with the automatic check.")
-        pol = self.bundle["policies"].get(register)
         if pol is None:
             return self._report(
                 "INCONCLUSIVE", "no_calibration_population", quality_a, quality_b, extra=notes
             )
-        ai_gate, taus = self.bundle["ai_gate"], self.bundle["ai_gate_thresholds"][register]
+        notes.extend(pol.get("labels") or [])  # route labels (W6: possible pretraining overlap)
+        ai_gate = self.bundle["ai_gate"]
+        taus = self.bundle["ai_gate_thresholds"][variant_of or register]
         ai_col = ai_gate.classes.index("ai")
         side_scores, side_taus = [], []
         for texts in (known, questioned):
@@ -239,8 +305,9 @@ class LuarPipeline:
             wins = [texts[i : i + w] for i in range(0, len(texts) - w + 1, w)] or [texts]
             side_scores.append(float(ai_gate.predict_proba(wins)[:, ai_col].mean()))
             side_taus.append(float(taus[str(w)]))
+        gate_name = register if variant_of is None else f"{register}, {variant_of} thresholds"
         notes.append(
-            f"AI-text gate ({register}): known {side_scores[0]:.2f} "
+            f"AI-text gate ({gate_name}): known {side_scores[0]:.2f} "
             f"(threshold {side_taus[0]:.2f}), questioned {side_scores[1]:.2f} "
             f"(threshold {side_taus[1]:.2f})."
         )

@@ -1,0 +1,12 @@
+# X24 (VALIDATE only, CPU): E1 stylometry with global vs within-community (project) scaling,
+# same pairs as w6_asf_val. Predeclared in experiments/notes/X24.md.
+run_name: x24_asf_val
+run_category: VALIDATE
+hypothesis_id: X24
+dataset_config: packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml
+eval_split: val
+comparators:
+  - {id: E1, kind: stylometry}
+  - {id: E1w, kind: stylometry_within_topic, params: {min_messages: 20, min_group_size: 10}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

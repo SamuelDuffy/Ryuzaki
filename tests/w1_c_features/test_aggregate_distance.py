@@ -164,3 +164,32 @@ def test_persona_fixture_same_author_closer_than_different() -> None:
         same.append(s)
         diff.append(d)
     assert float(np.mean(same)) < float(np.mean(diff))
+
+
+# --- X24: within-community scaling ---------------------------------------------
+
+
+def _community(prefix: str, base: int, n: int) -> list[Corpus]:
+    # member i writes messages of base + i words: small spread inside, large offset between
+    return [_corpus(f"{prefix}{i}", [" ".join(["w"] * (base + i))] * 3) for i in range(n)]
+
+
+def test_within_community_scale_is_pooled_within_spread() -> None:
+    corpora = _community("short", 2, 10) + _community("long", 40, 10)
+    groups = ["short"] * 10 + ["long"] * 10
+    glob = RobustFeatureScaler().fit(corpora).scales["token_count.median"]
+    within = RobustFeatureScaler().fit(corpora, groups=groups).scales["token_count.median"]
+    # each community spans 0..9 extra words: IQR 4.5 / 1.349; the global IQR spans both
+    assert within == pytest.approx(4.5 / 1.349)
+    assert glob > 5 * within
+
+
+def test_within_community_needs_enough_members() -> None:
+    corpora = _community("a", 2, 10) + _community("b", 40, 3)
+    groups = ["a"] * 10 + ["b"] * 3
+    only_a = RobustFeatureScaler().fit(corpora, groups=groups).scales["token_count.median"]
+    assert only_a == pytest.approx(4.5 / 1.349)  # "b" has fewer than 10 members: not used
+    with pytest.raises(ValueError, match="no community"):
+        RobustFeatureScaler().fit(corpora, groups=groups, min_group_size=11)
+    with pytest.raises(ValueError, match="one label per"):
+        RobustFeatureScaler().fit(corpora, groups=["a"])

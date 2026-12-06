@@ -1,7 +1,16 @@
-# Model card: TextStyle deployed profile `profile-luar-2c424d74`
+# Model card: Ryuzaki deployed profile `profile-luar-1668bbdc`
 
-Metadata, thresholds and validation tables: `artifacts/models/profile-luar-2c424d74.json`.
-It is the W5 frozen profile `profile-luar-db84891f` (sealed-tested 2026-11-29) with one
+Metadata, thresholds and validation tables: `artifacts/models/profile-luar-1668bbdc.json`.
+It is `profile-luar-2c424d74` plus one declared-only route, **technical email** (W6, ASF
+mailing lists; sealed-tested 2026-12-03, `docs/notes/W6.md`): calibration population "ASF
+technical mailing lists, val calibration half, 123 authors" (people), SUPPORTS ≥ 0.833 /
+INCONSISTENT ≤ −0.740 log10 LR, known 10–25 and questioned 10–25 messages, fewer than 10
+questioned → INCONCLUSIVE. Chosen only when the examiner declares `email_technical`. Every
+other route, gate and the comparator are identical to 2c424d74
+(`artifacts/analyses/profile_regression-32af7ca3`). Its AI-gate thresholds are borrowed from
+business email.
+
+`profile-luar-2c424d74` is the W5 frozen profile `profile-luar-db84891f` (sealed-tested 2026-11-29) with one
 correction: db84891f was built with an old-format AI-gate thresholds report, picked by file
 date, which made the API fail at the AI-gate step. 2c424d74 carries the W4-A AI-gate
 thresholds again; its policies, bands and validation tables are identical to db84891f. The
@@ -36,6 +45,7 @@ Thresholds (log10 LR, support / inconsistent): forum 0.590 / −0.661, IRC 0.721
 email 1.422 / −1.237, SMS 1.457 / −1.543. IRC band (≥ 100 known and ≥ 10 questioned): 0.437 /
 −1.218, with its own calibration. Below either minimum, the known text is cut to 25 messages
 and the default IRC calibration is used.
+Technical email (declared only, 10–25 known × 10–25 questioned): 0.833 / −0.740.
 
 ## Data
 - **Encoder training** (by its authors, not us): Reddit comments from about 1M users. The

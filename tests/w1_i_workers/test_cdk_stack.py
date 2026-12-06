@@ -42,7 +42,7 @@ STACK = _load_stack_module()
 @pytest.fixture(scope="module")
 def template() -> Template:
     app = App()
-    stack = STACK.TextStyleStack(app, "TextStyleTest")
+    stack = STACK.RyuzakiStack(app, "RyuzakiTest")
     return Template.from_stack(stack)
 
 

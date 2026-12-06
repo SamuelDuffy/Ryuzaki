@@ -18,7 +18,7 @@ journal's paywall and was not read. Details marked "not read" must be checked in
 N-grams discriminate same- vs different-author SMS, but "a fairly large amount of data are
 needed to do it well" to reach **Cllr < 0.75**. (Cllr per length: not read.)
 
-## Implications for TextStyle
+## Implications for Ryuzaki
 1. **External reference point:** once W3-A produces Cllr on SMS, compare it with Ishihara's
    at matched word counts. Neural LUAR plus fusion should need far less text than N-grams for
    the same Cllr. That is a testable claim.

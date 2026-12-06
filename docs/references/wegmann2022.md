@@ -47,7 +47,7 @@ version) read by the orchestrator on 2026-11-23. The appendices were skimmed onl
   plain RoBERTa. Formality and contraction dimensions held up; complexity and number-substitution
   ("nb3r") dimensions dropped. The paper notes that nb3r use clusters by conversation and topic.
 
-## Implications for TextStyle
+## Implications for Ryuzaki
 1. **Add a same-conversation negative slice.** This is the paper's strongest topic control, and
    stronger than our same-subreddit "same_topic" negatives.
    - Our `Message.conversation_id` already supports it.

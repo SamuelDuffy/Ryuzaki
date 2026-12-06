@@ -33,7 +33,7 @@ Whether LUAR resists disguise better is untested.
 | participants | crowdworkers (MTurk); metadata.csv included [1] | Drexel participants and paid crowdworkers [4] |
 | proposed use | local research; aggregates only | **limited**: local research only, never redistributed |
 
-## Pairing for TextStyle
+## Pairing for Ryuzaki
 - Known side = the author's pre-existing writing (split into ~200-word chunks as
   "messages").
 - Questioned side = the elicited essay (one ~570-word text).

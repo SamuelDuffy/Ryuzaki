@@ -1,0 +1,149 @@
+/* Workspace report. Tokens and shared pieces (header, slots, exhibit tags, facts, checks,
+   buttons) come from workspace.module.css; this file only adds the report's own cards.
+   A verdict is a solid ink frame; INCONCLUSIVE is a dashed frame like an empty slot, so the
+   two never look alike. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  font-size: 15px;
+}
+.card p { margin: 0; }
+.cardLabel { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* The two exhibits in the question sentence */
+.side { background: var(--blue-tint); border: 1px solid var(--blue); }
+.sideTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+
+/* Decision */
+.verdict { border: 2px solid var(--ink); padding: 21px 23px; }
+.inconclusive {
+  border: 2px dashed #8a97a8;
+  background: var(--surface-2);
+  padding: 21px 23px;
+}
+.verdictTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.markVerdict, .markInconclusive {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 50%;
+}
+.markVerdict { background: var(--ink); color: #fff; }
+.markInconclusive { border: 2px dashed #8a97a8; color: var(--muted); }
+.verdictDetail { max-width: 760px; }
+.reasons {
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--orange-tint);
+  color: var(--orange-ink);
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 760px;
+}
+.reasons ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Strength */
+.lr { display: flex; flex-direction: column; gap: 8px; }
+.lrLead { font-size: 18px; font-weight: 600; line-height: 1.4; }
+.factPair { display: contents; }
+
+/* Tables */
+.tableWrap { overflow-x: auto; }
+.tableWrap:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.table th, .table td {
+  text-align: left;
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--rule-soft);
+  vertical-align: top;
+}
+.table thead th { border-top: 0; color: var(--muted); font-weight: 600; font-size: 13px; }
+.table tbody th { font-weight: 600; white-space: nowrap; }
+/* No tabular figures here: in this face 'tnum' also widens . ; and , (see workspace.module.css). */
+.table td { white-space: nowrap; }
+.card dd { min-width: 0; overflow-wrap: anywhere; }
+
+.small { font-size: 14px; color: var(--muted); }
+.list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.notice { margin: 0; font-size: 16px; }
+
+/* F6b: a side pooled from linked accounts (dashed: the examiner's assumption). */
+.pooled { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border: 1px dashed var(--control); border-radius: 6px; font-size: 15px; }
+.pooledHead { margin: 0; font-weight: 700; }
+.pooledList { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
+.pooledNote { margin: 0; font-size: 14px; color: var(--muted); }
+
+.link {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:focus-visible, .backLink:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.backLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  border: 1px solid var(--bar-control);
+  color: var(--bar-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.backLink:focus-visible, .title:focus-visible { outline: 3px solid var(--bar-focus); outline-offset: 2px; }
+
+.confirm { display: flex; flex-direction: column; gap: 10px; }
+.danger {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  background: var(--orange);
+  border: 1px solid var(--orange);
+  color: #fff !important;
+}
+.error { color: var(--orange); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .card { padding: 18px 16px; }
+  .verdict, .inconclusive { padding: 17px 15px; }
+  .verdictTitle { font-size: 20px; }
+}
+
+@media (forced-colors: active) {
+  .side { border-color: CanvasText; }
+  .markVerdict { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  .reasons { border-color: CanvasText; }
+}

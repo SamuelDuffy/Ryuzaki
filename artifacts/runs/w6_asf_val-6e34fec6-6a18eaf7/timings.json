@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "w6_asf_val-6e34fec6-6a18eaf7",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 9796,
+     "misses": 8304
+    }
+   ],
+   "n_pairs": 9050,
+   "p50_ms": 27.136458549648523,
+   "p95_ms": 850.5433419486495,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

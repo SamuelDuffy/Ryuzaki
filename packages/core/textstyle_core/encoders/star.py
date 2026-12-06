@@ -12,7 +12,7 @@ Pooling: MASKED MEAN of last_hidden_state, not `pooler_output`.
     uses a masked mean followed by Linear(1024, 1024). That Linear head is not in the
     published checkpoint, so masked mean is the closest reproducible output.
 
-Mapping to TextStyle: one Window -> one sequence, messages joined with a triple line
+Mapping to Ryuzaki: one Window -> one sequence, messages joined with a triple line
 break (as STAR packed tweets in training, paper §4.1), truncated at 512 tokens.
 
 Weights are only published as pytorch_model.bin (pickle). transformers loads it

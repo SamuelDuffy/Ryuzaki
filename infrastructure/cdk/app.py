@@ -12,12 +12,12 @@ import aws_cdk as cdk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from textstyle_cdk.stack import TextStyleStack
+from textstyle_cdk.stack import RyuzakiStack
 
 
 def main() -> None:
     app = cdk.App()
-    TextStyleStack(app, app.node.try_get_context("stack_name") or "TextStyle")
+    RyuzakiStack(app, app.node.try_get_context("stack_name") or "Ryuzaki")
     app.synth()
 
 

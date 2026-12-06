@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -21,8 +22,17 @@ def test_preview_txt_fixture(client: TestClient) -> None:
     assert body["n_messages"] == 24
     assert len(body["speakers"]) == 4
     assert all(s["n_messages"] == 6 for s in body["speakers"])
-    # No message text in the preview: only names and counts.
-    assert set(body["speakers"][0]) == {"speaker", "n_messages", "n_tokens"}
+    # No message text in the preview: only names, counts and the time span.
+    assert set(body["speakers"][0]) == {
+        "speaker",
+        "n_messages",
+        "n_tokens",
+        "first_message_utc",
+        "last_message_utc",
+        "register_check",
+    }
+    assert body["sha256"] == hashlib.sha256(data).hexdigest()
+    assert body["n_bytes"] == len(data)
 
 
 def test_preview_json_fixture(client: TestClient) -> None:
@@ -124,3 +134,77 @@ def test_preview_400_missing_file(client: TestClient) -> None:
     body = r.json()
     assert body["code"] == "malformed_request"
     assert body["details"] == [{"loc": ["body", "file"], "type": "missing"}]
+
+
+def _texts_absent(body: object, texts: list[str]) -> bool:
+    dumped = json.dumps(body)
+    return not any(t in dumped for t in texts)
+
+
+def test_preview_whatsapp_txt_is_detected(client: TestClient) -> None:
+    data = (
+        b"31/12/20, 21:41 - Messages and calls are end-to-end encrypted.\n"
+        b"31/12/20, 21:41 - Ana Vale: are we still on for the ferry\n"
+        b"01/01/21, 9:05 - Ben Ruiz: yes see u at the pier at 8\n"
+        b"02/01/21, 10:15 - Ana Vale: running a bit late, save me a seat\n"
+    )
+    r = client.post("/v1/parse-preview", files={"file": ("chat.txt", data, "text/plain")})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["format"] == "whatsapp"
+    ana = next(s for s in body["speakers"] if s["speaker"] == "Ana Vale")
+    assert ana["n_messages"] == 2
+    assert ana["first_message_utc"].startswith("2020-12-31")
+    assert ana["last_message_utc"].startswith("2021-01-02")
+    assert _texts_absent(body, ["ferry", "pier", "save me a seat"])
+
+
+def test_preview_mbox_email(client: TestClient) -> None:
+    msgs = [
+        (
+            "Gil Park <gil@example.test>",
+            "Mon, 04 Jan 2021 10:00:00 +0000",
+            "the harbour draft is ready",
+        ),
+        (
+            "Hana Ito <hana@example.test>",
+            "Tue, 05 Jan 2021 11:30:00 +0000",
+            "thanks, reading it tonight",
+        ),
+    ]
+    data = "".join(
+        f"From x {d}\nFrom: {a}\nDate: {d}\nContent-Type: text/plain\n\n{t}\n\n" for a, d, t in msgs
+    ).encode()
+    r = client.post("/v1/parse-preview", files={"file": ("sent.mbox", data, "application/mbox")})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["format"] == "email"
+    assert {s["speaker"] for s in body["speakers"]} == {"gil@example.test", "hana@example.test"}
+    assert _texts_absent(body, ["harbour draft", "reading it tonight"])
+
+
+def test_preview_discord_json_is_detected(client: TestClient) -> None:
+    export = {
+        "guild": {"name": "Harbor"},
+        "channel": {"name": "general"},
+        "messages": [
+            {
+                "id": "1",
+                "timestamp": "2024-03-02T10:00:00+00:00",
+                "content": "morning all",
+                "author": {"name": "wren", "isBot": False},
+            },
+            {
+                "id": "2",
+                "timestamp": "2024-03-02T10:01:00+00:00",
+                "content": "deploy done",
+                "author": {"name": "ci-bot", "isBot": True},
+            },
+        ],
+    }
+    data = json.dumps(export).encode()
+    r = client.post("/v1/parse-preview", files={"file": ("server.json", data, "application/json")})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["format"] == "discord"
+    assert [s["speaker"] for s in body["speakers"]] == ["wren"]  # bots are skipped

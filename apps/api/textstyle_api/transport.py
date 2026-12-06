@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from textstyle_core.schemas import ComparisonReport, ScoreSemantics
 
 # Outline 12.5 job states.
@@ -26,7 +26,27 @@ JobStatus = Literal[
     "EXPIRED",
 ]
 Stage = Literal["VALIDATED", "PREPROCESSED", "ENCODED", "SCORED", "REPORTED"]
-ChatFormat = Literal["txt", "json"]
+ChatFormat = Literal["txt", "json", "whatsapp", "discord", "telegram", "email", "mapped"]
+"""Upload format. `txt`/`json` are the plain chat formats; the others are real-world exports
+read by the core importers (WhatsApp .txt, Discord/Telegram .json, email .mbox/.eml). `mapped`
+is a CSV, JSON array or JSON Lines file read with an examiner-approved field mapping (F7b)."""
+
+# Automatic pre-compare checks (A7, POST /v1/plan-review): warning ids and how they were worded.
+ReviewWarningId = Literal[
+    "sides_linked",
+    "same_file",
+    "register_mismatch",
+    "time_gap",
+    "ai_era",
+    "dates_unknown",
+    "heavy_quote_removal",
+    "shared_or_bot_name",
+    "name_pattern",
+    "small_side",
+    "side_has_links",
+    "register_unchecked",
+]
+ReviewPhrasing = Literal["deterministic", "assistant"]
 
 
 class _Out(BaseModel):
@@ -51,20 +71,130 @@ class ModelsResponse(_Out):
     models: list[ModelProfileOut]
 
 
+class SizeBandRules(_Out):
+    """A separately calibrated size band (e.g. W5: IRC with >= 100 known messages)."""
+
+    min_known: int
+    min_questioned: int
+    max_known_used: int
+    max_questioned_used: int
+    calibration_population: str
+
+
+class RegisterRules(_Out):
+    calibration_population: str
+    min_known: int
+    """Fewer known messages: INCONCLUSIVE (insufficient_known_text)."""
+    min_questioned: int
+    """Fewer questioned messages: no categorical conclusion."""
+    max_known_used: int
+    """More are sampled evenly down to this (never extrapolated)."""
+    max_questioned_used: int
+    bands: list[SizeBandRules]
+
+
+class ProfileRulesResponse(_Out):
+    """The deployed profile's per-register rules, so clients never hard-code them."""
+
+    model_profile: str
+    model_version: str
+    registers: dict[str, RegisterRules]
+    """Calibrated kinds of writing, keyed by the API's register name (irc = chat)."""
+    unsupported_registers: list[str]
+
+
+class RegisterVerdict(_Out):
+    """The deployed register gate's reading of one message collection (a whole file, or one
+    speaker in it). No text is returned. A comparison runs the gate again on the chosen
+    speaker of each side and also checks that both sides are the same kind of writing."""
+
+    status: Literal["detected", "unknown", "unavailable"]
+    """detected: the gate classified the text. unknown: too few eligible messages for the gate
+    to be asked (no guess is made). unavailable: no loaded profile has a register gate (e.g.
+    only the mock profile is loaded)."""
+    writing_register: str | None
+    """API register name (sms, email, forum, irc = chat, essay, wiki_article, wiki_talk);
+    None unless detected."""
+    supported: bool | None
+    """Whether the profile has a calibrated policy for `writing_register`; None unless detected."""
+    reason: Literal["too_few_messages", "no_register_gate"] | None
+    """Why there is no verdict; None when detected."""
+    gate_score: float | None
+    """The gate classifier's output for `writing_register` (its largest class share, 0..1). Not a
+    probability that the text is this kind of writing; None unless detected."""
+    gate_score_semantics: Literal["uncalibrated_classifier_output"] | None
+    n_messages: int
+    """Eligible messages the gate read (or would have read)."""
+    min_messages: int
+    """Fewest eligible messages the gate is asked to classify."""
+    model_profile: str | None
+    """Profile whose gate gave the verdict; None when unavailable."""
+    gate_version: str | None
+
+
 class SpeakerSummary(_Out):
     speaker: str
     n_messages: int
     n_tokens: int
+    first_message_utc: datetime | None = None
+    """Earliest timestamp among the speaker's eligible messages (None if none are dated)."""
+    last_message_utc: datetime | None = None
+    register_check: RegisterVerdict
+    """The register gate on this speaker's eligible messages."""
+
+
+FIELD_PATH_PATTERN = r"^[^\x00-\x1f\x7f]{1,200}$"
+"""A field of a CSV column name or a dotted JSON path (e.g. `from.name`)."""
+
+
+class FieldMapping(_Out):
+    """Which field of a CSV / JSON / JSON Lines record holds what (F7b, core `import_mapped`).
+    Field paths only: never a value from the file."""
+
+    speaker: str = Field(min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN)
+    """The account that wrote the message."""
+    text: str = Field(min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN)
+    """The message text."""
+    timestamp: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN
+    )
+    """ISO-8601 time or epoch seconds (optional)."""
+    conversation_id: str | None = Field(
+        default=None, min_length=1, max_length=200, pattern=FIELD_PATH_PATTERN
+    )
+    """Thread, channel or conversation (optional)."""
+
+
+MappingSource = Literal["assistant", "heuristic", "examiner"]
+MappingCheckCode = Annotated[str, Field(pattern=r"^[a-z_]{1,48}$")]
+
+
+class MappingProposalShown(_Out):
+    """The suggestion the examiner was shown before approving a field mapping (recorded even
+    when the approved mapping differs from it). Field paths and check codes only."""
+
+    source: Literal["assistant", "heuristic"]
+    mapping: FieldMapping | None = None
+    """The suggested mapping; None when no suggestion could be made."""
+    rejected_because: list[MappingCheckCode] = Field(default_factory=list, max_length=20)
+    """Codes of the checks the assistant's own proposal failed."""
 
 
 class ParsePreviewResponse(_Out):
     format: ChatFormat
     parser_version: str
+    sha256: str
+    """SHA-256 of the uploaded bytes, so the file can be identified as evidence."""
+    n_bytes: int
     n_messages: int
     n_unparsed_lines: int
     excluded_reason_counts: dict[str, int]
     speakers: list[SpeakerSummary]
+    register_check: RegisterVerdict
+    """The register gate on all eligible messages in the file (every speaker together)."""
     warnings: list[str]
+    mapping: FieldMapping | None = None
+    """`mapped` files only: the field mapping the file was read with."""
 
 
 class JobStatusResponse(_Out):
@@ -80,6 +210,34 @@ class JobStatusResponse(_Out):
     warnings: list[str]
 
 
+LinkBasis = Literal["account_names", "case_documents", "examiner_knowledge", "other"]
+"""Why the examiner linked two accounts: similar account names, case documents (such as
+subscriber records), their own knowledge, or something else (explained in a note)."""
+
+MAX_POOLED = 8
+"""Linked accounts that can be pooled into one side of a comparison (F6b)."""
+
+
+class PooledAccount(_Out):
+    """A linked account whose messages were pooled into a side (F6b). The link is the
+    examiner's assumption that the accounts are one person; Ryuzaki did not establish it."""
+
+    sha256: str
+    """SHA-256 of the file the account was read from."""
+    n_bytes: int
+    format: ChatFormat
+    speaker: str
+    file_id: str | None = None
+    """The exhibit the account is in, when the client named it."""
+    link_basis: LinkBasis | None = None
+    """What the examiner based the link on (code only); None = not recorded."""
+    n_messages_used: int
+    """Usable messages this account added to the side, after de-duplication."""
+    n_duplicates_removed: int = 0
+    """Usable messages of this account dropped because the same message (timestamp + text) was
+    already in the pooled side, e.g. overlapping exports."""
+
+
 class EvidenceFile(_Out):
     """An uploaded evidence file, identified by content hash (the file itself is not kept
     beyond the job)."""
@@ -89,6 +247,13 @@ class EvidenceFile(_Out):
     format: ChatFormat
     speaker: str
     n_messages_used: int
+    mapping: FieldMapping | None = None
+    """`mapped` files only: the field mapping the file was read with."""
+    mapping_source: MappingSource | None = None
+    """`mapped` files: where the approved mapping came from, when the client said so."""
+    pooled_with: list[PooledAccount] = []
+    """Linked accounts the examiner chose to pool into this side (F6b); empty = this account
+    only. When set, `n_messages_used` counts the whole pooled side."""
 
 
 class Evidence(_Out):
@@ -98,6 +263,11 @@ class Evidence(_Out):
     """Questioned writing (side B)."""
     declared_register: str | None
     """Genre stated by the examiner; None = detected automatically."""
+    review_warning_ids: list[ReviewWarningId] | None = None
+    """Ids of the automatic pre-compare checks (POST /v1/plan-review) shown to the examiner for
+    this pair before Compare; None = the checks did not run or were not sent."""
+    review_phrasing: ReviewPhrasing | None = None
+    """How those warnings were worded: `deterministic` (fixed rules) or `assistant`."""
 
 
 class ReportResponse(_Out):
@@ -138,3 +308,336 @@ class DemoExample(_Out):
 
 class DemoExamplesResponse(_Out):
     examples: list[DemoExample]
+
+
+# --- Saved cases (F3) -------------------------------------------------------------------------
+# A case lives on this machine only: its files' bytes, the parse-preview facts (counts, names,
+# hashes), the examiner's choices and notes. Ids are strict so they can never name a path.
+
+CASE_ID_PATTERN = r"^[0-9a-f]{32}$"
+CASE_FILE_ID_PATTERN = r"^E[1-9][0-9]{0,3}$"
+"""Case files are named by exhibit label (E1, E2, ...), unique within the case."""
+
+
+class _In(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class PooledAccountIn(_In):
+    """One linked account to pool into a side of a comparison (F6b), sent as a JSON array in the
+    `pool_a` / `pool_b` form fields. The examiner linked it to that side's account as one
+    person; the API checks only that it exists and is on one side only."""
+
+    file: int = Field(ge=0, lt=MAX_POOLED * 2)
+    """Index into the `pool_files` uploads."""
+    speaker: str = Field(min_length=1, max_length=200)
+    file_id: str | None = Field(default=None, pattern=CASE_FILE_ID_PATTERN)
+    """The account's exhibit label (recorded, not checked against a case)."""
+    link_basis: LinkBasis | None = None
+    """The basis code of the examiner's link; None = not recorded."""
+
+
+class PooledRef(_Out):
+    """comparison_started: a pooled account's exhibit and link basis (never its name)."""
+
+    file_id: str | None = None
+    link_basis: LinkBasis | None = None
+
+
+class CaseChoice(_Out):
+    file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    account: str = Field(min_length=1, max_length=200)
+    """Exact speaker name from the file's parse preview."""
+
+
+class CaseChoices(_Out):
+    known: CaseChoice | None = None
+    questioned: CaseChoice | None = None
+
+
+LINK_NOTE_MAX = 200
+
+
+class CaseLink(_Out):
+    """Two accounts the examiner linked as one person. A comparison uses one account per side
+    unless the examiner opts in to pooling linked accounts into a side (F6b: `pool_a` /
+    `pool_b` on POST /v1/comparisons)."""
+
+    a: CaseChoice
+    b: CaseChoice
+    source: Literal["examiner", "suggestion"]
+    """`suggestion`: the examiner accepted a name-based suggestion; `examiner`: linked by hand."""
+    basis: LinkBasis | None = None
+    """What the examiner based the link on. None = not recorded (links saved before the basis
+    existed). Required for a link added now."""
+    basis_note: str | None = Field(default=None, max_length=LINK_NOTE_MAX)
+    """The examiner's short note on the basis (required when `basis` is `other`). Kept with the
+    case only: never written to the audit trail, because it may name people."""
+
+
+class CaseFileOut(_Out):
+    file_id: str
+    filename: str
+    added_at: datetime
+    preview: ParsePreviewResponse
+    """Facts read from the file when it was added (counts and hashes, never message text)."""
+    mapping_source: MappingSource | None = None
+    """Mapped files: where the approved mapping (`preview.mapping`) came from."""
+    tags: list[str] = []
+    """The examiner's own labels for the file (F10), in the order added. Labels only: they
+    never change what is compared, any score or any gate."""
+
+
+class CaseSummary(_Out):
+    case_id: str
+    name: str
+    created_at: datetime
+    updated_at: datetime
+    retention_days: int
+    delete_after: datetime
+    """The case and its files are deleted from this machine at this time."""
+    n_files: int
+
+
+class CaseResponse(CaseSummary):
+    choices: CaseChoices
+    notes: str
+    """The examiner's free-text notes on the case. Kept with the case only, never in the audit
+    trail or logs (each save is recorded as `note_saved` with revision, length and SHA-256)."""
+    notes_revision: int = 0
+    """How many times the notes were saved (0 = never)."""
+    notes_saved_at: datetime | None = None
+    """When the notes were last saved (None = never)."""
+    files: list[CaseFileOut]
+    links: list[CaseLink]
+    """Accounts the examiner linked as one person (F6)."""
+
+
+class CaseListResponse(_Out):
+    cases: list[CaseSummary]
+    """Most recently updated first."""
+
+
+class CaseFilesResponse(_Out):
+    files: list[CaseFileOut]
+
+
+class CaseCreateRequest(_In):
+    name: str = Field(min_length=1, max_length=200)
+    retention_days: int | None = Field(default=None, ge=1)
+    """Days the case is kept after it is created; omitted = the server default."""
+
+
+class CaseUpdateRequest(_In):
+    """Only the fields sent are changed. `known`/`questioned` set to null clear that side."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    notes: str | None = Field(default=None, max_length=20_000)
+    notes_base_revision: int | None = Field(default=None, ge=0)
+    """The `notes_revision` the sent notes were edited from. When sent and the stored notes have
+    been saved since (another tab or window), the notes are refused with 409 `notes_conflict`
+    and nothing is saved. Omitted = last write wins."""
+    known: CaseChoice | None = None
+    questioned: CaseChoice | None = None
+    retention_days: int | None = Field(default=None, ge=1)
+    links: list[CaseLink] | None = Field(default=None, max_length=200)
+    """Replaces the whole list of linked accounts."""
+
+
+CASE_TAG_MAX_CHARS = 40
+"""A tag's length after trimming."""
+CASE_TAGS_MAX = 12
+"""At most this many tags on one file."""
+
+
+class CaseFileTagsRequest(_In):
+    """Replaces the file's tags (F10). Each tag is trimmed and inner runs of spaces become one
+    space; repeats (ignoring case) are dropped. Tags are the examiner's labels only: they never
+    change what is compared, any score or any gate."""
+
+    tags: list[Annotated[str, Field(max_length=200)]] = Field(max_length=50)
+
+
+# --- Case history and plan approvals (F8) ------------------------------------------------------
+# The history is read back from the audit trail: ids, hashes, counts and times only. Names,
+# notes, filenames and message text are never in an event (the trail holds names as SHA-256
+# only, and the history does not return even those).
+
+CaseEventName = Literal[
+    "case_created",
+    "case_file_added",
+    "case_updated",
+    "note_saved",
+    "case_file_deleted",
+    "plan_proposed",
+    "plan_approved",
+    "plan_reviewed",
+    "comparison_started",
+    "content_viewed",
+    "accounts_linked",
+    "accounts_unlinked",
+    "file_tagged",
+    "file_untagged",
+    "report_exported",
+    "comparison_deleted",
+]
+
+
+class CaseEvent(_Out):
+    seq: int
+    """Position in the audit trail (hash-chained)."""
+    time: datetime
+    event: CaseEventName
+    entry_sha256: str
+    file_id: str | None = None
+    file_sha256: str | None = None
+    file_bytes: int | None = None
+    format: str | None = None
+    changed: list[str] | None = None
+    """case_updated: names of the fields that changed (never their values)."""
+    note_revision: int | None = None
+    """note_saved: which save of the case's notes this was (1 = the first)."""
+    note_length: int | None = None
+    """note_saved: length of the saved notes in characters (never the text; its SHA-256 stays
+    in the trail and is not returned)."""
+    retention_days: int | None = None
+    delete_after: datetime | None = None
+    tool: str | None = None
+    """plan_proposed / plan_approved: the proposed or approved action."""
+    known_file_id: str | None = None
+    questioned_file_id: str | None = None
+    job_id: str | None = None
+    """comparison_started, and report exports / deletions of comparisons started from the case."""
+    decision: str | None = None
+    reviewed: Literal["proposal", "question"] | None = None
+    """plan_reviewed (A7): the assistant's proposed pair, or the pair in the question bar."""
+    warning_ids: list[str] | None = None
+    """plan_reviewed (A7): ids of the reviewer's warnings (never their text or any name).
+    comparison_started: ids of the automatic checks shown before Compare (None = not run)."""
+    review_phrasing: ReviewPhrasing | None = None
+    """comparison_started: how the warnings shown were worded (deterministic or assistant)."""
+    kind: Literal["removed_text", "account_messages"] | None = None
+    """content_viewed: what message text was shown to the examiner (never the text itself)."""
+    reasons: list[str] | None = None
+    """content_viewed (removed_text): the removal reasons whose examples were shown."""
+    n_shown: int | None = None
+    """content_viewed: how many removed examples or messages were shown."""
+    link_source: Literal["examiner", "suggestion"] | None = None
+    """accounts_linked / accounts_unlinked: linked by hand or from a name-based suggestion."""
+    link_basis: LinkBasis | None = None
+    """accounts_linked / accounts_unlinked: the basis code the examiner gave (never their note);
+    None = not recorded."""
+    a_file_id: str | None = None
+    b_file_id: str | None = None
+    """accounts_linked / accounts_unlinked: the exhibits of the two linked accounts (the
+    accounts themselves are in the trail as SHA-256 only)."""
+    mapping: dict[str, str] | None = None
+    """case_file_added for a mapped file: role -> field path (names of fields, never values)."""
+    mapping_source: str | None = None
+    """Where the approved mapping came from: assistant, heuristic or examiner."""
+    mapping_proposal: MappingProposalShown | None = None
+    """The suggestion shown before the mapping was approved (field paths and codes only)."""
+    pooled_known: list[PooledRef] | None = None
+    pooled_questioned: list[PooledRef] | None = None
+    """comparison_started (F6b): linked accounts pooled into that side, as exhibit and basis
+    code (the accounts are in the trail as SHA-256 only). None = that side was not pooled."""
+
+
+class CaseHistoryResponse(_Out):
+    case_id: str
+    events: list[CaseEvent]
+    """Oldest first."""
+    audit_persistent: bool
+    """False = the trail is kept in memory only and is lost when the service stops."""
+
+
+class PlanApprovalRequest(_In):
+    """The examiner approved the assistant's proposal (possibly after editing it)."""
+
+    tool: Literal["compare_accounts"]
+    known: CaseChoice
+    questioned: CaseChoice
+
+
+# --- Account preview and alias links (F6) ------------------------------------------------------
+# The account preview is the only route that returns uploaded message text: a few messages of
+# one account, on the examiner's request, for their eyes only (never logged, stored or cached).
+
+ACCOUNT_SAMPLE_MAX = 10
+"""At most this many messages from each end of the account (first N and last N)."""
+ACCOUNT_SAMPLE_MAX_CHARS = 500
+"""Each message shown is cut to this many characters."""
+
+
+class SampleMessage(_Out):
+    position: int
+    """1-based position among the account's usable messages, in file order."""
+    timestamp_utc: datetime | None
+    text: str
+    """The message as Ryuzaki reads it (after cleaning), cut to ACCOUNT_SAMPLE_MAX_CHARS."""
+    truncated: bool
+
+
+class AccountSampleResponse(_Out):
+    n_messages: int
+    """The account's usable messages in the file."""
+    first: list[SampleMessage]
+    last: list[SampleMessage]
+    """The last messages, not overlapping `first` (empty when `first` already holds them all)."""
+
+
+# --- Review removed text (F7a) -----------------------------------------------------------------
+# What cleaning left out of one file, on the examiner's request, for their eyes only (never
+# logged, stored or cached): counts per reason plus a few examples of the removed text.
+
+REMOVED_SAMPLE_MAX = 5
+"""At most this many examples per reason."""
+REMOVED_SAMPLE_MAX_CHARS = 500
+"""Each example is cut to this many characters."""
+
+RemovedReason = Literal[
+    # Whole messages left out (core `classify`).
+    "system",
+    "bot",
+    "quote",
+    "forward",
+    "empty",
+    "media",
+    # Parts cut from messages that were kept.
+    "quoted_lines",
+    "quoted_reply",
+    "forwarded_part",
+    "signature",
+    # Items the importer skipped while reading the file (count only).
+    "not_read",
+]
+
+
+class RemovedExample(_Out):
+    position: int
+    """1-based position in the file: the message among the messages read, or for an email cut,
+    the email among the emails in the upload."""
+    speaker: str
+    timestamp_utc: datetime | None
+    text: str
+    """The removed text, cut to REMOVED_SAMPLE_MAX_CHARS."""
+    truncated: bool
+
+
+class RemovedGroup(_Out):
+    reason: RemovedReason
+    label: str
+    """The reason in plain words."""
+    scope: Literal["message", "part", "item"]
+    """`message`: whole messages left out. `part`: text cut from messages (count = messages
+    affected). `item`: lines or items skipped while reading the file (count only)."""
+    count: int
+    has_examples: bool
+    """False when there is no text to show (empty messages, skipped items)."""
+    examples: list[RemovedExample]
+    """At most `n` examples in file order: the first ones, or spread across the file."""
+
+
+class RemovedSampleResponse(_Out):
+    groups: list[RemovedGroup]
+    """Only reasons that occurred, in a fixed order."""

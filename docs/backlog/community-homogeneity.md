@@ -1,6 +1,15 @@
 # Backlog: stylometric homogeneity inside communities
 
-Status: PARKED (raised by the project owner 2026-11-23; revisit once W2/W3 infra is running)
+Status: PARKED (raised by the project owner 2026-11-23). Step 1 DONE as an analysis on
+existing val predictions (2026-12-01): `experiments/notes/community-slices.md`,
+`artifacts/analyses/community_slices-25a64da5/report.json`. ASF (community = list, topic held
+at project): same-list negatives point harder (LUAR k10 ΔAUC −0.035 [−0.091, +0.004]), CI
+includes 0, so not shown. Reddit (community = topic): same-subreddit negatives give about 10%
+false alarms at the 5% val threshold vs ≤ 2% across subreddits (LUAR, STAR, char n-grams).
+Community vs topic is still unresolved. Step 2 = X4/X5 (cohort S-norm). Step 3 DONE as X24
+(2026-12-05, `experiments/notes/X24.md`): within-community feature scaling for E1 not shown to
+help (Reddit k10 ΔTPR@5% +0.010 [−0.064, +0.058]); E1 unchanged. Step 4 needs an owner decision
+(the examiner would have to declare a community); step 5 is last resort; both need community data.
 
 ## Concern
 In a tight community (e.g. a Discord server), members converge on shared slang,
@@ -37,7 +46,7 @@ chat has both.
 
 ## Planned changes
 
-### 1. W2-B: separate same-community slice
+### 1. W2-B: separate same-community slice (DONE as analysis, see status)
 - Report same-community different-author negatives as their own slice, distinct
   from same-topic wherever metadata allows (e.g. the same subreddit across
   different topics/threads, or a community with multiple channels).

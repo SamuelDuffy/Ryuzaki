@@ -1,4 +1,4 @@
-"""Verify a TextStyle audit trail (apps/api/textstyle_api/audit.py).
+"""Verify a Ryuzaki audit trail (apps/api/textstyle_api/audit.py).
 
     uv run python scripts/verify_audit_log.py path/to/audit.jsonl [--job JOB_ID]
 

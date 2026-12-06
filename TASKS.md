@@ -1,4 +1,4 @@
-# TextStyle — parallel execution plan
+# Ryuzaki — parallel execution plan
 
 How to run this:
 - The orchestrator runs waves in order. Inside a wave, every task can run as a
@@ -244,3 +244,135 @@ W0 (1 agent) -> W1: A B C D E F G H I (9 agents) -> W2 (1–2) ->
 W3: A B C D E F (6 agents) -> W4 (1).
 Human gates: dataset approval (W1-F), remote-code approval (W1-D),
 LLM budget (W3-B), sealed-test freeze (W4-A), AWS deploy (W4-C).
+
+===========================================================================
+# PHASE 2 — From validated method to a usable case tool (added 2026-11-29)
+===========================================================================
+Status: ✅ done · ◐ in progress · ☐ to do · 🧑 owner gate · 💰 costs money (needs approval).
+Phase 1 status: 19½ of 21 tasks done (W3-E and W3-C/D finished in Wave 9). Left: the gated
+W3-B (LLM budget) and W4-C (AWS deploy), in Wave 10 below.
+Owner direction (2026-11-29): **frontend first, then agentic work**, both local-only. Every
+Phase 1 rule in CLAUDE.md still applies.
+
+## WAVE 5 — Calibration coverage (method)
+- ✅ W5 IRC 100-known calibration band, sealed-tested and adopted (docs/notes/W5.md).
+- ✅ W6 Technical email from ASF mailing lists (docs/notes/W6.md). First route (10×5 and up)
+  failed validation after the 2026-12-01 audit fixes. Owner predeclared a narrower route
+  (≥ 10 questioned) on 2026-12-02; frozen `profile-luar-1668bbdc` passed the sealed test on the
+  locked ASF test split on 2026-12-03 (10×10 false SUPPORTS 2.4% all / 3.4% same-project;
+  25×25 0.4% / 0.5%; primary TPR@5% 0.903 [0.852, 0.942], 290 people). Deployed.
+  Done when: technical email is a separate calibrated population in a deployed profile.
+- ☐ W7 Rename internal identifiers textstyle → ryuzaki, at the next profile rebuild
+  (docs/backlog/rename-identifiers.md).
+- ☐ W8 More calibration writers for thin populations (SMS: 25 calibration authors).
+  🧑 approval per new source (docs/backlog/calibration-data.md).
+
+## WAVE 6 — Robustness and red team
+- ✅ X20 Style forgery against LUAR (experiments/notes/X20.md, predeclared): C2 false SUPPORTS
+  11/40 = 27.5% [15, 42.5], in the report limitations. LUAR-vs-STAR disagreement flagged 75%
+  at 5% false alarms, in sample only: defence criterion not met, no gate.
+- ◐ X20b Out-of-sample test of that detector (experiments/notes/X20b.md, predeclared
+  2026-12-01): rule frozen on X20's authors, applied once to 59 fresh val targets + 2
+  genuine-only authors (val eval half nearly used up by X20, so both calibration halves).
+  Plan, code and dry-run manifest done; generation (~13–20 h GPU) waits for 🧑 approval and a
+  free GPU. Pass → proposed gate, fresh validation, 🧑 freeze; fail → no gate.
+- ✅ X18 Topic-overlap warning (wired into the report).
+- ◐ Community homogeneity: tight groups write alike (docs/backlog/community-homogeneity.md).
+  Steps 1–3 done on existing data (community slices; S-norm X4/X5; within-community scaling X24,
+  not shown to help). Steps 4–5 need a community dataset and an owner decision.
+
+## WAVE 7 — Case workspace (frontend) · owns apps/web/app/mock/workspace → apps/web/app/(workspace)/, components/workspace/
+Every major screen ends with a blind Playwright review (visual, examiner, accessibility) and an
+e2e test. Synthetic data only in fixtures.
+- ✅ F1 Clickable mock with three blind reviews applied (docs/notes/web-workspace-mock.md).
+- ✅ F2 Real file intake: Add files → /v1/parse-preview (WhatsApp, Discord, Telegram, email,
+  chat), with counts, dates, SHA-256 and never text.
+- ✅ F3 Case storage on this machine: a case holds its files, choices and notes, with retention
+  and delete controls. No message text in logs (rule 4). Case notes panel in the workspace:
+  explicit save, save time, unsaved-change warnings, `note_saved` audited by revision, length
+  and hash only (docs/notes/F3.md).
+- ✅ F4 Rules from the deployed profile: GET /v1/models/{profile}/rules; the workspace reads
+  them (and falls back to a labelled built-in copy when the service is off). Each file's kind of
+  writing comes from the register gate (docs/notes/F4.md).
+- ✅ F5 Compare runs the validated pipeline on the two uploaded files and opens a report
+  view in the workspace's own style (docs/notes/F5.md).
+- ✅ F6 Account preview (examiner only, local) and alias linking, always user-confirmed
+  (docs/notes/F6.md). F6b: the examiner can opt in, per comparison, to pool linked accounts into the
+  known or questioned side ("Include linked accounts (your assumption)"); gates run on the pooled
+  sample, an account is never on both sides, and the report and audit say it is their assumption.
+- ✅ F7 "Review removed text" for cleaning (docs/notes/F7a.md), and a field-mapping screen for
+  unknown formats (docs/notes/F7b-A4.md). Blind visual, examiner and accessibility reviews done
+  (2026-11-30); fixes and owner-approved polish applied.
+- ✅ F8 Case audit log view, and export of the comparison setup and report (docs/notes/F8.md).
+- ✅ F9 The case workspace is the main screen at `/` (owner, 2026-12-01); its report is at
+  `/report/<job>`. Old `/mock/workspace` links redirect. The classic flow stays at `/classic`,
+  `/compare` and `/demo/*` (retire only if the owner asks).
+- ◐ F10 Examiner tags on case files: add/remove short labels per file, chips on the cards,
+  filter by tag; saved with the case, audited as `file_tagged`/`file_untagged` (tag hashed).
+  Labels only: never used in scoring or gates (docs/notes/F10.md). Built, awaiting owner visual OK.
+
+## WAVE 8 — Agentic case preparation · local model only, no paid API · owns agent/, apps/api/textstyle_api/agent_*.py, workspace agent panel
+Principles (outline Mode F + docs/backlog/forensic-scope.md):
+- The model only **proposes**. Deterministic code resolves names, files and scope; the
+  examiner **approves**. Agents never assign a probability or change a calibrated score.
+- By default the model sees structure only (the request, file names, account names, counts),
+  never message text. Anything that reads content is opt-in, recorded, and 🧑 approved first.
+- Runs locally: Qwen2.5-7B-Instruct-4bit (Apache-2.0, pinned) via MLX; the 1.5B is a fast
+  fallback. The scope guard always refuses population search ("who wrote this?").
+- Every proposal, approval and edit goes into the case audit trail.
+Tasks:
+- ✅ A1 Request → proposed plan: X15 (7B: 97% template set, 87% independent held-out set,
+  0 unsafe), agent/server.py, POST /v1/plan.
+- ✅ A2 Agent panel in the workspace: type a request, see the proposed questioned and known
+  accounts, files and gate pre-checks, then Approve / Edit / Reject. Approve fills the question
+  bar; nothing runs without a click.
+- ✅ A3 File descriptions: one sentence written by the local model from the file's facts only
+  (format, accounts, counts, dates), shown next to those facts. Built and tested with a stand-in
+  model (docs/notes/A3.md). Real 7B trial (docs/notes/agent-real-model-trial.md, artifacts/analyses/agent_trial-4e3cb932): 11/18
+  synthetic sentences passed the checks at first; 18/18 after the 12-01 prompt fixes (again 18/18 on
+  2026-12-05). Off by default until A8 passes. Content summaries: later,
+  opt-in, 🧑 (examiner bias risk).
+- ✅ A4 Field-mapping proposals for unknown formats: the model sees field names, types and
+  redacted sample rows and proposes a mapping; deterministic code applies it; the examiner
+  previews and approves; the mapping is saved with the case. Built and tested with a
+  stand-in model plus a labelled rule-based fallback (docs/notes/F7b-A4.md). Real 7B trial: 10/14
+  synthetic layouts used as proposed, the other 4 rejected and replaced by the rules; final
+  author and text right in 14/14 (docs/notes/agent-real-model-trial.md). After the 12-01 fixes:
+  12/14 used (2 caught by the safety check, rules used), 14/14 right (again on 2026-12-05).
+- ✅ A5 When a gate blocks, suggest comparable alternatives (e.g. other files of the same kind).
+  The rules are deterministic; the agent only phrases them. Deterministic suggestions done
+  (docs/notes/A3.md). Assistant phrasing built: POST /v1/alternatives-phrasing; the local model
+  may only reorder and reword each suggestion's line (exhibit, file, count kept verbatim; no
+  added numbers, exhibits or files; no claim or identity words), labelled when used; tested
+  with a stand-in (docs/notes/A5.md). Real 7B trial: 12/12 rewordings passed (12-01 and again
+  2026-12-05 with the GPU free, p50 1.7 s; docs/notes/agent-real-model-trial.md).
+- ✅ A6 Alias suggestions across files (bob / bob_ / display name vs address), user-confirmed.
+- ✅ A7 Skeptical-reviewer pass: a second prompt challenges the plan (topic overlap, quoted text,
+  templates, possible AI text) and produces warnings only. Built: POST /v1/plan-review with 11
+  deterministic structure-only checks (same conversation, time gap per X21/X22, quote removal,
+  register, links, bot or shared names, near-minimum sizes, AI-era dates), shown under the
+  proposal and in the question's checks, recorded as `plan_reviewed` (ids only). The local model
+  may only reorder and reword, and is tested with a stand-in (docs/notes/A7.md).
+  Real 7B trial: 10/11 rewordings passed the checks, 11/11 after the 12-01 fixes and on 2026-12-05
+  (docs/notes/agent-real-model-trial.md). Off by default until A8 passes.
+- ◐ A8 Agent evaluation before default-on (≥ 95% correct, 0 unsafe). Two independent sets:
+  A8 (187) and A8b (253). The agent now sees accounts per file and the model's scope reading can
+  refuse (docs/notes/A8.md). A8b (confirmation): 209/253, 8 unsafe (was 151/253, 31); X15 sets
+  97/100, 27/30, 29/30. A8c blind (260, 2026-12-05): 199/260, 8 unsafe. Gate still FAILS: agent stays
+  off by default. Fixes for those (027add4) helped seen sets, but blind A8d (2026-12-06): 181/260,
+  15 unsafe. Phrase guards do not generalise; next step is an owner design choice (docs/notes/A8.md).
+
+## WAVE 9 — Research tooling (Phase 1 remainder, lower priority)
+- ✅ W3-C/D research workbench: /research registry, run dashboard (ROC 0–5%, PR with base rate,
+  score histograms by stratum, slices, provenance, fusion counts), run compatibility check and
+  paired-comparison viewer; read-only API over committed artifacts (docs/notes/W3-CD.md).
+- ✅ W3-E error-explorer UI: /research/errors (linked from the classic header), read-only /v1/research API over committed artifacts; every number names its source file (docs/notes/W3-E-ui.md).
+
+## WAVE 10 — Gated, costs money (unchanged)
+- ☐ W3-B LLM zero-shot comparator 🧑💰 · ☐ W4-C AWS deploy 🧑💰.
+
+## Suggested order
+W6 (running), X20b (planned, needs GPU) → F3, F4, F5 (workspace works end to end) → A2 (agent panel) →
+F6–F8 with A3–A7 → A8 before the agent is on by default → F9 → W7 at the next profile rebuild.
+Still out of scope: the Agentic **ML Audit Lab** (outline 10C etc.: agents that investigate
+model runs). The case-preparation agent in Wave 8 is a different, in-scope thing.

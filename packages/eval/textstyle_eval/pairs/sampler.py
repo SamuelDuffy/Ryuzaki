@@ -145,6 +145,10 @@ class PairManifest(_Frozen):
     config: PairSamplerConfig
     pairs: tuple[PairRecord, ...]
     shortfalls: dict[str, int]
+    unit_aware_negatives: bool = False
+    """True when the split manifest groups authors into split units (e.g. one person's several
+    email addresses): negatives then never pair two authors of the same unit (audit
+    2026-12-01). False is left out of the hash, so manifests without units are unchanged."""
     manifest_hash: str
 
     @model_validator(mode="after")
@@ -160,6 +164,8 @@ class PairManifest(_Frozen):
         """Canonical body for hashing and saving. Optional fields that are off are omitted, so
         manifests written before they existed keep identical hashes and files."""
         body = self.model_dump(mode="json", exclude={"manifest_hash", "config", "pairs"})
+        if not body["unit_aware_negatives"]:
+            del body["unit_aware_negatives"]
         body["config"] = _dump_config(self.config)
         body["pairs"] = [_dump_record(r) for r in self.pairs]
         return body
@@ -182,10 +188,13 @@ class PairManifest(_Frozen):
 
 def check_pairs_within_splits(manifest: PairManifest, split_manifest: SplitManifest) -> None:
     a2s = split_manifest.author_to_split()
+    units = split_manifest.split_units or {}
     for p in manifest.pairs:
         for author in (p.author_a, p.author_b):
             if a2s.get(author) != p.split:
                 raise LeakageError(f"pair {p.pair_id}: author is not in split {p.split}")
+        if p.label == 0 and units.get(p.author_a, p.author_a) == units.get(p.author_b, p.author_b):
+            raise LeakageError(f"pair {p.pair_id}: negative pairs two authors of one split unit")
 
 
 def materialize_pair(
@@ -221,8 +230,11 @@ class _SplitSampler:
         k: int,
         config: PairSamplerConfig,
         rng: np.random.Generator,
+        units: Mapping[str, str] | None = None,
     ) -> None:
         self.k = k
+        # author -> split unit; negatives never pair two authors of one unit (one person)
+        self.units: Mapping[str, str] = units or {}
         self.cfg = config
         self.rng = rng
         self.by_author: dict[str, list[Message]] = defaultdict(list)
@@ -310,8 +322,14 @@ class _SplitSampler:
                 return side_a, self._sample_avoiding(pool_b, self.k, side_a)
         return None
 
+    def _unrelated(self, a: str, b: str) -> bool:
+        """b is a different person from a: different author and not in a's split unit."""
+        return b != a and self.units.get(a, a) != self.units.get(b, b)
+
     def _other_authors(self, a: str) -> list[str]:
-        others = [b for b in self.authors if b != a and len(self.by_author[b]) >= self.k]
+        others = [
+            b for b in self.authors if self._unrelated(a, b) and len(self.by_author[b]) >= self.k
+        ]
         return [others[i] for i in self.rng.permutation(len(others))]
 
     def negative_random(self, a: str) -> tuple[str, Window] | None:
@@ -330,7 +348,7 @@ class _SplitSampler:
             others = [
                 b
                 for b in self.authors
-                if b != a and len(self.by_author_topic[b].get(t, ())) >= self.k
+                if self._unrelated(a, b) and len(self.by_author_topic[b].get(t, ())) >= self.k
             ]
             if others:
                 b = others[int(self.rng.integers(len(others)))]
@@ -363,7 +381,7 @@ class _SplitSampler:
         The strongest topic control (Wegmann et al. 2022, docs/references/wegmann2022.md).
         """
         convs = sorted(c for c, by_a in self.conv_authors.items() if a in by_a)
-        cands = sorted({b for c in convs for b in self.conv_authors[c] if b != a})
+        cands = sorted({b for c in convs for b in self.conv_authors[c] if self._unrelated(a, b)})
         for i in self.rng.permutation(len(cands)):
             b = cands[i]
             shared = [c for c in convs if b in self.conv_authors[c]]
@@ -489,7 +507,9 @@ def sample_pairs(
     for si, split in enumerate(SPLITS):
         for k in config.messages_per_side:
             rng = np.random.default_rng([seed, si, k])
-            sampler = _SplitSampler(per_split.get(split, []), k, config, rng)
+            sampler = _SplitSampler(
+                per_split.get(split, []), k, config, rng, split_manifest.split_units
+            )
             for stratum in config.strata:
                 positive = stratum.startswith("positive_")
                 reps = config.positives_per_author if positive else config.negatives_per_author
@@ -566,6 +586,8 @@ def sample_pairs(
         "pairs": [_dump_record(r) for r in records],
         "shortfalls": shortfalls,
     }
+    if split_manifest.split_units:
+        body["unit_aware_negatives"] = True
     manifest = PairManifest.model_validate({**body, "manifest_hash": canonical_hash(body)})
     check_pairs_within_splits(manifest, split_manifest)
     return manifest

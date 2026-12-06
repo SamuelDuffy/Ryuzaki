@@ -11,7 +11,7 @@ FILES = {"general.json": ["Bob", "Sally", "Ines R", "Ines T"], "memes.json": ["B
 
 
 def _client(extraction: dict[str, Any] | Exception) -> TestClient:
-    def fake(request: str, files: list[str]) -> dict[str, Any]:
+    def fake(request: str, files: dict[str, list[str]]) -> dict[str, Any]:
         if isinstance(extraction, Exception):
             raise extraction
         return extraction
@@ -83,3 +83,15 @@ def test_widened_scope_guard_refuses_whatever_the_model_extracts() -> None:
     listing = {"intent": "list", "names": []}
     for r in ("list all the accounts", "list everyone in the export"):
         assert t.resolve(listing, r, files)["tool"] == "list_accounts", r
+
+
+def test_scope_guard_refuses_even_when_the_agent_is_off() -> None:
+    off = TestClient(create_app(extractor=None))
+    r = off.post("/v1/plan", json={"request": "who here wrote this?", "files": FILES})
+    assert r.status_code == 200
+    assert r.json()["proposed_tool"] == "refuse"
+    assert r.json()["proposed_args"] == {"reason": "population_search"}
+    r = off.post("/v1/plan", json={"request": "summarise the chat", "files": FILES})
+    assert r.json()["proposed_args"] == {"reason": "out_of_scope"}
+    r = off.post("/v1/plan", json={"request": "did Amy write this?", "files": FILES})
+    assert r.status_code == 503

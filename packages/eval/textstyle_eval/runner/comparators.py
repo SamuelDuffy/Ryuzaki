@@ -43,6 +43,30 @@ def _train_corpora_by_author(train: Sequence[Message], source: str) -> list[Corp
     ]
 
 
+def _train_corpora_by_author_topic(
+    train: Sequence[Message], source: str, min_messages: int
+) -> tuple[list[Corpus], list[str]]:
+    """One corpus per (train author, topic) with at least `min_messages`, and its topic (X24)."""
+    by_key: dict[tuple[str, str], list[Message]] = defaultdict(list)
+    for m in train:
+        if m.topic is not None:
+            by_key[(m.author_id, m.topic)].append(m)
+    corpora: list[Corpus] = []
+    groups: list[str] = []
+    for i, ((_, topic), ms) in enumerate(sorted(by_key.items())):
+        if len(ms) >= min_messages:
+            corpora.append(
+                Corpus(
+                    corpus_id=f"train/{i}",
+                    author_slot="A",
+                    messages=tuple(ms),
+                    source_dataset=source,
+                )
+            )
+            groups.append(topic)
+    return corpora, groups
+
+
 def _windower(params: dict[str, Any]) -> Any:
     cfg = WindowConfig(
         target_tokens=int(params.get("window_tokens", 128)),
@@ -155,6 +179,14 @@ def build_comparator(
     if cfg.kind == "stylometry":
         sd = StylometricDistance().fit(_train_corpora_by_author(train, source))
         return BuiltComparator(cfg, sd, sd.version)
+    if cfg.kind == "stylometry_within_topic":
+        corpora, groups = _train_corpora_by_author_topic(
+            train, source, int(p.get("min_messages", 20))
+        )
+        sw = StylometricDistance()
+        sw.scaler.fit(corpora, groups=groups, min_group_size=int(p.get("min_group_size", 10)))
+        sw.name = "stylometric_distance_within_topic"
+        return BuiltComparator(cfg, sw, f"{sw.version}+within-topic")
     if cfg.kind == "stylo_diff_lr":
         from textstyle_core.scoring.diff_lr import StyleDiffLR
 

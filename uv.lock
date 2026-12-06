@@ -1436,6 +1436,8 @@ version = "0.0.0"
 source = { editable = "apps/api" }
 dependencies = [
     { name = "fastapi" },
+    { name = "numpy" },
+    { name = "pyarrow" },
     { name = "python-multipart" },
     { name = "textstyle-core" },
     { name = "uvicorn" },
@@ -1444,6 +1446,8 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.110" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "pyarrow", specifier = ">=16" },
     { name = "python-multipart", specifier = ">=0.0.9" },
     { name = "textstyle-core", editable = "packages/core" },
     { name = "uvicorn", specifier = ">=0.30" },

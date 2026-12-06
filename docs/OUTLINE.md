@@ -1,4 +1,4 @@
-TEXTSTYLE
+RYUZAKI
 A Privacy-Conscious, Evidence-Calibrated Authorship Verification Service
 ======================================================================
 EXPANSIVE PROJECT OUTLINE + ML RESEARCH WORKBENCH + AGENTIC AUDIT LAB
@@ -62,7 +62,7 @@ VERSION 2.0 REVISIONS RETAINED
     real measured metrics, useful negative results, and deterministic CI.
   - Preserves local-first design and Magnet-aligned Python/FastAPI, PyTorch,
     AWS S3/SQS/DynamoDB/ECS/CDK, OpenTelemetry/CloudWatch architecture.
-  - NO benchmark numbers in this outline are TextStyle's actual results.
+  - NO benchmark numbers in this outline are Ryuzaki's actual results.
 
 KEY NEW SECTIONS
 ----------------
@@ -148,7 +148,7 @@ KEY NEW SECTIONS
 ======================================================================
 
 01.1. Initial product concept [MVP]
-  - Working name: TextStyle (change later if a conflict exists).
+  - Name: Ryuzaki (working name was TextStyle until 2026-11-29).
   - Primary task: compare corpus A to corpus B for same-author consistency.
   - Preferred use: authorized evaluation on one's own text or data for which
     all relevant people have provided suitable permission.
@@ -637,7 +637,7 @@ technology/principle only. Internal implementation details are not transplanted.
   Caveats:
     - Inspect newest package and third-party corpus data permissions.
     - Report whether raw archive or scripts can be used lawfully in this work.
-    - Paper authors' claimed results are NOT TextStyle's results.
+    - Paper authors' claimed results are NOT Ryuzaki's results.
     - This corpus is Reddit, not Discord; do not infer chat performance.
   Proposed use [MVP/V1]: audit and independently reproduce a SMALL experiment;
     adapt feature definitions only if license allows and cite the originals.
@@ -3267,7 +3267,7 @@ Reference caveats:
 ======================================================================
 
 Authors and labels matter more than raw rows. The following values describe
-upstream source releases, NOT experiments completed for TextStyle:
+upstream source releases, NOT experiments completed for Ryuzaki:
 
   Reddit emoji/stylometry replication (2026, latest verified version):
     https://zenodo.org/records/21804019

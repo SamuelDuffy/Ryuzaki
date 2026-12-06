@@ -1,0 +1,37 @@
+/* Account preview (F6). Layout only; colours and type come from the workspace tokens. */
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--rule-soft);
+  padding-top: 14px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.field > select { flex: 0 0 auto; }
+.toggle { align-self: flex-end; }
+.error { margin: 0; font-size: 14px; color: var(--orange-ink); }
+.sample {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.message:first-child { border-top: 0; padding-top: 0; }
+.meta { font-size: 12px; font-weight: 600; color: var(--muted); }
+.text { font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gap { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (forced-colors: active) {
+  .sample { border-color: CanvasText; }
+}

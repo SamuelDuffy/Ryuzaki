@@ -25,5 +25,5 @@ class SyntheticFixtureAdapter(BaseAdapter):
         with self.path.open(encoding="utf-8") as fh:
             for line in fh:
                 if line.strip():
-                    # Upstream split labels are ignored: TextStyle assigns its own.
+                    # Upstream split labels are ignored: Ryuzaki assigns its own.
                     yield Message.model_validate_json(line).model_copy(update={"split": None})

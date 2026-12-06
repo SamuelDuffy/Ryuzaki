@@ -10,16 +10,17 @@ only, so other machines on the network can't reach them.
 - A built profile bundle (`data/models/profile-luar-<hash>.pkl`). It's built from the
   validation datasets with `scripts/build_profile.py`. The bundle isn't in git because its
   gate vocabularies contain text fragments; distribute it separately, by a trusted route.
-  The deployed profile is `profile-luar-2c424d74` (W5); its metadata is
-  `artifacts/models/profile-luar-2c424d74.json`.
+  The deployed profile is `profile-luar-1668bbdc` (W6: W5 plus the technical-email route); its metadata is
+  `artifacts/models/profile-luar-1668bbdc.json`.
 
 ## Run
 ```bash
-PROFILE=./data/models/profile-luar-2c424d74.pkl \
+PROFILE=./data/models/profile-luar-1668bbdc.pkl \
 TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
   docker compose up --build
 ```
-- Web UI: http://localhost:3000/compare (the demo, with no model, is at `/demo/compare`).
+- Web UI: http://localhost:3000/ (the case workspace). The classic one-pair flow is at `/compare`
+  (its demo, with no model, at `/demo/compare`).
 - API: http://localhost:8000/docs; `GET /v1/models` lists the `luar` profile when the
   bundle loaded.
 - Building needs internet once, to fetch base images, Python packages and the pinned LUAR

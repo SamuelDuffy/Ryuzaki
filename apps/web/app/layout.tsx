@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import "./globals.css";
 
 export const metadata = {
-  title: "TextStyle",
+  title: "Ryuzaki",
   description: "Writing-style consistency comparison",
 };
 
+/** Root shell only. Each route group supplies its own header and <main id="main">. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -14,10 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <header className="site-header">
-          <Link href="/">TextStyle</Link>
-        </header>
-        <main id="main">{children}</main>
+        {children}
       </body>
     </html>
   );

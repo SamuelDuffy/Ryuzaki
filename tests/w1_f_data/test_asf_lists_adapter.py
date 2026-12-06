@@ -67,3 +67,37 @@ def test_repeated_message_id_kept_once(tmp_path: Path) -> None:
     msgs = list(a._read_raw())
     assert len(msgs) == 1
     assert any("repeated_message_id" in w for w in a._read_warnings)
+
+
+def test_display_name_normalisation_is_conservative() -> None:
+    from textstyle_eval.datasets.asf_lists import normalise_display_name as norm
+
+    assert norm('"Ana Vale"') == norm("ana  vale (JIRA)") == norm("Ana Vale via dev") == "ana vale"
+    assert norm("Ana") is None  # a bare first name never groups strangers
+    assert norm("ana_v") is None and norm("") is None
+
+
+def test_split_units_group_one_persons_addresses(tmp_path: Path) -> None:
+    from textstyle_eval.datasets.asf_lists import display_names
+
+    box = tmp_path / "dev@kafka.apache.org" / "2018-01.mbox"
+    box.parent.mkdir(parents=True)
+    box.write_text(
+        "From a Mon Jan  1 00:00:00 2018\nFrom: Ana Vale <ana@work.example>\n\nhi\n\n"
+        "From b Mon Jan  1 00:00:00 2018\n"
+        "From: =?utf-8?q?Ana_Vale?= <ana.vale@home.example>\n\nyo\n\n"
+        "From c Mon Jan  1 00:00:00 2018\nFrom: Ben\n Ruiz <ben@x.example>\n\nhey\n\n"
+        "From d Mon Jan  1 00:00:00 2018\nFrom: Cy <cy@x.example>\n\nok\n"
+    )
+    names = display_names([box])
+    assert names["ana@work.example"] == names["ana.vale@home.example"]  # encoded header decoded
+    assert "ben ruiz" in names["ben@x.example"]  # folded header joined
+    assert "cy@x.example" not in names  # too weak to group
+
+    adapter = AsfListsAdapter(tmp_path, cache_dir=tmp_path / "cache")
+    eligible = ["ana@work.example", "ana.vale@home.example", "ben@x.example", "cy@x.example"]
+    got = adapter.split_units(eligible)
+    assert got is not None
+    units, _ = got
+    assert set(units) == {"ana@work.example", "ana.vale@home.example"}
+    assert len(set(units.values())) == 1

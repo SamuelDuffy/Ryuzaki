@@ -1,0 +1,101 @@
+{
+ "candidate": {
+  "bundle_sha256": "4f7dde064bd45c63ba132174fd31f948bf0cea7487334994f36cb3874150ba9d",
+  "profile": "profile-luar-74b54ae5"
+ },
+ "checks": {
+  "candidate_email_technical_label": true,
+  "candidate_email_technical_population_named": true,
+  "candidate_email_technical_scored": true,
+  "candidate_route_reproduces_validated_lrs": true,
+  "default_email_identical_except_profile_name": true,
+  "default_undeclared_identical_except_profile_name": true,
+  "deployed_email_technical_abstains": true
+ },
+ "deployed": {
+  "bundle_sha256": "c4b71acd266a05c25d5e22be5698acacc81e21f9a6b6bc516d0d09bbc654b066",
+  "profile": "profile-luar-2c424d74"
+ },
+ "passed": true,
+ "results": {
+  "candidate": {
+   "email": {
+    "abstention_reason": null,
+    "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+    "case_validation_condition": "10x10",
+    "decision": "SUPPORTS",
+    "genre_check": "agrees",
+    "http_status": 201,
+    "log10_likelihood_ratio": 2.091948107091256,
+    "pretraining_overlap_label": false
+   },
+   "email_technical": {
+    "abstention_reason": null,
+    "calibration_population": "ASF technical mailing lists, val calibration half, 130 authors",
+    "case_validation_condition": "10x10",
+    "decision": "SUPPORTS",
+    "genre_check": "variant_of_detected",
+    "http_status": 201,
+    "log10_likelihood_ratio": 2.8296143464974493,
+    "pretraining_overlap_label": true
+   },
+   "undeclared": {
+    "abstention_reason": null,
+    "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+    "case_validation_condition": "10x10",
+    "decision": "SUPPORTS",
+    "genre_check": "detected_automatically",
+    "http_status": 201,
+    "log10_likelihood_ratio": 2.091948107091256,
+    "pretraining_overlap_label": false
+   }
+  },
+  "deployed": {
+   "email": {
+    "abstention_reason": null,
+    "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+    "case_validation_condition": "10x10",
+    "decision": "SUPPORTS",
+    "genre_check": "agrees",
+    "http_status": 201,
+    "log10_likelihood_ratio": 2.091948107091256,
+    "pretraining_overlap_label": false
+   },
+   "email_technical": {
+    "abstention_reason": "no_calibration_population",
+    "calibration_population": null,
+    "case_validation_condition": null,
+    "decision": "INCONCLUSIVE",
+    "genre_check": "disagrees",
+    "http_status": 201,
+    "log10_likelihood_ratio": null,
+    "pretraining_overlap_label": false
+   },
+   "undeclared": {
+    "abstention_reason": null,
+    "calibration_population": "enron_email val calibration-half authors (adaptation split, quote rules v2)",
+    "case_validation_condition": "10x10",
+    "decision": "SUPPORTS",
+    "genre_check": "detected_automatically",
+    "http_status": 201,
+    "log10_likelihood_ratio": 2.091948107091256,
+    "pretraining_overlap_label": false
+   }
+  }
+ },
+ "synthetic_case": {
+  "n_known": 20,
+  "n_questioned": 10,
+  "seeds": [
+   1,
+   2
+  ]
+ },
+ "validated_lr_check": {
+  "fusion_run": "w6_asf_luar_q5_slicemax_auth-fb143e7b",
+  "max_abs_log10_lr_difference": 1.7763568394002505e-15,
+  "n_evaluation_half_pairs": 3278,
+  "n_matched": 3278,
+  "reproduces": true
+ }
+}

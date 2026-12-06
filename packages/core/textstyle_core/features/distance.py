@@ -21,6 +21,18 @@ MIN_SCALE = 1e-9
 _IQR_TO_SIGMA = 1.349
 
 
+def _robust_scale(observed: Sequence[float | None]) -> float | None:
+    """IQR / 1.349 (std fallback); None when undefined or below MIN_SCALE."""
+    xs = np.asarray([x for x in observed if x is not None], dtype=np.float64)
+    if xs.size < 2:
+        return None
+    q75, q25 = np.quantile(xs, [0.75, 0.25])
+    scale = float(q75 - q25) / _IQR_TO_SIGMA
+    if scale < MIN_SCALE:
+        scale = float(np.std(xs, ddof=1))
+    return scale if np.isfinite(scale) and scale >= MIN_SCALE else None
+
+
 class ScalerNotFittedError(RuntimeError):
     """Raised when a scaler is used before `fit` was called on train corpora."""
 
@@ -45,8 +57,20 @@ class RobustFeatureScaler:
             )
         return dict(self._scales)
 
-    def fit(self, train_corpora: Sequence[Corpus]) -> RobustFeatureScaler:
-        """Fit on train corpora only. Every message must carry split == 'train'."""
+    def fit(
+        self,
+        train_corpora: Sequence[Corpus],
+        groups: Sequence[str] | None = None,
+        min_group_size: int = 10,
+    ) -> RobustFeatureScaler:
+        """Fit on train corpora only. Every message must carry split == 'train'.
+
+        With `groups` (one community label per corpus), each statistic's scale is the median
+        of its robust scale within each community that has at least `min_group_size` corpora:
+        the spread between members of the same community, not across everyone (X24).
+        """
+        if groups is not None and len(groups) != len(train_corpora):
+            raise ValueError("groups must give one label per train corpus")
         if self._scales is not None:
             raise RuntimeError("scaler is frozen: it was already fitted")
         if len(train_corpora) < 2:
@@ -61,18 +85,24 @@ class RobustFeatureScaler:
                     "message(s) whose split is not 'train'"
                 )
         aggregates = [aggregate_corpus(c) for c in train_corpora]
+        if groups is None:
+            members = {"all": list(range(len(aggregates)))}
+        else:
+            by_group: dict[str, list[int]] = {}
+            for i, g in enumerate(groups):
+                by_group.setdefault(g, []).append(i)
+            members = {g: ix for g, ix in by_group.items() if len(ix) >= min_group_size}
+            if not members:
+                raise ValueError(f"no community has {min_group_size} or more train corpora")
         scales: dict[str, float] = {}
         for name in stat_names():
-            observed = [a.values[name] for a in aggregates]
-            xs = np.asarray([x for x in observed if x is not None], dtype=np.float64)
-            if xs.size < 2:
-                continue
-            q75, q25 = np.quantile(xs, [0.75, 0.25])
-            scale = float(q75 - q25) / _IQR_TO_SIGMA
-            if scale < MIN_SCALE:
-                scale = float(np.std(xs, ddof=1))
-            if np.isfinite(scale) and scale >= MIN_SCALE:
-                scales[name] = scale
+            per_group = [
+                s
+                for ix in members.values()
+                if (s := _robust_scale([aggregates[i].values[name] for i in ix])) is not None
+            ]
+            if per_group:
+                scales[name] = float(np.median(per_group))
         self._scales = scales
         self.n_train_corpora = len(train_corpora)
         return self

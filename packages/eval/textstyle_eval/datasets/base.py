@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -65,6 +65,11 @@ class BaseAdapter:
     def _read_raw(self) -> Iterator[Message]:
         raise NotImplementedError
 
+    def split_units(self, eligible: Sequence[str]) -> tuple[dict[str, str], dict[str, str]] | None:
+        """Optional (units, strata) for the splitter: author -> unit (authors that must share a
+        split) and author -> stratum. None (the default) keeps the plain author split."""
+        return None
+
     # -- DatasetAdapter protocol -----------------------------------------------------
     def inspect_source(self) -> DatasetAudit:
         return self._run_audit().audit
@@ -99,12 +104,15 @@ class BaseAdapter:
         (PairSamplerConfig fields).
         """
         audit = self._run_audit()
+        grouping = self.split_units(audit.eligible_authors)
         split_manifest = assign_authors(
             audit.eligible_authors,
             dataset_id=self.dataset_id,
             seed=seed,
             fractions=config.get("split_fractions"),
             input_fingerprint=messages_fingerprint(audit.clean_messages),
+            units=grouping[0] if grouping else None,
+            strata=grouping[1] if grouping else None,
         )
         messages = apply_split(audit.clean_messages, split_manifest)
         check_no_cross_split_duplicates(messages, self.audit_config)

@@ -1,0 +1,41 @@
+/* Case history panel: layout only. Colours, type and buttons come from the workspace tokens
+   (.root) and its .secondary / .inlineAction / .exhibit pieces, so it matches the existing look. */
+.panel {
+  margin: 0;
+  padding: 18px 40px 20px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15px;
+}
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.title { margin: 0; font-size: 18px; font-weight: 700; }
+.title:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.note { margin: 0; color: var(--muted); font-size: 14px; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.item {
+  display: grid;
+  grid-template-columns: 11.5em minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.item:first-child { border-top: 0; }
+.when { color: var(--muted); font-variant-numeric: tabular-nums; }
+.status { margin: 0; color: var(--muted); font-size: 14px; }
+.status:empty { display: none; }
+.link {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .panel { padding: 14px 16px 16px; }
+  .item { grid-template-columns: minmax(0, 1fr); }
+}

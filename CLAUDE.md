@@ -1,6 +1,6 @@
-# TextStyle — rules for every agent working in this repo
+# Ryuzaki — rules for every agent working in this repo
 
-TextStyle compares two collections of short messages and reports whether their
+Ryuzaki compares two collections of short messages and reports whether their
 WRITING STYLE is consistent with a common author. It is authorship verification,
 not identity detection. The full design reference is docs/OUTLINE.md (read the
 relevant section only when your task points to it). The work plan is TASKS.md.
@@ -44,5 +44,7 @@ with base rate, Brier, ECE, coverage/abstention, p50/p95 latency.
   (what was built, decisions, known limits).
 
 ## Out of scope for now
-Agentic Audit Lab (outline sections 10C, 11A, 12B, 16A, 17A, 18A, 20B, 22B),
+(The local case-preparation agent, TASKS.md Phase 2 Wave 8, IS in scope: it only proposes,
+code validates, the examiner approves, and it never sees message text by default.)
+Agentic ML Audit Lab (outline sections 10C, 11A, 12B, 16A, 17A, 18A, 20B, 22B),
 OpenSearch, Neptune, SageMaker, multi-tenant auth, scraping, Discord Unveiled.

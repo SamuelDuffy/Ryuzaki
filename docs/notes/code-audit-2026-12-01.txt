@@ -1,0 +1,88 @@
+Ryuzaki code/history audit — 2026-12-01
+
+Conclusion
+No evidence of intentional sabotage was found in the reviewed material. There
+are reproducible ML validation defects. Intent cannot be established from these
+defects. W6 validation should be corrected before freezing/adopting its profile.
+
+Scope and limits
+HEAD at start: 5dd404c. Inventoried 209 commits reachable from local refs;
+197 commit messages credit Claude. This establishes declared co-authorship,
+not who wrote every line. Screened historical non-merge source diffs for
+network calls, execution, destructive operations and test suppression, then
+inspected critical current ML paths and uncommitted W6 changes. This is not
+a line-by-line certification of every historical revision or dependency.
+Uncommitted work changed during the audit, apparently through another process;
+those edits cannot reliably be attributed to a particular author.
+No remote refs were fetched. Real-model slow tests, full model retraining,
+browser E2E and exhaustive recomputation of historical metrics were not run.
+No sealed test was opened or run by this audit.
+
+1. HIGH: W6 person groups cross calibration/evaluation halves
+packages/eval/textstyle_eval/fusion_run.py:59-63 hashes individual author IDs.
+packages/eval/textstyle_eval/datasets/asf_lists.py:227-260 groups multiple
+addresses only for the outer train/val/test split. That grouping is not
+propagated into fusion's calibration/evaluation split.
+Confirmed against the local ASF split manifest and the saved W6 val predictions:
+12 recorded person groups have addresses in BOTH actual halves. The outer
+split guard is useful, but it does not establish person-disjoint calibration
+and evaluation. This can bias validation; its numerical effect is unknown.
+Origins: 15cd5e0 introduced the inner splitter; d11565a introduced ASF grouping;
+1f16fa6 recorded the affected W6 validation result.
+Fix: carry canonical person/split-unit identifiers through predictions, inner
+splits, author counts and bootstrap grouping; regenerate W6 validation before
+freezing. Grouping by display name is itself a heuristic and needs review.
+
+2. HIGH: known same-person groups are treated as negative author pairs
+The ASF adapter explicitly keeps grouped addresses as separate pair authors.
+packages/eval/textstyle_eval/pairs/sampler.py:314,333,366 excludes only equal
+address IDs, not other addresses in the same recorded person group.
+Confirmed 10 such negative rows in the W6 validation predictions: six survive
+in the calibration half, two in the evaluation half, two cross halves and
+are dropped. These are pair rows, not ten distinct people. This contradicts
+the grouping used by the leakage guard and can distort thresholds/error rates.
+Fix: exclude within-group negatives (or adjudicate identities and merge),
+then rebuild pairs and calibration. This is related to finding 1 but requires
+fixing pair construction as well as the inner split.
+
+Reproduction for 1 and 2 (counts only; no private names printed):
+Read data/derived/asf_mailing_lists/seed-13/split_manifest.json split_units.
+Hash each address using runner.run.hash_author(address, val_pair_manifest_hash)
+from artifacts/runs/w6_asf_luar_q5_slicemax_auth-fb143e7b/fusion.json inputs.
+Load artifacts/runs/w6_asf_val-6e34fec6-fda8d9ec/predictions.parquet.
+Apply fusion_run._wide(predictions, ['E2']) and _split_val with the recorded
+val_predictions_sha256 salt. Compare sets of person-group IDs across halves;
+count label=0 rows where both address IDs map to the same person-group ID.
+
+3. MEDIUM: an empty validation result passes
+scripts/w6_cell_validation.py:176 and :229 use all(...) over generated rows.
+cell_rows on a zero-row prediction frame returns [], so all(...) returns True.
+Missing expected size cells are also not explicitly required. The existing
+W6 report has populated cells; this finding does not mean that report was empty.
+The original path came with 1f16fa6; uncommitted sealed mode repeats the issue.
+Fix: require the predeclared cells/negative strata and sufficient observations;
+missing evidence must produce unavailable/fail, including zero scored pairs.
+
+Additional observations
+- Uncommitted build_profile.py includes the W6 candidate in its default recipe.
+  It does not overwrite deployment configuration, but candidate inclusion should
+  be explicit while the freeze decision and validation defects remain open.
+- d7b4149 documents and fixes an earlier mtime-selected AI-threshold artifact
+  bug. Current code pins those inputs and validates threshold shape at startup.
+- Reviewed encoders pin model revisions, disable remote tokenizer code, load
+  pretrained weights and use inference/eval mode. Reviewed code did not reveal
+  an unexplained exfiltration endpoint, deliberate random-weight substitution
+  or deliberate label inversion. This is evidence within scope, not a proof
+  of absence across all executable dependencies.
+- Existing agent evaluation reports openly record failed gates; passing unit
+  tests should not be read as successful real-model task performance.
+
+Verification
+904 non-slow pytest tests passed; 20 slow tests deselected. Initial collection
+failed on sandbox access to the jsii cache; the authorized rerun passed.
+ruff check passed. mypy passed for 259 source files. Web eslint + tsc passed.
+All 82 artifacts/runs checksum manifests matched their listed local files.
+Checksums establish file consistency, not scientific validity or independent
+authenticity. Historical metrics were not all recomputed from predictions.
+Only this audit note was intentionally added to the repository by the audit;
+application code and the existing uncommitted changes were not edited.

@@ -16,7 +16,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
-main { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.classic-main { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
 h1 { font-size: 1.6rem; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.05rem; margin-top: 0; }

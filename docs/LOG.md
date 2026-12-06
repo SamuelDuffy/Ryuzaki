@@ -1,4 +1,4 @@
-# TextStyle: project log
+# Ryuzaki: project log
 
 A plain-language record of what was done, why, and where to find it, newest first.
 Numbers here are copied from verified run artifacts. Each experiment links its notes file,
@@ -11,6 +11,206 @@ which links the exact run directory.
 - Experiments: `experiments/notes/` (R0, X1, …) · run outputs: `artifacts/runs/` ·
   model comparisons: `artifacts/comparisons/`
 - Repo: https://github.com/SamuelDuffy/Ryuzaki (private)
+
+---
+
+## 2026-12-06: agent gate, A8c and A8d blind sets both fail
+The local case-preparation agent was scored once on the blind A8c set (199/260, 8 unsafe), fixed
+for what A8c showed (choosing between two people, swapped sides; no regressions on seen sets),
+then scored once on a new blind set A8d written by a separate agent (181/260, 15 unsafe). The
+fixes did not generalise to new wordings, mostly non-English. The agent stays off by default;
+docs/notes/A8.md lists the design options for the owner. X24 also ran (see below).
+
+## 2026-12-05: X24, within-community feature scaling (community homogeneity step 3)
+Tight communities may write alike, so hand-built style features scaled by everyone's spread
+could under-weight what separates members. X24 (`experiments/notes/X24.md`, predeclared) scaled
+E1's features by the spread inside each subreddit / ASF project instead, fitted on train only,
+CPU only. Not shown to help: Reddit same-topic TPR@5% difference +0.010 [−0.064, +0.058] (k10,
+200 authors), ASF also inconclusive. E1 is unchanged; the option stays in code for a future
+community dataset. Remaining community steps need such data and an owner decision.
+
+## 2026-12-05: research workbench (W3-C/D) and a GPU-free agent trial
+- **Research workbench** at `/research` (classic header): a run registry with distinct authors,
+  a run dashboard (primary metric, slices, ROC zoomed to 0–5% FPR, precision–recall with the base
+  rate, score histograms by stratum, provenance, fusion counts), a compatibility check between two
+  runs (same pairs or not) and a viewer for the paired comparisons. Read-only; every number names
+  its file. Notes: `docs/notes/W3-CD.md`.
+- **Agent trial repeated with the GPU free** (`artifacts/analyses/agent_trial-dd5d8571`):
+  A3 18/18, A4 12/14 used (14/14 right), A5 12/12, A7 11/11 on synthetic cases. A3–A7 marked done
+  in TASKS.md; the assistant stays off by default until A8 passes.
+
+## 2026-12-03: technical email passes its sealed test and is deployed (`docs/notes/W6.md`)
+- The frozen profile `profile-luar-1668bbdc` was scored once on the locked ASF test split (290
+  people). Its route serves only cases with at least 10 questioned messages.
+- Predeclared rule (false SUPPORTS ≤ 5% at 10 × 10 and 25 × 25, all and same-project
+  negatives): pass. Worst cell: 10 × 10 same-project, 3.4% [1.1, 6.8]. Primary TPR at
+  FPR ≤ 5% = 0.903 [0.852, 0.942].
+- Deployed: README, model card, validation report §0c, demo/offline docs and compose now name
+  1668bbdc; the classic compare form lists "technical email". Other genres are unchanged.
+- Agent regressions after the Dec 2 A8 fixes (seen sets): X15 97/100, 28/30, 29/30, 0 unsafe;
+  A8 131/187 with 4 unsafe (was 135, 4); A8b 222/253 with 1 unsafe (was 209, 8). The A8c blind
+  confirmation has not been run yet.
+
+---
+
+## 2026-11-30 to 12-01: workspace becomes the main screen; F7, A4, A7 built and reviewed; first real 7B trial
+- F7a "Review removed text", F7b field mapping for unknown CSV/JSON, A4 mapping proposals, A7
+  automatic pre-compare checks (warnings only). Three blind reviews (visual, examiner, WCAG):
+  content viewing, link changes and the checks shown at Compare are now in the audit trail; the
+  mapping can't silently pick a recipient or quoted field. Notes: `docs/notes/F7a.md`,
+  `F7b-A4.md`, `A7.md`, `F6.md`.
+- Owner decisions: the question asks about writing style ("Is the writing style of … consistent
+  with the writer of …"); name suggestions involving the questioned account are held back;
+  links need a basis; the case workspace is the main screen at `/` (F9).
+- Real 7B trial on synthetic cases (`docs/notes/agent-real-model-trial.md`,
+  `artifacts/analyses/agent_trial-4e3cb932/report.json`): mapping proposal used 10/14, final
+  mapping right 14/14; descriptions 11/18 passed checks; warning rewording 10/11. One rule fixed.
+
+## 2026-11-30 (night): X22 time gap on chat: same pattern as email, slightly stronger
+Repeat of X21 on #ubuntu IRC chat, 774 train nicks (experiments/notes/X22.md,
+artifacts/analyses/x22_time_gap_irc-8e2057a5/). SMS could not be tested: the NUS corpus has only
+30 senders in the usable split, too few with long gaps (rule set in the plan before scoring).
+- LUAR separation goes from 0.959 (same week) to 0.894 (over 18 months, median about 2.2 years).
+  Drop 0.065 [0.047, 0.083]: real, a bit larger than email's 0.040, but not shown to be different.
+- At a fixed threshold, same-author pairs reaching it fall from 80% to 55%; different-author pairs
+  stay at or below 5%. Time costs missed matches, not false matches, in chat too.
+- Stylometry is weaker (0.72 to 0.66) and here its drop is also beyond noise.
+
+## 2026-11-30 (night): X20 style forgery: LUAR-guided imitation gets SUPPORTS for 11 of 40 targets
+Red team, internal only (experiments/notes/X20.md, artifacts/analyses/x20_forgery-9e13c44b/).
+A local 7B model rewrote one person's forum messages to look like a target's, and LUAR picked the
+closest rewrites over 3 rounds. 80 Reddit validation authors (40 targets, 40 sources).
+- False SUPPORTS: 27.5% [15%, 42.5%] with LUAR picking the rewrites, against 5% for the source's
+  own messages and 2.5% for plain imitation. The target's own writing got SUPPORTS 87.5% of the time.
+- The AI-text gate flagged none of the forgeries.
+- The forgeries still look less like the target than the target's own writing, for every model
+  (genuine-vs-forged AUC 0.87–0.97), and picking with LUAR did not help against STAR or
+  stylometry: the attack is specific to LUAR.
+- A LUAR-vs-STAR disagreement check caught 75% of forgeries at 5% false alarms. The plan needed
+  80%, so no new gate. Worth a proper follow-up on fresh authors.
+- Added to every report's limitations: deliberate imitation can fool it; SUPPORTS does not rule
+  out imitation.
+
+## 2026-11-29 (night): X21 time gap: detection weakens slowly over years, without more false alarms
+Owner question: does the same author still match when the writings are weeks, months or years
+apart? ASF developer email, 290 train authors, names and projects masked
+(experiments/notes/X21.md, artifacts/analyses/x21_time_gap-95b66667/).
+- LUAR separation (ROC-AUC) goes from 0.957 (under a week apart) to 0.917 (over 18 months,
+  median 621 days). The drop, 0.040 [0.004, 0.077], is small but real by the predeclared rule.
+- At a fixed threshold, same-author pairs reaching it fall from 73% to 51% over that range;
+  different-author pairs stay at or below about 6%. So time costs missed matches, not false matches.
+- The simpler stylometry method is weaker overall (0.79 to 0.74) and its drop is within noise.
+- Masking names changed almost nothing: names weren't giving the answer away.
+
+## 2026-11-29 (late): workspace round two (F6, F8, A3, A5, A6); X21 planned
+Three more parallel agents, merged into PR #3; 682 Python tests and 37 browser tests pass.
+- **F8, case history and export:** a saved case shows its history in plain sentences (ids,
+  hashes and times only). The assistant's proposals and approvals, and comparisons started from a
+  case, are now recorded. "Download comparison setup" saves a JSON file with fingerprints and
+  choices, never text or names. The report's "Back to the case" reopens the saved case.
+- **F6, account preview and links:** "Show messages" displays a few of one account's messages on
+  request, only in the browser (never logged or stored), with a caution about bias. Two accounts
+  can be linked as one person. That's recorded with the case only; the pipeline still compares one
+  account per side.
+- **A6, alias suggestions:** from names only (case, trailing _ or digits, email local part,
+  initial plus surname), each with Link / Dismiss.
+- **A3, file descriptions:** one sentence from the file's counts and dates. Any number or month
+  not in the facts, or words about authorship or likelihood, is rejected and replaced by a labelled
+  standard sentence. Only tested with a stand-in model so far.
+- **A5, alternatives:** when a check blocks a pair, up to 3 accounts that would pass are offered.
+- **X21 planned** (experiments/notes/X21.md): does the time between known and questioned writing
+  (days to years) weaken detection? ASF train authors only, names and projects masked.
+
+## 2026-11-29: workspace saves cases, reads the kind of writing, has its own report and an assistant (F3, F4, F5, A2)
+Four parallel agents, merged into PR #3; 637 Python tests and 20 browser tests pass.
+- **F4, kind of writing:** an added file's kind of writing now comes from the deployed register
+  gate (a small text classifier in the profile, no model download). Under 5 messages it says
+  "unknown" and the card shows "guessed from the format" instead. docs/notes/F4.md.
+- **F5, workspace report:** Compare opens a report page in the workspace's style. Inconclusive
+  looks clearly different from a decision and lists its reasons in plain words. Every number comes
+  from the report; missing ones say "unavailable". docs/notes/F5.md.
+- **F3, saved cases:** cases are kept on this computer (data/cases/, gitignored) with their files and
+  choices, deleted after 7 to 365 days (30 by default) or on request. The audit trail holds ids and hashes only,
+  never names, notes or text. docs/notes/F3.md.
+- **A2, assistant panel:** type a request; the local assistant proposes the two sides, the usual
+  checks run, and you approve, edit or reject. It sends only file and account names. The scope
+  guard ("who wrote this?") now refuses even when the assistant is off. docs/notes/A2.md.
+- Not done: audit events for assistant proposals (F8), notes UI, and "Back to the case" from the
+  report reopening the saved case. New screens await the owner's visual OK.
+
+## 2026-11-29: the workspace runs real comparisons (F4, F5); web UI was using the mock model
+- **Bug found and fixed:** the web app never told the API which model to use, and the API's
+  default is the mock. So comparisons made in the browser were scored by the word-overlap
+  placeholder even with LUAR loaded. (The acceptance checks call the API directly with `luar`, so
+  the validated results are unaffected.) The web client now picks the calibrated profile; a test
+  pins it.
+- New `GET /v1/models/{profile}/rules`: the deployed profile's size and register rules. The
+  workspace now reads them instead of a hard-coded copy.
+- Compare in the workspace sends the two uploaded files to the real pipeline and opens the report.
+  Checked end to end in a browser with the deployed profile and synthetic files.
+- 609 tests and 9 browser tests pass.
+
+---
+
+## 2026-11-29: Phase 2 plan written (`TASKS.md`), W6 split with leakage guard
+- Phase 1 stands at 16½ of 21 tasks. Phase 2 adds what's happened since and what's next:
+  calibration coverage (W5 done, W6 email, the deferred rename), red team (X20), the case
+  workspace (F1–F9) and the local case-preparation agent (A1–A8), with the order to do them in.
+- The agent stays local (Qwen2.5-7B on this Mac, no paid API). It only proposes, code checks,
+  you approve, and it never sees message text by default. CLAUDE.md now says this agent is
+  in scope; the separate "ML Audit Lab" is still out.
+- W6 split: your choice (34/33/33), built: 290 / 287 / 290 authors. A new guard found 65 people
+  writing from two or more addresses (same display name) and keeps each in one split; every
+  project is spread over the splits. Earlier splits are unchanged (tested).
+
+---
+
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
+## 2026-11-29: Apache email count done (`docs/notes/W6.md`)
+- All 960 list-months are downloaded; the 16 that had failed were retried with 0 failures left.
+- 867 email writers have enough text (Enron gave 23). 340 of them have 100+ messages.
+- Proposed split, awaiting your decision before anything is scored: 34/33/33 by author, with a
+  guard so one person with two email addresses can't land in two splits.
+
+---
+
+## 2026-11-29: the workspace reads real files
+- "Add files" in the case workspace now sends each file to the local API, which returns counts only
+  (never text). The card shows the real accounts, message counts, date span, what was left out
+  and the file's SHA-256.
+- The API now reads WhatsApp, Discord, Telegram and email (.mbox/.eml) files as well as the two
+  plain chat formats, for both previews and comparisons. Email is read in memory and tested to
+  match reading the file from disk exactly.
+- 602 tests and 8 browser tests pass. Notes: `docs/notes/web-workspace-mock.md`.
+
+---
+
+## 2026-11-29: renamed to Ryuzaki
+- Every visible use of the old working name "TextStyle" now says Ryuzaki: README, CLAUDE.md, docs,
+  web UI, API title, infra names and the published pages.
+- Kept on purpose: internal package names (`textstyle_core`, `textstyle_eval`, `textstyle_api`),
+  `TEXTSTYLE_*` settings and the session cookie. The deployed profile is a pickle that refers to
+  `textstyle_core` modules, and run manifests record `textstyle-core` parser versions, so renaming
+  those would break the sealed-tested profile and the provenance of committed runs.
+- Planned for the next profile rebuild (your call): `docs/backlog/rename-identifiers.md`.
+
+---
+
+## 2026-11-29: frontend first, case workspace mock (`docs/notes/web-workspace-mock.md`)
+- Your direction: frontend first, agentic work later. First screen of the case workspace built as
+  a clickable mock on a synthetic case: a pool of evidence files, each saying what it can be used
+  for, and a question bar that checks the deployed size and register rules before Compare.
+- Three blind reviewers (visual, examiner usability, accessibility) looked at it in a real browser;
+  their fixes are in. Biggest one: the page no longer opens with two accounts pre-paired.
+- In the web app at `/mock/workspace` and as a private artifact. Playwright's Chromium installed
+  (your OK). X20 forgery generation still running in the background.
 
 ---
 

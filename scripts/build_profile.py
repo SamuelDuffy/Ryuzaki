@@ -1,6 +1,6 @@
 """Build the deployable "luar" model profile for the API (W3-F).
 
-    uv run python scripts/build_profile.py [--out data/models]
+    uv run python scripts/build_profile.py [--out data/models] [--with-candidate email_technical]
 
 For each register with a validated W3-A run it refits, through the SAME code path as the
 validation runs (textstyle_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
@@ -11,6 +11,11 @@ author-counted rule adopted by the owner 2026-11-26):
   email  Enron v2 train -> Enron v2 val calibration half    (W3-A run 6 LUAR-only)
   sms    Reddit train -> NUS SMS val calibration half       (W3-A run 5 LUAR-only)
   irc    Ubuntu train -> Ubuntu val (X11) calibration half (W3-A chat run, 2026-11-25)
+
+Declared-only variants (VARIANTS; W6 candidate, OPT-IN with --with-candidate <name>; the
+default build leaves them out and reproduces the deployed profile): email_technical = ASF
+train -> ASF val calibration half, reachable only when the examiner declares writing_register
+"email_technical"; it uses the email AI-gate thresholds and carries its own report labels.
 
 Each register also carries case-condition validation tables (textstyle_eval.case_validation:
 decision and misleading-LR rates per known x questioned size, from the reference run's eval
@@ -29,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import pickle
 from dataclasses import replace
@@ -36,6 +42,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from textstyle_eval.artifacts.compute import by_unit
 from textstyle_eval.artifacts.io import sha256_file, write_json
 from textstyle_eval.case_validation import condition_tables
 from textstyle_eval.fusion_run import fit_policy
@@ -94,6 +101,43 @@ BANDS: dict[str, list[dict[str, Any]]] = {
 }
 
 
+# Registers reachable ONLY when the examiner declares them (W6, candidate, not frozen): a
+# separate calibration population for a variant of a register-gate class. The register gate
+# cannot tell the variant from its parent, so automatic detection never selects it; the
+# variant also uses its parent's AI-gate thresholds (none were fitted on the variant).
+VARIANTS: dict[str, dict[str, Any]] = {
+    "email_technical": {
+        "variant_of": "email",
+        # re-run after the 2026-12-01 audit (unit-aware pairs and halves); the earlier
+        # fda8d9ec runs / fb143e7b reference are superseded (docs/notes/W6.md)
+        "train": "w6_asf_train-0e65b5ee-6a18eaf7",
+        "val": "w6_asf_val-6e34fec6-6a18eaf7",
+        # ", <n> authors" is appended from the reference run's fusion.json (and checked)
+        "population": "ASF technical mailing lists, val calibration half",
+        "reference": "w6_asf_luar_q5_slicemax_auth-423c2dd4",
+        # the build refuses the candidate unless this per-cell validation passes on the cells
+        # the route serves (_validation_passes)
+        "validation": "artifacts/analyses/w6_cells-d5791eae/report.json",
+        # OWNER DECISION 2026-12-02 (docs/notes/W6.md, "Second route"): require >= 10
+        # questioned messages on this route. Chosen AFTER the validation showed 10x5 failing,
+        # so it is post hoc there; the sealed test on the unused ASF test authors, judged on
+        # 10x10 and 25x25 only, is the evidence. Fewer questioned messages -> INCONCLUSIVE
+        # insufficient_questioned_text.
+        "require_min_questioned": 10,
+        # predeclared in docs/notes/W6.md; carried on every report this route produces
+        "labels": [
+            "Possible pretraining overlap: the technical-email calibration population (ASF "
+            "mailing lists) is public web text that the LUAR encoder may have seen in "
+            "pretraining, so its validation rates may be optimistic.",
+            "Technical-email calibration (declared by the examiner): fitted on software-project "
+            "mailing lists; for business email declare 'email' instead.",
+            "The AI-text gate on this route uses the business-email thresholds; they were not "
+            "measured on technical email.",
+        ],
+    },
+}
+
+
 def _size_range(fp: Any) -> dict[str, list[int]]:
     k = pd.concat([fp.cal_half, fp.eval_half])
     q = k.questioned_size.fillna(k.messages_per_side)
@@ -105,13 +149,30 @@ def _size_range(fp: Any) -> dict[str, list[int]]:
 
 def _check_reference(name: str, fp: Any, reference: str) -> None:
     ref = json.loads((RUNS / reference / "fusion.json").read_text())["thresholds"]
-    if abs(ref["support_log10_lr"] - fp.policy.support_log10_lr) > 1e-9:
+    if abs(ref["support_log10_lr"] - fp.policy.support_log10_lr) > 1e-9 or (
+        abs(ref["inconsistent_log10_lr"] - fp.policy.inconsistent_log10_lr) > 1e-9
+    ):
         raise SystemExit(f"{name}: refit thresholds differ from validated run {reference}")
+
+
+def _variant_population(name: str, v: dict[str, Any]) -> str:
+    """The population label with its calibration author count, read from the validated run."""
+    n = json.loads((RUNS / v["reference"] / "fusion.json").read_text())["calibration"][
+        "n_cal_authors"
+    ]
+    return f"{v['population']}, {int(n)} authors"
+
+
+def _check_variant_authors(name: str, fp: Any, population: str) -> None:
+    cal = by_unit(fp.cal_half)  # people (split units), not addresses
+    n = len(set(cal.author_a) | set(cal.author_b))
+    if not population.endswith(f", {n} authors"):
+        raise SystemExit(f"{name}: refit calibration half has {n} authors, label says otherwise")
 
 
 def _tables(fp: Any, reg: str, population: str, reference: str, min_q: int) -> Any:
     return condition_tables(
-        pd.read_parquet(RUNS / reference / "predictions.parquet"),
+        by_unit(pd.read_parquet(RUNS / reference / "predictions.parquet")),
         support_log10_lr=fp.policy.support_log10_lr,
         inconsistent_log10_lr=fp.policy.inconsistent_log10_lr,
         min_questioned_messages=min_q,
@@ -197,9 +258,35 @@ def topic_warning_tables(paths: list[Path]) -> dict[str, dict[str, Any]]:
     return out
 
 
+def _validation_passes(v: dict[str, Any]) -> bool:
+    """The candidate's per-cell validation, judged on the cells its route can serve. With no
+    questioned minimum this is the report's own verdict. With ``require_min_questioned`` the
+    report's rows are re-judged on the cells with at least that many questioned messages
+    (scripts/w6_cell_validation.verdict). That restriction is chosen after seeing the
+    validation, so it is a precondition only; the sealed test is the evidence (docs/notes/W6.md)."""
+    report = json.loads(Path(v["validation"]).read_text())
+    if v["require_min_questioned"] is None:
+        return report.get("passes") is True
+    spec = importlib.util.spec_from_file_location(
+        "w6_cell_validation", Path(__file__).with_name("w6_cell_validation.py")
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return bool(mod.verdict(report["cells"], int(v["require_min_questioned"]))["passes"])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("data/models"))
+    ap.add_argument(
+        "--with-candidate",
+        action="append",
+        default=[],
+        choices=sorted(VARIANTS),
+        help="include a declared-only candidate route (not frozen); default: none, which "
+        "reproduces the deployed profile byte for byte",
+    )
     a = ap.parse_args()
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
@@ -261,6 +348,50 @@ def main() -> None:
             "style_features": style.get(reg),
             "topic_warning": topic.get(reg),
             "bands": meta_bands,
+        }
+    for reg in sorted(set(a.with_candidate)):
+        v = VARIANTS[reg]
+        if not _validation_passes(v):
+            raise SystemExit(f"{reg}: per-cell validation {v['validation']} does not pass")
+        population = _variant_population(reg, v)
+        fp = fit_policy(
+            RUNS / v["train"], RUNS / v["val"], ["E2"], population=population, **POLICY_KW
+        )
+        _check_reference(reg, fp, v["reference"])
+        _check_variant_authors(reg, fp, population)
+        if v["require_min_questioned"] is not None:
+            fp = replace(
+                fp, policy=replace(fp.policy, min_questioned_messages=v["require_min_questioned"])
+            )
+        size_range = _size_range(fp)
+        tables = _tables(fp, reg, population, v["reference"], fp.policy.min_questioned_messages)
+        policies[reg] = {
+            "fitted": _strip(fp),
+            "size_range": size_range,
+            "case_validation": tables,
+            "style_features": None,  # no X16 table for this population
+            "topic_warning": None,  # no X18 table for this population
+            "bands": [],
+            "variant_of": v["variant_of"],
+            "labels": list(v["labels"]),
+        }
+        meta_regs[reg] = {
+            "train_run": v["train"],
+            "val_run": v["val"],
+            "validated_reference_run": v["reference"],
+            "population": population,
+            "support_log10_lr": fp.policy.support_log10_lr,
+            "inconsistent_log10_lr": fp.policy.inconsistent_log10_lr,
+            "min_questioned_messages": fp.policy.min_questioned_messages,
+            "require_min_questioned": v["require_min_questioned"],
+            "size_range": size_range,
+            "case_validation": tables,
+            "style_features": None,
+            "topic_warning": None,
+            "bands": [],
+            "variant_of": v["variant_of"],
+            "declared_only": True,
+            "labels": list(v["labels"]),
         }
     rg_report = REGISTER_GATE_REPORT
     ai_thr = AI_GATE_THRESHOLDS

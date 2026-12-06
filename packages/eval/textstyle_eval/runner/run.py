@@ -26,6 +26,7 @@ from textstyle_eval.artifacts.compute import (
     METRIC_DEFINITION_VERSION,
     PREDICTION_COLUMNS,
     PRIMARY,
+    UNIT_PREDICTION_COLUMNS,
     compute_all,
 )
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
@@ -112,6 +113,9 @@ def run_benchmark(
     train = [m for m in fit_built.messages if m.split == "train"]
     records = [r for r in pm.pairs if r.split == config.eval_split]
     salt = pm.manifest_hash
+    # split units (one person's several addresses): carried as unit_a/unit_b so counts,
+    # bootstrap and the fusion half split treat a person as one unit. None -> no columns.
+    units = sm.split_units or {}
 
     rows: list[dict[str, Any]] = []
     timings: dict[str, Any] = {}
@@ -143,6 +147,14 @@ def run_benchmark(
                     "raw_score": raw,
                     "score": oriented,
                     "score_semantics": cs.score_semantics,
+                    **(
+                        {
+                            "unit_a": hash_author(units.get(rec.author_a, rec.author_a), salt),
+                            "unit_b": hash_author(units.get(rec.author_b, rec.author_b), salt),
+                        }
+                        if units
+                        else {}
+                    ),
                 }
             )
         for enc in comp.caches:
@@ -157,7 +169,9 @@ def run_benchmark(
         }
 
     run_dir.mkdir(parents=True)
-    preds = pd.DataFrame(rows, columns=list(PREDICTION_COLUMNS))
+    preds = pd.DataFrame(
+        rows, columns=list(UNIT_PREDICTION_COLUMNS if units else PREDICTION_COLUMNS)
+    )
     preds_path = run_dir / "predictions.parquet"
     preds.to_parquet(preds_path, index=False)
     pred_hash = sha256_file(preds_path)

@@ -2,7 +2,7 @@
 dataset: asf_mailing_lists
 source: data/raw/asf_lists        # <list@domain>/<YYYY-MM>.mbox from scripts/fetch_asf_lists.py
 source_rights_decision_id: asf_mailing_lists-approved-2026-11-26
-dataset_version: ponymail-2017-01..2018-12+adapter-1
+dataset_version: ponymail-2015-01..2019-12+adapter-1  # dev@ + user lists, 16 lists (widened 2026-11-26)
 seed: 13
 audit:
   min_messages: 40
