@@ -1,0 +1,160 @@
+X23 authorship verification experiments
+
+The original validation authors were split into X23 development and confirmation
+by a fixed author hash. Cross-half pairs were dropped. Fitted models used 4,041
+pairs from 348 development authors. The VAL confirmation half contained 3,866
+pairs from 326 authors across all evaluated cells. The reported primary metric
+is TPR at an oracle FPR of at most 5%, expressed below as a percentage.
+
+Primary VAL confirmation                    SMS      IRC     Email    Forum
+Known / questioned messages                25/10    25/10    25/5     25/5
+Pairs                                         79      252      43      141
+Authors                                       25      171      19      101
+LUAR cosine                                 84.0     81.3      --     81.5
+First ablation HDV logistic                  94.0     73.7      --     90.1
+First ablation HDV boosted                   84.0     63.7      --     82.7
+Full HDV logistic                            94.0     70.8      --     93.8
+Full HDV boosted                             86.0     76.6      --     84.0
+ModernBERT joined at 512 tokens               66.0     54.4      --     56.8
+Multilingual style embeddings, mean          32.0     33.3      --     59.3
+StyleDistance embeddings, mean               66.0     25.1      --     69.1
+StyleDistance random-effects PLDA             68.0     46.2      --     45.7
+Learned message-set encoder                  74.0     50.9      --     54.3
+50/50 LUAR and learned set encoder            86.0     69.6      --     71.6
+
+The full logistic model added ModernBERT and multilingual embedding features to
+the first ablation's StyleDistance distribution features, LUAR, and PLDA.
+The full logistic paired 95% interval versus LUAR was [-7.0, +27.4] percentage
+points on forum and [-16.4, +25.1] on IRC. The first-ablation logistic intervals
+were [-8.2, +28.0] on forum and [-12.9, +19.9] on IRC. SMS had a +10.0-point
+estimate and 818/1,000 estimable bootstrap draws, below the 95% requirement.
+Email had five same-conversation negatives, below the metric's requirements.
+Forum used same-topic negatives. SMS and IRC used length-matched negatives
+because the data lacks topic labels. StyleDistance mean's interval on IRC was
+[-76.6, -6.4] points, a nominal exploratory decline. Full per-cell and per-arm
+results, including ROC-AUC and negative findings, are in the run reports.
+
+No universal replacement was established. The full HDV logistic model had the
+strongest forum point estimate and lost ground on IRC. The standalone
+checkpoints trailed LUAR on these short-message configurations. These results
+apply to the evaluated pooling and token limits. The familiar validation
+corpora, multiple arms, and nominal paired intervals limit inference.
+
+Additional author-disjoint confirmation
+
+The frozen first-ablation HDV logistic model scored original TRAIN authors
+outside both X23 validation halves. The model, feature checkpoint, pair cells,
+and populations were fixed before scoring. LUAR cache reproduction returned
+zero misses and zero score error on all 3,165 pairs.
+
+Primary cell           Authors  Pairs  LUAR TPR  HDV TPR  Difference (95% CI)
+Forum 25/5, same topic     935  1,617     82.40    89.59  +7.18 [+2.01, +18.43]
+IRC 25/10, length matched  774  1,548     87.86    88.37  +0.52 [-5.43,  +8.53]
+
+The forum gain replicated on these X23-held-out authors. The original IRC
+decline did not replicate, and the IRC interval allows both gain and loss.
+The comparison uses an oracle 5% FPR operating point on each population.
+LUAR and HDV ROC-AUC were .9623 and .9800 on forum, and .9762 and .9796 on IRC.
+The cohorts are from existing corpora, with possible Reddit pretraining
+overlap. The two selected cells provide evidence for this forum setting,
+with no additional SMS, email, or deployable-threshold estimate.
+
+The learned set model is a small prototype trained on same-genre negatives.
+A follow-up design would train on topic or conversation labels, use cross-topic
+positives, and select genre-conditioned heads by development-author
+cross-validation. This design was outside the X23 experiment.
+
+Read-only diagnostics
+
+The saved logistic coefficients, class-conditional feature summaries, per-size
+TPR and ROC-AUC changes, and token-length aggregates are in
+docs/notes/X23-diagnostics.json. Reconstructed scores match the saved scores
+within 5e-16 in both runs. The first-ablation standardized coefficients are
++2.09 for LUAR, +2.09 for PLDA, +1.80 for LUAR times the StyleDistance centroid
+cosine, and -1.50 for the log minimum collection size. The full model's largest
+coefficients are +1.72 for PLDA, +1.61 for LUAR, +1.46 for that StyleDistance
+interaction, and +0.90 for LUAR times ModernBERT. The full model duplicates
+both log-size columns in its multilingual distribution block, changing their
+effective regularization. PLDA's large coefficient alongside its weak standalone
+TPR is consistent with complementary information. Coefficient magnitude alone
+does not establish incremental value.
+
+IRC's full logistic TPR fell 10.5 points at 25/10 while ROC-AUC rose .0142.
+At other IRC sizes, TPR differences ranged from +0.6 to +6.4 points. The
+observed IRC decline is specific to low-FPR ordering and the 25/10 cell.
+The primary same-author minus hard-negative mean gap in common development
+standard deviations was 1.10 for LUAR and .13 for PLDA on IRC confirmation,
+and 1.26 and .64 respectively on forum confirmation.
+
+Primary confirmation truncation counts include repeats across pairs and count
+joined collection sides for ModernBERT and individual message uses for the
+other two encoders. Token lengths include special tokens.
+
+Encoder                         SMS         IRC        Email        Forum
+ModernBERT / 512 tokens          13/158      48/504     51/86        151/282
+StyleDistance / 128 tokens        6/2765      0/8820   155/1290       380/4230
+Multilingual / 128 tokens         2/2765      3/8820   145/1290       433/4230
+
+The local model cards and pooling configs confirm attention-masked mean token
+pooling. X23 also normalizes individual embeddings. The released ModernBERT
+evaluation used native fanfiction documents and 4,096 tokens with right padding
+to that length. StyleDistance and multilingual release configurations allow
+512 tokens, and X23 compares message-embedding centroids and distributions.
+The negligible IRC message clipping makes that cap an unlikely explanation for
+the IRC regression. ModernBERT clipping was material on forum and email.
+The checkpoint screen measures the X23 configurations only.
+
+Pinned release documentation
+  https://huggingface.co/peterkirby/modernbert-large-pan2020-authorship-verification/tree/171ec8a0285f8ae6b49ccfe1501920315458f3fa
+  https://huggingface.co/StyleDistance/styledistance/tree/b7df5f0b0480773c097ba3121d83ca32b71015ca
+  https://huggingface.co/Blablablab/multilingual-style-representation/tree/b0147bbf450424fe72c8525fcc02e2e39e3a4024
+
+STEB provides broad external context across 40 models and 96 datasets. Its
+authorship results and discussion of preprocessing support evaluating encoder
+granularity and domain match separately from style-attribute aggregates.
+  https://arxiv.org/html/2606.31741v1
+
+Future population feasibility
+
+The eight local ConvoKit subreddits have two later-quarter options. Removing
+all 1,336 original split accounts leaves 1,101 accounts with at least 40
+distinct utterance IDs in 2018 Q2 and 1,207 in Q3. Requiring no appearance in
+the selected subreddits' original Q1 metadata leaves 421 and 724 respectively.
+These are upper bounds before the token minimum, text and deduplication audit,
+and pair and stratum checks. The metadata scan used account IDs, timestamps,
+and utterance IDs. It built no cohorts or scores. A local later-quarter result
+remains limited by the ConvoKit rights decision and possible LUAR/STAR
+pretraining overlap. See docs/notes/X23-cohort-metadata.json and
+docs/dataset_cards/convokit_subreddit.md.
+
+The locally approved Blog Authorship Corpus archive has 19,320 bloggers and no
+matching run in the inspected project registry. Its conditions restrict use to
+noncommercial research and aggregate reporting. STAR was trained on part of it.
+Long-form public blog posts would test domain transfer instead of covering
+short-message behavior. See docs/dataset_cards/blog_authorship_corpus.md.
+
+The follow-up design is in experiments/x23/follow-up-proposal.txt. Its
+development experiment is summarized in docs/notes/X25.txt.
+
+Artifacts and reproduction
+
+  artifacts/runs/x23_architecture_ablation-ea69d847/
+  artifacts/runs/x23_full-f70aec10/
+  artifacts/runs/x23_additional_confirmation-7b4cc0db/
+
+Each X23 run stores checksums, pair predictions, a report, and its protocol
+(embedded in the report for additional confirmation). The format is specific to
+X23. See experiments/x23/README.txt for preparation, pinned local encoders,
+fitting, confirmation, and verification commands. Run
+`.venv/bin/python experiments/x23/verify.py <run-directory>` to verify
+checksums, basic population separation, and point metrics. The two VAL reports
+passed verification across 147 and 189 cell/arm metric pairs, respectively.
+Pair-level predictions, embeddings, raw messages, and fitted checkpoints are
+gitignored local files. Verification uses the saved predictions and, for
+additional confirmation, the original TRAIN predictions. Additional
+confirmation also passed author separation and point-metric checks. All work
+used existing sources and local compute. The evaluation covered original VAL
+and TRAIN populations, with the project's sealed TEST reserved.
+
+  .venv/bin/python experiments/x23/diagnose.py docs/notes/X23-diagnostics.json
+  .venv/bin/python experiments/x23/cohort_metadata.py docs/notes/X23-cohort-metadata.json

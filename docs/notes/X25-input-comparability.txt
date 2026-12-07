@@ -1,0 +1,161 @@
+Input budget and baseline audit
+
+LUAR-MUD
+
+The pinned model uses six RoBERTa layers with 514 position embeddings and
+padding ID 1. Its tokenizer allows 512 tokens including special tokens.
+The original training setup used 32 BPE tokens per document and 1–16
+documents per episode. The cached release README illustrates inference
+with 32 tokens and separately demonstrates a 512-token synthetic batch.
+The stock project adapter supports both lengths. The 128- and 512-token
+configurations extend the original training input budget. A search of
+project experiments found no prior measured 32-vs-128 or 32-vs-512
+comparison on the same Ryuzaki corpus.
+
+The pinned LUAR and StyleDistance tokenizers produced identical token-ID
+sequences for every distinct message used by the completed X25c study.
+In Q2, 9,552 of 21,263 distinct messages (44.9%) exceeded 32 tokens, and
+1,374 (6.46%) exceeded 128. In Q3, 7,305 of 16,426 (44.5%) exceeded 32.
+Only 200 of 3,234 Q2 collections and 154 of 2,496 Q3 collections had every
+message at 32 tokens or fewer. The context budget was a material difference
+between LUAR32 and the StyleDistance features in the frozen fusion heads.
+
+With four CPU threads, synthetic batches of eight 16-document episodes
+took median 0.275 s at 32 tokens, 1.066 s at 128, and 4.824 s at 512.
+Applied to the distinct X25c collection document occurrences, this is
+approximately 11 minutes for LUAR128 and 49 minutes for LUAR512 across
+all three Q2/Q3 cells, before caching effects. These are extrapolations
+from fixed-padding timings. The retrospective control uses primary 25/5
+only. No corpus-wide 512 evaluation was run.
+
+The current cache key uses encoder name, revision and message contents.
+It does not include the configurable token cap. LUAR128 therefore uses
+its own cap-aware namespace and recomputes its collection vectors while
+keeping original LUAR32, X23, and X25 scores untouched. A shorter
+StyleDistance control could reuse vectors only for texts whose inputs are
+unchanged. Its longer texts would require fresh encoding. Feeding
+different LUAR values into the frozen X23 head would alter its inputs and
+does not implement the baseline-only control.
+
+  docs/references/luar.md
+  packages/core/textstyle_core/encoders/luar.py
+  https://huggingface.co/rrivera1849/LUAR-MUD
+
+Retrospective LUAR128 control
+
+X25d kept the completed Q2/Q3 25/5 pair populations and all prior scores.
+LUAR128 changed only the per-document token cap. Its Q2 cutoff was
+0.7648646831512452 and accepted 17/352 Q2 negatives. The widened cap and
+unchanged episode policy were applied locally with a separate vector cache.
+
+Q3 model  Oracle TPR at 5% FPR   Actual TPR at Q2 cutoff  Actual FPR
+LUAR32                   88.27%           150/179 83.80%   11/275 4.00%
+LUAR128                  93.30%           167/179 93.30%   14/275 5.09%
+Frozen X23               93.30%           163/179 91.06%    9/275 3.27%
+Frozen X25               96.09%           167/179 93.30%    9/275 3.27%
+
+Paired differences in percentage points (author-grouped 97.5% intervals)
+
+Comparison        Oracle TPR                  Fixed TPR           Fixed FPR
+128 minus 32      +5.03 [-1.16,+33.51]   +9.50 [+4.79,+15.12]  +1.09 [-2.87,+5.79]
+X23 minus 128      0.00 [-11.30,+8.99]   -2.23 [-6.45, +1.72]  -1.82 [-8.30,+3.14]
+
+The matched context cap brought the LUAR baseline to the same oracle
+TPR as X23. The wider LUAR cap accepted four additional positives and
+five additional negatives at their Q2-derived thresholds. Its Q3
+5.09% measured FPR exceeded the 5% target. Their paired fixed-threshold
+differences remain uncertain. The X25 point estimates are descriptive.
+The comparison uses previously seen Q3 results and does not supply a
+new independent confirmation. LUAR128 is supported by the checkpoint,
+whose original training geometry used 32 tokens per document.
+
+  artifacts/runs/x25d_q2_context_threshold-a6ca1ed3/
+  artifacts/runs/x25d_luar_context_control-a6ca1ed3/
+  .venv/bin/python -m experiments.x25.luar_context verify
+
+STAR
+
+The official model card specifies the roberta-large tokenizer and
+RobertaModel.pooler_output. The local pinned STAR weight file matched
+SHA256 5fa20a4f7f3117ca90d8e91bb439053a15ae46a99d1b500483244cc176ca36e8.
+It has 392 tensors, including the RoBERTa pooler weight and bias. The
+weight standard deviation is .0199736 and the bias is exactly zero,
+consistent with the untouched default initialization identified in the
+earlier repo audit. The checkpoint contains no separate projection weight
+for the masked mean followed by Linear(1024, 1024) in the authors' code.
+
+An offline synthetic test loaded the cached RoBERTa tokenizer at its
+512-token limit and the checkpoint's stock pooler without missing
+parameters. The result matched dense-plus-tanh of the first token, and
+differed from the masked mean. This provides a locally runnable,
+card-faithful baseline. The existing project adapter, which reports masked
+mean, remains a separate STAR-backbone variant. Neither reconstructs the
+training projection from the published checkpoint. No STAR corpus scores
+or historical artifacts were changed.
+
+  https://huggingface.co/AIDA-UPM/star
+  https://github.com/jahuerta92/star/blob/main/model.py
+  packages/core/textstyle_core/encoders/star.py
+
+ASF metadata feasibility
+
+The 960 available mbox files cover 16 listed Apache dev/user archives
+from 2015–2019. Eight prior ASF run manifests mapped to the same 867-address
+split, containing 133 grouped addresses. The metadata filter also excluded
+known Enron split addresses for 990 prior address exclusions total, and
+excluded 366 more senders connected through observed full display names.
+
+Under the earlier threshold of at least 40 distinct header Message-IDs,
+207 addresses from 206 observed alias units survived. The original
+25/25-then-subset protocol had at most 50 possible positive senders,
+with only one cross-project. Direct 25+5 had 205 senders with possible
+positives under free reordering, comprising 194 same-project and 32
+cross-project cases with overlap between these categories. There were
+7,050 potential ordered same-project negative combinations across all
+eight projects. Neither geometry had potential negatives drawn from a
+single list thread. These were header-only counts. Exclusions did not
+decode message bodies, including the original sealed TEST population.
+
+  docs/notes/X25-ASF-header-audit.json
+  .venv/bin/python -m experiments.x25.asf_header_audit docs/notes/X25-ASF-header-audit.json
+
+ASF chronological collection audit
+
+The fixed direct 25+5 geometry lowered the header requirement to 30
+distinct Message-IDs. It admitted 545 addresses and 539 observed alias
+units. The body pass admitted only these addresses. The original ASF
+importer rejected 1,029 records, and the subsequent filters removed
+4,409 code-or-log records and 466 repeated source Message-IDs. The fixed
+source audit removed 495 exact and 424 near duplicates. After requiring
+30 clean messages, 296 addresses and 293 alias units remained, with
+10,153 messages associated with the 296 eligible addresses.
+
+The deterministic one-address selection per alias unit and chronological
+25+5 selection yielded 220 same-project positives, 72 mixed positives with
+an overlapping project, and one disjoint cross-project positive. The
+single-project collections permit 9,345 ordered distinct-alias negative
+combinations across eight projects, with repeated authors and sides.
+These are possible comparisons, with no calibration or confirmation
+split chosen. Project is a topic proxy. The earlier header scan found
+zero eligible within-list single-thread comparisons under either geometry.
+
+The median clean message had 52 whitespace words (95th percentile 237).
+The median known and questioned collections had 1,829 and 310 words.
+The selected UTC Date headers run from 2014-12-31 23:14 to 2019-12-26
+12:29, in the approved 2015–2019 archive files. The longer messages make
+this a technical-email transfer population. Only one selected positive
+crosses disjoint projects, so the fixed selection cannot support a
+separate cross-project estimate.
+
+The first body command stopped because the existing importer requires a
+config argument. The retry passed config=None to use the same defaults
+and kept the frozen membership and protocol. The aggregate report and
+private manifest hashes, 25+5 geometry, unique message IDs, one selection
+per unit, prior-address exclusions, and topic counts were verified.
+Bodies from the original sealed population were skipped while streaming
+the archive. No ASF scores or thresholds were generated.
+
+  docs/notes/X25-ASF-fresh-audit.json
+  experiments/x25/asf_fresh_protocol.json
+  .venv/bin/python -m experiments.x25.asf_fresh metadata
+  .venv/bin/python -m experiments.x25.asf_fresh audit

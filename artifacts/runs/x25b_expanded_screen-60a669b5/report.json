@@ -1,0 +1,3130 @@
+{
+ "development_cross_fold_pairs_dropped": 140,
+ "expanded_freeze": {
+  "frozen_at": "2026-12-06T04:41:48.874201+00:00",
+  "protocol_sha256": {
+   "protocol-expanded.json": "77db561365ec73fde2c02ea2326d4abe645eb1978d80dd67252d5237689a9e52",
+   "protocol.json": "f90374a5b3ec0898eac1b5651ef15b348c234f74ebaad22f8af6a87357f40f50"
+  }
+ },
+ "expanded_protocol": {
+  "author_folds": "Use the original X25 author folds. Generate pairs within each fold independently. Keep original same-fold positives and all original same-fold email rows. Replace original SMS, IRC, and forum negatives during development with within-fold hard negatives from their positive collection caches. Keep original X23 confirmation unchanged and seen exploratory.",
+  "chat_and_sms": "Match the character count of the A collection to B's original symmetric parent within the original 15% tolerance. Use the existing truncated B collection for an asymmetric cell after confirming it is a subset of its own symmetric parent.",
+  "duplicate_control": "Use collections from the project's original globally audited sources, require distinct message IDs per pair and check cross-side eligible exact text fingerprints against the dataset audit rule. Where person linkage units exist, require distinct units.",
+  "email": "Retain original same-conversation strata. This cached recombination phase makes no new email negatives without source conversation and split-unit provenance.",
+  "embeddings": "Use existing LUAR cache cosine and pinned ModernBERT, StyleDistance and multilingual embeddings only. No missing vectors may be regenerated. PLDA remains nested using only the fold's fitting authors.",
+  "forum": "Require single matching subreddit across both actual collections. Derive message subreddit from ConvoKit source utterance IDs and enclosing corpus names, using only development message IDs and metadata.",
+  "id": "X25b-v1",
+  "inherits": "protocol.json, except for regenerating development negative pairs before the same screen.",
+  "negative_sampling": "For each distinct ordered A collection within a genre, fold, and size cell, deterministically select up to ten distinct unrelated B authors from other same-fold positives at the matching cell. Select in seeded hash order. Do not repeat a collection combination, including mirrored equal-size pairs. Require disjoint underlying message IDs.",
+  "uncertainty": "Pair inflation improves FPR resolution but does not add author groups. Report distinct authors, negative pair counts, per-fold metrics and exploratory paired author-grouped 95% intervals. Use the original X25 route heuristic and fixed grid."
+ },
+ "feature_sets": {
+  "centroid": [
+   "luar",
+   "style_centroid_cosine",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size"
+  ],
+  "distribution": [
+   "style_centroid_cosine",
+   "style_cross_message_cosine_mean",
+   "style_within_collection_cosine_sum",
+   "style_within_collection_cosine_absolute_difference",
+   "style_negative_centroid_squared_distance",
+   "style_negative_polynomial_kernel_mmd",
+   "style_negative_uncertainty_scaled_centroid_distance",
+   "style_negative_standard_deviation_squared_distance",
+   "style_cross_message_cosine_q10",
+   "style_cross_message_cosine_q50",
+   "style_cross_message_cosine_q90",
+   "style_matching_coverage_q10",
+   "style_matching_coverage_q50",
+   "style_matching_coverage_q90",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size",
+   "luar",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "multilingual_cross_message_cosine_mean",
+   "multilingual_within_collection_cosine_sum",
+   "multilingual_within_collection_cosine_absolute_difference",
+   "multilingual_negative_centroid_squared_distance",
+   "multilingual_negative_polynomial_kernel_mmd",
+   "multilingual_negative_uncertainty_scaled_centroid_distance",
+   "multilingual_negative_standard_deviation_squared_distance",
+   "multilingual_cross_message_cosine_q10",
+   "multilingual_cross_message_cosine_q50",
+   "multilingual_cross_message_cosine_q90",
+   "multilingual_matching_coverage_q10",
+   "multilingual_matching_coverage_q50",
+   "multilingual_matching_coverage_q90"
+  ],
+  "distribution_plda": [
+   "style_centroid_cosine",
+   "style_cross_message_cosine_mean",
+   "style_within_collection_cosine_sum",
+   "style_within_collection_cosine_absolute_difference",
+   "style_negative_centroid_squared_distance",
+   "style_negative_polynomial_kernel_mmd",
+   "style_negative_uncertainty_scaled_centroid_distance",
+   "style_negative_standard_deviation_squared_distance",
+   "style_cross_message_cosine_q10",
+   "style_cross_message_cosine_q50",
+   "style_cross_message_cosine_q90",
+   "style_matching_coverage_q10",
+   "style_matching_coverage_q50",
+   "style_matching_coverage_q90",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size",
+   "luar",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "multilingual_cross_message_cosine_mean",
+   "multilingual_within_collection_cosine_sum",
+   "multilingual_within_collection_cosine_absolute_difference",
+   "multilingual_negative_centroid_squared_distance",
+   "multilingual_negative_polynomial_kernel_mmd",
+   "multilingual_negative_uncertainty_scaled_centroid_distance",
+   "multilingual_negative_standard_deviation_squared_distance",
+   "multilingual_cross_message_cosine_q10",
+   "multilingual_cross_message_cosine_q50",
+   "multilingual_cross_message_cosine_q90",
+   "multilingual_matching_coverage_q10",
+   "multilingual_matching_coverage_q50",
+   "multilingual_matching_coverage_q90",
+   "plda"
+  ]
+ },
+ "fold_counts": [
+  {
+   "fit_authors": 224,
+   "fit_pairs": 8958,
+   "held_out_authors": 124,
+   "held_out_pairs": 4770
+  },
+  {
+   "fit_authors": 232,
+   "fit_pairs": 9045,
+   "held_out_authors": 116,
+   "held_out_pairs": 4683
+  },
+  {
+   "fit_authors": 240,
+   "fit_pairs": 9453,
+   "held_out_authors": 108,
+   "held_out_pairs": 4275
+  }
+ ],
+ "fold_metrics": [
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "authors": 9,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.994,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9973333333333333,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.998,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.998,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9986666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.998,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9986666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.998,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.998,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/centroid/0.01": {
+     "auc": 0.988,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9826666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/centroid/1": {
+     "auc": 0.9826666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9906666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9866666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.85
+    },
+    "global/distribution/1": {
+     "auc": 0.9900000000000001,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.85
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9906666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9846666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.85
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9846666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "luar": {
+     "auc": 0.9786666666666667,
+     "authors": 20,
+     "negatives": 75,
+     "pairs": 95,
+     "status": "ok",
+     "tpr": 0.9
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9700787986916444,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.7894736842105263
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9702088908712458,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8026315789473685
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9697442759440975,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.7894736842105263
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9709336901575973,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.868421052631579
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9730337496283081,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.868421052631579
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9733682723758549,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.868421052631579
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.971008028545941,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.868421052631579
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9736470413321439,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.881578947368421
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.974204579244722,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8947368421052632
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9699672911091287,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.7763157894736842
+    },
+    "global/centroid/0.1": {
+     "auc": 0.968164585191793,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.7763157894736842
+    },
+    "global/centroid/1": {
+     "auc": 0.9679601546238478,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.7631578947368421
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9668450787986917,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8552631578947368
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9677557240559025,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8421052631578947
+    },
+    "global/distribution/1": {
+     "auc": 0.9683132619684806,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8552631578947368
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9668264942016057,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8552631578947368
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9673840321141838,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8421052631578947
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9673654475170979,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.8157894736842105
+    },
+    "luar": {
+     "auc": 0.9659344335414808,
+     "authors": 76,
+     "negatives": 708,
+     "pairs": 784,
+     "status": "ok",
+     "tpr": 0.75
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.978021978021978,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9835164835164835,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.989010989010989,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9945054945054945,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9945054945054945,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9945054945054945,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9945054945054945,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.989010989010989,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.978021978021978,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": 0.967032967032967,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9615384615384616,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": 0.9615384615384616,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9725274725274725,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": 0.978021978021978,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": 0.978021978021978,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.967032967032967,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9725274725274725,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.978021978021978,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": 0.9560439560439561,
+     "authors": 7,
+     "negatives": 13,
+     "pairs": 27,
+     "status": "insufficient",
+     "tpr": null
+    }
+   }
+  },
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "authors": 6,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9932935916542474,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.992548435171386,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9910581222056632,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9873323397913563,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8181818181818182
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9940387481371088,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9947839046199702,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.988822652757079,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8636363636363636
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9940387481371088,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9888226527570789,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9090909090909091
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9903129657228017,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8636363636363636
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9895678092399405,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8636363636363636
+    },
+    "global/centroid/1": {
+     "auc": 0.9895678092399405,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8636363636363636
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9865871833084947,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9910581222056631,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution/1": {
+     "auc": 0.9932935916542474,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9865871833084947,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9873323397913563,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9865871833084948,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.9545454545454546
+    },
+    "luar": {
+     "auc": 0.9873323397913563,
+     "authors": 21,
+     "negatives": 61,
+     "pairs": 83,
+     "status": "ok",
+     "tpr": 0.8636363636363636
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9709564860426929,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8428571428571429
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9708743842364532,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8428571428571429
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9714901477832513,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8285714285714286
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9783045977011494,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9142857142857143
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9783045977011494,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9142857142857143
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9792282430213465,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9142857142857143
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.978407224958949,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9785919540229885,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9142857142857143
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9774425287356321,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/centroid/0.01": {
+     "auc": 0.967159277504105,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8285714285714286
+    },
+    "global/centroid/0.1": {
+     "auc": 0.964367816091954,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.7857142857142857
+    },
+    "global/centroid/1": {
+     "auc": 0.9649630541871921,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.7857142857142857
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9759031198686371,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8857142857142857
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9741789819376026,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8857142857142857
+    },
+    "global/distribution/1": {
+     "auc": 0.9748563218390804,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9756773399014778,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8857142857142857
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9735837438423645,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8857142857142857
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9738300492610837,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.8857142857142857
+    },
+    "luar": {
+     "auc": 0.9638752052545155,
+     "authors": 70,
+     "negatives": 696,
+     "pairs": 766,
+     "status": "ok",
+     "tpr": 0.7714285714285715
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9982638888888888,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9982638888888888,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9982638888888888,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9965277777777778,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 0.9444444444444444
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9947916666666667,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 0.9444444444444444
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9913194444444444,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 0.9444444444444444
+    },
+    "global/centroid/1": {
+     "auc": 0.9930555555555556,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 0.9444444444444444
+    },
+    "global/distribution/0.01": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution/0.1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution/1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 1.0,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9982638888888888,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "luar": {
+     "auc": 0.9861111111111112,
+     "authors": 9,
+     "negatives": 32,
+     "pairs": 50,
+     "status": "ok",
+     "tpr": 0.9444444444444444
+    }
+   }
+  },
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "authors": 4,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9905405405405405,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9891891891891892,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.85
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9864864864864865,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.85
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9851351351351352,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.9
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9837837837837838,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9817567567567568,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9871621621621622,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9844594594594595,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9817567567567568,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9925675675675676,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9925675675675676,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/centroid/1": {
+     "auc": 0.9925675675675676,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 1.0
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9831081081081081,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9851351351351352,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/distribution/1": {
+     "auc": 0.9898648648648649,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9851351351351351,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9918918918918919,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9885135135135136,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 0.95
+    },
+    "luar": {
+     "auc": 0.9925675675675676,
+     "authors": 20,
+     "negatives": 74,
+     "pairs": 94,
+     "status": "ok",
+     "tpr": 1.0
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.975643799288157,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9758066392165075,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.975760113522693,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9785749179984647,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8840579710144928
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9797380603438249,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9802265801288763,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9788540721613512,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8840579710144928
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.980994254076814,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8840579710144928
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9822969735036174,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8985507246376812
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9751552795031057,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.855072463768116
+    },
+    "global/centroid/0.1": {
+     "auc": 0.974736548258776,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8695652173913043
+    },
+    "global/centroid/1": {
+     "auc": 0.9747132854118687,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8695652173913043
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9783655523763,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8405797101449275
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9778770325912486,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.855072463768116
+    },
+    "global/distribution/1": {
+     "auc": 0.9781561867541351,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8695652173913043
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9785981808453719,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8405797101449275
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9783888152232071,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8695652173913043
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9783888152232071,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8695652173913043
+    },
+    "luar": {
+     "auc": 0.9734570916788797,
+     "authors": 69,
+     "negatives": 623,
+     "pairs": 692,
+     "status": "ok",
+     "tpr": 0.8840579710144928
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9739583333333334,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.984375,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.984375,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9791666666666667,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9791666666666667,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9791666666666667,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9739583333333333,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.96875,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9583333333333333,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9739583333333333,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9635416666666666,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": 0.9635416666666666,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9635416666666666,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": 0.953125,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": 0.9635416666666666,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9583333333333333,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9635416666666666,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9583333333333333,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": 0.953125,
+     "authors": 6,
+     "negatives": 16,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    }
+   }
+  }
+ ],
+ "generated_negatives": {
+  "forum": 1448,
+  "irc": 9921,
+  "sms": 396
+ },
+ "macro_routed_gains": {
+  "genre_interaction/centroid/0.01": 0.020899168210381014,
+  "genre_interaction/centroid/0.1": 0.02309215066652137,
+  "genre_interaction/centroid/1": 0.01851821582942864,
+  "genre_interaction/distribution/0.01": 0.043546365914786965,
+  "genre_interaction/distribution/0.1": 0.07702243091259107,
+  "genre_interaction/distribution/1": 0.07702243091259107,
+  "genre_interaction/distribution_plda/0.01": 0.04949874686716792,
+  "genre_interaction/distribution_plda/0.1": 0.07679995443153335,
+  "genre_interaction/distribution_plda/1": 0.06387592829240424,
+  "global/centroid/0.01": 0.025745523228360746,
+  "global/centroid/0.1": 0.0,
+  "global/centroid/1": 0.0,
+  "global/distribution/0.01": 0.03616328370332944,
+  "global/distribution/0.1": 0.035628184426811385,
+  "global/distribution/1": 0.0426175782011022,
+  "global/distribution_plda/0.01": 0.03616328370332944,
+  "global/distribution_plda/0.1": 0.03804364336400945,
+  "global/distribution_plda/1": 0.034415254209304524
+ },
+ "program_sha256": "4909b2ff9eced84a5114cae09f30e91fec7d75d7336e7de3941b3aed95b587d4",
+ "protocol": {
+  "cv": {
+   "C": [
+    0.01,
+    0.1,
+    1.0
+   ],
+   "class_weight": "balanced",
+   "family": [
+    "global",
+    "genre_interaction"
+   ],
+   "features": [
+    "centroid",
+    "distribution",
+    "distribution_plda"
+   ],
+   "folds": 3,
+   "fpr": 0.05,
+   "maximum_fold_tpr_loss": 0.05,
+   "maximum_iterations": 2000,
+   "minimum_mean_tpr_gain": 0.01,
+   "minimum_valid_folds_per_genre": 2
+  },
+  "development": "Original X23 development authors only. Author folds are SHA256(X25-v1/genre/pseudonymous-author) modulo three. Use only pairs within the same inner author fold, excluding cross-fold pairs in both fitting and validation.",
+  "features": "Use only pinned X23 pretrained embedding caches and raw LUAR. Centroid includes fixed expert interactions and log sizes also used in full distribution. Deduplicate shared log sizes. Refit PLDA inside each fold on inner-training authors only and again on all development authors after selection. No learned set encoder. Scale features on inner training data before genre interactions; use regularized logistic and genre intercepts.",
+  "id": "X25-v1",
+  "local_forum_calibration": {
+   "exclude_accounts_observed_before": "2018-04-01",
+   "exclude_accounts_observed_from": "2018-01-01",
+   "from": "2018-04-01",
+   "to": "2018-07-01"
+  },
+  "local_forum_pair_cells": {
+   "primary": [
+    25,
+    5
+   ],
+   "secondary": [
+    [
+     10,
+     5
+    ],
+    [
+     25,
+     25
+    ]
+   ]
+  },
+  "local_forum_prospective_confirmation": {
+   "exclude_accounts_observed_before": "2018-07-01",
+   "exclude_accounts_observed_from": "2018-01-01",
+   "from": "2018-07-01",
+   "to": "2018-10-01"
+  },
+  "local_forum_strata": [
+   "positive_same_topic",
+   "positive_cross_topic",
+   "negative_same_topic"
+  ],
+  "metric_and_selection": "Compute each genre's primary TPR at FPR <= .05 per held-out fold and average the estimable paired differences. A candidate is routed only for a genre with at least two estimable folds, at least .01 mean gain, and no estimable fold below -.05. Otherwise use LUAR. Pick the candidate by mean routed gain across the estimable genres (fallbacks contribute zero). Break ties by fewer features, global before genre interaction, then smaller C. Missing cells remain explicit and do not qualify as passes.",
+  "negative_strata": {
+   "email": "negative_same_conversation",
+   "forum": "negative_same_topic",
+   "irc": "negative_length_matched",
+   "sms": "negative_length_matched"
+  },
+  "primary_cells": {
+   "email": [
+    25,
+    5
+   ],
+   "forum": [
+    25,
+    5
+   ],
+   "irc": [
+    25,
+    10
+   ],
+   "sms": [
+    25,
+    10
+   ]
+  },
+  "purpose": "Diagnose and reduce genre-specific low-FPR regressions in fusion over LUAR.",
+  "seen_exploration": "Original X23 confirmation is seen exploratory data. Inspect only after development routes and regularization are selected.",
+  "source_rights_decision_id": "convokit_subreddit-limited-2026-11-23",
+  "temporal_constraints": "Exclude all original Q1 train, VAL, TEST accounts from both cohorts. Clean and audit only Q2 in initial preparation. Reserve Q3 text and scores until the candidate and fixed operating thresholds are frozen. Prevent exact or near-duplicate overlap with development and calibration before eventual confirmation. Inputs remain in gitignored local storage."
+ },
+ "protocol_freeze": {
+  "frozen_at": "2026-12-06T04:37:40.216464+00:00",
+  "protocol_sha256": "f90374a5b3ec0898eac1b5651ef15b348c234f74ebaad22f8af6a87357f40f50"
+ },
+ "routes": {
+  "genre_interaction/centroid/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.09090909090909094,
+     -0.09999999999999998
+    ],
+    "mean": 0.030303030303030314,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.03947368421052633,
+     0.0714285714285714,
+     0.01449275362318836
+    ],
+    "mean": 0.04179833642076203,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/centroid/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.09090909090909094,
+     -0.15000000000000002
+    ],
+    "mean": 0.013636363636363632,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.052631578947368474,
+     0.0714285714285714,
+     0.01449275362318836
+    ],
+    "mean": 0.04618430133304274,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/centroid/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.09090909090909094,
+     -0.15000000000000002
+    ],
+    "mean": 0.013636363636363632,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.03947368421052633,
+     0.05714285714285716,
+     0.01449275362318836
+    ],
+    "mean": 0.03703643165885728,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     -0.045454545454545414,
+     -0.09999999999999998
+    ],
+    "mean": -0.015151515151515138,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.11842105263157898,
+     0.1428571428571428,
+     0.0
+    ],
+    "mean": 0.08709273182957393,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.0621212121212121,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.11842105263157898,
+     0.1428571428571428,
+     0.01449275362318836
+    ],
+    "mean": 0.09192364970397005,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.0621212121212121,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.11842105263157898,
+     0.1428571428571428,
+     0.01449275362318836
+    ],
+    "mean": 0.09192364970397005,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution_plda/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.0,
+     -0.050000000000000044
+    ],
+    "mean": 0.016666666666666646,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.11842105263157898,
+     0.12857142857142856,
+     0.0
+    ],
+    "mean": 0.08233082706766919,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution_plda/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.0621212121212121,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.13157894736842102,
+     0.1428571428571428,
+     0.0
+    ],
+    "mean": 0.0914786967418546,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "genre_interaction/distribution_plda/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.045454545454545414,
+     -0.050000000000000044
+    ],
+    "mean": 0.03181818181818178,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.14473684210526316,
+     0.12857142857142856,
+     0.01449275362318836
+    ],
+    "mean": 0.09593367476662669,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.0,
+     null
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/centroid/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.09999999999999998,
+     0.0,
+     0.0
+    ],
+    "mean": 0.033333333333333326,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.02631578947368418,
+     0.05714285714285716,
+     -0.02898550724637683
+    ],
+    "mean": 0.01815771312338817,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.0,
+     null
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/centroid/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.02631578947368418,
+     0.014285714285714235,
+     -0.01449275362318847
+    ],
+    "mean": 0.008702916712069983,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.0,
+     null
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/centroid/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.013157894736842146,
+     0.014285714285714235,
+     -0.01449275362318847
+    ],
+    "mean": 0.004316951799789304,
+    "use_candidate": false,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.0,
+     null
+    ],
+    "mean": 0.0,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.0,
+     0.09090909090909094,
+     -0.050000000000000044
+    ],
+    "mean": 0.013636363636363632,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.10526315789473684,
+     0.11428571428571421,
+     -0.0434782608695653
+    ],
+    "mean": 0.05869020377029525,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     -0.050000000000000044,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.012121212121212088,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.09210526315789469,
+     0.11428571428571421,
+     -0.02898550724637683
+    ],
+    "mean": 0.05913515673241069,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     -0.050000000000000044,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.012121212121212088,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.10526315789473684,
+     0.12857142857142856,
+     -0.01449275362318847
+    ],
+    "mean": 0.07311394428099231,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution_plda/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.0,
+     0.09090909090909094,
+     -0.050000000000000044
+    ],
+    "mean": 0.013636363636363632,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.10526315789473684,
+     0.11428571428571421,
+     -0.0434782608695653
+    ],
+    "mean": 0.05869020377029525,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution_plda/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     -0.050000000000000044,
+     0.13636363636363635,
+     -0.050000000000000044
+    ],
+    "mean": 0.012121212121212088,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.09210526315789469,
+     0.11428571428571421,
+     -0.01449275362318847
+    ],
+    "mean": 0.06396607460680681,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  },
+  "global/distribution_plda/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     0.0,
+     0.09090909090909094,
+     -0.050000000000000044
+    ],
+    "mean": 0.013636363636363632,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "irc": {
+    "differences": [
+     0.06578947368421051,
+     0.11428571428571421,
+     -0.01449275362318847
+    ],
+    "mean": 0.055194144782245415,
+    "use_candidate": true,
+    "valid_folds": 3
+   },
+   "sms": {
+    "differences": [
+     null,
+     0.05555555555555558,
+     null
+    ],
+    "mean": 0.05555555555555558,
+    "use_candidate": false,
+    "valid_folds": 1
+   }
+  }
+ },
+ "seen_exploratory_only": {
+  "email": {
+   "frozen_x23_hdv": {
+    "auc": null,
+    "authors": 19,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   },
+   "luar": {
+    "auc": null,
+    "authors": 19,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   },
+   "selected": {
+    "auc": null,
+    "authors": 19,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   }
+  },
+  "forum": {
+   "frozen_x23_hdv": {
+    "auc": 0.9806584362139918,
+    "authors": 101,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.9012345679012346
+   },
+   "luar": {
+    "auc": 0.9582304526748971,
+    "authors": 101,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.8148148148148148
+   },
+   "selected": {
+    "auc": 0.9860082304526749,
+    "authors": 101,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.9629629629629629
+   }
+  },
+  "irc": {
+   "frozen_x23_hdv": {
+    "auc": 0.9652010685149087,
+    "authors": 171,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.7368421052631579
+   },
+   "luar": {
+    "auc": 0.9529997834091402,
+    "authors": 171,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.8128654970760234
+   },
+   "selected": {
+    "auc": 0.9670781893004115,
+    "authors": 171,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.8011695906432749
+   }
+  },
+  "sms": {
+   "frozen_x23_hdv": {
+    "auc": 0.9896551724137931,
+    "authors": 25,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.94
+   },
+   "luar": {
+    "auc": 0.9806896551724138,
+    "authors": 25,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.84
+   },
+   "selected": {
+    "auc": 0.9806896551724138,
+    "authors": 25,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.84
+   }
+  }
+ },
+ "selected": "genre_interaction/distribution/0.1",
+ "selection_exploratory_intervals": [
+  {
+   "difference": {
+    "ci_lower": -0.02664473684210504,
+    "ci_upper": 0.19736842105263164,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 76,
+    "n_pairs": 784,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.11842105263157898,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fold": 0,
+   "genre": "irc"
+  },
+  {
+   "difference": {
+    "ci_lower": 0.0,
+    "ci_upper": 0.5,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 20,
+    "n_pairs": 95,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.09999999999999998,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fold": 0,
+   "genre": "forum"
+  },
+  {
+   "difference": {
+    "ci_lower": 0.014285714285714346,
+    "ci_upper": 0.2142857142857143,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 70,
+    "n_pairs": 766,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.1428571428571428,
+    "warnings": []
+   },
+   "fold": 1,
+   "genre": "irc"
+  },
+  {
+   "difference": {
+    "ci_lower": -0.13058300395256905,
+    "ci_upper": 0.36363636363636365,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 21,
+    "n_pairs": 83,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.13636363636363635,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fold": 1,
+   "genre": "forum"
+  },
+  {
+   "difference": {
+    "ci_lower": -0.08695652173913038,
+    "ci_upper": 0.1594202898550725,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 69,
+    "n_pairs": 692,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.01449275362318836,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fold": 2,
+   "genre": "irc"
+  },
+  {
+   "difference": {
+    "ci_lower": -0.3999999999999999,
+    "ci_upper": 0.35,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=2502",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 20,
+    "n_pairs": 94,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": -0.050000000000000044,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fold": 2,
+   "genre": "forum"
+  }
+ ]
+}

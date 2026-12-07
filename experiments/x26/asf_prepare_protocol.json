@@ -1,0 +1,11 @@
+{
+  "id": "X26-ASF-v1",
+  "status": "Locked metadata preparation; no ASF scoring.",
+  "input": "Exactly 293 chronological collections from the verified X25e preparation. Preserve their selected messages, order and alias units.",
+  "partition": "Calibration iff integer(SHA256('X26-ASF-v1/'+canonical_private_alias_unit_id)) mod 3 is zero; otherwise confirmation. The alias identifier comes from the original X25e frozen membership before hashing for publication.",
+  "positives": "One per alias unit. Same-project iff both sides contain messages only from one identical project. Cross-project iff the sets are disjoint. Mixed-overlap iff multiple projects appear and the sets share at least one project.",
+  "negatives": "Within each partition, require a single identical project across all messages on both sides, distinct alias units, and globally nonoverlapping preaudited message IDs. For each eligible anchor choose up to 10 other eligible questioned alias units without replacement using NumPy default_rng(seed=2601), processing partitions and IDs in fixed sorted order.",
+  "definitions": "Strict same-project 25/5 is primary. Mixed-overlap and cross-project positives remain descriptive with minimum-count flags. Apache project is a topic proxy. Thread equivalence is not assumed.",
+  "evaluation_direction": "After a separate final scoring lock, compare frozen X26 as sole primary candidate with LUAR128. LUAR32, frozen X23 and StyleDistance128 centroid are descriptive. No parameters may fit on ASF. Per-arm thresholds use calibration negatives only and freeze before confirmation scoring. Report paired author bootstrap 95% intervals for oracle TPR at 5% and differences at frozen fixed TPR/FPR.",
+  "limits": "The X25e exact/near-duplicate audit operates within the fresh ASF cohort. Prior ASF and known Enron identities were excluded by available addresses and ASF name links. Duplication against model development and other prior texts was not measured here. Person linkage beyond available identifiers and pretraining overlap are uncertain. No original sealed TEST bodies or scores."
+}

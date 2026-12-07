@@ -1,0 +1,58 @@
+{
+ "changed_feature_names": [
+  "luar",
+  "luar_times_style_centroid_cosine"
+ ],
+ "checkpoint": "data/derived/x26/x26_development_fit-1754b3d7.pkl",
+ "checkpoint_sha256": "f15e8ef603da79d5a7e59da2fa1c66f0e03f294b6d345d0af7cd19d06c5df8ac",
+ "fit_converged_iterations": 17,
+ "fitted_at": "2026-12-07T01:04:31.992186+00:00",
+ "freeze_sha256": "c8cecd63b07b3dd849dd505e628b2780761a8f9a8bb7cd8e3adb898a9374113a",
+ "non_luar_features_sha256": "0ce54de113b64da6b852ee2de648954831e2cf1e65af9d1e7c86c0137c383308",
+ "plda_sha256": "06d198d055d479b012c385dbb024c03898353339c4a0ea245e22d6047d65d8e6",
+ "protocol_sha256": "1754b3d7ac3ce817270633449dfe1acb88d9eb6f24ca7de69382498fb97e8652",
+ "status": "One prespecified all-development fit. Verification of training inputs and artifact reproducibility only.",
+ "training": {
+  "email": {
+   "authors": 21,
+   "collections": 578,
+   "pairs": 386
+  },
+  "forum": {
+   "authors": 90,
+   "collections": 1185,
+   "pairs": 790
+  },
+  "irc": {
+   "authors": 215,
+   "collections": 3128,
+   "pairs": 2229
+  },
+  "sms": {
+   "authors": 22,
+   "collections": 874,
+   "pairs": 636
+  }
+ },
+ "training_matrix_sha256": "a4db57e655b91631ee8b22b01aa26f714f1269df6f70f32271380bc2d9330e69",
+ "unchanged_feature_names": [
+  "style_centroid_cosine",
+  "style_cross_message_cosine_mean",
+  "style_within_collection_cosine_sum",
+  "style_within_collection_cosine_absolute_difference",
+  "style_negative_centroid_squared_distance",
+  "style_negative_polynomial_kernel_mmd",
+  "style_negative_uncertainty_scaled_centroid_distance",
+  "style_negative_standard_deviation_squared_distance",
+  "style_cross_message_cosine_q10",
+  "style_cross_message_cosine_q50",
+  "style_cross_message_cosine_q90",
+  "style_matching_coverage_q10",
+  "style_matching_coverage_q50",
+  "style_matching_coverage_q90",
+  "style_log_min_collection_size",
+  "style_log_max_collection_size",
+  "plda"
+ ],
+ "x23_replay_max_score_error": 0.0
+}

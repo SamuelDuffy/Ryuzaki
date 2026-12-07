@@ -1,0 +1,39 @@
+{
+ "audit": {
+  "author_id_semantics": "Reddit account name (account, not person; one person may run several accounts and '[deleted]' merges many people)",
+  "dataset_id": "convokit_subreddit_x25_q2",
+  "n_authors": 421,
+  "n_bot_or_deleted_authors": 0,
+  "n_exact_duplicates": 412,
+  "n_low_text_authors": 69,
+  "n_messages": 33989,
+  "n_near_duplicates": 121,
+  "warnings": [
+   "dropped 1943 empty/placeholder messages"
+  ]
+ },
+ "eligible_accounts": 352,
+ "eligible_messages": 29295,
+ "messages_removed_for_cross_development_duplicates": 509,
+ "pair_manifest_hash": "38e7ab886d25429f0222e109efd318374c50d5f993f8becae8ea2068d65b1737",
+ "pairs": {
+  "10/10/negative_same_topic": 352,
+  "10/10/positive_cross_topic": 16,
+  "10/10/positive_same_topic": 352,
+  "10/5/negative_same_topic": 352,
+  "10/5/positive_cross_topic": 16,
+  "10/5/positive_same_topic": 352,
+  "25/25/negative_same_topic": 352,
+  "25/25/positive_cross_topic": 3,
+  "25/25/positive_same_topic": 243,
+  "25/5/negative_same_topic": 352,
+  "25/5/positive_cross_topic": 3,
+  "25/5/positive_same_topic": 243
+ },
+ "split_manifest_hash": "c6bfaf9f7f6701e79951883950d02cd832660b7de01443ffd8f17ae302b21b82",
+ "within_stratum_shortfalls": {
+  "val:k10:positive_cross_topic": 336,
+  "val:k25:positive_cross_topic": 349,
+  "val:k25:positive_same_topic": 109
+ }
+}

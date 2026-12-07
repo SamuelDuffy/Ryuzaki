@@ -1,0 +1,46 @@
+{
+ "counts": {
+  "calibration": {
+   "alias_units": 103,
+   "descriptive_disjoint_cross_project_positives": 0,
+   "descriptive_mixed_overlap_positives": 32,
+   "distinct_negative_alias_units": 93,
+   "negative_known_anchor_units": 78,
+   "primary_same_project_positives": 71,
+   "strict_negative_pairs": 732,
+   "strict_negatives_by_project": {
+    "cassandra": 160,
+    "flink": 160,
+    "hive": 16,
+    "ignite": 120,
+    "kafka": 110,
+    "spark": 160,
+    "tomcat": 6
+   }
+  },
+  "confirmation": {
+   "alias_units": 190,
+   "descriptive_disjoint_cross_project_positives": 1,
+   "descriptive_mixed_overlap_positives": 40,
+   "distinct_negative_alias_units": 173,
+   "negative_known_anchor_units": 152,
+   "primary_same_project_positives": 149,
+   "strict_negative_pairs": 1460,
+   "strict_negatives_by_project": {
+    "cassandra": 250,
+    "flink": 250,
+    "hadoop": 48,
+    "hive": 30,
+    "ignite": 300,
+    "kafka": 260,
+    "spark": 280,
+    "tomcat": 42
+   }
+  }
+ },
+ "frozen_at": "2026-12-07T00:53:09.157892+00:00",
+ "manifest_sha256": "b9f5a7c252e8ed0c68f727ccb84cda5c7a6b3bd563fd765b64bcf7d7676446fb",
+ "original_collections_sha256": "52fed7b67b62024754323bf988abc4d6458de30c506020c154a74cc89dcc26b3",
+ "protocol_sha256": "17b3075e9b24d99fd2de246d200cf67ced612e672e35663632fc746a366c07ef",
+ "status": "Locked pair preparation. No ASF scores."
+}

@@ -1,0 +1,12 @@
+{
+ "frozen_at": "2026-12-06T20:04:47.616605+00:00",
+ "luar128": {
+  "allowed_false_positives": 17,
+  "empirical_fpr": 0.048295454545454544,
+  "false_positives": 17,
+  "highest_forbidden_score": 0.7648646831512451,
+  "n_negatives": 352,
+  "threshold": 0.7648646831512452
+ },
+ "protocol_sha256": "a6ca1ed332d9e6ee963ff134adb29fc9de364cd2e90ca26000ad6effc36cc159"
+}

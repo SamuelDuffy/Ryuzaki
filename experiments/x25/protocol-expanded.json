@@ -1,0 +1,12 @@
+{
+  "id": "X25b-v1",
+  "inherits": "protocol.json, except for regenerating development negative pairs before the same screen.",
+  "author_folds": "Use the original X25 author folds. Generate pairs within each fold independently. Keep original same-fold positives and all original same-fold email rows. Replace original SMS, IRC, and forum negatives during development with within-fold hard negatives from their positive collection caches. Keep original X23 confirmation unchanged and seen exploratory.",
+  "negative_sampling": "For each distinct ordered A collection within a genre, fold, and size cell, deterministically select up to ten distinct unrelated B authors from other same-fold positives at the matching cell. Select in seeded hash order. Do not repeat a collection combination, including mirrored equal-size pairs. Require disjoint underlying message IDs.",
+  "forum": "Require single matching subreddit across both actual collections. Derive message subreddit from ConvoKit source utterance IDs and enclosing corpus names, using only development message IDs and metadata.",
+  "chat_and_sms": "Match the character count of the A collection to B's original symmetric parent within the original 15% tolerance. Use the existing truncated B collection for an asymmetric cell after confirming it is a subset of its own symmetric parent.",
+  "email": "Retain original same-conversation strata. This cached recombination phase makes no new email negatives without source conversation and split-unit provenance.",
+  "embeddings": "Use existing LUAR cache cosine and pinned ModernBERT, StyleDistance and multilingual embeddings only. No missing vectors may be regenerated. PLDA remains nested using only the fold's fitting authors.",
+  "uncertainty": "Pair inflation improves FPR resolution but does not add author groups. Report distinct authors, negative pair counts, per-fold metrics and exploratory paired author-grouped 95% intervals. Use the original X25 route heuristic and fixed grid.",
+  "duplicate_control": "Use collections from the project's original globally audited sources, require distinct message IDs per pair and check cross-side eligible exact text fingerprints against the dataset audit rule. Where person linkage units exist, require distinct units."
+}

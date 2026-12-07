@@ -1,0 +1,122 @@
+{
+  "purpose": "Synthetic padding equivalence before the ASF scoring lock. No ASF input was used.",
+  "harness": "Pinned PyTorch models in eval/inference on CPU float32 SDPA, four threads, generator seed2602. Uniform content IDs in [2000,3150) with native special tokens, binary right-padding masks, normalized poolers. Compare solo fixed-cap forward versus solo native-width and a mixed-length longest-padded batch; check maximum absolute component and all-pairs cosine differences against 2e-6.",
+  "native_token_checks": {
+    "modern4096": {
+      "arm": "modern4096",
+      "lengths": [
+        79,
+        1185,
+        4079
+      ],
+      "pad_id": 50283,
+      "bos_id": 50281,
+      "eos_id": 50282,
+      "mask": "1 on real tokens, 0 on pad, right padding",
+      "fixed_width": 4096,
+      "tolerance": 2e-06,
+      "sdpa_float32_cpu": true,
+      "seconds": 38.96,
+      "results": {
+        "mean": {
+          "deviations": {
+            "vector_dynamic_individual": 1.5385448932647705e-06,
+            "vector_dynamic_batch": 1.5385448932647705e-06,
+            "cosine_dynamic_individual": 6.556510925292969e-07,
+            "cosine_dynamic_batch": 5.364418029785156e-07
+          },
+          "passed": true
+        }
+      }
+    },
+    "star512": {
+      "arm": "star512",
+      "lengths": [
+        23,
+        169,
+        509
+      ],
+      "pad_id": 1,
+      "mask": "1 on real tokens, 0 on pad, right padding",
+      "fixed_width": 512,
+      "tolerance": 2e-06,
+      "sdpa_float32_cpu": true,
+      "seconds": 3.39,
+      "results": {
+        "mean": {
+          "deviations": {
+            "vector_dynamic_individual": 2.598389983177185e-07,
+            "vector_dynamic_batch": 9.546056389808655e-08,
+            "cosine_dynamic_individual": 2.980232238769531e-07,
+            "cosine_dynamic_batch": 1.1920928955078125e-07
+          },
+          "passed": true
+        },
+        "pooler": {
+          "deviations": {
+            "vector_dynamic_individual": 2.4493783712387085e-07,
+            "vector_dynamic_batch": 1.6903504729270935e-07,
+            "cosine_dynamic_individual": 2.980232238769531e-07,
+            "cosine_dynamic_batch": 3.5762786865234375e-07
+          },
+          "passed": true
+        }
+      },
+      "bos_id": 0,
+      "eos_id": 2
+    },
+    "multilingual512": {
+      "arm": "multilingual512",
+      "lengths": [
+        23,
+        169,
+        509
+      ],
+      "pad_id": 1,
+      "mask": "1 on real tokens, 0 on pad, right padding",
+      "fixed_width": 512,
+      "tolerance": 2e-06,
+      "sdpa_float32_cpu": true,
+      "seconds": 3.45,
+      "results": {
+        "mean": {
+          "deviations": {
+            "vector_dynamic_individual": 2.32551246881485e-05,
+            "vector_dynamic_batch": 4.3213367462158203e-07,
+            "cosine_dynamic_individual": 3.0040740966796875e-05,
+            "cosine_dynamic_batch": 3.5762786865234375e-07
+          },
+          "passed": false
+        }
+      },
+      "bos_id": 0,
+      "eos_id": 2
+    }
+  },
+  "superseded_modern_harness": {
+    "arm": "modern4096",
+    "lengths": [
+      79,
+      1185,
+      4079
+    ],
+    "pad_id": 1,
+    "mask": "1 on real tokens, 0 on pad, right padding",
+    "fixed_width": 4096,
+    "tolerance": 2e-06,
+    "sdpa_float32_cpu": true,
+    "seconds": 38.51,
+    "results": {
+      "mean": {
+        "deviations": {
+          "vector_dynamic_individual": 5.125999450683594e-06,
+          "vector_dynamic_batch": 1.1902302503585815e-06,
+          "cosine_dynamic_individual": 1.430511474609375e-06,
+          "cosine_dynamic_batch": 1.1324882507324219e-06
+        },
+        "passed": false
+      }
+    }
+  },
+  "supersession": "The first ModernBERT synthetic invocation used RoBERTa PAD/BOS/EOS IDs. It was repeated with the model config native IDs and the same tolerance before locking."
+}

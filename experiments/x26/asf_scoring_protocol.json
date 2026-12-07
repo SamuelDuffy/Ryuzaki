@@ -1,0 +1,41 @@
+{
+  "id": "X26-ASF-confirmation-v1",
+  "population": {
+    "manifest_sha256": "67e666e2ea7a2ff84bcee3fcbdc76ae86bdead76a9e3adc1d8a3b4f8e67c14fd",
+    "collections_sha256": "c97095a823490964e2fd9413541d6cce8b26381813226eb97f2973f93efc8a2b",
+    "alias_units": {"calibration": 101, "confirmation": 187},
+    "primary_counts": {"calibration": [70, 722], "confirmation": [148, 1438]},
+    "chronological_cell": [25, 5],
+    "primary_label_set": "Strict same-project positives alongside same-project negatives. Both sides of each pair use one identical Apache project. Project is a topic proxy and does not establish same-thread similarity.",
+    "descriptive_positives": ["mixed_with_project_overlap", "disjoint_projects"]
+  },
+  "fit": {
+    "x26_sha256": "f15e8ef603da79d5a7e59da2fa1c66f0e03f294b6d345d0af7cd19d06c5df8ac",
+    "x23_sha256": "cafa0b68120fd0dd1f577ef0d32ae7621e3a804205d563d502e3ad085c319875",
+    "plda_sha256": "06d198d055d479b012c385dbb024c03898353339c4a0ea245e22d6047d65d8e6",
+    "plda_genre": "email",
+    "rule": "Existing frozen 19-feature heads: X26 uses LUAR128 and its style-centroid interaction; X23 uses LUAR32 equivalents. Shared StyleDistance128 features and fixed development PLDA use the email mapping. Do not fit or adjust any parameter, genre centering, normalization, scale or route on ASF."
+  },
+  "encoders": {
+    "luar32": {"repo": "rrivera1849/LUAR-MUD", "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c", "cap": 32, "unit": "collection", "pooling": "split16-meannorm-v1", "batch": 8},
+    "luar128": {"repo": "rrivera1849/LUAR-MUD", "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c", "cap": 128, "unit": "collection", "pooling": "split16-meannorm-v1", "batch": 8},
+    "style128": {"repo": "StyleDistance/styledistance", "revision": "b7df5f0b0480773c097ba3121d83ca32b71015ca", "cap": 128, "unit": "message", "pooling": "masked_mean_l2_then_collection_centroid_cosine", "padding": "longest", "batch": 32},
+    "star512": {"repo": "AIDA-UPM/star", "revision": "e2a08d0b3cf2dc78548e131045faec351ac46b33", "cap": 512, "unit": "message", "pooling": "card_pooler_cls_dense_tanh_l2_then_collection_centroid_cosine", "padding": "longest", "batch": 8},
+    "star_mean512": {"repo": "AIDA-UPM/star", "revision": "e2a08d0b3cf2dc78548e131045faec351ac46b33", "cap": 512, "unit": "message", "pooling": "backbone_masked_mean_l2_then_collection_centroid_cosine", "padding": "longest", "batch": 8},
+    "modern4096": {"repo": "peterkirby/modernbert-large-pan2020-authorship-verification", "revision": "171ec8a0285f8ae6b49ccfe1501920315458f3fa", "cap": 4096, "unit": "triple-newline joined collection", "pooling": "masked_mean_l2_cosine", "padding": "longest", "batch": 4, "max_padded_tokens": 4096},
+    "multilingual512": {"repo": "Blablablab/multilingual-style-representation", "revision": "b0147bbf450424fe72c8525fcc02e2e39e3a4024", "cap": 512, "unit": "message", "pooling": "masked_mean_l2_then_collection_centroid_cosine", "padding": "max_length", "batch": 8}
+  },
+  "panel": {
+    "primary": ["x26", "luar128"],
+    "descriptive": ["luar32", "x23", "style128", "star512", "star_mean512", "modern4096", "multilingual512"],
+    "fidelity": "CPU float32 SDPA and local pinned tokenizers, right padding and truncation. STAR and STAR masked mean share a forward pass and have separate vector provenance. The published STAR paper projection is missing. ModernBERT and STAR use longest-in-batch padding after synthetic vector and cosine equivalence checks against their fixed caps at 2e-6 absolute tolerance. Multilingual retains fixed512 padding because the same equivalence check failed. The ModernBERT CPU dtype/attention setup differs from the published bf16 accelerator evaluation. Per-message normalized centroid is a project adaptation. These collection adapters do not reproduce paper benchmark scores."
+  },
+  "calibration": "Require every score arm before locking. Use the same strict calibration negatives; allow floor(n_negative/20) false positives. Pick nextafter(highest forbidden negative, +infinity) as the inclusive score>=threshold cutoff, excluding exact boundary ties. No confirmation inference or scoring until the full lock and checksums verify. No score-informed changes.",
+  "analysis": {
+    "oracle_fpr": 0.05, "ci_level": 0.95, "seed": 2602, "resamples": 2000,
+    "primary": "Paired author-grouped oracle TPR@5% FPR difference X26 minus LUAR128 on strict same-project positives and negatives.",
+    "fixed": "Report actual TPR and FPR, counts and author-grouped 95% intervals at each arm's own frozen calibration threshold. Report paired X26 minus LUAR128 differences with 95% intervals, separately for TPR and FPR.",
+    "descriptive": "Report every arm on same-project, mixed overlap, disjoint cross-project and all-positive unions with the same negative pool; preserve repository minimum-count warnings. Calibration summaries are calibration-only, not fresh evaluation. One cross-project confirmation positive is insufficient."
+  },
+  "limits": "Approved local ASF technical-mail corpus and explicitly fresh alias partitions. Within-ASF and original development-reference exact/near duplicate audit applied. Other cross-corpus duplicate and person links beyond known address/name exclusions are unverified; public-source pretraining overlap is possible. Do not claim a population FPR guarantee, external cross-topic generalization, or state of the art. Original project sealed TEST was used only for exclusions and is never scored."
+}

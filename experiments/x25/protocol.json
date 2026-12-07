@@ -1,0 +1,28 @@
+{
+  "id": "X25-v1",
+  "purpose": "Diagnose and reduce genre-specific low-FPR regressions in fusion over LUAR.",
+  "development": "Original X23 development authors only. Author folds are SHA256(X25-v1/genre/pseudonymous-author) modulo three. Use only pairs within the same inner author fold, excluding cross-fold pairs in both fitting and validation.",
+  "seen_exploration": "Original X23 confirmation is seen exploratory data. Inspect only after development routes and regularization are selected.",
+  "primary_cells": {"sms":[25,10],"irc":[25,10],"email":[25,5],"forum":[25,5]},
+  "negative_strata": {"sms":"negative_length_matched","irc":"negative_length_matched","email":"negative_same_conversation","forum":"negative_same_topic"},
+  "cv": {
+    "folds": 3,
+    "C": [0.01, 0.1, 1.0],
+    "family": ["global","genre_interaction"],
+    "features": ["centroid", "distribution", "distribution_plda"],
+    "maximum_iterations": 2000,
+    "class_weight": "balanced",
+    "fpr": 0.05,
+    "minimum_valid_folds_per_genre": 2,
+    "minimum_mean_tpr_gain": 0.01,
+    "maximum_fold_tpr_loss": 0.05
+  },
+  "metric_and_selection": "Compute each genre's primary TPR at FPR <= .05 per held-out fold and average the estimable paired differences. A candidate is routed only for a genre with at least two estimable folds, at least .01 mean gain, and no estimable fold below -.05. Otherwise use LUAR. Pick the candidate by mean routed gain across the estimable genres (fallbacks contribute zero). Break ties by fewer features, global before genre interaction, then smaller C. Missing cells remain explicit and do not qualify as passes.",
+  "features": "Use only pinned X23 pretrained embedding caches and raw LUAR. Centroid includes fixed expert interactions and log sizes also used in full distribution. Deduplicate shared log sizes. Refit PLDA inside each fold on inner-training authors only and again on all development authors after selection. No learned set encoder. Scale features on inner training data before genre interactions; use regularized logistic and genre intercepts.",
+  "source_rights_decision_id": "convokit_subreddit-limited-2026-11-23",
+  "local_forum_calibration": {"from":"2018-04-01","to":"2018-07-01","exclude_accounts_observed_from":"2018-01-01","exclude_accounts_observed_before":"2018-04-01"},
+  "local_forum_prospective_confirmation": {"from":"2018-07-01","to":"2018-10-01","exclude_accounts_observed_from":"2018-01-01","exclude_accounts_observed_before":"2018-07-01"},
+  "local_forum_pair_cells": {"primary":[25,5],"secondary":[[10,5],[25,25]]},
+  "local_forum_strata": ["positive_same_topic", "positive_cross_topic", "negative_same_topic"],
+  "temporal_constraints": "Exclude all original Q1 train, VAL, TEST accounts from both cohorts. Clean and audit only Q2 in initial preparation. Reserve Q3 text and scores until the candidate and fixed operating thresholds are frozen. Prevent exact or near-duplicate overlap with development and calibration before eventual confirmation. Inputs remain in gitignored local storage."
+}

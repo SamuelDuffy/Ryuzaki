@@ -1,0 +1,111 @@
+X25 development screens and forum calibration preparation
+
+X25 compares global logistic fusion with regularized genre interactions on
+three fixed development-author folds. It uses the X23 development authors,
+deduplicates shared log-size features, and refits PLDA inside each fold before
+scoring the withheld authors. The 18-arm grid covers centroid, distribution,
+and distribution plus PLDA feature sets at C values .01, .1, and 1. A genre
+route needs at least two estimable primary folds, at least a one-point mean
+TPR gain at FPR <=5%, and no measured fold loss greater than five points.
+The existing X23 confirmation scores are seen exploratory evidence.
+
+First screen
+
+All primary fold cells were insufficient for the 5% FPR metric. The negative
+counts by fold were SMS 1/5/2, IRC 7/14/14, email 2/0/0, and forum 4/6/1.
+The metric requires at least 20 negatives to permit a false positive at 5%.
+All routes used LUAR. This was an evaluation coverage result.
+
+  artifacts/runs/x25_development_screen-0a757156/report.json
+
+Expanded negative screen
+
+X25b regenerated fold-local negatives from existing audited positive collection
+sides and held the positives fixed. Each anchor could contribute up to ten
+distinct other-author matches at its size. The forum used actual subreddit
+labels from ConvoKit metadata. SMS and IRC used the original 15% symmetric
+parent char-length tolerance before drawing on a cached asymmetric side.
+Email retained its original same-conversation pairs, the only verified option
+in the sources used here. The screen regenerated 396 SMS, 9,921 IRC, and
+1,448 forum negatives across sizes. Pair count increased while the author
+count remained fixed. See experiments/x25/protocol-expanded.json.
+
+The corrected development selection chose genre-interaction logistic C=.1
+with 34 distribution features. The schema is the ordered distribution list
+in the report, consisting of LUAR and its two expert interactions, ModernBERT
+joined cosine, 16 StyleDistance features, and 14 multilingual features after
+removing the repeated log sizes. The trained head uses all 34 standardized
+features, four genre intercept indicators, and four 34-feature interaction
+blocks. This selected candidate excludes PLDA. PLDA remained correctly nested
+in the comparison arms. Routing uses this same fit for forum and IRC and LUAR
+for SMS and email. Primary metrics alone chose the routes for all sizes.
+
+Primary cell      Negatives per fold   TPR deltas vs LUAR (pp)    Mean (pp)
+Forum 25/5        75 / 61 / 74         +10.00 / +13.64 / -5.00       +6.21
+IRC 25/10         708 / 696 / 623      +11.84 / +14.29 / +1.45       +9.19
+SMS 25/10         13 / 32 / 16                  -- / +5.56 / --      fallback
+Email 25/5        2 / 0 / 0                              --          fallback
+
+The selected candidate's forum secondary mean differences were +7.67 points
+at 10/5 and zero at 25/25. IRC secondary mean differences were +4.48 points
+at 10/5 and +0.96 at 25/25. Separate fold intervals are in the report. Only
+one IRC fold had a strictly positive lower interval bound and the forum lower
+bounds were zero or lower. Recombined pairs share collection sides and authors.
+
+On the seen X23 confirmation, LUAR to selected TPR was 81.48 to 96.30 on forum
+and 81.29 to 80.12 on IRC. The IRC ROC-AUC increased from .9530 to .9671 while
+TPR at 5% FPR decreased 1.17 points. SMS stayed at the 84.00 LUAR fallback.
+Email remained insufficient. These are exploratory comparisons.
+
+  artifacts/runs/x25b_expanded_screen-60a669b5/report.json
+
+The first expanded run applied strict binary floating-point comparison to the
+inclusive loss boundary. A true five-point decline appeared as
+-0.050000000000000044 and failed the route. The corrected run uses a tight
+1e-12 numerical tolerance and retains the same scientific threshold. The
+superseded run and a focused regression test record the correction.
+
+  artifacts/runs/x25b_expanded_screen-2966e07d/report.json
+
+Forum calibration and prospective metadata
+
+The pre-audit membership froze 421 local Q2 candidates with at least 40
+distinct utterance IDs and no appearance in the eight subreddits' Q1 raw
+metadata. A prospective Q3 metadata pass found 334 at that count with no
+appearance in Q1 or Q2. Both excluded all 1,336 original split accounts.
+No message text or scores have been used from the prospective Q3 cohort.
+The original project TEST was used only for account-ID exclusion.
+
+The Q2 audit used the project's fixed exact-text and MinHash near-duplicate
+rules against X23 development text and then used the existing source audit
+and sampler. Actual same-topic and cross-topic positives are separate strata.
+The final audit independently checked each candidate against the development
+reference, removing 509 cross-development duplicates. The result was 352
+accounts and 29,295 audited messages. The primary 25/5 cell has 352 same-topic
+negatives, 243 same-topic positives, and three cross-topic positives. The
+three cross-topic positives are insufficient for a separate evaluation. The
+10/5 cell has 352, 352, and 16 respectively. The 25/25 counts are 352, 243,
+and three.
+
+  artifacts/runs/x25_forum_calibration-da0adbe4/audit_summary.json
+
+The disclosed entity is an account. Person linkage across Reddit accounts
+is unavailable. The ConvoKit rights decision restricts these experiments to
+local research and requires the pretraining-overlap qualification.
+
+Reproduction
+
+Run from the repository root with its existing interpreter and local caches.
+The protocol freeze files record hashes before model scores or Q2 auditing.
+
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m experiments.x25.screen
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m experiments.x25.screen --expanded
+  .venv/bin/python -m experiments.x25.verify <expanded-run> --recompute-pairs
+  .venv/bin/python experiments/x23/cohort_metadata.py docs/notes/X23-cohort-metadata.json --membership data/derived/x25/forum_metadata_membership.json
+  .venv/bin/python -m experiments.x25.prepare_calibration
+
+Q2 reports contain aggregate counts and locally retained manifest hashes.
+The raw text, individual membership, fitted checkpoints, and saved
+predictions stay in gitignored storage. This phase prepares a candidate and
+calibration population for review. Fixed thresholds and independent Q3
+scoring belong to a subsequent phase under the recorded split plan.

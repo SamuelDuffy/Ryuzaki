@@ -1,0 +1,18 @@
+{
+  "frozen_at": "2026-12-06T02:37:59.112187+00:00",
+  "model_sha256": "cafa0b68120fd0dd1f577ef0d32ae7621e3a804205d563d502e3ad085c319875",
+  "selected_arm": "hdv_logistic from x23_architecture_ablation-ea69d847",
+  "populations": "original TRAIN forum and IRC authors; X23 trained only on original VAL-development authors",
+  "primary_cells": {
+    "forum": [
+      25,
+      5
+    ],
+    "irc": [
+      25,
+      10
+    ]
+  },
+  "no_refitting": true,
+  "purpose": "check the forum gain and IRC regression on more authors, without sealed-test use"
+}

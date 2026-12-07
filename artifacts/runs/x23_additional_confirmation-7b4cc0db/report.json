@@ -1,0 +1,195 @@
+{
+ "ablation_run": "x23_architecture_ablation-ea69d847",
+ "code_sha256": "d0df23cf20c31870ffa3e951f6fe530906b4b5dbc68ea4935b1a6cda4adced1b",
+ "inputs": {
+  "forum": {
+   "baseline_reproduction": {
+    "cache_misses": 0,
+    "max_abs_error": 0.0,
+    "pairs_checked": 1617
+   },
+   "baseline_run": "w3a_reddit_train-833970de-728df6a3",
+   "pair_manifest_hash": "728df6a35a5ed3598839dc7317ae198c4605988a4272e82a3c559f2b333300ba",
+   "sha256": "dad0d0b4b93b4536ad5b0567cee6145a6cda86df247300e148d5cb65bc5d20af"
+  },
+  "irc": {
+   "baseline_reproduction": {
+    "cache_misses": 0,
+    "max_abs_error": 0.0,
+    "pairs_checked": 1548
+   },
+   "baseline_run": "w3a_ubuntu_train-96c3d34c-cb31e9ca",
+   "pair_manifest_hash": "cb31e9ca2f261e087645d84f098e0ffb7282c5d11c559f0a2a7cdf0cff1d86e6",
+   "sha256": "337254f0667a9046a8a84cb034eed532ce368fb974066ade679e2877d5be1dcd"
+  }
+ },
+ "plda_sha256": "06d198d055d479b012c385dbb024c03898353339c4a0ea245e22d6047d65d8e6",
+ "results": {
+  "forum": {
+   "hdv_auc": 0.9800461053522982,
+   "hdv_tpr": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 682.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 935,
+    "n_pairs": 1617,
+    "numerator": 611.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8958944281524927,
+    "warnings": [
+     "achieved_fpr=0.0491979 (fp=46, n_neg=935)"
+    ]
+   },
+   "luar_auc": 0.9623206360656766,
+   "luar_tpr": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 682.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 935,
+    "n_pairs": 1617,
+    "numerator": 562.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8240469208211144,
+    "warnings": [
+     "achieved_fpr=0.0491979 (fp=46, n_neg=935)"
+    ]
+   },
+   "n_authors": 935,
+   "n_pairs": 1617,
+   "paired_difference": {
+    "ci_lower": 0.020112784273099562,
+    "ci_upper": 0.18429166666666663,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=2000; valid=2000; seed=2305",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 935,
+    "n_pairs": 1617,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.07184750733137824,
+    "warnings": []
+   }
+  },
+  "irc": {
+   "hdv_auc": 0.9796119357143334,
+   "hdv_tpr": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 774.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 774,
+    "n_pairs": 1548,
+    "numerator": 684.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8837209302325582,
+    "warnings": [
+     "achieved_fpr=0.0490956 (fp=38, n_neg=774)"
+    ]
+   },
+   "luar_auc": 0.9761666299434463,
+   "luar_tpr": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 774.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 774,
+    "n_pairs": 1548,
+    "numerator": 680.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.8785529715762274,
+    "warnings": [
+     "achieved_fpr=0.0490956 (fp=38, n_neg=774)"
+    ]
+   },
+   "n_authors": 774,
+   "n_pairs": 1548,
+   "paired_difference": {
+    "ci_lower": -0.054263565891472854,
+    "ci_upper": 0.0853036175710593,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=2000; valid=2000; seed=2305",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 774,
+    "n_pairs": 1548,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.0051679586563307955,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   }
+  }
+ },
+ "spec": {
+  "frozen_at": "2026-12-06T02:37:59.112187+00:00",
+  "model_sha256": "cafa0b68120fd0dd1f577ef0d32ae7621e3a804205d563d502e3ad085c319875",
+  "no_refitting": true,
+  "populations": "original TRAIN forum and IRC authors; X23 trained only on original VAL-development authors",
+  "primary_cells": {
+   "forum": [
+    25,
+    5
+   ],
+   "irc": [
+    25,
+    10
+   ]
+  },
+  "purpose": "check the forum gain and IRC regression on more authors, without sealed-test use",
+  "selected_arm": "hdv_logistic from x23_architecture_ablation-ea69d847"
+ }
+}

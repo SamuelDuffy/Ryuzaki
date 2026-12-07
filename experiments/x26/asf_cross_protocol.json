@@ -1,0 +1,9 @@
+{
+  "id": "X26-ASF-cross-development-v1",
+  "scope": "Metadata and duplicate audit before any ASF scoring. Preserve the original X25e and X26 pair preparation artifacts.",
+  "source": "Reproduce X25e's already audited candidate messages and exactly its selected collections first. Keep only messages already admitted under that audit before cross-development matching. Never reintroduce a previously filtered message.",
+  "reference": "Only messages from the 348 original X23/X26 development authors, including their original StyleDistance PLDA inputs. Exclude texts attached to the X23 confirmation half and original sealed TEST.",
+  "dedupe": "Reuse the existing normalized exact fingerprints and MinHash procedure with threshold .8, five-character shingles and 128 permutations. Remove fresh ASF copies matched against the development reference; do not access other prior corpus texts.",
+  "geometry": "Reapply minimum 30, original deterministic address selection and chronological 25+5 order on survivors. Keep the same X26-ASF-v1 alias-unit split and seed 2601 strict negatives, replacing no units or pairs through score-informed selection.",
+  "limits": "Near matching is approximate. Other prior corpus text duplication and identity overlap beyond known address/display-name links are unmeasured. Pretraining exposure is unknown. No scores, fitting, calibration or threshold selection."
+}

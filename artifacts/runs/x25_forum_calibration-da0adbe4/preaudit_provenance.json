@@ -1,0 +1,10 @@
+{
+ "calibration_metadata_accounts": 421,
+ "membership_sha256": "e788677d6067ba1284f28ba86f14d13783eb3d8152afa11efba65140017236b4",
+ "metadata_sha256": "7efdcf4a1451c0f7cfe2452398b932a4c101dcfa09b9cef5e044748e91b866b4",
+ "original_split_manifest_hash": "61b3d023a03c7b8fa41e069b9810b9dd8aefd887f7dd804659db981a43e427fe",
+ "program_sha256": "700bf6fff0815dc5a8d4fb8d8e111addff4ae922b8985ef53a1a5a2e3a8f7f1d",
+ "prospective_confirmation_metadata_accounts": 334,
+ "protocol_sha256": "f90374a5b3ec0898eac1b5651ef15b348c234f74ebaad22f8af6a87357f40f50",
+ "source_rights_decision_id": "convokit_subreddit-limited-2026-11-23"
+}

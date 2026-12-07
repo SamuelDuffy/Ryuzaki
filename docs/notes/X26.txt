@@ -1,0 +1,136 @@
+X26 development fit and ASF preparation
+
+Development recipe
+
+The input freeze names exactly the original X23 first-ablation development
+pairs and their 348 authors. X26 keeps the 19-feature schema and replaces
+two inputs with their LUAR128 equivalents: collection cosine and
+LUAR times the StyleDistance centroid cosine. The 16 StyleDistance128
+distribution and collection-size features and the original
+development-fitted PLDA score are unchanged. A new StandardScaler and
+balanced logistic regression with C=.1 and 2,000 maximum iterations are
+fit once on those 4,041 development pairs. There is no model grid.
+
+The existing pinned LUAR encoder keeps its episode splitting,
+normalization, and pooling, with a separate cache keyed by token cap,
+genre and frozen input provenance. The 128-token budget is supported by
+the checkpoint and extends its original 32-token training geometry.
+The development fit supports freezing a candidate for a later evaluation.
+Existing held-out folds lack enough hard negatives for the 5% FPR primary
+metric. The earlier X25d retrospective control found that LUAR128 absorbed
+X23's Q3 oracle point advantage over LUAR32, so LUAR128 is the primary
+reference for any next comparison.
+
+  experiments/x26/protocol.json
+  experiments/x26/training_freeze.json
+  docs/notes/X26-feasibility.txt
+  docs/notes/X25-input-comparability.txt
+
+Verified model freeze
+
+The fit encoded all 5,765 original development collections. The scaler
+and logistic regression converged in 17 iterations. The reconstructed
+X23 feature matrix reproduced the original saved development predictions
+exactly, including the unchanged centroid and PLDA scores. The only
+updated feature columns were LUAR cosine and its centroid interaction.
+An independent rerun of the same frozen recipe reproduced the scaler,
+coefficients, and finite predictions.
+
+  artifacts/runs/x26_development_fit-1754b3d7/report.json
+  data/derived/x26/x26_development_fit-1754b3d7.pkl
+  Checkpoint SHA256 f15e8ef603da79d5a7e59da2fa1c66f0e03f294b6d345d0af7cd19d06c5df8ac
+
+Reproduction with the local frozen inputs and existing vector cache
+
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m experiments.x26.train encode
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m experiments.x26.train fit
+  OPENBLAS_NUM_THREADS=1 .venv/bin/python -m experiments.x26.train verify
+
+Initial ASF pair lock
+
+The X25e direct chronological 25+5 preparation provides one selected
+collection per alias unit. Calibration uses the units with
+SHA256("X26-ASF-v1/" + canonical alias ID) modulo 3 equal to zero.
+The remaining units form confirmation. The private ID comes from the
+frozen observed alias metadata. Each anchor has up to ten distinct
+other-alias negative partners within its split, sampled using seed 2601.
+Strict negative pairs contain messages from the same single Apache
+project on both sides. The metadata preserves unique message IDs and
+the X25e within-corpus exact and near-duplicate controls.
+
+Initial metadata              Calibration   Confirmation
+Alias units                           103            190
+Same-project positives                 71            149
+Mixed, with project overlap            32             40
+Disjoint cross-project positives        0              1
+Strict same-project negatives         732          1,460
+Negative anchor aliases                78            152
+Distinct negative aliases              93            173
+
+Same-project positives have exactly one common project across all
+messages. Disjoint cross-project positives have no shared project
+between sides. Mixed positives share one or more projects and span
+multiple projects. Project labels proxy for topic and cannot establish
+thread equivalence. The open comparison direction is frozen X26
+versus LUAR128, with LUAR32, frozen X23 and the StyleDistance128 centroid
+as descriptive controls. A separate final protocol governs any scoring.
+
+  docs/notes/X26-ASF-pairs.json
+  experiments/x26/asf_prepare_protocol.json
+
+Revised ASF lock after the cross-development audit
+
+The audit reproduced all 293 prior chronological selections before
+changing the preparation. The fixed exact and MinHash checks against
+50,136 texts from the original 348 development authors removed 21 ASF
+messages from 20 alias units. Seventeen matched exactly and four
+matched through MinHash. Keeping the minimum 30 and the same chronology
+left 288 units and 9,987 clean messages. Twelve retained units have
+different selected collections under the unchanged rule. The earlier
+audit and pair lock remain available.
+
+Revised metadata              Calibration   Confirmation
+Alias units                           101            187
+Same-project positives                 70            148
+Mixed, with project overlap            31             38
+Disjoint cross-project positives        0              1
+Strict same-project negatives         722          1,438
+Negative anchor aliases                77            150
+Distinct negative aliases              91            170
+
+The revised preparation replayed exactly with the original alias hash,
+seed and ten-partner cap. The cross-development reference covers
+the original X23 and X26 development population. Duplicate overlap
+with other prior corpora, identity connections outside known address
+and name links, and pretraining exposure remain unknown.
+
+  docs/notes/X26-ASF-cross-audit.json
+  experiments/x26/asf_cross_protocol.json
+
+Local release-budget adapter costs
+
+Tiny synthetic runs used available cached weights, CPU float32 SDPA,
+and four Torch threads while LUAR encodes. For up to 586 joined
+collections, STAR's model-card pooler at width 512 took 1.865 s per
+four inputs with 1.61 GiB peak RSS, or roughly five minutes. This
+uses the checkpoint's CLS/dense/tanh pooler. The trained projection
+described in the STAR paper is absent. One joined 512-token input
+per collection may truncate much of the known writing. Chunking would
+change both aggregation and compute cost.
+
+ModernBERT at fixed width 4,096 and batch one took 7.61 s for a full
+input and 7.90 s for 512 valid tokens with the rest masked. Peak RSS was
+2.07 GiB. The fixed-padding upper estimate is 74–77 minutes for 586
+collections. This retains the release cap, padding and pooling, with
+CPU float32 SDPA in place of the published accelerator and precision
+setup. Dynamically padded inference would need a separate label.
+
+The multilingual model with batches of eight took .714, 1.790, and
+3.663 s at fully populated widths 96, 256, and 512 respectively.
+Peak RSS was 1.53–1.86 GiB. For at most 8,790 distinct selected
+messages, uniform-width scenarios are about 13, 33, and 67 minutes.
+The actual sorted dynamic-padding cost depends on the archived message
+lengths. Its release supports 512-token masked-mean representations;
+averaging unit-normalized message representations into collection
+centroids is a project-level aggregation choice. These are timing
+tests on synthetic inputs. No ASF encoder outputs were generated.
