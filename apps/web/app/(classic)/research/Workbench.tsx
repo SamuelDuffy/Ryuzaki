@@ -5,7 +5,20 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { count, research, runPath, type ResearchComparison, type ResearchRun } from "@/lib/research";
+import {
+  count,
+  research,
+  runPath,
+  type ResearchComparison,
+  type ResearchRun,
+} from "@/lib/research";
+import {
+  COMPARATORS,
+  GROUPS,
+  NAME_KEY,
+  STUDIES,
+  studyOf,
+} from "@/lib/researchCatalog";
 import { Card, Loading, Num, Source } from "./ui";
 import styles from "./workbench.module.css";
 
@@ -22,12 +35,22 @@ export function Workbench() {
   const [dataset, setDataset] = useState("");
   const [split, setSplit] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
+  const [study, setStudy] = useState("");
 
   useEffect(() => {
     let live = true;
     Promise.all([research.listRuns(), research.listComparisons()])
-      .then(([r, c]) => live && setData({ runs: r.runs, comparisons: c.comparisons }))
-      .catch((e: unknown) => live && setData(e instanceof Error ? e.message : "Could not load the registry."));
+      .then(
+        ([r, c]) =>
+          live && setData({ runs: r.runs, comparisons: c.comparisons }),
+      )
+      .catch(
+        (e: unknown) =>
+          live &&
+          setData(
+            e instanceof Error ? e.message : "Could not load the registry.",
+          ),
+      );
     return () => {
       live = false;
     };
@@ -38,37 +61,138 @@ export function Workbench() {
     const q = query.trim().toLowerCase();
     return data.runs.filter(
       (r) =>
-        (!q || r.run_id.toLowerCase().includes(q) || (r.experiment_id ?? "").toLowerCase().includes(q)) &&
+        (!q ||
+          r.run_id.toLowerCase().includes(q) ||
+          (r.experiment_id ?? "").toLowerCase().includes(q) ||
+          (studyOf(r.run_id)?.title ?? "").toLowerCase().includes(q)) &&
         (!category || r.run_category === category) &&
         (!dataset || r.dataset_source === dataset) &&
-        (!split || r.split === split),
+        (!split || r.split === split) &&
+        (!study || studyOf(r.run_id)?.code === study),
     );
-  }, [data, query, category, dataset, split]);
+  }, [data, query, category, dataset, split, study]);
 
   if (data === null) return <Loading what="the run registry" />;
-  if (typeof data === "string") return <p className="error" role="alert">{data}</p>;
+  if (typeof data === "string")
+    return (
+      <p className="error" role="alert">
+        {data}
+      </p>
+    );
 
   const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 2 ? [p[1], id] : [...p, id]));
+    setPicked((p) =>
+      p.includes(id)
+        ? p.filter((x) => x !== id)
+        : p.length >= 2
+          ? [p[1], id]
+          : [...p, id],
+    );
 
   return (
     <>
       <h1>Research workbench</h1>
-      <p className="hint">
-        Committed benchmark runs under <code>artifacts/runs/</code>, read-only. Every number links to the file it came
-        from. Scores are uncalibrated similarities unless a run says otherwise. Sizes are distinct authors (rule 7).
+      <p className={styles.lede}>
+        Every experiment run while building Ryuzaki. Each study below asked one
+        question; its runs hold the measured numbers, which open from the table
+        further down. Nothing here is case data.
       </p>
 
+      <Card id="studies-h" title="Studies">
+        {GROUPS.map(([g, title, blurb]) => (
+          <section key={g} className={styles.group}>
+            <h3 className={styles.groupH}>{title}</h3>
+            <p className={styles.groupP}>{blurb}</p>
+            <ul className={styles.studies}>
+              {STUDIES.filter((st) => st.group === g).map((st) => {
+                const n = data.runs.filter(
+                  (r) => studyOf(r.run_id)?.code === st.code,
+                ).length;
+                if (!n) return null;
+                return (
+                  <li key={st.code} className={styles.study}>
+                    <div className={styles.studyHead}>
+                      <span className={styles.code}>{st.code}</span>
+                      <h4>{st.title}</h4>
+                    </div>
+                    <p>{st.question}</p>
+                    <p className={styles.why}>{st.why}</p>
+                    <div className={styles.studyFoot}>
+                      <button
+                        type="button"
+                        className={styles.linkBtn}
+                        onClick={() => {
+                          setStudy(st.code);
+                          document
+                            .getElementById("registry-h")
+                            ?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                      >
+                        {n} {n === 1 ? "run" : "runs"}
+                      </button>
+                      <code title="Write-up in the repository">{st.note}</code>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+        <details className={styles.key}>
+          <summary>Reading run names and model codes</summary>
+          <div className={styles.keyGrid}>
+            <dl>
+              {NAME_KEY.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <dl>
+              {COMPARATORS.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="hint">
+            Scores are uncalibrated similarities unless a run says otherwise.
+            Sizes are distinct writers. Run categories: VALIDATE and EXPLORE use
+            development writers; SEALED_TEST is the one-time final test.
+          </p>
+        </details>
+      </Card>
 
       <Card id="registry-h" title="Run registry">
         <div className={styles.controls}>
           <label>
             Search run or experiment
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <label>
+            Study
+            <select value={study} onChange={(e) => setStudy(e.target.value)}>
+              <option value="">All</option>
+              {STUDIES.map((st) => (
+                <option key={st.code} value={st.code}>
+                  {st.code} · {st.title}
+                </option>
+              ))}
+            </select>
           </label>
           <label>
             Category
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
               <option value="">All</option>
               {uniq(data.runs.map((r) => r.run_category)).map((c) => (
                 <option key={c}>{c}</option>
@@ -77,7 +201,10 @@ export function Workbench() {
           </label>
           <label>
             Dataset
-            <select value={dataset} onChange={(e) => setDataset(e.target.value)}>
+            <select
+              value={dataset}
+              onChange={(e) => setDataset(e.target.value)}
+            >
               <option value="">All</option>
               {uniq(data.runs.map((r) => r.dataset_source)).map((c) => (
                 <option key={c}>{c}</option>
@@ -96,19 +223,25 @@ export function Workbench() {
           <button
             type="button"
             disabled={picked.length !== 2}
-            onClick={() => router.push(`/research/compare?a=${encodeURIComponent(picked[0])}&b=${encodeURIComponent(picked[1])}`)}
+            onClick={() =>
+              router.push(
+                `/research/compare?a=${encodeURIComponent(picked[0])}&b=${encodeURIComponent(picked[1])}`,
+              )
+            }
           >
             Compare the two ticked runs
           </button>
         </div>
         <p className="hint" role="status">
-          {runs.length} of {data.runs.length} runs shown · {picked.length} of 2 ticked for comparison
+          {runs.length} of {data.runs.length} runs shown · {picked.length} of 2
+          ticked for comparison
         </p>
         <div className="table-wrap">
           <table className={styles.registry}>
             <thead>
               <tr>
                 <th scope="col">Compare</th>
+                <th scope="col">Study</th>
                 <th scope="col">Run</th>
                 <th scope="col">Category</th>
                 <th scope="col">Dataset</th>
@@ -135,9 +268,20 @@ export function Workbench() {
                         onChange={() => toggle(r.run_id)}
                       />
                     </td>
+                    <td className={styles.studyCell}>
+                      {studyOf(r.run_id)?.title ?? "unavailable"}
+                    </td>
                     <td className={styles.runId}>
-                      <Link href={`/research/run?id=${encodeURIComponent(r.run_id)}`}>{r.run_id}</Link>
-                      {r.dirty_tree && <span className={styles.sub}>uncommitted code changes at run time</span>}
+                      <Link
+                        href={`/research/run?id=${encodeURIComponent(r.run_id)}`}
+                      >
+                        {r.run_id}
+                      </Link>
+                      {r.dirty_tree && (
+                        <span className={styles.sub}>
+                          uncommitted code changes at run time
+                        </span>
+                      )}
                     </td>
                     <td>{r.run_category ?? "unavailable"}</td>
                     <td>{r.dataset_source ?? "unavailable"}</td>
@@ -148,20 +292,29 @@ export function Workbench() {
                     <td className={styles.numCell}>
                       <Num text={count(r.n_pairs)} source={pop} />
                     </td>
-                    <td className={styles.nowrap}>{r.generated_at_utc?.slice(0, 16).replace("T", " ") ?? "unavailable"}</td>
+                    <td className={styles.nowrap}>
+                      {r.generated_at_utc?.slice(0, 16).replace("T", " ") ??
+                        "unavailable"}
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <Source paths={["artifacts/runs/<run_id>/manifest.json", "artifacts/runs/<run_id>/eval_population.json"]} />
+        <Source
+          paths={[
+            "artifacts/runs/<run_id>/manifest.json",
+            "artifacts/runs/<run_id>/eval_population.json",
+          ]}
+        />
       </Card>
 
       <Card id="comparisons-h" title="Paired comparisons">
         <p className="hint">
-          Differences between comparators on the same pairs, with author-grouped paired bootstrap intervals. Only these
-          are model comparisons; two runs side by side are not.
+          Differences between comparators on the same pairs, with author-grouped
+          paired bootstrap intervals. Only these are model comparisons; two runs
+          side by side are not.
         </p>
         <div className="table-wrap">
           <table>
@@ -178,11 +331,20 @@ export function Workbench() {
               {data.comparisons.map((c) => (
                 <tr key={c.comparison_id}>
                   <td className={styles.runId}>
-                    <Link href={`/research/compare?cmp=${encodeURIComponent(c.comparison_id)}`}>{c.comparison_id}</Link>
+                    <Link
+                      href={`/research/compare?cmp=${encodeURIComponent(c.comparison_id)}`}
+                    >
+                      {c.comparison_id}
+                    </Link>
                   </td>
-                  <td className={styles.runId}>{(c.run_ids ?? []).join(", ") || "unavailable"}</td>
+                  <td className={styles.runId}>
+                    {(c.run_ids ?? []).join(", ") || "unavailable"}
+                  </td>
                   <td className={styles.numCell}>
-                    <Num text={count(c.n_results)} source={`artifacts/comparisons/${c.comparison_id}/comparison.json`} />
+                    <Num
+                      text={count(c.n_results)}
+                      source={`artifacts/comparisons/${c.comparison_id}/comparison.json`}
+                    />
                   </td>
                 </tr>
               ))}

@@ -38,6 +38,11 @@ export type CaseResponse = Schemas["CaseResponse"];
 export type CaseSummary = Schemas["CaseSummary"];
 export type CaseFileOut = Schemas["CaseFileOut"];
 export type CaseChoice = Schemas["CaseChoice"];
+/** Cross-comparison inside a case: one account (or all) of a file against every account of another. */
+export type CrossCompareRequest = Schemas["CrossCompareRequest"];
+export type CrossCompareResponse = Schemas["CrossCompareResponse"];
+export type CrossPair = Schemas["CrossPair"];
+export type CrossAccount = Schemas["CrossAccount"];
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
 /** One audit-trail event of a saved case (ids, hashes, counts and times only). */

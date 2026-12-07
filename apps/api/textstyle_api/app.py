@@ -25,6 +25,7 @@ from .agent_review import Phraser, phraser_from_env, review_router
 from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
 from .cases import CaseStore, cases_router
+from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
 from .log_redaction import SafeStr, install_log_redaction
 from .removed_sample import removed_sample_router

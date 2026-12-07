@@ -12,12 +12,11 @@
 .tokenK { background: var(--blue-tint); color: var(--blue); }
 .slot { color: var(--muted); font-weight: 500; border-bottom: 2px dotted var(--control); }
 
-.sides { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); align-items: start; }
+.sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .side { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 22px 24px; display: grid; gap: 14px; min-width: 0; }
 .sideHead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .sideHead h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
 .sideNote { color: var(--muted); font-size: 13px; }
-.vs { align-self: center; justify-self: center; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--rule); color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 14px; align-self: start; }
 
 .empty { margin: 0; color: var(--muted); font-size: 14px; padding: 6px 0; }
 .search { display: grid; gap: 10px; }
@@ -88,7 +87,6 @@
 
 @media (max-width: 760px) {
   .sides { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .vs { margin: 0; }
   .local { margin-left: 0; }
 }
 .listHint { margin: 0; color: var(--muted); font-size: 13px; }

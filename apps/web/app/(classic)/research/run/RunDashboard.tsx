@@ -3,6 +3,7 @@
 // W3-D run dashboard (?id=<run_id>). Everything is read from the run's committed files through
 // the read-only /v1/research API; the page computes no rates of its own. Large files (curves.json,
 // the histogram aggregate of predictions.parquet) load only when asked.
+import { studyOf } from "@/lib/researchCatalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -649,6 +650,19 @@ export function RunDashboard() {
       {back}
       <h1>Run dashboard</h1>
       <p className={styles.runId}>{runId}</p>
+      {(() => {
+        const st = studyOf(runId);
+        return st ? (
+          <div className={styles.study}>
+            <div className={styles.studyHead}>
+              <span className={styles.code}>{st.code}</span>
+              <h3>{st.title}</h3>
+            </div>
+            <p>{st.question}</p>
+            <p className={styles.why}>{st.why}</p>
+          </div>
+        ) : null;
+      })()}
       <dl className={`facts ${styles.wrapFacts}`}>
         <dt>Category</dt>
         <dd>{String(data.manifest?.run_category ?? "unavailable")}</dd>

@@ -361,7 +361,9 @@ function Habits({ rep, q, k }: { rep: Rep; q: string; k: string }) {
   );
 }
 
-export function ComparisonBench({ caseId = null }: { caseId?: string | null }) {
+type Preset = { questioned: Pick | null; known: Pick | null } | null;
+
+export function ComparisonBench({ caseId = null, preset = null }: { caseId?: string | null; preset?: Preset }) {
   const [pool, setPool] = useState<PoolFile[]>([]);
   const [questioned, setQuestioned] = useState<Pick | null>(null);
   const [known, setKnown] = useState<Pick[]>([]);
@@ -393,10 +395,16 @@ export function ComparisonBench({ caseId = null }: { caseId?: string | null }) {
       next.current =
         Math.max(0, ...k.files.map((f) => Number(f.file_id.slice(1)))) + 1;
       setPool(files);
+      // Preselect only accounts that exist in the case's files.
+      const has = (p: Pick | null | undefined): p is Pick =>
+        !!p && files.some((f) => f.id === p.fileId && f.preview?.speakers.some((x) => x.speaker === p.speaker));
+      if (has(preset?.questioned)) setQuestioned(preset.questioned);
+      if (has(preset?.known)) setKnown([preset.known]);
     })().catch(() => live && setCaseName("(could not open the case)"));
     return () => {
       live = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the preset applies once, on open
   }, [caseId]);
 
   const addFiles = useCallback(
@@ -611,10 +619,6 @@ export function ComparisonBench({ caseId = null }: { caseId?: string | null }) {
               />
             )}
           </section>
-
-          <div className={b.vs} aria-hidden>
-            vs
-          </div>
 
           <section className={`${b.side} ${b.sideK}`} aria-labelledby="k-h">
             <header className={b.sideHead}>

@@ -1,0 +1,57 @@
+{
+ "artifact_schema_version": "1",
+ "kind": "search_cost",
+ "host": {
+  "machine": "arm64",
+  "processor": "Apple M5"
+ },
+ "encoder": {
+  "name": "luar-mud+split16-meannorm-v1",
+  "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c"
+ },
+ "encode": [
+  {
+   "device": "cpu",
+   "trials": 3,
+   "messages_per_trial": 2048,
+   "median_seconds": 4.1466189997736365,
+   "messages_per_second": 493.8963526940382,
+   "procedure": "median wall-clock of LuarEncoder.encode over 64 synthetic accounts x 32 messages (32 tokens each)"
+  },
+  {
+   "device": "mps",
+   "trials": 3,
+   "messages_per_trial": 2048,
+   "median_seconds": 1.9382764159236103,
+   "messages_per_second": 1056.6088423585886,
+   "procedure": "median wall-clock of LuarEncoder.encode over 64 synthetic accounts x 32 messages (32 tokens each)"
+  }
+ ],
+ "search": [
+  {
+   "n_accounts": 1000,
+   "median_ms": 0.011375173926353455,
+   "bank_megabytes": 2.048,
+   "procedure": "numpy float32 matrix-vector cosine + top-25 partial sort, median of 7"
+  },
+  {
+   "n_accounts": 10000,
+   "median_ms": 0.25312486104667187,
+   "bank_megabytes": 20.48,
+   "procedure": "numpy float32 matrix-vector cosine + top-25 partial sort, median of 7"
+  },
+  {
+   "n_accounts": 100000,
+   "median_ms": 2.7353749610483646,
+   "bank_megabytes": 204.8,
+   "procedure": "numpy float32 matrix-vector cosine + top-25 partial sort, median of 7"
+  },
+  {
+   "n_accounts": 1000000,
+   "median_ms": 29.978167032822967,
+   "bank_megabytes": 2048.0,
+   "procedure": "numpy float32 matrix-vector cosine + top-25 partial sort, median of 7"
+  }
+ ],
+ "input": "synthetic generated strings and random vectors only"
+}

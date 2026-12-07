@@ -9,6 +9,7 @@ import type {
   CaseFileOut,
   CaseHistory,
   CaseResponse,
+  CrossCompareResponse,
   CaseSummary,
   ComparisonInput,
   DemoExample,
@@ -213,6 +214,10 @@ export class DemoApiClient implements ApiClient {
   }
 
   async getCase(): Promise<CaseResponse> {
+    return this.noCases();
+  }
+
+  async crossCompare(): Promise<CrossCompareResponse> {
     return this.noCases();
   }
 

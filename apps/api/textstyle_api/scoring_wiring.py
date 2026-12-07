@@ -161,7 +161,10 @@ class LuarPipeline:
             target_tokens=int(params["window_tokens"]),
             min_window_fraction=float(params["min_window_fraction"]),
         )
-        enc = LuarEncoder()
+        from .embed_cache import CachingEncoder
+
+        # Cached: a cross-comparison scores each account against many others.
+        enc = CachingEncoder(LuarEncoder())
 
         def windower(corpus: Corpus) -> Any:
             return build_windows(corpus.messages, corpus_id=corpus.corpus_id, config=cfg).windows

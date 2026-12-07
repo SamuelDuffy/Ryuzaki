@@ -1,0 +1,86 @@
+{
+ "artifact_schema_version": "1",
+ "kind": "cross_compare_rank_check",
+ "population": "ubuntu_irc (big) val nicks, evaluation half of the w5 IRC band split",
+ "val_run": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
+ "n_val_nicks_matched_to_run": 386,
+ "n_eval_half_eligible": 173,
+ "n_nicks": 40,
+ "n_candidates_per_query": 40,
+ "known_messages": 150,
+ "questioned_messages": 50,
+ "split_in_time": "earliest known, latest questioned",
+ "model_version": "profile-luar:profile-luar-1668bbdc:luar-mud+split16-meannorm-v1@f1db50251805ed69b43cf4f72ea2f0e231f36a1c",
+ "declared_register": "irc",
+ "plan": {
+  "n_pairs": 1600,
+  "n_messages_to_read": 7999
+ },
+ "unusable_accounts": 0,
+ "rank": {
+  "order": "API order: calibrated log10 LR, then uncalibrated similarity",
+  "top1": {
+   "value": 0.8,
+   "ci95": [
+    0.675,
+    0.925
+   ],
+   "chance": 0.025
+  },
+  "top5": {
+   "value": 0.95,
+   "ci95": [
+    0.875,
+    1.0
+   ],
+   "chance": 0.125
+  },
+  "mrr": {
+   "value": 0.8685227272727273,
+   "ci95": [
+    0.782878787878788,
+    0.9475624999999998
+   ]
+  },
+  "median_rank": 1.0,
+  "top1_by_similarity_only": 0.8
+ },
+ "decisions": {
+  "true_pairs": {
+   "SUPPORTS": 33,
+   "INCONCLUSIVE": 6,
+   "INCONSISTENT": 1
+  },
+  "false_pairs": {
+   "SUPPORTS": 35,
+   "INCONCLUSIVE": 291,
+   "INCONSISTENT": 1234
+  },
+  "false_supports_per_query_mean": 0.875,
+  "top_ranked": {
+   "SUPPORTS": 35,
+   "INCONCLUSIVE": 4,
+   "INCONSISTENT": 1
+  }
+ },
+ "timing": {
+  "procedure": "wall-clock of the API call in-process on this host (CPU LUAR)",
+  "one_vs_all_cold_seconds": 35.04132541688159,
+  "one_vs_all_cold_cache": {
+   "reused": 39,
+   "computed": 41
+  },
+  "all_vs_all_seconds": 80.36457695811987,
+  "all_vs_all_pairs": 1600,
+  "all_vs_all_cache": {
+   "reused": 3161,
+   "computed": 39
+  },
+  "one_vs_all_warm_seconds": 2.1385780840646476,
+  "one_vs_all_warm_cache": {
+   "reused": 80,
+   "computed": 0
+  },
+  "host": "Apple M5"
+ }
+}

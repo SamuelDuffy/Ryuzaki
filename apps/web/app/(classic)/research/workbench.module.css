@@ -39,3 +39,29 @@
 .wrapFacts { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
 .wrapFacts dd, .wrapFacts dt { min-width: 0; overflow-wrap: anywhere; }
 .registry .runId { min-width: 17rem; }
+
+/* Studies: plain-language catalogue (lib/researchCatalog.ts). */
+.lede { max-width: 72ch; color: var(--muted); margin: 0 0 0.5rem; }
+.studies { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 12px; }
+.study { display: grid; gap: 6px; align-content: start; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--card); }
+.study p { margin: 0; font-size: 0.92rem; line-height: 1.45; }
+.studyHead { display: flex; align-items: baseline; gap: 8px; }
+.studyHead h3, .studyHead h4 { margin: 0; font-size: 1rem; }
+.code { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+.why { color: var(--muted); }
+.studyFoot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 6px; font-size: 0.8rem; }
+.studyFoot code { color: var(--muted); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.linkBtn { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; font-weight: 600; flex: none; }
+.key { margin-top: 14px; }
+.key summary { cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+.keyGrid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; margin-top: 10px; }
+.keyGrid dl { margin: 0; display: grid; gap: 4px; }
+.keyGrid dl > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 10px; font-size: 0.88rem; }
+.keyGrid dl:last-child > div { grid-template-columns: 3rem minmax(0, 1fr); }
+.keyGrid dt { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }
+.keyGrid dd { margin: 0; color: var(--muted); }
+.studyCell { font-size: 0.88rem; min-width: 10rem; }
+@media (max-width: 760px) { .keyGrid { grid-template-columns: minmax(0, 1fr); } .keyGrid dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.group + .group { margin-top: 22px; }
+.groupH { margin: 0; font-size: 1.05rem; }
+.groupP { margin: 2px 0 10px; color: var(--muted); font-size: 0.92rem; }

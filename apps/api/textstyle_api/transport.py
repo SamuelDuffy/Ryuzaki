@@ -665,3 +665,72 @@ class RemovedGroup(_Out):
 class RemovedSampleResponse(_Out):
     groups: list[RemovedGroup]
     """Only reasons that occurred, in a fixed order."""
+
+
+# ---- Cross-comparison (find closest matches inside a case) ---------------------------------
+
+CROSS_MAX_PAIRS = 2500
+"""Largest number of account pairs one cross-comparison runs (it runs synchronously)."""
+
+
+class CrossCompareRequest(_In):
+    """Compare accounts of one case file (questioned side) with every account of another
+    (candidates, known side). `account` names one questioned account; omitted = every account
+    in `questioned_file_id` (all against all)."""
+
+    questioned_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    account: str | None = Field(default=None, min_length=1, max_length=200)
+    candidates_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    model_profile: str = Field(default="mock", max_length=100)
+    writing_register: (
+        Literal[
+            "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
+        ]
+        | None
+    ) = None
+    plan_only: bool = False
+    """True: count accounts, pairs and messages to read, run nothing."""
+
+
+class CrossAccount(_Out):
+    side: Literal["questioned", "candidate"]
+    account: str
+    n_messages: int
+    """Eligible messages after cleaning (the comparison's own selection)."""
+    usable: bool
+    reason: str | None = None
+    """Why an account is left out: `insufficient_input` (quality gate)."""
+
+
+class CrossPair(_Out):
+    questioned: str
+    candidate: str
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    """Validation-calibrated, for `calibration_population` only; None when abstaining."""
+    calibration_population: str | None
+    similarity: float | None
+    """Raw cosine: an UNCALIBRATED similarity, never a probability."""
+    n_questioned: int
+    n_candidate: int
+
+
+class CrossCompareResponse(_Out):
+    mode: Literal["one_vs_all", "all_vs_all"]
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    accounts: list[CrossAccount]
+    n_pairs: int
+    """Pairs of usable accounts (self-pairs skipped when both sides are the same file)."""
+    n_messages_to_read: int
+    """Eligible messages across usable accounts (an upper bound: large samples are subsampled
+    to the calibrated range)."""
+    max_pairs: int
+    planned_only: bool
+    pairs: list[CrossPair]
+    """Best first: by log10 LR, then by similarity. Empty when planned_only."""
+    elapsed_ms: float | None
+    encoder_cache: dict[str, int] | None = None
+    """Window embeddings reused vs computed during this run (real profiles only)."""

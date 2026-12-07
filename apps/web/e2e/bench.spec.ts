@@ -56,7 +56,7 @@ test("bench: questioned on the left, a linked known person on the right, summary
   const sent: string[] = [];
   await mockApi(page, sent);
   await page.goto("/");
-  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Compare" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Load demo case" }).click();
   await expect(page.getByText("6 accounts in 3 files").first()).toBeVisible();
 

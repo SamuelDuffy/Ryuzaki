@@ -16,5 +16,12 @@ export default async function BenchPage({
   const q = await searchParams;
   const id =
     typeof q.case === "string" && /^[0-9a-f]{32}$/.test(q.case) ? q.case : null;
-  return <ComparisonBench caseId={id} />;
+  // From cross-compare: ?q=E1:account&k=E2:account preselects the two sides (case mode only).
+  const pick = (v: unknown) => {
+    if (typeof v !== "string") return null;
+    const m = /^(E[1-9][0-9]{0,3}):(.{1,200})$/.exec(v);
+    return m ? { fileId: m[1], speaker: m[2] } : null;
+  };
+  const preset = id ? { questioned: pick(q.q), known: pick(q.k) } : null;
+  return <ComparisonBench caseId={id} preset={preset} />;
 }

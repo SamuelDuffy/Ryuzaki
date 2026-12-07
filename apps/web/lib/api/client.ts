@@ -7,6 +7,8 @@ import type {
   CaseFileOut,
   CaseHistory,
   CaseResponse,
+  CrossCompareRequest,
+  CrossCompareResponse,
   CaseSummary,
   CaseUpdateRequest,
   ComparisonInput,
@@ -71,6 +73,8 @@ export interface ApiClient {
   /** Only the fields given change; `known`/`questioned: null` clear that side. */
   updateCase(caseId: string, changes: CaseUpdateRequest): Promise<CaseResponse>;
   deleteCase(caseId: string): Promise<void>;
+  /** Every pair through the full comparison pipeline; `plan_only` counts without running. */
+  crossCompare(caseId: string, input: CrossCompareRequest): Promise<CrossCompareResponse>;
   /** Stores the file's bytes in the case under `fileId` (an exhibit label like "E7"). */
   addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut>;
   /** The stored bytes as a File (same name), ready to send to a comparison. */
@@ -321,6 +325,10 @@ export class HttpApiClient implements ApiClient {
 
   deleteCase(caseId: string): Promise<void> {
     return this.request("DELETE", `/v1/cases/${encodeURIComponent(caseId)}`);
+  }
+
+  crossCompare(caseId: string, input: CrossCompareRequest): Promise<CrossCompareResponse> {
+    return this.request("POST", `/v1/cases/${encodeURIComponent(caseId)}/cross-compare`, input);
   }
 
   addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut> {

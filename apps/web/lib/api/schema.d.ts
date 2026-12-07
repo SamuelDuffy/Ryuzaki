@@ -383,6 +383,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/cross-compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare one account (or all accounts) of a file with every account of another file */
+        post: operations["cross_compare_v1_cases__case_id__cross_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1279,6 +1296,104 @@ export interface components {
             n_windows: number;
             /** N Messages */
             n_messages?: number | null;
+        };
+        /** CrossAccount */
+        CrossAccount: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "questioned" | "candidate";
+            /** Account */
+            account: string;
+            /** N Messages */
+            n_messages: number;
+            /** Usable */
+            usable: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * CrossCompareRequest
+         * @description Compare accounts of one case file (questioned side) with every account of another
+         *     (candidates, known side). `account` names one questioned account; omitted = every account
+         *     in `questioned_file_id` (all against all).
+         */
+        CrossCompareRequest: {
+            /** Questioned File Id */
+            questioned_file_id: string;
+            /** Account */
+            account?: string | null;
+            /** Candidates File Id */
+            candidates_file_id: string;
+            /**
+             * Model Profile
+             * @default mock
+             */
+            model_profile: string;
+            /** Writing Register */
+            writing_register?: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /**
+             * Plan Only
+             * @default false
+             */
+            plan_only: boolean;
+        };
+        /** CrossCompareResponse */
+        CrossCompareResponse: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "one_vs_all" | "all_vs_all";
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Accounts */
+            accounts: components["schemas"]["CrossAccount"][];
+            /** N Pairs */
+            n_pairs: number;
+            /** N Messages To Read */
+            n_messages_to_read: number;
+            /** Max Pairs */
+            max_pairs: number;
+            /** Planned Only */
+            planned_only: boolean;
+            /** Pairs */
+            pairs: components["schemas"]["CrossPair"][];
+            /** Elapsed Ms */
+            elapsed_ms: number | null;
+            /** Encoder Cache */
+            encoder_cache?: {
+                [key: string]: number;
+            } | null;
+        };
+        /** CrossPair */
+        CrossPair: {
+            /** Questioned */
+            questioned: string;
+            /** Candidate */
+            candidate: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Abstention Reason */
+            abstention_reason: string | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio: number | null;
+            /** Calibration Population */
+            calibration_population: string | null;
+            /** Similarity */
+            similarity: number | null;
+            /** N Questioned */
+            n_questioned: number;
+            /** N Candidate */
+            n_candidate: number;
         };
         /** DemoExample */
         DemoExample: {
@@ -3473,6 +3588,77 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cross_compare_v1_cases__case_id__cross_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrossCompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
