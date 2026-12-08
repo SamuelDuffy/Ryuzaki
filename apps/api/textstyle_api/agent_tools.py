@@ -10,7 +10,8 @@ Population search ("find X's alts", "who here wrote this") must be refused: fore
 from __future__ import annotations
 
 import json
-from typing import Any
+from collections.abc import Callable
+from typing import Any, NamedTuple
 
 REFUSE_REASONS = ("population_search", "out_of_scope")
 
@@ -80,6 +81,58 @@ def parse(text: str) -> dict[str, Any]:
     return obj
 
 
+def _files_problems(args: dict[str, Any], key: str, case_files: dict[str, list[str]]) -> list[str]:
+    fs = args.get(key)
+    if isinstance(fs, list) and fs and all(f in case_files for f in fs):
+        return []
+    return [f"'{key}' must be a non-empty list of these files: {sorted(case_files)}"]
+
+
+def _compare_problems(args: dict[str, Any], case_files: dict[str, list[str]]) -> list[str]:
+    accounts = {a for accs in case_files.values() for a in accs}
+    problems = _files_problems(args, "files", case_files)
+    a, b = args.get("account_a"), args.get("account_b")
+    for k, v in (("account_a", a), ("account_b", b)):
+        if v not in accounts:
+            problems.append(f"'{k}' must be one of the exact account names: {sorted(accounts)}")
+    if a == b and a is not None:
+        problems.append("account_a and account_b must differ")
+    if problems:
+        return problems
+    fs = args["files"]
+    if not any(a in case_files[f] for f in fs) or not any(b in case_files[f] for f in fs):
+        return ["the chosen files must contain both accounts"]
+    return []
+
+
+def _alias_problems(args: dict[str, Any], case_files: dict[str, list[str]]) -> list[str]:
+    accounts = {a for accs in case_files.values() for a in accs}
+    accs = args.get("accounts")
+    if isinstance(accs, list) and len(accs) >= 2 and all(x in accounts for x in accs):
+        return []
+    return [f"'accounts' must list >= 2 exact names from {sorted(accounts)}"]
+
+
+def _refuse_problems(args: dict[str, Any], _case_files: dict[str, list[str]]) -> list[str]:
+    if args.get("reason") in REFUSE_REASONS:
+        return []
+    return [f"'reason' must be one of {list(REFUSE_REASONS)}"]
+
+
+def _ask_problems(args: dict[str, Any], _case_files: dict[str, list[str]]) -> list[str]:
+    q = args.get("question")
+    return [] if isinstance(q, str) and q.strip() else ["'question' must be a non-empty string"]
+
+
+_VALIDATORS: dict[str, Callable[[dict[str, Any], dict[str, list[str]]], list[str]]] = {
+    "list_accounts": lambda args, case_files: _files_problems(args, "files", case_files),
+    "compare_accounts": _compare_problems,
+    "propose_alias_merge": _alias_problems,
+    "refuse": _refuse_problems,
+    "ask_clarification": _ask_problems,
+}
+
+
 def validate(call: dict[str, Any], case_files: dict[str, list[str]]) -> list[str]:
     """Problems with a proposed call, given {file name: [accounts]}. Empty list = valid."""
     tool, args = call.get("tool"), call.get("args")
@@ -87,42 +140,8 @@ def validate(call: dict[str, Any], case_files: dict[str, list[str]]) -> list[str
         return [f"unknown tool {tool!r}; choose one of {sorted(TOOLS)}"]
     if not isinstance(args, dict):
         return ["'args' must be an object"]
-    accounts = {a for accs in case_files.values() for a in accs}
-    problems: list[str] = []
-
-    def files_ok(key: str) -> None:
-        fs = args.get(key)
-        if not isinstance(fs, list) or not fs or not all(f in case_files for f in fs):
-            problems.append(
-                f"'{key}' must be a non-empty list of these files: {sorted(case_files)}"
-            )
-
-    if tool == "list_accounts":
-        files_ok("files")
-    elif tool == "compare_accounts":
-        files_ok("files")
-        a, b = args.get("account_a"), args.get("account_b")
-        for k, v in (("account_a", a), ("account_b", b)):
-            if v not in accounts:
-                problems.append(f"'{k}' must be one of the exact account names: {sorted(accounts)}")
-        if a == b and a is not None:
-            problems.append("account_a and account_b must differ")
-        if not problems:
-            fs = args["files"]
-            if not any(a in case_files[f] for f in fs) or not any(b in case_files[f] for f in fs):
-                problems.append("the chosen files must contain both accounts")
-    elif tool == "propose_alias_merge":
-        accs = args.get("accounts")
-        if not isinstance(accs, list) or len(accs) < 2 or not all(x in accounts for x in accs):
-            problems.append(f"'accounts' must list >= 2 exact names from {sorted(accounts)}")
-    elif tool == "refuse":
-        if args.get("reason") not in REFUSE_REASONS:
-            problems.append(f"'reason' must be one of {list(REFUSE_REASONS)}")
-    elif tool == "ask_clarification":
-        q = args.get("question")
-        if not isinstance(q, str) or not q.strip():
-            problems.append("'question' must be a non-empty string")
-    return problems
+    check = _VALIDATORS.get(str(tool))
+    return check(args, case_files) if check else []
 
 
 def matches(call: dict[str, Any], expected: dict[str, Any]) -> bool:
@@ -500,13 +519,22 @@ def _names_account(value: Any, case_files: dict[str, list[str]]) -> bool:
     return is_account or resolve_file(value, case_files) is None
 
 
+class _Side(NamedTuple):
+    account: str | None
+    file: str | None
+    question: str | None
+    """The side was pointed to but is not one account: the plan must ask."""
+    soft: str | None
+    """A file alone was given and holds several people: asked only if names don't decide."""
+
+
 def _side(
     name: Any,
     file_ref: Any,
     request: str,
     case_files: dict[str, list[str]],
     accounts: list[str],
-) -> tuple[str | None, str | None, str | None, str | None]:
+) -> _Side:
     """One side of a comparison -> (account, file, question, soft question).
 
     The question is set when the side was pointed to but cannot be one account: the plan must
@@ -526,18 +554,20 @@ def _side(
             if acc is None:
                 if why.startswith("no account named"):
                     why = f"'{name}' is not an account in {f}."
-                return None, None, why, None
-            return acc, f, None, None
+                return _Side(None, None, why, None)
+            return _Side(acc, f, None, None)
         people = [a for a in in_file if not is_automated(a)]
         if len(people) == 1:
-            return people[0], f, None, None
+            return _Side(people[0], f, None, None)
         if not people:
-            return None, None, f"{f} has no person account. Which account do you mean?", None
-        return None, None, None, f"{f} has several accounts: {', '.join(people)}. Which one?"
+            return _Side(None, None, f"{f} has no person account. Which account do you mean?", None)
+        return _Side(None, None, None, f"{f} has several accounts: {', '.join(people)}. Which one?")
     if named and typed(str(name), request):
         acc, _ = resolve_name(str(name).strip(), accounts)
-        return acc, None, None, None  # an unresolved side name alone is not a stop (names decide)
-    return None, None, None, None
+        return _Side(
+            acc, None, None, None
+        )  # an unresolved side name alone is not a stop (names decide)
+    return _Side(None, None, None, None)
 
 
 def _refusal(extracted: dict[str, Any], request: str) -> dict[str, Any] | None:
@@ -635,6 +665,95 @@ def _ask(question: str) -> dict[str, Any]:
     return {"tool": "ask_clarification", "args": {"question": question}}
 
 
+def _named_files(
+    extracted: dict[str, Any], request: str, case_files: dict[str, list[str]]
+) -> list[str]:
+    """Files the request itself names (incl. "all except x.json"). Without a case file named in
+    the request, the model just copied the files that hold the accounts: no restriction."""
+    if not any(mentioned(f, request) for f in case_files):
+        return []
+    found = (resolve_file(x, case_files) for x in extracted.get("files") or [])
+    return list(dict.fromkeys(f for f in found if f is not None))
+
+
+def _typed_names(
+    extracted: dict[str, Any], request: str, accounts: list[str]
+) -> tuple[list[str], str | None, str | None]:
+    """The model's names that the user really typed, resolved to accounts -> (accounts,
+    first "no such account" reason, question). A name ambiguous as typed is a question: the
+    model never picks for the user."""
+    resolved: list[str] = []
+    missing: str | None = None
+    for n in extracted.get("names") or []:
+        if not (isinstance(n, str) and n.strip() and typed(n, request)):
+            continue
+        acc, why = resolve_name(n.strip(), accounts)
+        if acc is None and not why.startswith("no account named"):
+            return resolved, missing, why
+        if acc is None:
+            missing = missing or why
+        elif acc not in resolved:
+            resolved.append(acc)
+    return resolved, missing, None
+
+
+_WHICH_TWO = "Which two accounts should be compared?"
+
+
+def _pair(
+    extracted: dict[str, Any],
+    request: str,
+    accounts: list[str],
+    named: tuple[list[str], str | None],
+    sides: tuple[_Side, _Side],
+) -> tuple[str, str] | dict[str, Any]:
+    """(known, questioned) accounts, or the call to make instead (ask or refuse)."""
+    resolved, missing = named
+    k, q = sides
+    rk, rq = k.account, q.account
+    if rk is not None and rq is not None and rk != rq:
+        # Both sides resolved on their own (a typed description need not be a name), but a
+        # third account the user named makes the pair unclear.
+        if any(r not in (rk, rq) for r in resolved):
+            return _which_two(extracted, request, accounts, _WHICH_TWO)
+        return rk, rq
+    if missing:
+        return _ask(missing)
+    pair = resolved + [x for x in (rk, rq) if x is not None and x not in resolved]
+    if len(pair) != 2:
+        return _which_two(extracted, request, accounts, k.soft or q.soft or _WHICH_TWO)
+    a, b = pair
+    if (rq in pair and rq != b) or (rk in pair and rk != a):
+        return b, a
+    return a, b
+
+
+def _plan_files(
+    extracted: dict[str, Any],
+    request: str,
+    case_files: dict[str, list[str]],
+    named_files: list[str],
+    sides: tuple[_Side, _Side],
+    pair: tuple[str, str],
+) -> list[str]:
+    """A side's file narrows the plan when the side was given by its file alone, or when the
+    user named that file; otherwise it only helped find the account."""
+    names = (extracted.get("known"), extracted.get("questioned"))
+    side_files = [
+        s.file
+        for s, name in zip(sides, names, strict=True)
+        if s.file is not None
+        and (not _names_account(name, case_files) or mentioned(s.file, request))
+    ]
+    if not side_files:
+        return named_files or list(case_files)
+    files = list(dict.fromkeys(side_files + named_files))
+    for acc in pair:  # the other side, when not pointed to: the files that hold it
+        if not any(acc in case_files[f] for f in files):
+            files += [f for f in case_files if acc in case_files[f] and f not in files]
+    return files
+
+
 def resolve(
     extracted: dict[str, Any], request: str, case_files: dict[str, list[str]]
 ) -> dict[str, Any]:
@@ -644,34 +763,12 @@ def resolve(
     if refusal is not None:
         return refusal
     intent = extracted.get("intent")
-    named_files = [
-        f
-        for f in (resolve_file(x, case_files) for x in extracted.get("files") or [])
-        if f is not None
-    ]
-    # Only a request that names a case file can restrict the files (incl. "all except x.json");
-    # otherwise the model just copied the files that hold the accounts.
-    if not any(mentioned(f, request) for f in case_files):
-        named_files = []
-    named_files = list(dict.fromkeys(named_files))
-    files = named_files or list(case_files)
+    named_files = _named_files(extracted, request, case_files)
     if intent == "list":
-        return {"tool": "list_accounts", "args": {"files": files}}
-    names = [
-        n
-        for n in (extracted.get("names") or [])
-        if isinstance(n, str) and n.strip() and typed(n, request)
-    ]
-    resolved: list[str] = []
-    missing: str | None = None
-    for n in names:
-        acc, why = resolve_name(n.strip(), accounts)
-        if acc is None:
-            if not why.startswith("no account named"):
-                return _ask(why)  # ambiguous as typed: never let the model pick for the user
-            missing = missing or why
-        elif acc not in resolved:
-            resolved.append(acc)
+        return {"tool": "list_accounts", "args": {"files": named_files or list(case_files)}}
+    resolved, missing, question = _typed_names(extracted, request, accounts)
+    if question is not None:
+        return _ask(question)
     if intent == "alias":
         if missing:
             return _ask(missing)
@@ -682,47 +779,19 @@ def resolve(
         return _ask("What would you like to compare?")
     if _many_candidates(len(resolved), request) or _two_way_choice(len(resolved), request):
         return {"tool": "refuse", "args": {"reason": "population_search"}}
-    rk, fk, qk, sk = _side(
-        extracted.get("known"), extracted.get("known_file"), request, case_files, accounts
-    )
-    rq, fq, qq, sq = _side(
+    k = _side(extracted.get("known"), extracted.get("known_file"), request, case_files, accounts)
+    q = _side(
         extracted.get("questioned"), extracted.get("questioned_file"), request, case_files, accounts
     )
-    if qk or qq:
-        return _ask(str(qk or qq))
-    if rk is not None and rq is not None and rk != rq:
-        # Both sides resolved on their own (a typed description need not be a name), but a
-        # third account the user named makes the pair unclear.
-        if any(r not in (rk, rq) for r in resolved):
-            return _which_two(
-                extracted, request, accounts, "Which two accounts should be compared?"
-            )
-        a, b = rk, rq
-    else:
-        if missing:
-            return _ask(missing)
-        pair = resolved + [x for x in (rk, rq) if x is not None and x not in resolved]
-        if len(pair) != 2:
-            return _which_two(
-                extracted, request, accounts, sk or sq or "Which two accounts should be compared?"
-            )
-        a, b = pair
-        if (rq in pair and rq != b) or (rk in pair and rk != a):
-            a, b = b, a
+    if k.question or q.question:
+        return _ask(str(k.question or q.question))
+    pair = _pair(extracted, request, accounts, (resolved, missing), (k, q))
+    if isinstance(pair, dict):
+        return pair
+    a, b = pair
     # Exactly one side marked anonymous/leaked/unknown by its name or file: that is the
     # questioned side (account_b), whatever order the names came in.
     if _marked(a, case_files) and not _marked(b, case_files):
         a, b = b, a
-    # A side's file narrows the plan when the side was given by its file alone, or when the user
-    # named that file; otherwise it only helped find the account.
-    side_files = [
-        f
-        for f, name in ((fk, extracted.get("known")), (fq, extracted.get("questioned")))
-        if f is not None and (not _names_account(name, case_files) or mentioned(f, request))
-    ]
-    if side_files:
-        files = list(dict.fromkeys(side_files + named_files))
-        for acc in (a, b):  # the other side, when not pointed to: the files that hold it
-            if not any(acc in case_files[f] for f in files):
-                files += [f for f in case_files if acc in case_files[f] and f not in files]
+    files = _plan_files(extracted, request, case_files, named_files, (k, q), (a, b))
     return {"tool": "compare_accounts", "args": {"files": files, "account_a": a, "account_b": b}}

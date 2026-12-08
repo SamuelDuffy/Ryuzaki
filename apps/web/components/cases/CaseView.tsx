@@ -4,9 +4,9 @@
 // they were compared with, and the lists behind it. Lines only ever join a questioned account to a
 // person it was compared with, labelled with the actual answer: results are never chained, and
 // people are never joined to each other by a result.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { clientFor } from "@/lib/mode";
+import { api } from "@/lib/api/client";
 import type { CaseComparison, CaseResponse } from "@/lib/api/types";
 import { SiteNav } from "@/components/site/SiteNav";
 import { strength } from "@/components/workspace/WorkspaceReport";
@@ -46,6 +46,7 @@ function buildPeople(k: CaseResponse): Person[] {
     if (!parent.has(akey(a))) parent.set(akey(a), akey(a));
   };
   const basis = new Map<string, Set<string>>();
+  const addBasis = (r: string, text: string) => basis.set(r, (basis.get(r) ?? new Set<string>()).add(text));
   for (const l of k.links) {
     add(l.a);
     add(l.b);
@@ -55,20 +56,18 @@ function buildPeople(k: CaseResponse): Person[] {
   }
   for (const l of k.links) {
     const r = find(akey(l.a));
-    if (!basis.has(r)) basis.set(r, new Set());
-    basis
-      .get(r)!
-      .add(l.basis ? (BASIS[l.basis] ?? l.basis) : "basis not recorded");
+    addBasis(r, l.basis ? (BASIS[l.basis] ?? l.basis) : "basis not recorded");
   }
-  for (const cmp of k.comparisons ?? []) {
+  for (const cmp of k.comparisons) {
     cmp.known.forEach(add);
     // Accounts pooled into one known side were asserted to be one person for that comparison.
-    for (const x of cmp.known.slice(1)) {
-      const ra = find(akey(cmp.known[0]));
+    const [head, ...rest] = cmp.known;
+    for (const x of rest) {
+      if (!head) break;
+      const ra = find(akey(head));
       const rb = find(akey(x));
       if (ra !== rb) parent.set(ra, rb);
-      if (!basis.has(rb)) basis.set(rb, new Set());
-      basis.get(rb)!.add("pooled in a comparison");
+      addBasis(rb, "pooled in a comparison");
     }
   }
   const groups = new Map<string, Acc[]>();
@@ -105,346 +104,253 @@ const PLATFORM: Record<string, string> = {
   mbox: "Email",
 };
 
-type Lane = {
-  file: CaseResponse["files"][number];
-  accounts: string[];
-  more: number;
-};
+/** Most accounts a block shows before folding the uncompared rest into a count. */
+const MAX_COLS = 8;
 
-/** The case map: one column per evidence file (its platform), the accounts that matter in it,
- *  "same person" links between columns, and one curved line per comparison labelled with the
- *  answer. Lines only join a questioned account to the account it was compared with. */
-function CaseMap({
-  k,
-  people,
-  comps,
-}: {
-  k: CaseResponse;
-  people: Person[];
-  comps: CaseComparison[];
-}) {
-  // Latest answer per questioned account and known person (first known account draws the line).
-  const latest = new Map<string, CaseComparison>();
-  for (const x of comps)
-    latest.set(`${akey(x.questioned)}|${akey(x.known[0])}`, x);
-  const qSet = new Set(comps.map((x) => akey(x.questioned)));
-  const involved = new Set<string>([...qSet]);
-  for (const x of comps) x.known.forEach((a) => involved.add(akey(a)));
-  for (const p of people) p.accounts.forEach((a) => involved.add(akey(a)));
-  if (!involved.size)
+/** The case map: one small grid per pair of evidence files, the questioned file down the side and
+ *  the file it was compared with across the top, so each axis is a single source. Each square is
+ *  the latest answer for that pair; a pooled comparison appears under every account it pooled.
+ *  Squares are never combined: two matches do not make a third. */
+function CaseMap({ k, comps }: { k: CaseResponse; comps: CaseComparison[] }) {
+  // null until the examiner opens or closes a grid: grids holding a Supports start open.
+  const [open, setOpen] = useState<Set<string> | null>(null);
+  const fileOf = new Map(k.files.map((f) => [f.file_id, f]));
+  const platform = (id: string) => {
+    const f = fileOf.get(id);
+    return f ? (PLATFORM[f.preview.format] ?? f.preview.format) : id;
+  };
+
+  // Latest comparison per questioned account x known account, and how often that exact
+  // comparison (same accounts on both sides) was run.
+  type Hit = { r: CaseComparison; times: number };
+  const cells = new Map<string, Hit>();
+  const runs = new Map<string, number>();
+  const blocks = new Map<string, { qf: string; kf: string }>();
+  for (const x of comps) {
+    const sig = `${akey(x.questioned)}#${x.known.map(akey).join("|")}`;
+    const times = (runs.get(sig) ?? 0) + 1;
+    runs.set(sig, times);
+    for (const a of x.known) {
+      cells.set(`${akey(x.questioned)}>${akey(a)}`, { r: x, times });
+      const b = `${x.questioned.file_id}>${a.file_id}`;
+      if (!blocks.has(b))
+        blocks.set(b, { qf: x.questioned.file_id, kf: a.file_id });
+    }
+  }
+  if (!blocks.size)
     return (
       <p className={v.emptyMap}>
-        Nothing to map yet: run a comparison from this case, or link accounts as
-        one person.
+        Nothing to map yet: run a comparison from this case.
       </p>
     );
-
-  // Lanes: files holding a questioned account first, then by how many involved accounts they hold.
-  const lanes: Lane[] = k.files
-    .map((file) => {
-      const all = file.preview.speakers.map((x) => x.speaker);
-      const acc = all.filter((a) =>
-        involved.has(akey({ file_id: file.file_id, account: a })),
-      );
-      acc.sort(
-        (x, y) =>
-          Number(qSet.has(akey({ file_id: file.file_id, account: y }))) -
-          Number(qSet.has(akey({ file_id: file.file_id, account: x }))),
-      );
-      return { file, accounts: acc, more: all.length - acc.length };
-    })
-    .filter((l) => l.accounts.length)
-    .sort((x, y) => {
-      const qx = x.accounts.some((a) =>
-        qSet.has(akey({ file_id: x.file.file_id, account: a })),
-      );
-      const qy = y.accounts.some((a) =>
-        qSet.has(akey({ file_id: y.file.file_id, account: a })),
-      );
-      return Number(qy) - Number(qx) || y.accounts.length - x.accounts.length;
-    });
-
-  const colW = 400;
-  const W = colW * lanes.length;
-  const pillW = 140;
-  const pillH = 40;
-  const rowH = 104;
-  const top = 74;
-  const maxRows = Math.max(...lanes.map((l) => l.accounts.length));
-  const H = top + maxRows * rowH + 6;
-  const pos = new Map<string, { x: number; y: number; lane: number }>();
-  lanes.forEach((l, i) =>
-    l.accounts.forEach((a, j) =>
-      pos.set(akey({ file_id: l.file.file_id, account: a }), {
-        x: i * colW + colW / 2,
-        y: top + j * rowH + pillH / 2,
-        lane: i,
+  const order = new Map(k.files.map((f, i) => [f.file_id, i]));
+  // Pairs of files holding a Supports first, then in file order.
+  const supports = new Set(
+    [...cells.entries()]
+      .filter(([, h]) => h.r.decision === "SUPPORTS")
+      .map(([c]) => {
+        const [q = "", a = ""] = c.split(">");
+        return `${q.split("\u0000")[0]}>${a.split("\u0000")[0]}`;
       }),
-    ),
+  );
+  const list = [...blocks.values()].sort(
+    (a, b) =>
+      Number(supports.has(`${b.qf}>${b.kf}`)) -
+        Number(supports.has(`${a.qf}>${a.kf}`)) ||
+      (order.get(a.qf) ?? 0) - (order.get(b.qf) ?? 0) ||
+      (order.get(a.kf) ?? 0) - (order.get(b.kf) ?? 0),
   );
 
-  type Pt = { x: number; y: number };
-  /** A curve between two pills: side to side across columns, or out and back within one. */
-  const curve = (
-    a: { x: number; y: number; lane: number },
-    b: { x: number; y: number; lane: number },
-  ) => {
-    let p0: Pt, p1: Pt, p2: Pt, p3: Pt;
-    if (a.lane === b.lane) {
-      const x = a.x + pillW / 2;
-      p0 = { x, y: a.y };
-      p1 = { x: x + 80, y: a.y };
-      p2 = { x: x + 80, y: b.y };
-      p3 = { x, y: b.y };
-    } else {
-      const dir = b.x > a.x ? 1 : -1;
-      const x1 = a.x + (dir * pillW) / 2;
-      const x2 = b.x - (dir * pillW) / 2;
-      const c = Math.abs(x2 - x1) / 2;
-      p0 = { x: x1, y: a.y };
-      p1 = { x: x1 + dir * c, y: a.y };
-      p2 = { x: x2 - dir * c, y: b.y };
-      p3 = { x: x2, y: b.y };
-    }
-    const at = (t: number): Pt => {
-      const u = 1 - t;
-      return {
-        x:
-          u * u * u * p0.x +
-          3 * u * u * t * p1.x +
-          3 * u * t * t * p2.x +
-          t * t * t * p3.x,
-        y:
-          u * u * u * p0.y +
-          3 * u * u * t * p1.y +
-          3 * u * t * t * p2.y +
-          t * t * t * p3.y,
-      };
-    };
-    return {
-      d: `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${p3.x} ${p3.y}`,
-      at,
-    };
-  };
-  // Labels sit on their own line; each slides along it until it is clear of the others.
-  const placed: Pt[] = [];
-  const place = (c: ReturnType<typeof curve>, w: number, h: number): Pt => {
-    for (const t of [0.78, 0.62, 0.5, 0.38, 0.88, 0.26]) {
-      const q = c.at(t);
-      if (
-        placed.every((o) => Math.abs(o.x - q.x) > w || Math.abs(o.y - q.y) > h)
-      ) {
-        placed.push(q);
-        return q;
+  const blockData = list.map(({ qf, kf }) => {
+    const qFile = fileOf.get(qf);
+    const kFile = fileOf.get(kf);
+    const rows = [
+      ...new Set(
+        [...cells.keys()]
+          .filter(
+            (c) => c.startsWith(`${qf}\u0000`) && c.includes(`>${kf}\u0000`),
+          )
+          .map((c) => (c.split(">")[0] ?? "").slice(qf.length + 1)),
+      ),
+    ];
+    const all = kFile?.preview.speakers.map((x) => x.speaker) ?? [];
+    const hit = (q: string, a: string) =>
+      cells.get(
+        `${akey({ file_id: qf, account: q })}>${akey({ file_id: kf, account: a })}`,
+      );
+    const tally: Record<string, number> = {};
+    let gaps = 0;
+    for (const q of rows)
+      for (const a of all) {
+        if (qf === kf && a === q) continue;
+        const h = hit(q, a);
+        if (h) tally[h.r.decision] = (tally[h.r.decision] ?? 0) + 1;
+        else gaps += 1;
       }
-    }
-    const q = c.at(0.5);
-    placed.push(q);
-    return q;
+    const compared = all.filter((a) => rows.some((q) => hit(q, a)));
+    const rest = all.filter((a) => !compared.includes(a));
+    const shown = [
+      ...compared,
+      ...rest.slice(0, Math.max(0, MAX_COLS - compared.length)),
+    ];
+    return {
+      key: `${qf}>${kf}`,
+      qf,
+      kf,
+      qFile,
+      kFile,
+      rows,
+      shown,
+      hidden: all.length - shown.length,
+      hit,
+      tally,
+      gaps,
+    };
+  });
+  const isOpen = (key: string) => (open ? open.has(key) : supports.has(key));
+  const toggle = (key: string) => {
+    const next = new Set(blockData.map((d) => d.key).filter(isOpen));
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setOpen(next);
   };
-
-  const links: { a: string; b: string }[] = [];
-  for (const p of people)
-    for (const x of p.accounts.slice(1))
-      links.push({ a: akey(p.accounts[0]), b: akey(x) });
+  const allOpen = blockData.every((d) => isOpen(d.key));
 
   return (
-    <div className={v.mapWrap}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className={v.map}
-        style={{ minWidth: Math.min(W, 900) }}
-        role="img"
-        aria-label="Map of the case's accounts by file, and the comparisons between them"
-      >
-        {lanes.map((l, i) => (
-          <g key={l.file.file_id}>
-            {i > 0 && (
-              <line
-                x1={i * colW}
-                x2={i * colW}
-                y1={8}
-                y2={H - 8}
-                className={v.laneRule}
-              />
-            )}
-            <text
-              x={i * colW + colW / 2}
-              y={26}
-              textAnchor="middle"
-              className={v.laneTitle}
-            >
-              {PLATFORM[l.file.preview.format] ?? l.file.preview.format}
-            </text>
-            <text
-              x={i * colW + colW / 2}
-              y={44}
-              textAnchor="middle"
-              className={v.laneSub}
-            >
-              {l.file.file_id} · {l.file.filename}
-            </text>
-            {l.more > 0 && (
-              <text
-                x={i * colW + colW / 2}
-                y={top + l.accounts.length * rowH - 22}
-                textAnchor="middle"
-                className={v.laneSub}
-              >
-                + {l.more} other account{l.more === 1 ? "" : "s"}
-              </text>
-            )}
-          </g>
-        ))}
-        {links.map(({ a, b }) => {
-          const pa = pos.get(a);
-          const pb = pos.get(b);
-          if (!pa || !pb) return null;
-          const c = curve(pa, pb);
-          const m = c.at(0.5);
-          return (
-            <g key={`${a}~${b}`}>
-              <path d={c.d} className={v.sameLink} />
-              <text
-                x={m.x}
-                y={m.y - 8}
-                textAnchor="middle"
-                className={v.sameLabel}
-              >
-                same person
-              </text>
-            </g>
-          );
-        })}
-        {(() => {
-          // Result tags sit just beside the account compared against, stacked when several
-          // results arrive at the same account; each line runs into its own tag.
-          const TAG_W = 118;
-          const TAG_H = 32;
-          const byTarget = new Map<string, CaseComparison[]>();
-          for (const x of latest.values()) {
-            const t = akey(x.known[0]);
-            byTarget.set(t, [...(byTarget.get(t) ?? []), x]);
+    <div className={v.stack}>
+      <div className={v.stackTools}>
+        <p className={v.gridCap}>
+          One grid per pair of files: questioned accounts down the side, the
+          accounts they were compared with across the top.
+        </p>
+        <button
+          type="button"
+          className={v.allBtn}
+          onClick={() =>
+            setOpen(allOpen ? new Set() : new Set(blockData.map((d) => d.key)))
           }
-          const out: ReactNode[] = [];
-          for (const [t, list] of byTarget) {
-            const pb = pos.get(t);
-            if (!pb) continue;
-            const sorted = [...list].sort(
-              (p1, p2) =>
-                (pos.get(akey(p1.questioned))?.y ?? 0) -
-                (pos.get(akey(p2.questioned))?.y ?? 0),
-            );
-            sorted.forEach((x, i) => {
-              const pa = pos.get(akey(x.questioned));
-              if (!pa) return;
-              const dir = pa.x < pb.x ? -1 : pa.x > pb.x ? 1 : 1;
-              const cx = pb.x + dir * (pillW / 2 + 12 + TAG_W / 2);
-              const cy = pb.y + (i - (sorted.length - 1) / 2) * (TAG_H + 6);
-              const tagEdge = cx - dir * (TAG_W / 2);
-              const fromX =
-                pa.lane === pb.lane
-                  ? pa.x + pillW / 2
-                  : pa.x - dir * (pillW / 2);
-              const span = Math.abs(tagEdge - fromX) / 2;
-              const sx = pa.lane === pb.lane ? 1 : -dir;
-              const d =
-                pa.lane === pb.lane
-                  ? `M ${fromX} ${pa.y} C ${fromX + 90} ${pa.y}, ${tagEdge + 90} ${cy}, ${tagEdge + TAG_W} ${cy}`
-                  : `M ${fromX} ${pa.y} C ${fromX + sx * span} ${pa.y}, ${tagEdge - sx * span} ${cy}, ${tagEdge} ${cy}`;
-              const sub =
-                x.log10_likelihood_ratio != null
-                  ? strength(x.log10_likelihood_ratio)
-                  : "";
-              out.push(
-                <g key={`${akey(x.questioned)}|${t}`}>
-                  <path d={d} className={`${v.edge} ${v[`e${x.decision}`]}`} />
-                  <line
-                    x1={cx - dir * (TAG_W / 2) + dir * TAG_W}
-                    y1={cy}
-                    x2={pb.x + dir * (pillW / 2)}
-                    y2={pb.y}
-                    className={`${v.stub} ${v[`e${x.decision}`]}`}
-                  />
-                  <g transform={`translate(${cx},${cy})`}>
-                    <rect
-                      x={-TAG_W / 2}
-                      y={-TAG_H / 2}
-                      width={TAG_W}
-                      height={TAG_H}
-                      rx={TAG_H / 2}
-                      className={`${v.edgeTag} ${v[`t${x.decision}`]}`}
-                    />
-                    <text textAnchor="middle" y={-2} className={v.edgeWord}>
-                      {VERDICT[x.decision]}
-                    </text>
-                    <text textAnchor="middle" y={11} className={v.edgeSub}>
-                      {sub}
-                    </text>
-                  </g>
-                </g>,
-              );
-            });
-          }
-          return out;
-        })()}
-        {lanes.map((l) =>
-          l.accounts.map((a) => {
-            const key = akey({ file_id: l.file.file_id, account: a });
-            const p = pos.get(key)!;
-            const q = qSet.has(key);
-            return (
-              <g
-                key={key}
-                transform={`translate(${p.x - pillW / 2},${p.y - pillH / 2})`}
-              >
-                <rect
-                  width={pillW}
-                  height={pillH}
-                  rx={pillH / 2}
-                  className={q ? v.pillQ : v.pillK}
-                />
-                <text
-                  x={pillW / 2}
-                  y={q ? 17 : 25}
-                  textAnchor="middle"
-                  className={v.pillName}
-                >
-                  {a.length > 18 ? `${a.slice(0, 17)}…` : a}
-                </text>
-                {q && (
-                  <text
-                    x={pillW / 2}
-                    y={31}
-                    textAnchor="middle"
-                    className={v.pillTag}
-                  >
-                    questioned
-                  </text>
-                )}
-              </g>
-            );
-          }),
-        )}
-      </svg>
-      <div className={v.legend}>
-        <span>
-          <i className={`${v.lg} ${v.lgS}`} /> Supports
-        </span>
-        <span>
-          <i className={`${v.lg} ${v.lgX}`} /> Inconsistent
-        </span>
-        <span>
-          <i className={`${v.lg} ${v.lgN}`} /> Inconclusive
-        </span>
-        <span>
-          <i className={`${v.lg} ${v.lgL}`} /> Same person (your link)
-        </span>
-        <span className={v.legendNote}>
-          Each line is one comparison. Results are never combined: two matches
-          do not make a third.
-        </span>
+        >
+          {allOpen ? "Close all" : "Open all"}
+        </button>
       </div>
+      {blockData.map((d) => (
+        <details key={d.key} className={v.block} open={isOpen(d.key)}>
+          <summary
+            className={v.blockSum}
+            onClick={(e) => {
+              e.preventDefault();
+              toggle(d.key);
+            }}
+          >
+            <span className={v.blockHead}>
+              <span className={v.ex}>{d.qf}</span> {platform(d.qf)}{" "}
+              <span className={v.arrow}>compared with</span>{" "}
+              <span className={v.ex}>{d.kf}</span> {platform(d.kf)}
+              {d.qf === d.kf && (
+                <>
+                  {" "}
+                  <span className={v.arrow}>(same file)</span>
+                </>
+              )}
+            </span>
+            <span className={v.tally}>
+              {(["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"] as const)
+                .filter((x) => d.tally[x])
+                .map((x) => (
+                  <span key={x} className={`${v.badge} ${v[`b${x}`]}`}>
+                    {d.tally[x]} {VERDICT[x]}
+                  </span>
+                ))}
+              {d.gaps > 0 && (
+                <span className={v.gapCount}>{d.gaps} not compared</span>
+              )}
+            </span>
+          </summary>
+          <div className={v.blockBody}>
+            <p className={v.blockFiles}>
+              {d.qFile?.filename}
+              {d.qf !== d.kf && <> · {d.kFile?.filename}</>}
+            </p>
+            <div className={v.gridScroll}>
+              <table className={v.grid}>
+                <thead>
+                  <tr>
+                    <td className={v.gCorner} />
+                    {d.shown.map((a) => (
+                      <th key={a} scope="col" className={v.gCol} title={a}>
+                        {a}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.rows.map((q) => (
+                    <tr key={q}>
+                      <th scope="row" className={v.gRow} title={q}>
+                        {q}
+                      </th>
+                      {d.shown.map((a) => {
+                        if (d.qf === d.kf && a === q)
+                          return (
+                            <td
+                              key={a}
+                              className={v.gSelf}
+                              aria-label="same account"
+                            />
+                          );
+                        const h = d.hit(q, a);
+                        if (!h)
+                          return (
+                            <td key={a} className={v.gNone}>
+                              <span aria-label="not compared">–</span>
+                            </td>
+                          );
+                        const pooled = h.r.known.filter(
+                          (x) => !(x.file_id === d.kf && x.account === a),
+                        );
+                        return (
+                          <td key={a}>
+                            <div
+                              className={`${v.gCell} ${v[`b${h.r.decision}`]}`}
+                            >
+                              <b>{VERDICT[h.r.decision]}</b>
+                              <span>
+                                {h.r.log10_likelihood_ratio != null
+                                  ? strength(h.r.log10_likelihood_ratio)
+                                  : "no strength"}
+                                {h.times > 1 ? ` · run ${h.times}×` : ""}
+                              </span>
+                              {pooled.length > 0 && (
+                                <span className={v.gOnly}>
+                                  pooled with{" "}
+                                  {pooled
+                                    .map((x) => `${x.account} (${x.file_id})`)
+                                    .join(", ")}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {d.hidden > 0 && (
+              <p className={v.blockFiles}>
+                + {d.hidden} other account{d.hidden === 1 ? "" : "s"} in {d.kf},
+                not compared
+              </p>
+            )}
+          </div>
+        </details>
+      ))}
+      <p className={v.gFoot}>
+        Each square is one comparison, the latest if it was run more than once;
+        a dash is not compared yet. Results are never combined: two matches do
+        not make a third.
+      </p>
     </div>
   );
 }
@@ -456,7 +362,7 @@ export function CaseView({ caseId }: { caseId: string }) {
   const [draft, setDraft] = useState({ name: "", description: "" });
 
   useEffect(() => {
-    clientFor("live")
+    api
       .getCase(caseId)
       .then(setK)
       .catch(() =>
@@ -501,7 +407,7 @@ export function CaseView({ caseId }: { caseId: string }) {
 
   const save = async () => {
     setK(
-      await clientFor("live").updateCase(caseId, {
+      await api.updateCase(caseId, {
         name: draft.name.trim() || k.name,
         description: draft.description.trim(),
       }),
@@ -569,7 +475,7 @@ export function CaseView({ caseId }: { caseId: string }) {
                   onClick={() => {
                     setDraft({
                       name: k.name,
-                      description: k.description ?? "",
+                      description: k.description,
                     });
                     setEditing(true);
                   }}
@@ -600,7 +506,7 @@ export function CaseView({ caseId }: { caseId: string }) {
           <div className={v.panelHead}>
             <h2 id="map-h">Map</h2>
           </div>
-          <CaseMap k={k} people={people} comps={comps} />
+          <CaseMap k={k} comps={comps} />
         </section>
 
         <div className={v.cols}>
@@ -657,7 +563,7 @@ export function CaseView({ caseId }: { caseId: string }) {
             <ul className={v.people}>
               {people.map((p) => (
                 <li key={p.id}>
-                  <b>{p.accounts[0].account}</b>
+                  <b>{p.accounts[0]?.account}</b>
                   <span className={v.panelNote}>
                     {p.accounts.map(label).join(" · ")}
                   </span>

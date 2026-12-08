@@ -37,7 +37,7 @@ async function stubResearch(page: Page) {
     }
     const m = /^\/v1\/research\/(runs|analyses)\/([^/]+)\/([^/]+)$/.exec(path);
     if (!m) return json(route, 404, { code: "not_found", message: "Resource not found.", request_id: "t" });
-    const body = readFileSync(join(ARTIFACTS, m[1], decodeURIComponent(m[2]), decodeURIComponent(m[3])), "utf-8");
+    const body = readFileSync(join(ARTIFACTS, m[1]!, decodeURIComponent(m[2]!), decodeURIComponent(m[3]!)), "utf-8");
     return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body });
   });
 }

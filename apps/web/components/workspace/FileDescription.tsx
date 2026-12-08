@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ApiError, type ApiClient } from "@/lib/api/client";
+import { ApiError, api } from "@/lib/api/client";
 import type { DescribeResponse } from "@/lib/api/types";
-import type { CaseFile } from "@/lib/demo/caseWorkspace";
+import type { CaseFile } from "@/lib/caseWorkspace";
 import s from "./workspace.module.css";
 
-type Described = Pick<DescribeResponse, "sentence" | "source">;
+export type Described = Pick<DescribeResponse, "sentence" | "source">;
 const key = (f: CaseFile) => `${f.id}:${f.sha256}`;
 
 /** Asks the local assistant for one sentence per uploaded file, from the file's facts only
  *  (counts, dates, format: no names, no text). If the assistant is off, it stops asking and
  *  nothing is shown: the facts are already on the page. */
-export function useFileDescriptions(files: CaseFile[], client: ApiClient): Record<string, Described> {
+export function useFileDescriptions(files: CaseFile[]): Record<string, Described> {
   const [done, setDone] = useState<Record<string, Described>>({});
   const asked = useRef(new Set<string>());
   const off = useRef(false);
@@ -22,7 +22,7 @@ export function useFileDescriptions(files: CaseFile[], client: ApiClient): Recor
       const k = key(f);
       if (!f.facts || off.current || asked.current.has(k)) continue;
       asked.current.add(k);
-      client
+      api
         .describe({ facts: f.facts })
         .then((r) => setDone((cur) => ({ ...cur, [k]: { sentence: r.sentence, source: r.source } })))
         .catch((e: unknown) => {
@@ -30,7 +30,7 @@ export function useFileDescriptions(files: CaseFile[], client: ApiClient): Recor
           if (e instanceof ApiError && (e.status === 503 || e.status === 0)) off.current = true;
         });
     }
-  }, [files, client]);
+  }, [files]);
 
   return done;
 }

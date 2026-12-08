@@ -1,4 +1,4 @@
-import type { FieldMapping, FileStructure } from "../api/types";
+import type { FieldMapping, FileStructure } from "./api/types";
 
 /**
  * Case workspace mock: synthetic case files and the pre-comparison checks.
@@ -11,7 +11,7 @@ import type { FieldMapping, FileStructure } from "../api/types";
 
 export type Register = "chat" | "email" | "sms" | "forum" | "essay" | "other" | "none";
 
-export interface RegisterInfo {
+interface RegisterInfo {
   label: string;
   /** Formats that usually land in this kind of writing (the register gate decides per file). */
   examples: string;
@@ -40,22 +40,17 @@ export const REGISTERS: Record<Register, RegisterInfo> = {
   none: { label: "Unknown", examples: "", calibration: "None until the file is imported." },
 };
 
-export interface SizeBand {
+/** Message-count limits for one calibration population. */
+interface Limits {
+  population: string;
   minKnown: number;
   minQuestioned: number;
   maxKnown: number;
   maxQuestioned: number;
-  population: string;
 }
 
-export interface RegisterRule {
-  population: string;
-  minKnown: number;
-  minQuestioned: number;
-  maxKnown: number;
-  maxQuestioned: number;
-  band?: SizeBand;
-}
+/** `band`: a separate large-sample calibration. */
+export type RegisterRule = Limits & { band?: Limits };
 
 export interface WsRules {
   /** "profile": served by the API from the deployed profile; "demo": built-in copy. */
@@ -68,8 +63,6 @@ export interface WsRules {
   technicalEmail?: RegisterRule;
 }
 
-/** What the examiner can declare for one comparison (sent as writing_register). */
-export type Declared = "email_technical" | null;
 export const TECHNICAL_EMAIL = {
   label: "Technical email",
   examples: "software-project mailing lists",
@@ -81,15 +74,17 @@ const std = (population: string, max = 25): RegisterRule => ({
 });
 
 /** Copy of profile-luar-2c424d74's rules (checked against the bundle 2026-11-29). */
+const DEMO_CHAT: RegisterRule = {
+  ...std("ubuntu_irc val calibration-half nicks"),
+  band: { minKnown: 100, minQuestioned: 10, maxKnown: 100, maxQuestioned: 100, population: "ubuntu_irc val calibration-half nicks (100 known messages)" },
+};
+
 export const DEMO_RULES: WsRules = {
   source: "demo",
   profile: "demo copy",
   version: "profile-luar-2c424d74 (copy)",
   byRegister: {
-    chat: {
-      ...std("ubuntu_irc val calibration-half nicks"),
-      band: { minKnown: 100, minQuestioned: 10, maxKnown: 100, maxQuestioned: 100, population: "ubuntu_irc val calibration-half nicks (100 known messages)" },
-    },
+    chat: DEMO_CHAT,
     email: std("enron_email val calibration-half authors (adaptation split, quote rules v2)"),
     sms: std("nus_sms_corpus val calibration-half authors", 50),
     forum: std("convokit_subreddit val calibration-half authors"),
@@ -97,30 +92,32 @@ export const DEMO_RULES: WsRules = {
 };
 
 /** The API's register names (irc = chat) to the workspace's. */
-const API_REGISTER: Record<string, Register> = { irc: "chat", sms: "sms", email: "email", forum: "forum" };
+const API_REGISTER: Partial<Record<string, Register>> = { irc: "chat", sms: "sms", email: "email", forum: "forum" };
 export const WS_TO_API_REGISTER: Partial<Record<Register, string>> = { chat: "irc", sms: "sms", email: "email", forum: "forum" };
 /** Every register the API's register gate can name, to the workspace's (uncalibrated ones too). */
-const GATE_REGISTER: Record<string, Register> = { ...API_REGISTER, essay: "essay", wiki_article: "essay", wiki_talk: "other" };
+const GATE_REGISTER: Partial<Record<string, Register>> = { ...API_REGISTER, essay: "essay", wiki_article: "essay", wiki_talk: "other" };
+
+type ApiLimits = { calibration_population: string; min_known: number; min_questioned: number; max_known_used: number; max_questioned_used: number };
+
+const limits = (r: ApiLimits): Limits => ({
+  population: r.calibration_population,
+  minKnown: r.min_known,
+  minQuestioned: r.min_questioned,
+  maxKnown: r.max_known_used,
+  maxQuestioned: r.max_questioned_used,
+});
 
 /** Rules as served by GET /v1/models/{profile}/rules. */
 export function rulesFromProfile(p: {
   model_profile: string;
   model_version: string;
-  registers: Record<string, { calibration_population: string; min_known: number; min_questioned: number; max_known_used: number; max_questioned_used: number; bands: { min_known: number; min_questioned: number; max_known_used: number; max_questioned_used: number; calibration_population: string }[] }>;
+  registers: Record<string, ApiLimits & { bands: ApiLimits[] }>;
 }): WsRules {
   const byRegister: Partial<Record<Register, RegisterRule>> = {};
   for (const [name, r] of Object.entries(p.registers)) {
     const reg = API_REGISTER[name];
-    if (!reg) continue;
     const b = r.bands[0];
-    byRegister[reg] = {
-      population: r.calibration_population,
-      minKnown: r.min_known,
-      minQuestioned: r.min_questioned,
-      maxKnown: r.max_known_used,
-      maxQuestioned: r.max_questioned_used,
-      ...(b ? { band: { minKnown: b.min_known, minQuestioned: b.min_questioned, maxKnown: b.max_known_used, maxQuestioned: b.max_questioned_used, population: b.calibration_population } } : {}),
-    };
+    if (reg) byRegister[reg] = b ? { ...limits(r), band: limits(b) } : limits(r);
   }
   const t = p.registers.email_technical;
   return {
@@ -128,15 +125,13 @@ export function rulesFromProfile(p: {
     profile: p.model_profile,
     version: p.model_version,
     byRegister,
-    ...(t
-      ? { technicalEmail: { population: t.calibration_population, minKnown: t.min_known, minQuestioned: t.min_questioned, maxKnown: t.max_known_used, maxQuestioned: t.max_questioned_used } }
-      : {}),
+    ...(t ? { technicalEmail: limits(t) } : {}),
   };
 }
 
 /** Ruler marks for one kind of writing: questioned minimum, known minimum, default cap, band. */
 export function rulerMarks(r: RegisterRule | undefined): number[] {
-  const rr = r ?? DEMO_RULES.byRegister.chat!;
+  const rr = r ?? DEMO_CHAT;
   return [...new Set([rr.minQuestioned, rr.minKnown, rr.maxKnown, ...(rr.band ? [rr.band.minKnown] : [])])].sort((a, b) => a - b);
 }
 
@@ -181,7 +176,7 @@ export interface CaseFile {
 
 /** The body of POST /v1/describe: what the card already shows, as counts. No account names,
  *  no file name, no message text. */
-export interface FileFacts {
+interface FileFacts {
   format: string;
   kind_of_writing: string;
   kind_of_writing_checked: boolean;
@@ -265,9 +260,12 @@ export interface Check {
   text: string;
 }
 
+/** Screen-reader prefix for a check's tone. */
+export const TONE_LABEL: Record<Check["tone"], string> = { ok: "Passes: ", problem: "Problem: ", todo: "To do: " };
+
 export function findAccount(
   ref: SideRef | null,
-  files: CaseFile[] = FILES,
+  files: CaseFile[],
 ): { file: CaseFile; account: Account } | null {
   if (!ref) return null;
   const file = files.find((f) => f.id === ref.fileId);
@@ -275,7 +273,7 @@ export function findAccount(
   return file && account ? { file, account } : null;
 }
 
-export function isUsableFile(f: CaseFile, rules: WsRules = DEMO_RULES): boolean {
+export function isUsableFile(f: CaseFile, rules: WsRules): boolean {
   return rules.byRegister[f.register] !== undefined;
 }
 
@@ -287,7 +285,7 @@ export function roleOf(a: Account, r: RegisterRule | undefined): string {
 }
 
 /** The sampling rule for one kind of writing, in one sentence. */
-export function usesRule(reg: Register, rules: WsRules = DEMO_RULES): string {
+export function usesRule(reg: Register, rules: WsRules): string {
   const r = rules.byRegister[reg];
   if (!r) return "Not used in comparisons.";
   const base = `Up to ${r.maxKnown} known and ${r.maxQuestioned} questioned messages, sampled evenly. Needs at least ${r.minKnown} known and ${r.minQuestioned} questioned.`;
@@ -296,75 +294,67 @@ export function usesRule(reg: Register, rules: WsRules = DEMO_RULES): string {
     : base;
 }
 
-function used(n: number, max: number): string {
-  return n > max ? `${max} are used, sampled evenly` : `all ${n} are used`;
-}
+export type Pair = { known: SideRef | null; questioned: SideRef | null };
+/** The case's files and the rules they are checked against: they always travel together. */
+export type Ctx = { files: CaseFile[]; rules: WsRules };
 
 /** True when the examiner may declare "technical email" for this pair: both chosen accounts are in
  *  email files and the deployed profile has that calibration. */
-export function canDeclareTechnical(
-  known: SideRef | null,
-  questioned: SideRef | null,
-  files: CaseFile[] = FILES,
-  rules: WsRules = DEMO_RULES,
-): boolean {
+export function canDeclareTechnical({ known, questioned }: Pair, { files, rules }: Ctx): boolean {
   const K = findAccount(known, files);
   const Q = findAccount(questioned, files);
   return !!rules.technicalEmail && K?.file.register === "email" && Q?.file.register === "email";
 }
 
-/** The checks shown before Compare. Mirrors the API's gate order; AI-text and topic run later. */
-export function checkPair(
-  known: SideRef | null,
-  questioned: SideRef | null,
-  files: CaseFile[] = FILES,
-  rules: WsRules = DEMO_RULES,
-  declared: Declared = null,
-): Check[] {
-  const technical = declared === "email_technical" && canDeclareTechnical(known, questioned, files, rules);
-  const K = findAccount(known, files);
-  const Q = findAccount(questioned, files);
-  const out: Check[] = [];
-  if (!Q) out.push({ tone: "todo", text: "Choose the questioned writing: an account whose authorship is in doubt." });
-  if (!K) out.push({ tone: "todo", text: "Choose the known writing: an account you know the candidate wrote." });
-  if (!K || !Q) return out;
+const ok = (text: string): Check => ({ tone: "ok", text });
+const problem = (text: string): Check => ({ tone: "problem", text });
 
-  const ok = (text: string) => out.push({ tone: "ok", text });
-  const problem = (text: string) => out.push({ tone: "problem", text });
-  const rk = REGISTERS[K.file.register];
-  const rq = REGISTERS[Q.file.register];
-  if (K.file.register !== Q.file.register) {
-    const same = files.filter((f) => f.register === Q.file.register && f.id !== Q.file.id);
-    const where = same.length
-      ? `Other ${rq.label.toLowerCase()} in this case: ${same.map((f) => `${f.id} (${f.name})`).join(", ")}.`
-      : `No other file in this case holds ${rq.label.toLowerCase()}; collect some from the candidate.`;
-    problem(
-      `Different kinds of writing: ${rq.label.toLowerCase()} questioned, ${rk.label.toLowerCase()} known. People write differently in each, and Ryuzaki is only validated within one kind. Find known ${rq.label.toLowerCase()} (${rq.examples}) from the candidate. ${where}`,
-    );
-  } else {
-    ok(
-      technical
-        ? "Same kind of writing on both sides: technical email (declared by you)."
-        : `Same kind of writing on both sides: ${rk.label.toLowerCase()}.`,
-    );
-  }
-  const kn = K.account.messages;
-  const qn = Q.account.messages;
-  const rule = technical
-    ? rules.technicalEmail
-    : (rules.byRegister[Q.file.register] ?? rules.byRegister[K.file.register]);
-  if (!rule) {
-    problem(`No calibration for ${rq.label.toLowerCase()} in this profile.`);
-    return out;
-  }
-  const b = K.file.register === Q.file.register ? rule.band : undefined;
-  const band = !!b && kn >= b.minKnown && qn >= b.minQuestioned;
-  if (qn < rule.minQuestioned) problem(`Questioned side has ${qn} messages; at least ${rule.minQuestioned} are needed for a conclusion.`);
-  else ok(`Questioned side: ${qn} messages; ${used(qn, band && b ? b.maxQuestioned : rule.maxQuestioned)}.`);
-  if (kn < rule.minKnown) problem(`Known side has ${kn} messages; at least ${rule.minKnown} are needed. Add more of the candidate’s writing.`);
-  else if (band && b) ok(`Known side: ${kn} messages, enough for the large-sample calibration; ${used(kn, b.maxKnown)}.`);
-  else ok(`Known side: ${kn} messages; ${used(kn, rule.maxKnown)}.`);
-  return out;
+function registerCheck(K: CaseFile, Q: CaseFile, files: CaseFile[], technical: boolean): Check {
+  const rk = REGISTERS[K.register].label.toLowerCase();
+  const rq = REGISTERS[Q.register].label.toLowerCase();
+  if (K.register === Q.register)
+    return ok(`Same kind of writing on both sides: ${technical ? "technical email (declared by you)" : rk}.`);
+  const same = files.filter((f) => f.register === Q.register && f.id !== Q.id);
+  const where = same.length
+    ? `Other ${rq} in this case: ${same.map((f) => `${f.id} (${f.name})`).join(", ")}.`
+    : `No other file in this case holds ${rq}; collect some from the candidate.`;
+  return problem(
+    `Different kinds of writing: ${rq} questioned, ${rk} known. People write differently in each, and Ryuzaki is only validated within one kind. Find known ${rq} (${REGISTERS[Q.register].examples}) from the candidate. ${where}`,
+  );
+}
+
+function sizeChecks(kn: number, qn: number, rule: RegisterRule, sameRegister: boolean): Check[] {
+  const used = (n: number, max: number) => (n > max ? `${max} are used, sampled evenly` : `all ${n} are used`);
+  const b = sameRegister && rule.band && kn >= rule.band.minKnown && qn >= rule.band.minQuestioned ? rule.band : null;
+  const q =
+    qn < rule.minQuestioned
+      ? problem(`Questioned side has ${qn} messages; at least ${rule.minQuestioned} are needed for a conclusion.`)
+      : ok(`Questioned side: ${qn} messages; ${used(qn, (b ?? rule).maxQuestioned)}.`);
+  if (kn < rule.minKnown)
+    return [q, problem(`Known side has ${kn} messages; at least ${rule.minKnown} are needed. Add more of the candidate’s writing.`)];
+  return [
+    q,
+    b
+      ? ok(`Known side: ${kn} messages, enough for the large-sample calibration; ${used(kn, b.maxKnown)}.`)
+      : ok(`Known side: ${kn} messages; ${used(kn, rule.maxKnown)}.`),
+  ];
+}
+
+/** The checks shown before Compare. Mirrors the API's gate order; AI-text and topic run later. */
+export function checkPair(pair: Pair, ctx: Ctx, declareTechnical = false): Check[] {
+  const K = findAccount(pair.known, ctx.files);
+  const Q = findAccount(pair.questioned, ctx.files);
+  if (!K || !Q)
+    return [
+      ...(Q ? [] : [{ tone: "todo", text: "Choose the questioned writing: an account whose authorship is in doubt." } as const]),
+      ...(K ? [] : [{ tone: "todo", text: "Choose the known writing: an account you know the candidate wrote." } as const]),
+    ];
+  const technical = declareTechnical && canDeclareTechnical(pair, ctx);
+  const byReg = ctx.rules.byRegister;
+  const rule = technical ? ctx.rules.technicalEmail : (byReg[Q.file.register] ?? byReg[K.file.register]);
+  const reg = registerCheck(K.file, Q.file, ctx.files, technical);
+  if (!rule) return [reg, problem(`No calibration for ${REGISTERS[Q.file.register].label.toLowerCase()} in this profile.`)];
+  return [reg, ...sizeChecks(K.account.messages, Q.account.messages, rule, K.file.register === Q.file.register)];
 }
 
 export interface Alternative {
@@ -379,34 +369,29 @@ export interface Alternative {
  *  known side can fix the pair; only when no known account could does it suggest questioned
  *  accounts. Same name as the current choice first, then other files, then more messages. */
 export function suggestAlternatives(
-  known: SideRef | null,
-  questioned: SideRef | null,
-  files: CaseFile[] = FILES,
-  rules: WsRules = DEMO_RULES,
-  limit = 3,
+  { known, questioned }: Pair,
+  ctx: Ctx,
 ): { side: "known" | "questioned"; options: Alternative[] } | null {
-  if (!known || !questioned) return null;
-  if (!checkPair(known, questioned, files, rules).some((c) => c.tone === "problem")) return null;
-  const passes = (k: SideRef, q: SideRef) =>
-    !checkPair(k, q, files, rules).some((c) => c.tone === "problem");
+  const passes = (k: SideRef, q: SideRef) => !checkPair({ known: k, questioned: q }, ctx).some((c) => c.tone === "problem");
+  if (!known || !questioned || passes(known, questioned)) return null;
   const rank = (current: SideRef, fixed: SideRef) => (a: Alternative, b: Alternative) => {
-    const key = (x: Alternative) => [
+    const key = (x: Alternative): [number, number, number] => [
       x.account.name.toLowerCase() === current.account.toLowerCase() ? 0 : 1,
       x.file.id === fixed.fileId ? 1 : 0,
       -x.account.messages,
     ];
-    const ka = key(a), kb = key(b);
-    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
-    return a.file.id.localeCompare(b.file.id) || a.account.name.localeCompare(b.account.name);
+    const [a0, a1, a2] = key(a);
+    const [b0, b1, b2] = key(b);
+    return a0 - b0 || a1 - b1 || a2 - b2 || a.file.id.localeCompare(b.file.id) || a.account.name.localeCompare(b.account.name);
   };
-  const all: Alternative[] = files.flatMap((file) =>
-    file.accounts.map((account) => ({ ref: { fileId: file.id, account: account.name }, file, account })),
-  );
-  const differs = (x: Alternative, r: SideRef) => !(x.ref.fileId === r.fileId && x.ref.account === r.account);
-  const forKnown = all.filter((x) => differs(x, questioned) && differs(x, known) && passes(x.ref, questioned));
-  if (forKnown.length) return { side: "known", options: forKnown.sort(rank(known, questioned)).slice(0, limit) };
-  const forQ = all.filter((x) => differs(x, known) && differs(x, questioned) && passes(known, x.ref));
-  return forQ.length ? { side: "questioned", options: forQ.sort(rank(questioned, known)).slice(0, limit) } : null;
+  const same = (x: Alternative, r: SideRef) => x.ref.fileId === r.fileId && x.ref.account === r.account;
+  const others = ctx.files
+    .flatMap((file) => file.accounts.map((account) => ({ ref: { fileId: file.id, account: account.name }, file, account })))
+    .filter((x) => !same(x, known) && !same(x, questioned));
+  const forKnown = others.filter((x) => passes(x.ref, questioned));
+  if (forKnown.length) return { side: "known", options: forKnown.sort(rank(known, questioned)).slice(0, 3) };
+  const forQ = others.filter((x) => passes(known, x.ref));
+  return forQ.length ? { side: "questioned", options: forQ.sort(rank(questioned, known)).slice(0, 3) } : null;
 }
 
 /** Ruler position (0..100%) on a square-root scale capped at 400 messages. */
@@ -415,7 +400,7 @@ export function rulerPos(n: number): number {
 }
 
 /** What the API's /v1/parse-preview returns that the workspace uses (no message text). */
-export interface PreviewLike {
+interface PreviewLike {
   format: string;
   sha256: string;
   n_bytes: number;
@@ -446,16 +431,15 @@ function registerFor(p: PreviewLike, formatGuess: Register): Pick<CaseFile, "reg
       registerNote: "read from the writing itself",
     };
   }
-  const why =
-    v?.status === "unknown"
-      ? `too few messages to read the writing itself (${v.n_messages} of at least ${v.min_messages})`
-      : v?.status === "unavailable"
-        ? "the writing check isn’t available without the calibrated profile"
-        : "checked when you compare";
+  const why = {
+    unknown: `too few messages to read the writing itself (${v?.n_messages} of at least ${v?.min_messages})`,
+    unavailable: "the writing check isn’t available without the calibrated profile",
+    none: "checked when you compare",
+  }[v && v.status !== "detected" ? v.status : "none"];
   return { register: formatGuess, registerSource: "format", registerNote: `guessed from the format; ${why}` };
 }
 
-const FORMAT_INFO: Record<string, { label: string; register: Register }> = {
+const FORMAT_INFO: Partial<Record<string, { label: string; register: Register }>> = {
   whatsapp: { label: "WhatsApp export", register: "sms" },
   telegram: { label: "Telegram export", register: "sms" },
   discord: { label: "Discord export", register: "chat" },
@@ -466,11 +450,13 @@ const FORMAT_INFO: Record<string, { label: string; register: Register }> = {
   mapped: { label: "CSV or JSON with a field mapping", register: "other" },
 };
 
-export function formatBytes(n: number): string {
+function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+type Upload = { id: string; name: string; size: number; addedAt: Date };
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -478,24 +464,23 @@ const day = (iso: string) =>
 /** Turn an API preview into a file card. Counts, dates and the register gate's verdict are the
  *  API's; without a verdict the register is a format guess (`registerSource: "format"`). */
 export function fileFromPreview(
-  id: string,
-  name: string,
+  { id, name, addedAt }: Omit<Upload, "size">,
   p: PreviewLike,
-  addedAt: Date,
-  rules: WsRules = DEMO_RULES,
+  rules: WsRules,
 ): CaseFile {
-  const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" as Register };
+  const info = FORMAT_INFO[p.format] ?? { label: p.format, register: "chat" };
   const reg = registerFor(p, info.register);
   const minQ = rules.byRegister[reg.register]?.minQuestioned ?? 5;
-  const all: Account[] = p.speakers.map((s) => ({
+  const all = p.speakers.map((s): Account => ({
     name: s.speaker,
     messages: s.n_messages,
     ...(s.first_message_utc ? { first: s.first_message_utc.slice(0, 10) } : {}),
     ...(s.last_message_utc ? { last: s.last_message_utc.slice(0, 10) } : {}),
   }));
-  const firsts = p.speakers.map((s) => s.first_message_utc).filter((x): x is string => !!x).sort();
-  const lasts = p.speakers.map((s) => s.last_message_utc).filter((x): x is string => !!x).sort();
-  const span = firsts.length && lasts.length ? `, ${day(firsts[0])} to ${day(lasts[lasts.length - 1])}` : "";
+  const first = p.speakers.map((s) => s.first_message_utc).filter((x) => !!x).sort()[0];
+  const last = p.speakers.map((s) => s.last_message_utc).filter((x) => !!x).sort().at(-1);
+  const range = first && last ? { first, last } : null;
+  const span = range ? `, ${day(range.first)} to ${day(range.last)}` : "";
   const facts: FileFacts = {
     format: info.label,
     kind_of_writing: REGISTERS[reg.register].label,
@@ -503,8 +488,8 @@ export function fileFromPreview(
     n_accounts: all.length,
     n_messages: p.n_messages,
     account_message_counts: all.map((a) => a.messages).sort((a, b) => b - a).slice(0, 200),
-    first_message_date: firsts.length && lasts.length ? firsts[0].slice(0, 10) : null,
-    last_message_date: firsts.length && lasts.length ? lasts[lasts.length - 1].slice(0, 10) : null,
+    first_message_date: range?.first.slice(0, 10) ?? null,
+    last_message_date: range?.last.slice(0, 10) ?? null,
   };
   const excluded = Object.entries(p.excluded_reason_counts).map(([r, n]) => `${n} ${r.replaceAll("_", " ")}`);
   if (p.n_unparsed_lines)
@@ -535,9 +520,9 @@ export function fileFromPreview(
 
 /** A card for a records file (CSV / JSON) whose format isn't recognised: it waits for the
  *  examiner to map its fields (F7b). Nothing has been read from it yet. */
-export function needsMappingFile(id: string, name: string, size: number, structure: FileStructure, addedAt: Date): CaseFile {
+export function needsMappingFile(u: Upload, structure: FileStructure): CaseFile {
   return {
-    ...unreadableFile(id, name, size, "", addedAt),
+    ...unreadableFile(u, ""),
     format: "Records in an unrecognised format",
     structure,
     problem: {
@@ -549,11 +534,11 @@ export function needsMappingFile(id: string, name: string, size: number, structu
 }
 
 /** A card for a file the API could not read (or could not be reached for). */
-export function unreadableFile(id: string, name: string, size: number, message: string, addedAt: Date): CaseFile {
+export function unreadableFile(u: Upload, message: string): CaseFile {
   return {
-    id, name, format: "Not read", size: formatBytes(size), register: "none", origin: "upload",
+    id: u.id, name: u.name, format: "Not read", size: formatBytes(u.size), register: "none", origin: "upload",
     covers: "Not imported", cleaning: "Not imported.", sha256: "not computed",
-    added: addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+    added: u.addedAt.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }),
     accounts: [],
     problem: { title: "Couldn’t read this file", text: message, action: "" },
   };

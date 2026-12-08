@@ -61,7 +61,7 @@ const tokens = (x: string) =>
     .split(/[\s._\-+]+/u)
     .map((t) => t.replace(/\d+/gu, ""))
     .filter(Boolean);
-const initialForm = (t: string[]) => (t.length >= 2 ? t[0][0] + t[t.length - 1] : null);
+const initialForm = (t: string[]) => (t.length >= 2 ? `${t[0]?.[0]}${t.at(-1)}` : null);
 
 /** Why two account names look like the same person, or null. First matching rule wins. */
 export function aliasReason(x: string, y: string): string | null {
@@ -82,10 +82,10 @@ export function aliasReason(x: string, y: string): string | null {
     return email ? "Email address matches the name" : "Same name written with different separators";
   const ix = initialForm(tx);
   const iy = initialForm(ty);
-  const surname = (t: string[]) => (t.length >= 2 ? t[t.length - 1] : "");
+  const surname = (t: string[]) => (t.length >= 2 ? (t.at(-1) ?? "") : "");
   const longSurname = surname(tx).length >= 3 || surname(ty).length >= 3;
   // Only when one side is abbreviated: "k_osei" or "kosei" for "Kofi Osei", never two full first names.
-  const abbreviated = (t: string[]) => t.length === 1 || t[0].length === 1;
+  const abbreviated = (t: string[]) => t.length === 1 || t[0]?.length === 1;
   const sameInitial =
     (ix !== null && ix === cy) ||
     (iy !== null && iy === cx) ||
@@ -131,17 +131,13 @@ export function suggestAliases(
 ): AliasSuggestion[] {
   const groups = linkGroups(links);
   const all = files.flatMap((f) => f.accounts.map((a) => ({ fileId: f.id, account: a.name })));
-  const out: AliasSuggestion[] = [];
-  for (let i = 0; i < all.length; i++) {
-    for (let j = i + 1; j < all.length; j++) {
-      const a = all[i];
-      const b = all[j];
-      if (a.fileId === b.fileId || dismissed.has(pairKey(a, b))) continue;
+  return all.flatMap((a, i) =>
+    all.slice(i + 1).flatMap((b) => {
+      if (a.fileId === b.fileId || dismissed.has(pairKey(a, b))) return [];
       const ga = groups.get(refKey(a));
-      if (ga !== undefined && ga === groups.get(refKey(b))) continue;
+      if (ga !== undefined && ga === groups.get(refKey(b))) return [];
       const reason = aliasReason(a.account, b.account);
-      if (reason) out.push({ a, b, reason });
-    }
-  }
-  return out;
+      return reason ? [{ a, b, reason }] : [];
+    }),
+  );
 }

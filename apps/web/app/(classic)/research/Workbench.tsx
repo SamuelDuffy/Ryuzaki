@@ -81,13 +81,7 @@ export function Workbench() {
     );
 
   const toggle = (id: string) =>
-    setPicked((p) =>
-      p.includes(id)
-        ? p.filter((x) => x !== id)
-        : p.length >= 2
-          ? [p[1], id]
-          : [...p, id],
-    );
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)));
 
   return (
     <>
@@ -223,11 +217,10 @@ export function Workbench() {
           <button
             type="button"
             disabled={picked.length !== 2}
-            onClick={() =>
-              router.push(
-                `/research/compare?a=${encodeURIComponent(picked[0])}&b=${encodeURIComponent(picked[1])}`,
-              )
-            }
+            onClick={() => {
+              const [a = "", b = ""] = picked;
+              router.push(`/research/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+            }}
           >
             Compare the two ticked runs
           </button>
@@ -338,7 +331,7 @@ export function Workbench() {
                     </Link>
                   </td>
                   <td className={styles.runId}>
-                    {(c.run_ids ?? []).join(", ") || "unavailable"}
+                    {c.run_ids.join(", ") || "unavailable"}
                   </td>
                   <td className={styles.numCell}>
                     <Num

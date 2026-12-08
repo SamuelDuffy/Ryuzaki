@@ -564,27 +564,6 @@
         }
       }
     },
-    "/v1/demo/examples": {
-      "get": {
-        "tags": [
-          "demo"
-        ],
-        "summary": "List Demo Examples",
-        "operationId": "list_demo_examples_v1_demo_examples_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DemoExamplesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/plan": {
       "post": {
         "tags": [
@@ -4633,100 +4612,6 @@
           "n_candidate"
         ],
         "title": "CrossPair"
-      },
-      "DemoExample": {
-        "properties": {
-          "example_id": {
-            "type": "string",
-            "title": "Example Id"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "description": {
-            "type": "string",
-            "title": "Description"
-          },
-          "run_category": {
-            "type": "string",
-            "const": "DEMO_FIXTURE",
-            "title": "Run Category"
-          },
-          "file_a": {
-            "$ref": "#/components/schemas/DemoFile"
-          },
-          "speaker_a": {
-            "type": "string",
-            "title": "Speaker A"
-          },
-          "file_b": {
-            "$ref": "#/components/schemas/DemoFile"
-          },
-          "speaker_b": {
-            "type": "string",
-            "title": "Speaker B"
-          },
-          "model_profile": {
-            "type": "string",
-            "title": "Model Profile"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "example_id",
-          "title",
-          "description",
-          "run_category",
-          "file_a",
-          "speaker_a",
-          "file_b",
-          "speaker_b",
-          "model_profile"
-        ],
-        "title": "DemoExample"
-      },
-      "DemoExamplesResponse": {
-        "properties": {
-          "examples": {
-            "items": {
-              "$ref": "#/components/schemas/DemoExample"
-            },
-            "type": "array",
-            "title": "Examples"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "examples"
-        ],
-        "title": "DemoExamplesResponse"
-      },
-      "DemoFile": {
-        "properties": {
-          "filename": {
-            "type": "string",
-            "title": "Filename"
-          },
-          "media_type": {
-            "type": "string",
-            "title": "Media Type"
-          },
-          "content": {
-            "type": "string",
-            "title": "Content"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "filename",
-          "media_type",
-          "content"
-        ],
-        "title": "DemoFile"
       },
       "DescribeRequest": {
         "properties": {

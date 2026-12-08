@@ -84,11 +84,11 @@ async function stub(page: Page) {
         ],
       });
     let m = /^\/v1\/research\/comparisons\/([^/]+)\/comparison\.json$/.exec(path);
-    if (m) return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: readFileSync(join(ARTIFACTS, "comparisons", decodeURIComponent(m[1]), "comparison.json"), "utf-8") });
+    if (m) return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body: readFileSync(join(ARTIFACTS, "comparisons", decodeURIComponent(m[1]!), "comparison.json"), "utf-8") });
     m = /^\/v1\/research\/runs\/([^/]+)\/([^/]+)$/.exec(path);
     if (m) {
       try {
-        const body = readFileSync(join(ARTIFACTS, "runs", decodeURIComponent(m[1]), decodeURIComponent(m[2])), "utf-8");
+        const body = readFileSync(join(ARTIFACTS, "runs", decodeURIComponent(m[1]!), decodeURIComponent(m[2]!)), "utf-8");
         return route.fulfill({ status: 200, contentType: "application/json", headers: CORS, body });
       } catch {
         /* fall through */

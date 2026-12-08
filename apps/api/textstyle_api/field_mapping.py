@@ -36,8 +36,9 @@ import io
 import json
 import re
 import statistics
+import types
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
@@ -217,33 +218,33 @@ def _is_iso(s: str) -> bool:
     return True
 
 
+# Checked in order: the first match names the kind.
+_TYPE_KINDS: tuple[tuple[type | types.UnionType, ValueKind], ...] = (
+    (bool, "boolean"),
+    (int | float, "number"),
+    (list, "list"),
+    (dict, "object"),
+)
+_TEXT_KINDS: tuple[tuple[Callable[[str], object], ValueKind], ...] = (
+    (_NUMBER.match, "number"),
+    (_is_iso, "timestamp"),
+    (_OTHER_DATE.match, "other_date"),
+    (_EMAIL.match, "email"),
+    (_URL.match, "url"),
+    (lambda t: t.lower() in ("true", "false"), "boolean"),
+)
+
+
 def kind_of(value: object) -> ValueKind:
     if value is None:
         return "empty"
-    if isinstance(value, bool):
-        return "boolean"
-    if isinstance(value, int | float):
-        return "number"
-    if isinstance(value, list):
-        return "list"
-    if isinstance(value, dict):
-        return "object"
+    kind = next((k for t, k in _TYPE_KINDS if isinstance(value, t)), None)
+    if kind is not None:
+        return kind
     s = str(value).strip()
     if not s:
         return "empty"
-    if _NUMBER.match(s):
-        return "number"
-    if _is_iso(s):
-        return "timestamp"
-    if _OTHER_DATE.match(s):
-        return "other_date"
-    if _EMAIL.match(s):
-        return "email"
-    if _URL.match(s):
-        return "url"
-    if s.lower() in ("true", "false"):
-        return "boolean"
-    return "text"
+    return next((k for test, k in _TEXT_KINDS if test(s)), "text")
 
 
 def shape_of(value: object) -> ValueShape:

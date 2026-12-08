@@ -31,7 +31,7 @@ const pair = (questioned: string, candidate: string, decision: string, llr: numb
   log10_likelihood_ratio: llr, calibration_population: "synthetic population", similarity: sim, n_questioned: 40, n_candidate: 50,
 });
 
-function response(all: boolean, planned: boolean, nPairs?: number) {
+function response(all: boolean, planned: boolean, nPairs?: number, many = false) {
   const accounts = [
     acct("questioned", "Anon Q", 40),
     ...(all ? [acct("questioned", "Quiet Q", 30)] : []),
@@ -40,6 +40,7 @@ function response(all: boolean, planned: boolean, nPairs?: number) {
   const pairs = all
     ? [pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair("Quiet Q", "Cand A", "INCONCLUSIVE", 0.2, 0.8), pair("Anon Q", "Cand A", "INCONSISTENT", -1.5, 0.7), pair("Quiet Q", "Cand B", "INCONSISTENT", -2.5, 0.6)]
     : [pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair("Anon Q", "Cand A", "INCONSISTENT", -1.5, 0.7)];
+  if (many && !all) for (let i = 0; i < 12; i++) pairs.push(pair("Anon Q", `Extra ${i}`, "INCONCLUSIVE", 0.1, 0.5 - i / 100));
   return {
     mode: all ? "all_vs_all" : "one_vs_all", model_profile: "luar", model_version: "v", is_mock: false, accounts,
     n_pairs: nPairs ?? pairs.length, n_messages_to_read: 135, max_pairs: 2500, planned_only: planned,
@@ -47,7 +48,7 @@ function response(all: boolean, planned: boolean, nPairs?: number) {
   };
 }
 
-async function mockApi(page: Page, opts: { tooMany?: boolean } = {}) {
+async function mockApi(page: Page, opts: { tooMany?: boolean; many?: boolean } = {}) {
   const sent: Record<string, unknown>[] = [];
   await page.route("**/v1/**", async (route) => {
     const req = route.request();
@@ -60,7 +61,7 @@ async function mockApi(page: Page, opts: { tooMany?: boolean } = {}) {
       const body = JSON.parse(req.postData() ?? "{}");
       sent.push(body);
       const all = !("account" in body);
-      return ok(response(all, body.plan_only, opts.tooMany && all ? 9999 : undefined));
+      return ok(response(all, body.plan_only, opts.tooMany && all ? 9999 : undefined, opts.many));
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
   });
@@ -117,4 +118,37 @@ test("too many pairs: run is disabled with a reason", async ({ page }) => {
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await expect(page.getByText("More than 2,500 pairs: pick one account.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Run" })).toBeDisabled();
+});
+
+test("matrix detail: likelihood ratio in words, bench hand-off, strongest pairs pick a square", async ({ page }) => {
+  await mockApi(page);
+  await page.goto(`/search?case=${CASE_ID}`);
+  await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
+  await page.getByRole("button", { name: "Run" }).click();
+  const detail = page.locator("aside");
+  // 10^2.6 ≈ 398: shown as a ratio for the side it favours, never as a probability.
+  await expect(detail).toContainText("398 : 1");
+  await expect(detail).toContainText("for the same writer");
+  await expect(detail).toContainText("Calibrated on synthetic population.");
+  await expect(detail.getByRole("link", { name: "Open on the bench" })).toHaveAttribute(
+    "href",
+    `/?case=${CASE_ID}&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`,
+  );
+  const strongest = page.locator("div", { has: page.getByRole("heading", { name: "Pairs that support a common writer" }) }).last();
+  await expect(strongest.locator("li")).toHaveCount(1);
+  await page.getByRole("button", { name: "Quiet Q against Cand A: Inconclusive" }).click();
+  await expect(detail).toContainText("Why: between the thresholds");
+  await strongest.getByRole("button", { name: /Anon Q/ }).click();
+  await expect(detail).toContainText("Anon Q");
+  await expect(detail).toContainText("Supports");
+});
+
+test("ranked list shows 12, then all on request", async ({ page }) => {
+  await mockApi(page, { many: true });
+  await page.goto("/search");
+  await page.getByRole("button", { name: "Run" }).click();
+  const rows = page.locator("section ol").first().locator("li");
+  await expect(rows).toHaveCount(12);
+  await page.getByRole("button", { name: "Show all 14" }).click();
+  await expect(rows).toHaveCount(14);
 });

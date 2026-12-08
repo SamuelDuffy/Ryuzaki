@@ -47,8 +47,8 @@ const outcome = (n_authors: number) => ({
 });
 
 const evidence = {
-  file_a: { sha256: "ab".repeat(32), n_bytes: 900, format: "whatsapp", speaker: "Dee", n_messages_used: 40 },
-  file_b: { sha256: "cd".repeat(32), n_bytes: 400, format: "whatsapp", speaker: "M", n_messages_used: 12 },
+  file_a: { sha256: "ab".repeat(32), n_bytes: 900, format: "whatsapp", speaker: "Dee", n_messages_used: 40, pooled_with: [] },
+  file_b: { sha256: "cd".repeat(32), n_bytes: 400, format: "whatsapp", speaker: "M", n_messages_used: 12, pooled_with: [] },
   declared_register: null,
 };
 

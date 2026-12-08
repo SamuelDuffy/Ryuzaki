@@ -20,6 +20,13 @@ const count = (k: number) => k.toLocaleString("en-GB");
  * discarded. The text stays with the case: the audit trail records each save's revision,
  * length and SHA-256, never the text.
  */
+function notesSummary(saving: boolean, dirty: boolean, savedAt: string | null, hasNotes: boolean): string {
+  if (saving) return "Saving…";
+  if (dirty) return "Unsaved changes";
+  if (savedAt) return `Saved ${eventTime(savedAt)}`;
+  return hasNotes ? "Saved" : "No notes";
+}
+
 export function CaseNotes({ c }: { c: SavedCase }) {
   const saved = c.saved;
   const caseId = saved?.case_id;
@@ -44,15 +51,7 @@ export function CaseNotes({ c }: { c: SavedCase }) {
   if (!saved) return null;
 
   const savedAt = saved.notes_saved_at ?? null;
-  const summary = saving
-    ? "Saving…"
-    : c.notesDirty
-      ? "Unsaved changes"
-      : savedAt
-        ? `Saved ${eventTime(savedAt)}`
-        : saved.notes
-          ? "Saved"
-          : "No notes";
+  const summary = notesSummary(saving, c.notesDirty, savedAt, !!saved.notes);
 
   const save = async () => {
     if (!c.notesDirty || saving) return;
@@ -136,16 +135,13 @@ export function CaseNotes({ c }: { c: SavedCase }) {
           </div>
           <div className={l.foot}>
             <span className={p.hint}>
-              {savedAt ? (
+              {savedAt && (
                 <>
                   Last saved <time dateTime={savedAt}>{eventTime(savedAt)}</time>
                   {saved.notes_revision > 1 ? ` (saved ${count(saved.notes_revision)} times)` : ""}
                 </>
-              ) : saved.notes ? (
-                "Saved before save times were kept"
-              ) : (
-                "Not saved yet"
               )}
+              {!savedAt && (saved.notes ? "Saved before save times were kept" : "Not saved yet")}
             </span>
             <span className={s.actionButtons}>
               {c.notesDirty && (

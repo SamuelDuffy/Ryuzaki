@@ -21,7 +21,7 @@ def test_plain_split_unchanged_and_hash_stable() -> None:
 
 def test_units_never_cross_splits_and_strata_spread() -> None:
     authors = [f"a{i:03d}" for i in range(90)]
-    units = {f"a{i:03d}": f"u{i // 3}" for i in range(0, 30)}  # ten 3-address people
+    units = {f"a{i:03d}": f"u{i // 3}" for i in range(30)}  # ten 3-address people
     strata = {a: ("kafka" if i % 2 else "spark") for i, a in enumerate(authors)}
     m = assign_authors(authors, dataset_id="d", seed=13, fractions=FR, units=units, strata=strata)
     where = m.author_to_split()

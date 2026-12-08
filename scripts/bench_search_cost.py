@@ -97,7 +97,7 @@ def time_encode(device: str) -> dict[str, float | int | str]:
 
 def time_search() -> list[dict[str, float | int | str]]:
     rng = np.random.default_rng(0)
-    out = []
+    out: list[dict[str, float | int | str]] = []
     for n in SEARCH_SIZES:
         bank = rng.standard_normal((n, 512), dtype=np.float32)
         bank /= np.linalg.norm(bank, axis=1, keepdims=True)

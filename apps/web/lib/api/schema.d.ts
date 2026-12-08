@@ -158,23 +158,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/demo/examples": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Demo Examples */
-        get: operations["list_demo_examples_v1_demo_examples_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/plan": {
         parameters: {
             query?: never;
@@ -1394,42 +1377,6 @@ export interface components {
             n_questioned: number;
             /** N Candidate */
             n_candidate: number;
-        };
-        /** DemoExample */
-        DemoExample: {
-            /** Example Id */
-            example_id: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
-            /**
-             * Run Category
-             * @constant
-             */
-            run_category: "DEMO_FIXTURE";
-            file_a: components["schemas"]["DemoFile"];
-            /** Speaker A */
-            speaker_a: string;
-            file_b: components["schemas"]["DemoFile"];
-            /** Speaker B */
-            speaker_b: string;
-            /** Model Profile */
-            model_profile: string;
-        };
-        /** DemoExamplesResponse */
-        DemoExamplesResponse: {
-            /** Examples */
-            examples: components["schemas"]["DemoExample"][];
-        };
-        /** DemoFile */
-        DemoFile: {
-            /** Filename */
-            filename: string;
-            /** Media Type */
-            media_type: string;
-            /** Content */
-            content: string;
         };
         /** DescribeRequest */
         DescribeRequest: {
@@ -2802,26 +2749,6 @@ export interface operations {
                 };
                 content: {
                     "text/html": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_demo_examples_v1_demo_examples_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoExamplesResponse"];
                 };
             };
         };

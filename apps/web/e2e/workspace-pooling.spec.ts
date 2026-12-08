@@ -40,7 +40,7 @@ async function mockApi(page: Page): Promise<Seen[]> {
       });
     if (path === "/v1/parse-preview") {
       const name = Object.keys(SPEAKERS).find((n) => body.includes(`filename="${n}"`)) ?? "";
-      const sp = SPEAKERS[name];
+      const sp = SPEAKERS[name]!;
       const n = sp.reduce((a, s) => a + s.n_messages, 0);
       return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: n, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: sp.map((s) => ({ ...s, n_tokens: 100, register_check: gateVerdict(s.n_messages) })), register_check: gateVerdict(n), warnings: [] });
     }

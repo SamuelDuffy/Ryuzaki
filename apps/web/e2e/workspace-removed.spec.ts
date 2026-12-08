@@ -160,8 +160,8 @@ test("uploaded file with chosen accounts: removed text of those accounts, widene
   await expect(section.getByRole("status")).toHaveText(/^Loaded:/);
   const asked = () => seen.filter((x) => x.path === "/v1/removed-sample");
   expect(asked()).toHaveLength(1);
-  expect(speakerOf(asked()[0].body)).toBe("Ana Vale");
-  expect(asked()[0].body).toMatch(/name="spread"\r?\n\r?\ntrue/);
+  expect(speakerOf(asked()[0]!.body)).toBe("Ana Vale");
+  expect(asked()[0]!.body).toMatch(/name="spread"\r?\n\r?\ntrue/);
   await expect(section.getByText("What Ryuzaki leaves out of this account.", { exact: false })).toBeVisible();
 
   // "Whole file" widens it: one request without an account; the button narrows it back.
@@ -171,10 +171,10 @@ test("uploaded file with chosen accounts: removed text of those accounts, widene
   const narrow = section.getByRole("button", { name: "Chosen account only" });
   await expect(narrow).toBeFocused();
   await expect.poll(() => asked().length).toBe(2);
-  expect(speakerOf(asked()[1].body)).toBeNull();
+  expect(speakerOf(asked()[1]!.body)).toBeNull();
   await narrow.click();
   await expect.poll(() => asked().length).toBe(3);
-  expect(speakerOf(asked()[2].body)).toBe("Ana Vale");
+  expect(speakerOf(asked()[2]!.body)).toBe("Ana Vale");
 });
 
 test("both chosen accounts in one file: one request per account, each shown under its name", async ({ page }) => {

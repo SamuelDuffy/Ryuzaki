@@ -47,7 +47,12 @@ from textstyle_eval.pairs import (
     PairSamplerConfig,
     materialize_pair,
 )
-from textstyle_eval.pairs.sampler import _dump_config, _dump_record, check_pairs_within_splits
+from textstyle_eval.pairs.sampler import (
+    Stratum,
+    _dump_config,
+    _dump_record,
+    check_pairs_within_splits,
+)
 from textstyle_eval.splits import (
     SPLITS,
     apply_split,
@@ -137,42 +142,35 @@ class RjAdversarialAdapter(BaseAdapter):
         if not corpus.is_dir():
             raise FileNotFoundError("missing corpus/ under the configured source")
         flagged = self._flagged()
-        skipped_flagged: set[str] = set()
-
-        def emit(author: str, doc: str, topic: str, text: str) -> Iterator[Message]:
-            for i, chunk in enumerate(chunk_text(text)):
-                yield Message(
-                    message_id=f"rj:{doc}:{i:04d}",
-                    author_id=author,
-                    conversation_id=f"rj:{doc}",
-                    platform="essay",
-                    text=chunk,
-                    topic=topic,
-                )
-
+        skipped: set[str] = set()
         for d in sorted(p for p in corpus.iterdir() if p.is_dir()):
             if d.name.startswith("attacks_"):
                 continue
             if d.name in flagged:
-                skipped_flagged.add(d.name)
+                skipped.add(d.name)
                 continue
             for f in sorted(d.glob("*.txt")):
-                yield from emit(d.name, f"known:{f.stem}", "known", f.read_text(encoding="utf-8"))
+                yield from _emit(d.name, f"known:{f.stem}", "known", f.read_text(encoding="utf-8"))
         for task in self.tasks:
-            folder = corpus / f"attacks_{task}"
-            if not folder.is_dir():
-                self._read_warnings.append(f"task folder missing: attacks_{task}")
-                continue
-            for f in sorted(folder.glob("*.txt")):
-                if f.stem in flagged:
-                    skipped_flagged.add(f.stem)
-                    continue
-                text = f.read_text(encoding="utf-8")
-                yield from emit(f.stem, f"{task}:{f.stem}", f"essay:{task}", text)
-        if skipped_flagged:
+            yield from self._essays(corpus / f"attacks_{task}", task, flagged, skipped)
+        if skipped:
             self._read_warnings.append(
-                f"dropped {len(skipped_flagged)} author(s) flagged plagiarism_detected"
+                f"dropped {len(skipped)} author(s) flagged plagiarism_detected"
             )
+
+    def _essays(
+        self, folder: Path, task: str, flagged: set[str], skipped: set[str]
+    ) -> Iterator[Message]:
+        """One task's essays; authors flagged for plagiarism are skipped (and noted)."""
+        if not folder.is_dir():
+            self._read_warnings.append(f"task folder missing: attacks_{task}")
+            return
+        for f in sorted(folder.glob("*.txt")):
+            if f.stem in flagged:
+                skipped.add(f.stem)
+                continue
+            text = f.read_text(encoding="utf-8")
+            yield from _emit(f.stem, f"{task}:{f.stem}", f"essay:{task}", text)
 
     def build_corpora(self, config: Mapping[str, Any], seed: int) -> CorporaIndex:
         audit = self._run_audit()
@@ -200,6 +198,18 @@ class RjAdversarialAdapter(BaseAdapter):
         )
 
 
+def _emit(author: str, doc: str, topic: str, text: str) -> Iterator[Message]:
+    for i, chunk in enumerate(chunk_text(text)):
+        yield Message(
+            message_id=f"rj:{doc}:{i:04d}",
+            author_id=author,
+            conversation_id=f"rj:{doc}",
+            platform="essay",
+            text=chunk,
+            topic=topic,
+        )
+
+
 def _sample(
     pool: Sequence[Message], n: int, rng_key: Sequence[int | str]
 ) -> tuple[str, ...] | None:
@@ -208,6 +218,70 @@ def _sample(
     key = [int(x) if isinstance(x, int) else int.from_bytes(x.encode()[:8], "big") for x in rng_key]
     idx = np.random.default_rng(key).choice(len(pool), size=n, replace=False)
     return tuple(pool[i].message_id for i in sorted(idx))
+
+
+# Names to strata, so a stratum built from a task name is typed (only known strata are wanted).
+_STRATUM_BY_NAME: dict[str, Stratum] = {s: s for s in STRATUM_DIFFICULTY}
+
+
+def _split_sides(
+    messages: Sequence[Message], split: Split
+) -> tuple[dict[str, list[Message]], dict[tuple[str, str], list[Message]]]:
+    """A split's known writing by author, and its essays by (author, task), in message-id order."""
+    known: dict[str, list[Message]] = defaultdict(list)
+    essays: dict[tuple[str, str], list[Message]] = defaultdict(list)
+    for m in sorted(messages, key=lambda x: x.message_id):
+        if m.split != split:
+            continue
+        if m.topic == "known":
+            known[m.author_id].append(m)
+        elif m.topic and m.topic.startswith("essay:"):
+            essays[(m.author_id, m.topic.removeprefix("essay:"))].append(m)
+    return known, essays
+
+
+def _rj_records(
+    known_ids: dict[str, tuple[str, ...] | None],
+    ess_ids: dict[tuple[str, str], tuple[str, ...] | None],
+    wanted: set[Stratum],
+    where: tuple[str, Split, int, int],
+    shortfalls: dict[str, int],
+) -> list[PairRecord]:
+    """Every known author against every essay, for one split, k and q. A side too small to
+    sample counts as a shortfall. `where`: (dataset id, split, k, q)."""
+    dataset_id, split, k, q = where
+    records: list[PairRecord] = []
+    made: dict[str, int] = defaultdict(int)
+    for a in sorted(known_ids):
+        for (b, task), ids_b in sorted(ess_ids.items()):
+            same = a == b
+            stratum = _STRATUM_BY_NAME.get(f"{'positive' if same else 'negative'}_{task}")
+            if stratum is None or stratum not in wanted:
+                continue
+            ids_a = known_ids[a]
+            if ids_a is None or ids_b is None:
+                shortfalls[f"{split}:k{k}:q{q}:{stratum}"] += 1
+                continue
+            n = made[stratum]
+            made[stratum] += 1
+            records.append(
+                PairRecord(
+                    pair_id=f"{dataset_id}:{split}:k{k}:q{q}:{stratum}:{n:05d}",
+                    split=split,
+                    messages_per_side=k,
+                    stratum=stratum,
+                    difficulty=STRATUM_DIFFICULTY[stratum],
+                    label=1 if same else 0,
+                    author_a=a,
+                    author_b=b,
+                    message_ids_a=ids_a,
+                    message_ids_b=ids_b,
+                    topics_a=("known",),
+                    topics_b=(f"essay:{task}",),
+                    questioned_size=q,
+                )
+            )
+    return records
 
 
 def sample_rj_pairs(
@@ -222,55 +296,21 @@ def sample_rj_pairs(
     required) and config.strata (which positive_/negative_<task> strata to emit)."""
     if not config.questioned_sizes:
         raise ValueError("rj_adversarial needs pairs.questioned_sizes (essay chunks)")
-    wanted = set(config.strata)
     records: list[PairRecord] = []
     shortfalls: dict[str, int] = defaultdict(int)
     for split in SPLITS:
-        known: dict[str, list[Message]] = defaultdict(list)
-        essays: dict[tuple[str, str], list[Message]] = defaultdict(list)  # (author, task)
-        for m in sorted(messages, key=lambda x: x.message_id):
-            if m.split != split:
-                continue
-            if m.topic == "known":
-                known[m.author_id].append(m)
-            elif m.topic and m.topic.startswith("essay:"):
-                essays[(m.author_id, m.topic.removeprefix("essay:"))].append(m)
+        known, essays = _split_sides(messages, split)
         for k in config.messages_per_side:
             known_ids = {a: _sample(ms, k, [seed, "known", a, k]) for a, ms in known.items()}
-            for q in sorted(set(config.questioned_sizes)):
-                if q >= k:
-                    continue
+            for q in sorted(x for x in set(config.questioned_sizes) if x < k):
                 ess_ids = {e: _sample(ms, q, [seed, "essay", *e, q]) for e, ms in essays.items()}
-                made: dict[str, int] = defaultdict(int)
-                for a in sorted(known):
-                    for (b, task), ids_b in sorted(ess_ids.items()):
-                        same = a == b
-                        stratum = f"{'positive' if same else 'negative'}_{task}"
-                        if stratum not in wanted:
-                            continue
-                        ids_a = known_ids[a]
-                        if ids_a is None or ids_b is None:
-                            shortfalls[f"{split}:k{k}:q{q}:{stratum}"] += 1
-                            continue
-                        n = made[stratum]
-                        made[stratum] += 1
-                        records.append(
-                            PairRecord(
-                                pair_id=f"{split_manifest.dataset_id}:{split}:k{k}:q{q}:{stratum}:{n:05d}",
-                                split=split,
-                                messages_per_side=k,
-                                stratum=stratum,
-                                difficulty=STRATUM_DIFFICULTY[stratum],
-                                label=1 if same else 0,
-                                author_a=a,
-                                author_b=b,
-                                message_ids_a=ids_a,
-                                message_ids_b=ids_b,
-                                topics_a=("known",),
-                                topics_b=(f"essay:{task}",),
-                                questioned_size=q,
-                            )
-                        )
+                records += _rj_records(
+                    known_ids,
+                    ess_ids,
+                    set(config.strata),
+                    (split_manifest.dataset_id, split, k, q),
+                    shortfalls,
+                )
     body: dict[str, Any] = {
         "dataset_id": split_manifest.dataset_id,
         "sampler_version": f"{SAMPLER_VERSION}+{RJ_PAIRING_VERSION}",

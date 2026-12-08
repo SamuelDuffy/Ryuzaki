@@ -274,40 +274,17 @@ class LuarPipeline:
         # A declared-only variant (W6: email_technical) is a calibration population inside a
         # register-gate class; the gate cannot tell it from its parent.
         variant_of = (pol or {}).get("variant_of")
-        if declared_register is None:
-            notes.append(
-                f"Genre detected automatically as '{detected}' and used to choose the calibration "
-                "population. The detector misassigns some SMS and email (acceptance test "
-                "2026-11-25); declare the genre to avoid this."
-            )
-        elif declared_register != detected and variant_of == detected:
-            notes.append(
-                f"Declared genre '{declared_register}' is a kind of '{detected}', which the "
-                "automatic check agrees with; the check cannot tell the two apart, so the "
-                "examiner's declaration chooses the calibration population."
-            )
-        elif declared_register != detected:
-            notes.append(
-                f"GENRE CHECK DISAGREES: the examiner declared '{declared_register}', the "
-                f"automatic check suggests '{detected}'. The declared genre's calibration is "
-                "used; confirm the declaration."
-            )
-        else:
-            notes.append(f"Declared genre '{declared_register}' agrees with the automatic check.")
+        notes.append(_genre_note(declared_register, detected, variant_of))
         if pol is None:
             return self._report(
                 "INCONCLUSIVE", "no_calibration_population", quality_a, quality_b, extra=notes
             )
         notes.extend(pol.get("labels") or [])  # route labels (W6: possible pretraining overlap)
-        ai_gate = self.bundle["ai_gate"]
         taus = self.bundle["ai_gate_thresholds"][variant_of or register]
-        ai_col = ai_gate.classes.index("ai")
-        side_scores, side_taus = [], []
-        for texts in (known, questioned):
-            w = 10 if len(texts) >= 10 else 5
-            wins = [texts[i : i + w] for i in range(0, len(texts) - w + 1, w)] or [texts]
-            side_scores.append(float(ai_gate.predict_proba(wins)[:, ai_col].mean()))
-            side_taus.append(float(taus[str(w)]))
+        side_scores, side_taus = zip(
+            *(_ai_score(self.bundle["ai_gate"], texts, taus) for texts in (known, questioned)),
+            strict=True,
+        )
         gate_name = register if variant_of is None else f"{register}, {variant_of} thresholds"
         notes.append(
             f"AI-text gate ({gate_name}): known {side_scores[0]:.2f} "
@@ -376,3 +353,35 @@ class LuarPipeline:
 def bundle_path_from_env() -> Path | None:
     p = os.environ.get(PROFILE_ENV)
     return Path(p) if p and Path(p).is_file() else None
+
+
+def _genre_note(declared: str | None, detected: str, variant_of: str | None) -> str:
+    """How the calibration population's kind of writing was chosen, for the report."""
+    if declared is None:
+        return (
+            f"Genre detected automatically as '{detected}' and used to choose the calibration "
+            "population. The detector misassigns some SMS and email (acceptance test "
+            "2026-11-25); declare the genre to avoid this."
+        )
+    if declared == detected:
+        return f"Declared genre '{declared}' agrees with the automatic check."
+    if variant_of == detected:
+        return (
+            f"Declared genre '{declared}' is a kind of '{detected}', which the "
+            "automatic check agrees with; the check cannot tell the two apart, so the "
+            "examiner's declaration chooses the calibration population."
+        )
+    return (
+        f"GENRE CHECK DISAGREES: the examiner declared '{declared}', the "
+        f"automatic check suggests '{detected}'. The declared genre's calibration is "
+        "used; confirm the declaration."
+    )
+
+
+def _ai_score(gate: Any, texts: list[str], taus: dict[str, float]) -> tuple[float, float]:
+    """One side's mean AI-text score over windows of 10 messages (5 for short sides), and the
+    threshold for that window size."""
+    w = 10 if len(texts) >= 10 else 5
+    wins = [texts[i : i + w] for i in range(0, len(texts) - w + 1, w)] or [texts]
+    score = float(gate.predict_proba(wins)[:, gate.classes.index("ai")].mean())
+    return score, float(taus[str(w)])

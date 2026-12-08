@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { clientFor } from "@/lib/mode";
+import { api } from "@/lib/api/client";
 import type { CaseSummary } from "@/lib/api/types";
 import { SiteNav } from "@/components/site/SiteNav";
 import s from "@/components/workspace/workspace.module.css";
@@ -17,22 +17,17 @@ const DEMO_FILES = [
   "harbour-tips-telegram.json",
 ];
 
-function daysLeft(iso: string): string {
-  const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
-  return d <= 0
-    ? "Deleted today"
-    : d === 1
-      ? "Deleted tomorrow"
-      : `Deleted in ${d} days`;
+const DAY = 86_400_000;
+
+/** "today", the one-day word, or "n days" phrased by `many`. */
+function days(d: number, today: string, one: string, many: (n: number) => string): string {
+  if (d <= 0) return today;
+  return d === 1 ? one : many(d);
 }
-function updated(iso: string): string {
-  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
-  return d <= 0
-    ? "Updated today"
-    : d === 1
-      ? "Updated yesterday"
-      : `Updated ${d} days ago`;
-}
+const daysLeft = (iso: string) =>
+  days(Math.ceil((new Date(iso).getTime() - Date.now()) / DAY), "Deleted today", "Deleted tomorrow", (n) => `Deleted in ${n} days`);
+const updated = (iso: string) =>
+  days(Math.floor((Date.now() - new Date(iso).getTime()) / DAY), "Updated today", "Updated yesterday", (n) => `Updated ${n} days ago`);
 
 export function CasesGrid() {
   const router = useRouter();
@@ -44,7 +39,7 @@ export function CasesGrid() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    clientFor("live")
+    api
       .listCases()
       .then(setCases)
       .catch(() =>
@@ -55,7 +50,6 @@ export function CasesGrid() {
   const create = async (n: string, d: string, demo = false) => {
     setBusy(true);
     try {
-      const api = clientFor("live");
       const made = await api.createCase({ name: n, description: d });
       if (demo) {
         for (const [i, f] of DEMO_FILES.entries()) {

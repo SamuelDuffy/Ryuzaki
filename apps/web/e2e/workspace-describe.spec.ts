@@ -160,7 +160,7 @@ test("alternatives: the assistant's order and wording are shown, labelled; no ac
   await expect(alt).toContainText("Use one only if you know the candidate wrote it");
   await expect(page.getByRole("button", { name: "Use wrenfield in E1 as known writing" })).toBeVisible();
 
-  const body = JSON.parse(sent[0]);
+  const body = JSON.parse(sent[0]!);
   expect(body.side).toBe("known");
   expect(body.options[0]).toEqual({
     id: "a",

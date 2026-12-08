@@ -15,7 +15,7 @@ class SleepingMockScorer:
     def __init__(self, delay_s: float = 0.1) -> None:
         self.delay_s = delay_s
 
-    def score(self, corpus_a: Corpus, corpus_b: Corpus) -> ComponentScore:
+    def score(self, corpus_a: Corpus, corpus_b: Corpus) -> ComponentScore:  # noqa: ARG002 (mock)
         time.sleep(self.delay_s)
         return ComponentScore(
             name=self.name,

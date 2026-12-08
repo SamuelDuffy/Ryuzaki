@@ -177,8 +177,8 @@ export const PRIMARY_DEFAULT = { prefix: "tpr_at_fpr_0p05", negatives: "negative
 
 /** The predeclared primary metric's slice for this run (from metrics.json `primary`, else CLAUDE.md). */
 export function primarySpec(m: MetricsFile): { prefix: string; negatives: string; slice: string } {
-  const prefix = m.primary?.metric_id_prefix ?? PRIMARY_DEFAULT.prefix;
-  const negatives = m.primary?.negatives ?? PRIMARY_DEFAULT.negatives;
+  const prefix = m.primary.metric_id_prefix ?? PRIMARY_DEFAULT.prefix;
+  const negatives = m.primary.negatives ?? PRIMARY_DEFAULT.negatives;
   return { prefix, negatives, slice: `mps=all|neg=${negatives}` };
 }
 
@@ -214,9 +214,9 @@ export function sliceAxes(m: MetricsFile): { mps: string[]; neg: string[] } {
   }
   const allFirst = (xs: string[]) => [...xs.filter((x) => x === "all"), ...xs.filter((x) => x !== "all")];
   const byNum = (a: string, b: string) => {
-    const [ka, qa] = a.split("vs").map(Number);
-    const [kb, qb] = b.split("vs").map(Number);
-    return ka - kb || (qa ?? Infinity) - (qb ?? Infinity);
+    const [ka = 0, qa = Infinity] = a.split("vs").map(Number);
+    const [kb = 0, qb = Infinity] = b.split("vs").map(Number);
+    return ka - kb || qa - qb;
   };
   const sized = mps.filter((x) => x !== "all").sort(byNum);
   return { mps: mps.includes("all") ? ["all", ...sized] : sized, neg: allFirst(neg) };

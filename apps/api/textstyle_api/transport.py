@@ -288,28 +288,6 @@ class ReportResponse(_Out):
     code_version: str | None = None
 
 
-class DemoFile(_Out):
-    filename: str
-    media_type: str
-    content: str
-
-
-class DemoExample(_Out):
-    example_id: str
-    title: str
-    description: str
-    run_category: Literal["DEMO_FIXTURE"]
-    file_a: DemoFile
-    speaker_a: str
-    file_b: DemoFile
-    speaker_b: str
-    model_profile: str
-
-
-class DemoExamplesResponse(_Out):
-    examples: list[DemoExample]
-
-
 # --- Saved cases (F3) -------------------------------------------------------------------------
 # A case lives on this machine only: its files' bytes, the parse-preview facts (counts, names,
 # hashes), the examiner's choices and notes. Ids are strict so they can never name a path.

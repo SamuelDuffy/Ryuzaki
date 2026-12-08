@@ -38,7 +38,8 @@ open the printable report:
 TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
   uv run python scripts/acceptance_api.py --register sms --n 6
 ```
-Then, in the web app (`/compare`), upload a pair and open "printable report for signature".
+Then, in the web app's Compare page (`/`), add two files, compare, open the full report and
+then "Open the printable report for signature".
 It shows the LR, the validation table for the case's conditions, the readable habits
 (shared unusual habits, unusually different habits) and the evidence hashes.
 
@@ -51,19 +52,19 @@ uv run python scripts/w4a_sealed_apply.py --register forum --run $R \
 ```
 Every number in README / MODEL_CARD / VALIDATION_REPORT names the artifact it came from.
 
-## 7a. Synthetic upload, no model needed (1 min)
+## 7a. Synthetic case, no model needed (1 min)
 ```bash
-cd apps/web && npm install && npm run dev        # http://localhost:3000/demo/compare
+cd apps/web && npm install && npm run dev        # http://localhost:3000/workspace
 ```
-Demo mode is in-browser, with bundled synthetic chats and a "DEMO FIXTURE" badge on every
-screen. Pick the insufficient-input example to show INCONCLUSIVE with its reason, and the data
-exclusions in the quality cards. Demo reports never contain a model result.
+Without the service, the case workspace shows a labelled synthetic demo case (fictional files
+and accounts) with the pre-comparison checks. Nothing is scored. (The older in-browser
+`/demo/compare` flow was retired on 2026-12-07.)
 
 ## 7b. Real service (needs local data)
 ```bash
 TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-1668bbdc.pkl \
 TEXTSTYLE_AUDIT_LOG=/tmp/textstyle-audit.jsonl \
   uv run uvicorn textstyle_api.main:app &
-cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev   # /compare
+cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev   # / (Compare)
 uv run python scripts/verify_audit_log.py /tmp/textstyle-audit.jsonl
 ```

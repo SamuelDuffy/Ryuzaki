@@ -90,8 +90,8 @@ function Primary({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
   return (
     <>
       <p className="hint">
-        Predeclared primary: {metrics.primary?.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs"}.
-        Slice <code>{spec.slice}</code>.{metrics.primary?.note ? ` ${metrics.primary.note}` : ""}
+        Predeclared primary: {metrics.primary.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs"}.
+        Slice <code>{spec.slice}</code>.{metrics.primary.note ? ` ${metrics.primary.note}` : ""}
       </p>
       <div className="table-wrap">
         <table className={styles.sticky}>
@@ -241,7 +241,7 @@ function LineChart({
   ticks: number[];
 }) {
   const clip = `clip-${title.replace(/[^a-z0-9]/gi, "")}`;
-  const pts = curve.x.map((x, i) => `${px(x, xmax).toFixed(1)},${py(curve.y[i]).toFixed(1)}`).join(" ");
+  const pts = curve.x.map((x, i) => `${px(x, xmax).toFixed(1)},${py(curve.y[i] ?? 0).toFixed(1)}`).join(" ");
   return (
     <svg className={styles.chart} viewBox="0 0 200 200" role="img" aria-label={title}>
       <defs>
@@ -311,7 +311,7 @@ function Curves({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
   const comps = [...new Set(file.curves.map((c) => c.comparator))];
   const find = (kind: string) => {
     const i = file.curves.findIndex((c) => c.kind === kind && c.comparator === comp && c.slice === slice);
-    return { i, c: i >= 0 ? file.curves[i] : null };
+    return { i, c: file.curves[i] ?? null };
   };
   const roc = find("roc");
   const pr = find("pr");

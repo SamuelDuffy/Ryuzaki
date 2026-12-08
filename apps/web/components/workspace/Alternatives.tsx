@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ApiClient } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { AlternativesPhrasingRequest, AlternativesPhrasingResponse } from "@/lib/api/types";
-import { suggestAlternatives, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
+import { suggestAlternatives, type CaseFile, type SideRef, type WsRules } from "@/lib/caseWorkspace";
 import s from "./workspace.module.css";
 
 export const ALTERNATIVES_WORDED =
@@ -17,7 +17,6 @@ export const ALTERNATIVES_WORDED =
  */
 function useAlternativesPhrasing(
   req: AlternativesPhrasingRequest | null,
-  client: ApiClient,
 ): AlternativesPhrasingResponse | null {
   const key = req ? JSON.stringify(req) : "";
   const asked = useRef(new Set<string>());
@@ -26,11 +25,11 @@ function useAlternativesPhrasing(
   useEffect(() => {
     if (!key || asked.current.has(key)) return;
     asked.current.add(key);
-    client
+    api
       .alternativesPhrasing(JSON.parse(key) as AlternativesPhrasingRequest)
       .then((res) => setDone((m) => ({ ...m, [key]: res })))
       .catch(() => undefined); // the fixed wording stands
-  }, [key, client]);
+  }, [key]);
 
   return key ? (done[key] ?? null) : null;
 }
@@ -42,21 +41,19 @@ export function Alternatives({
   questioned,
   files,
   rules,
-  client,
   onPick,
 }: {
   known: SideRef | null;
   questioned: SideRef | null;
   files: CaseFile[];
   rules: WsRules;
-  client: ApiClient;
   onPick: (side: "known" | "questioned", ref: SideRef) => void;
 }) {
-  const alt = suggestAlternatives(known, questioned, files, rules);
+  const alt = suggestAlternatives({ known, questioned }, { files, rules });
   const lines = alt?.options.map((o, i) => {
     const n = o.account.messages.toLocaleString("en-GB");
     return {
-      id: "abc"[i],
+      id: ["a", "b", "c"][i] ?? String(i),
       text: `in ${o.file.id}, ${o.file.name}, ${n} messages`,
       keep: [o.file.id, o.file.name, n],
       option: o,
@@ -64,7 +61,6 @@ export function Alternatives({
   });
   const phrased = useAlternativesPhrasing(
     alt && lines ? { side: alt.side, options: lines.map(({ id, text, keep }) => ({ id, text, keep })) } : null,
-    client,
   );
   if (!alt || !lines) return null;
   // Use the assistant's version only when it covers exactly the same alternatives.
@@ -75,7 +71,7 @@ export function Alternatives({
     new Set(phrased.options.map((p) => p.id)).size === lines.length &&
     phrased.options.every((p) => byId.has(p.id));
   const shown =
-    worded && phrased
+    worded
       ? phrased.options.flatMap((p) => {
           const l = byId.get(p.id);
           return l ? [{ ...l, text: p.text }] : [];

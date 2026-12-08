@@ -232,6 +232,77 @@ def fit_policy(
     )
 
 
+def _decision_table(df: pd.DataFrame) -> dict[str, Any]:
+    """Pairs, distinct authors, decisions by label, and Cllr (when both labels have 2+ pairs)."""
+    pos, neg = df[df.label == 1], df[df.label == 0]
+    units = by_unit(df)
+    out: dict[str, Any] = {
+        "n_pairs": len(df),
+        "n_pos": len(pos),
+        "n_neg": len(neg),
+        "n_authors": len(set(units.author_a) | set(units.author_b)),
+    }
+    for d in ("SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"):
+        out[f"pos_{d}"] = int((pos.decision == d).sum())
+        out[f"neg_{d}"] = int((neg.decision == d).sum())
+    if len(pos) >= 2 and len(neg) >= 2:
+        out["cllr"] = cllr(df.llr, df.label)
+        out["cllr_min"] = cllr_min(df.llr, df.label)
+    else:
+        out["cllr"] = out["cllr_min"] = None
+    return out
+
+
+def _decision_groups(eval_df: pd.DataFrame) -> dict[str, dict[str, Any]]:
+    """The decision table for all pairs, each (known x questioned) size, and each negative
+    stratum (with every positive)."""
+    groups: dict[str, dict[str, Any]] = {"all": _decision_table(eval_df)}
+    qs = eval_df["questioned_size"].fillna(-1).astype(int)
+    for k in sorted(eval_df["messages_per_side"].astype(int).unique()):
+        for q in sorted(qs[eval_df["messages_per_side"] == k].unique()):
+            g = eval_df[(eval_df["messages_per_side"] == k) & (qs == q)]
+            groups[f"{k}" if q == -1 else f"{k}vs{q}"] = _decision_table(g)
+    for neg in sorted(eval_df.loc[eval_df.label == 0, "stratum"].unique()):
+        sub = eval_df[(eval_df.label == 1) | (eval_df.stratum == neg)]
+        groups[f"neg={neg}"] = _decision_table(sub)
+    return groups
+
+
+def _fusion_spec(
+    runs: tuple[Path, Path, Sequence[str]],
+    fit: dict[str, object],
+    *,
+    known_sizes: Sequence[int],
+    threshold_rank: RankRule,
+    threshold_mode: str,
+    min_slices: tuple[int, int],
+    extra_cal_runs: Sequence[Path],
+) -> dict[str, object]:
+    """What the run id hashes. Non-default threshold options only, so default run ids and
+    bytes match earlier runs. `min_slices`: (min negatives, min positives) per slice."""
+    train_run, val_run, comps = runs
+    spec: dict[str, object] = {
+        "version": FUSION_VERSION,
+        "train_run": train_run.name,
+        "val_run": val_run.name,
+        "comparators": list(comps),
+        **fit,
+    }
+    if known_sizes:
+        spec["known_sizes"] = sorted(int(k) for k in known_sizes)
+    if threshold_rank != "empirical":
+        spec["threshold_rank"] = threshold_rank
+    if threshold_mode != "pooled":
+        spec |= {
+            "threshold_mode": threshold_mode,
+            "min_slice_neg": min_slices[0],
+            "min_slice_pos": min_slices[1],
+        }
+    if extra_cal_runs:
+        spec["extra_cal_runs"] = [r.name for r in extra_cal_runs]
+    return spec
+
+
 def run_fusion(
     train_run: Path,
     val_run: Path,
@@ -306,60 +377,24 @@ def run_fusion(
         reason=[r or "" for _, r in decisions],
     )
 
-    def table(df: pd.DataFrame) -> dict[str, Any]:
-        pos, neg = df[df.label == 1], df[df.label == 0]
-        units = by_unit(df)
-        out: dict[str, Any] = {
-            "n_pairs": len(df),
-            "n_pos": len(pos),
-            "n_neg": len(neg),
-            "n_authors": len(set(units.author_a) | set(units.author_b)),
-        }
-        for d in ("SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"):
-            out[f"pos_{d}"] = int((pos.decision == d).sum())
-            out[f"neg_{d}"] = int((neg.decision == d).sum())
-        if len(pos) >= 2 and len(neg) >= 2:
-            out["cllr"] = cllr(df.llr, df.label)
-            out["cllr_min"] = cllr_min(df.llr, df.label)
-        else:
-            out["cllr"] = out["cllr_min"] = None
-        return out
+    groups = _decision_groups(eval_df)
 
-    groups: dict[str, dict[str, Any]] = {"all": table(eval_df)}
-    qs = eval_df["questioned_size"].fillna(-1).astype(int)
-    for k in sorted(eval_df["messages_per_side"].astype(int).unique()):
-        for q in sorted(qs[eval_df["messages_per_side"] == k].unique()):
-            g = eval_df[(eval_df["messages_per_side"] == k) & (qs == q)]
-            groups[f"{k}" if q == -1 else f"{k}vs{q}"] = table(g)
-    for neg in sorted(eval_df.loc[eval_df.label == 0, "stratum"].unique()):
-        sub = eval_df[(eval_df.label == 1) | (eval_df.stratum == neg)]
-        groups[f"neg={neg}"] = table(sub)
-
-    spec = {
-        "version": FUSION_VERSION,
-        "train_run": train_run.name,
-        "val_run": val_run.name,
-        "comparators": list(comps),
-        "method": method,
-        "max_fpr": max_fpr,
-        "max_fnr": max_fnr,
-        "min_questioned": min_questioned,
-        "min_known": min_known,
-        "size_features": size_features,
-    }
-    # non-default threshold options only, so default run ids/bytes match earlier runs
-    if known_sizes:
-        spec["known_sizes"] = sorted(int(k) for k in known_sizes)
-    if threshold_rank != "empirical":
-        spec["threshold_rank"] = threshold_rank
-    if threshold_mode != "pooled":
-        spec |= {
-            "threshold_mode": threshold_mode,
-            "min_slice_neg": min_slice_neg,
-            "min_slice_pos": min_slice_pos,
-        }
-    if extra_cal_runs:
-        spec["extra_cal_runs"] = [r.name for r in extra_cal_runs]
+    spec = _fusion_spec(
+        (train_run, val_run, comps),
+        {
+            "method": method,
+            "max_fpr": max_fpr,
+            "max_fnr": max_fnr,
+            "min_questioned": min_questioned,
+            "min_known": min_known,
+            "size_features": size_features,
+        },
+        known_sizes=known_sizes,
+        threshold_rank=threshold_rank,
+        threshold_mode=threshold_mode,
+        min_slices=(min_slice_neg, min_slice_pos),
+        extra_cal_runs=extra_cal_runs,
+    )
     rid = f"{name}-" + hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:8]
     out = out_root / "runs" / rid
     if out.exists():

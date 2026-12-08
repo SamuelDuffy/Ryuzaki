@@ -39,15 +39,14 @@ export function linkedAccounts(links: AliasLink[], side: AccountRef | null): Poo
 export function poolProblem(
   sideName: "known" | "questioned",
   pooled: PooledRef[],
-  other: AccountRef | null,
-  otherPooled: PooledRef[],
+  other: { account: AccountRef | null; pooled: PooledRef[] },
   unsendable: (ref: AccountRef) => string | null,
 ): string | null {
   const otherName = sideName === "known" ? "questioned" : "known";
-  const otherKeys = new Set(otherPooled.map((p) => refKey(p.ref)));
+  const otherKeys = new Set(other.pooled.map((p) => refKey(p.ref)));
   for (const { ref } of pooled) {
     const where = `${ref.account} (${ref.fileId})`;
-    if (other && refKey(other) === refKey(ref))
+    if (other.account && refKey(other.account) === refKey(ref))
       return `Can’t include linked accounts: ${where} is linked to the ${sideName} account but is the ${otherName} account. An account can be on one side only. Unlink it or compare without linked accounts.`;
     if (otherKeys.has(refKey(ref)))
       return `Can’t include linked accounts: ${where} is also being included in the ${otherName} writing. An account can be on one side only.`;

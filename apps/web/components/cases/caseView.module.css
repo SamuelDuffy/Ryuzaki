@@ -15,26 +15,7 @@
 .panelHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; align-items: baseline; }
 .panelNote { color: var(--muted); font-size: 13px; }
 .none { margin: 0; color: var(--muted); font-size: 14px; }
-.mapWrap { overflow-x: auto; }
-.map { width: 100%; min-width: 620px; height: auto; display: block; }
 .emptyMap { margin: 0; color: var(--muted); padding: 30px 0; text-align: center; }
-.edge { stroke-width: 2.5; }
-.eSUPPORTS { stroke: var(--blue); }
-.eINCONSISTENT { stroke: var(--orange); stroke-dasharray: 7 6; }
-.eINCONCLUSIVE { stroke: #9aa4b2; stroke-dasharray: 2 6; stroke-linecap: round; }
-.edgeTag { fill: var(--surface); stroke-width: 1.5; }
-.tSUPPORTS { stroke: var(--blue); }
-.tINCONSISTENT { stroke: var(--orange); }
-.tINCONCLUSIVE { stroke: #9aa4b2; }
-.edgeWord { font-size: 13.5px; font-weight: 700; fill: var(--ink); }
-.edgeSub { font-size: 11px; fill: var(--muted); }
-.person { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.5; }
-.personName { font-size: 14px; font-weight: 700; fill: var(--ink); }
-.nodeSub { font-size: 11.5px; fill: var(--muted); }
-.faded { opacity: 0.45; }
-.questioned { fill: var(--orange-tint); stroke: var(--orange); stroke-width: 1.5; }
-.qName { font-size: 20px; font-weight: 700; fill: var(--orange-ink); }
-.qLabel { font-size: 14px; font-weight: 700; fill: var(--ink); }
 .cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
 .question + .question { border-top: 1px solid var(--rule-soft); padding-top: 12px; }
 .qHead { margin: 0 0 8px; }
@@ -53,22 +34,39 @@
 .ex { justify-self: start; background: var(--manila); color: #3a2a00; font-weight: 700; font-size: 12px; border-radius: 6px; padding: 1px 7px; }
 @media (max-width: 760px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .steps li:nth-child(3) { border-left: 0; } .cols { grid-template-columns: minmax(0, 1fr); } }
 
-/* Map by platform */
-.laneRule { stroke: var(--rule-soft); stroke-width: 1; }
-.laneTitle { font-size: 18px; font-weight: 700; fill: var(--ink); }
-.laneSub { font-size: 13.5px; fill: var(--muted); }
-.pillQ { fill: var(--orange-tint); stroke: var(--orange); stroke-width: 1.5; }
-.pillK { fill: var(--blue-tint); stroke: var(--blue); stroke-width: 1.2; }
-.pillName { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
-.pillTag { font-size: 11.5px; fill: var(--orange-ink); font-weight: 600; }
-.edge { fill: none; stroke-width: 2.5; }
-.sameLink { fill: none; stroke: #9aa4b2; stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
-.sameLabel { font-size: 13px; fill: var(--muted); }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); align-items: center; padding-top: 8px; }
-.lg { display: inline-block; width: 26px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
-.lgS { border-color: var(--blue); }
-.lgX { border-color: var(--orange); border-top-style: dashed; }
-.lgN { border-color: #9aa4b2; border-top-style: dotted; }
-.lgL { border-color: #9aa4b2; border-top-width: 2px; border-top-style: dotted; }
-.legendNote { flex-basis: 100%; }
-.stub { stroke-width: 2.5; }
+/* Map: one grid per pair of files */
+.stack { display: grid; gap: 8px; min-width: 0; }
+.stackTools { display: flex; justify-content: space-between; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.allBtn { border: 1px solid var(--rule); background: var(--surface); border-radius: 8px; padding: 5px 12px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.allBtn:hover { border-color: var(--ink); }
+.block { border: 1px solid var(--rule-soft); border-radius: 10px; min-width: 0; }
+.block[open] { border-color: var(--rule); }
+.blockSum { list-style: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px 12px 40px; cursor: pointer; position: relative; border-radius: 10px; }
+.blockSum::-webkit-details-marker { display: none; }
+.blockSum::before { content: ""; position: absolute; left: 18px; top: 21px; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform 0.15s; }
+.block[open] > .blockSum::before { transform: translateY(-2px) rotate(45deg); }
+.blockSum:hover { background: var(--off); }
+.blockSum:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tally { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.gapCount { font-size: 13px; color: var(--muted); }
+.blockBody { display: grid; gap: 8px; padding: 0 16px 14px 40px; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .blockSum::before { transition: none; } }
+@media (max-width: 760px) { .blockBody { padding-left: 16px; } }
+.blockHead { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.arrow { font-weight: 500; color: var(--muted); font-size: 13px; }
+.blockFiles { margin: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.gridScroll { overflow-x: auto; }
+.grid { border-collapse: separate; border-spacing: 4px; width: auto; margin: 0 -4px; }
+.grid th, .grid td { border: 0; padding: 0; vertical-align: middle; }
+.gCorner, .gRow { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.gRow { text-align: left; font-size: 14px; font-weight: 700; color: var(--ink); padding: 0 10px 0 0 !important; white-space: nowrap; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+.gCol { text-align: left; vertical-align: bottom !important; font-size: 13px; font-weight: 600; color: var(--ink); padding: 0 2px 2px !important; width: 7.5rem; max-width: 7.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grid td { width: 7.5rem; min-width: 7.5rem; }
+.gCell { display: grid; gap: 1px; padding: 7px 10px; border-radius: 8px; min-height: 46px; align-content: center; }
+.gCell b { font-size: 13.5px; }
+.gCell span { font-size: 12px; font-weight: 500; opacity: 0.85; }
+.gCell .gOnly { font-size: 11.5px; font-style: italic; }
+.gNone { text-align: center; color: var(--off-ink); border: 1px dashed var(--rule) !important; border-radius: 8px; height: 46px; }
+.gSelf { border-radius: 8px; height: 46px; background: repeating-linear-gradient(45deg, var(--off), var(--off) 3px, var(--surface) 3px, var(--surface) 6px); }
+.gFoot { margin: 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
+.gridCap { margin: 0; font-size: 13px; color: var(--muted); }

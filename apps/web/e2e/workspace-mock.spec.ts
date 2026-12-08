@@ -36,6 +36,41 @@ test("workspace mock: opens empty, checks gate Compare, follows the size rules",
   await expect(page.getByText("Can’t be compared", { exact: true })).toBeVisible();
 });
 
+test("workspace mock: Swap exchanges the sides, Clear empties both, the status says so", async ({ page }) => {
+  await page.goto("/workspace");
+  const swap = page.getByRole("button", { name: "Swap" });
+  const clear = page.getByRole("button", { name: "Clear" });
+  await expect(swap).toBeDisabled();
+  await expect(clear).toBeDisabled();
+  await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
+  await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
+  await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
+  const question = page.getByRole("region", { name: "The question" });
+  await expect(question.locator("p").first()).toContainText(/k_osei.*wrenfield/);
+  await swap.click();
+  await expect(page.getByText("Swapped the questioned and known writing.")).toBeVisible();
+  await expect(question.locator("p").first()).toContainText(/wrenfield.*k_osei/);
+  await expect(page.getByRole("button", { name: "Use k_osei as known writing" })).toHaveAttribute("aria-pressed", "true");
+  await clear.click();
+  await expect(page.getByText("Both sides cleared.")).toBeVisible();
+  await expect(page.getByText("Choose both sides to compare.")).toBeVisible();
+  await expect(swap).toBeDisabled();
+});
+
+test("workspace mock: the file filters keep a visible file selected", async ({ page }) => {
+  await page.goto("/workspace");
+  const filters = page.getByRole("group", { name: "Show files" });
+  await expect(filters.getByRole("button", { name: "All 6" })).toHaveAttribute("aria-pressed", "true");
+  await filters.getByRole("button", { name: "Needs attention 2" }).click();
+  const tiles = page.locator('button[aria-controls="file-detail"]');
+  // The selected file (E1, usable) is hidden, so the first file needing attention is selected.
+  await expect(page.locator("#detail-title")).toHaveText("statement-draft.docx");
+  await expect(tiles).toHaveCount(2);
+  await filters.getByRole("button", { name: "Usable 4" }).click();
+  await expect(tiles).toHaveCount(4);
+  await expect(page.locator("#detail-title")).toHaveText("harbor-crew.json");
+});
+
 /** A RegisterVerdict as POST /v1/parse-preview returns it (null register = too few messages). */
 function gateVerdict(register: string | null, n: number, supported = true) {
   return register
@@ -133,7 +168,7 @@ test("workspace: compare two uploaded files with the calibrated profile", async 
       });
     if (path === "/v1/parse-preview") {
       const name = Object.keys(speakers).find((n) => body.includes(n)) ?? "";
-      return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: 40, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: speakers[name].map((s) => ({ ...s, n_tokens: 100, register_check: gateVerdict("sms", s.n_messages) })), register_check: gateVerdict("sms", 40), warnings: [] });
+      return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: 40, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: speakers[name]!.map((s) => ({ ...s, n_tokens: 100, register_check: gateVerdict("sms", s.n_messages) })), register_check: gateVerdict("sms", 40), warnings: [] });
     }
     if (path === "/v1/comparisons")
       return ok({ job_id: "job-ws", status: "COMPLETED", stages_completed: [], model_profile: "luar", model_version: "x", created_at: "2026-11-29T00:00:00Z", expires_at: "2026-11-29T01:00:00Z", warnings: [] }, 201);
@@ -166,9 +201,8 @@ test("the case workspace is the main screen and old links still work", async ({ 
   await expect(page).toHaveURL(/\/workspace$/);
   await page.goto("/mock/workspace/report/job-1?known=E1&questioned=E2");
   await expect(page).toHaveURL(/\/report\/job-1\?known=E1&questioned=E2$/);
-  await page.goto("/classic");
-  await expect(page.getByRole("link", { name: "Compare two collections" })).toHaveAttribute("href", "/compare");
   // One site bar on every page: a named navigation landmark (review 2026-12-01).
+  await page.goto("/about");
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
   await expect(nav.getByRole("link")).toHaveText(["Compare", "Cross-compare", "Cases", "Research", "About"]);
   await expect(nav.getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("href", "/");

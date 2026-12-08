@@ -23,7 +23,6 @@ import time
 from collections import Counter
 from typing import Any
 
-from fastapi import Request
 from starlette.concurrency import run_in_threadpool
 from textstyle_core.ingest import ParseResult
 from textstyle_core.schemas import Corpus, QualityReport
@@ -131,7 +130,7 @@ def _run(
     summary="Compare one account (or all accounts) of a file with every account of another file",
 )
 async def cross_compare(
-    case_id: CaseIdPath, body: CrossCompareRequest, request: Request, svc: Svc, store: Store
+    case_id: CaseIdPath, body: CrossCompareRequest, svc: Svc, store: Store
 ) -> CrossCompareResponse:
     case = _get(store, case_id)
     profile = svc.profiles.get(body.model_profile)

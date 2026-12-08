@@ -14,7 +14,7 @@ const LINKS = [
 ];
 
 export function SiteNav() {
-  const path = usePathname() ?? "/";
+  const path = usePathname();
   return (
     <header className={n.bar}>
       <Link href="/" className={n.brand}>

@@ -23,7 +23,7 @@ import json
 import os
 import re
 import urllib.request
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from typing import Annotated, Any, Literal
 
@@ -293,21 +293,24 @@ def _basis_action(
     return " ".join(parts)
 
 
-def review(body: PlanReviewRequest) -> list[ReviewWarning]:
-    """Every warning the fixed checks raise for this pair, in priority order."""
+def _w(wid: WarningId, check: str, level: str, text: str, action: str, *ev: str) -> ReviewWarning:
+    return ReviewWarning(
+        id=wid, check=check, level=level, text=text, action=action, evidence=list(ev)
+    )
+
+
+def _sides(body: PlanReviewRequest) -> tuple[tuple[str, ReviewSide], tuple[str, ReviewSide]]:
+    """Questioned first: where a check stops at the first side, the questioned side wins."""
+    return (("questioned", body.questioned), ("known", body.known))
+
+
+def _check_links(body: PlanReviewRequest) -> ReviewWarning | None:
+    """Alias links between the sides (directly or through other linked accounts)."""
     k, q = body.known, body.questioned
-    out: dict[str, ReviewWarning] = {}
-
-    def add(wid: WarningId, check: str, level: str, text: str, action: str, *ev: str) -> None:
-        out[wid] = ReviewWarning(
-            id=wid, check=check, level=level, text=text, action=action, evidence=list(ev)
-        )
-
-    # Alias links between the sides (directly or through other linked accounts).
     groups = _groups(body.links)
     kk, qk = (k.file_id, k.account), (q.file_id, q.account)
     if kk in groups and qk in groups and groups[kk] == groups[qk]:
-        add(
+        return _w(
             "sides_linked",
             "alias_links",
             "warning",
@@ -315,107 +318,126 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
             "them now is not independent of that link.",
             _basis_action(body.links, groups, groups[kk]),
         )
-    else:
-        for side, key, s in (("questioned", qk, q), ("known", kk, k)):
-            if key in groups:
-                n = sum(1 for x, g in groups.items() if g == groups[key] and x != key)
-                add(
-                    "side_has_links",
-                    "alias_links",
-                    "note",
-                    f"The {side} account {_who(s)} is linked to {n} other account"
-                    f"{'' if n == 1 else 's'}. Only this account's own messages are compared "
-                    "unless you tick “Include linked accounts” for this comparison.",
-                    "If you include them, the result rests on your link being right: the report "
-                    "says so. Otherwise, if a linked account holds more writing of the same "
-                    "kind, consider choosing it instead.",
-                )
-                break
-
-    if k.file_id == q.file_id:
-        add(
-            "same_file",
-            "same_source",
-            "warning",
-            f"Both sides come from the same file ({k.file_id}). People writing in the same "
-            "place often share topics and pick up each other's words, which can make two "
-            "different writers look alike. High topic overlap raised false matches on forum "
-            "posts in validation (X18); the topic check runs at compare.",
-            "If you can, take the known writing from a different file or time. If not, read "
-            "the topic warning in the report closely.",
-            X18_TOPIC,
-        )
-
-    if k.writing_register != q.writing_register:
-        add(
-            "register_mismatch",
-            "kind_of_writing",
-            "warning",
-            f"The questioned side is {_REGISTER_LABEL[q.writing_register]} and the known side is "
-            f"{_REGISTER_LABEL[k.writing_register]}. People write differently in each, and the "
-            "comparison is only validated within one kind of writing.",
-            "Find known writing of the same kind as the questioned writing.",
-        )
-
-    gap = _gap_days(k, q)
-    if gap is not None and gap > GAP_MEDIUM_DAYS:
-        months = _months(gap)
-        span = "more than 18 months" if gap > GAP_LONG_DAYS else "6 to 18 months"
-        add(
-            "time_gap",
-            "dates",
-            "warning",
-            f"The known and questioned writing are about {months} months apart. In exploratory "
-            f"tests on email (X21) and chat (X22), writing {span} apart made the same writer "
-            "look less alike: true matches were missed more often, without more false matches. "
-            "A weak or inconclusive result may reflect the gap.",
-            "If you have known writing from closer to the questioned period, use it or compare "
-            "both.",
-            X21_TIME_GAP_EMAIL,
-            X22_TIME_GAP_CHAT,
-        )
-
-    if k.last_message_date and q.last_message_date:
-        k_after = k.last_message_date >= AI_ASSISTANTS_PUBLIC
-        q_after = q.last_message_date >= AI_ASSISTANTS_PUBLIC
-        if k_after != q_after:
-            later = "questioned" if q_after else "known"
-            add(
-                "ai_era",
-                "dates",
+    for side, s in _sides(body):
+        key = (s.file_id, s.account)
+        if key in groups:
+            n = sum(1 for x, g in groups.items() if g == groups[key] and x != key)
+            return _w(
+                "side_has_links",
+                "alias_links",
                 "note",
-                f"Only the {later} writing is from after 30 November 2022, when AI writing "
-                "assistants became widely available. AI-assisted text can make different people "
-                "look alike (validation X10b). The AI-text gate runs at compare; it catches fully "
-                "AI-written text reliably and light AI polishing only partly.",
-                "Ask whether AI tools could have been used, and prefer known writing from the "
-                "same period if you have it.",
-                X10B_AI_TEXT,
+                f"The {side} account {_who(s)} is linked to {n} other account"
+                f"{'' if n == 1 else 's'}. Only this account's own messages are compared "
+                "unless you tick “Include linked accounts” for this comparison.",
+                "If you include them, the result rests on your link being right: the report "
+                "says so. Otherwise, if a linked account holds more writing of the same "
+                "kind, consider choosing it instead.",
             )
+    return None
 
-    if gap is None:
-        missing = [
-            label
-            for label, x in (("questioned", q), ("known", k))
-            if x.first_message_date is None or x.last_message_date is None
-        ]
-        ai_ran = k.last_message_date is not None and q.last_message_date is not None
-        where = "both sides" if len(missing) == 2 else "one side"
-        add(
-            "dates_unknown",
-            "dates",
-            "note",
-            f"Dates unknown on {where}: the date-gap "
-            + ("check didn't run." if ai_ran else "and AI-era checks didn't run."),
-            "Check the dates in the file if you can. Without them, a long gap between the "
-            "writing or AI-assisted writing can't be flagged here.",
-        )
 
-    for side, s in (("questioned", q), ("known", k)):
+def _check_same_file(body: PlanReviewRequest) -> ReviewWarning | None:
+    k = body.known
+    if k.file_id != body.questioned.file_id:
+        return None
+    return _w(
+        "same_file",
+        "same_source",
+        "warning",
+        f"Both sides come from the same file ({k.file_id}). People writing in the same "
+        "place often share topics and pick up each other's words, which can make two "
+        "different writers look alike. High topic overlap raised false matches on forum "
+        "posts in validation (X18); the topic check runs at compare.",
+        "If you can, take the known writing from a different file or time. If not, read "
+        "the topic warning in the report closely.",
+        X18_TOPIC,
+    )
+
+
+def _check_register(body: PlanReviewRequest) -> ReviewWarning | None:
+    k, q = body.known, body.questioned
+    if k.writing_register == q.writing_register:
+        return None
+    return _w(
+        "register_mismatch",
+        "kind_of_writing",
+        "warning",
+        f"The questioned side is {_REGISTER_LABEL[q.writing_register]} and the known side is "
+        f"{_REGISTER_LABEL[k.writing_register]}. People write differently in each, and the "
+        "comparison is only validated within one kind of writing.",
+        "Find known writing of the same kind as the questioned writing.",
+    )
+
+
+def _check_time_gap(body: PlanReviewRequest) -> ReviewWarning | None:
+    gap = _gap_days(body.known, body.questioned)
+    if gap is None or gap <= GAP_MEDIUM_DAYS:
+        return None
+    span = "more than 18 months" if gap > GAP_LONG_DAYS else "6 to 18 months"
+    return _w(
+        "time_gap",
+        "dates",
+        "warning",
+        f"The known and questioned writing are about {_months(gap)} months apart. In exploratory "
+        f"tests on email (X21) and chat (X22), writing {span} apart made the same writer "
+        "look less alike: true matches were missed more often, without more false matches. "
+        "A weak or inconclusive result may reflect the gap.",
+        "If you have known writing from closer to the questioned period, use it or compare both.",
+        X21_TIME_GAP_EMAIL,
+        X22_TIME_GAP_CHAT,
+    )
+
+
+def _check_ai_era(body: PlanReviewRequest) -> ReviewWarning | None:
+    k, q = body.known, body.questioned
+    if not (k.last_message_date and q.last_message_date):
+        return None
+    q_after = q.last_message_date >= AI_ASSISTANTS_PUBLIC
+    if (k.last_message_date >= AI_ASSISTANTS_PUBLIC) == q_after:
+        return None
+    later = "questioned" if q_after else "known"
+    return _w(
+        "ai_era",
+        "dates",
+        "note",
+        f"Only the {later} writing is from after 30 November 2022, when AI writing "
+        "assistants became widely available. AI-assisted text can make different people "
+        "look alike (validation X10b). The AI-text gate runs at compare; it catches fully "
+        "AI-written text reliably and light AI polishing only partly.",
+        "Ask whether AI tools could have been used, and prefer known writing from the "
+        "same period if you have it.",
+        X10B_AI_TEXT,
+    )
+
+
+def _check_dates_unknown(body: PlanReviewRequest) -> ReviewWarning | None:
+    k, q = body.known, body.questioned
+    if _gap_days(k, q) is not None:
+        return None
+    missing = [
+        label
+        for label, x in _sides(body)
+        if x.first_message_date is None or x.last_message_date is None
+    ]
+    ai_ran = k.last_message_date is not None and q.last_message_date is not None
+    where = "both sides" if len(missing) == 2 else "one side"
+    return _w(
+        "dates_unknown",
+        "dates",
+        "note",
+        f"Dates unknown on {where}: the date-gap "
+        + ("check didn't run." if ai_ran else "and AI-era checks didn't run."),
+        "Check the dates in the file if you can. Without them, a long gap between the "
+        "writing or AI-assisted writing can't be flagged here.",
+    )
+
+
+def _check_quotes(body: PlanReviewRequest) -> ReviewWarning | None:
+    for side, s in _sides(body):
         removed = s.file_excluded.get("quote", 0) + s.file_excluded.get("forward", 0)
         total = (s.file_n_messages or 0) + sum(s.file_excluded.values())
         if removed >= QUOTE_MIN and total and removed / total >= QUOTE_SHARE:
-            add(
+            return _w(
                 "heavy_quote_removal",
                 "cleaning",
                 "warning",
@@ -424,12 +446,14 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                 "but quoted lines inside kept messages are also removed and are not counted here.",
                 "Use the account preview to check that what is left is the account's own writing.",
             )
-            break
+    return None
 
-    for side, s in (("questioned", q), ("known", k)):
+
+def _check_shared(body: PlanReviewRequest) -> ReviewWarning | None:
+    for side, s in _sides(body):
         why = _shared_or_bot(s.account)
         if why:
-            add(
+            return _w(
                 "shared_or_bot_name",
                 "account_names",
                 "warning",
@@ -437,12 +461,14 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                 "write under it.",
                 "Check who writes under this account before relying on it as one writer.",
             )
-            break
+    return None
 
-    for side, s in (("questioned", q), ("known", k)):
+
+def _check_name_pattern(body: PlanReviewRequest) -> ReviewWarning | None:
+    for side, s in _sides(body):
         n = _name_pattern(s)
         if n >= NAME_PATTERN_MIN:
-            add(
+            return _w(
                 "name_pattern",
                 "account_names",
                 "note",
@@ -451,29 +477,35 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                 "automated or shared.",
                 "Check whether these accounts are separate people before relying on them.",
             )
-            break
+    return None
 
-    near: list[str] = []
-    for label, n, minimum in (
-        ("questioned", q.n_messages, body.min_questioned),
-        ("known", k.n_messages, body.min_known),
-    ):
-        # Below the minimum is the gate's problem (the workspace blocks Compare), not a warning.
-        if minimum and minimum <= n < NEAR_MINIMUM_FACTOR * minimum:
-            near.append(f"{label} {n} (minimum {minimum})")
-    if near:
-        add(
-            "small_side",
-            "sizes",
-            "note",
-            f"Close to the minimum number of messages: {' and '.join(near)}. A few messages more "
-            "or less, or a few that are not the writer's own, can move the result.",
-            "Add more writing from the same account and period if you have it.",
+
+def _check_small(body: PlanReviewRequest) -> ReviewWarning | None:
+    # Below the minimum is the gate's problem (the workspace blocks Compare), not a warning.
+    near = [
+        f"{label} {n} (minimum {minimum})"
+        for label, n, minimum in (
+            ("questioned", body.questioned.n_messages, body.min_questioned),
+            ("known", body.known.n_messages, body.min_known),
         )
+        if minimum and minimum <= n < NEAR_MINIMUM_FACTOR * minimum
+    ]
+    if not near:
+        return None
+    return _w(
+        "small_side",
+        "sizes",
+        "note",
+        f"Close to the minimum number of messages: {' and '.join(near)}. A few messages more "
+        "or less, or a few that are not the writer's own, can move the result.",
+        "Add more writing from the same account and period if you have it.",
+    )
 
-    for side, s in (("questioned", q), ("known", k)):
+
+def _check_register_unchecked(body: PlanReviewRequest) -> ReviewWarning | None:
+    for side, s in _sides(body):
         if not s.register_checked:
-            add(
+            return _w(
                 "register_unchecked",
                 "kind_of_writing",
                 "note",
@@ -482,9 +514,29 @@ def review(body: PlanReviewRequest) -> list[ReviewWarning]:
                 "comparison if the two sides differ.",
                 "Nothing to do now; check the kind of writing in the report.",
             )
-            break
+    return None
 
-    return [out[i] for i in _ORDER if i in out]
+
+_CHECKS: tuple[Callable[[PlanReviewRequest], ReviewWarning | None], ...] = (
+    _check_links,
+    _check_same_file,
+    _check_register,
+    _check_time_gap,
+    _check_ai_era,
+    _check_dates_unknown,
+    _check_quotes,
+    _check_shared,
+    _check_name_pattern,
+    _check_small,
+    _check_register_unchecked,
+)
+
+
+def review(body: PlanReviewRequest) -> list[ReviewWarning]:
+    """Every warning the fixed checks raise for this pair, in priority order. Each check raises
+    at most one warning."""
+    found = {w.id: w for w in (check(body) for check in _CHECKS) if w is not None}
+    return [found[i] for i in _ORDER if i in found]
 
 
 # ----------------------------------------------------------------------------- model phrasing
@@ -502,41 +554,71 @@ _NUM = re.compile(r"\d+")
 _EXHIBIT = re.compile(r"\bE[1-9][0-9]{0,3}\b")
 
 
+def check_rewording(
+    ids: Sequence[str],
+    originals: Mapping[str, str],
+    answer: object,
+    *,
+    max_chars: int,
+    nouns: tuple[str, str],
+    extra: Callable[[str, str], list[str]] | None = None,
+) -> tuple[list[str], dict[str, str], list[str]] | None:
+    """Check a model's reordering and rewording of fixed lines -> (order, new texts by id,
+    sorted problem codes), or None when the answer is malformed. A reworded line may only use
+    numbers and exhibit ids its original holds, and makes no claims. `nouns` name the codes:
+    (item, part) gives "unknown_<item>", "duplicate_<item>", "number_not_in_<part>"."""
+    if not isinstance(answer, dict):
+        return None
+    order = answer.get("order", list(ids))
+    texts = answer.get("texts", {})
+    if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
+        return None
+    if not isinstance(texts, dict):
+        return None
+    item, part = nouns
+    problems: list[str] = []
+    if any(x not in ids for x in order) or any(x not in ids for x in texts):
+        problems.append(f"unknown_{item}")
+    if len(set(order)) != len(order):
+        problems.append(f"duplicate_{item}")
+    new_text: dict[str, str] = {}
+    for key, t in texts.items():
+        orig = originals.get(key)
+        if orig is None:
+            continue
+        if not isinstance(t, str) or not t.strip() or "\n" in t or len(t) > max_chars:
+            problems.append("length_or_lines")
+            continue
+        if CLAIMS.search(t):
+            problems.append("claim_language")
+        if not set(_NUM.findall(t)) <= set(_NUM.findall(orig)):
+            problems.append(f"number_not_in_{part}")
+        if not set(_EXHIBIT.findall(t)) <= set(_EXHIBIT.findall(orig)):
+            problems.append(f"exhibit_not_in_{part}")
+        problems += extra(key, t) if extra else []
+        new_text[key] = t.strip()
+    return order, new_text, sorted(set(problems))
+
+
 def apply_phrasing(
     warnings: list[ReviewWarning], answer: dict[str, Any]
 ) -> tuple[list[ReviewWarning], list[str]]:
     """The model's order and wording if every check passes, else the warnings unchanged and the
     reason codes. The model can't add, drop or re-level a warning."""
     ids = [w.id for w in warnings]
-    order = answer.get("order", ids)
-    texts = answer.get("texts", {})
-    problems: list[str] = []
-    if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
-        return warnings, ["malformed"]
-    if not isinstance(texts, dict):
-        return warnings, ["malformed"]
-    if any(x not in ids for x in order) or any(x not in ids for x in texts):
-        problems.append("unknown_warning")
-    if len(set(order)) != len(order):
-        problems.append("duplicate_warning")
     by_id = {w.id: w for w in warnings}
-    new_text: dict[str, str] = {}
-    for wid, t in texts.items():
-        if wid not in by_id:
-            continue
-        if not isinstance(t, str) or not t.strip() or "\n" in t or len(t) > MAX_PHRASED_CHARS:
-            problems.append("length_or_lines")
-            continue
-        orig = by_id[wid].text
-        if CLAIMS.search(t):
-            problems.append("claim_language")
-        if not set(_NUM.findall(t)) <= set(_NUM.findall(orig)):
-            problems.append("number_not_in_warning")
-        if not set(_EXHIBIT.findall(t)) <= set(_EXHIBIT.findall(orig)):
-            problems.append("exhibit_not_in_warning")
-        new_text[wid] = t.strip()
+    checked = check_rewording(
+        ids,
+        {w.id: w.text for w in warnings},
+        answer,
+        max_chars=MAX_PHRASED_CHARS,
+        nouns=("warning", "warning"),
+    )
+    if checked is None:
+        return warnings, ["malformed"]
+    order, new_text, problems = checked
     if problems:
-        return warnings, sorted(set(problems))
+        return warnings, problems
     ordered = [x for x in order if x in by_id] + [x for x in ids if x not in order]
     return [
         by_id[x].model_copy(update={"text": new_text[x]}) if x in new_text else by_id[x]

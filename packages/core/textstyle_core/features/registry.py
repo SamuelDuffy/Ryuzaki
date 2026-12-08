@@ -113,7 +113,7 @@ def terminal_class(v: TextView) -> str | None:
     if not v.tokens:
         return None
     tail = v.plain.rstrip()
-    if tail.endswith("...") or tail.endswith("\u2026"):
+    if tail.endswith(("...", "\u2026")):
         return "ellipsis"
     if tail.endswith("?"):
         return "question"
