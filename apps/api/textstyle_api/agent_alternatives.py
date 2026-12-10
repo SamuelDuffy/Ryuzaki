@@ -27,7 +27,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .agent_plan import AGENT_ENV
-from .agent_review import CLAIMS
+from .agent_review import check_rewording
 from .errors import error_responses
 from .transport import ReviewPhrasing
 
@@ -44,8 +44,6 @@ _IDENTITY = re.compile(
     r"|\brecommend\w*|\bshould\b|\bmust\b",
     re.IGNORECASE,
 )
-_NUM = re.compile(r"\d+")
-_EXHIBIT = re.compile(r"\bE[1-9][0-9]{0,3}\b")
 # A file name with an extension (crew.json, sent.mbox, export_2.csv).
 _FILE = re.compile(r"[\w\-]+\.[A-Za-z][A-Za-z0-9]{1,5}\b")
 
@@ -129,45 +127,35 @@ def apply_alternatives_phrasing(
     """The model's wording (never its order) if every check passes, else the lines unchanged
     and the reason codes. A line the model leaves out keeps its deterministic wording."""
     plain = [PhrasedLine(id=o.id, text=o.text) for o in options]
-    ids = [o.id for o in options]
-    if not isinstance(answer, dict):
-        return plain, ["malformed"]
-    order = answer.get("order", ids)
-    texts = answer.get("texts", {})
-    if not isinstance(order, list) or not all(isinstance(x, str) for x in order):
-        return plain, ["malformed"]
-    if not isinstance(texts, dict):
-        return plain, ["malformed"]
-    problems: list[str] = []
-    if any(x not in ids for x in order) or any(x not in ids for x in texts):
-        problems.append("unknown_item")
-    if len(set(order)) != len(order):
-        problems.append("duplicate_item")
     by_id = {o.id: o for o in options}
-    new_text: dict[str, str] = {}
-    for oid, t in texts.items():
-        if oid not in by_id:
-            continue
-        if not isinstance(t, str) or not t.strip() or "\n" in t or len(t) > MAX_LINE_CHARS:
-            problems.append("length_or_lines")
-            continue
+
+    def line_checks(oid: str, t: str) -> list[str]:
         orig = by_id[oid]
-        if CLAIMS.search(t) or _IDENTITY.search(t):
-            problems.append("claim_language")
-        if not set(_NUM.findall(t)) <= set(_NUM.findall(orig.text)):
-            problems.append("number_not_in_line")
-        if not set(_EXHIBIT.findall(t)) <= set(_EXHIBIT.findall(orig.text)):
-            problems.append("exhibit_not_in_line")
-        if not set(_FILE.findall(t)) <= set(_FILE.findall(orig.text)):
-            problems.append("file_not_in_line")
-        if any(k not in t for k in orig.keep):
-            problems.append("fact_dropped")
-        new_text[oid] = t.strip()
+        return [
+            code
+            for code, bad in (
+                ("claim_language", bool(_IDENTITY.search(t))),
+                ("file_not_in_line", not set(_FILE.findall(t)) <= set(_FILE.findall(orig.text))),
+                ("fact_dropped", any(k not in t for k in orig.keep)),
+            )
+            if bad
+        ]
+
+    checked = check_rewording(
+        [o.id for o in options],
+        {o.id: o.text for o in options},
+        answer,
+        max_chars=MAX_LINE_CHARS,
+        nouns=("item", "line"),
+        extra=line_checks,
+    )
+    if checked is None:
+        return plain, ["malformed"]
+    _, new_text, problems = checked
     if problems:
-        return plain, sorted(set(problems))
+        return plain, problems
     # The fixed ranking always stands: an order from the model is checked but not used.
-    ordered = ids
-    return [PhrasedLine(id=x, text=new_text.get(x, by_id[x].text)) for x in ordered], []
+    return [PhrasedLine(id=o.id, text=new_text.get(o.id, o.text)) for o in options], []
 
 
 def _phraser(request: Request) -> AlternativesPhraser | None:

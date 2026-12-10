@@ -17,8 +17,6 @@ export type ParsePreviewResponse = Schemas["ParsePreviewResponse"];
 export type SpeakerSummary = Schemas["SpeakerSummary"];
 /** The deployed register gate's reading of a file or speaker (no text; score is uncalibrated). */
 export type RegisterVerdict = Schemas["RegisterVerdict"];
-export type DemoExample = Schemas["DemoExample"];
-export type DemoFile = Schemas["DemoFile"];
 export type ErrorResponse = Schemas["ErrorResponse"];
 export type ModelsResponse = Schemas["ModelsResponse"];
 export type ProfileRules = Schemas["ProfileRulesResponse"];
@@ -38,6 +36,11 @@ export type CaseResponse = Schemas["CaseResponse"];
 export type CaseSummary = Schemas["CaseSummary"];
 export type CaseFileOut = Schemas["CaseFileOut"];
 export type CaseChoice = Schemas["CaseChoice"];
+/** Cross-comparison inside a case: one account (or all) of a file against every account of another. */
+export type CrossCompareRequest = Schemas["CrossCompareRequest"];
+export type CrossCompareResponse = Schemas["CrossCompareResponse"];
+export type CrossPair = Schemas["CrossPair"];
+export type CrossAccount = Schemas["CrossAccount"];
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
 /** One audit-trail event of a saved case (ids, hashes, counts and times only). */
@@ -92,7 +95,12 @@ export type ComparisonInput = {
    *  is the examiner's assumption; the API refuses an account on both sides (pool_overlap). */
   pool_a?: PoolEntry[];
   pool_b?: PoolEntry[];
+  /** With case_id: the case exhibits holding speaker_a / speaker_b, so the case keeps the
+   *  comparison (accounts and answer) in its list. */
+  known_file_id?: string;
+  questioned_file_id?: string;
 };
+export type CaseComparison = Schemas["CaseComparison"];
 
 /** A linked account to pool into a side: the file holding it, the exact account name, its
  *  exhibit and the link's basis code. Sent as `pool_files` + the JSON `pool_a` / `pool_b`. */

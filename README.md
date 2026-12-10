@@ -69,8 +69,8 @@ make check                                       # ruff, mypy, pytest, web lint+
 make bench-smoke                                 # synthetic DEMO_FIXTURE run, then verify
 uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute every metric
 ```
-- The web app's **demo mode** runs on bundled synthetic data with no model and no datasets:
-  see [`docs/DEMO.md`](docs/DEMO.md).
+- Without the service, the web app's case workspace shows a labelled synthetic demo case
+  (no model, no datasets): see [`docs/DEMO.md`](docs/DEMO.md).
 - **Real model service** (needs the datasets in `data/`, each with its dataset card's
   rights decision, and the validated runs):
   ```bash
@@ -105,8 +105,13 @@ uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute 
 - `packages/eval`: dataset adapters, author-disjoint splitter, pair sampler, metrics
   (author-grouped bootstrap), benchmark runner, artifact verifier, case-validation tables.
 - `apps/api`: FastAPI service (real profile, audit trail, printable report, plan agent).
-  `apps/web`: Next.js UI with a demo mode. `agent/`: local extraction server.
-- `packages/workers`, `infrastructure/cdk`: async pipeline and AWS stack. Never deployed.
+  `apps/web`: Next.js UI (case workspace and comparison bench, cross-compare of one or every
+  account in a case against a file, case report, research workbench). `agent/`: local
+  extraction server.
+- `packages/workers`, `infrastructure/cdk`: async pipeline and AWS stack (ARM64 Fargate, no NAT,
+  $10 budget alarm). The worker still uses a mock scorer. Not yet deployed: the trial deploy,
+  its chaos tests and the teardown are scripted and rehearsed on LocalStack
+  ([`docs/notes/W4-C.md`](docs/notes/W4-C.md)).
 
 ## Principles (from CLAUDE.md)
 - Authors are split before pairs are built. Nothing is fitted on test data; the sealed test

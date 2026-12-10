@@ -1,0 +1,32 @@
+{
+  "id": "X26-v1",
+  "status": "One prespecified all-development fit. Verification of training inputs and artifact reproducibility only.",
+  "training": {
+    "source": "artifacts/runs/x23_architecture_ablation-ea69d847",
+    "authors": 348,
+    "pairs": 4041,
+    "collections": 5765,
+    "genres": ["sms", "irc", "email", "forum"],
+    "label_rule": "Reuse exactly the saved X23 first-ablation development pairs and labels, with both authors in the original X23 development half.",
+    "logistic": {"C": 0.1, "class_weight": "balanced", "max_iter": 2000},
+    "scaler": "StandardScaler, fit once on all original X23 development rows with the updated features",
+    "plda": {"path": "data/derived/x23/plda-v1.pkl", "sha256": "06d198d055d479b012c385dbb024c03898353339c4a0ea245e22d6047d65d8e6"},
+    "reference_model_sha256": "cafa0b68120fd0dd1f577ef0d32ae7621e3a804205d563d502e3ad085c319875"
+  },
+  "features": {
+    "reference": "X23 first-ablation 19-feature ordered schema",
+    "change": ["luar", "luar_times_style_centroid_cosine"],
+    "unchanged": "All 16 StyleDistance128 distribution and collection-size features, including the centroid cosine, and the existing development-fitted StyleDistance PLDA score. No new encoders or features."
+  },
+  "luar": {
+    "repo": "rrivera1849/LUAR-MUD",
+    "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c",
+    "weight_sha256": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b",
+    "trained_document_token_cap": 32,
+    "new_document_token_cap": 128,
+    "episode_policy": "split16-meannorm-v1",
+    "device": "cpu",
+    "threads": 4
+  },
+  "restrictions": "No tuning, no out-of-fold performance claim, and no prediction or fitting on X23 confirmation, Q2, Q3, ASF, or the original sealed TEST. Freeze the resulting checkpoint before considering any ASF scoring."
+}

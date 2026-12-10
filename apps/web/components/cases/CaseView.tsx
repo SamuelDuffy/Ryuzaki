@@ -1,0 +1,618 @@
+"use client";
+
+// One case: what it asks, how far the work has got, a map of questioned accounts and the people
+// they were compared with, and the lists behind it. Lines only ever join a questioned account to a
+// person it was compared with, labelled with the actual answer: results are never chained, and
+// people are never joined to each other by a result.
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { api } from "@/lib/api/client";
+import type { CaseComparison, CaseResponse } from "@/lib/api/types";
+import { SiteNav } from "@/components/site/SiteNav";
+import { strength } from "@/components/workspace/WorkspaceReport";
+import s from "@/components/workspace/workspace.module.css";
+import c from "./cases.module.css";
+import v from "./caseView.module.css";
+
+type Acc = { file_id: string; account: string };
+type Person = { id: string; accounts: Acc[]; basis: string[] };
+const akey = (a: Acc) => `${a.file_id}\u0000${a.account}`;
+const VERDICT: Record<string, string> = {
+  SUPPORTS: "Supports",
+  INCONSISTENT: "Inconsistent",
+  INCONCLUSIVE: "Inconclusive",
+};
+const BASIS: Record<string, string> = {
+  account_names: "similar account names",
+  case_documents: "case documents",
+  examiner_knowledge: "your knowledge",
+  other: "other",
+};
+
+/** People = accounts joined by the examiner's links (connected groups), plus any other account
+ *  used as known writing. Questioned accounts are kept apart. */
+function buildPeople(k: CaseResponse): Person[] {
+  const parent = new Map<string, string>();
+  const acc = new Map<string, Acc>();
+  const find = (x: string): string => {
+    const p = parent.get(x) ?? x;
+    if (p === x) return x;
+    const r = find(p);
+    parent.set(x, r);
+    return r;
+  };
+  const add = (a: Acc) => {
+    acc.set(akey(a), a);
+    if (!parent.has(akey(a))) parent.set(akey(a), akey(a));
+  };
+  const basis = new Map<string, Set<string>>();
+  const addBasis = (r: string, text: string) => basis.set(r, (basis.get(r) ?? new Set<string>()).add(text));
+  for (const l of k.links) {
+    add(l.a);
+    add(l.b);
+    const ra = find(akey(l.a));
+    const rb = find(akey(l.b));
+    if (ra !== rb) parent.set(ra, rb);
+  }
+  for (const l of k.links) {
+    const r = find(akey(l.a));
+    addBasis(r, l.basis ? (BASIS[l.basis] ?? l.basis) : "basis not recorded");
+  }
+  for (const cmp of k.comparisons) {
+    cmp.known.forEach(add);
+    // Accounts pooled into one known side were asserted to be one person for that comparison.
+    const [head, ...rest] = cmp.known;
+    for (const x of rest) {
+      if (!head) break;
+      const ra = find(akey(head));
+      const rb = find(akey(x));
+      if (ra !== rb) parent.set(ra, rb);
+      addBasis(rb, "pooled in a comparison");
+    }
+  }
+  const groups = new Map<string, Acc[]>();
+  for (const [key, a] of acc) {
+    const r = find(key);
+    groups.set(r, [...(groups.get(r) ?? []), a]);
+  }
+  return [...groups.entries()].map(([r, accounts]) => ({
+    id: r,
+    accounts,
+    basis: [...(basis.get(r) ?? [])],
+  }));
+}
+
+/** Identical repeat runs (same accounts, same answer) shown once, with how often they were run. */
+function collapse(
+  rows: CaseComparison[],
+): { r: CaseComparison; times: number }[] {
+  const m = new Map<string, { r: CaseComparison; times: number }>();
+  for (const r of rows) {
+    const k2 = `${r.known.map(akey).join("|")}#${r.decision}`;
+    const prev = m.get(k2);
+    m.set(k2, { r, times: (prev?.times ?? 0) + 1 });
+  }
+  return [...m.values()];
+}
+
+const PLATFORM: Record<string, string> = {
+  discord: "Discord",
+  telegram: "Telegram",
+  whatsapp: "WhatsApp",
+  slack: "Slack",
+  email: "Email",
+  mbox: "Email",
+};
+
+/** Most accounts a block shows before folding the uncompared rest into a count. */
+const MAX_COLS = 8;
+
+/** The case map: one small grid per pair of evidence files, the questioned file down the side and
+ *  the file it was compared with across the top, so each axis is a single source. Each square is
+ *  the latest answer for that pair; a pooled comparison appears under every account it pooled.
+ *  Squares are never combined: two matches do not make a third. */
+function CaseMap({ k, comps }: { k: CaseResponse; comps: CaseComparison[] }) {
+  // null until the examiner opens or closes a grid: grids holding a Supports start open.
+  const [open, setOpen] = useState<Set<string> | null>(null);
+  const fileOf = new Map(k.files.map((f) => [f.file_id, f]));
+  const platform = (id: string) => {
+    const f = fileOf.get(id);
+    return f ? (PLATFORM[f.preview.format] ?? f.preview.format) : id;
+  };
+
+  // Latest comparison per questioned account x known account, and how often that exact
+  // comparison (same accounts on both sides) was run.
+  type Hit = { r: CaseComparison; times: number };
+  const cells = new Map<string, Hit>();
+  const runs = new Map<string, number>();
+  const blocks = new Map<string, { qf: string; kf: string }>();
+  for (const x of comps) {
+    const sig = `${akey(x.questioned)}#${x.known.map(akey).join("|")}`;
+    const times = (runs.get(sig) ?? 0) + 1;
+    runs.set(sig, times);
+    for (const a of x.known) {
+      cells.set(`${akey(x.questioned)}>${akey(a)}`, { r: x, times });
+      const b = `${x.questioned.file_id}>${a.file_id}`;
+      if (!blocks.has(b))
+        blocks.set(b, { qf: x.questioned.file_id, kf: a.file_id });
+    }
+  }
+  if (!blocks.size)
+    return (
+      <p className={v.emptyMap}>
+        Nothing to map yet: run a comparison from this case.
+      </p>
+    );
+  const order = new Map(k.files.map((f, i) => [f.file_id, i]));
+  // Pairs of files holding a Supports first, then in file order.
+  const supports = new Set(
+    [...cells.entries()]
+      .filter(([, h]) => h.r.decision === "SUPPORTS")
+      .map(([c]) => {
+        const [q = "", a = ""] = c.split(">");
+        return `${q.split("\u0000")[0]}>${a.split("\u0000")[0]}`;
+      }),
+  );
+  const list = [...blocks.values()].sort(
+    (a, b) =>
+      Number(supports.has(`${b.qf}>${b.kf}`)) -
+        Number(supports.has(`${a.qf}>${a.kf}`)) ||
+      (order.get(a.qf) ?? 0) - (order.get(b.qf) ?? 0) ||
+      (order.get(a.kf) ?? 0) - (order.get(b.kf) ?? 0),
+  );
+
+  const blockData = list.map(({ qf, kf }) => {
+    const qFile = fileOf.get(qf);
+    const kFile = fileOf.get(kf);
+    const rows = [
+      ...new Set(
+        [...cells.keys()]
+          .filter(
+            (c) => c.startsWith(`${qf}\u0000`) && c.includes(`>${kf}\u0000`),
+          )
+          .map((c) => (c.split(">")[0] ?? "").slice(qf.length + 1)),
+      ),
+    ];
+    const all = kFile?.preview.speakers.map((x) => x.speaker) ?? [];
+    const hit = (q: string, a: string) =>
+      cells.get(
+        `${akey({ file_id: qf, account: q })}>${akey({ file_id: kf, account: a })}`,
+      );
+    const tally: Record<string, number> = {};
+    let gaps = 0;
+    for (const q of rows)
+      for (const a of all) {
+        if (qf === kf && a === q) continue;
+        const h = hit(q, a);
+        if (h) tally[h.r.decision] = (tally[h.r.decision] ?? 0) + 1;
+        else gaps += 1;
+      }
+    const compared = all.filter((a) => rows.some((q) => hit(q, a)));
+    const rest = all.filter((a) => !compared.includes(a));
+    const shown = [
+      ...compared,
+      ...rest.slice(0, Math.max(0, MAX_COLS - compared.length)),
+    ];
+    return {
+      key: `${qf}>${kf}`,
+      qf,
+      kf,
+      qFile,
+      kFile,
+      rows,
+      shown,
+      hidden: all.length - shown.length,
+      hit,
+      tally,
+      gaps,
+    };
+  });
+  const isOpen = (key: string) => (open ? open.has(key) : supports.has(key));
+  const toggle = (key: string) => {
+    const next = new Set(blockData.map((d) => d.key).filter(isOpen));
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    setOpen(next);
+  };
+  const allOpen = blockData.every((d) => isOpen(d.key));
+
+  return (
+    <div className={v.stack}>
+      <div className={v.stackTools}>
+        <p className={v.gridCap}>
+          One grid per pair of files: questioned accounts down the side, the
+          accounts they were compared with across the top.
+        </p>
+        <button
+          type="button"
+          className={v.allBtn}
+          onClick={() =>
+            setOpen(allOpen ? new Set() : new Set(blockData.map((d) => d.key)))
+          }
+        >
+          {allOpen ? "Close all" : "Open all"}
+        </button>
+      </div>
+      {blockData.map((d) => (
+        <details key={d.key} className={v.block} open={isOpen(d.key)}>
+          <summary
+            className={v.blockSum}
+            onClick={(e) => {
+              e.preventDefault();
+              toggle(d.key);
+            }}
+          >
+            <span className={v.blockHead}>
+              <span className={v.ex}>{d.qf}</span> {platform(d.qf)}{" "}
+              <span className={v.arrow}>compared with</span>{" "}
+              <span className={v.ex}>{d.kf}</span> {platform(d.kf)}
+              {d.qf === d.kf && (
+                <>
+                  {" "}
+                  <span className={v.arrow}>(same file)</span>
+                </>
+              )}
+            </span>
+            <span className={v.tally}>
+              {(["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"] as const)
+                .filter((x) => d.tally[x])
+                .map((x) => (
+                  <span key={x} className={`${v.badge} ${v[`b${x}`]}`}>
+                    {d.tally[x]} {VERDICT[x]}
+                  </span>
+                ))}
+              {d.gaps > 0 && (
+                <span className={v.gapCount}>{d.gaps} not compared</span>
+              )}
+            </span>
+          </summary>
+          <div className={v.blockBody}>
+            <p className={v.blockFiles}>
+              {d.qFile?.filename}
+              {d.qf !== d.kf && <> · {d.kFile?.filename}</>}
+            </p>
+            <div className={v.gridScroll}>
+              <table className={v.grid}>
+                <thead>
+                  <tr>
+                    <td className={v.gCorner} />
+                    {d.shown.map((a) => (
+                      <th key={a} scope="col" className={v.gCol} title={a}>
+                        {a}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.rows.map((q) => (
+                    <tr key={q}>
+                      <th scope="row" className={v.gRow} title={q}>
+                        {q}
+                      </th>
+                      {d.shown.map((a) => {
+                        if (d.qf === d.kf && a === q)
+                          return (
+                            <td
+                              key={a}
+                              className={v.gSelf}
+                              aria-label="same account"
+                            />
+                          );
+                        const h = d.hit(q, a);
+                        if (!h)
+                          return (
+                            <td key={a} className={v.gNone}>
+                              <span aria-label="not compared">–</span>
+                            </td>
+                          );
+                        const pooled = h.r.known.filter(
+                          (x) => !(x.file_id === d.kf && x.account === a),
+                        );
+                        return (
+                          <td key={a}>
+                            <div
+                              className={`${v.gCell} ${v[`b${h.r.decision}`]}`}
+                            >
+                              <b>{VERDICT[h.r.decision]}</b>
+                              <span>
+                                {h.r.log10_likelihood_ratio != null
+                                  ? strength(h.r.log10_likelihood_ratio)
+                                  : "no strength"}
+                                {h.times > 1 ? ` · run ${h.times}×` : ""}
+                              </span>
+                              {pooled.length > 0 && (
+                                <span className={v.gOnly}>
+                                  pooled with{" "}
+                                  {pooled
+                                    .map((x) => `${x.account} (${x.file_id})`)
+                                    .join(", ")}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {d.hidden > 0 && (
+              <p className={v.blockFiles}>
+                + {d.hidden} other account{d.hidden === 1 ? "" : "s"} in {d.kf},
+                not compared
+              </p>
+            )}
+          </div>
+        </details>
+      ))}
+      <p className={v.gFoot}>
+        Each square is one comparison, the latest if it was run more than once;
+        a dash is not compared yet. Results are never combined: two matches do
+        not make a third.
+      </p>
+    </div>
+  );
+}
+
+export function CaseView({ caseId }: { caseId: string }) {
+  const [k, setK] = useState<CaseResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({ name: "", description: "" });
+
+  useEffect(() => {
+    api
+      .getCase(caseId)
+      .then(setK)
+      .catch(() =>
+        setError(
+          "This case could not be opened. Is the Ryuzaki service running?",
+        ),
+      );
+  }, [caseId]);
+
+  const people = useMemo(() => (k ? buildPeople(k) : []), [k]);
+  const comps = useMemo(() => k?.comparisons ?? [], [k]);
+  const fileName = (id: string) =>
+    k?.files.find((f) => f.file_id === id)?.filename ?? id;
+  const label = (a: Acc) => `${a.file_id} · ${fileName(a.file_id)}`;
+  const questions = useMemo(() => {
+    const m = new Map<string, { q: Acc; rows: CaseComparison[] }>();
+    for (const x of comps) {
+      const key = akey(x.questioned);
+      m.set(key, { q: x.questioned, rows: [...(m.get(key)?.rows ?? []), x] });
+    }
+    return [...m.values()];
+  }, [comps]);
+
+  if (error)
+    return (
+      <div className={s.root}>
+        <SiteNav />
+        <main className={c.main}>
+          <p className={c.err}>{error}</p>
+        </main>
+      </div>
+    );
+  if (!k)
+    return (
+      <div className={s.root}>
+        <SiteNav />
+        <main className={c.main}>
+          <p className={c.sub}>Opening the case…</p>
+        </main>
+      </div>
+    );
+
+  const save = async () => {
+    setK(
+      await api.updateCase(caseId, {
+        name: draft.name.trim() || k.name,
+        description: draft.description.trim(),
+      }),
+    );
+    setEditing(false);
+  };
+  const steps = [
+    ["Files", k.files.length],
+    ["Linked accounts", k.links.length],
+    ["Questions", questions.length],
+    ["Comparisons", comps.length],
+  ] as const;
+
+  return (
+    <div className={s.root}>
+      <SiteNav />
+      <main className={c.main}>
+        <p className={v.crumb}>
+          <Link href="/case">Cases</Link> / {k.name}
+        </p>
+        <div className={c.head}>
+          {editing ? (
+            <form
+              className={v.editForm}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save();
+              }}
+            >
+              <input
+                aria-label="Case name"
+                value={draft.name}
+                maxLength={200}
+                onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              />
+              <input
+                aria-label="Description"
+                value={draft.description}
+                maxLength={500}
+                onChange={(e) =>
+                  setDraft({ ...draft, description: e.target.value })
+                }
+              />
+              <div className={c.formActions}>
+                <button type="submit" className={c.primary}>
+                  Save
+                </button>
+                <button
+                  type="button"
+                  className={c.ghost}
+                  onClick={() => setEditing(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div>
+              <h1>{k.name}</h1>
+              <p className={c.sub}>
+                {k.description || "No description."}{" "}
+                <button
+                  type="button"
+                  className={v.edit}
+                  onClick={() => {
+                    setDraft({
+                      name: k.name,
+                      description: k.description,
+                    });
+                    setEditing(true);
+                  }}
+                >
+                  Edit
+                </button>
+              </p>
+            </div>
+          )}
+          <Link
+            href={`/?case=${caseId}`}
+            className={`${c.primary} ${v.openBtn}`}
+          >
+            Compare in this case
+          </Link>
+        </div>
+
+        <ol className={v.steps} aria-label="Work done on this case">
+          {steps.map(([name, n]) => (
+            <li key={name} className={n > 0 ? v.done : undefined}>
+              <b>{n}</b>
+              <span>{name}</span>
+            </li>
+          ))}
+        </ol>
+
+        <section className={v.panel} aria-labelledby="map-h">
+          <div className={v.panelHead}>
+            <h2 id="map-h">Map</h2>
+          </div>
+          <CaseMap k={k} comps={comps} />
+        </section>
+
+        <div className={v.cols}>
+          <section className={v.panel} aria-labelledby="q-h">
+            <h2 id="q-h">Questions</h2>
+            {!questions.length && (
+              <p className={v.none}>
+                No comparisons yet. Use “Compare in this case” to run one.
+              </p>
+            )}
+            {questions.map(({ q, rows }) => (
+              <div key={akey(q)} className={v.question}>
+                <p className={v.qHead}>
+                  <b>{q.account}</b>{" "}
+                  <span className={v.panelNote}>{label(q)}</span>
+                </p>
+                <ul className={v.rows}>
+                  {collapse(rows).map(({ r, times }) => (
+                    <li key={r.job_id}>
+                      <span className={`${v.badge} ${v[`b${r.decision}`]}`}>
+                        {VERDICT[r.decision]}
+                      </span>
+                      <span>
+                        vs <b>{r.known.map((x) => x.account).join(" + ")}</b>
+                        {r.log10_likelihood_ratio != null && (
+                          <span className={v.panelNote}>
+                            {" "}
+                            · {strength(r.log10_likelihood_ratio)}
+                          </span>
+                        )}
+                      </span>
+                      <span className={v.when}>
+                        {times > 1 ? `run ${times} times · ` : ""}
+                        {new Date(r.time).toLocaleDateString("en-GB", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </section>
+
+          <section className={v.panel} aria-labelledby="p-h">
+            <h2 id="p-h">People</h2>
+            {!people.length && (
+              <p className={v.none}>
+                No people yet. People appear when you link accounts or use one
+                as known writing.
+              </p>
+            )}
+            <ul className={v.people}>
+              {people.map((p) => (
+                <li key={p.id}>
+                  <b>{p.accounts[0]?.account}</b>
+                  <span className={v.panelNote}>
+                    {p.accounts.map(label).join(" · ")}
+                  </span>
+                  {p.accounts.length > 1 && (
+                    <span className={v.panelNote}>
+                      {p.accounts.length} accounts linked by you (
+                      {p.basis.join(", ") || "basis not recorded"})
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <section className={v.panel} aria-labelledby="e-h">
+          <h2 id="e-h">Evidence</h2>
+          <ul className={v.files}>
+            {k.files.map((f) => (
+              <li key={f.file_id}>
+                <span className={v.ex}>{f.file_id}</span>
+                <b>{f.filename}</b>
+                <span className={v.panelNote}>
+                  {f.preview.speakers.length} accounts · {f.preview.n_messages}{" "}
+                  messages
+                </span>
+              </li>
+            ))}
+            {!k.files.length && (
+              <li className={v.none}>
+                No files yet. Add them from “Compare in this case”.
+              </li>
+            )}
+          </ul>
+        </section>
+        <p className={v.panelNote}>
+          Kept on this computer until{" "}
+          {new Date(k.delete_after).toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+          . Full record and settings:{" "}
+          <Link href={`/workspace?case=${caseId}`}>
+            detailed case workspace
+          </Link>
+          .
+        </p>
+      </main>
+    </div>
+  );
+}

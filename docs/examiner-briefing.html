@@ -1,0 +1,140 @@
+<title>Ryuzaki for examiners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plain-language briefing for case examiners
+   IDEA the tool's own case workspace: navy bar, white case panels, amber exhibit badges
+   PICTURE grids of 100 comparisons per kind of writing, wrong "Supports" marked in red
+   COLOUR light grey ground, navy ink, amber badge, red for wrong answers, blue for found matches
+   TYPE Inter, as in the app
+   LAYOUT laptop: title and three answers across the top, dot grids in a 5-column row; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e9ecf1,#0f141c);--card:light-dark(#fff,#18202b);--ink:light-dark(#0e1a2f,#e8edf4);--muted:light-dark(#4f5b6d,#a6b2c3);--line:light-dark(#d3d9e2,#2c3644);--navy:#0e1a2f;--amber:#f2d48a;--red:light-dark(#c62828,#ff7b72);--blue:light-dark(#1f5fbf,#79aefc);--dot:light-dark(#d5dbe4,#2f3a4a);--soft:light-dark(#f4f6f9,#1e2733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--navy);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:30px}
+.brand{font-weight:700;font-size:17px;color:#c9d3e3}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.06;letter-spacing:-.02em;margin:10px 0 10px;max-width:20ch}
+.lede{font-size:18px;color:#d6deea;max-width:62ch;margin:0}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.ans{background:#17253f;border-radius:12px;padding:16px 18px}
+.ans b{display:block;font-size:20px;margin-bottom:4px}
+.ans p{margin:0;color:#d6deea;font-size:15px}
+.ans.s b{color:#9cc3ff}.ans.i b{color:#ffb4ab}.ans.n b{color:var(--amber)}
+section{padding-block:clamp(26px,3.6vw,46px)}
+h2{font-size:clamp(24px,2.8vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 8px;max-width:32ch}
+.lead{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.grids{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.g h3{font-size:15px;margin:0 0 8px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-bottom:10px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--dot)}
+.dots i.r{background:var(--red)}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.big.r{color:var(--red)}
+.g p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.bars{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 18px}
+.row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr) 7.5em;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .name{font-weight:600}
+.track{position:relative;height:16px;background:var(--soft);border-radius:8px}
+.track{display:flex;overflow:hidden;height:20px}
+.seg{height:100%}.seg.s{background:var(--blue)}.seg.n{background:var(--amber)}
+.set{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted);margin-top:10px}
+.key i.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.k.s{background:var(--blue)}.k.n{background:var(--amber)}.k.x{background:var(--red)}
+.val{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0;max-width:75ch}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;font-size:15px}
+.card .do{margin-top:8px;font-weight:600;font-size:15px}
+.badge{display:inline-block;background:var(--amber);color:#3a2a00;font-weight:700;font-size:13px;border-radius:6px;padding:1px 8px;margin-right:6px}
+ul.never{margin:0;padding-left:20px}ul.never li{margin:6px 0}
+.src{font-size:13px;color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
+footer{padding-block:26px 40px;color:var(--muted);font-size:14px}
+@media(max-width:900px){.grids{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.answers,.two{grid-template-columns:minmax(0,1fr)}.grids{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr) 6.5em}.row .track{grid-column:1/-1;grid-row:2}}
+</style>
+
+<header class="top band"><div class="wrap">
+<div class="brand">Ryuzaki · briefing for examiners · December 2026</div>
+<h1>What Ryuzaki can and can’t tell you about who wrote something</h1>
+<p class="lede" style="margin-bottom:10px"><b style="color:#fff">With enough writing on both sides, it recognises the real writer in 85–100 of 100 cases for chat, forum posts and technical email, and wrongly matches two different people in under 3 of 100.</b></p>
+<p class="lede">Ryuzaki compares the writing style of two sets of messages: writing you know a person produced, and writing whose author is in question. It gives one of three answers. It never names an author.</p>
+<div class="answers">
+<div class="ans s"><b>Supports</b><p>The questioned writing is consistent with the known writer’s style, more than with other people tested in the same kind of writing.</p></div>
+<div class="ans i"><b>Inconsistent</b><p>The styles differ more than one writer’s usually do. Weaker evidence than Supports: people disguise their style, and writing changes over time.</p></div>
+<div class="ans n"><b>Inconclusive</b><p>Not enough text, mismatched kinds of writing, possible AI-written text, or a result in the grey zone. This is not evidence either way.</p></div>
+</div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+<h2>With plenty of text, Ryuzaki recognises the real writer in 85 to 100 of 100 cases for chat, forum posts and technical email</h2>
+<p class="lead">Best case: the most writing tested on each side. Each bar is 100 comparisons where the same person really wrote both sides; the figure on the right is how often two different people were wrongly matched. In these settings it never called the same person “Inconsistent”.</p>
+<div class="bars" id="best"></div>
+<div class="key"><span><i class="k s"></i>Supports (correct)</span><span><i class="k n"></i>Inconclusive</span><span><i class="k x"></i>Inconsistent (wrong)</span></div>
+<p class="note">Text messages and business email stay cautious even with plenty of text: the tool was tuned on only 25 and 23 people for those, so it rarely commits and most real matches come back Inconclusive. In those two, no different-person pair got a wrong “Supports” in testing.</p>
+<p class="src">Source: locked final tests, artifacts/analyses/w4a_apply-irc-test-a3a2bbf7 (chat, 1,959 people), w4a_apply-forum-test-a52797f6 (200), w4a_apply-email_technical-test-ce1d5856 (290), w4a_apply-sms-test-2d36d0f3 (26 people at 50 × 50), w4a_apply-email-test-c242a310 (41).</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>With only the minimum text, wrong “Supports” rise to at most about 4 in 100, and fewer real writers are found</h2>
+<p class="lead">Worst case: the smallest amount of writing allowed for each kind. Each grid is 100 comparisons of two different people; red dots are wrong “Supports”. At these sizes the real writer is found less often too: forum posts 79 in 100, technical email 74, group chat 37, text messages 14, business email 0.</p>
+<div class="grids" id="grids"></div>
+<p class="note">These are measured rates with some uncertainty: for forum posts with 10 known and 5 questioned messages it could be as high as about 8 in 100; business email was tested on only 41 people, so up to about 9 in 100 can’t be ruled out.</p>
+<p class="src">Source: the same locked final tests as above (artifacts/analyses/w4a_apply-*), smallest setting of each; deployed profile profile-luar-1668bbdc.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>How much writing you need</h2>
+<div class="two">
+<div class="card"><h3>The minimum</h3><p>At least 5 questioned messages, or the answer is Inconclusive. Technical email (mailing lists, developer mail) needs at least 10 known and 10 questioned messages.</p></div>
+<div class="card"><h3>More is better</h3><p>Chat with 100 or more known messages has its own, stronger setting. In every kind of writing, more messages on each side found more true matches.</p></div>
+</div>
+<p class="src">Source: docs/MODEL_CARD.md (gates and size bands).</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Be careful in these five situations</h2>
+<div class="two">
+<div class="card"><h3><span class="badge">1</span>The writer may be disguising their style</h3><p>In a test where people deliberately wrote unlike themselves or imitated a novelist, Ryuzaki could hardly tell them apart from strangers. Disguise did not make strangers look like the writer.</p><p class="do">An “Inconsistent” result never clears someone who might have disguised their writing.</p></div>
+<div class="card"><h3><span class="badge">2</span>AI tools may have written or rewritten the text</h3><p>If only the questioned text was rewritten by AI, the true author was almost never recognised (about 4 in 100 found, against 98 in 100 for their own SMS writing). If both sides were AI-written, different people looked alike in up to 81 of 100 email comparisons. Ryuzaki checks for AI-written text and answers Inconclusive when it flags it, but the check is not perfect.</p><p class="do">Ask whether either side could have been written with an AI tool.</p></div>
+<div class="card"><h3><span class="badge">3</span>Someone deliberately forged a person’s style against Ryuzaki</h3><p>An attacker who used Ryuzaki itself to pick the most convincing rewrites got a wrong “Supports” in 11 of 40 attempts (about 1 in 4). Plain imitation without the tool did not work (1 in 40).</p><p class="do">If a frame-up is plausible, treat “Supports” as one piece of evidence, not proof.</p></div>
+<div class="card"><h3><span class="badge">4</span>The two texts were written far apart in time</h3><p>Writing more than 18 months apart is harder to match: in a test on technical email, true matches found fell from 73 to 51 in 100. It did not cause more wrong matches.</p><p class="do">A long gap pushes toward Inconclusive. Note the dates of both sides.</p></div>
+<div class="card"><h3><span class="badge">5</span>Both sides are about the same topic</h3><p>Wrong “Supports” on forum posts gathered in pairs about the same subject. Ryuzaki shows a warning when the two sides share a lot of vocabulary.</p><p class="do">Read a topic warning as a reason for extra caution.</p></div>
+<div class="card"><h3>What it never does</h3><ul class="never"><li>Name who wrote something, or pick one suspect from several.</li><li>Search other people’s accounts for a match.</li><li>Send your files anywhere: everything stays on this computer.</li><li>Let its assistant decide for you: the assistant is off by default and only ever proposes.</li></ul></div>
+</div>
+<p class="src">Sources: experiments/notes/X8.md (disguise), docs/VALIDATION_REPORT.md section 5 and X10b (AI text), experiments/notes/X20.md (forgery), X21 and X22 (time gap), X18 (topic warning).</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">How these numbers were made: every figure comes from a test run on people kept apart from all tuning, counted by people rather than by messages, with the test run only once. Each setting above is a pair of numbers like “10 known × 5 questioned messages”. Full detail: docs/VALIDATION_REPORT.md.</div></footer>
+
+<script>
+{
+const G=[
+ ["Forum posts",4.3,"10 known × 5 questioned"],
+ ["Group chat",1.4,"10 × 5; the highest for chat was 3.5 in 100, at 100 known × 10 questioned"],
+ ["Technical email",3.4,"10 × 10, people on the same project; 2.4 across everyone"],
+ ["Text messages",1.1,"10 × 5; 2 wrong in 188 comparisons"],
+ ["Business email",0,"10 × 5; none seen, tested on 41 people"]];
+document.getElementById("grids").innerHTML=G.map(([n,v,t])=>{
+ const red=Math.round(v);let d="";for(let i=0;i<100;i++)d+=`<i class="${i>=100-red?"r":""}"></i>`;
+ return `<div class="g"><h3>${n}</h3><div class="dots" role="img" aria-label="${v} in 100 wrongly Supports">${d}</div><div class="big ${v>0?"r":""}">${v} in 100</div><p>${t}</p></div>`}).join("");
+// [name, setting, same person: Supports %, Inconclusive %, Inconsistent %, different people wrongly Supports]
+const B=[
+ ["Group chat","100 known × 25 questioned",99.7,0.3,0,"2.9 in 100"],
+ ["Forum posts","25 × 25",97.9,2.1,0,"1.7 in 100"],
+ ["Technical email","25 × 25",84.5,15.5,0,"0.4 in 100"],
+ ["Text messages","50 × 50",51.9,48.1,0,"0 seen"],
+ ["Business email","25 × 25",11.2,88.8,0,"0 seen"]];
+document.getElementById("best").innerHTML=B.map(([n,set,s,u,x,w])=>`<div class="row"><div class="name">${n}<span class="set">${set}</span></div><div class="track" role="img" aria-label="${n}: ${s} in 100 Supports, ${u} Inconclusive, ${x} Inconsistent"><div class="seg s" style="width:${s}%"></div><div class="seg n" style="width:${u}%"></div></div><div class="val">${s} found<span class="set">${w} wrong</span></div></div>`).join("");
+}
+</script>

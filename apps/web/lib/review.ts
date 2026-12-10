@@ -10,16 +10,17 @@ import {
   type Account,
   type CaseFile,
   type Register,
-  type SideRef,
-  type WsRules,
-} from "./demo/caseWorkspace";
+  type Ctx,
+  type Pair,
+} from "./caseWorkspace";
 
 type ApiRegister = PlanReviewRequest["known"]["writing_register"];
 
 function apiRegister(r: Register): ApiRegister {
   const mapped = WS_TO_API_REGISTER[r];
   if (mapped) return mapped as ApiRegister;
-  return r === "essay" ? "essay" : r === "none" ? "unknown" : "other";
+  if (r === "essay") return "essay";
+  return r === "none" ? "unknown" : "other";
 }
 
 function side(file: CaseFile, account: Account): PlanReviewRequest["known"] {
@@ -41,10 +42,8 @@ function side(file: CaseFile, account: Account): PlanReviewRequest["known"] {
 
 /** The review request for a pair, or null until both sides are chosen and differ. */
 export function reviewRequest(
-  known: SideRef | null,
-  questioned: SideRef | null,
-  files: CaseFile[],
-  rules: WsRules,
+  { known, questioned }: Pair,
+  { files, rules }: Ctx,
   links: AliasLink[],
   opts: { source: "proposal" | "question"; phrase?: boolean; caseId?: string },
 ): PlanReviewRequest | null {

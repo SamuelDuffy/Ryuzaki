@@ -158,23 +158,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/demo/examples": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Demo Examples */
-        get: operations["list_demo_examples_v1_demo_examples_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/plan": {
         parameters: {
             query?: never;
@@ -377,6 +360,23 @@ export interface paths {
         put?: never;
         /** Record that the examiner approved an assistant proposal (names stored hashed) */
         post: operations["approve_plan_v1_cases__case_id__plan_approvals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/cross-compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare one account (or all accounts) of a file with every account of another file */
+        post: operations["cross_compare_v1_cases__case_id__cross_compare_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -804,6 +804,16 @@ export interface components {
              * @description F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap).
              */
             pool_b?: string | null;
+            /**
+             * Known File Id
+             * @description With case_id: the case exhibit holding speaker_a. With questioned_file_id, the comparison (accounts and answer) is kept with the case.
+             */
+            known_file_id?: string | null;
+            /**
+             * Questioned File Id
+             * @description With case_id: the case exhibit holding speaker_b.
+             */
+            questioned_file_id?: string | null;
         };
         /** Body_get_file_structure_v1_file_structure_post */
         Body_get_file_structure_v1_file_structure_post: {
@@ -870,10 +880,36 @@ export interface components {
             known?: components["schemas"]["CaseChoice"] | null;
             questioned?: components["schemas"]["CaseChoice"] | null;
         };
+        /**
+         * CaseComparison
+         * @description A comparison run from the case, kept with the case (not in the audit trail, which holds
+         *     account hashes only): which accounts were compared and the answer.
+         */
+        CaseComparison: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            questioned: components["schemas"]["CaseChoice"];
+            /** Known */
+            known: components["schemas"]["CaseChoice"][];
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio?: number | null;
+        };
         /** CaseCreateRequest */
         CaseCreateRequest: {
             /** Name */
             name: string;
+            /** Description */
+            description?: string | null;
             /** Retention Days */
             retention_days?: number | null;
         };
@@ -1028,6 +1064,11 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
              * Created At
              * Format: date-time
              */
@@ -1046,6 +1087,16 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Comparisons
+             * @default 0
+             */
+            n_comparisons: number;
+            /**
+             * N Links
+             * @default 0
+             */
+            n_links: number;
             choices: components["schemas"]["CaseChoices"];
             /** Notes */
             notes: string;
@@ -1060,6 +1111,11 @@ export interface components {
             files: components["schemas"]["CaseFileOut"][];
             /** Links */
             links: components["schemas"]["CaseLink"][];
+            /**
+             * Comparisons
+             * @default []
+             */
+            comparisons: components["schemas"]["CaseComparison"][];
         };
         /** CaseSummary */
         CaseSummary: {
@@ -1067,6 +1123,11 @@ export interface components {
             case_id: string;
             /** Name */
             name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
             /**
              * Created At
              * Format: date-time
@@ -1086,6 +1147,16 @@ export interface components {
             delete_after: string;
             /** N Files */
             n_files: number;
+            /**
+             * N Comparisons
+             * @default 0
+             */
+            n_comparisons: number;
+            /**
+             * N Links
+             * @default 0
+             */
+            n_links: number;
         };
         /**
          * CaseUpdateRequest
@@ -1094,6 +1165,8 @@ export interface components {
         CaseUpdateRequest: {
             /** Name */
             name?: string | null;
+            /** Description */
+            description?: string | null;
             /** Notes */
             notes?: string | null;
             /** Notes Base Revision */
@@ -1207,41 +1280,103 @@ export interface components {
             /** N Messages */
             n_messages?: number | null;
         };
-        /** DemoExample */
-        DemoExample: {
-            /** Example Id */
-            example_id: string;
-            /** Title */
-            title: string;
-            /** Description */
-            description: string;
+        /** CrossAccount */
+        CrossAccount: {
             /**
-             * Run Category
-             * @constant
+             * Side
+             * @enum {string}
              */
-            run_category: "DEMO_FIXTURE";
-            file_a: components["schemas"]["DemoFile"];
-            /** Speaker A */
-            speaker_a: string;
-            file_b: components["schemas"]["DemoFile"];
-            /** Speaker B */
-            speaker_b: string;
+            side: "questioned" | "candidate";
+            /** Account */
+            account: string;
+            /** N Messages */
+            n_messages: number;
+            /** Usable */
+            usable: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
+        /**
+         * CrossCompareRequest
+         * @description Compare accounts of one case file (questioned side) with every account of another
+         *     (candidates, known side). `account` names one questioned account; omitted = every account
+         *     in `questioned_file_id` (all against all).
+         */
+        CrossCompareRequest: {
+            /** Questioned File Id */
+            questioned_file_id: string;
+            /** Account */
+            account?: string | null;
+            /** Candidates File Id */
+            candidates_file_id: string;
+            /**
+             * Model Profile
+             * @default mock
+             */
+            model_profile: string;
+            /** Writing Register */
+            writing_register?: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /**
+             * Plan Only
+             * @default false
+             */
+            plan_only: boolean;
+        };
+        /** CrossCompareResponse */
+        CrossCompareResponse: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "one_vs_all" | "all_vs_all";
             /** Model Profile */
             model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Accounts */
+            accounts: components["schemas"]["CrossAccount"][];
+            /** N Pairs */
+            n_pairs: number;
+            /** N Messages To Read */
+            n_messages_to_read: number;
+            /** Max Pairs */
+            max_pairs: number;
+            /** Planned Only */
+            planned_only: boolean;
+            /** Pairs */
+            pairs: components["schemas"]["CrossPair"][];
+            /** Elapsed Ms */
+            elapsed_ms: number | null;
+            /** Encoder Cache */
+            encoder_cache?: {
+                [key: string]: number;
+            } | null;
         };
-        /** DemoExamplesResponse */
-        DemoExamplesResponse: {
-            /** Examples */
-            examples: components["schemas"]["DemoExample"][];
-        };
-        /** DemoFile */
-        DemoFile: {
-            /** Filename */
-            filename: string;
-            /** Media Type */
-            media_type: string;
-            /** Content */
-            content: string;
+        /** CrossPair */
+        CrossPair: {
+            /** Questioned */
+            questioned: string;
+            /** Candidate */
+            candidate: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Abstention Reason */
+            abstention_reason: string | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio: number | null;
+            /** Calibration Population */
+            calibration_population: string | null;
+            /** Similarity */
+            similarity: number | null;
+            /** N Questioned */
+            n_questioned: number;
+            /** N Candidate */
+            n_candidate: number;
         };
         /** DescribeRequest */
         DescribeRequest: {
@@ -2618,26 +2753,6 @@ export interface operations {
             };
         };
     };
-    list_demo_examples_v1_demo_examples_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DemoExamplesResponse"];
-                };
-            };
-        };
-    };
     plan_v1_plan_post: {
         parameters: {
             query?: never;
@@ -3400,6 +3515,77 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cross_compare_v1_cases__case_id__cross_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrossCompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrossCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

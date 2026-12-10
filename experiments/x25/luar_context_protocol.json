@@ -1,0 +1,11 @@
+{
+  "id": "X25d-v1",
+  "status": "Retrospective exploratory input-budget control on the already scored Q2 and Q3 primary cell.",
+  "cells": [[25,5]],
+  "populations": {"calibration": "x25c_q2_thresholds-12fcbd77", "evaluation": "x25c_q3_confirmation-12fcbd77"},
+  "pair_rule": "Keep all original primary positives and same-topic negatives; attach LUAR128 to the same saved pair IDs. No new pairs, authors, training, or relabeling.",
+  "luar": {"repo": "rrivera1849/LUAR-MUD", "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c", "weights_sha256": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b", "trained_document_budget": 32, "new_token_cap": 128, "episode_policy": "split16-meannorm-v1", "device": "cpu", "torch_threads": 4},
+  "features": "Only maximum per-document truncation and padding length change for LUAR128. Reuse the unchanged original LUAR32, X23 and X25 predictions and thresholds. Do not reuse LUAR32 embeddings for LUAR128. The length-aware cache is local and separate from original caches.",
+  "threshold_rule": "Calibrate LUAR128 on identical Q2 negatives, using the next float64 above the highest forbidden negative at floor(n_negative/20) false positives. Save it before generating any LUAR128 Q3 score.",
+  "comparison": "At the original Q2 thresholds and new LUAR128 threshold report actual Q3 TPR and FPR. Also report oracle TPR at 5% FPR. Two paired author-grouped comparisons for each endpoint, LUAR128 minus LUAR32 and LUAR128 minus X23. Report 97.5% intervals and use 2,000 draws with seed 2503. Existing X25 remains descriptive. No new confirmatory claim."
+}

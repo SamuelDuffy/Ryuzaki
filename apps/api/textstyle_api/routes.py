@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import logging
 import uuid
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Annotated, Literal
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastapi import APIRouter, Cookie, Depends, File, Form, Request, Response, UploadFile
 from fastapi.responses import HTMLResponse
@@ -14,7 +14,6 @@ from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
 
 from .audit import AuditLog, canonical, sha256_hex
-from .demo import demo_examples
 from .document import render_document
 from .errors import ApiError, error_responses, not_found
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
@@ -34,10 +33,10 @@ from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
 from .settings import Settings
 from .transport import (
+    CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
     MAX_POOLED,
     ChatFormat,
-    DemoExamplesResponse,
     Evidence,
     EvidenceFile,
     FieldMapping,
@@ -59,6 +58,8 @@ from .transport import (
 )
 
 if TYPE_CHECKING:
+    from textstyle_core.schemas import ComparisonReport, Corpus
+
     from .cases import CaseStore
 
 log = logging.getLogger("textstyle_api.routes")
@@ -625,10 +626,23 @@ async def create_comparison(
             "pooled into a side when it is on the other side (422 pool_overlap).",
         ),
     ] = None,
+    known_file_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_FILE_ID_PATTERN,
+            description="With case_id: the case exhibit holding speaker_a. With "
+            "questioned_file_id, the comparison (accounts and answer) is kept with the case.",
+        ),
+    ] = None,
+    questioned_file_id: Annotated[
+        str | None,
+        Form(
+            pattern=CASE_FILE_ID_PATTERN,
+            description="With case_id: the case exhibit holding speaker_b.",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
-    cases: CaseStore = request.app.state.cases
-    if case_id is not None and cases.get(case_id) is None:
-        raise not_found()
+    cases = _case_store(request, case_id)
     profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
@@ -637,26 +651,14 @@ async def create_comparison(
     phrasing = review_phrasing if shown_ids is not None else None
     items_a, items_b = _pool_form(pool_a, "pool_a"), _pool_form(pool_b, "pool_b")
     uploads_pool = pool_files or []
-    if len(uploads_pool) > 2 * MAX_POOLED:
-        raise ApiError(422, "invalid_pool", f"At most {2 * MAX_POOLED} pool_files.")
-    if uploads_pool and {it.file for it in items_a + items_b} != set(range(len(uploads_pool))):
-        raise ApiError(422, "invalid_pool", "Every pool file must hold a pooled account.")
+    _check_pool_files(len(uploads_pool), items_a + items_b)
     data_a, fmt_a = await _read_upload(file_a, "file_a", svc, fm_a)
     data_b, fmt_b = await _read_upload(file_b, "file_b", svc, fm_b)
     parsed_a = _parse(svc, data_a, fmt_a, "file_a", fm_a)
     parsed_b = _parse(svc, data_b, fmt_b, "file_b", fm_b)
-    for parsed, speaker, field in (
-        (parsed_a, speaker_a, "speaker_a"),
-        (parsed_b, speaker_b, "speaker_b"),
-    ):
-        if not has_speaker(parsed, speaker):
-            # Exact name match only. Do not echo the requested name back.
-            raise ApiError(422, "speaker_not_found", f"{field} has no messages in its file.")
-    pool_read: list[tuple[bytes, ChatFormat, ParseResult]] = []
-    for i, up in enumerate(uploads_pool):
-        field = f"pool_files[{i}]"
-        data, fmt = await _read_upload(up, field, svc)
-        pool_read.append((data, fmt, _parse(svc, data, fmt, field)))
+    _check_speaker(parsed_a, speaker_a, "speaker_a")
+    _check_speaker(parsed_b, speaker_b, "speaker_b")
+    pool_read = await _read_pool(uploads_pool, svc)
     pooled_a = _pool_side(items_a, pool_read, "pool_a")
     pooled_b = _pool_side(items_b, pool_read, "pool_b")
     sha_a, sha_b = sha256_hex(data_a), sha256_hex(data_b)
@@ -693,24 +695,14 @@ async def create_comparison(
 
     pooled_out_a = [_pooled_out(p, x) for p, x in zip(pooled_a, parts_a, strict=True)]
     pooled_out_b = [_pooled_out(p, x) for p, x in zip(pooled_b, parts_b, strict=True)]
-    notes = [
-        _pool_note(side, out, report.calibration_population)
-        for side, out in (("known", pooled_out_a), ("questioned", pooled_out_b))
-        if out
-    ]
-    if notes:
-        report = report.model_copy(update={"limitations": [*report.limitations, *notes]})
+    report = _with_pool_notes(report, pooled_out_a, pooled_out_b)
 
-    stages: list[Stage] = ["VALIDATED", "PREPROCESSED"]
-    if report.components:
-        stages.append("SCORED")
-    stages.append("REPORTED")
     now = svc.store.now()
     job = Job(
         job_id=job_id,
         owner=sid,
         status="INCONCLUSIVE" if report.decision == "INCONCLUSIVE" else "COMPLETED",
-        stages_completed=stages,
+        stages_completed=_stages(report),
         model_profile=profile.model_profile,
         model_version=profile.model_version,
         created_at=now,
@@ -722,25 +714,11 @@ async def create_comparison(
     )
     report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
     evidence = Evidence(
-        file_a=EvidenceFile(
-            sha256=sha_a,
-            n_bytes=len(data_a),
-            format=fmt_a,
-            speaker=speaker_a,
-            n_messages_used=len(corpus_a.messages),
-            mapping=fm_a,
-            mapping_source=None if fm_a is None else mapping_source_a,
-            pooled_with=pooled_out_a,
+        file_a=_evidence_file(
+            (data_a, fmt_a, speaker_a), corpus_a, (fm_a, mapping_source_a), pooled_out_a
         ),
-        file_b=EvidenceFile(
-            sha256=sha_b,
-            n_bytes=len(data_b),
-            format=fmt_b,
-            speaker=speaker_b,
-            n_messages_used=len(corpus_b.messages),
-            mapping=fm_b,
-            mapping_source=None if fm_b is None else mapping_source_b,
-            pooled_with=pooled_out_b,
+        file_b=_evidence_file(
+            (data_b, fmt_b, speaker_b), corpus_b, (fm_b, mapping_source_b), pooled_out_b
         ),
         declared_register=writing_register,
         review_warning_ids=shown_ids,
@@ -750,94 +728,30 @@ async def create_comparison(
         entry = svc.audit.append(
             "comparison_created",
             job_id=job_id,
-            file_a_sha256=evidence.file_a.sha256,
-            file_b_sha256=evidence.file_b.sha256,
-            file_a_bytes=evidence.file_a.n_bytes,
-            file_b_bytes=evidence.file_b.n_bytes,
-            # subjects of the case are recorded as hashes only
-            speaker_a_sha256=sha256_hex(speaker_a),
-            speaker_b_sha256=sha256_hex(speaker_b),
-            n_messages_a=len(corpus_a.messages),
-            n_messages_b=len(corpus_b.messages),
-            model_profile=profile.model_profile,
-            model_version=profile.model_version,
-            code_version=svc.code_version,
-            declared_register=writing_register,
-            decision=report.decision,
-            abstention_reason=report.abstention_reason,
-            log10_likelihood_ratio=report.log10_likelihood_ratio,
-            report_sha256=report_sha,
-            case_reference=case_reference,
-            examiner=examiner,
-            # mapped files: field paths only (names of fields, never values)
-            **{
-                k: _mapping_dict(m)
-                for k, m in (("mapping_a", fm_a), ("mapping_b", fm_b))
-                if m is not None
-            },
-            # the automatic pre-compare checks shown for this pair (ids only, never text)
-            **(
-                {"review_warning_ids": shown_ids, "review_phrasing": phrasing}
-                if shown_ids is not None
-                else {}
-            ),
-            **{
-                k: src
-                for k, src in (
-                    ("mapping_source_a", evidence.file_a.mapping_source),
-                    ("mapping_source_b", evidence.file_b.mapping_source),
-                )
-                if src is not None
-            },
-            # F6b: linked accounts pooled into a side, as hashes and basis codes only. The link
-            # is the examiner's assumption, never established here.
-            **{
-                k: [
-                    {
-                        "file_sha256": p.sha256,
-                        "account_sha256": sha256_hex(p.speaker),
-                        "file_id": p.file_id,
-                        "link_basis": p.link_basis,
-                        "n_messages": p.n_messages_used,
-                        "n_duplicates_removed": p.n_duplicates_removed,
-                    }
-                    for p in out
-                ]
-                for k, out in (("pooled_a", pooled_out_a), ("pooled_b", pooled_out_b))
-                if out
-            },
-            **({"pool_link_source": "examiner_assumption"} if pooled_out_a or pooled_out_b else {}),
+            **_audit_fields(evidence, report, report_sha, profile, svc.code_version)
+            | {"case_reference": case_reference, "examiner": examiner},
         )
         if case_id is not None:
-            cases.record(
+            _record_in_case(
+                cases,
                 case_id,
-                "comparison_started",
-                job_id=job_id,
-                comparison_entry_sha256=entry["entry_sha256"],
-                decision=report.decision,
-                **(
-                    {"warning_ids": shown_ids, "review_phrasing": phrasing}
-                    if shown_ids is not None
-                    else {}
-                ),
-                **{
-                    k: [{"file_id": p.file_id, "link_basis": p.link_basis} for p in out]
-                    for k, out in (
-                        ("pooled_known", pooled_out_a),
-                        ("pooled_questioned", pooled_out_b),
-                    )
-                    if out
-                },
+                job,
+                entry["entry_sha256"],
+                evidence,
+                (known_file_id, questioned_file_id, pooled_a),
             )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.
         log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Could not record the audit trail.") from None
-    job.evidence = evidence
-    job.case_reference = case_reference
-    job.examiner = examiner
-    job.report_sha256 = report_sha
-    job.audit_entry_sha256 = entry["entry_sha256"]
+    job = replace(
+        job,
+        evidence=evidence,
+        case_reference=case_reference,
+        examiner=examiner,
+        report_sha256=report_sha,
+        audit_entry_sha256=entry["entry_sha256"],
+    )
     svc.store.add_job(job)
     log.info(
         "comparison created job=%s decision=%s n_a=%d n_b=%d",
@@ -848,6 +762,178 @@ async def create_comparison(
     )
     response.headers["Location"] = f"/v1/comparisons/{job_id}"
     return _status(job)
+
+
+def _case_store(request: Request, case_id: str | None) -> CaseStore:
+    """The saved-case store; 404 when a given case doesn't exist."""
+    cases: CaseStore = request.app.state.cases
+    if case_id is not None and cases.get(case_id) is None:
+        raise not_found()
+    return cases
+
+
+def _check_speaker(parsed: ParseResult, speaker: str, field: str) -> None:
+    if not has_speaker(parsed, speaker):
+        # Exact name match only. Do not echo the requested name back.
+        raise ApiError(422, "speaker_not_found", f"{field} has no messages in its file.")
+
+
+def _stages(report: ComparisonReport) -> list[Stage]:
+    scored: list[Stage] = ["SCORED"] if report.components else []
+    return ["VALIDATED", "PREPROCESSED", *scored, "REPORTED"]
+
+
+def _with_pool_notes(
+    report: ComparisonReport, known: list[PooledAccount], questioned: list[PooledAccount]
+) -> ComparisonReport:
+    """F6b: a pooled side is outside the calibrated conditions; the report's limitations say so."""
+    notes = [
+        _pool_note(side, out, report.calibration_population)
+        for side, out in (("known", known), ("questioned", questioned))
+        if out
+    ]
+    if not notes:
+        return report
+    return report.model_copy(update={"limitations": [*report.limitations, *notes]})
+
+
+def _check_pool_files(n_files: int, items: list[PooledAccountIn]) -> None:
+    if n_files > 2 * MAX_POOLED:
+        raise ApiError(422, "invalid_pool", f"At most {2 * MAX_POOLED} pool_files.")
+    if n_files and {it.file for it in items} != set(range(n_files)):
+        raise ApiError(422, "invalid_pool", "Every pool file must hold a pooled account.")
+
+
+async def _read_pool(
+    uploads: list[UploadFile], svc: Services
+) -> list[tuple[bytes, ChatFormat, ParseResult]]:
+    out: list[tuple[bytes, ChatFormat, ParseResult]] = []
+    for i, up in enumerate(uploads):
+        field = f"pool_files[{i}]"
+        data, fmt = await _read_upload(up, field, svc)
+        out.append((data, fmt, _parse(svc, data, fmt, field)))
+    return out
+
+
+def _evidence_file(
+    upload: tuple[bytes, ChatFormat, str],
+    corpus: Corpus,
+    mapping: tuple[FieldMapping | None, MappingSource | None],
+    pooled: list[PooledAccount],
+) -> EvidenceFile:
+    data, fmt, speaker = upload
+    fm, source = mapping
+    return EvidenceFile(
+        sha256=sha256_hex(data),
+        n_bytes=len(data),
+        format=fmt,
+        speaker=speaker,
+        n_messages_used=len(corpus.messages),
+        mapping=fm,
+        mapping_source=None if fm is None else source,
+        pooled_with=pooled,
+    )
+
+
+def _audit_fields(
+    ev: Evidence,
+    report: ComparisonReport,
+    report_sha: str,
+    profile: ModelProfile,
+    code_version: str,
+) -> dict[str, Any]:
+    """The comparison_created entry: hashes, counts, ids and codes only. Account names are
+    hashed; mapped files give field paths, never values. A pooled side (F6b) is the examiner's
+    assumption, recorded as such."""
+    sides = (("a", ev.file_a), ("b", ev.file_b))
+    out: dict[str, Any] = {
+        "declared_register": ev.declared_register,
+        "model_profile": profile.model_profile,
+        "model_version": profile.model_version,
+        "code_version": code_version,
+        "decision": report.decision,
+        "abstention_reason": report.abstention_reason,
+        "log10_likelihood_ratio": report.log10_likelihood_ratio,
+        "report_sha256": report_sha,
+    }
+    for side, f in sides:
+        out |= {
+            f"file_{side}_sha256": f.sha256,
+            f"file_{side}_bytes": f.n_bytes,
+            f"speaker_{side}_sha256": sha256_hex(f.speaker),
+            f"n_messages_{side}": f.n_messages_used,
+        }
+        if f.mapping is not None:
+            out[f"mapping_{side}"] = _mapping_dict(f.mapping)
+        if f.mapping_source is not None:
+            out[f"mapping_source_{side}"] = f.mapping_source
+        if f.pooled_with:
+            out[f"pooled_{side}"] = [
+                {
+                    "file_sha256": p.sha256,
+                    "account_sha256": sha256_hex(p.speaker),
+                    "file_id": p.file_id,
+                    "link_basis": p.link_basis,
+                    "n_messages": p.n_messages_used,
+                    "n_duplicates_removed": p.n_duplicates_removed,
+                }
+                for p in f.pooled_with
+            ]
+    if ev.review_warning_ids is not None:
+        out |= {"review_warning_ids": ev.review_warning_ids, "review_phrasing": ev.review_phrasing}
+    if ev.file_a.pooled_with or ev.file_b.pooled_with:
+        out["pool_link_source"] = "examiner_assumption"
+    return out
+
+
+def _record_in_case(
+    cases: CaseStore,
+    case_id: str,
+    job: Job,
+    entry_sha: str,
+    ev: Evidence,
+    sides: tuple[str | None, str | None, list[_Pooled]],
+) -> None:
+    """The comparison in its case's history (ids and codes only) and, when both exhibits are
+    known, in the case's list of comparisons (with the account names, kept with the case)."""
+    report = job.report
+    pooled = {
+        k: [{"file_id": p.file_id, "link_basis": p.link_basis} for p in f.pooled_with]
+        for k, f in (("pooled_known", ev.file_a), ("pooled_questioned", ev.file_b))
+        if f.pooled_with
+    }
+    shown = ev.review_warning_ids
+    cases.record(
+        case_id,
+        "comparison_started",
+        job_id=job.job_id,
+        comparison_entry_sha256=entry_sha,
+        decision=report.decision,
+        **(
+            {"warning_ids": shown, "review_phrasing": ev.review_phrasing}
+            if shown is not None
+            else {}
+        ),
+        **pooled,
+    )
+    known_file_id, questioned_file_id, pooled_a = sides
+    if not (known_file_id and questioned_file_id):
+        return
+    known = [{"file_id": known_file_id, "account": ev.file_a.speaker}]
+    known += [
+        {"file_id": p.item.file_id, "account": p.item.speaker} for p in pooled_a if p.item.file_id
+    ]
+    cases.add_comparison(
+        case_id,
+        {
+            "job_id": job.job_id,
+            "time": job.created_at.isoformat(),
+            "questioned": {"file_id": questioned_file_id, "account": ev.file_b.speaker},
+            "known": known,
+            "decision": report.decision,
+            "log10_likelihood_ratio": report.log10_likelihood_ratio,
+        },
+    )
 
 
 _NOT_FOUND = error_responses(400, 404)
@@ -923,8 +1009,3 @@ def delete_comparison(job_id: str, svc: Svc, sid: Session) -> None:
         raise not_found()
     svc.audit.append("comparison_deleted", job_id=job_id)
     log.info("comparison deleted job=%s", SafeStr(job_id))
-
-
-@router.get("/demo/examples", response_model=DemoExamplesResponse, tags=["demo"])
-def list_demo_examples() -> DemoExamplesResponse:
-    return DemoExamplesResponse(examples=list(demo_examples()))

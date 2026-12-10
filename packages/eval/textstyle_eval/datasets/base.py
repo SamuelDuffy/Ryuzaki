@@ -65,7 +65,7 @@ class BaseAdapter:
     def _read_raw(self) -> Iterator[Message]:
         raise NotImplementedError
 
-    def split_units(self, eligible: Sequence[str]) -> tuple[dict[str, str], dict[str, str]] | None:
+    def split_units(self, eligible: Sequence[str]) -> tuple[dict[str, str], dict[str, str]] | None:  # noqa: ARG002 (default for subclasses)
         """Optional (units, strata) for the splitter: author -> unit (authors that must share a
         split) and author -> stratum. None (the default) keeps the plain author split."""
         return None

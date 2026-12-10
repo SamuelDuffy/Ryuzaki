@@ -47,8 +47,8 @@ const outcome = (n_authors: number) => ({
 });
 
 const evidence = {
-  file_a: { sha256: "ab".repeat(32), n_bytes: 900, format: "whatsapp", speaker: "Dee", n_messages_used: 40 },
-  file_b: { sha256: "cd".repeat(32), n_bytes: 400, format: "whatsapp", speaker: "M", n_messages_used: 12 },
+  file_a: { sha256: "ab".repeat(32), n_bytes: 900, format: "whatsapp", speaker: "Dee", n_messages_used: 40, pooled_with: [] },
+  file_b: { sha256: "cd".repeat(32), n_bytes: 400, format: "whatsapp", speaker: "M", n_messages_used: 12, pooled_with: [] },
   declared_register: null,
 };
 
@@ -166,7 +166,7 @@ test("workspace report: SUPPORTS shows the question, plain-words LR, population 
   await expect(record.locator("dt:has-text('Model profile') + dd")).toHaveText("luar");
   await expect(record.locator("dt:has-text('Model version') + dd")).toHaveText("profile-luar:profile-luar-test:luar@synthetic");
   await expect(page.getByTestId("ws-deadline")).toContainText("Deleted automatically on");
-  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("link", { name: "Back to the case" })).toHaveAttribute("href", "/workspace");
   expect(seen.filter((x) => x === "GET /v1/comparisons/job-sup").length).toBeGreaterThanOrEqual(2);
 
   await page.getByRole("button", { name: "Delete report now" }).click();

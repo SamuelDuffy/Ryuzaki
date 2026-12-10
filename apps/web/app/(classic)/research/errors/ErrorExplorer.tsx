@@ -11,7 +11,6 @@ import {
   fmt,
   indexMetrics,
   indexSlices,
-  isAvailable,
   isSummary,
   metricKeys,
   mpsLabel,
@@ -23,64 +22,15 @@ import {
   type CurvesFile,
   type DescriptorSummary,
   type FailureReport,
-  type MetricRecord,
   type MetricsFile,
   type ResearchAnalysis,
   type ResearchRun,
   type SlicesFile,
 } from "@/lib/research";
+import { Ci, MetricValue, Num, Source } from "../ui";
 import styles from "./errors.module.css";
 
 type Manifest = Record<string, unknown>;
-
-/** A number from a committed file. The tooltip names the file (and record) it came from. */
-function Num({ text, source }: { text: string; source: string }) {
-  const missing = text === "unavailable";
-  return (
-    <span className={missing ? styles.unavailable : styles.num} title={`Source: ${source}`} data-source={source}>
-      {text}
-    </span>
-  );
-}
-
-function Source({ paths }: { paths: string[] }) {
-  return (
-    <p className={styles.source}>
-      Source{paths.length > 1 ? "s" : ""}:{" "}
-      {paths.map((p, i) => (
-        <span key={p}>
-          {i > 0 && ", "}
-          <code>{p}</code>
-        </span>
-      ))}
-    </p>
-  );
-}
-
-function MetricValue({ r, src }: { r: MetricRecord | undefined; src: string }) {
-  if (!isAvailable(r)) {
-    const why = r ? (r.warnings.length ? r.warnings.join("; ") : r.result_status) : "no record";
-    return <Num text="unavailable" source={`${src} (${why})`} />;
-  }
-  return <Num text={fmt(r.value)} source={src} />;
-}
-
-function Ci({ r, src }: { r: MetricRecord | undefined; src: string }) {
-  // No value means no interval either; the value cell already says "unavailable".
-  if (!isAvailable(r)) return null;
-  if (r.ci_lower === null || r.ci_upper === null) {
-    return (
-      <span className={styles.ci}>
-        CI <Num text="unavailable" source={src} />
-      </span>
-    );
-  }
-  return (
-    <span className={styles.ci}>
-      [<Num text={fmt(r.ci_lower)} source={src} />, <Num text={fmt(r.ci_upper)} source={src} />]
-    </span>
-  );
-}
 
 const METRIC_LABELS: Record<string, string> = {
   tpr_at_fpr_0p05: "TPR at FPR ≤ 5%",
@@ -101,10 +51,10 @@ function PrimaryCard({ runId, metrics }: { runId: string; metrics: MetricsFile }
     <section className="card" aria-labelledby="primary-h">
       <h2 id="primary-h">Primary metric</h2>
       <p className="hint">
-        {metrics.primary?.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs (predeclared, CLAUDE.md)."}{" "}
+        {metrics.primary.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs (predeclared, CLAUDE.md)."}{" "}
         Slice <code>{spec.slice}</code>. Sample sizes are distinct authors first, then pairs.
       </p>
-      {metrics.primary?.note && <p className="hint">Run note: {metrics.primary.note}</p>}
+      {metrics.primary.note && <p className="hint">Run note: {metrics.primary.note}</p>}
       <div className="table-wrap">
         <table>
           <thead>
@@ -252,7 +202,7 @@ function RocCard({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
     try {
       const f = await research.runFile<CurvesFile>(runId, "curves.json");
       const index = f.curves.findIndex((c) => c.kind === "roc" && c.comparator === comp && c.slice === spec.slice);
-      setState({ curve: index >= 0 ? f.curves[index] : null, index });
+      setState({ curve: f.curves[index] ?? null, index });
     } catch (e) {
       setState(e instanceof Error ? e.message : "Could not load curves.json.");
     }
@@ -270,7 +220,7 @@ function RocCard({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
         </p>
       );
     } else {
-      const pts = curve.x.map((x, i) => `${(20 + x * 170).toFixed(1)},${(180 - curve.y[i] * 170).toFixed(1)}`).join(" ");
+      const pts = curve.x.map((x, i) => `${(20 + x * 170).toFixed(1)},${(180 - (curve.y[i] ?? 0) * 170).toFixed(1)}`).join(" ");
       body = (
         <>
           <svg className={styles.roc} viewBox="0 0 200 200" role="img" aria-label={`ROC curve for ${comp} on ${spec.slice}`}>
@@ -366,17 +316,13 @@ function FailureFindings({
         <div className="fact">
           <dt>Reference run</dt>
           <dd>
-            {ref ? (
-              runIds.has(ref) ? (
-                <button type="button" className="button-link" onClick={() => onOpenRun(ref)}>
-                  Open {ref}
-                </button>
-              ) : (
-                <code>{ref}</code>
-              )
-            ) : (
-              "unavailable"
+            {ref && runIds.has(ref) && (
+              <button type="button" className="button-link" onClick={() => onOpenRun(ref)}>
+                Open {ref}
+              </button>
             )}
+            {ref && !runIds.has(ref) && <code>{ref}</code>}
+            {!ref && "unavailable"}
           </dd>
         </div>
       </dl>
@@ -539,6 +485,86 @@ function FailureFindings({
   );
 }
 
+type RunData = { runId: string } & (
+  | { kind: "ok"; metrics: MetricsFile | null; slices: SlicesFile | null; manifest: Manifest | null }
+  | { kind: "error"; error: string }
+);
+type OkRun = Extract<RunData, { kind: "ok" }>;
+
+const MANIFEST_FACTS = [
+  ["Category", "run_category"],
+  ["Dataset", "dataset_source"],
+  ["Calibration population", "calibration_population"],
+  ["Generated", "generated_at_utc"],
+] as const;
+
+function RunPicker({
+  runs,
+  runId,
+  run,
+  current,
+  onChoose,
+}: {
+  runs: ResearchRun[];
+  runId: string | null;
+  run: ResearchRun | null;
+  current: RunData | null;
+  onChoose: (id: string) => void;
+}) {
+  const manifest = current?.kind === "ok" ? current.manifest : null;
+  const str = (k: string) => {
+    const v = manifest?.[k];
+    return typeof v === "string" ? v : "unavailable";
+  };
+  return (
+    <section className="card" aria-labelledby="run-h">
+      <h2 id="run-h">Run</h2>
+      {runs.length === 0 && <p>No runs under artifacts/runs.</p>}
+      {runs.length > 0 && (
+        <div className={styles.controls}>
+          <label>
+            Run (artifacts/runs/…)
+            <select value={runId ?? ""} onChange={(e) => onChoose(e.target.value)}>
+              {runs.map((r) => (
+                <option key={r.run_id} value={r.run_id}>
+                  {r.run_id}
+                  {r.run_category ? ` · ${r.run_category}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {run && current && (
+        <dl className={`facts ${styles.wrapFacts}`}>
+          {MANIFEST_FACTS.map(([label, key]) => (
+            <div key={key} className="fact">
+              <dt>{label}</dt>
+              <dd>{str(key)}</dd>
+            </div>
+          ))}
+          <div className="fact">
+            <dt>Files</dt>
+            <dd>{run.files.join(", ") || "none"}</dd>
+          </div>
+        </dl>
+      )}
+      {run && <Source paths={[runPath(run.run_id, "manifest.json")]} />}
+    </section>
+  );
+}
+
+function RunPanels({ run, data }: { run: ResearchRun; data: OkRun }) {
+  if (!data.metrics) return <p className="card">This run has no metrics.json: primary metric and slices are unavailable.</p>;
+  return (
+    <>
+      <PrimaryCard runId={run.run_id} metrics={data.metrics} />
+      <SliceCard key={run.run_id} runId={run.run_id} metrics={data.metrics} slices={data.slices} />
+      {run.files.includes("curves.json") && <RocCard key={`roc-${run.run_id}`} runId={run.run_id} metrics={data.metrics} />}
+    </>
+  );
+}
+
 const isFailureAnalysis = (a: ResearchAnalysis) => a.analysis_id.startsWith("w3e_failures-") && a.files.includes("report.json");
 
 export function ErrorExplorer() {
@@ -549,17 +575,12 @@ export function ErrorExplorer() {
   const [failures, setFailures] = useState<{ id: string; report: FailureReport }[]>([]);
   const [listError, setListError] = useState<string | null>(null);
   const [runId, setRunId] = useState<string | null>(params.get("run"));
-  const [data, setData] = useState<{
-    runId: string;
-    metrics: MetricsFile | null;
-    slices: SlicesFile | null;
-    manifest: Manifest | null;
-    error?: string;
-  } | null>(null);
+  const [data, setData] = useState<RunData | null>(null);
 
   useEffect(() => {
-    let live = true;
-    (async () => {
+    const ac = new AbortController();
+    const stopped = () => ac.signal.aborted;
+    void (async () => {
       try {
         const [r, a] = await Promise.all([research.listRuns(), research.listAnalyses()]);
         const reports = await Promise.all(
@@ -568,7 +589,7 @@ export function ErrorExplorer() {
             report: await research.analysisFile<FailureReport>(x.analysis_id, "report.json"),
           })),
         );
-        if (!live) return;
+        if (stopped()) return;
         setRuns(r.runs);
         setFailures(reports);
         setRunId((cur) => {
@@ -577,11 +598,11 @@ export function ErrorExplorer() {
           return ref ?? r.runs.find((x) => x.files.includes("metrics.json"))?.run_id ?? null;
         });
       } catch (e) {
-        if (live) setListError(e instanceof Error ? e.message : "Could not list artifacts.");
+        if (!stopped()) setListError(e instanceof Error ? e.message : "Could not list artifacts.");
       }
     })();
     return () => {
-      live = false;
+      ac.abort();
     };
   }, []);
 
@@ -589,24 +610,17 @@ export function ErrorExplorer() {
 
   useEffect(() => {
     if (!run) return;
-    let live = true;
+    const ac = new AbortController();
+    const stopped = () => ac.signal.aborted;
     const get = <T,>(f: string) => (run.files.includes(f) ? research.runFile<T>(run.run_id, f) : Promise.resolve(null));
     Promise.all([get<MetricsFile>("metrics.json"), get<SlicesFile>("slices.json"), get<Manifest>("manifest.json")])
-      .then(([metrics, slices, manifest]) => live && setData({ runId: run.run_id, metrics, slices, manifest }))
+      .then(([metrics, slices, manifest]) => !stopped() && setData({ kind: "ok", runId: run.run_id, metrics, slices, manifest }))
       .catch(
         (e: unknown) =>
-          live &&
-          setData({
-            runId: run.run_id,
-            metrics: null,
-            slices: null,
-            manifest: null,
-            error: e instanceof Error ? e.message : "Could not load the run.",
-          }),
+          !stopped() &&
+          setData({ kind: "error", runId: run.run_id, error: e instanceof Error ? e.message : "Could not load the run." }),
       );
-    return () => {
-      live = false;
-    };
+    return () => ac.abort();
   }, [run]);
 
   const choose = useCallback(
@@ -619,10 +633,6 @@ export function ErrorExplorer() {
 
   const runIds = useMemo(() => new Set((runs ?? []).map((r) => r.run_id)), [runs]);
   const current = data && run && data.runId === run.run_id ? data : null;
-  const str = (k: string) => {
-    const v = current?.manifest?.[k];
-    return typeof v === "string" ? v : "unavailable";
-  };
 
   return (
     <>
@@ -638,71 +648,14 @@ export function ErrorExplorer() {
         </p>
       )}
       {!runs && !listError && <p role="status">Loading artifact list…</p>}
-      {runs && (
-        <section className="card" aria-labelledby="run-h">
-          <h2 id="run-h">Run</h2>
-          {runs.length === 0 ? (
-            <p>No runs under artifacts/runs.</p>
-          ) : (
-            <div className={styles.controls}>
-              <label>
-                Run (artifacts/runs/…)
-                <select value={runId ?? ""} onChange={(e) => choose(e.target.value)}>
-                  {runs.map((r) => (
-                    <option key={r.run_id} value={r.run_id}>
-                      {r.run_id}
-                      {r.run_category ? ` · ${r.run_category}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )}
-          {run && current && (
-            <dl className={`facts ${styles.wrapFacts}`}>
-              <div className="fact">
-                <dt>Category</dt>
-                <dd>{str("run_category")}</dd>
-              </div>
-              <div className="fact">
-                <dt>Dataset</dt>
-                <dd>{str("dataset_source")}</dd>
-              </div>
-              <div className="fact">
-                <dt>Calibration population</dt>
-                <dd>{str("calibration_population")}</dd>
-              </div>
-              <div className="fact">
-                <dt>Generated</dt>
-                <dd>{str("generated_at_utc")}</dd>
-              </div>
-              <div className="fact">
-                <dt>Files</dt>
-                <dd>{run.files.join(", ") || "none"}</dd>
-              </div>
-            </dl>
-          )}
-          {run && <Source paths={[runPath(run.run_id, "manifest.json")]} />}
-        </section>
-      )}
-      {current?.error && (
+      {runs && <RunPicker runs={runs} runId={runId} run={run} current={current} onChoose={choose} />}
+      {current?.kind === "error" && (
         <p className="error" role="alert">
           {current.error}
         </p>
       )}
       {run && !current && <p role="status">Loading run…</p>}
-      {current && run && !current.metrics && !current.error && (
-        <p className="card">This run has no metrics.json: primary metric and slices are unavailable.</p>
-      )}
-      {current?.metrics && run && (
-        <>
-          <PrimaryCard runId={run.run_id} metrics={current.metrics} />
-          <SliceCard key={run.run_id} runId={run.run_id} metrics={current.metrics} slices={current.slices} />
-          {run.files.includes("curves.json") && (
-            <RocCard key={`roc-${run.run_id}`} runId={run.run_id} metrics={current.metrics} />
-          )}
-        </>
-      )}
+      {run && current?.kind === "ok" && <RunPanels run={run} data={current} />}
       {runs &&
         (failures.length === 0 ? (
           <p className="card">No W3-E failure analysis artifact (artifacts/analyses/w3e_failures-*) is committed.</p>

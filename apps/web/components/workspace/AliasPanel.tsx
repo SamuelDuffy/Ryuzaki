@@ -15,7 +15,7 @@ import {
   type AliasLink,
   type LinkBasis,
 } from "@/lib/aliases";
-import type { CaseFile } from "@/lib/demo/caseWorkspace";
+import type { CaseFile } from "@/lib/caseWorkspace";
 import s from "./workspace.module.css";
 import p from "./AgentPanel.module.css";
 import l from "./AliasPanel.module.css";
@@ -43,8 +43,15 @@ const basisLine = (k: AliasLink) =>
 type Basis = { basis: LinkBasis | ""; note: string };
 
 /** Why a basis can't be used yet, or "" when it can. */
-const basisProblem = (b: Basis) =>
-  !b.basis ? "Choose what the link is based on." : b.basis === "other" && !b.note.trim() ? "Add a short note for Other." : "";
+function basisProblem(b: Basis): string {
+  if (!b.basis) return "Choose what the link is based on.";
+  return b.basis === "other" && !b.note.trim() ? "Add a short note for Other." : "";
+}
+
+function pairProblem(links: AliasLink[], a: AccountRef, b: AccountRef): string {
+  if (sameRef(a, b)) return "Choose two different accounts.";
+  return linked(links, a, b) ? "These accounts are already linked." : "";
+}
 
 /** The basis select and note, as rows of the agent panel's label/field grid. */
 function BasisFields({ id, value, onChange }: { id: string; value: Basis; onChange: (b: Basis) => void }) {
@@ -114,9 +121,6 @@ export function AliasPanel({
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   // Folded by default so the files sit near the top; warnings below stay visible when folded.
   const [open, setOpen] = useState(false);
-  const [first, setFirst] = useState("");
-  const [second, setSecond] = useState("");
-  const [manualBasis, setManualBasis] = useState<Basis>({ basis: "", note: "" });
   /** The suggestion being linked: its basis is asked for before the link is made. */
   const [confirming, setConfirming] = useState<{ key: string } & Basis | null>(null);
   const [status, setStatus] = useState("");
@@ -138,22 +142,6 @@ export function AliasPanel({
   const options = pool.flatMap((f) =>
     f.accounts.map((a) => ({ key: `${f.id}${SEP}${a.name}`, text: `${a.name} (in ${f.id}, ${f.name})` })),
   );
-  const parse = (key: string): AccountRef | null => {
-    const i = key.indexOf(SEP);
-    return i < 0 ? null : { fileId: key.slice(0, i), account: key.slice(i + 1) };
-  };
-  const a = parse(first);
-  const b = parse(second);
-  const manualProblem =
-    !a || !b
-      ? ""
-      : sameRef(a, b)
-        ? "Choose two different accounts."
-        : linked(shown, a, b)
-          ? "These accounts are already linked."
-          : "";
-  // The note's own hint says when Other needs a note; this line asks for the basis itself.
-  const manualBasisProblem = a && b && !manualProblem && !manualBasis.basis ? basisProblem(manualBasis) : "";
 
   const focusLater = (el: RefObject<HTMLHeadingElement | null>) =>
     requestAnimationFrame(() => (el.current ?? panelHeading.current)?.focus());
@@ -238,37 +226,7 @@ export function AliasPanel({
         kept with the case as your record. A comparison uses one account on each side unless you
         tick “Include linked accounts” for it. Suggestions use account names only, never messages.
       </p>
-      {shown.length > 0 && (
-        <div className={l.group}>
-          <h3 ref={linkedHeading} tabIndex={-1} className={`${s.h3} ${l.heading}`}>
-            Treated as one person (your assumption)
-          </h3>
-          <ul className={l.list}>
-            {shown.map((k) => (
-              <li key={pairKey(k.a, k.b)} className={`${p.result} ${p.plain}`}>
-                <p className={p.sides}>
-                  <Account r={k.a} files={files} filled />
-                  <Account r={k.b} files={files} filled />
-                </p>
-                <p className={p.hint}>{basisLine(k)}</p>
-                <div className={l.foot}>
-                  <span className={p.hint}>
-                    {k.source === "suggestion" ? "Linked by you from a name suggestion" : "Linked by you"}
-                  </span>
-                  <button
-                    type="button"
-                    className={s.secondary}
-                    aria-label={`Unlink ${label(k.a)} and ${label(k.b)}`}
-                    onClick={() => unlink(k)}
-                  >
-                    Unlink
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {shown.length > 0 && <LinkedList links={shown} files={files} headingRef={linkedHeading} onUnlink={unlink} />}
 
       {(suggestions.length > 0 || held.length > 0) && (
         <div className={l.group}>
@@ -292,144 +250,241 @@ export function AliasPanel({
             </p>
           )}
           <ul className={l.list}>
-            {suggestions.map((g) => {
+            {suggestions.map((g, i) => {
               const key = pairKey(g.a, g.b);
-              const pending = confirming?.key === key ? confirming : null;
-              const fieldsId = `alias-s-${suggestions.indexOf(g)}`;
               return (
-                <li key={key} className={`${p.result} ${p.proposal}`}>
-                  <p className={p.sides}>
-                    <Account r={g.a} files={files} filled={false} />
-                    <Account r={g.b} files={files} filled={false} />
-                  </p>
-                  {pending && (
-                    <>
-                      <div
-                        className={p.edit}
-                        role="group"
-                        aria-label={`Basis for linking ${label(g.a)} and ${label(g.b)}`}
-                      >
-                        <BasisFields id={fieldsId} value={pending} onChange={(v) => setConfirming({ key, ...v })} />
-                      </div>
-                      {!pending.basis && <p className={p.hint}>{basisProblem(pending)}</p>}
-                    </>
-                  )}
-                  <div className={l.foot}>
-                    <span className={p.hint}>{g.reason}</span>
-                    <span className={s.actionButtons}>
-                      {pending ? (
-                        <>
-                          <button
-                            type="button"
-                            className={s.secondary}
-                            aria-label={`Cancel linking ${label(g.a)} and ${label(g.b)}`}
-                            onClick={() => {
-                              setConfirming(null);
-                              requestAnimationFrame(() => document.getElementById(`${fieldsId}-link`)?.focus());
-                            }}
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            className={s.secondary}
-                            aria-label={`Confirm link ${label(g.a)} and ${label(g.b)} as one person`}
-                            disabled={!!basisProblem(pending)}
-                            onClick={() => add(g.a, g.b, "suggestion", pending)}
-                          >
-                            Confirm link
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className={s.secondary}
-                            aria-label={`Dismiss the suggestion ${label(g.a)} and ${label(g.b)}`}
-                            onClick={() => {
-                              setDismissed(new Set([...dismissed, pairKey(g.a, g.b)]));
-                              setStatus(`Dismissed the suggestion ${label(g.a)} and ${label(g.b)}.`);
-                              focusLater(panelHeading);
-                            }}
-                          >
-                            Dismiss
-                          </button>
-                          <button
-                            type="button"
-                            id={`${fieldsId}-link`}
-                            className={s.secondary}
-                            aria-label={`Link ${label(g.a)} and ${label(g.b)} as one person`}
-                            onClick={() => {
-                              // Similar names are the likely basis, but the examiner still confirms it.
-                              setConfirming({ key, basis: "account_names", note: "" });
-                              requestAnimationFrame(() => document.getElementById(`${fieldsId}-basis`)?.focus());
-                            }}
-                          >
-                            Link
-                          </button>
-                        </>
-                      )}
-                    </span>
-                  </div>
-                </li>
+                <SuggestionItem
+                  key={key}
+                  g={g}
+                  files={files}
+                  fieldsId={`alias-s-${i}`}
+                  pending={confirming?.key === key ? confirming : null}
+                  onPending={(v) => setConfirming(v && { key, ...v })}
+                  onConfirm={(basis) => add(g.a, g.b, "suggestion", basis)}
+                  onDismiss={() => {
+                    setDismissed(new Set([...dismissed, key]));
+                    setStatus(`Dismissed the suggestion ${label(g.a)} and ${label(g.b)}.`);
+                    focusLater(panelHeading);
+                  }}
+                />
               );
             })}
           </ul>
         </div>
       )}
 
-      {options.length > 1 && (
-        <div className={l.group}>
-          <h3 className={s.h3}>Link two accounts yourself</h3>
-          <div className={p.edit}>
-            <label className={p.label} htmlFor="alias-first">
-              First account
-            </label>
-            <select id="alias-first" className={p.select} value={first} onChange={(e) => setFirst(e.target.value)}>
-              <option value="">Not chosen</option>
-              {options.map((o) => (
-                <option key={o.key} value={o.key}>
-                  {o.text}
-                </option>
-              ))}
-            </select>
-            <label className={p.label} htmlFor="alias-second">
-              Second account
-            </label>
-            <select id="alias-second" className={p.select} value={second} onChange={(e) => setSecond(e.target.value)}>
-              <option value="">Not chosen</option>
-              {options.map((o) => (
-                <option key={o.key} value={o.key}>
-                  {o.text}
-                </option>
-              ))}
-            </select>
-            <BasisFields id="alias-manual" value={manualBasis} onChange={setManualBasis} />
-          </div>
-          {(manualProblem || manualBasisProblem) && <p className={p.hint}>{manualProblem || manualBasisProblem}</p>}
-          <div className={`${s.actionButtons} ${p.buttons}`}>
-            <button
-              type="button"
-              className={s.secondary}
-              disabled={!a || !b || !!manualProblem || !!basisProblem(manualBasis)}
-              onClick={() => {
-                if (!a || !b) return;
-                add(a, b, "examiner", manualBasis);
-                setFirst("");
-                setSecond("");
-                setManualBasis({ basis: "", note: "" });
-              }}
-            >
-              Link as one person
-            </button>
-          </div>
-        </div>
-      )}
+      {options.length > 1 && <ManualLink options={options} links={shown} onLink={(x, y, basis) => add(x, y, "examiner", basis)} />}
       </div>
       )}
       <p className={`${p.hint} ${l.status}`} role="status">
         {status}
       </p>
     </section>
+  );
+}
+
+function LinkedList({
+  links,
+  files,
+  headingRef,
+  onUnlink,
+}: {
+  links: AliasLink[];
+  files: CaseFile[];
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onUnlink: (k: AliasLink) => void;
+}) {
+  return (
+    <div className={l.group}>
+      <h3 ref={headingRef} tabIndex={-1} className={`${s.h3} ${l.heading}`}>
+        Treated as one person (your assumption)
+      </h3>
+      <ul className={l.list}>
+        {links.map((k) => (
+          <li key={pairKey(k.a, k.b)} className={`${p.result} ${p.plain}`}>
+            <p className={p.sides}>
+              <Account r={k.a} files={files} filled />
+              <Account r={k.b} files={files} filled />
+            </p>
+            <p className={p.hint}>{basisLine(k)}</p>
+            <div className={l.foot}>
+              <span className={p.hint}>
+                {k.source === "suggestion" ? "Linked by you from a name suggestion" : "Linked by you"}
+              </span>
+              <button
+                type="button"
+                className={s.secondary}
+                aria-label={`Unlink ${label(k.a)} and ${label(k.b)}`}
+                onClick={() => onUnlink(k)}
+              >
+                Unlink
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** One name suggestion. Linking asks for the basis first (`pending`), then Confirm links it. */
+function SuggestionItem({
+  g,
+  files,
+  fieldsId,
+  pending,
+  onPending,
+  onConfirm,
+  onDismiss,
+}: {
+  g: { a: AccountRef; b: AccountRef; reason: string };
+  files: CaseFile[];
+  fieldsId: string;
+  pending: Basis | null;
+  onPending: (v: Basis | null) => void;
+  onConfirm: (basis: Basis) => void;
+  onDismiss: () => void;
+}) {
+  const focus = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
+  const pair = `${label(g.a)} and ${label(g.b)}`;
+  return (
+    <li className={`${p.result} ${p.proposal}`}>
+      <p className={p.sides}>
+        <Account r={g.a} files={files} filled={false} />
+        <Account r={g.b} files={files} filled={false} />
+      </p>
+      {pending && (
+        <>
+          <div className={p.edit} role="group" aria-label={`Basis for linking ${pair}`}>
+            <BasisFields id={fieldsId} value={pending} onChange={onPending} />
+          </div>
+          {!pending.basis && <p className={p.hint}>{basisProblem(pending)}</p>}
+        </>
+      )}
+      <div className={l.foot}>
+        <span className={p.hint}>{g.reason}</span>
+        <span className={s.actionButtons}>
+          {pending ? (
+            <>
+              <button
+                type="button"
+                className={s.secondary}
+                aria-label={`Cancel linking ${pair}`}
+                onClick={() => {
+                  onPending(null);
+                  focus(`${fieldsId}-link`);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={s.secondary}
+                aria-label={`Confirm link ${pair} as one person`}
+                disabled={!!basisProblem(pending)}
+                onClick={() => onConfirm(pending)}
+              >
+                Confirm link
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className={s.secondary} aria-label={`Dismiss the suggestion ${pair}`} onClick={onDismiss}>
+                Dismiss
+              </button>
+              <button
+                type="button"
+                id={`${fieldsId}-link`}
+                className={s.secondary}
+                aria-label={`Link ${pair} as one person`}
+                onClick={() => {
+                  // Similar names are the likely basis, but the examiner still confirms it.
+                  onPending({ basis: "account_names", note: "" });
+                  focus(`${fieldsId}-basis`);
+                }}
+              >
+                Link
+              </button>
+            </>
+          )}
+        </span>
+      </div>
+    </li>
+  );
+}
+
+const parseOption = (key: string): AccountRef | null => {
+  const i = key.indexOf(SEP);
+  return i < 0 ? null : { fileId: key.slice(0, i), account: key.slice(i + 1) };
+};
+
+function AccountSelect({ id, label: text, value, options, onChange }: {
+  id: string;
+  label: string;
+  value: string;
+  options: { key: string; text: string }[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <>
+      <label className={p.label} htmlFor={id}>
+        {text}
+      </label>
+      <select id={id} className={p.select} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Not chosen</option>
+        {options.map((o) => (
+          <option key={o.key} value={o.key}>
+            {o.text}
+          </option>
+        ))}
+      </select>
+    </>
+  );
+}
+
+/** Link two accounts by hand, with the basis for the link. */
+function ManualLink({
+  options,
+  links,
+  onLink,
+}: {
+  options: { key: string; text: string }[];
+  links: AliasLink[];
+  onLink: (a: AccountRef, b: AccountRef, basis: Basis) => void;
+}) {
+  const [first, setFirst] = useState("");
+  const [second, setSecond] = useState("");
+  const [basis, setBasis] = useState<Basis>({ basis: "", note: "" });
+  const a = parseOption(first);
+  const b = parseOption(second);
+  const problem = a && b ? pairProblem(links, a, b) : "";
+  // The note's own hint says when Other needs a note; this line asks for the basis itself.
+  const basisHint = a && b && !problem && !basis.basis ? basisProblem(basis) : "";
+  return (
+    <div className={l.group}>
+      <h3 className={s.h3}>Link two accounts yourself</h3>
+      <div className={p.edit}>
+        <AccountSelect id="alias-first" label="First account" value={first} options={options} onChange={setFirst} />
+        <AccountSelect id="alias-second" label="Second account" value={second} options={options} onChange={setSecond} />
+        <BasisFields id="alias-manual" value={basis} onChange={setBasis} />
+      </div>
+      {(problem || basisHint) && <p className={p.hint}>{problem || basisHint}</p>}
+      <div className={`${s.actionButtons} ${p.buttons}`}>
+        <button
+          type="button"
+          className={s.secondary}
+          disabled={!a || !b || !!problem || !!basisProblem(basis)}
+          onClick={() => {
+            if (!a || !b) return;
+            onLink(a, b, basis);
+            setFirst("");
+            setSecond("");
+            setBasis({ basis: "", note: "" });
+          }}
+        >
+          Link as one person
+        </button>
+      </div>
+    </div>
   );
 }

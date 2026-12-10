@@ -1,0 +1,10 @@
+@font-face { font-family: "Death Note"; src: url("/fonts/death-note.ttf") format("truetype"); font-display: swap; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; background: #13213a; color: #ffffff; padding: 0 max(4vw, 16px); min-height: 56px; font-family: "Schibsted Grotesk Variable", system-ui, sans-serif; }
+.brand { color: #ffffff; font-family: "Death Note", "Schibsted Grotesk Variable", system-ui, sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 0.02em; line-height: 1; text-decoration: none; padding-top: 2px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px; }
+.links a { color: #d4dce6; text-decoration: none; font-size: 15px; padding: 17px 10px 15px; border-bottom: 2px solid transparent; }
+.links a:hover { color: #ffffff; }
+.links a.active { color: #ffffff; border-bottom-color: #ffffff; }
+.links a:focus-visible, .brand:focus-visible { outline: 2px solid #9cc3f0; outline-offset: 2px; }
+.local { margin-left: auto; color: #d4dce6; font-size: 14px; }
+@media (max-width: 640px) { .local { display: none; } .bar { gap: 0 14px; } .links a { padding: 14px 6px 12px; } }

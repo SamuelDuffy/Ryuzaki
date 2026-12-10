@@ -38,7 +38,7 @@ async function mockApi(page: Page, describe: { status: number; body: unknown }):
 }
 
 async function addFile(page: Page) {
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.locator('input[type="file"]').setInputFiles({ name: "tipline.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByRole("heading", { name: "tipline.txt" })).toBeVisible();
 }
@@ -87,7 +87,7 @@ test("describe: assistant off shows nothing extra", async ({ page }) => {
 });
 
 test("alternatives: a blocked pair suggests known writing of the same kind; picking one fixes it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
   const compare = page.getByRole("button", { name: "Compare", exact: true });
   await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
@@ -113,7 +113,7 @@ test("alternatives: a blocked pair suggests known writing of the same kind; pick
 });
 
 test("alternatives: when no known writing would pass, questioned options say they change the question", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: /osei-sent\.mbox/ }).click();
   await page.getByRole("button", { name: "Use kofi.osei@example.org as questioned writing" }).click();
   await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
@@ -134,7 +134,7 @@ async function blockedWithPhrasing(page: Page, answer: (lines: PhrasingLine[]) =
     const lines = (JSON.parse(body) as { options: PhrasingLine[] }).options;
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(answer(lines)) });
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: /harbor-crew\.json/ }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   await page.getByRole("button", { name: /osei-sent\.mbox/ }).click();
@@ -160,7 +160,7 @@ test("alternatives: the assistant's order and wording are shown, labelled; no ac
   await expect(alt).toContainText("Use one only if you know the candidate wrote it");
   await expect(page.getByRole("button", { name: "Use wrenfield in E1 as known writing" })).toBeVisible();
 
-  const body = JSON.parse(sent[0]);
+  const body = JSON.parse(sent[0]!);
   expect(body.side).toBe("known");
   expect(body.options[0]).toEqual({
     id: "a",

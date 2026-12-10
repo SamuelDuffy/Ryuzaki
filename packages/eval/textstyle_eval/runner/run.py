@@ -11,6 +11,7 @@ import platform
 import subprocess
 import sys
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -20,7 +21,7 @@ import pandas as pd
 import yaml
 from textstyle_core.features import REGISTRY_VERSION
 from textstyle_core.ingest import PARSER_VERSION
-from textstyle_core.schemas import RunManifest
+from textstyle_core.schemas import Message, RunManifest
 
 from textstyle_eval.artifacts.compute import (
     METRIC_DEFINITION_VERSION,
@@ -31,9 +32,9 @@ from textstyle_eval.artifacts.compute import (
 )
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
 from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.pairs import SAMPLER_VERSION, materialize_pair
+from textstyle_eval.pairs import SAMPLER_VERSION, PairRecord, materialize_pair
 
-from .comparators import build_comparator
+from .comparators import BuiltComparator, build_comparator
 from .config import RunConfig
 
 ARTIFACT_SCHEMA = "1"
@@ -77,6 +78,82 @@ def _build_dataset(path: Path, base_dir: Path) -> tuple[Any, Any]:
     adapter = make_adapter(cfg, base_dir)
     adapter.build_corpora(cfg, int(cfg["seed"]))
     return adapter, adapter.build_result
+
+
+def _score_pairs(
+    comparator_id: str,
+    comp: BuiltComparator,
+    records: list[PairRecord],
+    data: tuple[dict[str, Message], str],
+    hashing: tuple[str, Mapping[str, str]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """One comparator over the evaluated pairs -> (prediction rows, timing summary). Authors are
+    salted hashes; split units (one person's several addresses) add unit_a / unit_b."""
+    by_id, dataset_id = data
+    salt, units = hashing
+    rows: list[dict[str, Any]] = []
+    lat: list[float] = []
+    for rec in records:
+        pair = materialize_pair(rec, by_id, dataset_id)
+        t0 = time.perf_counter()
+        cs = comp.scorer.score(pair.corpus_a, pair.corpus_b)
+        lat.append((time.perf_counter() - t0) * 1000.0)
+        raw = cs.raw_score
+        oriented = None if raw is None else (-raw if "distance" in cs.score_semantics else raw)
+        unit_cols = (
+            {
+                "unit_a": hash_author(units.get(rec.author_a, rec.author_a), salt),
+                "unit_b": hash_author(units.get(rec.author_b, rec.author_b), salt),
+            }
+            if units
+            else {}
+        )
+        rows.append(
+            {
+                "comparator": comparator_id,
+                "pair_id": rec.pair_id,
+                "split": rec.split,
+                "stratum": rec.stratum,
+                "difficulty": rec.difficulty,
+                "messages_per_side": rec.messages_per_side,
+                "questioned_size": rec.questioned_size,
+                "label": rec.label,
+                "author_a": hash_author(rec.author_a, salt),
+                "author_b": hash_author(rec.author_b, salt),
+                "raw_score": raw,
+                "score": oriented,
+                "score_semantics": cs.score_semantics,
+                **unit_cols,
+            }
+        )
+    for enc in comp.caches:
+        enc.save()
+    s = pd.Series(lat, dtype=float)
+    timing = {
+        "n_pairs": len(lat),
+        "p50_ms": float(s.quantile(0.5)) if len(s) else None,
+        "p95_ms": float(s.quantile(0.95)) if len(s) else None,
+        "cache": [{"hits": e.hits, "misses": e.misses} for e in comp.caches],
+        "procedure": "wall-clock per pair score() call on this host; includes windowing",
+    }
+    return rows, timing
+
+
+def _threshold_note(config: RunConfig) -> dict[str, str]:
+    """A sealed run selects nothing: its TPR-at-FPR values are read off the ROC curve of the
+    test split (threshold-free); deployable thresholds come from a frozen profile fitted on
+    validation (W4-A). Other runs keep their oracle-threshold description."""
+    if config.run_category == "SEALED_TEST":
+        return {
+            "selection_split": "none",
+            "note": "no threshold selected in this run; TPR-at-FPR metrics are read off the ROC "
+            "curve of the test split; deployable thresholds come from the frozen profile "
+            "(fitted on validation)",
+        }
+    return {
+        "selection_split": config.eval_split,
+        "note": "oracle thresholds on the evaluated split; no deployable threshold",
+    }
 
 
 def run_benchmark(
@@ -124,49 +201,10 @@ def run_benchmark(
         comp = build_comparator(ccfg, train, fit_adapter.dataset_id, cache_dir)
         revisions.update(comp.revisions)
         revisions[ccfg.id] = comp.version
-        lat: list[float] = []
-        for rec in records:
-            pair = materialize_pair(rec, by_id, adapter.dataset_id)
-            t0 = time.perf_counter()
-            cs = comp.scorer.score(pair.corpus_a, pair.corpus_b)
-            lat.append((time.perf_counter() - t0) * 1000.0)
-            raw = cs.raw_score
-            oriented = None if raw is None else (-raw if "distance" in cs.score_semantics else raw)
-            rows.append(
-                {
-                    "comparator": ccfg.id,
-                    "pair_id": rec.pair_id,
-                    "split": rec.split,
-                    "stratum": rec.stratum,
-                    "difficulty": rec.difficulty,
-                    "messages_per_side": rec.messages_per_side,
-                    "questioned_size": rec.questioned_size,
-                    "label": rec.label,
-                    "author_a": hash_author(rec.author_a, salt),
-                    "author_b": hash_author(rec.author_b, salt),
-                    "raw_score": raw,
-                    "score": oriented,
-                    "score_semantics": cs.score_semantics,
-                    **(
-                        {
-                            "unit_a": hash_author(units.get(rec.author_a, rec.author_a), salt),
-                            "unit_b": hash_author(units.get(rec.author_b, rec.author_b), salt),
-                        }
-                        if units
-                        else {}
-                    ),
-                }
-            )
-        for enc in comp.caches:
-            enc.save()
-        s = pd.Series(lat, dtype=float)
-        timings[ccfg.id] = {
-            "n_pairs": len(lat),
-            "p50_ms": float(s.quantile(0.5)) if len(s) else None,
-            "p95_ms": float(s.quantile(0.95)) if len(s) else None,
-            "cache": [{"hits": e.hits, "misses": e.misses} for e in comp.caches],
-            "procedure": "wall-clock per pair score() call on this host; includes windowing",
-        }
+        comp_rows, timings[ccfg.id] = _score_pairs(
+            ccfg.id, comp, records, (by_id, adapter.dataset_id), (salt, units)
+        )
+        rows += comp_rows
 
     run_dir.mkdir(parents=True)
     preds = pd.DataFrame(
@@ -233,20 +271,7 @@ def run_benchmark(
         preproc_revision=PARSER_VERSION,
         feature_revision=f"registry-{REGISTRY_VERSION}",
         encoder_revision_and_weight_hash=revisions,
-        # A sealed run selects nothing: its TPR-at-FPR values are read off the ROC curve of the
-        # test split (threshold-free); deployable thresholds come from a frozen profile fitted on
-        # validation (W4-A). Other runs keep their oracle-threshold description.
-        thresholds_and_selection_split={
-            "selection_split": "none",
-            "note": "no threshold selected in this run; TPR-at-FPR metrics are read off the ROC "
-            "curve of the test split; deployable thresholds come from the frozen profile "
-            "(fitted on validation)",
-        }
-        if config.run_category == "SEALED_TEST"
-        else {
-            "selection_split": config.eval_split,
-            "note": "oracle thresholds on the evaluated split; no deployable threshold",
-        },
+        thresholds_and_selection_split=_threshold_note(config),
         positive_prevalence=n_pos / len(records) if records else None,
         inference_timing_procedure=timings and next(iter(timings.values()))["procedure"],
         metric_definition_version=METRIC_DEFINITION_VERSION,

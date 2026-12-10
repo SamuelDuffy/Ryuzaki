@@ -51,6 +51,7 @@ from .transport import (
     CASE_TAGS_MAX,
     CaseChoice,
     CaseChoices,
+    CaseComparison,
     CaseCreateRequest,
     CaseEvent,
     CaseFileOut,
@@ -223,7 +224,7 @@ class CaseStore:
 
     # -- operations -----------------------------------------------------------------------
 
-    def create(self, name: str, retention_days: int) -> dict[str, Any]:
+    def create(self, name: str, retention_days: int, description: str = "") -> dict[str, Any]:
         with self._lock:
             self.purge_expired()
             now = _iso(self._clock())
@@ -231,12 +232,14 @@ class CaseStore:
                 "version": CASE_VERSION,
                 "case_id": secrets.token_hex(16),
                 "name": name,
+                "description": description,
                 "created_at": now,
                 "updated_at": now,
                 "retention_days": retention_days,
                 "notes": "",
                 "choices": {"known": None, "questioned": None},
                 "links": [],
+                "comparisons": [],
                 "files": [],
             }
             self._write(case)
@@ -461,6 +464,18 @@ class CaseStore:
             log.info("case updated case=%s", SafeStr(case["case_id"]))
             return case
 
+    def add_comparison(self, case_id: str, entry: dict[str, Any]) -> None:
+        """Keep a comparison run from the case with the case (account names stay in case.json,
+        like links; the audit trail gets the comparison event with hashes only)."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                return
+            case.setdefault("comparisons", []).append(entry)
+            case["comparisons"] = case["comparisons"][-500:]
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+
     def record(self, case_id: str, event: str, **fields: Any) -> dict[str, Any]:
         """Append a case event to the audit trail (raises OSError if it cannot be written)."""
         entry = self._audit.append(event, case_id=case_id, **fields)
@@ -555,11 +570,14 @@ def _summary(case: dict[str, Any]) -> CaseSummary:
     return CaseSummary(
         case_id=case["case_id"],
         name=case["name"],
+        description=case.get("description", ""),
         created_at=case["created_at"],
         updated_at=case["updated_at"],
         retention_days=case["retention_days"],
         delete_after=CaseStore.delete_after(case),
         n_files=len(case["files"]),
+        n_comparisons=len(case.get("comparisons", [])),
+        n_links=len(case.get("links", [])),
     )
 
 
@@ -609,6 +627,7 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
         notes_saved_at=case.get("notes_saved_at"),
         links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
+        comparisons=[CaseComparison.model_validate(c) for c in case.get("comparisons", [])],
     )
 
 
@@ -677,7 +696,7 @@ def _checked_links(
 async def create_case(body: CaseCreateRequest, svc: Svc, store: Store) -> CaseResponse:
     days = _retention(svc.settings, body.retention_days or svc.settings.case_retention_days)
     try:
-        case = store.create(body.name, days)
+        case = store.create(body.name, days, body.description or "")
     except OSError:
         raise _audit_failed() from None
     return await _case_out(svc, store, case)
@@ -707,26 +726,15 @@ async def update_case(
     changes: dict[str, Any] = {}
     if "name" in sent and body.name is not None:
         changes["name"] = body.name
+    if "description" in sent and body.description is not None:
+        changes["description"] = body.description
     if "notes" in sent and body.notes is not None and body.notes != case["notes"]:
-        base = body.notes_base_revision
-        if base is not None and base != case.get("notes_revision", 0):
-            # Saved from another tab or window since this text was opened: refuse rather than
-            # overwrite it (review 2026-12-01). The notes are never echoed.
-            raise ApiError(
-                409,
-                "notes_conflict",
-                "The case notes were changed in another tab or window after you opened them, "
-                "so yours were not saved. Copy your text, open the case again to see the newer "
-                "notes, then add your changes.",
-            )
+        _check_notes_base(case, body.notes_base_revision)
         changes["notes"] = body.notes
     if "retention_days" in sent and body.retention_days is not None:
-        days = _retention(svc.settings, body.retention_days)
-        if CaseStore.delete_after({**case, "retention_days": days}) <= store.now():
-            raise ApiError(
-                422, "retention_in_past", "That retention would end before now; keep it longer."
-            )
-        changes["retention_days"] = days
+        changes["retention_days"] = _checked_retention(
+            svc.settings, store, case, body.retention_days
+        )
     speakers = {
         f["file_id"]: {s["speaker"] for s in f["preview"].get("speakers", [])}
         for f in case["files"]
@@ -737,25 +745,56 @@ async def update_case(
         legacy = {_link_key(k) for k in case.get("links", []) if k.get("basis") is None}
         changes["links"] = _checked_links(body.links, speakers, legacy)
     if sent & set(_SIDES):
-        choices = dict(case["choices"])
-        for side in _SIDES:
-            if side not in sent:
-                continue
-            choice: CaseChoice | None = getattr(body, side)
-            if choice is not None and choice.account not in speakers.get(choice.file_id, set()):
-                # Do not echo the account name back.
-                raise ApiError(422, "unknown_choice", f"{side}: no such account in that file.")
-            choices[side] = choice.model_dump() if choice is not None else None
-        k, q = choices["known"], choices["questioned"]
-        if k is not None and k == q:
-            raise ApiError(422, "same_choice", "Known and questioned must be different accounts.")
-        changes["choices"] = choices
+        changes["choices"] = _checked_choices(case, body, speakers)
     if changes:
         try:
             case = store.update(case, changes)
         except OSError:
             raise _audit_failed() from None
     return await _case_out(svc, store, case)
+
+
+def _check_notes_base(case: dict[str, Any], base: int | None) -> None:
+    """Refuse notes saved from another tab or window since this text was opened, rather than
+    overwrite them (review 2026-12-01). The notes are never echoed."""
+    if base is not None and base != case.get("notes_revision", 0):
+        raise ApiError(
+            409,
+            "notes_conflict",
+            "The case notes were changed in another tab or window after you opened them, "
+            "so yours were not saved. Copy your text, open the case again to see the newer "
+            "notes, then add your changes.",
+        )
+
+
+def _checked_retention(
+    settings: Settings, store: CaseStore, case: dict[str, Any], requested: int
+) -> int:
+    days = _retention(settings, requested)
+    if CaseStore.delete_after({**case, "retention_days": days}) <= store.now():
+        raise ApiError(
+            422, "retention_in_past", "That retention would end before now; keep it longer."
+        )
+    return days
+
+
+def _checked_choices(
+    case: dict[str, Any], body: CaseUpdateRequest, speakers: dict[str, set[str]]
+) -> dict[str, Any]:
+    """The sides as updated: each sent side must name an account in its file, and they differ."""
+    choices = dict(case["choices"])
+    for side in _SIDES:
+        if side not in body.model_fields_set:
+            continue
+        choice: CaseChoice | None = getattr(body, side)
+        if choice is not None and choice.account not in speakers.get(choice.file_id, set()):
+            # Do not echo the account name back.
+            raise ApiError(422, "unknown_choice", f"{side}: no such account in that file.")
+        choices[side] = choice.model_dump() if choice is not None else None
+    k, q = choices["known"], choices["questioned"]
+    if k is not None and k == q:
+        raise ApiError(422, "same_choice", "Known and questioned must be different accounts.")
+    return choices
 
 
 @cases_router.delete(

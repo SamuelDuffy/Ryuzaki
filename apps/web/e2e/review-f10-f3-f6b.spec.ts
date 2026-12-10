@@ -75,7 +75,7 @@ async function mockApi(page: Page, server: { current: Case }) {
 }
 
 async function openCase(page: Page) {
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/workspace?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic inquiry”.")).toBeVisible();
 }
 
@@ -151,7 +151,7 @@ test("tags: cards say they are your tags; unsafe text is refused with the field 
   const ratio = await field.evaluate((el) => {
     const rgb = (c: string) => (c.match(/\d+/g) ?? []).slice(0, 3).map(Number);
     const lum = (c: number[]) => {
-      const [r, g, b] = c.map((v) => {
+      const [r = 0, g = 0, b = 0] = c.map((v) => {
         const x = v / 255;
         return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
       });

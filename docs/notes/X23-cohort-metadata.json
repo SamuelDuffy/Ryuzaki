@@ -1,0 +1,106 @@
+{
+ "counts": {
+  "2018Q2": {
+   "absent_from_original_split_manifest": {
+    "accounts": 98872,
+    "accounts_meeting_minimum_in_one_subreddit": {
+     "Coffee": 57,
+     "Fishing": 104,
+     "camping": 13,
+     "chess": 76,
+     "fountainpens": 227,
+     "gardening": 354,
+     "knitting": 54,
+     "woodworking": 187
+    },
+    "accounts_meeting_minimum_message_count": 1101
+   },
+   "also_unobserved_in_original_q1_raw_metadata": {
+    "accounts": 68237,
+    "accounts_meeting_minimum_in_one_subreddit": {
+     "Coffee": 22,
+     "Fishing": 39,
+     "camping": 7,
+     "chess": 24,
+     "fountainpens": 86,
+     "gardening": 163,
+     "knitting": 16,
+     "woodworking": 56
+    },
+    "accounts_meeting_minimum_message_count": 421
+   }
+  },
+  "2018Q3": {
+   "absent_from_original_split_manifest": {
+    "accounts": 107059,
+    "accounts_meeting_minimum_in_one_subreddit": {
+     "Coffee": 86,
+     "Fishing": 130,
+     "camping": 17,
+     "chess": 103,
+     "fountainpens": 232,
+     "gardening": 314,
+     "knitting": 63,
+     "woodworking": 203
+    },
+    "accounts_meeting_minimum_message_count": 1207
+   },
+   "also_unobserved_in_original_q1_raw_metadata": {
+    "accounts": 82015,
+    "accounts_meeting_minimum_in_one_subreddit": {
+     "Coffee": 49,
+     "Fishing": 83,
+     "camping": 14,
+     "chess": 52,
+     "fountainpens": 140,
+     "gardening": 213,
+     "knitting": 32,
+     "woodworking": 115
+    },
+    "accounts_meeting_minimum_message_count": 724
+   },
+   "unobserved_in_original_q1_or_calibration_q2_raw_metadata": {
+    "accounts": 63183,
+    "accounts_meeting_minimum_in_one_subreddit": {
+     "Coffee": 26,
+     "Fishing": 32,
+     "camping": 9,
+     "chess": 26,
+     "fountainpens": 71,
+     "gardening": 85,
+     "knitting": 15,
+     "woodworking": 58
+    },
+    "accounts_meeting_minimum_message_count": 334
+   }
+  }
+ },
+ "coverage": {
+  "2018Q2": [
+   "2018-04-01",
+   "2018-07-01"
+  ],
+  "2018Q3": [
+   "2018-07-01",
+   "2018-10-01"
+  ]
+ },
+ "min_messages_for_metadata_count": 40,
+ "minimum_counts_are_pre_audit_upper_bounds": true,
+ "original_split_counts": {
+  "test": 200,
+  "train": 936,
+  "val": 200
+ },
+ "source_sha256": {
+  "data/raw/convokit/subreddit-Coffee/utterances.jsonl": "f5b6c473ba0afbcd8e4f8a5cc3ac6f5a89bd694c5411d93c980c6fc5a87cb368",
+  "data/raw/convokit/subreddit-Fishing/utterances.jsonl": "5212d6cfe27b2aea244e2b13acb6d419e17d16019e561f1ae2e7e365bb06bdb8",
+  "data/raw/convokit/subreddit-camping/utterances.jsonl": "453c1690d572ea8c1cd2ee4c9dcab74464b457d5cd7bc99170352aacc916e5a2",
+  "data/raw/convokit/subreddit-chess/utterances.jsonl": "bc2f7cfc038c4be1fd20083aff75d97e382b59acb306faec34ab737268f29b04",
+  "data/raw/convokit/subreddit-fountainpens/utterances.jsonl": "a6286a9c608fe03e7e1041255c43c0e86444d579acc769ebaf03b917207f57b4",
+  "data/raw/convokit/subreddit-gardening/utterances.jsonl": "925949088b0b91328667c3f347f70b8150239dd23206989c98f4bac073a58adc",
+  "data/raw/convokit/subreddit-knitting/utterances.jsonl": "ea779ce2a3526f32cab61bfde87f10d6254153b58c7616de481c3f12e834d011",
+  "data/raw/convokit/subreddit-woodworking/utterances.jsonl": "c50d7384b552c6cb4b906e3cd1c82d0d6d0a0db38fe53dbadca830cf8ec250c6"
+ },
+ "split_manifest_sha256": "61b3d023a03c7b8fa41e069b9810b9dd8aefd887f7dd804659db981a43e427fe"
+}

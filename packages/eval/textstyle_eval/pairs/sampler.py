@@ -487,6 +487,64 @@ def _asymmetric_positives(
     return out
 
 
+def _draw(sampler: _SplitSampler, stratum: Stratum, a: str) -> tuple[str, Window] | None:
+    """One pair for author `a` in a stratum: (author_b, (side_a, side_b)), or None when the
+    split can't supply one. Unlisted positive strata draw cross-topic; unlisted negative
+    strata draw length-matched."""
+    if stratum.startswith("positive_"):
+        positive = {
+            "positive_same_topic": sampler.positive_same_topic,
+            "positive_random": sampler.positive_random,
+        }.get(stratum, sampler.positive_cross_topic)
+        win = positive(a)
+        return (a, win) if win is not None else None
+    negative = {
+        "negative_random": sampler.negative_random,
+        "negative_same_topic": sampler.negative_same_topic,
+        "negative_same_conversation": sampler.negative_same_conversation,
+    }.get(stratum, sampler.negative_length_matched)
+    return negative(a)
+
+
+def _stratum_records(
+    sampler: _SplitSampler,
+    stratum: Stratum,
+    config: PairSamplerConfig,
+    where: tuple[str, Split, int],
+) -> tuple[list[PairRecord], int]:
+    """Every author's pairs in one stratum, in author order -> (records, number missing).
+    `where`: (dataset id, split, messages per side)."""
+    dataset_id, split, k = where
+    positive = stratum.startswith("positive_")
+    reps = config.positives_per_author if positive else config.negatives_per_author
+    records: list[PairRecord] = []
+    n_missing = 0
+    for a in sampler.authors:
+        for _ in range(reps):
+            got = _draw(sampler, stratum, a)
+            if got is None:
+                n_missing += 1
+                continue
+            b, (side_a, side_b) = got
+            records.append(
+                PairRecord(
+                    pair_id=f"{dataset_id}:{split}:k{k}:{stratum}:{len(records):05d}",
+                    split=split,
+                    messages_per_side=k,
+                    stratum=stratum,
+                    difficulty=STRATUM_DIFFICULTY[stratum],
+                    label=1 if positive else 0,
+                    author_a=a,
+                    author_b=b,
+                    message_ids_a=tuple(m.message_id for m in side_a),
+                    message_ids_b=tuple(m.message_id for m in side_b),
+                    topics_a=_topics(side_a),
+                    topics_b=_topics(side_b),
+                )
+            )
+    return records, n_missing
+
+
 def sample_pairs(
     messages: Sequence[Message],
     split_manifest: SplitManifest,
@@ -511,49 +569,10 @@ def sample_pairs(
                 per_split.get(split, []), k, config, rng, split_manifest.split_units
             )
             for stratum in config.strata:
-                positive = stratum.startswith("positive_")
-                reps = config.positives_per_author if positive else config.negatives_per_author
-                n_made = 0
-                n_missing = 0
-                for a in sampler.authors:
-                    for _ in range(reps):
-                        if positive:
-                            if stratum == "positive_same_topic":
-                                win = sampler.positive_same_topic(a)
-                            elif stratum == "positive_random":
-                                win = sampler.positive_random(a)
-                            else:
-                                win = sampler.positive_cross_topic(a)
-                            got = (a, win) if win is not None else None
-                        elif stratum == "negative_random":
-                            got = sampler.negative_random(a)
-                        elif stratum == "negative_same_topic":
-                            got = sampler.negative_same_topic(a)
-                        elif stratum == "negative_same_conversation":
-                            got = sampler.negative_same_conversation(a)
-                        else:
-                            got = sampler.negative_length_matched(a)
-                        if got is None:
-                            n_missing += 1
-                            continue
-                        b, (side_a, side_b) = got
-                        records.append(
-                            PairRecord(
-                                pair_id=f"{split_manifest.dataset_id}:{split}:k{k}:{stratum}:{n_made:05d}",
-                                split=split,
-                                messages_per_side=k,
-                                stratum=stratum,
-                                difficulty=STRATUM_DIFFICULTY[stratum],
-                                label=1 if positive else 0,
-                                author_a=a,
-                                author_b=b,
-                                message_ids_a=tuple(m.message_id for m in side_a),
-                                message_ids_b=tuple(m.message_id for m in side_b),
-                                topics_a=_topics(side_a),
-                                topics_b=_topics(side_b),
-                            )
-                        )
-                        n_made += 1
+                made, n_missing = _stratum_records(
+                    sampler, stratum, config, (split_manifest.dataset_id, split, k)
+                )
+                records += made
                 if n_missing:
                     shortfalls[f"{split}:k{k}:{stratum}"] = n_missing
                 if config.asymmetric_positive_fallback and stratum == "positive_random":
@@ -562,19 +581,13 @@ def sample_pairs(
                             sampler, config, split_manifest.dataset_id, split, [seed, si, k]
                         )
                     )
+            symmetric = [
+                r
+                for r in records
+                if r.split == split and r.messages_per_side == k and r.questioned_size is None
+            ]
             records.extend(
-                _questioned_pairs(
-                    [
-                        r
-                        for r in records
-                        if r.split == split
-                        and r.messages_per_side == k
-                        and r.questioned_size is None
-                    ],
-                    config.questioned_sizes,
-                    by_id,
-                    [seed, si, k],
-                )
+                _questioned_pairs(symmetric, config.questioned_sizes, by_id, [seed, si, k])
             )
 
     body: dict[str, Any] = {

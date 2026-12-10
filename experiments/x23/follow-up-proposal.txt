@@ -1,0 +1,49 @@
+Proposal for the next authorship-verification experiment
+
+Hypothesis
+
+A genre-conditioned correction to LUAR can recover gains from the distribution
+and random-effects features while avoiding the global fusion's IRC regression.
+The confirmation cohorts used in X23 are now exploratory evidence for this
+hypothesis. Reserve another author-disjoint cohort for final evaluation.
+
+Comparisons
+
+A. Frozen LUAR cosine.
+B. Existing frozen global HDV logistic.
+C. Per-genre regularized logistic HDV with the existing feature set.
+D. A regularized per-genre residual head anchored to LUAR with an option to use
+   baseline-only scoring. Choose the route and regularization using inner
+   author-grouped cross-validation on development authors.
+
+Include centroid-only and distribution-feature ablations. Isolate information
+beyond the centroid. Deduplicate the shared log-size features and assert the
+ordered feature names and block widths against the estimator's input layout.
+Weight same-topic or same-conversation negatives where the underlying labels
+exist. IRC and SMS retain their length-matched strata.
+
+Populations and selection
+
+Keep development, calibration, and final confirmation authors disjoint. Drop
+pairs that cross an author partition. Use development authors for all fitting,
+hyperparameter selection, and routing. Select by the primary low-FPR metric
+inside author-grouped development cross-validation. If genre conditioning alone
+is insufficient, evaluate an objective weighted toward hard negatives in the
+low-FPR tail, with weights selected exclusively in development. Choose fixed
+5% FPR operating thresholds on calibration authors. Compare against LUAR on
+untouched final confirmation authors with the predeclared pair cells and
+negative strata. Record nominal paired author bootstrap intervals for the
+ranking comparison and uncertainty and counts for fixed-threshold false
+positives.
+
+Before execution, predeclare the per-genre noninferiority margin, primary metric
+and cells, minimum evaluable counts, and threshold acceptance criteria. Require
+support for the primary gain by a paired interval, per-genre performance within
+the declared margin, and acceptable fixed-threshold false positives. A missing
+primary cell blocks promotion for the intended scope.
+
+If local ConvoKit provides sufficiently many later-quarter authors, it can test
+local transfer under its existing rights restrictions. An independent
+generalization claim needs a suitable external-author population. A
+state-of-the-art claim requires separate head-to-head evaluation on recognized
+external benchmarks with current strong comparators and comparable protocols.

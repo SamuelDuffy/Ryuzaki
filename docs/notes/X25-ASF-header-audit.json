@@ -1,0 +1,199 @@
+{
+ "additional_senders_excluded_by_display_name_links": 366,
+ "eligible_sender_counts_by_year": {
+  "2015": 98,
+  "2016": 131,
+  "2017": 124,
+  "2018": 108,
+  "2019": 86
+ },
+ "geometries": {
+  "direct25x5": {
+   "cross_project_positive_senders": 32,
+   "positive_candidate_alias_units": 204,
+   "positive_candidate_senders": 205,
+   "same_list_thread_negative_pool": {
+    "areas_with_candidates": 0,
+    "known_sender_count": 0,
+    "ordered_known_sender_to_questioned_unit_combinations": 0
+   },
+   "same_project_negative_pool": {
+    "areas_with_candidates": 8,
+    "known_sender_count": 198,
+    "ordered_known_sender_to_questioned_unit_combinations": 7050
+   },
+   "same_project_positive_senders": 194
+  },
+  "original25x25_then5": {
+   "cross_project_positive_senders": 1,
+   "positive_candidate_alias_units": 49,
+   "positive_candidate_senders": 50,
+   "same_list_thread_negative_pool": {
+    "areas_with_candidates": 0,
+    "known_sender_count": 0,
+    "ordered_known_sender_to_questioned_unit_combinations": 0
+   },
+   "same_project_negative_pool": {
+    "areas_with_candidates": 8,
+    "known_sender_count": 198,
+    "ordered_known_sender_to_questioned_unit_combinations": 5767
+   },
+   "same_project_positive_senders": 49
+  }
+ },
+ "matched_asf_runs": {
+  "w6_asf_luar_q5_slicemax_auth-423c2dd4": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_asf_luar_q5_slicemax_auth-fb143e7b": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_asf_train-0e65b5ee-6a18eaf7": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_asf_train-0e65b5ee-fda8d9ec": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_asf_val-6e34fec6-6a18eaf7": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_asf_val-6e34fec6-fda8d9ec": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "w6_sealed_asf-233bb5e4-6a18eaf7": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ],
+  "x24_asf_val-4eeafdc9-6a18eaf7": [
+   "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+  ]
+ },
+ "message_id_counts_by_project_for_eligible_senders": {
+  "cassandra": 1419,
+  "flink": 1492,
+  "hadoop": 239,
+  "hive": 879,
+  "ignite": 1801,
+  "kafka": 938,
+  "spark": 2032,
+  "tomcat": 2045
+ },
+ "prior_address_exclusions": 990,
+ "program_sha256": "bc9cabb60118aca041150784afc04441114d82342ba6bfc3327073edafa588bf",
+ "retained_addresses_with_at_least_40_message_ids": 207,
+ "retained_observed_alias_units_with_at_least_40_message_ids": 206,
+ "scope": "Header-only counts after excluding prior addresses and display-name links.",
+ "source_lists": {
+  "dev@cassandra.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@flink.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@hadoop.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@hive.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@ignite.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@kafka.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@spark.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "dev@tomcat.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@cassandra.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@flink.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@hadoop.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@hive.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@ignite.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "user@spark.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "users@kafka.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  },
+  "users@tomcat.apache.org": {
+   "archive_months": 60,
+   "first_month": "2015-01",
+   "last_month": "2019-12"
+  }
+ },
+ "split_manifests": {
+  "data/derived/asf_mailing_lists/seed-13.pre-audit-fda8d9ec/split_manifest.json": {
+   "addresses_with_split_units": 133,
+   "authors_per_split": {
+    "test": 290,
+    "train": 290,
+    "val": 287
+   },
+   "manifest_hash": "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50",
+   "sha256": "5cd81acff09313995e0022cf44aee46a8e81d6741ed6deaed452e62732393172"
+  },
+  "data/derived/asf_mailing_lists/seed-13/split_manifest.json": {
+   "addresses_with_split_units": 133,
+   "authors_per_split": {
+    "test": 290,
+    "train": 290,
+    "val": 287
+   },
+   "manifest_hash": "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50",
+   "sha256": "5cd81acff09313995e0022cf44aee46a8e81d6741ed6deaed452e62732393172"
+  },
+  "data/derived/enron_email/seed-13/split_manifest.json": {
+   "addresses_with_split_units": 0,
+   "authors_per_split": {
+    "test": 61,
+    "train": 0,
+    "val": 62
+   },
+   "manifest_hash": "4728af8de376fa47fbc666342abed1c4741d860e965286a1c283a7afe2420e36",
+   "sha256": "0921d55b14e3c785344e02d3b3ee4cb504c1297a1e53e0d39390dbe6e32d40ca"
+  }
+ }
+}

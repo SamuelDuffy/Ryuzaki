@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiError, errorText, type ApiClient } from "@/lib/api/client";
+import { api, ApiError, errorText } from "@/lib/api/client";
 import type { PlanResponse } from "@/lib/api/types";
 import {
   checkPair,
   type CaseFile,
   type SideRef,
   type WsRules,
-} from "@/lib/demo/caseWorkspace";
+} from "@/lib/caseWorkspace";
 import type { AliasLink } from "@/lib/aliases";
 import { reviewRequest } from "@/lib/review";
+import { CheckItem } from "./CheckItem";
 import { REVIEW_NONE, REVIEW_RUNNING, REVIEW_UNAVAILABLE, ReviewItems, reviewStatusText, usePlanReview } from "./ReviewWarnings";
 import p from "./AgentPanel.module.css";
 import s from "./workspace.module.css";
@@ -79,12 +80,19 @@ export function placeSide(
   return { name, ref: null, problem: `${name} isn’t in the files the plan reads.` };
 }
 
-const REFUSALS: Record<string, string> = {
+const REFUSAL_DEFAULT =
+  "That is outside what Ryuzaki does. It only checks whether two accounts you choose write in a way consistent with one author.";
+
+const REFUSALS: Partial<Record<string, string>> = {
   population_search:
     "Ryuzaki doesn’t search a case for who wrote something, rank accounts or look for other accounts. It only checks whether two accounts you choose write in a way consistent with one author. Name the two accounts you want compared.",
-  out_of_scope:
-    "That is outside what Ryuzaki does. It only checks whether two accounts you choose write in a way consistent with one author.",
+  out_of_scope: REFUSAL_DEFAULT,
 };
+
+function resultClass(kind: View["kind"]): string {
+  if (kind === "refused" || kind === "error") return s.problem ?? "";
+  return (kind === "proposal" ? p.proposal : p.plain) ?? "";
+}
 
 type View =
   | { kind: "idle" }
@@ -113,25 +121,64 @@ function fromKey(k: string): SideRef | null {
   return i < 0 ? null : { fileId: k.slice(0, i), account: k.slice(i + 1) };
 }
 
+function viewForError(err: unknown): View {
+  if (err instanceof ApiError && (err.code === "agent_unavailable" || err.status === 503))
+    return {
+      kind: "off",
+      text: "The local assistant is off, so nothing was proposed. Choose the accounts yourself below, or start the assistant on this computer and ask again.",
+    };
+  if (err instanceof ApiError && err.status === 0)
+    return {
+      kind: "unreachable",
+      text: "The Ryuzaki service could not be reached, so the assistant can’t be asked. Choose the accounts yourself below.",
+    };
+  return { kind: "error", text: errorText(err, "The assistant could not answer.") };
+}
+
+/** The assistant's single proposed tool call, as what the panel shows. Nothing is run. */
+function viewForPlan(res: PlanResponse, idByKey: Map<string, string>, files: CaseFile[]): View {
+  const args = res.proposed_args;
+  switch (res.proposed_tool) {
+    case "compare_accounts": {
+      const keys = strs(args.files);
+      const a = str(args.account_a);
+      const b = str(args.account_b);
+      if (!a || !b) return { kind: "error", text: "The assistant’s proposal was incomplete. Try rephrasing." };
+      // account_a is the known reference, account_b the questioned account (agent_tools.py).
+      const known = placeSide(a, keys, idByKey, files);
+      const questioned = placeSide(b, keys, idByKey, files);
+      return { kind: "proposal", known, questioned, fileNames: keys, note: res.note };
+    }
+    case "refuse":
+      return { kind: "refused", text: REFUSALS[str(args.reason) ?? ""] ?? REFUSAL_DEFAULT };
+    case "ask_clarification":
+      return { kind: "clarify", text: str(args.question) ?? "Could you rephrase the request?" };
+    case "list_accounts":
+      return {
+        kind: "info",
+        text: `The accounts in ${strs(args.files).join(", ") || "the case"} are listed under each file below. Choose one to be questioned and one to be known, or ask again naming two accounts.`,
+      };
+    case "propose_alias_merge":
+      return {
+        kind: "info",
+        text: `The assistant suggests ${strs(args.accounts).join(" and ")} may be one person. Merging account names isn’t available in the workspace yet, so nothing was changed.`,
+      };
+    default:
+      return { kind: "error", text: "The assistant proposed something the workspace can’t use. Try rephrasing." };
+  }
+}
+
 function CheckList({ known, questioned, files, rules }: {
   known: SideRef | null;
   questioned: SideRef | null;
   files: CaseFile[];
   rules: WsRules;
 }) {
-  const checks = checkPair(known, questioned, files, rules);
+  const checks = checkPair({ known, questioned }, { files, rules });
   return (
     <ul className={s.checks}>
       {checks.map((c) => (
-        <li key={c.text} className={c.tone === "todo" ? `${s.check} ${s.checkMuted}` : s.check}>
-          <span className={s[`dot_${c.tone}`]} aria-hidden="true" />
-          <span>
-            <span className={s.srOnly}>
-              {c.tone === "ok" ? "Passes: " : c.tone === "problem" ? "Problem: " : "To do: "}
-            </span>
-            {c.text}
-          </span>
-        </li>
+        <CheckItem key={c.text} c={c} />
       ))}
     </ul>
   );
@@ -140,14 +187,12 @@ function CheckList({ known, questioned, files, rules }: {
 export function AgentPanel({
   files,
   rules,
-  client,
   caseId,
   links = [],
   onApprove,
 }: {
   files: CaseFile[];
   rules: WsRules;
-  client: ApiClient;
   /** Saved case to record proposals against (audit trail, hashes only). */
   caseId?: string;
   /** The examiner's alias links, for the reviewer (A7). */
@@ -184,55 +229,13 @@ export function AgentPanel({
     if (!canAsk) return;
     const { map: fileMap, idByKey } = planFiles(files);
     setAsking(true);
-    let res: PlanResponse;
     try {
-      res = await client.plan({ request: request.trim(), files: fileMap, ...(caseId ? { case_id: caseId } : {}) });
+      const res = await api.plan({ request: request.trim(), files: fileMap, ...(caseId ? { case_id: caseId } : {}) });
+      show(viewForPlan(res, idByKey, files));
     } catch (err) {
+      show(viewForError(err));
+    } finally {
       setAsking(false);
-      if (err instanceof ApiError && (err.code === "agent_unavailable" || err.status === 503))
-        return show({
-          kind: "off",
-          text: "The local assistant is off, so nothing was proposed. Choose the accounts yourself below, or start the assistant on this computer and ask again.",
-        });
-      if (err instanceof ApiError && err.status === 0)
-        return show({
-          kind: "unreachable",
-          text: "The Ryuzaki service could not be reached, so the assistant can’t be asked. Choose the accounts yourself below.",
-        });
-      return show({ kind: "error", text: errorText(err, "The assistant could not answer.") });
-    }
-    setAsking(false);
-    const args = res.proposed_args ?? {};
-    switch (res.proposed_tool) {
-      case "compare_accounts": {
-        const keys = strs(args.files);
-        const a = str(args.account_a);
-        const b = str(args.account_b);
-        if (!a || !b) return show({ kind: "error", text: "The assistant’s proposal was incomplete. Try rephrasing." });
-        // account_a is the known reference, account_b the questioned account (agent_tools.py).
-        const known = placeSide(a, keys, idByKey, files);
-        const questioned = placeSide(b, keys, idByKey, files);
-        return show({ kind: "proposal", known, questioned, fileNames: keys, note: res.note });
-      }
-      case "refuse":
-        return show({
-          kind: "refused",
-          text: REFUSALS[str(args.reason) ?? ""] ?? REFUSALS.out_of_scope,
-        });
-      case "ask_clarification":
-        return show({ kind: "clarify", text: str(args.question) ?? "Could you rephrase the request?" });
-      case "list_accounts":
-        return show({
-          kind: "info",
-          text: `The accounts in ${strs(args.files).join(", ") || "the case"} are listed under each file below. Choose one to be questioned and one to be known, or ask again naming two accounts.`,
-        });
-      case "propose_alias_merge":
-        return show({
-          kind: "info",
-          text: `The assistant suggests ${strs(args.accounts).join(" and ")} may be one person. Merging account names isn’t available in the workspace yet, so nothing was changed.`,
-        });
-      default:
-        return show({ kind: "error", text: "The assistant proposed something the workspace can’t use. Try rephrasing." });
     }
   };
 
@@ -246,21 +249,20 @@ export function AgentPanel({
   );
 
   const proposal = view.kind === "proposal" ? view : null;
-  const knownRef = proposal ? (editing ? fromKey(draftK) : proposal.known.ref) : null;
-  const questionedRef = proposal ? (editing ? fromKey(draftQ) : proposal.questioned.ref) : null;
+  const knownRef = proposal && (editing ? fromKey(draftK) : proposal.known.ref);
+  const questionedRef = proposal && (editing ? fromKey(draftQ) : proposal.questioned.ref);
   const canApprove =
     !!knownRef && !!questionedRef && optionKey(knownRef) !== optionKey(questionedRef);
   // Skeptical reviewer (A7): warnings only. The assistant may reorder and reword them only for
   // the proposal as made, not on every edit.
   const reviewed = usePlanReview(
     proposal
-      ? reviewRequest(knownRef, questionedRef, files, rules, links, {
+      ? reviewRequest({ known: knownRef, questioned: questionedRef }, { files, rules }, links, {
           source: "proposal",
           phrase: !editing,
           caseId,
         })
       : null,
-    client,
   );
   const review = reviewed.review;
 
@@ -318,12 +320,9 @@ export function AgentPanel({
         <h2 id="agent-title" className={s.questionLabel}>
           Ask the assistant
         </h2>
-        <span className={s.rulesSource}>
-          Runs on this computer. It sees file and account names, never messages.
-        </span>
       </div>
       <form className={p.form} onSubmit={ask}>
-        <label htmlFor="agent-request" className={p.label}>
+        <label htmlFor="agent-request" className={s.srOnly}>
           Describe the question in your own words
         </label>
         <div className={p.row}>
@@ -343,20 +342,14 @@ export function AgentPanel({
           </button>
         </div>
         <p className={p.hint}>
-          The assistant only proposes. You approve, edit or reject, and nothing is compared until
-          you press Compare.
+          Runs on this computer and only proposes: nothing is compared until you press Compare. It
+          sees file and account names, never messages.
         </p>
       </form>
 
       {view.kind !== "idle" && (
         <div
-          className={
-            view.kind === "refused" || view.kind === "error"
-              ? `${p.result} ${s.problem}`
-              : view.kind === "proposal"
-                ? `${p.result} ${p.proposal}`
-                : `${p.result} ${p.plain}`
-          }
+          className={`${p.result} ${resultClass(view.kind)}`}
           data-testid="agent-result"
         >
           <h3 ref={resultHeading} tabIndex={-1} className={p.resultTitle}>

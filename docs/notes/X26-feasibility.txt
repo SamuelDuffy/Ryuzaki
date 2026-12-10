@@ -1,0 +1,48 @@
+X26 development feasibility
+
+The proposed control would retain the first X23 ablation's 19-feature
+schema and fitting recipe. Its single input change would be to replace
+LUAR32 cosine and LUAR32 times the StyleDistance centroid cosine with
+their LUAR128 equivalents. The 16 StyleDistance and collection-size
+features and the existing StyleDistance PLDA score stay fixed. The
+standardizer and all logistic coefficients must be refit on the original
+X23 development pairs, because both changed features affect joint
+coefficients. The recipe remains C=.1, balanced classes, 2,000 maximum
+iterations, and the existing feature order. No refit or encoding was
+performed during this feasibility audit.
+
+Genre   Pairs  Authors  Unique collections  Document occurrences
+SMS       636       22                 874                16,150
+IRC     2,229      215               3,128                39,715
+Email     386       21                 578                 7,515
+Forum     790       90               1,185                15,245
+Total   4,041      348               5,765                78,625
+
+All required cached StyleDistance128 vectors were present across the
+four genres (6,903 SMS, 21,589 IRC, 3,825 email, 6,407 forum). All 5,765
+original LUAR32 vectors were present. The existing X25d LUAR128 caches
+contain none of these collection IDs. A fresh cap-aware development
+cache would use the pinned encoder with the same episode, pooling, and
+normalization policies. Based on the measured four-thread LUAR128 costs,
+development encoding is approximately 11–12 CPU minutes, followed by
+lightweight feature reconstruction and fitting. Interruption can be
+handled by committing embeddings batch by batch.
+
+The existing PLDA checkpoint was fitted on exactly the same 348
+development authors by genre and uses only StyleDistance embeddings.
+It is eligible for a final fit on all development pairs. In any
+author-held-out internal fit, PLDA must be rebuilt inside the training
+fold before validation features are generated.
+
+Under the three previously fixed author folds, the primary hard-negative
+counts are SMS 1/5/2, IRC 7/14/14, email 2/0/0, and forum 4/6/1.
+Every fold is below the 20 negatives needed to budget one false positive
+at 5%. The primary OOF estimate therefore remains insufficient under
+the existing pairs, independent of modeling recipe. A single
+all-development fit and freeze is feasible for later evaluation on an
+untouched population. The LUAR128 baseline would be required for that
+comparison. Q2, Q3, ASF and original sealed TEST labels are outside the
+fitting scope.
+
+  artifacts/runs/x23_architecture_ablation-ea69d847/report.json
+  artifacts/runs/x25d_luar_context_control-a6ca1ed3/report.json

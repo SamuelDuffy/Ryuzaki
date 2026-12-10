@@ -1,0 +1,107 @@
+Prospective forum verification
+
+X25c uses a fixed later-quarter design. Q2 provides negative-only thresholds
+for LUAR, the frozen X23 first-ablation head, and the frozen X25b forum head.
+Q3 is author-disjoint from Q1 and Q2 at the account level and uses the same
+auditing and pair rules. Comparable negatives share an actual subreddit.
+The primary cell is 25 known and 5 questioned messages. Secondary cells are
+10/5 and 25/25. Each cell retains and reports same-topic and cross-topic
+positives separately. A stratum with too few positives remains insufficient.
+
+X23 previously improved TPR at an oracle 5% FPR from 82.40% to 89.59% in
+1,617 same-topic comparisons across 935 X23-held-out original TRAIN authors.
+The paired difference was +7.18 percentage points with a 95% interval of
+[+2.01, +18.43]. The IRC difference in that run was +0.52 points with an
+interval of [-5.43, +8.53]. That comparison did not evaluate fixed thresholds.
+X25 complexity was not yet justified by its development and seen validation
+scores. The prospective comparison gives priority to the simpler X23 candidate.
+
+The calibration freezes one threshold per model and cell. Each uses only the
+352 Q2 same-topic negative scores and can accept at most 17 at its threshold.
+The rule advances one float64 past the highest forbidden score, which also
+excludes tied scores at the cutoff. The held-out report measures actual FPR
+and TPR jointly with author-grouped 95% intervals. The two primary candidate
+comparisons also use paired author-grouped 97.5% intervals on the difference
+at oracle 5% FPR. Secondary cells and positive strata are descriptive.
+
+The checksummed Q2 lock was written at 2026-12-06T19:12:25.382903 UTC,
+before Q3 text processing. All nine thresholds passed exactly 17/352 Q2
+negatives (4.83%). At the primary 25/5 cell the cutoffs were
+0.7919505834579469 for LUAR, 0.5006221225181801 for X23, and
+0.5169619520341517 for X25. These are model-specific score thresholds.
+The Q2 primary TPRs were 81.30%, 91.06%, and 95.12% on 246 positives,
+including three cross-topic pairs. These are calibration-population results.
+
+  artifacts/runs/x25c_q2_thresholds-12fcbd77/
+
+Q3 preparation retained 275 of 334 metadata-eligible accounts and 21,955
+audited messages. The audit removed 937 messages matching the fixed
+development or Q2 duplicate references before the ordinary source audit.
+The 25/5 and 25/25 cells each have 275 same-topic negatives, 175
+same-topic positives, and four cross-topic positives. The 10/5 cell has
+275 negatives, 275 same-topic positives, and 17 cross-topic positives.
+
+Prospective 25/5 results
+
+These estimates use the same 179 positives and 275 same-topic negatives for
+each model. The parenthesized intervals for actual TPR and FPR are author-
+grouped 95% intervals. The oracle differences use paired 97.5% intervals.
+
+Model  TPR at oracle 5% FPR   Difference vs LUAR (pp)
+LUAR                  88.27   reference
+X23                   93.30   +5.03 [-3.78, +37.11]
+X25                   96.09   +7.82 [-3.26, +39.14]
+
+Model  Actual TPR at Q2 threshold      Actual FPR at Q2 threshold
+LUAR   150/179  83.80% [78.29, 88.70]   11/275  4.00% [0.69, 8.80]
+X23    163/179  91.06% [86.73, 94.97]    9/275  3.27% [0.38, 7.48]
+X25    167/179  93.30% [89.50, 96.65]    9/275  3.27% [0.40, 7.39]
+
+At the frozen thresholds, X23 accepted 13 additional positives and X25
+accepted 17, with two fewer false positives each. Both primary difference
+intervals include zero, and all three actual FPR intervals extend above 5%.
+The four primary cross-topic positives were insufficient. On the 175
+same-topic positives, actual TPR was 84.57%, 92.00%, and 94.29% respectively.
+
+The descriptive 10/5 actual TPR and FPR were 73.97% and 5.82% for LUAR,
+79.11% and 5.45% for X23, and 84.59% and 4.00% for X25. The X23 point
+estimate exceeded the 5% target at this secondary size. At 25/25 the
+equivalent rates were 98.88% and 4.36% for LUAR, 99.44% and 3.64% for
+X23, and 98.88% and 2.55% for X25. The full report covers all strata,
+including the wide intervals for 17 cross-topic positives at 10/5.
+
+X25 complexity is not yet justified by this confirmation. It added four
+primary true positives over X23 with the same false-positive count, and
+its two additional Q3 embedding passes took approximately 16 CPU minutes.
+The prior X23 evidence and these results support continued forum-domain
+research, with uncertainty on low-FPR superiority and cross-topic transfer.
+
+  artifacts/runs/x25c_q3_confirmation-12fcbd77/
+
+The scope is same-corpus temporal and new-account transfer. ConvoKit is
+limited to local research. Pretraining overlap is possible and the source
+does not link distinct Reddit accounts to people. The original sealed TEST is
+outside this evaluation. A calibrated empirical Q2 false-positive rate is not
+a guarantee of the false-positive rate in Q3 or elsewhere.
+
+The immutable input and feature hashes are in
+experiments/x25/temporal_freeze.json. Run from the repository root under
+its local interpreter. The threshold artifact gate precedes preparation,
+embedding, and scoring of Q3. The per-cohort, per-model SQLite vector caches
+resume without changing checkpoint policies or reading raw text outside the
+gitignored data directory.
+
+  .venv/bin/python -m experiments.x25.temporal_cohort q2
+  .venv/bin/python -m experiments.x25.temporal_embed q2 luar
+  .venv/bin/python -m experiments.x25.temporal_embed q2 style
+  .venv/bin/python -m experiments.x25.temporal_embed q2 modern
+  .venv/bin/python -m experiments.x25.temporal_embed q2 multi
+  .venv/bin/python -m experiments.x25.temporal_score q2
+  .venv/bin/python -m experiments.x25.temporal_score verify
+  .venv/bin/python -m experiments.x25.temporal_cohort q3
+  .venv/bin/python -m experiments.x25.temporal_embed q3 luar
+  .venv/bin/python -m experiments.x25.temporal_embed q3 style
+  .venv/bin/python -m experiments.x25.temporal_embed q3 modern
+  .venv/bin/python -m experiments.x25.temporal_embed q3 multi
+  .venv/bin/python -m experiments.x25.temporal_score q3
+  .venv/bin/python -m experiments.x25.temporal_score verify --run <Q3 run>

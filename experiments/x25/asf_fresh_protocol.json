@@ -1,0 +1,11 @@
+{
+  "id": "X25e-ASF-preparation-v1",
+  "purpose": "Prepare a fresh distinct-corpus feasibility audit. No model scores, calibration, confirmation split, or evaluation.",
+  "source": "Approved local ASF archives covering 16 dev/user lists from 2015 through 2019 under asf_mailing_lists-approved-2026-11-26.",
+  "prior_exclusion": "Exclude all addresses in every prior ASF split, plus known Enron split addresses. Exclude transitive alias links through normalized full display names observed in ASF headers. Missing or alternate names limit person-level guarantees. Scan only headers for exclusion and read bodies only for addresses admitted by the frozen metadata membership.",
+  "header_eligibility": "Require >=30 distinct Message-IDs after those exclusions. This replaces the earlier >=40 feasibility-screen cutoff to permit direct25+5.",
+  "cleaning": "Apply the existing ASF email normalizer per sender per list, automated/code filters, and source exact/near-duplicate rules. Require a parseable timestamp and Message-ID. Across lists keep one occurrence of a Message-ID, then require >=30 distinct surviving clean messages. Do not add a separate token minimum.",
+  "geometry": "Select one eligible address per observed alias group by numeric order of SHA256(X25e-v1/address). For that address sort by UTC timestamp and Message-ID; take first25 known followed by next5 questioned. Counts by project never change the selected order or messages.",
+  "topic_scope": "Apache project is a topic proxy. Report same-single-project, cross-project with disjoint project sets, and overlapping mixed-project positives separately. Count candidate same-project negatives by comparing the fixed known/questioned projects and distinct alias units. Existing parser thread IDs are retained only as available; do not invent or use additional labels.",
+  "data_handling": "Raw bodies stay local and are never logged or copied into reports. The local manifest retains only restricted IDs and sample metadata. Preserve the older header-only audit. The original sealed TEST population serves only as identity exclusions."
+}

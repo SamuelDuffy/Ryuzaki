@@ -288,28 +288,6 @@ class ReportResponse(_Out):
     code_version: str | None = None
 
 
-class DemoFile(_Out):
-    filename: str
-    media_type: str
-    content: str
-
-
-class DemoExample(_Out):
-    example_id: str
-    title: str
-    description: str
-    run_category: Literal["DEMO_FIXTURE"]
-    file_a: DemoFile
-    speaker_a: str
-    file_b: DemoFile
-    speaker_b: str
-    model_profile: str
-
-
-class DemoExamplesResponse(_Out):
-    examples: list[DemoExample]
-
-
 # --- Saved cases (F3) -------------------------------------------------------------------------
 # A case lives on this machine only: its files' bytes, the parse-preview facts (counts, names,
 # hashes), the examiner's choices and notes. Ids are strict so they can never name a path.
@@ -388,15 +366,35 @@ class CaseFileOut(_Out):
     never change what is compared, any score or any gate."""
 
 
+CASE_DESCRIPTION_MAX = 500
+
+
+class CaseComparison(_Out):
+    """A comparison run from the case, kept with the case (not in the audit trail, which holds
+    account hashes only): which accounts were compared and the answer."""
+
+    job_id: str
+    time: datetime
+    questioned: CaseChoice
+    known: list[CaseChoice]
+    """The known side: the first account, then any linked accounts pooled into it."""
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    log10_likelihood_ratio: float | None = None
+
+
 class CaseSummary(_Out):
     case_id: str
     name: str
+    description: str = ""
+    """The examiner's short description of the case (kept with the case, never audited)."""
     created_at: datetime
     updated_at: datetime
     retention_days: int
     delete_after: datetime
     """The case and its files are deleted from this machine at this time."""
     n_files: int
+    n_comparisons: int = 0
+    n_links: int = 0
 
 
 class CaseResponse(CaseSummary):
@@ -411,6 +409,8 @@ class CaseResponse(CaseSummary):
     files: list[CaseFileOut]
     links: list[CaseLink]
     """Accounts the examiner linked as one person (F6)."""
+    comparisons: list[CaseComparison] = []
+    """Comparisons run from this case, oldest first."""
 
 
 class CaseListResponse(_Out):
@@ -424,6 +424,7 @@ class CaseFilesResponse(_Out):
 
 class CaseCreateRequest(_In):
     name: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=CASE_DESCRIPTION_MAX)
     retention_days: int | None = Field(default=None, ge=1)
     """Days the case is kept after it is created; omitted = the server default."""
 
@@ -432,6 +433,7 @@ class CaseUpdateRequest(_In):
     """Only the fields sent are changed. `known`/`questioned` set to null clear that side."""
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=CASE_DESCRIPTION_MAX)
     notes: str | None = Field(default=None, max_length=20_000)
     notes_base_revision: int | None = Field(default=None, ge=0)
     """The `notes_revision` the sent notes were edited from. When sent and the stored notes have
@@ -641,3 +643,72 @@ class RemovedGroup(_Out):
 class RemovedSampleResponse(_Out):
     groups: list[RemovedGroup]
     """Only reasons that occurred, in a fixed order."""
+
+
+# ---- Cross-comparison (find closest matches inside a case) ---------------------------------
+
+CROSS_MAX_PAIRS = 2500
+"""Largest number of account pairs one cross-comparison runs (it runs synchronously)."""
+
+
+class CrossCompareRequest(_In):
+    """Compare accounts of one case file (questioned side) with every account of another
+    (candidates, known side). `account` names one questioned account; omitted = every account
+    in `questioned_file_id` (all against all)."""
+
+    questioned_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    account: str | None = Field(default=None, min_length=1, max_length=200)
+    candidates_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
+    model_profile: str = Field(default="mock", max_length=100)
+    writing_register: (
+        Literal[
+            "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
+        ]
+        | None
+    ) = None
+    plan_only: bool = False
+    """True: count accounts, pairs and messages to read, run nothing."""
+
+
+class CrossAccount(_Out):
+    side: Literal["questioned", "candidate"]
+    account: str
+    n_messages: int
+    """Eligible messages after cleaning (the comparison's own selection)."""
+    usable: bool
+    reason: str | None = None
+    """Why an account is left out: `insufficient_input` (quality gate)."""
+
+
+class CrossPair(_Out):
+    questioned: str
+    candidate: str
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    """Validation-calibrated, for `calibration_population` only; None when abstaining."""
+    calibration_population: str | None
+    similarity: float | None
+    """Raw cosine: an UNCALIBRATED similarity, never a probability."""
+    n_questioned: int
+    n_candidate: int
+
+
+class CrossCompareResponse(_Out):
+    mode: Literal["one_vs_all", "all_vs_all"]
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    accounts: list[CrossAccount]
+    n_pairs: int
+    """Pairs of usable accounts (self-pairs skipped when both sides are the same file)."""
+    n_messages_to_read: int
+    """Eligible messages across usable accounts (an upper bound: large samples are subsampled
+    to the calibrated range)."""
+    max_pairs: int
+    planned_only: bool
+    pairs: list[CrossPair]
+    """Best first: by log10 LR, then by similarity. Empty when planned_only."""
+    elapsed_ms: float | None
+    encoder_cache: dict[str, int] | None = None
+    """Window embeddings reused vs computed during this run (real profiles only)."""

@@ -1,0 +1,93 @@
+X26 distinct-corpus ASF confirmation
+
+The frozen experiment compares X26 with LUAR128 as its sole primary
+candidate comparison. The primary cell is a chronological 25-known,
+5-questioned comparison with same-project positives and strict
+same-project negatives. Both sides of every primary pair stay within
+one identical Apache project. The separate mixed-overlap and disjoint
+cross-project positives use the same negative pool descriptively.
+Project is a topic proxy and does not establish a shared thread.
+
+Calibration has 101 alias units, 70 primary positives and 722 negatives.
+Confirmation has 187 new alias units, 148 primary positives and 1,438
+negatives. The two partitions share no observed alias groups.
+The existing ASF preparation applied exact and MinHash duplicate
+checks within this sample, then removed 21 additional matches against
+the original 348 development authors before locking these collections.
+Other corpus duplicate overlap, unknown aliases, and pretraining
+exposure remain unmeasured. No original sealed TEST bodies or scores
+enter this experiment.
+
+X26 and X23 are frozen. Both use the existing development-trained
+PLDA email mapping, original StyleDistance128 features, and their
+respective LUAR budgets. Descriptive baselines are LUAR32, frozen
+X23, StyleDistance128 centroid, STAR512 card pooler, STAR512
+mean-pooled backbone, joined ModernBERT4096, and multilingual512
+message means pooled into collections. The distinct STAR training
+projection is absent from the published checkpoint. These adapted
+collection encoders do not reproduce published benchmark scores.
+
+Before corpus scoring, a synthetic CPU float32 SDPA check compared
+fixed-cap inference with longest-in-batch padding and separately
+padded inputs. The absolute tolerance was 2e-6 for each vector
+component and pair cosine. With native model special tokens,
+ModernBERT passed (max component difference 1.54e-6 and cosine
+difference 6.56e-7). STAR passed for both pooling variants. The first
+ModernBERT harness used the wrong special-token IDs. Its preserved
+synthetic result was superseded by the native-token run at the same
+tolerance. The multilingual arm stayed fixed at 512 because its
+dynamic comparison failed (max cosine difference 3.00e-5).
+Cap, padding and pooling are part of the separate vector-cache
+provenance for every arm. The ModernBERT CPU implementation differs
+from the released accelerator precision and attention configuration.
+
+Each model's inclusive threshold is frozen using the same 722
+calibration negatives. The cutoff is the next float above the highest
+forbidden negative, allowing at most floor(722/20) false positives
+and excluding boundary ties. All thresholds and their checksums must
+verify before confirmation inference. The primary oracle TPR@5%
+comparison uses a paired author bootstrap with a 95% interval. The
+report also includes actual held-out TPR and FPR at the frozen
+thresholds and paired differences. Per-project and mixed-label results
+are descriptive, and inadequately populated strata remain insufficient.
+
+  experiments/x26/asf_scoring_protocol.json
+  experiments/x26/asf_scoring_freeze.json
+  experiments/x26/asf_padding_checks.json
+  docs/notes/X26-ASF-cross-audit.json
+
+Thresholds locked at 2026-12-07T01:51:21.821407 UTC. Each of the nine
+arms accepted 36 of 722 calibration negatives (4.99%). The calibrated
+artifact was independently verified before any confirmation encoder ran.
+
+  artifacts/runs/x26_asf_threshold_lock-75f8dfd6/
+
+Verified primary readout during panel completion
+
+The core scores were independently reconstructed from the frozen
+checkpoints and saved embeddings before publishing this partial readout.
+The strict primary cell comprises 148 positives and 1,438 negatives,
+with 170 represented alias units. The registered STAR, ModernBERT and
+multilingual comparisons remained in progress at this readout.
+
+Model             Oracle TPR at 5% FPR    TP at cutoff    FP at cutoff
+LUAR128                         92.57%          137/148        69/1,438
+X26                             94.59%          139/148        68/1,438
+LUAR32                          74.32%          108/148        66/1,438
+Frozen X23                      89.19%          127/148        62/1,438
+StyleDistance128 centroid       54.73%           85/148        77/1,438
+
+X26 minus LUAR128 was +2.03 percentage points at the oracle operating
+point (paired 95% CI -1.38 to +6.04). At the frozen calibration
+thresholds, TPR changed +1.35 points (-1.32 to +4.11) and FPR changed
+-0.07 points (-1.62 to +1.47). Actual rates for LUAR128 were 92.57%
+TPR and 4.80% FPR. X26 achieved 93.92% TPR and 4.73% FPR. The paired
+intervals still include zero. The remaining frozen panel ran without
+changes based on this readout.
+
+  artifacts/analyses/x26_asf_primary_partial-75f8dfd6/
+
+Local execution, with batch-level resume and an exclusive lease
+
+  .venv/bin/python -m experiments.x26.asf_run
+  .venv/bin/python -m experiments.x26.asf_score verify

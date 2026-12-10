@@ -1,0 +1,307 @@
+"use client";
+
+// The comparison bench: questioned writing on the left (one account in one file), the known person
+// on the right (one or more accounts, possibly across files: the examiner's assumption), the
+// evidence pool underneath, and the result right under Compare. Nicknames are display labels only;
+// the account names as they appear in the files are always shown and are what the report records.
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { TERMINAL_STATES, api } from "@/lib/api/client";
+import { SiteNav } from "@/components/site/SiteNav";
+import type { ReportResponse } from "@/lib/api/types";
+import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
+import { BenchResult } from "./BenchResult";
+import s from "./workspace.module.css";
+import b from "./ComparisonBench.module.css";
+
+type Run = { questioned: string; known: string; decision: string };
+type Result =
+  | { kind: "running" }
+  | { kind: "error"; text: string }
+  | { kind: "done"; job: string; report: ReportResponse };
+type Preset = { questioned: AccountRef | null; known: AccountRef | null } | null;
+
+const DEMO = ["harbour-crew-discord.json", "texts-bob25.txt", "harbour-tips-telegram.json"];
+const UNREADABLE = "Couldn’t read this file. Is the Ryuzaki service running?";
+const FAILED = "The comparison could not be run. Is the Ryuzaki service running?";
+
+/** Case mode: the pool is the case's files, and the preset sides apply once, on open. */
+function useCasePool(
+  caseId: string | null,
+  preset: Preset,
+  pick: { setPool: (p: PoolFile[]) => void; setQuestioned: (p: AccountRef) => void; setKnown: (p: AccountRef[]) => void },
+) {
+  const [caseName, setCaseName] = useState<string | null>(null);
+  const next = useRef(1);
+  useEffect(() => {
+    if (!caseId) return;
+    const ac = new AbortController();
+    const stopped = () => ac.signal.aborted;
+    void (async () => {
+      const k = await api.getCase(caseId);
+      if (stopped()) return;
+      setCaseName(k.name);
+      const files = await Promise.all(
+        k.files.map(async (f) => ({
+          id: f.file_id,
+          file: await api.getCaseFileContent(caseId, f),
+          state: "read" as const,
+          preview: f.preview,
+        })),
+      );
+      if (stopped()) return;
+      next.current = Math.max(0, ...k.files.map((f) => Number(f.file_id.slice(1)))) + 1;
+      pick.setPool(files);
+      // Preselect only accounts that exist in the case's files.
+      const has = (p: AccountRef | null | undefined): p is AccountRef =>
+        !!p && files.some((f) => f.id === p.fileId && f.preview.speakers.some((x) => x.speaker === p.speaker));
+      if (has(preset?.questioned)) pick.setQuestioned(preset.questioned);
+      if (has(preset?.known)) pick.setKnown([preset.known]);
+    })().catch(() => !stopped() && setCaseName("(could not open the case)"));
+    return () => ac.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the preset applies once, on open
+  }, [caseId]);
+  return { caseName, next };
+}
+
+/** Run one comparison and wait (up to 90 s) for its report. The known side's first account is
+ *  side A; any further known accounts are pooled into it. */
+async function runComparison(
+  caseId: string | null,
+  questioned: { ref: AccountRef; file: File },
+  known: { ref: AccountRef; file: File }[],
+): Promise<{ job: string; report: ReportResponse } | null> {
+  const [first, ...rest] = known;
+  if (!first) return null;
+  const job = await api.createComparison({
+    file_a: first.file,
+    speaker_a: first.ref.speaker,
+    file_b: questioned.file,
+    speaker_b: questioned.ref.speaker,
+    ...(caseId
+      ? { case_id: caseId, known_file_id: first.ref.fileId, questioned_file_id: questioned.ref.fileId }
+      : {}),
+    ...(rest.length ? { pool_a: rest.map((k) => ({ file: k.file, speaker: k.ref.speaker, file_id: k.ref.fileId })) } : {}),
+  });
+  let status = job;
+  for (let i = 0; i < 90 && !TERMINAL_STATES.has(status.status); i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    status = await api.getStatus(job.job_id);
+  }
+  return { job: job.job_id, report: await api.getReport(job.job_id) };
+}
+
+function Nickname({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
+  return (
+    <label className={b.nick}>
+      <span>Nickname</span>
+      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+    </label>
+  );
+}
+
+function Token({ text, tone, empty }: { text: string; tone: string | undefined; empty: string }) {
+  return text ? <span className={`${b.token} ${tone}`}>{text}</span> : <span className={b.slot}>{empty}</span>;
+}
+
+type SideProps = { pool: PoolFile[]; used: Set<string>; nick: string; onNick: (v: string) => void };
+
+const fileOf = (pool: PoolFile[], ref: AccountRef) => pool.find((f) => f.id === ref.fileId);
+
+function QuestionedSide({ account, pool, used, nick, onNick, onPick }: SideProps & {
+  account: AccountRef | null;
+  onPick: (p: AccountRef | null) => void;
+}) {
+  return (
+    <section className={`${b.side} ${b.sideQ}`} aria-labelledby="q-h">
+      <header className={b.sideHead}>
+        <h2 id="q-h">Questioned writing</h2>
+        <span className={b.sideNote}>one account</span>
+      </header>
+      {account ? (
+        <>
+          <ul className={b.cards}>
+            <AccountCard account={account} file={fileOf(pool, account)} tone="q" onRemove={() => onPick(null)} />
+          </ul>
+          <Nickname value={nick} onChange={onNick} placeholder="optional, e.g. Anon" />
+        </>
+      ) : (
+        <AccountSearch pool={pool} label="Questioned" exclude={used} onPick={onPick} />
+      )}
+    </section>
+  );
+}
+
+function KnownSide({ accounts, pool, used, nick, onNick, onChange }: SideProps & {
+  accounts: AccountRef[];
+  onChange: (a: AccountRef[]) => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const searching = !accounts.length || adding;
+  return (
+    <section className={`${b.side} ${b.sideK}`} aria-labelledby="k-h">
+      <header className={b.sideHead}>
+        <h2 id="k-h">Known writer</h2>
+        <span className={b.sideNote}>one person, one or more accounts</span>
+      </header>
+      {accounts.length > 0 && (
+        <ul className={b.cards}>
+          {accounts.map((k) => (
+            <AccountCard
+              key={refKey(k)}
+              account={k}
+              file={fileOf(pool, k)}
+              tone="k"
+              onRemove={() => onChange(accounts.filter((x) => refKey(x) !== refKey(k)))}
+            />
+          ))}
+        </ul>
+      )}
+      {accounts.length > 1 && !adding && (
+        <p className={b.assume}>Linked as one person: your assumption, recorded in the report.</p>
+      )}
+      {searching ? (
+        <AccountSearch
+          pool={pool}
+          label="Known"
+          exclude={used}
+          onPick={(p) => {
+            onChange([...accounts, p]);
+            setAdding(false);
+          }}
+        />
+      ) : (
+        <>
+          <button type="button" className={b.linkBtn} onClick={() => setAdding(true)}>
+            Add another account of the same person
+          </button>
+          <Nickname value={nick} onChange={onNick} placeholder="optional, e.g. Bob" />
+        </>
+      )}
+    </section>
+  );
+}
+
+export function ComparisonBench({ caseId = null, preset = null }: { caseId?: string | null; preset?: Preset }) {
+  const [pool, setPool] = useState<PoolFile[]>([]);
+  const [questioned, setQuestioned] = useState<AccountRef | null>(null);
+  const [known, setKnown] = useState<AccountRef[]>([]);
+  const [nick, setNick] = useState({ questioned: "", known: "" });
+  const [result, setResult] = useState<Result | null>(null);
+  const [runs, setRuns] = useState<Run[]>([]);
+  const { caseName, next } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+
+  const addFiles = async (files: File[]) => {
+    const added = files.map((file): PoolFile => ({ id: `E${next.current++}`, file, state: "reading" }));
+    setPool((p) => [...p, ...added]);
+    for (const { id, file } of added) {
+      let read: PoolFile;
+      try {
+        if (caseId) await api.addCaseFile(caseId, file, id);
+        read = { id, file, state: "read", preview: await api.parsePreview(file) };
+      } catch {
+        read = { id, file, state: "error", error: UNREADABLE };
+      }
+      setPool((p) => p.map((x) => (x.id === id ? read : x)));
+    }
+  };
+
+  const loadDemo = async () => {
+    const files = await Promise.all(DEMO.map(async (n) => new File([await (await fetch(`/bench-demo/${n}`)).blob()], n)));
+    await addFiles(files);
+  };
+
+  const withFile = (ref: AccountRef) => {
+    const file = fileOf(pool, ref)?.file;
+    return file ? [{ ref, file }] : [];
+  };
+  const used = new Set([...(questioned ? [refKey(questioned)] : []), ...known.map(refKey)]);
+  const sides = (id: string) => ({ q: questioned?.fileId === id, k: known.some((k) => k.fileId === id) });
+  const qLabel = questioned ? nick.questioned.trim() || questioned.speaker : "";
+  const kLabel = nick.known.trim() || known[0]?.speaker || "";
+  const ready = !!questioned && known.length > 0 && result?.kind !== "running";
+
+  const compare = async () => {
+    const [q] = questioned ? withFile(questioned) : [];
+    if (!q) return;
+    setResult({ kind: "running" });
+    try {
+      const done = await runComparison(caseId, q, known.flatMap(withFile));
+      if (!done) return;
+      setResult({ kind: "done", ...done });
+      setRuns((r) => [{ questioned: qLabel, known: kLabel, decision: done.report.report.decision }, ...r]);
+    } catch {
+      setResult({ kind: "error", text: FAILED });
+    }
+  };
+
+  const rep = result?.kind === "done" ? result.report.report : null;
+
+  return (
+    <div className={s.root}>
+      <SiteNav />
+      {caseId && (
+        <div className={b.caseBar}>
+          <span>
+            Working in case <b>{caseName ?? "…"}</b>. Files you add and every comparison are saved to it.
+          </span>
+          <Link href={`/case/${caseId}`}>Back to the case</Link>
+        </div>
+      )}
+
+      <main className={b.main}>
+        <h1 className={b.question}>
+          Is the writing of <Token text={qLabel} tone={b.tokenQ} empty="questioned account" /> consistent with{" "}
+          <Token text={kLabel} tone={b.tokenK} empty="known writer" />, or with someone else?
+        </h1>
+
+        <div className={b.sides}>
+          <QuestionedSide
+            account={questioned}
+            pool={pool}
+            used={used}
+            nick={nick.questioned}
+            onNick={(v) => setNick({ ...nick, questioned: v })}
+            onPick={setQuestioned}
+          />
+          <KnownSide
+            accounts={known}
+            pool={pool}
+            used={used}
+            nick={nick.known}
+            onNick={(v) => setNick({ ...nick, known: v })}
+            onChange={setKnown}
+          />
+        </div>
+
+        <div className={b.go}>
+          <button type="button" className={b.compare} disabled={!ready} onClick={() => void compare()}>
+            {result?.kind === "running" ? "Comparing…" : "Compare"}
+          </button>
+          {(!questioned || !known.length) && <span className={b.goHint}>Choose an account on each side.</span>}
+        </div>
+
+        {result && (
+          <section className={`${b.result} ${rep ? b[`r${rep.decision}`] : ""}`} aria-live="polite" aria-labelledby="r-h">
+            <h2 id="r-h" className={s.srOnly}>
+              Result
+            </h2>
+            {result.kind === "running" && <p>Comparing writing styles…</p>}
+            {result.kind === "error" && <p className={b.err}>{result.text}</p>}
+            {result.kind === "done" && (
+              <BenchResult
+                job={result.job}
+                rep={result.report.report}
+                labels={{ q: qLabel, k: kLabel }}
+                pooledKnown={known.length > 1}
+                others={runs.slice(1).filter((r) => r.questioned === qLabel)}
+              />
+            )}
+          </section>
+        )}
+
+        <EvidencePool pool={pool} sides={sides} onAdd={(f) => void addFiles(f)} onDemo={caseId ? null : () => void loadDemo()} />
+      </main>
+    </div>
+  );
+}

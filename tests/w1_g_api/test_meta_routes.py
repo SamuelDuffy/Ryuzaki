@@ -37,38 +37,6 @@ def test_models_are_labelled_mock(client: TestClient) -> None:
     assert model["score_semantics"] == "uncalibrated_similarity"
 
 
-def test_demo_examples_round_trip(client: TestClient) -> None:
-    r = client.get("/v1/demo/examples")
-    assert r.status_code == 200
-    examples = r.json()["examples"]
-    assert {e["example_id"] for e in examples} == {
-        "same-persona-cross-topic",
-        "different-persona-cross-topic",
-        "insufficient-input",
-    }
-    reasons = {}
-    for e in examples:
-        assert e["run_category"] == "DEMO_FIXTURE"
-        files = {
-            k: (e[k]["filename"], e[k]["content"].encode(), e[k]["media_type"])
-            for k in ("file_a", "file_b")
-        }
-        data = {
-            "speaker_a": e["speaker_a"],
-            "speaker_b": e["speaker_b"],
-            "model_profile": e["model_profile"],
-        }
-        created = client.post("/v1/comparisons", files=files, data=data)
-        assert created.status_code == 201, created.text
-        report = client.get(f"/v1/comparisons/{created.json()['job_id']}/report").json()
-        reasons[e["example_id"]] = report["report"]["abstention_reason"]
-    assert reasons == {
-        "same-persona-cross-topic": "no_validated_decision_policy",
-        "different-persona-cross-topic": "no_validated_decision_policy",
-        "insufficient-input": "insufficient_input",
-    }
-
-
 def test_request_id_echoed_or_generated(client: TestClient) -> None:
     r = client.get("/v1/health/live", headers={"X-Request-ID": "abc-123"})
     assert r.headers["X-Request-ID"] == "abc-123"

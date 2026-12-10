@@ -117,7 +117,7 @@ def build_pairs(
         for a in authors:
             msgs = by_author[a]
             options = []
-            for i in range(0, len(msgs) - K_KNOWN - K_Q + 1):
+            for i in range(len(msgs) - K_KNOWN - K_Q + 1):
                 t_end = msgs[i + K_KNOWN - 1].timestamp_utc
                 js = _q_starts(msgs, t_end, lo, hi, i + K_KNOWN)
                 if js:

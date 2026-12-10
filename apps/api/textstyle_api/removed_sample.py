@@ -181,6 +181,12 @@ def _email_time(msg: EmailMessage) -> datetime | None:
     return (ts if ts.tzinfo else ts.replace(tzinfo=UTC)).astimezone(UTC)
 
 
+def _cut_reason(marker: str) -> RemovedReason:
+    if marker == "--":
+        return "signature"
+    return "forwarded_part" if "forward" in marker.casefold() else "quoted_reply"
+
+
 def _email_parts(data: bytes, speaker: str | None, out: _Collector) -> bool:
     """What the email importer cut from each body (quotes, forwards, signatures)."""
     is_mbox = data.lstrip().startswith(b"From ")
@@ -201,19 +207,18 @@ def _email_parts(data: bytes, speaker: str | None, out: _Collector) -> bool:
         quoted = [ln for ln in head.split("\n") if ln.lstrip().startswith(">")]
         if quoted:
             out.add("quoted_lines", i + 1, sender, ts, "\n".join(quoted))
-        if m:
-            tail = text[m.start() :].strip("\n")
-            marker = m.group(0).strip()
-            if marker == "--":
-                reason: RemovedReason = "signature"
-            elif "forward" in marker.casefold():
-                reason = "forwarded_part"
-            else:
-                reason = "quoted_reply"
-            if tail.strip():
-                out.add(reason, i + 1, sender, ts, tail)
+        tail = text[m.start() :].strip("\n") if m else ""
+        if m and tail.strip():
+            out.add(_cut_reason(m.group(0).strip()), i + 1, sender, ts, tail)
         rows.append((i + 1, sender, ts, strip_email_body(style_view(body))))
-    # Repeated per-sender signatures, removed by the importer over all of one sender's emails.
+    _repeated_signatures(rows, out)
+    return bool(rows)
+
+
+def _repeated_signatures(
+    rows: list[tuple[int, str, datetime | None, str]], out: _Collector
+) -> None:
+    """Repeated per-sender signatures, removed by the importer over all of one sender's emails."""
     by_sender: dict[str, list[int]] = {}
     for k, row in enumerate(rows):
         by_sender.setdefault(row[1], []).append(k)
@@ -223,7 +228,6 @@ def _email_parts(data: bytes, speaker: str | None, out: _Collector) -> bool:
             if new != old and old.startswith(new):
                 pos, sender, ts, _ = rows[k]
                 out.add("signature", pos, sender, ts, old[len(new) :].strip())
-    return bool(rows)
 
 
 @removed_sample_router.post(

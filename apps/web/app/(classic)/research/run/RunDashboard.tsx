@@ -3,6 +3,7 @@
 // W3-D run dashboard (?id=<run_id>). Everything is read from the run's committed files through
 // the read-only /v1/research API; the page computes no rates of its own. Large files (curves.json,
 // the histogram aggregate of predictions.parquet) load only when asked.
+import { studyOf } from "@/lib/researchCatalog";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -89,8 +90,8 @@ function Primary({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
   return (
     <>
       <p className="hint">
-        Predeclared primary: {metrics.primary?.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs"}.
-        Slice <code>{spec.slice}</code>.{metrics.primary?.note ? ` ${metrics.primary.note}` : ""}
+        Predeclared primary: {metrics.primary.definition ?? "TPR at FPR ≤ 5% on same-topic different-author pairs"}.
+        Slice <code>{spec.slice}</code>.{metrics.primary.note ? ` ${metrics.primary.note}` : ""}
       </p>
       <div className="table-wrap">
         <table className={styles.sticky}>
@@ -240,7 +241,7 @@ function LineChart({
   ticks: number[];
 }) {
   const clip = `clip-${title.replace(/[^a-z0-9]/gi, "")}`;
-  const pts = curve.x.map((x, i) => `${px(x, xmax).toFixed(1)},${py(curve.y[i]).toFixed(1)}`).join(" ");
+  const pts = curve.x.map((x, i) => `${px(x, xmax).toFixed(1)},${py(curve.y[i] ?? 0).toFixed(1)}`).join(" ");
   return (
     <svg className={styles.chart} viewBox="0 0 200 200" role="img" aria-label={title}>
       <defs>
@@ -310,7 +311,7 @@ function Curves({ runId, metrics }: { runId: string; metrics: MetricsFile }) {
   const comps = [...new Set(file.curves.map((c) => c.comparator))];
   const find = (kind: string) => {
     const i = file.curves.findIndex((c) => c.kind === kind && c.comparator === comp && c.slice === slice);
-    return { i, c: i >= 0 ? file.curves[i] : null };
+    return { i, c: file.curves[i] ?? null };
   };
   const roc = find("roc");
   const pr = find("pr");
@@ -649,6 +650,19 @@ export function RunDashboard() {
       {back}
       <h1>Run dashboard</h1>
       <p className={styles.runId}>{runId}</p>
+      {(() => {
+        const st = studyOf(runId);
+        return st ? (
+          <div className={styles.study}>
+            <div className={styles.studyHead}>
+              <span className={styles.code}>{st.code}</span>
+              <h3>{st.title}</h3>
+            </div>
+            <p>{st.question}</p>
+            <p className={styles.why}>{st.why}</p>
+          </div>
+        ) : null;
+      })()}
       <dl className={`facts ${styles.wrapFacts}`}>
         <dt>Category</dt>
         <dd>{String(data.manifest?.run_category ?? "unavailable")}</dd>

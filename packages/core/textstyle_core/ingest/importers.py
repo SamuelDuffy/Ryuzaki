@@ -437,7 +437,7 @@ def _import_email_messages(
     return ParseResult(source_id, "json_chat", tuple(msgs), skipped, bad_ts)
 
 
-# ---------------------------------------------------------------- Mapped (generic)
+# --- Mapped (generic) records ---
 def _get(obj: object, path: str) -> object:
     cur = obj
     for key in path.split("."):
@@ -445,6 +445,33 @@ def _get(obj: object, path: str) -> object:
             return None
         cur = cur[key]
     return cur
+
+
+def _records(text: str) -> list[object]:
+    """A JSON array, JSON Lines, or CSV with a header, as a list of records."""
+    if text.startswith("["):
+        loaded = _json(text)
+        if not isinstance(loaded, list):
+            raise ParseError("top-level JSON value must be an array")
+        return loaded
+    if not text.startswith("{"):
+        return list(csv.DictReader(io.StringIO(text)))
+    rows: list[object] = []
+    for n, line in enumerate(text.split("\n"), 1):
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                raise ParseError(f"invalid JSON Lines record at line {n}") from None
+    return rows
+
+
+def _mapped_time(raw: object) -> datetime | None:
+    """ISO-8601 or epoch seconds; None when missing or unreadable."""
+    if raw in (None, ""):
+        return None
+    ts, ok = _parse_iso(raw)
+    return ts if ok and ts is not None else _ts_from_epoch(raw)
 
 
 def import_mapped(
@@ -460,23 +487,7 @@ def import_mapped(
     for need in ("speaker", "text"):
         if need not in mapping:
             raise ParseError(f"mapping must name a '{need}' field")
-    text = style_view(data).strip()
-    rows: list[object]
-    if text.startswith("["):
-        loaded = _json(text)
-        if not isinstance(loaded, list):
-            raise ParseError("top-level JSON value must be an array")
-        rows = loaded
-    elif text.startswith("{"):
-        rows = []
-        for n, line in enumerate(text.split("\n"), 1):
-            if line.strip():
-                try:
-                    rows.append(json.loads(line))
-                except json.JSONDecodeError:
-                    raise ParseError(f"invalid JSON Lines record at line {n}") from None
-    else:
-        rows = list(csv.DictReader(io.StringIO(text)))
+    rows = _records(style_view(data).strip())
     _check_count(len(rows), cfg)
     msgs: list[RawMessage] = []
     skipped = bad_ts = 0
@@ -485,13 +496,9 @@ def import_mapped(
         if speaker in (None, "") or not isinstance(body, str) or not body.strip():
             skipped += 1
             continue
-        ts: datetime | None = None
-        if "timestamp" in mapping:
-            raw_ts = _get(row, mapping["timestamp"])
-            ts, ok = _parse_iso(raw_ts)
-            if not ok or ts is None:
-                ts = _ts_from_epoch(raw_ts) if raw_ts not in (None, "") else None
-            bad_ts += raw_ts not in (None, "") and ts is None
+        raw_ts = _get(row, mapping["timestamp"]) if "timestamp" in mapping else None
+        ts = _mapped_time(raw_ts)
+        bad_ts += raw_ts not in (None, "") and ts is None
         conv = _get(row, mapping["conversation_id"]) if "conversation_id" in mapping else None
         msgs.append(
             RawMessage(

@@ -1,0 +1,119 @@
+{
+ "addresses_after_cleaning": 296,
+ "addresses_before_cleaning_but_after_header_filter": 544,
+ "alias_units_after_cleaning": 293,
+ "audit": {
+  "author_id_semantics": "Sender address with display-name alias split unit",
+  "dataset_id": "asf_mailing_lists_x25e",
+  "n_authors": 544,
+  "n_bot_or_deleted_authors": 0,
+  "n_exact_duplicates": 495,
+  "n_low_text_authors": 248,
+  "n_messages": 17016,
+  "n_near_duplicates": 424,
+  "warnings": []
+ },
+ "clean_messages_in_eligible_addresses": 10153,
+ "collection_date_max": "2019-12-26T12:29:05+00:00",
+ "collection_date_min": "2014-12-31T23:14:05+00:00",
+ "collections_sha256": "52fed7b67b62024754323bf988abc4d6458de30c506020c154a74cc89dcc26b3",
+ "fixed_positive_topics": {
+  "disjoint_projects": 1,
+  "mixed_with_project_overlap": 72,
+  "same_project": 220
+ },
+ "header_min_messages": 30,
+ "lengths_in_whitespace_words": {
+  "individual_clean_messages": {
+   "max": 46350,
+   "median": 52.0,
+   "min": 1,
+   "p95": 237.0
+  },
+  "known_collections": {
+   "max": 89473,
+   "median": 1829.0,
+   "min": 439,
+   "p95": 4001.9999999999973
+  },
+  "questioned_collections": {
+   "max": 2318,
+   "median": 310.0,
+   "min": 58,
+   "p95": 854.9999999999997
+  }
+ },
+ "membership_sha256": "577182be2ce3635543fdfeed45809f99b1d29f31b5248a187c8c3d3d60963db4",
+ "metadata_eligible_addresses": 545,
+ "metadata_eligible_alias_units": 539,
+ "per_project": {
+  "cassandra": {
+   "clean_messages": 1598,
+   "clean_senders": 56,
+   "same_project_ordered_negative_candidates": 1642,
+   "single_project_known_sides": 41,
+   "single_project_questioned_sides": 41
+  },
+  "flink": {
+   "clean_messages": 1675,
+   "clean_senders": 59,
+   "same_project_ordered_negative_candidates": 1726,
+   "single_project_known_sides": 41,
+   "single_project_questioned_sides": 43
+  },
+  "hadoop": {
+   "clean_messages": 434,
+   "clean_senders": 40,
+   "same_project_ordered_negative_candidates": 63,
+   "single_project_known_sides": 7,
+   "single_project_questioned_sides": 10
+  },
+  "hive": {
+   "clean_messages": 639,
+   "clean_senders": 38,
+   "same_project_ordered_negative_candidates": 99,
+   "single_project_known_sides": 9,
+   "single_project_questioned_sides": 12
+  },
+  "ignite": {
+   "clean_messages": 1505,
+   "clean_senders": 50,
+   "same_project_ordered_negative_candidates": 1806,
+   "single_project_known_sides": 42,
+   "single_project_questioned_sides": 44
+  },
+  "kafka": {
+   "clean_messages": 1486,
+   "clean_senders": 72,
+   "same_project_ordered_negative_candidates": 1407,
+   "single_project_known_sides": 37,
+   "single_project_questioned_sides": 39
+  },
+  "spark": {
+   "clean_messages": 2416,
+   "clean_senders": 96,
+   "same_project_ordered_negative_candidates": 2512,
+   "single_project_known_sides": 44,
+   "single_project_questioned_sides": 58
+  },
+  "tomcat": {
+   "clean_messages": 400,
+   "clean_senders": 12,
+   "same_project_ordered_negative_candidates": 90,
+   "single_project_known_sides": 10,
+   "single_project_questioned_sides": 10
+  }
+ },
+ "possible_positive_topics_under_free_reordering": {
+  "cross_project_possible_under_free_reordering": 35,
+  "same_project_possible_under_free_reordering": 241
+ },
+ "pre_audit_filters": {
+  "allowed_sender_raw_records": 22920,
+  "mostly_code_or_logs": 4409,
+  "repeated_source_message_id": 466,
+  "skipped_by_original_email_cleaning": 1029
+ },
+ "protocol_sha256": "589d99990f6a070b0dee9f2040075ab2e29a94ec352198f55bfca2559a5113ee",
+ "status": "Preparation and collection audit only."
+}

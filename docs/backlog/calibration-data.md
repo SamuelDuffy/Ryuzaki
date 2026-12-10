@@ -52,3 +52,18 @@ Sources: [Avocado LDC2015T03](https://catalog.ldc.upenn.edu/LDC2015T03),
 [NUS SMS corpus paper](https://arxiv.org/pdf/1112.2468),
 [Enron Authorship Verification Corpus](https://data.mendeley.com/datasets/n77w7mygwg/1),
 [STEB benchmark (PAN licences)](https://arxiv.org/pdf/2606.31741).
+
+## W8 search for more texting data (2026-12-06)
+Owner: "go ahead with W8, find more texting data". Searched free sources; nothing downloaded.
+| Source | What | Verdict |
+|---|---|---|
+| **NUS SMS, unused senders** | 343 senders have IDs; 99 have ≥ 40 messages (94 in the build: 47 val, 47 test). 36 more have 15–39 messages and were never used. | Clean but small, and only usable for 10-known cells. A changed SMS route needs a sealed test on never-seen people, and the NUS test split is used, so these 36 would have to be split between calibration and test: too few for both. Not pursued. |
+| **NUS ABC Codemixed Corpus** (Churina et al. 2025, arXiv 2506.00332) | 355,641 WhatsApp/Telegram messages, 477 chats, 166 Singaporean student donors, sender IDs; same population as NUS SMS | Best fit on paper, but: (1) the release strips punctuation (except ! ? >) and expands contractions, removing style signal; (2) the datasheet says it is "unsuitable for personal identification or user profiling"; (3) the paper gives both "research-only" and CC BY 4.0; (4) donors consented, their chat partners did not. Needs the owner to ask the authors for unstripped text and confirm that calibrating a verification tool is acceptable. |
+| WhatsApp Data Set (Seufert et al., figshare 19785193) | 4.6 GB of group chats | Unusable: messages are hashes plus character/emoji counts, no text; no licence stated. |
+| PoliWAM (CC BY 4.0) | Indian political WhatsApp groups, Hindi-English | Poor fit: mostly forwarded political content, code-mixed. |
+| freeCodeCamp gitter-history (BSD-3, user IDs) | Developer chat | Chat, not SMS; a possible extra chat population, not an SMS fix. |
+| Aston forensic databank / PAN22 (includes text messages, ~100 people) | Access on application | Terms could not be read (403). The owner would need to apply. |
+
+**Recommendation.** No free source fixes SMS today. Options for the owner, in order: (1) write to the
+NUS ABC authors asking for the unstripped release and permission for verification calibration;
+(2) apply to the Aston databank; (3) license LDC BOLT SMS/Chat (fee + organisation signature).

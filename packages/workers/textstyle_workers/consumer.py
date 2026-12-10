@@ -110,7 +110,7 @@ class SqsConsumer:
         return self._stopping.is_set()
 
     def install_signal_handlers(self) -> None:
-        def _on_signal(signum: int, frame: FrameType | None) -> None:
+        def _on_signal(signum: int, _frame: FrameType | None) -> None:
             log.info("signal=%d received; draining", signum)
             self.request_stop()
 

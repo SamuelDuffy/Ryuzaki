@@ -24,9 +24,12 @@ def test_same_seed_is_byte_identical(tmp_path: Path) -> None:
 
 def test_committed_fixtures_match_generator(tmp_path: Path) -> None:
     write_fixtures(tmp_path, seed=0)
-    assert _tree(tmp_path) == _tree(COMMITTED), (
-        "regenerate with: uv run python -m textstyle_core.fixtures"
-    )
+    generated = _tree(tmp_path)
+    # Hand-written fixtures (bench_demo/, agent_golden.json) share the folder; only the
+    # generator's own files must match it byte for byte.
+    committed = {k: v for k, v in _tree(COMMITTED).items() if k in generated}
+    assert generated.keys() <= _tree(COMMITTED).keys()
+    assert generated == committed, "regenerate with: uv run python -m textstyle_core.fixtures"
 
 
 def test_different_seed_differs() -> None:

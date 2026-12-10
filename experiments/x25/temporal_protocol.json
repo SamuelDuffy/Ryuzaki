@@ -1,0 +1,19 @@
+{
+  "id": "X25c-v1",
+  "comparators": {
+    "luar": {"role": "baseline", "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c", "episode_policy": "split16-meannorm-v1", "max_tokens_per_document": 32},
+    "x23": {"role": "primary candidate", "checkpoint": "data/derived/x23/x23_architecture_ablation-ea69d847.pkl", "sha256": "cafa0b68120fd0dd1f577ef0d32ae7621e3a804205d563d502e3ad085c319875", "plda": "data/derived/x23/plda-v1.pkl", "plda_sha256": "06d198d055d479b012c385dbb024c03898353339c4a0ea245e22d6047d65d8e6"},
+    "x25": {"role": "secondary candidate", "checkpoint": "data/derived/x25/x25b_expanded_screen-60a669b5.pkl", "sha256": "343bc043fe45d492ef51f223778d754ae5726679cfa1cdc648b25f8ddb472bfc", "selection": "genre_interaction/distribution/0.1", "route": "forum"}
+  },
+  "encoders": {
+    "style": {"revision": "b7df5f0b0480773c097ba3121d83ca32b71015ca", "max_tokens": 128, "input": "message"},
+    "modern": {"revision": "171ec8a0285f8ae6b49ccfe1501920315458f3fa", "max_tokens": 512, "input": "triple-newline joined collection"},
+    "multi": {"revision": "b0147bbf450424fe72c8525fcc02e2e39e3a4024", "max_tokens": 128, "input": "message"}
+  },
+  "pooling": "Frozen original encoders use float32 and attention-masked mean including special tokens followed by L2 normalization. LUAR retains the native project episode encoder, one window per collection, and baseline cosine. Model scores and probabilities are uncalibrated ranking/support scores.",
+  "calibration": {"source": "artifacts/runs/x25_forum_calibration-da0adbe4", "audit_summary_sha256": "ca02eb1fb54bd6aef995413b5b75a9889f45f13b715c7d369350bb9ebe704960", "dates": ["2018-04-01", "2018-07-01"], "rule": "Use only the same-topic Q2 negatives for each model and each size. At most floor(n_negative/20) false positives. Pick the next float64 after the highest forbidden negative score with inclusive score >= threshold, excluding all cutoff ties. Freeze every threshold before reading Q3 text."},
+  "confirmation": {"dates": ["2018-07-01", "2018-10-01"], "membership": "Frozen metadata list with at least 40 distinct utterance IDs and accounts absent in any Q1 or Q2 source metadata and all original project Q1 split accounts.", "dedupe": "Use the fixed Q2 cross-development duplicate method with both X23 development and all clean Q2 messages as the reference. Then use the same dataset audit and pair sampler as Q2. Confirm author/account separation. A person linking multiple Reddit accounts is unobservable.", "scope": "Same-corpus future-quarter and author transfer. Local research only, possible pretraining overlap, original project sealed TEST unused."},
+  "pair_cells": {"primary": [25, 5], "secondary": [[10, 5], [25, 25]]},
+  "pair_strata": ["positive_same_topic", "positive_cross_topic", "negative_same_topic"],
+  "metrics": {"oracle_fpr": 0.05, "primary_comparison_ci": 0.975, "descriptive_ci": 0.95, "resamples": 2000, "seed": 2503, "rate_metric": "Use all prespecified positives and also report same-topic and cross-topic separately against the common cell's negatives. Preserve repository minimum count rules. At the frozen Q2 thresholds report confusion counts and author-grouped 95% intervals for actual TPR and FPR; no population-FPR guarantee.", "comparison": "Paired author-grouped oracle TPR differences versus LUAR use 97.5% intervals for the two primary all-positive 25/5 comparisons. Positives-stratified and secondary-size comparisons are descriptive. No post-hoc threshold, sampling, or routing changes."}
+}

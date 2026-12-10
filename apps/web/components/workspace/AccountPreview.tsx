@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { errorText, type ApiClient, type ViewRecord } from "@/lib/api/client";
+import { api, errorText, type ViewRecord } from "@/lib/api/client";
 import type { AccountSample, SampleMessage } from "@/lib/api/types";
-import type { CaseFile } from "@/lib/demo/caseWorkspace";
+import type { CaseFile } from "@/lib/caseWorkspace";
 import s from "./workspace.module.css";
 import p from "./AgentPanel.module.css";
 import a from "./AccountPreview.module.css";
@@ -35,12 +35,10 @@ function shownText(x: AccountSample): string {
 export function AccountPreview({
   file,
   upload,
-  client,
   record,
 }: {
   file: CaseFile;
   upload: File | undefined;
-  client: ApiClient;
   /** The file of a saved case: showing messages is then recorded in its history. */
   record?: ViewRecord;
 }) {
@@ -64,7 +62,7 @@ export function AccountPreview({
     setLoading(true);
     setError("");
     try {
-      setSample(await client.accountSample(upload, account, 5, record));
+      setSample(await api.accountSample(upload, account, 5, record));
     } catch (e) {
       setError(errorText(e, "The messages could not be read. Is the Ryuzaki service running?"));
     } finally {
@@ -85,8 +83,8 @@ export function AccountPreview({
   );
 
   return (
-    <div className={a.box}>
-      <h3 className={s.h3}>Check an account</h3>
+    <details className={`${a.box} ${s.more}`}>
+      <summary className={s.h3}>Check an account</summary>
       <p className={s.legend}>
         Reading messages can sway your view of the writing. Look only to confirm you have the right
         person.
@@ -122,7 +120,8 @@ export function AccountPreview({
           aria-busy={loading}
           onClick={sample ? hide : show}
         >
-          {loading ? "Reading…" : sample ? "Hide messages" : "Show messages"}
+          {loading && "Reading…"}
+          {!loading && (sample ? "Hide messages" : "Show messages")}
         </button>
       </div>
       {!upload && <p className={p.hint}>Demo files have no messages to show.</p>}
@@ -142,7 +141,7 @@ export function AccountPreview({
             <ol className={a.list} aria-label={`First messages from ${account}`}>
               {sample.first.map(item)}
             </ol>
-            {sample.last.length > 0 && (
+            {sample.last[0] && (
               <>
                 {sample.last[0].position > sample.first.length + 1 && (
                   <p className={a.gap}>
@@ -160,6 +159,6 @@ export function AccountPreview({
           </div>
         )}
       </div>
-    </div>
+    </details>
   );
 }

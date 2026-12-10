@@ -70,7 +70,7 @@ test("cases: save the workspace, choices follow, then delete the case", async ({
     if (r.method === "DELETE" && r.path === `/v1/cases/${CASE_ID}`) return ok(undefined, 204);
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   const bar = page.getByRole("region", { name: "Saved case" });
   await expect(bar.getByText("Not saved. Added files are read but not kept.")).toBeVisible();
 
@@ -128,7 +128,7 @@ test("cases: open a saved case restores its files and choices", async ({ page })
       return route.fulfill({ status: 200, contentType: "application/octet-stream", body: "synthetic bytes" });
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   const bar = page.getByRole("region", { name: "Saved case" });
   await bar.getByLabel("Saved cases").selectOption({ label: "Synthetic inquiry (1 file)" });
   await bar.getByRole("button", { name: "Open" }).click();
@@ -143,6 +143,27 @@ test("cases: open a saved case restores its files and choices", async ({ page })
 
 test("cases: without the service the bar says saving needs it", async ({ page }) => {
   await page.route("**/v1/**", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/workspace");
   await expect(page.getByText("Saving a case needs the Ryuzaki service running on this computer.")).toBeVisible();
+});
+
+test("cases: a saved case with no files opens without a file panel, and nothing breaks", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const saved = caseBody({ name: "Empty inquiry" });
+  await mockApi(page, (r, ok) => {
+    if (r.method === "GET" && r.path === "/v1/cases") return ok({ cases: [{ ...saved, files: undefined, choices: undefined, notes: undefined }] });
+    if (r.method === "GET" && r.path === `/v1/cases/${CASE_ID}`) return ok(saved);
+    return undefined;
+  });
+  await page.goto("/workspace");
+  const bar = page.getByRole("region", { name: "Saved case" });
+  await bar.getByLabel("Saved cases").selectOption({ label: "Empty inquiry (0 files)" });
+  await bar.getByRole("button", { name: "Open" }).click();
+  await expect(bar.getByText("Opened “Empty inquiry”.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Empty inquiry");
+  await expect(page.getByText("No files match these filters.")).toBeVisible();
+  await expect(page.locator("#file-detail")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add files" })).toBeEnabled();
+  expect(errors).toEqual([]);
 });

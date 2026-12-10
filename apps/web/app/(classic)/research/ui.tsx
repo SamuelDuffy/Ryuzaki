@@ -30,7 +30,7 @@ export function Source({ paths }: { paths: string[] }) {
 /** A metric record's value, or "unavailable" with the file's own reason in the tooltip. */
 export function MetricValue({ r, src, digits = 3 }: { r: MetricRecord | undefined; src: string; digits?: number }) {
   if (!isAvailable(r)) {
-    const why = r ? (r.warnings.length ? r.warnings.join("; ") : r.result_status) : "no record";
+    const why = r ? r.warnings.join("; ") || r.result_status : "no record";
     return <Num text="unavailable" source={`${src} (${why})`} />;
   }
   return <Num text={fmt(r.value, digits)} source={src} />;

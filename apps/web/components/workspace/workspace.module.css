@@ -54,7 +54,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 24px;
-  padding: 16px 40px;
+  padding: 12px 40px;
+  border-top: 1px solid #2a3a56;
   background: var(--bar);
   color: var(--bar-ink);
 }
@@ -396,3 +397,9 @@
   .dot_todo { border-color: CanvasText; }
   .exhibit { border: 1px solid CanvasText; }
 }
+/* Folded detail (sleeker main screen, 2026-12-06): one click away, not always on screen. */
+.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.more > summary:hover { color: var(--ink, inherit); }
+.more[open] > summary { margin-bottom: 4px; }
+.more p { margin: 4px 0 0; }
+.more > summary.h3 { font-size: 16px; font-weight: 700; color: inherit; }

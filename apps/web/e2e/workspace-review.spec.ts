@@ -62,7 +62,7 @@ test("review: warnings appear under the proposal, structure only is sent, and Ap
     if (r.path === "/v1/plan-review") return json(route, review([SAME_FILE]));
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   const box = page.getByLabel("Describe the question in your own words");
   await box.fill("is k_osei the same writer as wrenfield?");
   await box.press("Enter");
@@ -126,7 +126,7 @@ test("review: assistant-worded warnings are labelled; Edit reviews the edited pa
     }
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   const box = page.getByLabel("Describe the question in your own words");
   await box.fill("compare k_osei and wrenfield");
   await box.press("Enter");
@@ -146,7 +146,7 @@ test("review: a pair chosen by hand shows warnings in the checks without blockin
     if (r.path === "/v1/plan-review") return json(route, review([SAME_FILE, TIME_GAP]));
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   const question = page.locator("section[aria-labelledby='q-title']");
@@ -166,7 +166,7 @@ test("review: a pair chosen by hand shows warnings in the checks without blockin
 
 test("review: service off says the checks didn't run and changes nothing", async ({ page }) => {
   await mockApi(page);
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
@@ -184,7 +184,7 @@ test("review: while the checks run the question says so", async ({ page }) => {
     if (r.path === "/v1/plan-review") return held.then(() => json(route, review([])));
     return undefined;
   });
-  await page.goto("/");
+  await page.goto("/workspace");
   await page.getByRole("button", { name: "Use wrenfield as known writing" }).click();
   await page.getByRole("button", { name: "Use k_osei as questioned writing" }).click();
   const question = page.locator("section[aria-labelledby='q-title']");
@@ -246,7 +246,7 @@ test("review: on a saved case the review carries the case id, dates and cleaning
     if (r.path === "/v1/plan-review") return json(route, review([TIME_GAP]));
     return undefined;
   });
-  await page.goto(`/?case=${CASE_ID}`);
+  await page.goto(`/workspace?case=${CASE_ID}`);
   await expect(page.getByText("Opened “Synthetic review case”.")).toBeVisible();
   await expect(page.locator("section[aria-labelledby='q-title']").getByTestId("review-warning")).toContainText("27 months");
 

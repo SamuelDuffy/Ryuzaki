@@ -1,0 +1,451 @@
+{
+ "luar128_minus_reference": {
+  "luar": {
+   "fixed_fpr": {
+    "ci_lower": -0.028676423016704835,
+    "ci_upper": 0.05791637566381594,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in FPR at fixed threshold",
+    "metric_id": "fpr_at_threshold__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: fixed_threshold_decision | B: fixed_threshold_decision",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "own frozen Q2 threshold; threshold=0.5",
+    "value": 0.01090909090909091,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fixed_tpr": {
+    "ci_lower": 0.04790379347687608,
+    "ci_upper": 0.1511693232296839,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in TPR at fixed threshold",
+    "metric_id": "tpr_at_threshold__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: fixed_threshold_decision | B: fixed_threshold_decision",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "own frozen Q2 threshold; threshold=0.5",
+    "value": 0.0949720670391061,
+    "warnings": []
+   },
+   "oracle_tpr": {
+    "ci_lower": -0.011564994494907777,
+    "ci_upper": 0.3351295097132285,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.05027932960893855,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   }
+  },
+  "x23": {
+   "fixed_fpr": {
+    "ci_lower": -0.031393884608097014,
+    "ci_upper": 0.08302279874213839,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "lower_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in FPR at fixed threshold",
+    "metric_id": "fpr_at_threshold__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: fixed_threshold_decision | B: fixed_threshold_decision",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "own frozen Q2 threshold; threshold=0.5",
+    "value": 0.01818181818181818,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "fixed_tpr": {
+    "ci_lower": -0.01724137931034475,
+    "ci_upper": 0.06451850094876667,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in TPR at fixed threshold",
+    "metric_id": "tpr_at_threshold__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: fixed_threshold_decision | B: fixed_threshold_decision",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "own frozen Q2 threshold; threshold=0.5",
+    "value": 0.022346368715083775,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "oracle_tpr": {
+    "ci_lower": -0.08990651806209976,
+    "ci_upper": 0.11303219714704893,
+    "defined_at": "textstyle_eval.metrics.bootstrap.paired_bootstrap",
+    "denominator": null,
+    "direction": "higher_is_better",
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.975; B=2000; valid=2000; seed=2503",
+    "human_title": "Difference A - B in TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": null,
+    "result_status": "ok",
+    "score_semantics": "A: uncalibrated_similarity | B: uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.0,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   }
+  }
+ },
+ "n_authors": 275,
+ "n_negative": 275,
+ "n_positive": 179,
+ "point_estimates": {
+  "luar": {
+   "at_frozen_q2_threshold": {
+    "counts": {
+     "fn": 29,
+     "fp": 11,
+     "tn": 264,
+     "tp": 150
+    },
+    "fpr": {
+     "ci_lower": 0.006895959236876408,
+     "ci_upper": 0.08800125786163521,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 275.0,
+     "direction": "lower_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "FPR at fixed threshold",
+     "metric_id": "fpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 11.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.7919505834579469",
+     "value": 0.04,
+     "warnings": []
+    },
+    "tpr": {
+     "ci_lower": 0.7828509316770186,
+     "ci_upper": 0.8870215197105312,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 179.0,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "TPR at fixed threshold",
+     "metric_id": "tpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 150.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.7919505834579469",
+     "value": 0.8379888268156425,
+     "warnings": []
+    }
+   },
+   "oracle": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 179.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": 158.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.88268156424581,
+    "warnings": [
+     "achieved_fpr=0.0472727 (fp=13, n_neg=275)"
+    ]
+   }
+  },
+  "luar128": {
+   "at_frozen_q2_threshold": {
+    "counts": {
+     "fn": 12,
+     "fp": 14,
+     "tn": 261,
+     "tp": 167
+    },
+    "fpr": {
+     "ci_lower": 0.011443972883673248,
+     "ci_upper": 0.10887475745816151,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 275.0,
+     "direction": "lower_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "FPR at fixed threshold",
+     "metric_id": "fpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 14.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.7648646831512452",
+     "value": 0.05090909090909091,
+     "warnings": []
+    },
+    "tpr": {
+     "ci_lower": 0.8934888715345568,
+     "ci_upper": 0.9662968426338585,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 179.0,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "TPR at fixed threshold",
+     "metric_id": "tpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 167.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.7648646831512452",
+     "value": 0.9329608938547486,
+     "warnings": []
+    }
+   },
+   "oracle": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 179.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": 167.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9329608938547486,
+    "warnings": [
+     "achieved_fpr=0.0472727 (fp=13, n_neg=275)"
+    ]
+   }
+  },
+  "x23": {
+   "at_frozen_q2_threshold": {
+    "counts": {
+     "fn": 16,
+     "fp": 9,
+     "tn": 266,
+     "tp": 163
+    },
+    "fpr": {
+     "ci_lower": 0.0038164310800220596,
+     "ci_upper": 0.07481215583346194,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 275.0,
+     "direction": "lower_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "FPR at fixed threshold",
+     "metric_id": "fpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 9.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.5006221225181801",
+     "value": 0.03272727272727273,
+     "warnings": []
+    },
+    "tpr": {
+     "ci_lower": 0.8673395658841571,
+     "ci_upper": 0.9497206703910615,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 179.0,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "TPR at fixed threshold",
+     "metric_id": "tpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 163.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.5006221225181801",
+     "value": 0.9106145251396648,
+     "warnings": []
+    }
+   },
+   "oracle": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 179.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": 167.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9329608938547486,
+    "warnings": [
+     "achieved_fpr=0.0472727 (fp=13, n_neg=275)"
+    ]
+   }
+  },
+  "x25": {
+   "at_frozen_q2_threshold": {
+    "counts": {
+     "fn": 12,
+     "fp": 9,
+     "tn": 266,
+     "tp": 167
+    },
+    "fpr": {
+     "ci_lower": 0.00401566265060241,
+     "ci_upper": 0.07394692227438704,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 275.0,
+     "direction": "lower_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "FPR at fixed threshold",
+     "metric_id": "fpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 9.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.5169619520341517",
+     "value": 0.03272727272727273,
+     "warnings": []
+    },
+    "tpr": {
+     "ci_lower": 0.8950203547542891,
+     "ci_upper": 0.9664851024208566,
+     "defined_at": "textstyle_eval.metrics.threshold.confusion_at_threshold@w1e-1",
+     "denominator": 179.0,
+     "direction": "higher_is_better",
+     "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=2000; valid=2000; seed=2503",
+     "human_title": "TPR at fixed threshold",
+     "metric_id": "tpr_at_threshold",
+     "n_authors": 275,
+     "n_pairs": 454,
+     "numerator": 167.0,
+     "result_status": "ok",
+     "score_semantics": "uncalibrated_similarity",
+     "slice": "all",
+     "source_artifact_hash": null,
+     "statistical_unit": "pair",
+     "threshold_source": "own frozen Q2 25/5 threshold; threshold=0.5169619520341517",
+     "value": 0.9329608938547486,
+     "warnings": []
+    }
+   },
+   "oracle": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "defined_at": "textstyle_eval.metrics.ranking.tpr_at_fpr@w1e-1",
+    "denominator": 179.0,
+    "direction": "higher_is_better",
+    "estimation_method": null,
+    "human_title": "TPR at FPR <= 0.05",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 275,
+    "n_pairs": 454,
+    "numerator": 172.0,
+    "result_status": "ok",
+    "score_semantics": "uncalibrated_similarity",
+    "slice": "all",
+    "source_artifact_hash": null,
+    "statistical_unit": "pair",
+    "threshold_source": "oracle: operating point read off this pair set's own ROC curve (not a deployable threshold; use select_threshold_at_fpr on validation + confusion_at_threshold on test)",
+    "value": 0.9608938547486033,
+    "warnings": [
+     "achieved_fpr=0.0472727 (fp=13, n_neg=275)"
+    ]
+   }
+  }
+ },
+ "protocol_sha256": "a6ca1ed332d9e6ee963ff134adb29fc9de364cd2e90ca26000ad6effc36cc159",
+ "status": "Retrospective exploratory input-budget control on the already scored Q2 and Q3 primary cell."
+}

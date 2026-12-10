@@ -1,0 +1,80 @@
+{
+ "freeze_sha256": "37dbe76af0a7b721f08b5cc6959012377dbf5d1011defb88c67da7a6705c0a97",
+ "frozen_at": "2026-12-07T01:51:21.821407+00:00",
+ "pair_manifest_sha256": "67e666e2ea7a2ff84bcee3fcbdc76ae86bdead76a9e3adc1d8a3b4f8e67c14fd",
+ "protocol_sha256": "75f8dfd6b9a87c640eba17b782f3ca34a40b8cb63bc2155b814a196e70b231bf",
+ "thresholds": {
+  "luar128": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.8212894797325134,
+   "n_negatives": 722,
+   "threshold": 0.8212894797325135
+  },
+  "luar32": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.8517863750457764,
+   "n_negatives": 722,
+   "threshold": 0.8517863750457765
+  },
+  "modern4096": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.8047272562980652,
+   "n_negatives": 722,
+   "threshold": 0.8047272562980653
+  },
+  "multilingual512": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.8779862523078918,
+   "n_negatives": 722,
+   "threshold": 0.877986252307892
+  },
+  "star512": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.937439501285553,
+   "n_negatives": 722,
+   "threshold": 0.9374395012855531
+  },
+  "star_mean512": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.9564185738563538,
+   "n_negatives": 722,
+   "threshold": 0.9564185738563539
+  },
+  "style128": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.972376397502708,
+   "n_negatives": 722,
+   "threshold": 0.9723763975027081
+  },
+  "x23": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.9147283745426508,
+   "n_negatives": 722,
+   "threshold": 0.9147283745426509
+  },
+  "x26": {
+   "allowed_false_positives": 36,
+   "empirical_fpr": 0.04986149584487535,
+   "false_positives": 36,
+   "highest_forbidden_score": 0.8025412680113644,
+   "n_negatives": 722,
+   "threshold": 0.8025412680113645
+  }
+ }
+}

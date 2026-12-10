@@ -36,7 +36,12 @@ line-length = 100
 extend-exclude = ["apps/web", ".claude"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# C90/PLR09xx cap branching and size; ARG/ERA/PIE/RET catch dead parameters, commented-out code
+# and redundant returns. Existing offenders carry `# noqa` as recorded debt: fix, don't add.
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "C90", "PLR0912", "PLR0915", "ARG", "ERA", "PIE", "RET"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
 
 [tool.mypy]
 python_version = "3.11"
@@ -45,7 +50,12 @@ warn_unused_configs = true
 files = ["packages", "apps/api", "tests", "infrastructure", "scripts"]
 
 [[tool.mypy.overrides]]
-module = ["textstyle_core", "textstyle_core.*"]
+# CI installs no model stack; torch is only imported lazily by model code and scripts.
+module = ["torch", "torch.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["textstyle_core.*", "textstyle_api.*", "textstyle_eval.*", "textstyle_workers.*"]
 strict = true
 
 [tool.pytest.ini_options]
@@ -54,6 +64,10 @@ addopts = "-ra --strict-markers --import-mode=importlib"
 markers = ["slow: loads real models or data; excluded from make check"]
 
 [tool.ruff.lint.per-file-ignores]
+# Research scripts and tests: one-off drivers whose code backs recorded runs; shape rules off.
+"scripts/**" = ["C90", "PLR0912", "PLR0915", "ARG", "ERA", "RET"]
+"tests/**" = ["C90", "PLR0912", "PLR0915", "ARG", "ERA", "RET"]
+"experiments/**" = ["C90", "PLR0912", "PLR0915", "ARG", "ERA", "RET"]
 # Markdown table embedded as a string.
 "packages/core/textstyle_core/fixtures/generator.py" = ["E501"]
 # A8 held-out set: one request string per line, kept verbatim for review.

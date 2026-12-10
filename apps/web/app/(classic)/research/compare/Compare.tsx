@@ -152,7 +152,7 @@ function RunPair({ a, b }: { a: string; b: string }) {
           ? research.runFile<MetricsFile>(id, "metrics.json")
           : Promise.resolve(null);
       const metrics = (await Promise.all([load(a), load(b)])) as [MetricsFile | null, MetricsFile | null];
-      const related = cmps.comparisons.filter((c) => (c.run_ids ?? []).some((r) => r === a || r === b));
+      const related = cmps.comparisons.filter((c) => c.run_ids.some((r) => r === a || r === b));
       return { compat, metrics, related };
     })()
       .then((d) => live && setData(d))
@@ -261,7 +261,7 @@ function RunPair({ a, b }: { a: string; b: string }) {
             {data.related.map((c) => (
               <li key={c.comparison_id}>
                 <Link href={`/research/compare?cmp=${encodeURIComponent(c.comparison_id)}`}>{c.comparison_id}</Link>{" "}
-                <span className="hint">({(c.run_ids ?? []).join(", ")})</span>
+                <span className="hint">({c.run_ids.join(", ")})</span>
               </li>
             ))}
           </ul>
@@ -282,13 +282,8 @@ export function Compare() {
         <Link href="/research">← Run registry</Link>
       </p>
       <h1>Compare</h1>
-      {cmp ? (
-        <PairedComparison id={cmp} />
-      ) : a && b ? (
-        <RunPair a={a} b={b} />
-      ) : (
-        <p>Tick two runs in the registry, or open a paired comparison.</p>
-      )}
+      {cmp && <PairedComparison id={cmp} />}
+      {!cmp && (a && b ? <RunPair a={a} b={b} /> : <p>Tick two runs in the registry, or open a paired comparison.</p>)}
     </>
   );
 }

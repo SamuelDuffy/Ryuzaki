@@ -2,7 +2,7 @@
 // Both use only what the API returns for a saved case: ids, hashes, counts, times and the
 // examiner's own choices. Never message text.
 import type { CaseEvent, CaseResponse } from "./api/types";
-import type { WsRules } from "./demo/caseWorkspace";
+import type { WsRules } from "./caseWorkspace";
 import { BASIS_TEXT } from "./aliases";
 import { DECISION_DISPLAY } from "./semantics";
 
@@ -21,7 +21,12 @@ type PooledRefs = CaseEvent["pooled_known"];
 function pooledText(side: string, refs: PooledRefs): string {
   if (!refs?.length) return "";
   const where = refs.map((r) => r.file_id ?? "an exhibit").join(", ");
-  return `. ${side[0].toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
+  return `. ${side.charAt(0).toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
+}
+
+function noteLength(n: number | null | undefined): string {
+  if (n == null) return "";
+  return n === 0 ? ", now empty" : `, ${plural(n, "character")}`;
 }
 
 const PROPOSED: Record<string, string> = {
@@ -109,7 +114,7 @@ export function describeEvent(e: CaseEvent): string {
         : "Case saved";
     case "case_file_added":
       return `Added ${e.file_id ?? "a file"}${e.format ? ` (${e.format}` : ""}${
-        e.format && e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")})` : e.format ? ")" : ""
+        e.format ? `${e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")}` : ""})` : ""
       }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}${
         e.mapping && e.mapping_proposal ? `. ${proposalShown(e.mapping_proposal, e.mapping)}` : ""
       }`;
@@ -124,7 +129,7 @@ export function describeEvent(e: CaseEvent): string {
     case "note_saved": {
       // Revision and length only: the notes' text is kept with the case, not in the trail.
       const which = e.note_revision != null ? ` (save ${e.note_revision.toLocaleString("en-GB")})` : "";
-      const len = e.note_length == null ? "" : e.note_length === 0 ? ", now empty" : `, ${plural(e.note_length, "character")}`;
+      const len = noteLength(e.note_length);
       return `You saved the case notes${which}${len}`;
     }
     case "plan_proposed":
@@ -198,7 +203,6 @@ export function comparisonSetup(
   c: CaseResponse,
   rules: WsRules,
   jobId: string | null,
-  exportedAt: Date,
   /** The latest comparison's `comparison_started` event: which linked accounts it pooled. */
   started?: CaseEvent | null,
 ) {
@@ -208,7 +212,7 @@ export function comparisonSetup(
   return {
     kind: SETUP_KIND,
     version: 1,
-    exported_at: exportedAt.toISOString(),
+    exported_at: new Date().toISOString(),
     case_id: c.case_id,
     exhibits: c.files.map((f) => ({
       file_id: f.file_id,

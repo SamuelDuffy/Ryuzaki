@@ -1,0 +1,12 @@
+{
+  "frozen_at": "2026-12-06T20:02:13.090728+00:00",
+  "inputs_sha256": {
+    "/Users/samduffy/Ryuzaki/experiments/x25/luar_context_protocol.json": "a6ca1ed332d9e6ee963ff134adb29fc9de364cd2e90ca26000ad6effc36cc159",
+    "data/derived/x25/temporal/q2.json.gz": "e7afa657818ce7591b0b6c7b13431d493175312f8312fa64ea64158763bfd695",
+    "artifacts/runs/x25c_q2_thresholds-12fcbd77/predictions.parquet": "78dd4eb1d8baaa7e05ddb8a1633d2e2dda6777ba30263343c1acd6637bdfdb47",
+    "data/derived/x25/temporal/q3.json.gz": "748e5d2702ff1238d6fe6ba4c2bc50f0d5311c13e290f0634f281262b428bb42",
+    "artifacts/runs/x25c_q3_confirmation-12fcbd77/predictions.parquet": "c05849ad43f4233be49ad68c402549a5dda51f75b18577086c592f3442096301",
+    "artifacts/runs/x25c_q2_thresholds-12fcbd77/thresholds.json": "e2b0e5a7b1f9bf6ce8e990494eaa0cedfe10ae2dfb455cdc831c3fa4af06c11c"
+  },
+  "encoder_weight_sha256": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b"
+}

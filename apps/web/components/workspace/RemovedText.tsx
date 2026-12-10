@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { errorText, type ApiClient, type ViewRecord } from "@/lib/api/client";
+import { api, errorText, type ViewRecord } from "@/lib/api/client";
 import type { RemovedExample, RemovedGroup, RemovedSample } from "@/lib/api/types";
 import { when } from "./AccountPreview";
 import s from "./workspace.module.css";
@@ -24,6 +24,17 @@ const who = (c: ChosenAccount) => `${c.account} (${ROLE_TEXT[c.role]})`;
 /** One fetched result: the whole file (account null) or one chosen account. */
 type Part = { account: ChosenAccount | null; sample: RemovedSample };
 
+function scopeText(scoped: boolean, nAccounts: number): string {
+  if (!scoped) return "this file";
+  return nAccounts === 1 ? "this account" : "these accounts";
+}
+
+/** How many of a reason's removed messages are shown. */
+function shownOf(n: number, count: number): string {
+  if (n !== count) return `${n} of ${count.toLocaleString("en-GB")}, spread across the file.`;
+  return count === 1 ? "The only one." : `All ${count.toLocaleString("en-GB")}.`;
+}
+
 function countText(g: RemovedGroup): string {
   if (g.scope === "part") return `cut from ${plural(g.count, "message", "messages")}`;
   if (g.scope === "item") return plural(g.count, "line or item", "lines or items");
@@ -41,14 +52,12 @@ function countText(g: RemovedGroup): string {
 export function RemovedText({
   open,
   upload,
-  client,
   record,
   accounts,
   onClose,
 }: {
   open: boolean;
   upload: File | undefined;
-  client: ApiClient;
   /** The file of a saved case: opening this section is then recorded in its history. */
   record?: ViewRecord;
   /** The chosen questioned/known accounts that are in this file (questioned first). */
@@ -58,20 +67,18 @@ export function RemovedText({
   // Nothing is rendered while closed, so the detail's spacing is unchanged until it is opened.
   return open ? (
     <div id={REMOVED_TEXT_ID}>
-      <Review upload={upload} client={client} record={record} accounts={accounts} onClose={onClose} />
+      <Review upload={upload} record={record} accounts={accounts} onClose={onClose} />
     </div>
   ) : null;
 }
 
 function Review({
   upload,
-  client,
   record,
   accounts,
   onClose,
 }: {
   upload: File | undefined;
-  client: ApiClient;
   record: ViewRecord | undefined;
   accounts: ChosenAccount[];
   onClose: () => void;
@@ -104,7 +111,7 @@ function Review({
       : [null];
     Promise.all(
       asked.map((c) =>
-        client
+        api
           .removedSample(upload, { n: 3, spread: true, ...(c ? { speaker: c.account } : {}) }, rec)
           .then((sample): Part => ({ account: c, sample })),
       ),
@@ -114,7 +121,7 @@ function Review({
     return () => {
       live = false;
     };
-  }, [upload, client, caseId, fileId, scopeKey]);
+  }, [upload, caseId, fileId, scopeKey]);
 
   const loading = !!upload && !parts && !error;
   const nKinds = parts ? parts.reduce((n, x) => n + x.sample.groups.length, 0) : 0;
@@ -163,11 +170,7 @@ function Review({
               {isShown && (
                 <div className={a.sample}>
                   <p className={p.hint}>
-                    {g.examples.length === g.count
-                      ? g.count === 1
-                        ? "The only one."
-                        : `All ${g.count.toLocaleString("en-GB")}.`
-                      : `${g.examples.length} of ${g.count.toLocaleString("en-GB")}, spread across the file.`}
+                    {shownOf(g.examples.length, g.count)}
                   </p>
                   <ol className={a.list} aria-label={`Examples: ${g.label}`}>
                     {g.examples.map(example)}
@@ -196,13 +199,14 @@ function Review({
         <p className={p.hint}>
           {scoped ? `Showing: ${accounts.map(who).join(" and ")}. ` : "Showing: the whole file. "}
           <button type="button" className={s.inlineAction} onClick={() => setWholeFile(scoped)}>
-            {scoped ? "Whole file" : accounts.length === 1 ? "Chosen account only" : "Chosen accounts only"}
+            {scoped ? "Whole file" : `Chosen account${accounts.length === 1 ? "" : "s"} only`}
           </button>
         </p>
       )}
       {upload && (
         <p className={p.hint} role="status">
-          {loading ? "Reading…" : parts ? `Loaded: ${plural(nKinds, "kind", "kinds")} of removed text` : ""}
+          {loading && "Reading…"}
+          {!loading && parts && `Loaded: ${plural(nKinds, "kind", "kinds")} of removed text`}
         </p>
       )}
       {error && (
@@ -219,7 +223,7 @@ function Review({
           ) : (
             <>
               <p className={`${p.hint} ${r.intro}`}>
-                What Ryuzaki leaves out of {scoped ? (accounts.length === 1 ? "this account" : "these accounts") : "this file"}. Shown here only; not saved.
+                What Ryuzaki leaves out of {scopeText(scoped, accounts.length)}. Shown here only; not saved.
               </p>
               {parts.map((x, k) => (
                 <div key={x.account?.account ?? ""}>

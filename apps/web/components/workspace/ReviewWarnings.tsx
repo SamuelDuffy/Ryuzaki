@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ApiClient } from "@/lib/api/client";
+import { api } from "@/lib/api/client";
 import type { PlanReviewRequest, PlanReviewResponse } from "@/lib/api/types";
 import s from "./workspace.module.css";
 
@@ -21,7 +21,7 @@ export const REVIEW_NONE = "None of the fixed pre-compare checks fired. This is 
  * change a choice: they are shown next to the checks for the examiner to weigh. With a saved
  * case, each distinct review is recorded once in the case history (ids only).
  */
-export function usePlanReview(req: PlanReviewRequest | null, client: ApiClient): PlanReview {
+export function usePlanReview(req: PlanReviewRequest | null): PlanReview {
   const key = req ? JSON.stringify(req) : "";
   /** Requests already sent (so a pair is reviewed, and recorded, once). */
   const asked = useRef(new Set<string>());
@@ -31,7 +31,7 @@ export function usePlanReview(req: PlanReviewRequest | null, client: ApiClient):
   useEffect(() => {
     if (!key || asked.current.has(key)) return;
     asked.current.add(key);
-    client
+    api
       .planReview(JSON.parse(key) as PlanReviewRequest)
       .then((res) => {
         setDone((m) => ({ ...m, [key]: res }));
@@ -47,7 +47,7 @@ export function usePlanReview(req: PlanReviewRequest | null, client: ApiClient):
         asked.current.delete(key);
         setFailed((m) => ({ ...m, [key]: true }));
       });
-  }, [key, client]);
+  }, [key]);
 
   if (!key) return { review: null, state: "off" };
   if (done[key]) return { review: done[key], state: "done" };

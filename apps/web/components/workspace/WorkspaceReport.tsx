@@ -11,7 +11,7 @@ import type {
   ReportResponse,
   ValidatedRate,
 } from "@/lib/api/types";
-import { clientFor } from "@/lib/mode";
+import { api } from "@/lib/api/client";
 import { BASIS_TEXT } from "@/lib/aliases";
 import { DECISION_DISPLAY, SEMANTICS_LABEL, warningText } from "@/lib/semantics";
 import ws from "./workspace.module.css";
@@ -61,11 +61,11 @@ function MappingFacts({ side, file }: { side: string; file: EvidenceFile | undef
   );
 }
 
-const CASE_HREF = "/";
+const CASE_HREF = "/workspace";
 const UNAVAILABLE = "unavailable";
 
 /** Plain wording for the API's abstention reasons; unknown codes are shown as sent. */
-const REASON_TEXT: Record<string, string> = {
+export const REASON_TEXT: Record<string, string> = {
   insufficient_input: "One or both sides have too little usable writing.",
   insufficient_known_text: "The known side has fewer messages than the calibration needs.",
   insufficient_questioned_text: "The questioned side has fewer messages than the calibration needs.",
@@ -80,7 +80,7 @@ const REASON_TEXT: Record<string, string> = {
 };
 
 function reasonText(code: string): string {
-  return Object.prototype.hasOwnProperty.call(REASON_TEXT, code) ? REASON_TEXT[code] : code;
+  return Object.hasOwn(REASON_TEXT, code) ? (REASON_TEXT[code] ?? code) : code;
 }
 
 /** Notes the pipeline adds about the checks it ran on this comparison (scoring_wiring.py). */
@@ -101,13 +101,14 @@ function when(iso: string): string {
     : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** Strength wording on the ENFSI-style bands the classic report uses. */
-function strength(log10Lr: number): string {
-  const m = Math.abs(log10Lr);
-  return m < 1 ? "weak" : m < 2 ? "moderate" : m < 3 ? "moderately strong" : m < 4 ? "strong" : "very strong";
+/** ENFSI-style strength bands: |log10 LR| below 1, 2, 3, 4; "very strong" beyond. */
+export const STRENGTH_BANDS = ["weak", "moderate", "moderately strong", "strong"] as const;
+
+export function strength(log10Lr: number): string {
+  return STRENGTH_BANDS[Math.floor(Math.abs(log10Lr))] ?? "very strong";
 }
 
-function lrSentence(log10Lr: number): string {
+export function lrSentence(log10Lr: number): string {
   const ratio = Math.pow(10, Math.abs(log10Lr));
   const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1);
   return log10Lr >= 0
@@ -148,7 +149,7 @@ function ExhibitSide({
       <span className={ws.slotWhere}>
         {file
           ? `${file.n_messages_used.toLocaleString("en-GB")} messages used${
-              file.pooled_with?.length
+              file.pooled_with.length
                 ? ` (pooled with ${file.pooled_with.length} linked account${file.pooled_with.length === 1 ? "" : "s"})`
                 : ""
             }, ${file.format} file`
@@ -159,15 +160,17 @@ function ExhibitSide({
 }
 
 /** F6b: which sides were pooled from accounts the examiner linked ("Known", "Questioned"). */
-function pooledSides(ev: ReportResponse["evidence"]): string[] {
+function pooled(ev: ReportResponse["evidence"]) {
   return (
     [
       ["Known", ev?.file_a],
       ["Questioned", ev?.file_b],
     ] as const
-  )
-    .filter(([, f]) => (f?.pooled_with?.length ?? 0) > 0)
-    .map(([label]) => label);
+  ).flatMap(([label, f]) => (f?.pooled_with.length ? [{ label, f }] : []));
+}
+
+function pooledSides(ev: ReportResponse["evidence"]): string[] {
+  return pooled(ev).map((x) => x.label);
 }
 
 const POOLED_CALIBRATION =
@@ -175,32 +178,27 @@ const POOLED_CALIBRATION =
 
 /** F6b: a side pooled from accounts the examiner linked. Their assumption, stated as such. */
 function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
-  const sides = (
-    [
-      ["Known", ev?.file_a],
-      ["Questioned", ev?.file_b],
-    ] as const
-  ).filter(([, f]) => f && f.pooled_with && f.pooled_with.length > 0);
+  const sides = pooled(ev);
   if (!sides.length) return null;
   return (
     <div className={s.pooled} data-testid="ws-pooled">
-      {sides.map(([label, f]) => {
-        const pooled = f!.pooled_with ?? [];
-        const own = f!.n_messages_used - pooled.reduce((n, p) => n + p.n_messages_used, 0);
+      {sides.map(({ label, f }) => {
+        const pool = f.pooled_with;
+        const own = f.n_messages_used - pool.reduce((n, p) => n + p.n_messages_used, 0);
         return (
           <div key={label}>
             <p className={s.pooledHead}>
-              {label} writing pooled from {pooled.length + 1} accounts you linked as one person (your assumption)
+              {label} writing pooled from {pool.length + 1} accounts you linked as one person (your assumption)
             </p>
             <ul className={s.pooledList}>
               <li>
-                {f!.speaker}: {own.toLocaleString("en-GB")} messages (the chosen account)
+                {f.speaker}: {own.toLocaleString("en-GB")} messages (the chosen account)
               </li>
-              {pooled.map((p) => (
+              {pool.map((p) => (
                 <li key={`${p.sha256}-${p.speaker}`}>
                   {p.speaker}
                   {p.file_id ? ` in ${p.file_id}` : ""}: {p.n_messages_used.toLocaleString("en-GB")} messages, link basis:{" "}
-                  {p.link_basis ? (BASIS_TEXT[p.link_basis] ?? p.link_basis) : "not recorded"}
+                  {p.link_basis ? BASIS_TEXT[p.link_basis] : "not recorded"}
                   {p.n_duplicates_removed
                     ? `; ${p.n_duplicates_removed.toLocaleString("en-GB")} repeated message${p.n_duplicates_removed === 1 ? "" : "s"} removed`
                     : ""}
@@ -507,34 +505,34 @@ export function WorkspaceReport({
 
   // Poll the job like the classic compare flow (backoff to 8 s), then load the report.
   useEffect(() => {
-    const client = clientFor("live");
-    let cancelled = false;
-    (async () => {
+    const ac = new AbortController();
+    const stopped = () => ac.signal.aborted;
+    void (async () => {
       try {
-        let status = await client.getStatus(jobId);
-        if (cancelled) return;
+        let status = await api.getStatus(jobId);
+        if (stopped()) return;
         setState({ kind: "waiting", status });
         let delay = 500;
         while (!TERMINAL_STATES.has(status.status)) {
           await new Promise((r) => setTimeout(r, delay));
           delay = Math.min(delay * 2, 8000);
-          if (cancelled) return;
-          status = await client.getStatus(jobId);
-          if (cancelled) return;
+          if (stopped()) return;
+          status = await api.getStatus(jobId);
+          if (stopped()) return;
           setState({ kind: "waiting", status });
         }
         if (!REPORT_STATES.has(status.status)) {
           setState({ kind: "error", message: `The comparison ended without a report (status ${status.status}).` });
           return;
         }
-        const response = await client.getReport(jobId);
-        if (!cancelled) setState({ kind: "ready", status, response });
+        const response = await api.getReport(jobId);
+        if (!stopped()) setState({ kind: "ready", status, response });
       } catch (e) {
-        if (!cancelled) setState({ kind: "error", message: errorText(e, "Could not load the report.") });
+        if (!stopped()) setState({ kind: "error", message: errorText(e, "Could not load the report.") });
       }
     })();
     return () => {
-      cancelled = true;
+      ac.abort();
     };
   }, [jobId]);
 
@@ -546,7 +544,7 @@ export function WorkspaceReport({
     setDeleteError(null);
     setDeleting(true);
     try {
-      await clientFor("live").deleteComparison(jobId);
+      await api.deleteComparison(jobId);
       setState({ kind: "deleted" });
     } catch (e) {
       setDeleteError(errorText(e, "Delete failed. Please try again."));
@@ -646,7 +644,7 @@ export function WorkspaceReport({
                 .filter(([k]) => k !== "scorer")
                 .map(([k, v]) => (
                   <div key={k} className={s.factPair}>
-                    <dt>{k[0].toUpperCase() + k.slice(1)} version</dt>
+                    <dt>{k.charAt(0).toUpperCase() + k.slice(1)} version</dt>
                     <dd>{v}</dd>
                   </div>
                 ))}

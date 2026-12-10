@@ -1,0 +1,2704 @@
+{
+ "development_cross_fold_pairs_dropped": 1414,
+ "feature_sets": {
+  "centroid": [
+   "luar",
+   "style_centroid_cosine",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size"
+  ],
+  "distribution": [
+   "style_centroid_cosine",
+   "style_cross_message_cosine_mean",
+   "style_within_collection_cosine_sum",
+   "style_within_collection_cosine_absolute_difference",
+   "style_negative_centroid_squared_distance",
+   "style_negative_polynomial_kernel_mmd",
+   "style_negative_uncertainty_scaled_centroid_distance",
+   "style_negative_standard_deviation_squared_distance",
+   "style_cross_message_cosine_q10",
+   "style_cross_message_cosine_q50",
+   "style_cross_message_cosine_q90",
+   "style_matching_coverage_q10",
+   "style_matching_coverage_q50",
+   "style_matching_coverage_q90",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size",
+   "luar",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "multilingual_cross_message_cosine_mean",
+   "multilingual_within_collection_cosine_sum",
+   "multilingual_within_collection_cosine_absolute_difference",
+   "multilingual_negative_centroid_squared_distance",
+   "multilingual_negative_polynomial_kernel_mmd",
+   "multilingual_negative_uncertainty_scaled_centroid_distance",
+   "multilingual_negative_standard_deviation_squared_distance",
+   "multilingual_cross_message_cosine_q10",
+   "multilingual_cross_message_cosine_q50",
+   "multilingual_cross_message_cosine_q90",
+   "multilingual_matching_coverage_q10",
+   "multilingual_matching_coverage_q50",
+   "multilingual_matching_coverage_q90"
+  ],
+  "distribution_plda": [
+   "style_centroid_cosine",
+   "style_cross_message_cosine_mean",
+   "style_within_collection_cosine_sum",
+   "style_within_collection_cosine_absolute_difference",
+   "style_negative_centroid_squared_distance",
+   "style_negative_polynomial_kernel_mmd",
+   "style_negative_uncertainty_scaled_centroid_distance",
+   "style_negative_standard_deviation_squared_distance",
+   "style_cross_message_cosine_q10",
+   "style_cross_message_cosine_q50",
+   "style_cross_message_cosine_q90",
+   "style_matching_coverage_q10",
+   "style_matching_coverage_q50",
+   "style_matching_coverage_q90",
+   "style_log_min_collection_size",
+   "style_log_max_collection_size",
+   "luar",
+   "luar_times_style_centroid_cosine",
+   "modern",
+   "modern_times_luar",
+   "multilingual_centroid_cosine",
+   "multilingual_cross_message_cosine_mean",
+   "multilingual_within_collection_cosine_sum",
+   "multilingual_within_collection_cosine_absolute_difference",
+   "multilingual_negative_centroid_squared_distance",
+   "multilingual_negative_polynomial_kernel_mmd",
+   "multilingual_negative_uncertainty_scaled_centroid_distance",
+   "multilingual_negative_standard_deviation_squared_distance",
+   "multilingual_cross_message_cosine_q10",
+   "multilingual_cross_message_cosine_q50",
+   "multilingual_cross_message_cosine_q90",
+   "multilingual_matching_coverage_q10",
+   "multilingual_matching_coverage_q50",
+   "multilingual_matching_coverage_q90",
+   "plda"
+  ]
+ },
+ "fold_counts": [
+  {
+   "fit_authors": 224,
+   "fit_pairs": 1710,
+   "held_out_authors": 124,
+   "held_out_pairs": 917
+  },
+  {
+   "fit_authors": 232,
+   "fit_pairs": 1695,
+   "held_out_authors": 116,
+   "held_out_pairs": 932
+  },
+  {
+   "fit_authors": 240,
+   "fit_pairs": 1849,
+   "held_out_authors": 108,
+   "held_out_pairs": 778
+  }
+ ],
+ "fold_metrics": [
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 20,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 4,
+     "pairs": 24,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 7,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 15,
+     "status": "insufficient",
+     "tpr": null
+    }
+   }
+  },
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 12,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 6,
+     "pairs": 28,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9806122448979592,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9806122448979592,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9816326530612245,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9877551020408163,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9928571428571428,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9948979591836735,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.986734693877551,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9928571428571428,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9938775510204082,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9785714285714285,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9816326530612245,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": 0.9826530612244898,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9857142857142858,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9908163265306121,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": 0.9928571428571428,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.986734693877551,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9938775510204082,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9938775510204082,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": 0.9836734693877551,
+     "negatives": 14,
+     "pairs": 84,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 5,
+     "pairs": 23,
+     "status": "insufficient",
+     "tpr": null
+    }
+   }
+  },
+  {
+   "email": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 0,
+     "pairs": 8,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "forum": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 1,
+     "pairs": 21,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "irc": {
+    "genre_interaction/centroid/0.01": {
+     "auc": 0.9834368530020704,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": 0.9855072463768116,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": 0.9855072463768116,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": 0.9834368530020704,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": 0.9824016563146997,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": 0.9824016563146998,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": 0.9834368530020704,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": 0.9824016563146997,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": 0.9844720496894409,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": 0.9803312629399585,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": 0.9844720496894409,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": 0.9844720496894409,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": 0.9751552795031055,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": 0.9720496894409938,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": 0.9751552795031057,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": 0.9741200828157349,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": 0.9741200828157349,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": 0.9741200828157349,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": 0.9875776397515529,
+     "negatives": 14,
+     "pairs": 83,
+     "status": "insufficient",
+     "tpr": null
+    }
+   },
+   "sms": {
+    "genre_interaction/centroid/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/centroid/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "genre_interaction/distribution_plda/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/centroid/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.01": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/0.1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "global/distribution_plda/1": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    },
+    "luar": {
+     "auc": null,
+     "negatives": 2,
+     "pairs": 14,
+     "status": "insufficient",
+     "tpr": null
+    }
+   }
+  }
+ ],
+ "macro_routed_gains": {
+  "genre_interaction/centroid/0.01": 0.0,
+  "genre_interaction/centroid/0.1": 0.0,
+  "genre_interaction/centroid/1": 0.0,
+  "genre_interaction/distribution/0.01": 0.0,
+  "genre_interaction/distribution/0.1": 0.0,
+  "genre_interaction/distribution/1": 0.0,
+  "genre_interaction/distribution_plda/0.01": 0.0,
+  "genre_interaction/distribution_plda/0.1": 0.0,
+  "genre_interaction/distribution_plda/1": 0.0,
+  "global/centroid/0.01": 0.0,
+  "global/centroid/0.1": 0.0,
+  "global/centroid/1": 0.0,
+  "global/distribution/0.01": 0.0,
+  "global/distribution/0.1": 0.0,
+  "global/distribution/1": 0.0,
+  "global/distribution_plda/0.01": 0.0,
+  "global/distribution_plda/0.1": 0.0,
+  "global/distribution_plda/1": 0.0
+ },
+ "program_sha256": "d6aaabed4de8f5e6161de25f334c0ff778a441b0984ff2df060f369b08b07f20",
+ "protocol": {
+  "cv": {
+   "C": [
+    0.01,
+    0.1,
+    1.0
+   ],
+   "class_weight": "balanced",
+   "family": [
+    "global",
+    "genre_interaction"
+   ],
+   "features": [
+    "centroid",
+    "distribution",
+    "distribution_plda"
+   ],
+   "folds": 3,
+   "fpr": 0.05,
+   "maximum_fold_tpr_loss": 0.05,
+   "maximum_iterations": 2000,
+   "minimum_mean_tpr_gain": 0.01,
+   "minimum_valid_folds_per_genre": 2
+  },
+  "development": "Original X23 development authors only. Author folds are SHA256(X25-v1/genre/pseudonymous-author) modulo three. Use only pairs within the same inner author fold, excluding cross-fold pairs in both fitting and validation.",
+  "features": "Use only pinned X23 pretrained embedding caches and raw LUAR. Centroid includes fixed expert interactions and log sizes also used in full distribution. Deduplicate shared log sizes. Refit PLDA inside each fold on inner-training authors only and again on all development authors after selection. No learned set encoder. Scale features on inner training data before genre interactions; use regularized logistic and genre intercepts.",
+  "id": "X25-v1",
+  "local_forum_calibration": {
+   "exclude_accounts_observed_before": "2018-04-01",
+   "exclude_accounts_observed_from": "2018-01-01",
+   "from": "2018-04-01",
+   "to": "2018-07-01"
+  },
+  "local_forum_pair_cells": {
+   "primary": [
+    25,
+    5
+   ],
+   "secondary": [
+    [
+     10,
+     5
+    ],
+    [
+     25,
+     25
+    ]
+   ]
+  },
+  "local_forum_prospective_confirmation": {
+   "exclude_accounts_observed_before": "2018-07-01",
+   "exclude_accounts_observed_from": "2018-01-01",
+   "from": "2018-07-01",
+   "to": "2018-10-01"
+  },
+  "local_forum_strata": [
+   "positive_same_topic",
+   "positive_cross_topic",
+   "negative_same_topic"
+  ],
+  "metric_and_selection": "Compute each genre's primary TPR at FPR <= .05 per held-out fold and average the estimable paired differences. A candidate is routed only for a genre with at least two estimable folds, at least .01 mean gain, and no estimable fold below -.05. Otherwise use LUAR. Pick the candidate by mean routed gain across the estimable genres (fallbacks contribute zero). Break ties by fewer features, global before genre interaction, then smaller C. Missing cells remain explicit and do not qualify as passes.",
+  "negative_strata": {
+   "email": "negative_same_conversation",
+   "forum": "negative_same_topic",
+   "irc": "negative_length_matched",
+   "sms": "negative_length_matched"
+  },
+  "primary_cells": {
+   "email": [
+    25,
+    5
+   ],
+   "forum": [
+    25,
+    5
+   ],
+   "irc": [
+    25,
+    10
+   ],
+   "sms": [
+    25,
+    10
+   ]
+  },
+  "purpose": "Diagnose and reduce genre-specific low-FPR regressions in fusion over LUAR.",
+  "seen_exploration": "Original X23 confirmation is seen exploratory data. Inspect only after development routes and regularization are selected.",
+  "source_rights_decision_id": "convokit_subreddit-limited-2026-11-23",
+  "temporal_constraints": "Exclude all original Q1 train, VAL, TEST accounts from both cohorts. Clean and audit only Q2 in initial preparation. Reserve Q3 text and scores until the candidate and fixed operating thresholds are frozen. Prevent exact or near-duplicate overlap with development and calibration before eventual confirmation. Inputs remain in gitignored local storage."
+ },
+ "protocol_freeze": {
+  "frozen_at": "2026-12-06T04:37:40.216464+00:00",
+  "protocol_sha256": "f90374a5b3ec0898eac1b5651ef15b348c234f74ebaad22f8af6a87357f40f50"
+ },
+ "routes": {
+  "genre_interaction/centroid/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/centroid/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/centroid/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution_plda/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution_plda/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "genre_interaction/distribution_plda/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/centroid/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/centroid/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/centroid/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution_plda/0.01": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution_plda/0.1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  },
+  "global/distribution_plda/1": {
+   "email": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "forum": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "irc": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   },
+   "sms": {
+    "differences": [
+     null,
+     null,
+     null
+    ],
+    "mean": null,
+    "use_candidate": false,
+    "valid_folds": 0
+   }
+  }
+ },
+ "seen_exploratory_only": {
+  "email": {
+   "frozen_x23_hdv": {
+    "auc": null,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   },
+   "luar": {
+    "auc": null,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   },
+   "selected": {
+    "auc": null,
+    "negatives": 5,
+    "pairs": 43,
+    "status": "insufficient",
+    "tpr": null
+   }
+  },
+  "forum": {
+   "frozen_x23_hdv": {
+    "auc": 0.9806584362139918,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.9012345679012346
+   },
+   "luar": {
+    "auc": 0.9582304526748971,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.8148148148148148
+   },
+   "selected": {
+    "auc": 0.9582304526748971,
+    "negatives": 60,
+    "pairs": 141,
+    "status": "ok",
+    "tpr": 0.8148148148148148
+   }
+  },
+  "irc": {
+   "frozen_x23_hdv": {
+    "auc": 0.9652010685149087,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.7368421052631579
+   },
+   "luar": {
+    "auc": 0.9529997834091402,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.8128654970760234
+   },
+   "selected": {
+    "auc": 0.9529997834091402,
+    "negatives": 81,
+    "pairs": 252,
+    "status": "ok",
+    "tpr": 0.8128654970760234
+   }
+  },
+  "sms": {
+   "frozen_x23_hdv": {
+    "auc": 0.9896551724137931,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.94
+   },
+   "luar": {
+    "auc": 0.9806896551724138,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.84
+   },
+   "selected": {
+    "auc": 0.9806896551724138,
+    "negatives": 29,
+    "pairs": 79,
+    "status": "ok",
+    "tpr": 0.84
+   }
+  }
+ },
+ "selected": "luar"
+}

@@ -40,7 +40,7 @@ async function mockApi(page: Page): Promise<Seen[]> {
       });
     if (path === "/v1/parse-preview") {
       const name = Object.keys(SPEAKERS).find((n) => body.includes(`filename="${n}"`)) ?? "";
-      const sp = SPEAKERS[name];
+      const sp = SPEAKERS[name]!;
       const n = sp.reduce((a, s) => a + s.n_messages, 0);
       return ok({ format: "whatsapp", parser_version: "t", sha256: "cd".repeat(32), n_bytes: 900, n_messages: n, n_unparsed_lines: 0, excluded_reason_counts: {}, speakers: sp.map((s) => ({ ...s, n_tokens: 100, register_check: gateVerdict(s.n_messages) })), register_check: gateVerdict(n), warnings: [] });
     }
@@ -70,7 +70,7 @@ async function linkByHand(page: Page, first: string, second: string) {
 /** Three uploads: E7 known account, E8 questioned account, E9 the known account's alias. */
 async function setUp(page: Page) {
   const seen = await mockApi(page);
-  await page.goto("/");
+  await page.goto("/workspace");
   await expect(page.getByText(/Rules from the deployed profile \(profile-luar-test\)/)).toBeVisible();
   await addFile(page, "known-a.txt", "E7");
   await addFile(page, "questioned.txt", "E8");

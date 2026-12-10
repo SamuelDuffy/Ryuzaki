@@ -564,27 +564,6 @@
         }
       }
     },
-    "/v1/demo/examples": {
-      "get": {
-        "tags": [
-          "demo"
-        ],
-        "summary": "List Demo Examples",
-        "operationId": "list_demo_examples_v1_demo_examples_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DemoExamplesResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/plan": {
       "post": {
         "tags": [
@@ -1564,6 +1543,99 @@
           },
           "404": {
             "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/cross-compare": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Compare one account (or all accounts) of a file with every account of another file",
+        "operationId": "cross_compare_v1_cases__case_id__cross_compare_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrossCompareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrossCompareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -2718,6 +2790,32 @@
             ],
             "title": "Pool B",
             "description": "F6b, opt-in: the same for the QUESTIONED side. An account is never pooled into a side when it is on the other side (422 pool_overlap)."
+          },
+          "known_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known File Id",
+            "description": "With case_id: the case exhibit holding speaker_a. With questioned_file_id, the comparison (accounts and answer) is kept with the case."
+          },
+          "questioned_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questioned File Id",
+            "description": "With case_id: the case exhibit holding speaker_b."
           }
         },
         "type": "object",
@@ -2912,6 +3010,60 @@
         "type": "object",
         "title": "CaseChoices"
       },
+      "CaseComparison": {
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/CaseChoice"
+          },
+          "known": {
+            "items": {
+              "$ref": "#/components/schemas/CaseChoice"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "job_id",
+          "time",
+          "questioned",
+          "known",
+          "decision"
+        ],
+        "title": "CaseComparison",
+        "description": "A comparison run from the case, kept with the case (not in the audit trail, which holds\naccount hashes only): which accounts were compared and the answer."
+      },
       "CaseCreateRequest": {
         "properties": {
           "name": {
@@ -2919,6 +3071,18 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "retention_days": {
             "anyOf": [
@@ -3547,6 +3711,11 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3569,6 +3738,16 @@
           "n_files": {
             "type": "integer",
             "title": "N Files"
+          },
+          "n_comparisons": {
+            "type": "integer",
+            "title": "N Comparisons",
+            "default": 0
+          },
+          "n_links": {
+            "type": "integer",
+            "title": "N Links",
+            "default": 0
           },
           "choices": {
             "$ref": "#/components/schemas/CaseChoices"
@@ -3607,6 +3786,14 @@
             },
             "type": "array",
             "title": "Links"
+          },
+          "comparisons": {
+            "items": {
+              "$ref": "#/components/schemas/CaseComparison"
+            },
+            "type": "array",
+            "title": "Comparisons",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -3636,6 +3823,11 @@
             "type": "string",
             "title": "Name"
           },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -3658,6 +3850,16 @@
           "n_files": {
             "type": "integer",
             "title": "N Files"
+          },
+          "n_comparisons": {
+            "type": "integer",
+            "title": "N Comparisons",
+            "default": 0
+          },
+          "n_links": {
+            "type": "integer",
+            "title": "N Links",
+            "default": 0
           }
         },
         "additionalProperties": false,
@@ -3687,6 +3889,18 @@
               }
             ],
             "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
           },
           "notes": {
             "anyOf": [
@@ -4106,99 +4320,298 @@
         ],
         "title": "ComponentScore"
       },
-      "DemoExample": {
+      "CrossAccount": {
         "properties": {
-          "example_id": {
+          "side": {
             "type": "string",
-            "title": "Example Id"
+            "enum": [
+              "questioned",
+              "candidate"
+            ],
+            "title": "Side"
           },
-          "title": {
+          "account": {
             "type": "string",
-            "title": "Title"
+            "title": "Account"
           },
-          "description": {
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "account",
+          "n_messages",
+          "usable"
+        ],
+        "title": "CrossAccount"
+      },
+      "CrossCompareRequest": {
+        "properties": {
+          "questioned_file_id": {
             "type": "string",
-            "title": "Description"
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Questioned File Id"
           },
-          "run_category": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account"
+          },
+          "candidates_file_id": {
             "type": "string",
-            "const": "DEMO_FIXTURE",
-            "title": "Run Category"
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Candidates File Id"
           },
-          "file_a": {
-            "$ref": "#/components/schemas/DemoFile"
-          },
-          "speaker_a": {
+          "model_profile": {
             "type": "string",
-            "title": "Speaker A"
+            "maxLength": 100,
+            "title": "Model Profile",
+            "default": "mock"
           },
-          "file_b": {
-            "$ref": "#/components/schemas/DemoFile"
+          "writing_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "email_technical",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Register"
           },
-          "speaker_b": {
+          "plan_only": {
+            "type": "boolean",
+            "title": "Plan Only",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "questioned_file_id",
+          "candidates_file_id"
+        ],
+        "title": "CrossCompareRequest",
+        "description": "Compare accounts of one case file (questioned side) with every account of another\n(candidates, known side). `account` names one questioned account; omitted = every account\nin `questioned_file_id` (all against all)."
+      },
+      "CrossCompareResponse": {
+        "properties": {
+          "mode": {
             "type": "string",
-            "title": "Speaker B"
+            "enum": [
+              "one_vs_all",
+              "all_vs_all"
+            ],
+            "title": "Mode"
           },
           "model_profile": {
             "type": "string",
             "title": "Model Profile"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "example_id",
-          "title",
-          "description",
-          "run_category",
-          "file_a",
-          "speaker_a",
-          "file_b",
-          "speaker_b",
-          "model_profile"
-        ],
-        "title": "DemoExample"
-      },
-      "DemoExamplesResponse": {
-        "properties": {
-          "examples": {
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "accounts": {
             "items": {
-              "$ref": "#/components/schemas/DemoExample"
+              "$ref": "#/components/schemas/CrossAccount"
             },
             "type": "array",
-            "title": "Examples"
+            "title": "Accounts"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "title": "N Pairs"
+          },
+          "n_messages_to_read": {
+            "type": "integer",
+            "title": "N Messages To Read"
+          },
+          "max_pairs": {
+            "type": "integer",
+            "title": "Max Pairs"
+          },
+          "planned_only": {
+            "type": "boolean",
+            "title": "Planned Only"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/CrossPair"
+            },
+            "type": "array",
+            "title": "Pairs"
+          },
+          "elapsed_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Elapsed Ms"
+          },
+          "encoder_cache": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encoder Cache"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "examples"
+          "mode",
+          "model_profile",
+          "model_version",
+          "is_mock",
+          "accounts",
+          "n_pairs",
+          "n_messages_to_read",
+          "max_pairs",
+          "planned_only",
+          "pairs",
+          "elapsed_ms"
         ],
-        "title": "DemoExamplesResponse"
+        "title": "CrossCompareResponse"
       },
-      "DemoFile": {
+      "CrossPair": {
         "properties": {
-          "filename": {
+          "questioned": {
             "type": "string",
-            "title": "Filename"
+            "title": "Questioned"
           },
-          "media_type": {
+          "candidate": {
             "type": "string",
-            "title": "Media Type"
+            "title": "Candidate"
           },
-          "content": {
+          "decision": {
             "type": "string",
-            "title": "Content"
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "abstention_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention Reason"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          },
+          "calibration_population": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibration Population"
+          },
+          "similarity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Similarity"
+          },
+          "n_questioned": {
+            "type": "integer",
+            "title": "N Questioned"
+          },
+          "n_candidate": {
+            "type": "integer",
+            "title": "N Candidate"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "filename",
-          "media_type",
-          "content"
+          "questioned",
+          "candidate",
+          "decision",
+          "abstention_reason",
+          "log10_likelihood_ratio",
+          "calibration_population",
+          "similarity",
+          "n_questioned",
+          "n_candidate"
         ],
-        "title": "DemoFile"
+        "title": "CrossPair"
       },
       "DescribeRequest": {
         "properties": {

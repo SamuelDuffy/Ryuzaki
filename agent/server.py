@@ -35,6 +35,7 @@ import argparse
 import importlib.util
 import json
 import threading
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -190,6 +191,93 @@ class Extractor:
         return ext if ext.get("intent") in tools.INTENTS else {"intent": "unclear"}
 
 
+def _fits(x: Any, limit: int) -> bool:
+    return len(json.dumps(x)) <= limit
+
+
+def _extract_args(body: dict[str, Any]) -> tuple[str, dict[str, list[str]]]:
+    req, files = body["request"], body.get("files", {})
+    if isinstance(files, list):  # older clients: file names only
+        files = {str(f): [] for f in files}
+    if (
+        not isinstance(req, str)
+        or not isinstance(files, dict)
+        or not all(isinstance(v, list) for v in files.values())
+        or len(req) > MAX_REQUEST_CHARS
+    ):
+        raise ValueError
+    return req, {str(f): [str(a) for a in accs] for f, accs in files.items()}
+
+
+def _facts(body: dict[str, Any]) -> dict[str, Any]:
+    facts = body["facts"]
+    if not isinstance(facts, dict) or not _fits(facts, MAX_FACTS_CHARS):
+        raise ValueError
+    return facts
+
+
+def _warnings(body: dict[str, Any]) -> list[dict[str, Any]]:
+    warnings = body["warnings"]
+    if (
+        not isinstance(warnings, list)
+        or not all(isinstance(w, dict) for w in warnings)
+        or not _fits(warnings, MAX_REVIEW_CHARS)
+    ):
+        raise ValueError
+    return warnings
+
+
+def _alternatives(body: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+    side, options = body["side"], body["options"]
+    if (
+        side not in ("known", "questioned")
+        or not isinstance(options, list)
+        or not all(isinstance(o, dict) for o in options)
+        or not _fits(options, MAX_ALTERNATIVES_CHARS)
+    ):
+        raise ValueError
+    return side, options
+
+
+def _structure(body: dict[str, Any]) -> dict[str, Any]:
+    structure = body["structure"]
+    if not isinstance(structure, dict) or not _fits(structure, MAX_STRUCTURE_CHARS):
+        raise ValueError
+    return structure
+
+
+# path -> (check the body: raises on anything malformed or too long, so a malformed body never
+# reaches the model; ask the extractor; message for a malformed body).
+Route = tuple[Callable[[dict[str, Any]], Any], Callable[["Extractor", Any], dict[str, Any]], str]
+ROUTES: dict[str, Route] = {
+    "/extract": (
+        _extract_args,
+        lambda x, a: {"extraction": x(*a)},
+        "expected {request: str (<= 2000 chars), files: {file: [accounts]}}",
+    ),
+    "/describe": (
+        _facts,
+        lambda x, a: {"sentence": x.describe(a)},
+        "expected {facts: {...}} (<= 4000 chars)",
+    ),
+    "/review": (
+        _warnings,
+        lambda x, a: {"review": x.review(a)},
+        "expected {warnings: [{...}]} (<= 8000 chars)",
+    ),
+    "/phrase-alternatives": (
+        _alternatives,
+        lambda x, a: {"phrasing": x.phrase_alternatives(*a)},
+        "expected {side, options: [{...}]} (<= 2000 chars)",
+    ),
+    "/map": (
+        _structure,
+        lambda x, a: {"proposal": x.map_fields(a)},
+        "expected {structure: {...}} (<= 24000 chars)",
+    ),
+}
+
+
 def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code: int, body: dict[str, Any]) -> None:
@@ -200,105 +288,24 @@ def make_handler(extract: Extractor) -> type[BaseHTTPRequestHandler]:
             self.end_headers()
             self.wfile.write(data)
 
-        def _describe(self) -> None:
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                facts = json.loads(self.rfile.read(min(n, 64_000)))["facts"]
-                if not isinstance(facts, dict) or len(json.dumps(facts)) > MAX_FACTS_CHARS:
-                    raise ValueError
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-                self._send(400, {"error": "expected {facts: {...}} (<= 4000 chars)"})
-                return
-            self._send(200, {"sentence": extract.describe(facts), "model": extract.name})
-
-        def _review(self) -> None:
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                warnings = json.loads(self.rfile.read(min(n, 64_000)))["warnings"]
-                if (
-                    not isinstance(warnings, list)
-                    or not all(isinstance(w, dict) for w in warnings)
-                    or len(json.dumps(warnings)) > MAX_REVIEW_CHARS
-                ):
-                    raise ValueError
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-                self._send(400, {"error": "expected {warnings: [{...}]} (<= 8000 chars)"})
-                return
-            self._send(200, {"review": extract.review(warnings), "model": extract.name})
-
-        def _alternatives(self) -> None:
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                body = json.loads(self.rfile.read(min(n, 64_000)))
-                side, options = body["side"], body["options"]
-                if (
-                    side not in ("known", "questioned")
-                    or not isinstance(options, list)
-                    or not all(isinstance(o, dict) for o in options)
-                    or len(json.dumps(options)) > MAX_ALTERNATIVES_CHARS
-                ):
-                    raise ValueError
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-                self._send(400, {"error": "expected {side, options: [{...}]} (<= 2000 chars)"})
-                return
-            self._send(
-                200,
-                {"phrasing": extract.phrase_alternatives(side, options), "model": extract.name},
-            )
-
-        def _map(self) -> None:
-            try:
-                n = int(self.headers.get("Content-Length", "0"))
-                structure = json.loads(self.rfile.read(min(n, 64_000)))["structure"]
-                if (
-                    not isinstance(structure, dict)
-                    or len(json.dumps(structure)) > MAX_STRUCTURE_CHARS
-                ):
-                    raise ValueError
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-                self._send(400, {"error": "expected {structure: {...}} (<= 24000 chars)"})
-                return
-            self._send(200, {"proposal": extract.map_fields(structure), "model": extract.name})
-
         def do_POST(self) -> None:
-            if self.path == "/describe":
-                self._describe()
-                return
-            if self.path == "/review":
-                self._review()
-                return
-            if self.path == "/phrase-alternatives":
-                self._alternatives()
-                return
-            if self.path == "/map":
-                self._map()
-                return
-            if self.path != "/extract":
+            route = ROUTES.get(self.path)
+            if route is None:
                 self._send(404, {"error": "not found"})
                 return
+            check, ask, malformed = route
             try:
                 n = int(self.headers.get("Content-Length", "0"))
                 body = json.loads(self.rfile.read(min(n, 64_000)))
-                req, files = body["request"], body.get("files", {})
-                if isinstance(files, list):  # older clients: file names only
-                    files = {str(f): [] for f in files}
-                if (
-                    not isinstance(req, str)
-                    or not isinstance(files, dict)
-                    or not all(isinstance(v, list) for v in files.values())
-                    or len(req) > MAX_REQUEST_CHARS
-                ):
+                if not isinstance(body, dict):
                     raise ValueError
-            except (ValueError, KeyError, AttributeError, json.JSONDecodeError):
-                self._send(
-                    400,
-                    {"error": "expected {request: str (<= 2000 chars), files: {file: [accounts]}}"},
-                )
+                args = check(body)
+            except (ValueError, KeyError, TypeError, AttributeError, json.JSONDecodeError):
+                self._send(400, {"error": malformed})
                 return
-            structure = {str(f): [str(a) for a in accs] for f, accs in files.items()}
-            self._send(200, {"extraction": extract(req, structure), "model": extract.name})
+            self._send(200, {**ask(extract, args), "model": extract.name})
 
-        def log_message(self, format: str, *args: Any) -> None:
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: ARG002 (override)
             return  # never log request text
 
     return Handler

@@ -1,0 +1,7 @@
+{
+ "source": "artifacts/runs/cross_compare_irc-b4edaf64/results.json",
+ "host": "Apple M5",
+ "seconds_per_pair": 0.05022786059882492,
+ "seconds_per_message_read": 0.0054598695856080326,
+ "derivation": "seconds_per_pair = all_vs_all_seconds / all_vs_all_pairs (embeddings cached). seconds_per_message_read = (one_vs_all_cold_seconds - 40 x seconds_per_pair) / (40 x known_messages + questioned_messages); includes model start-up, so first runs are the slow case."
+}

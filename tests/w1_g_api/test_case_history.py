@@ -236,3 +236,36 @@ def test_no_text_in_logs(cc: TestClient, caplog: pytest.LogCaptureFixture) -> No
     text = caplog.text + "".join(repr(r.__dict__) for r in caplog.records)
     assert "case event" in caplog.text
     assert MARKER not in text and "Alpha Synth" not in text
+
+
+def test_case_keeps_description_and_the_accounts_each_comparison_used(
+    cc: TestClient, audit: AuditLog
+) -> None:
+    r = cc.post("/v1/cases", json={"name": "c", "description": f"tips leak {MARKER}"})
+    assert r.status_code == 201 and r.json()["description"] == f"tips leak {MARKER}"
+    case_id = r.json()["case_id"]
+    cc.post(f"/v1/cases/{case_id}/files", files={"file": ("a.txt", CHAT.encode(), "text/plain")})
+    data = {
+        "speaker_a": "Alpha Synth",
+        "speaker_b": "Beta Synth",
+        "case_id": case_id,
+        "known_file_id": "E1",
+        "questioned_file_id": "E1",
+    }
+    assert (
+        cc.post("/v1/comparisons", files=comparison_files(CHAT, CHAT), data=data).status_code == 201
+    )
+    # Without exhibit ids the comparison is audited but not kept in the case's list.
+    assert _compare(cc, case_id).status_code == 201
+    body = cc.get(f"/v1/cases/{case_id}").json()
+    (cmp,) = body["comparisons"]
+    assert cmp["questioned"] == {"file_id": "E1", "account": "Beta Synth"}
+    assert cmp["known"] == [{"file_id": "E1", "account": "Alpha Synth"}]
+    assert cmp["decision"] in ("SUPPORTS", "INCONSISTENT", "INCONCLUSIVE")
+    (summary,) = [c for c in cc.get("/v1/cases").json()["cases"] if c["case_id"] == case_id]
+    assert summary["n_comparisons"] == 1 and summary["description"].startswith("tips leak")
+    # Names and the description stay with the case: the audit trail holds hashes only.
+    dumped = json.dumps(audit.entries())
+    assert MARKER not in dumped and "Beta Synth" not in dumped
+    r = cc.patch(f"/v1/cases/{case_id}", json={"description": "renamed"})
+    assert r.status_code == 200 and r.json()["description"] == "renamed"

@@ -140,6 +140,29 @@ class EnronEmailAdapter(BaseAdapter):
             raise ValueError("quote_rules must be 'v1' or 'v2'")
         self.quote_rules = quote_rules
 
+    def _owner_texts(
+        self, parsed: list[EmailMessage], owner: str, seen: set[str], counts: Counter[str]
+    ) -> list[tuple[EmailMessage, str, str]]:
+        """The owner's sent messages, once each by Message-ID, with quoted text removed."""
+        clean = strip_email_body if self.quote_rules == "v2" else authored_text
+        kept: list[tuple[EmailMessage, str, str]] = []
+        for msg in parsed:
+            if parseaddr(str(msg["From"] or ""))[1].lower() != owner:
+                counts["not_from_owner"] += 1
+                continue
+            mid = str(msg["Message-ID"] or "").strip()
+            if not mid or mid in seen:
+                counts["duplicate_or_missing_id"] += 1
+                continue
+            seen.add(mid)
+            body = _plain_body(msg)
+            text = clean(body) if body is not None else ""
+            if not text:
+                counts["empty_after_quote_strip"] += 1
+                continue
+            kept.append((msg, mid, text))
+        return kept
+
     def _user_dirs(self) -> list[Path]:
         maildir = self.root / "maildir"
         if not maildir.is_dir():
@@ -150,41 +173,14 @@ class EnronEmailAdapter(BaseAdapter):
         counts: Counter[str] = Counter()
         seen: set[str] = set()
         for user in self._user_dirs():
-            parsed: list[EmailMessage] = []
-            for folder in SENT_FOLDERS:
-                d = user / folder
-                if not d.is_dir():
-                    continue
-                for f in sorted(d.rglob("*")):
-                    if not f.is_file():
-                        continue
-                    with f.open("rb") as fh:
-                        msg = email.message_from_binary_file(fh, policy=policy.default)
-                    if isinstance(msg, EmailMessage):
-                        parsed.append(msg)
+            parsed = _sent_mail(user)
             froms = Counter(parseaddr(str(m["From"] or ""))[1].lower() for m in parsed)
             froms.pop("", None)
             if not froms:
                 counts["users_without_sent_mail"] += 1
                 continue
             owner = froms.most_common(1)[0][0]
-            kept: list[tuple[EmailMessage, str, str]] = []
-            for msg in parsed:
-                if parseaddr(str(msg["From"] or ""))[1].lower() != owner:
-                    counts["not_from_owner"] += 1
-                    continue
-                mid = str(msg["Message-ID"] or "").strip()
-                if not mid or mid in seen:
-                    counts["duplicate_or_missing_id"] += 1
-                    continue
-                seen.add(mid)
-                body = _plain_body(msg)
-                clean = strip_email_body if self.quote_rules == "v2" else authored_text
-                text = clean(body) if body is not None else ""
-                if not text:
-                    counts["empty_after_quote_strip"] += 1
-                    continue
-                kept.append((msg, mid, text))
+            kept = self._owner_texts(parsed, owner, seen, counts)
             cuts = repeated_suffix_lengths([t for _, _, t in kept])
             for (msg, mid, text), cut in zip(kept, cuts, strict=True):
                 if cut:
@@ -193,18 +189,39 @@ class EnronEmailAdapter(BaseAdapter):
                 if not text:
                     counts["empty_after_signature_strip"] += 1
                     continue
-                try:
-                    ts = parsedate_to_datetime(str(msg["Date"])) if msg["Date"] else None
-                except (TypeError, ValueError):
-                    ts = None
-                yield Message(
-                    message_id=mid,
-                    author_id=user.name,
-                    conversation_id=thread_id(str(msg["Subject"] or "")),
-                    platform="email",
-                    timestamp_utc=ts,
-                    text=text,
-                    topic=None,
-                )
+                yield _message(user.name, msg, mid, text)
         for reason, n in sorted(counts.items()):
             self._read_warnings.append(f"skipped {n} message(s): {reason}")
+
+
+def _sent_mail(user: Path) -> list[EmailMessage]:
+    """Every message in a user's sent folders, in path order."""
+    parsed: list[EmailMessage] = []
+    for folder in SENT_FOLDERS:
+        d = user / folder
+        if not d.is_dir():
+            continue
+        for f in sorted(d.rglob("*")):
+            if not f.is_file():
+                continue
+            with f.open("rb") as fh:
+                msg = email.message_from_binary_file(fh, policy=policy.default)
+            if isinstance(msg, EmailMessage):
+                parsed.append(msg)
+    return parsed
+
+
+def _message(author: str, msg: EmailMessage, mid: str, text: str) -> Message:
+    try:
+        ts = parsedate_to_datetime(str(msg["Date"])) if msg["Date"] else None
+    except (TypeError, ValueError):
+        ts = None
+    return Message(
+        message_id=mid,
+        author_id=author,
+        conversation_id=thread_id(str(msg["Subject"] or "")),
+        platform="email",
+        timestamp_utc=ts,
+        text=text,
+        topic=None,
+    )

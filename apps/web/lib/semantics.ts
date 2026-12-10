@@ -43,5 +43,5 @@ const WARNING_TEXT: Record<string, string> = {
 
 /** Known codes become readable text; unknown codes (or free text) are shown as sent. */
 export function warningText(code: string): string {
-  return Object.prototype.hasOwnProperty.call(WARNING_TEXT, code) ? WARNING_TEXT[code] : code;
+  return Object.hasOwn(WARNING_TEXT, code) ? (WARNING_TEXT[code] ?? code) : code;
 }

@@ -1,0 +1,115 @@
+Exploratory paired errors at the frozen Q2 thresholds
+
+This follow-up uses the saved prospective Q3 primary 25/5 predictions. There
+are 179 positives, 275 same-topic negatives, and 275 accounts. All positive
+strata remain in the primary cell. The four cross-topic positives are
+insufficient on their own. Both candidates and LUAR retain the Q2 thresholds.
+Within each endpoint, the two candidate-minus-LUAR intervals are paired
+author-grouped 97.5% intervals, using the original 2,000 draws and seed.
+
+Candidate  Class     Both accept  Candidate only  LUAR only  Neither
+X23        Positive          149              14          1       15
+X23        Negative            5               4          6      260
+X25        Positive          149              18          1       11
+X25        Negative            4               5          7      259
+
+Candidate  TPR difference (pp)       FPR difference (pp)
+X23        +7.26 [+2.81, +12.43]     -0.73 [-5.49, +3.83]
+X25        +9.50 [+4.57, +15.20]     -0.73 [-5.72, +4.40]
+
+The fixed-threshold TPR intervals favor both candidates in this exploratory
+comparison. The FPR differences are uncertain. These intervals assess
+performance at the three frozen thresholds. The predeclared oracle analysis
+instead reselects the 5% operating point on every resampled set and its
+primary intervals include zero. The follow-up leaves that finding intact.
+
+The oracle bootstrap had 2,000 valid replicates for both comparisons.
+The 179 positive rows came from 178 accounts. The 275 negative rows contained
+273 unordered account pairs, with only two pairs repeated. Of 275 negative
+accounts, 98 appeared in one negative row and 108 in two. The oracle on the
+observed set allows 13 false positives. The same vertex resamples retained a
+median of 110 distinct original negative rows (central 95% range 92–127),
+weighted to a median 274 rows through multiplicities. This sparse negative
+graph and a cutoff determined by a small upper tail provide context for the
+wide intervals. Replicate failures and a handful of heavily repeated
+account pairs do not explain the width.
+
+  artifacts/analyses/x25c_fixed_threshold-c05849ad/report.json
+  .venv/bin/python -m experiments.x25.temporal_discordance
+
+Approved local corpus inventory
+
+Apache Software Foundation mailing lists are the closest local distinct
+corpus for naturally authored collections in the same 25/5 geometry.
+The local archive contains 16 dev/user lists from 2015–2019, about 6.1 GiB.
+The adapter filters automated senders, code and logs, removes quotations
+and signatures, and groups addresses with the same normalized display name
+for author separation. Topic means Apache project. The adapter carries
+thread IDs where available, while the existing sampler configuration uses
+same-project negatives. The prior VAL pair manifest has 570 such negatives, 430
+same-project positives, and 22 cross-project positives at 25/5. At 10/5
+the counts are 574, 572, and 68. This is technical email transfer, and public
+archive text may overlap backbone pretraining. This archive has already been
+split and examined in the wider project. An eligible fresh cohort outside
+all previously scored authors and alias groups has not been established.
+The existing adapter and its split-unit metadata can support an account
+and alias exclusion audit before a new protocol.
+  docs/dataset_cards/asf_mailing_lists.md
+  packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml
+
+Million Authors Corpus has a distinct editor population and the most useful
+local explicit topic controls. The approved local English config uses 23
+available shards and Wikipedia article and Talk additions. The adapter
+uses namespace as register and page title as conversation. Old VAL
+manifests support 3/3, 5/5 and 10/10 chunks. At 5/5 they contain 304
+article/Talk cross-register positives and 111 same-page negatives. At 10/10
+the equivalent counts are 167 and 29. The native units are contiguous
+revision chunks. Talk is conversational, but the chunks and demonstrated
+geometry differ from short-chat collections. Wikipedia backbone-pretraining
+overlap is likely, and the same 23 shards were already used by project X7.
+Fresh author-controlled eligibility outside prior cohorts remains unverified.
+  docs/dataset_cards/million_authors_corpus.md
+  packages/eval/textstyle_eval/datasets/configs/mac_en_local23.yaml
+
+Ubuntu IRC and NUS SMS are the best local natural short-message genres, but
+both were used by X23. Ubuntu already has multiple explored and sealed
+nickname populations. The standard geometry is 10/5 and 25/10, with
+length-matched negatives and no viable same-thread control under the current
+sampling cap. Nick aliases complicate person-level independence. NUS SMS
+uses donated sent messages and encrypted phone identifiers, with length
+controls and no topic labels. Neither has known authorship-training overlap
+with LUAR, and general backbone overlap is unknown. Both are existing X23
+corpora.
+ConvoKit quarters are the same source as X25c, and Enron was already used
+by X23. Riddell-Juola is available under CC0 for disguise evaluation, using
+essay chunks and task labels. It does not supply natural short messages.
+  docs/dataset_cards/ubuntu_irc.md
+  docs/dataset_cards/nus_sms_corpus.md
+  docs/dataset_cards/adversarial_stylometry.md
+
+Local benchmark and strong baseline availability
+
+The evaluation package already has the ASF, MAC, Ubuntu, and NUS adapters,
+shared author-grouped metrics, and pinned LUAR-MUD and STAR models. STAR
+e2a08d0b3cf2dc78548e131045faec351ac46b33 is cached and was evaluated by R0
+on the existing Reddit VAL pairs alongside LUAR. Its local adapter uses
+masked mean and 512-token windows. The published checkpoint lacks the
+projection used in training, so the local reproduction documents that
+choice. StyleDistance, multilingual style representation, and ModernBERT
+are also pinned locally. The X23 variants implemented 128-token message
+pooling or 512-token joined collection scoring. Those budgets differ from
+the release setups, including ModernBERT's 4,096-token document evaluation.
+  packages/core/textstyle_core/encoders/star.py
+  experiments/configs/r0_val_neural.yaml
+  docs/notes/X23.txt
+
+No local standard STEB or AuthBench bundle, English PAN AV bundle, or
+corresponding adapter was found in the inspected workspace. STEB predefined
+authorship verification pair classification and AuthBench retrieval would
+need separate official protocols and metrics. A recognized benchmark claim
+would require the official comparable task, precise documented pooling and
+token budgets, and an evaluation of the relevant pinned baselines. The
+current local source inventory establishes feasible research directions
+without an already verified untouched external chat cohort.
+  https://github.com/rrivera1849/STEB
+  https://arxiv.org/html/2606.31741v1

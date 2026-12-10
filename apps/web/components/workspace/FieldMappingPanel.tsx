@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { errorText, type ApiClient } from "@/lib/api/client";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
+import { api, errorText } from "@/lib/api/client";
 import type {
   FieldMapping,
   FileStructure,
@@ -53,12 +53,10 @@ const PROPOSAL_TITLE: Record<MappingProposal["assistant"], string> = {
 export function FieldMappingPanel({
   structure,
   upload,
-  client,
   onApprove,
 }: {
   structure: FileStructure;
   upload: File | undefined;
-  client: ApiClient;
   onApprove: (
     mapping: FieldMapping,
     source: MappingSource,
@@ -69,11 +67,12 @@ export function FieldMappingPanel({
   const id = useId();
   const [draft, setDraft] = useState<Draft>({});
   const [proposal, setProposal] = useState<MappingProposal | null>(null);
-  const [asking, setAsking] = useState(false);
-  const [previewing, setPreviewing] = useState(false);
+  /** The request in flight, if any: the buttons stay focusable while it runs. */
+  const [busy, setBusy] = useState<"suggest" | "preview" | null>(null);
+  const asking = busy === "suggest";
+  const previewing = busy === "preview";
   const [preview, setPreview] = useState<{ mapping: FieldMapping; result: ParsePreviewResponse } | null>(null);
   const [error, setError] = useState("");
-  const [showRows, setShowRows] = useState(false);
   const proposalHeading = useRef<HTMLHeadingElement>(null);
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const suggestButton = useRef<HTMLButtonElement>(null);
@@ -101,31 +100,31 @@ export function FieldMappingPanel({
   }, [preview]);
 
   const suggest = async () => {
-    if (!upload || asking) return;
-    setAsking(true);
+    if (!upload || busy) return;
+    setBusy("suggest");
     setError("");
     try {
-      setProposal(await client.mappingProposal(upload));
+      setProposal(await api.mappingProposal(upload));
     } catch (e) {
       setError(errorText(e, "No suggestion: is the Ryuzaki service running?"));
       suggestButton.current?.focus();
     } finally {
-      setAsking(false);
+      setBusy(null);
     }
   };
 
   const runPreview = async () => {
-    if (!upload || !mapping || repeated || previewing) return;
-    setPreviewing(true);
+    if (!upload || !mapping || repeated || busy) return;
+    setBusy("preview");
     setError("");
     try {
-      setPreview({ mapping, result: await client.parsePreview(upload, mapping) });
+      setPreview({ mapping, result: await api.parsePreview(upload, mapping) });
     } catch (e) {
       setPreview(null);
       setError(errorText(e, "The file could not be read with this mapping. Is the Ryuzaki service running?"));
       previewButton.current?.focus();
     } finally {
-      setPreviewing(false);
+      setBusy(null);
     }
   };
 
@@ -137,8 +136,6 @@ export function FieldMappingPanel({
     if (key === "timestamp") parts.push("Without a time, the date-gap and AI-era checks can’t run.");
     return parts.join(" ");
   };
-
-  const roleLabel = (key: string) => ROLES.find((r) => r.key === key)?.label ?? key;
 
   return (
     <div className={a.box} data-testid="field-mapping">
@@ -216,7 +213,8 @@ export function FieldMappingPanel({
           Use this mapping
         </button>
         <span role="status" aria-live="polite" className={p.hint} data-testid="mapping-busy">
-          {asking ? "Suggesting…" : previewing ? "Reading…" : ""}
+          {asking && "Suggesting…"}
+          {!asking && previewing && "Reading…"}
         </span>
       </div>
       {!previewed && mapping && !repeated && (
@@ -229,115 +227,12 @@ export function FieldMappingPanel({
       )}
 
       {proposal && (
-        <div className={`${p.result} ${p.proposal}`} data-testid="mapping-proposal">
-          <h4 ref={proposalHeading} tabIndex={-1} className={p.resultTitle}>
-            {proposal.mapping ? PROPOSAL_TITLE[proposal.assistant] : "No suggestion"}
-          </h4>
-          {proposal.mapping ? (
-            <>
-              <dl className={s.facts}>
-                {ROLES.filter((r) => proposal.mapping?.[r.key]).map((r) => (
-                  <FactRow
-                    key={r.key}
-                    term={roleLabel(r.key)}
-                    value={proposal.mapping?.[r.key] ?? ""}
-                    note={proposal.reasons?.[r.key]}
-                  />
-                ))}
-              </dl>
-              {(["speaker", "text"] as const)
-                .filter((k) => proposal.alternatives?.[k]?.length)
-                .map((k) => (
-                  <p key={k} className={p.resultText} data-testid={`mapping-alternatives-${k}`}>
-                    Other fields could also be {ALTERNATIVE_ROLE[k]}: {proposal.alternatives?.[k]?.join(", ")} —
-                    check which is right.
-                  </p>
-                ))}
-              {proposal.rejected_because?.includes("reason_replaced") && (
-                <p className={p.hint}>Some of the assistant’s reasons were replaced by standard ones.</p>
-              )}
-              <p className={p.hint}>
-                A suggestion is never used on its own. Copy it to the choices, preview the counts,
-                then decide.
-              </p>
-              <div className={s.actionButtons + " " + p.buttons}>
-                <button
-                  type="button"
-                  className={s.secondary}
-                  onClick={() => proposal.mapping && setDraft(fromMapping(proposal.mapping))}
-                >
-                  Copy to the choices
-                </button>
-              </div>
-            </>
-          ) : (
-            <p className={p.resultText}>
-              No field looks like message text with an author beside it. Choose the fields yourself.
-            </p>
-          )}
-        </div>
+        <ProposalView proposal={proposal} headingRef={proposalHeading} onCopy={(m) => setDraft(fromMapping(m))} />
       )}
 
-      {previewed && preview && (
-        <div className={`${p.result} ${p.plain}`} data-testid="mapping-preview">
-          <h4 ref={previewHeading} tabIndex={-1} className={p.resultTitle}>
-            Preview: {previewed.n_messages.toLocaleString("en-GB")} messages from{" "}
-            {previewed.speakers.length} account{previewed.speakers.length === 1 ? "" : "s"}
-          </h4>
-          <dl className={s.facts}>
-            <dt>Accounts</dt>
-            <dd>
-              {previewed.speakers
-                .slice(0, 5)
-                .map((x) => `${x.speaker} (${x.n_messages.toLocaleString("en-GB")})`)
-                .join(", ")}
-              {previewed.speakers.length > 5 && `, and ${previewed.speakers.length - 5} more`}
-            </dd>
-            <dt>Skipped</dt>
-            <dd>
-              {previewed.n_unparsed_lines.toLocaleString("en-GB")} record
-              {previewed.n_unparsed_lines === 1 ? "" : "s"} with no author or no text
-              {Object.entries(previewed.excluded_reason_counts).map(([k, n]) => `; ${n} ${k.replaceAll("_", " ")}`)}
-            </dd>
-            {previewed.warnings.length > 0 && (
-              <>
-                <dt>Warnings</dt>
-                <dd>{previewed.warnings.join(" ")}</dd>
-              </>
-            )}
-          </dl>
-          {previewed.n_messages === 0 && (
-            <p className={p.resultText}>No messages could be read with this mapping. Choose other fields.</p>
-          )}
-        </div>
-      )}
+      {previewed && <PreviewView previewed={previewed} headingRef={previewHeading} />}
 
-      {structure.sample_rows.length > 0 && (
-        <>
-          <button
-            type="button"
-            className={s.inlineAction}
-            aria-expanded={showRows}
-            aria-controls={`${id}-rows`}
-            onClick={() => setShowRows(!showRows)}
-          >
-            {showRows ? "Hide sample rows" : `Show ${structure.sample_rows.length} sample row${structure.sample_rows.length === 1 ? "" : "s"} (values hidden)`}
-          </button>
-          <div id={`${id}-rows`}>
-            {showRows &&
-              structure.sample_rows.map((row, i) => (
-                <div key={i} className={a.sample}>
-                  <p className={p.hint}>Record {i + 1}</p>
-                  <dl className={s.facts}>
-                    {Object.entries(row).map(([path, shape]) => (
-                      <FactRow key={path} term={path} value={shapeText(shape)} />
-                    ))}
-                  </dl>
-                </div>
-              ))}
-          </div>
-        </>
-      )}
+      <SampleRows id={`${id}-rows`} rows={structure.sample_rows} />
     </div>
   );
 }
@@ -412,6 +307,127 @@ function FactRow({ term, value, note }: { term: string; value: string; note?: st
         {value}
         {note && <span className={s.factNote}> ({note})</span>}
       </dd>
+    </>
+  );
+}
+
+function ProposalView({
+  proposal,
+  headingRef,
+  onCopy,
+}: {
+  proposal: MappingProposal;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  onCopy: (m: FieldMapping) => void;
+}) {
+  const m = proposal.mapping;
+  return (
+    <div className={`${p.result} ${p.proposal}`} data-testid="mapping-proposal">
+      <h4 ref={headingRef} tabIndex={-1} className={p.resultTitle}>
+        {m ? PROPOSAL_TITLE[proposal.assistant] : "No suggestion"}
+      </h4>
+      {!m && (
+        <p className={p.resultText}>No field looks like message text with an author beside it. Choose the fields yourself.</p>
+      )}
+      {m && (
+        <>
+          <dl className={s.facts}>
+            {ROLES.map((r) => {
+              const field = m[r.key];
+              return field ? <FactRow key={r.key} term={r.label} value={field} note={proposal.reasons?.[r.key]} /> : null;
+            })}
+          </dl>
+          {(["speaker", "text"] as const).map((k) => {
+            const alts = proposal.alternatives?.[k];
+            if (!alts?.length) return null;
+            return (
+              <p key={k} className={p.resultText} data-testid={`mapping-alternatives-${k}`}>
+                Other fields could also be {ALTERNATIVE_ROLE[k]}: {alts.join(", ")} — check which is right.
+              </p>
+            );
+          })}
+          {proposal.rejected_because?.includes("reason_replaced") && (
+            <p className={p.hint}>Some of the assistant’s reasons were replaced by standard ones.</p>
+          )}
+          <p className={p.hint}>
+            A suggestion is never used on its own. Copy it to the choices, preview the counts, then decide.
+          </p>
+          <div className={`${s.actionButtons} ${p.buttons}`}>
+            <button type="button" className={s.secondary} onClick={() => onCopy(m)}>
+              Copy to the choices
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function PreviewView({
+  previewed,
+  headingRef,
+}: {
+  previewed: ParsePreviewResponse;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  const nSpeakers = previewed.speakers.length;
+  const skipped = previewed.n_unparsed_lines;
+  return (
+    <div className={`${p.result} ${p.plain}`} data-testid="mapping-preview">
+      <h4 ref={headingRef} tabIndex={-1} className={p.resultTitle}>
+        Preview: {previewed.n_messages.toLocaleString("en-GB")} messages from {nSpeakers} account
+        {nSpeakers === 1 ? "" : "s"}
+      </h4>
+      <dl className={s.facts}>
+        <dt>Accounts</dt>
+        <dd>
+          {previewed.speakers
+            .slice(0, 5)
+            .map((x) => `${x.speaker} (${x.n_messages.toLocaleString("en-GB")})`)
+            .join(", ")}
+          {nSpeakers > 5 && `, and ${nSpeakers - 5} more`}
+        </dd>
+        <dt>Skipped</dt>
+        <dd>
+          {skipped.toLocaleString("en-GB")} record{skipped === 1 ? "" : "s"} with no author or no text
+          {Object.entries(previewed.excluded_reason_counts).map(([k, n]) => `; ${n} ${k.replaceAll("_", " ")}`)}
+        </dd>
+        {previewed.warnings.length > 0 && (
+          <>
+            <dt>Warnings</dt>
+            <dd>{previewed.warnings.join(" ")}</dd>
+          </>
+        )}
+      </dl>
+      {previewed.n_messages === 0 && (
+        <p className={p.resultText}>No messages could be read with this mapping. Choose other fields.</p>
+      )}
+    </div>
+  );
+}
+
+/** The file's first records as field shapes (values hidden), behind a toggle. */
+function SampleRows({ id, rows }: { id: string; rows: FileStructure["sample_rows"] }) {
+  const [open, setOpen] = useState(false);
+  if (!rows.length) return null;
+  return (
+    <>
+      <button type="button" className={s.inlineAction} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {open ? "Hide sample rows" : `Show ${rows.length} sample row${rows.length === 1 ? "" : "s"} (values hidden)`}
+      </button>
+      <div id={id}>
+        {open &&
+          rows.map((row, i) => (
+            <div key={i} className={a.sample}>
+              <p className={p.hint}>Record {i + 1}</p>
+              <dl className={s.facts}>
+                {Object.entries(row).map(([path, shape]) => (
+                  <FactRow key={path} term={path} value={shapeText(shape)} />
+                ))}
+              </dl>
+            </div>
+          ))}
+      </div>
     </>
   );
 }

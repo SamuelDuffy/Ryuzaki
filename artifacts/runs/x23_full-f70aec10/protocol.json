@@ -1,0 +1,88 @@
+{
+ "additional_encoder": "Blablablab/multilingual-style-representation@b0147bbf450424fe72c8525fcc02e2e39e3a4024; added before any confirmation metrics were computed",
+ "architecture": "Message style embeddings -> normalized mean and second-order distribution comparisons -> regularized pair classifier, with LUAR as an additional expert. Both classifiers fitted on development authors only. No pair IDs, author IDs or text metadata as predictive features.",
+ "arms": [
+  "LUAR baseline",
+  "ModernBERT joined-512",
+  "StyleDistance message-128 mean",
+  "hierarchical distribution logistic verifier",
+  "hierarchical distribution boosted verifier",
+  "learned hierarchical set encoder",
+  "LUAR plus learned hierarchical set encoder fixed 50/50",
+  "Multilingual authorship 2025 message128 mean, and distribution fusion",
+  "Hierarchical random-effects PLDA on StyleDistance; LUAR fusion trained on development authors"
+ ],
+ "boosting": {
+  "early_stopping": false,
+  "l2_regularization": 10,
+  "learning_rate": 0.05,
+  "max_iter": 100,
+  "max_leaf_nodes": 7
+ },
+ "bootstrap": {
+  "resamples": 1000,
+  "seed": 2305
+ },
+ "forum_added": "Before any candidate confirmation scoring; adds same-topic evaluation absent from SMS/IRC.",
+ "id": "X23-v1",
+ "limits": "Validation previously used by project. Multiple exploratory arms, no multiple-comparison correction; confirmation CIs are nominal, not a certification. IRC/SMS lack topic labels. Model pretraining overlap cannot be ruled out. No production promotion.",
+ "logistic": {
+  "C": 0.1,
+  "class_weight": "balanced",
+  "max_iter": 2000
+ },
+ "metric": "TPR at oracle FPR <= 0.05, paired author bootstrap; ranking metric, not deployed threshold performance",
+ "negative_strata": {
+  "email": "negative_same_conversation",
+  "forum": "negative_same_topic",
+  "irc": "negative_length_matched",
+  "sms": "negative_length_matched"
+ },
+ "plda": {
+  "between_covariance_shrinkage": 0.2,
+  "dimension": 64,
+  "genre_centering": true,
+  "scoring": "Gaussian same-latent-author vs independent-author LLR, message-count dependent noise; uncalibrated under model assumptions",
+  "training": "development authors only; equal-author weighted covariance",
+  "within_covariance_shrinkage": 0.2
+ },
+ "primary_cells": {
+  "email": [
+   25,
+   5
+  ],
+  "forum": [
+   25,
+   5
+  ],
+  "irc": [
+   25,
+   10
+  ],
+  "sms": [
+   25,
+   10
+  ]
+ },
+ "purpose": "Exploratory challenger to LUAR on short-message authorship verification",
+ "selection": "No sealed-test scoring. Existing validation authors split by SHA256 of X23-v1/genre/author into development (even) and confirmation (odd); cross-half pairs dropped. No tuning on confirmation results.",
+ "set_encoder": {
+  "aggregation": "mean and standard deviation",
+  "checkpoint": "final step, no confirmation selection",
+  "collection_projection": [
+   256,
+   128,
+   128
+  ],
+  "loss": "bidirectional InfoNCE, temperature 0.1, same-genre in-batch negatives",
+  "message_projection": [
+   768,
+   256,
+   128
+  ],
+  "optimizer": "AdamW lr=0.0003 weight_decay=0.01",
+  "sampling": "up to32 development authors; disjoint sets of 10/25 and 5/10 messages",
+  "seed": 2305,
+  "steps": 800
+ }
+}

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type MutableRe
 import { errorText } from "@/lib/api/client";
 import type { CaseChoice, CaseLink, CaseResponse, CaseSummary } from "@/lib/api/types";
 import { pairKey, type AliasLink } from "@/lib/aliases";
-import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/demo/caseWorkspace";
-import { clientFor } from "@/lib/mode";
+import { FILES, fileFromPreview, type CaseFile, type SideRef, type WsRules } from "@/lib/caseWorkspace";
+import { api } from "@/lib/api/client";
 import { tagsKey, type FileTags } from "@/lib/tags";
 import { CaseHistory } from "./CaseHistory";
 import s from "./workspace.module.css";
@@ -124,7 +124,7 @@ export function useSavedCase(w: {
 
   const refresh = useCallback(async () => {
     try {
-      setCases(await clientFor("live").listCases());
+      setCases(await api.listCases());
       setState((st) => (st === "off" ? "unsaved" : st));
     } catch {
       setState((st) => (st === "unsaved" ? "off" : st));
@@ -155,16 +155,15 @@ export function useSavedCase(w: {
   }, []);
 
   const save = async (name: string, retentionDays: number) => {
-    const client = clientFor("live");
     const created = await write(async () => {
-      let c = await client.createCase({ name, retention_days: retentionDays });
+      let c = await api.createCase({ name, retention_days: retentionDays });
       for (const [id, f] of w.uploads.current) {
-        await client.addCaseFile(c.case_id, f, id);
-        if (w.tags[id]?.length) await client.setCaseFileTags(c.case_id, id, w.tags[id]);
+        await api.addCaseFile(c.case_id, f, id);
+        if (w.tags[id]?.length) await api.setCaseFileTags(c.case_id, id, w.tags[id]);
       }
       const stored = new Set(w.uploads.current.keys());
       const links = toLinks(w.links, stored);
-      c = await client.updateCase(c.case_id, {
+      c = await api.updateCase(c.case_id, {
         known: toChoice(w.known, stored),
         questioned: toChoice(w.questioned, stored),
         ...(links.length ? { links } : {}),
@@ -187,8 +186,8 @@ export function useSavedCase(w: {
     if (!saved) return;
     const caseId = saved.case_id;
     void write(async () => {
-      await clientFor("live").addCaseFile(caseId, f, id);
-      setSaved(await clientFor("live").getCase(caseId));
+      await api.addCaseFile(caseId, f, id);
+      setSaved(await api.getCase(caseId));
     }, `${id} could not be saved to the case.`);
   };
 
@@ -201,7 +200,7 @@ export function useSavedCase(w: {
     if (sameChoice(saved.choices.known, known) && sameChoice(saved.choices.questioned, questioned)) return;
     const caseId = saved.case_id;
     void write(async () => {
-      setSaved(await clientFor("live").updateCase(caseId, { known, questioned }));
+      setSaved(await api.updateCase(caseId, { known, questioned }));
     }, "The choice could not be saved to the case.");
   }, [saved, w.known, w.questioned, write]);
 
@@ -212,7 +211,7 @@ export function useSavedCase(w: {
     if (linksKey(links) === linksKey(saved.links)) return;
     const caseId = saved.case_id;
     void write(async () => {
-      setSaved(await clientFor("live").updateCase(caseId, { links }));
+      setSaved(await api.updateCase(caseId, { links }));
     }, "The linked accounts could not be saved to the case.");
   }, [saved, w.links, write]);
 
@@ -227,8 +226,8 @@ export function useSavedCase(w: {
     for (const f of changed) {
       const want = w.tags[f.file_id] ?? [];
       void write(async () => {
-        const out = await clientFor("live").setCaseFileTags(caseId, f.file_id, want);
-        setTags((cur) => (tagsKey(cur[out.file_id]) === tagsKey(want) ? { ...cur, [out.file_id]: out.tags ?? [] } : cur));
+        const out = await api.setCaseFileTags(caseId, f.file_id, want);
+        setTags((cur) => (tagsKey(cur[out.file_id]) === tagsKey(want) ? { ...cur, [out.file_id]: out.tags } : cur));
         setSaved((cur) =>
           cur && cur.case_id === caseId
             ? { ...cur, files: cur.files.map((x) => (x.file_id === out.file_id ? { ...x, tags: out.tags } : x)) }
@@ -239,19 +238,18 @@ export function useSavedCase(w: {
   }, [saved, w.tags, w.setTags, write]);
 
   const open = async (caseId: string) => {
-    const client = clientFor("live");
     setMessage("Opening the case…");
     try {
-      const c = await client.getCase(caseId);
-      const bytes = await Promise.all(c.files.map((f) => client.getCaseFileContent(caseId, f)));
-      w.uploads.current = new Map(c.files.map((f, i) => [f.file_id, bytes[i]]));
-      const cards = c.files.map((f) => fileFromPreview(f.file_id, f.filename, f.preview, new Date(f.added_at), w.rules));
+      const c = await api.getCase(caseId);
+      const bytes = await Promise.all(c.files.map((f) => api.getCaseFileContent(caseId, f)));
+      w.uploads.current = new Map(bytes.map((b, i) => [c.files[i]?.file_id ?? "", b]));
+      const cards = c.files.map((f) => fileFromPreview({ id: f.file_id, name: f.filename, addedAt: new Date(f.added_at) }, f.preview, w.rules));
       w.setFiles(cards);
       const ref = (x: CaseChoice | null | undefined) => (x ? { fileId: x.file_id, account: x.account } : null);
       w.setKnown(ref(c.choices.known));
       w.setQuestioned(ref(c.choices.questioned));
       w.setLinks(fromLinks(c.links));
-      w.setTags(Object.fromEntries(c.files.map((f) => [f.file_id, f.tags ?? []])));
+      w.setTags(Object.fromEntries(c.files.map((f) => [f.file_id, f.tags])));
       if (cards[0]) w.setSelected(cards[0].id);
       loadNotes(c);
       setSaved(c);
@@ -282,7 +280,7 @@ export function useSavedCase(w: {
     const caseId = saved.case_id;
     void write(
       () =>
-        clientFor("live").approvePlan(caseId, {
+        api.approvePlan(caseId, {
           tool: "compare_accounts",
           known: { file_id: known.fileId, account: known.account },
           questioned: { file_id: questioned.fileId, account: questioned.account },
@@ -294,7 +292,7 @@ export function useSavedCase(w: {
   const remove = async () => {
     if (!saved) return;
     try {
-      await clientFor("live").deleteCase(saved.case_id);
+      await api.deleteCase(saved.case_id);
     } catch (e) {
       setMessage(errorText(e, "The case could not be deleted. Is the Ryuzaki service running?"));
       return;
@@ -309,7 +307,7 @@ export function useSavedCase(w: {
     w.setQuestioned(null);
     w.setLinks([]);
     w.setTags({});
-    w.setSelected(FILES[0].id);
+    w.setSelected(FILES[0]?.id ?? "");
     setMessage(`Deleted “${name}” and its files from this computer.`);
     void refresh();
   };
@@ -322,7 +320,7 @@ export function useSavedCase(w: {
     if (!saved) return "Save the case first.";
     const caseId = saved.case_id;
     try {
-      const c = await clientFor("live").updateCase(caseId, { notes: notesDraft, notes_base_revision: notesBase.revision });
+      const c = await api.updateCase(caseId, { notes: notesDraft, notes_base_revision: notesBase.revision });
       setNotesBase({ revision: c.notes_revision, text: c.notes });
       setSaved(c);
       return null;
@@ -354,6 +352,8 @@ export function useSavedCase(w: {
 export type SavedCase = ReturnType<typeof useSavedCase>;
 
 /** Case name, saved state, retention deadline and delete, under the workspace header. */
+const STATE_TEXT = { error: "Not all changes saved", saved: "Saved on this computer" } as const;
+
 export function CaseBar({ c }: { c: SavedCase }) {
   const [name, setName] = useState("");
   const [days, setDays] = useState<number>(30);
@@ -384,15 +384,15 @@ export function CaseBar({ c }: { c: SavedCase }) {
     void c.save(name.trim(), days);
   };
 
-  const stateText =
-    c.state === "saving" ? "Saving…" : c.state === "error" ? "Not all changes saved" : "Saved on this computer";
+  const stateText = c.state === "saving" ? "Saving…" : STATE_TEXT[c.state === "error" ? "error" : "saved"];
 
   return (
     <>
     <section aria-label="Saved case" className={b.bar}>
-      {c.state === "off" ? (
+      {c.state === "off" && (
         <p className={b.note}>Saving a case needs the Ryuzaki service running on this computer.</p>
-      ) : c.saved ? (
+      )}
+      {c.state !== "off" && (c.saved ? (
         <>
           <div className={b.group}>
             <span className={b.label}>Case</span>
@@ -498,7 +498,7 @@ export function CaseBar({ c }: { c: SavedCase }) {
             </div>
           )}
         </>
-      )}
+      ))}
       <p className={b.message} role="status">
         {hint || c.message}
       </p>

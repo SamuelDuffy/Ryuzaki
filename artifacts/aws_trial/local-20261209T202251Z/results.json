@@ -1,0 +1,79 @@
+{
+  "mode": "local",
+  "stack": null,
+  "started_utc": "2026-12-09T20:22:51.439097+00:00",
+  "corpora": "synthetic only",
+  "passed": 6,
+  "total": 6,
+  "scenarios": [
+    {
+      "scenario": "happy_path",
+      "passed": true,
+      "duration_s": 6.2,
+      "detail": {
+        "status": "COMPLETED",
+        "attempt": 1,
+        "error_code": null,
+        "reports": 1,
+        "inputs_left": 0
+      }
+    },
+    {
+      "scenario": "duplicate_messages",
+      "passed": true,
+      "duration_s": 16.1,
+      "detail": {
+        "status": "COMPLETED",
+        "attempt": 1,
+        "error_code": null,
+        "reports": 1,
+        "inputs_left": 0,
+        "status_unchanged": true
+      }
+    },
+    {
+      "scenario": "input_deleted_while_queued",
+      "passed": true,
+      "duration_s": 10.7,
+      "detail": {
+        "status": "FAILED_PERMANENT",
+        "attempt": 1,
+        "error_code": "input_missing",
+        "reports": 0,
+        "inputs_left": 0
+      }
+    },
+    {
+      "scenario": "sigterm_drain",
+      "passed": true,
+      "duration_s": 10.1,
+      "detail": {
+        "status": "COMPLETED",
+        "attempt": 1,
+        "error_code": null,
+        "reports": 1,
+        "inputs_left": 0
+      }
+    },
+    {
+      "scenario": "hard_kill_redelivery",
+      "passed": true,
+      "duration_s": 22.2,
+      "detail": {
+        "status": "COMPLETED",
+        "attempt": 2,
+        "error_code": null,
+        "reports": 1,
+        "inputs_left": 0
+      }
+    },
+    {
+      "scenario": "garbage_to_dlq",
+      "passed": true,
+      "duration_s": 2.0,
+      "detail": {
+        "dlq_depth": 1
+      }
+    }
+  ]
+}

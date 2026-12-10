@@ -1,0 +1,62 @@
+{
+ "additional_minhash_matches_removed": 4,
+ "affected_alias_units": 20,
+ "exact_matches_removed": 17,
+ "frozen_at": "2026-12-07T00:57:16.055701+00:00",
+ "input_lock_sha256": "7b1995bd67d5de60018447debef09ecf5537dc81aa3226b5ed256884b29556bf",
+ "matches_removed": 21,
+ "original_chronological_alias_units": 293,
+ "original_clean_messages": 10153,
+ "reference_development_authors": 348,
+ "reference_development_messages": 50136,
+ "retained_alias_units_with_changed_collection": 12,
+ "revised_chronological_alias_units": 288,
+ "revised_collections_sha256": "c97095a823490964e2fd9413541d6cce8b26381813226eb97f2973f93efc8a2b",
+ "revised_counts": {
+  "calibration": {
+   "alias_units": 101,
+   "descriptive_disjoint_cross_project_positives": 0,
+   "descriptive_mixed_overlap_positives": 31,
+   "distinct_negative_alias_units": 91,
+   "negative_known_anchor_units": 77,
+   "primary_same_project_positives": 70,
+   "strict_negative_pairs": 722,
+   "strict_negatives_by_project": {
+    "cassandra": 160,
+    "flink": 160,
+    "hive": 16,
+    "ignite": 120,
+    "kafka": 110,
+    "spark": 150,
+    "tomcat": 6
+   }
+  },
+  "confirmation": {
+   "alias_units": 187,
+   "descriptive_disjoint_cross_project_positives": 1,
+   "descriptive_mixed_overlap_positives": 38,
+   "distinct_negative_alias_units": 170,
+   "negative_known_anchor_units": 150,
+   "primary_same_project_positives": 148,
+   "strict_negative_pairs": 1438,
+   "strict_negatives_by_project": {
+    "cassandra": 250,
+    "flink": 250,
+    "hadoop": 48,
+    "hive": 30,
+    "ignite": 300,
+    "kafka": 250,
+    "spark": 280,
+    "tomcat": 30
+   }
+  }
+ },
+ "revised_pairs_sha256": "67e666e2ea7a2ff84bcee3fcbdc76ae86bdead76a9e3adc1d8a3b4f8e67c14fd",
+ "revised_positive_topics": {
+  "disjoint_projects": 1,
+  "mixed_with_project_overlap": 69,
+  "same_project": 218
+ },
+ "status": "Frozen revised preparation. No ASF scores.",
+ "surviving_clean_messages_at_minimum_30": 9987
+}
