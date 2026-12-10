@@ -221,17 +221,27 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
   const kLabel = nick.known.trim() || known[0]?.speaker || "";
   const ready = !!questioned && known.length > 0 && result?.kind !== "running";
 
+  // A result belongs to the accounts it was run on: changing either side clears it, so an old
+  // verdict is never shown under the new pair's names, and a run that finishes late is dropped.
+  const selection = [questioned ? refKey(questioned) : "", ...known.map(refKey)].join("|");
+  const current = useRef(selection);
+  useEffect(() => {
+    current.current = selection;
+    setResult(null);
+  }, [selection]);
+
   const compare = async () => {
     const [q] = questioned ? withFile(questioned) : [];
     if (!q) return;
+    const ranOn = selection;
     setResult({ kind: "running" });
     try {
       const done = await runComparison(caseId, q, known.flatMap(withFile));
-      if (!done) return;
+      if (!done || current.current !== ranOn) return;
       setResult({ kind: "done", ...done });
       setRuns((r) => [{ questioned: qLabel, known: kLabel, decision: done.report.report.decision }, ...r]);
     } catch {
-      setResult({ kind: "error", text: FAILED });
+      if (current.current === ranOn) setResult({ kind: "error", text: FAILED });
     }
   };
 

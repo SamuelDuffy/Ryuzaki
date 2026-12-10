@@ -1,5 +1,9 @@
 # Ryuzaki
 
+![Ryuzaki comparing a questioned account with a known writer, then with a different writer](docs/media/demo.gif)
+
+*Synthetic demo case: every person and message is invented.*
+
 **Authorship verification with calibrated, honest answers.** Given a *questioned* text and
 someone's *known* writing, Ryuzaki weighs whether the writing style is consistent with a
 common author. It reports a validation-calibrated **likelihood ratio** with its reference

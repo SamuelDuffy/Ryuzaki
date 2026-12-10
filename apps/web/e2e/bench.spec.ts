@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 const SPEAKERS: Record<string, [string, number][]> = {
   "harbour-crew-discord.json": [["Bob", 70], ["Alice", 60]],
   "texts-bob25.txt": [["bob25", 55], ["Jo", 40]],
-  "harbour-tips-telegram.json": [["booob43", 40], ["nightjar", 40]],
+  "harbour-tips-telegram.json": [["bobby_tides", 40], ["nightjar", 40]],
 };
 const rate = (v: number) => ({ value: v, ci_lower: null, ci_upper: null, numerator: 0, denominator: 0 });
 const outcome = (s: number, n: number, x: number) => ({
@@ -64,8 +64,8 @@ test("bench: questioned on the left, a linked known person on the right, summary
   await expect(page.getByText("6 accounts in 3 files").first()).toBeVisible();
 
   const q = page.getByRole("region", { name: "Questioned writing" });
-  await q.getByRole("searchbox").fill("boo");
-  await q.getByRole("button", { name: /^booob43 / }).click();
+  await q.getByRole("searchbox").fill("tide");
+  await q.getByRole("button", { name: /^bobby_tides / }).click();
   const k = page.getByRole("region", { name: "Known writer" });
   await k.getByRole("searchbox").fill("bob");
   await k.getByRole("button", { name: /^Bob E1/ }).click();
@@ -74,16 +74,16 @@ test("bench: questioned on the left, a linked known person on the right, summary
   await k.getByRole("button", { name: "E2 · texts-bob25.txt" }).click();
   await k.getByRole("button", { name: /^bob25 / }).click();
   await expect(k.getByText("Linked as one person: your assumption", { exact: false })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("booob43");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("bobby_tides");
 
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("98 in 100")).toBeVisible();
   await expect(page.getByRole("img", { name: /for the same writer/ })).toBeVisible();
   await expect(page.getByText("Each habit is weak evidence on its own", { exact: false })).toBeVisible();
-  // Known = Bob (file_a), questioned = booob43 (file_b), bob25 pooled into the known side.
+  // Known = Bob (file_a), questioned = bobby_tides (file_b), bob25 pooled into the known side.
   expect(sent[0]).toContain('name="speaker_a"\r\n\r\nBob');
-  expect(sent[0]).toContain('name="speaker_b"\r\n\r\nbooob43');
+  expect(sent[0]).toContain('name="speaker_b"\r\n\r\nbobby_tides');
   expect(sent[0]).toContain('"speaker":"bob25"');
 });
 
@@ -91,8 +91,8 @@ async function pickPair(page: Page) {
   await page.getByRole("button", { name: "Load demo case" }).click();
   await expect(page.getByText("6 accounts in 3 files").first()).toBeVisible();
   const q = page.getByRole("region", { name: "Questioned writing" });
-  await q.getByRole("searchbox").fill("boo");
-  await q.getByRole("button", { name: /^booob43 / }).click();
+  await q.getByRole("searchbox").fill("tide");
+  await q.getByRole("button", { name: /^bobby_tides / }).click();
   const k = page.getByRole("region", { name: "Known writer" });
   await k.getByRole("searchbox").fill("bob");
   await k.getByRole("button", { name: /^Bob E1/ }).click();
@@ -113,9 +113,9 @@ test("bench: nicknames label the question and result, the full report link opens
   await expect(page.getByText("The writing of Anon is consistent with Bobby.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Full report →" })).toHaveAttribute("href", "/report/job-b");
   // A nickname is a label only: the account names go to the API.
-  expect(sent[0]).toContain('name="speaker_b"\r\n\r\nbooob43');
+  expect(sent[0]).toContain('name="speaker_b"\r\n\r\nbobby_tides');
   // Removing the questioned account brings the search back and disables Compare.
-  await q.getByRole("button", { name: "Remove booob43" }).click();
+  await q.getByRole("button", { name: "Remove bobby_tides" }).click();
   await expect(q.getByRole("searchbox")).toBeVisible();
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
   await expect(page.getByText("Choose an account on each side.")).toBeVisible();
