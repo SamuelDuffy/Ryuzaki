@@ -223,3 +223,25 @@ def test_teardown_script_parses_and_requires_confirmation() -> None:
     subprocess.run(["bash", "-n", str(script)], check=True)
     text = script.read_text()
     assert '"$CONFIRM" != "--yes"' in text
+
+
+def test_tasks_run_on_arm64_and_chaos_outputs_exist(template: Template) -> None:
+    for task in _resources(template, "AWS::ECS::TaskDefinition").values():
+        assert task["Properties"]["RuntimePlatform"]["CpuArchitecture"] == "ARM64"
+    outputs = template.to_json()["Outputs"]
+    for key in ("ClusterName", "WorkerServiceName", "DlqAlarmName", "QueueUrl", "BucketName"):
+        assert key in outputs
+
+
+def test_mock_delay_only_when_requested(template: Template) -> None:
+    def worker_env(t: Template) -> set[str]:
+        for task in t.find_resources("AWS::ECS::TaskDefinition").values():
+            for c in task["Properties"]["ContainerDefinitions"]:
+                if c["Name"] == "worker":
+                    return {e["Name"] for e in c["Environment"]}
+        raise AssertionError("no worker container")
+
+    assert "MOCK_SCORER_DELAY_S" not in worker_env(template)
+    app = App(context={"mock_scorer_delay_s": 20})
+    trial = Template.from_stack(STACK.RyuzakiStack(app, "RyuzakiTrial"))
+    assert "MOCK_SCORER_DELAY_S" in worker_env(trial)

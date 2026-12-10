@@ -371,7 +371,7 @@ Tasks:
 - ✅ W3-E error-explorer UI: /research/errors (linked from the classic header), read-only /v1/research API over committed artifacts; every number names its source file (docs/notes/W3-E-ui.md).
 
 ## WAVE 10 — Gated, costs money (unchanged)
-- ☐ W3-B LLM zero-shot comparator 🧑💰 · ☐ W4-C AWS deploy 🧑💰.
+- ☐ W3-B LLM zero-shot comparator 🧑💰 · ◐ W4-C AWS deploy 🧑💰 (prepared + LocalStack 6/6; waiting on owner AWS account, docs/notes/W4-C.md).
 
 ## Suggested order
 W6 (running), X20b (planned, needs GPU) → F3, F4, F5 (workspace works end to end) → A2 (agent panel) →

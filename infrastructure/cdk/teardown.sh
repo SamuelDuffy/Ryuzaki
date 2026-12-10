@@ -4,7 +4,9 @@
 #   infrastructure/cdk/teardown.sh <stack-name> --yes
 #
 # Empties the uploads bucket (CloudFormation cannot delete a non-empty bucket), then
-# deletes the stack and waits. Everything in the stack, the budget included, is removed.
+# deletes the stack and waits. Everything in the stack, the budget included, is removed,
+# then the worker image repo made by deploy.sh. The CDKToolkit bootstrap stack is kept
+# (an empty bucket and repo, ~$0); remove it in the CloudFormation console if wanted.
 # Uses whatever AWS credentials/region are active: check them before running.
 set -euo pipefail
 
@@ -31,3 +33,9 @@ aws cloudformation delete-stack --stack-name "$STACK"
 echo "Waiting for deletion..."
 aws cloudformation wait stack-delete-complete --stack-name "$STACK"
 echo "Deleted $STACK"
+
+REPO="$(echo "$STACK-worker" | tr '[:upper:]' '[:lower:]')"
+if aws ecr describe-repositories --repository-names "$REPO" >/dev/null 2>&1; then
+  aws ecr delete-repository --repository-name "$REPO" --force >/dev/null
+  echo "Deleted image repo $REPO"
+fi

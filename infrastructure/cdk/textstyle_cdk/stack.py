@@ -46,6 +46,8 @@ class RyuzakiStack(cdk.Stack):
         budget_usd = _ctx_int(self, "budget_usd", 10)
         api_desired = _ctx_int(self, "api_desired_count", 0)
         worker_desired = _ctx_int(self, "worker_desired_count", 0)
+        # Only the chaos trial raises this, so a SIGTERM can land while a job is in flight.
+        mock_delay_s = _ctx_int(self, "mock_scorer_delay_s", 0)
 
         api_image = cdk.CfnParameter(
             self, "ApiImageUri", type="String", description="Container image URI for the API"
@@ -146,7 +148,14 @@ class RyuzakiStack(cdk.Stack):
         }
 
         # ---- worker service ------------------------------------------------------------
-        worker_task = ecs.FargateTaskDefinition(self, "WorkerTask", cpu=1024, memory_limit_mib=2048)
+        # Graviton (ARM64): cheaper per vCPU-hour and native to the Apple-silicon build host.
+        arm64 = ecs.RuntimePlatform(
+            cpu_architecture=ecs.CpuArchitecture.ARM64,
+            operating_system_family=ecs.OperatingSystemFamily.LINUX,
+        )
+        worker_task = ecs.FargateTaskDefinition(
+            self, "WorkerTask", cpu=1024, memory_limit_mib=2048, runtime_platform=arm64
+        )
         worker_task.add_container(
             "worker",
             image=ecs.ContainerImage.from_registry(worker_image.value_as_string),
@@ -161,6 +170,7 @@ class RyuzakiStack(cdk.Stack):
                 "LEASE_SECONDS": str(LEASE_SECONDS),
                 "DRAIN_S": str(WORKER_DRAIN_S),
                 "ABORT_GRACE_S": str(WORKER_ABORT_GRACE_S),
+                **({"MOCK_SCORER_DELAY_S": str(mock_delay_s)} if mock_delay_s else {}),
             },
             logging=ecs.LogDrivers.aws_logs(
                 stream_prefix="worker", log_group=self._log_group("WorkerLogs")
@@ -177,7 +187,7 @@ class RyuzakiStack(cdk.Stack):
         worker_sg = ec2.SecurityGroup(
             self, "WorkerSg", vpc=vpc, description="Workers: egress only", allow_all_outbound=True
         )
-        ecs.FargateService(
+        worker_service = ecs.FargateService(
             self,
             "WorkerService",
             cluster=cluster,
@@ -191,7 +201,9 @@ class RyuzakiStack(cdk.Stack):
         )
 
         # ---- API service ---------------------------------------------------------------
-        api_task = ecs.FargateTaskDefinition(self, "ApiTask", cpu=256, memory_limit_mib=512)
+        api_task = ecs.FargateTaskDefinition(
+            self, "ApiTask", cpu=256, memory_limit_mib=512, runtime_platform=arm64
+        )
         api_task.add_container(
             "api",
             image=ecs.ContainerImage.from_registry(api_image.value_as_string),
@@ -226,7 +238,7 @@ class RyuzakiStack(cdk.Stack):
         )
 
         # ---- alarms --------------------------------------------------------------------
-        cloudwatch.Alarm(
+        dlq_alarm = cloudwatch.Alarm(
             self,
             "DlqNotEmpty",
             metric=dlq.metric_approximate_number_of_messages_visible(
@@ -269,6 +281,9 @@ class RyuzakiStack(cdk.Stack):
         cdk.CfnOutput(self, "DlqUrl", value=dlq.queue_url)
         cdk.CfnOutput(self, "BucketName", value=bucket.bucket_name)
         cdk.CfnOutput(self, "TableName", value=table.table_name)
+        cdk.CfnOutput(self, "ClusterName", value=cluster.cluster_name)
+        cdk.CfnOutput(self, "WorkerServiceName", value=worker_service.service_name)
+        cdk.CfnOutput(self, "DlqAlarmName", value=dlq_alarm.alarm_name)
 
     def _log_group(self, construct_id: str) -> logs.LogGroup:
         # An explicit group avoids the log-retention custom-resource Lambda.
