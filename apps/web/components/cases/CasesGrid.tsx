@@ -187,7 +187,7 @@ export function CasesGrid() {
               onClick={() =>
                 void create(
                   "Harbour tips (demo)",
-                  "Synthetic demo: who writes like the anonymous tipster booob43?",
+                  "Synthetic demo: who writes like the anonymous tipster bobby_tides?",
                   true,
                 )
               }
