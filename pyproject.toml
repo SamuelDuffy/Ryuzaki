@@ -50,6 +50,11 @@ warn_unused_configs = true
 files = ["packages", "apps/api", "tests", "infrastructure", "scripts"]
 
 [[tool.mypy.overrides]]
+# CI installs no model stack; torch is only imported lazily by model code and scripts.
+module = ["torch", "torch.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = ["textstyle_core.*", "textstyle_api.*", "textstyle_eval.*", "textstyle_workers.*"]
 strict = true
 
