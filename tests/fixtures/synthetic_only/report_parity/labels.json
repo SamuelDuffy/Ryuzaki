@@ -15,7 +15,7 @@
   "evidence_between_thresholds": "The result falls between the thresholds set on validation data, so it is too close to call.",
   "no_validated_decision_policy": "This model profile has no validated decision rule (it is the placeholder model).",
   "not_validated_register": "This kind of writing has not been validated, so no decision is made. The likelihood ratio is shown with the range the validation data support.",
-  "time_gap_not_validated": "The two sides were written more than 18 months apart. Over gaps that long the method wrongly separated the same person too often in validation, so an “inconsistent” result is not given.",
+  "time_gap_not_validated": "The time between the two sides is not validated for an “inconsistent” result: at a gap like this one, validation either found the method wrongly separated the same person too often or had too little data to tell, so an “inconsistent” result is not given.",
   "language_not_validated": "The writing is not in English. The method has not been validated on other languages.",
   "time_gap_unknown": "The time between the two sides is not established (messages without dates). Over long gaps the method wrongly separated the same person in validation, so an “inconsistent” result is not given.",
   "message_counts_not_validated": "The number of messages in this case is not validated for the result the method reached, so no decision is made.",

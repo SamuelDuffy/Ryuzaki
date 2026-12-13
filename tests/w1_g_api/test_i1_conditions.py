@@ -26,7 +26,7 @@ from textstyle_eval.case_validation import (
     mismatch_cells,
 )
 
-from .test_case_validation import _tables
+from .test_case_validation import _powered_tables, _tables
 from .test_scoring_wiring import _bundle, _forum, _StubScorer
 
 SRC = "artifacts/analyses/synthetic"
@@ -249,7 +249,7 @@ def _pipe(*, validated: bool = True, value: float = 0.9) -> LuarPipeline:
     cells["time_gap"] = mismatch_cells(m, SRC, "irc")["time_gap"]
     if not validated:
         cells["register"]["reasons"].append("support_threshold_above_lr_bound")
-    forum["case_validation"] = _tables()
+    forum["case_validation"] = _powered_tables()  # pass T03's rule (>= 30 authors per class)
     forum["lr_bounds"] = {
         "pooled": {
             "method": "elub",
@@ -486,6 +486,35 @@ def test_partial_dates_bound_the_gap_from_above() -> None:
     gap = _states(_dated(pipe, 60))["time_gap"]
     assert gap.state == "insufficient_validation_data" and gap.reason == "no_validation_pairs"
     assert gap.false_inconsistent is None and gap.withholds == ["INCONSISTENT"]
+
+
+def test_short_gap_without_validation_renders_an_accurate_reason() -> None:
+    """A fully dated 20-day gap in a bin with no validation pairs abstains with
+    time_gap_not_validated; the rendered reason must not claim an 18-month gap or a measured
+    long-gap failure, and the condition detail states the actual gap and the missing data."""
+    from textstyle_api.report_format import REASON_TEXT, material_facts
+
+    pipe = _pipe(value=0.05)
+    pipe.bundle["policies"]["forum"]["mismatch"]["time_gap"][1]["cell"] = {
+        "axis": "time_gap",
+        "cell": "7 to 30 days",
+        "writing_register": "forum",
+        "source_analysis": SRC,
+        "status": "no_data",
+    }
+    rep = _dated(pipe, 20)
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "time_gap_not_validated"
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "insufficient_validation_data" and gap.reason == "no_validation_pairs"
+    facts = dict(material_facts(rep, None))
+    reason = facts["reason"]
+    assert reason == REASON_TEXT["time_gap_not_validated"]
+    assert "18 months" not in reason and "more than" not in reason
+    assert "too little data" in reason
+    detail = next(v for k, v in facts.items() if k.endswith(".detail") and v == gap.detail)
+    assert "about 1 months apart" in detail
+    assert "No validation pairs exist for a gap of 7 to 30 days" in detail
+    assert not any("18 months" in v for k, v in facts.items() if k.startswith("elig."))
 
 
 def test_insufficient_register_withholds_both_and_keeps_the_lr() -> None:
