@@ -14,7 +14,8 @@ It compares writing styles. **It does not identify people,** and by design it ha
 "search everyone" mode (see [`docs/backlog/forensic-scope.md`](docs/backlog/forensic-scope.md)).
 
 > Status: research prototype with completed sealed tests (W4-A 2026-11-26; W5 IRC 2026-11-29;
-> W6 technical email 2026-12-03), deployed profile `profile-luar-1668bbdc`. **Not accredited for
+> W6 technical email 2026-12-03), deployed profile `profile-luar-bac18e3a`
+> (`1668bbdc` with its tested-conditions record, 2026-12-13). **Not accredited for
 > casework.** Validated genres: forum posts, email, technical email (≥ 10 questioned messages),
 > SMS, IRC chat (English).
 

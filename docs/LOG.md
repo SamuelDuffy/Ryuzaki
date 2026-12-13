@@ -14,6 +14,17 @@ which links the exact run directory.
 
 ---
 
+## 2026-12-13: deployed profile switched to `profile-luar-bac18e3a` (owner decision)
+- T03 gives a verdict only where the profile records which case conditions were tested.
+  `1668bbdc` predates that record, so it would answer INCONCLUSIVE for every case.
+- `bac18e3a` = `scripts/build_profile.py --with-candidate email_technical` at the T10 merge:
+  every value in `1668bbdc.json` is unchanged (checked leaf by leaf); it only adds coverage,
+  LR bounds, R7 mismatch cells and Cllr parts. The build is byte-reproducible
+  (sha256 d793f136…728df). README, model card, compose, OFFLINE and DEMO now name it; past
+  research records still name `1668bbdc`, which they measured.
+- `test_build_profile_default` now rebuilds `bac18e3a` (with the technical-email route)
+  instead of the older `2c424d74`.
+
 ## 2026-12-06: agent gate, A8c and A8d blind sets both fail
 The local case-preparation agent was scored once on the blind A8c set (199/260, 8 unsafe), fixed
 for what A8c showed (choosing between two people, swapped sides; no regressions on seen sets),

@@ -11,15 +11,22 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-DEPLOYED = ROOT / "data/models/profile-luar-2c424d74.pkl"
-DEPLOYED_SHA256 = "c4b71acd266a05c25d5e22be5698acacc81e21f9a6b6bc516d0d09bbc654b066"
+DEPLOYED = ROOT / "data/models/profile-luar-bac18e3a.pkl"
+DEPLOYED_SHA256 = "d793f1369974fb098c2e017fb740bac2961c0fedff3a5117d109ca2ccfa728df"
 
 
 @pytest.mark.slow
 @pytest.mark.skipif(not DEPLOYED.exists(), reason="local profile inputs not present")
 def test_default_build_is_the_deployed_profile(tmp_path: Path) -> None:
     out = subprocess.run(
-        [sys.executable, "scripts/build_profile.py", "--out", str(tmp_path)],
+        [
+            sys.executable,
+            "scripts/build_profile.py",
+            "--out",
+            str(tmp_path),
+            "--with-candidate",
+            "email_technical",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,

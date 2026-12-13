@@ -1,6 +1,12 @@
-# Model card: Ryuzaki deployed profile `profile-luar-1668bbdc`
+# Model card: Ryuzaki deployed profile `profile-luar-bac18e3a`
 
-Metadata, thresholds and validation tables: `artifacts/models/profile-luar-1668bbdc.json`.
+Metadata, thresholds and validation tables: `artifacts/models/profile-luar-bac18e3a.json`.
+`bac18e3a` is `profile-luar-1668bbdc` rebuilt on 2026-12-13 with
+`scripts/build_profile.py --with-candidate email_technical`: every value in `1668bbdc`'s metadata
+is unchanged; it adds the schema 1.4 records (tested conditions, LR bounds, R7 mismatch cells)
+that T03 needs to give a verdict. The validation results below were measured on `1668bbdc`.
+Below, "this profile" means both.
+
 It is `profile-luar-2c424d74` plus one declared-only route, **technical email** (W6, ASF
 mailing lists; sealed-tested 2026-12-03, `docs/notes/W6.md`): calibration population "ASF
 technical mailing lists, val calibration half, 123 authors" (people), SUPPORTS ≥ 0.833 /
