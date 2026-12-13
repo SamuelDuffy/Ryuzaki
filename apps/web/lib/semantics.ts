@@ -30,7 +30,7 @@ export const DECISION_DISPLAY: Record<Decision, { icon: string; title: string; d
  * Readable text for QualityReport warning codes. Copied from
  * packages/core/textstyle_core/quality/report.py WARNING_TEXT (UI copy only; keep in sync).
  */
-const WARNING_TEXT: Record<string, string> = {
+export const WARNING_TEXT: Record<string, string> = {
   very_few_messages: "Very few messages: the style estimate is uncertain.",
   too_few_tokens: "Very little text: the style estimate is uncertain.",
   too_few_windows: "Too few text windows for a stable comparison.",

@@ -1,0 +1,91 @@
+{
+ "decision": {
+  "SUPPORTS": "Evidence supports common authorship",
+  "INCONSISTENT": "Evidence inconsistent with common authorship",
+  "INCONCLUSIVE": "Inconclusive: no decision is made"
+ },
+ "reason": {
+  "insufficient_input": "One or both sides have too little usable writing.",
+  "insufficient_known_text": "The known side has fewer messages than the calibration needs.",
+  "insufficient_questioned_text": "The questioned side has fewer messages than the calibration needs.",
+  "register_mismatch": "The two sides are different kinds of writing, so their styles can’t be compared fairly.",
+  "possible_ai_assisted_text": "One side may be written or polished by AI, which can make different people look alike.",
+  "no_calibration_population": "There is no calibration for this kind of writing.",
+  "no_score": "The model couldn’t produce a score for these messages.",
+  "evidence_between_thresholds": "The result falls between the thresholds set on validation data, so it is too close to call.",
+  "no_validated_decision_policy": "This model profile has no validated decision rule (it is the placeholder model).",
+  "not_validated_register": "This kind of writing has not been validated, so no decision is made. The likelihood ratio is shown with the range the validation data support.",
+  "time_gap_not_validated": "The two sides were written more than 18 months apart. Over gaps that long the method wrongly separated the same person too often in validation, so an “inconsistent” result is not given.",
+  "language_not_validated": "The writing is not in English. The method has not been validated on other languages.",
+  "time_gap_unknown": "The time between the two sides is not established (messages without dates). Over long gaps the method wrongly separated the same person in validation, so an “inconsistent” result is not given.",
+  "message_counts_not_validated": "The number of messages in this case is not validated for the result the method reached, so no decision is made.",
+  "genre_not_confirmed": "The automatic check reliably disagrees with the declared kind of writing. No likelihood ratio or decision is given until the declaration is confirmed.",
+  "coverage_metadata_missing": "This model profile does not record which conditions were validated, so no decision is made. The likelihood ratio is shown.",
+  "evidence_not_comparable": "The two sides are largely the same text, so comparing their style cannot test whether one person wrote both."
+ },
+ "semantics": {
+  "uncalibrated_similarity": "uncalibrated similarity (not a probability)",
+  "uncalibrated_distance": "uncalibrated distance (not a probability)",
+  "calibrated_probability": "calibrated probability"
+ },
+ "condition": {
+  "language": "Language",
+  "writing_register": "Kind of writing",
+  "genre_declaration": "Declared kind of writing",
+  "calibration_population": "Calibration population",
+  "message_counts": "Message counts",
+  "time_gap": "Time between the sides",
+  "evidence_quality": "Evidence"
+ },
+ "state": {
+  "validated": "Validated",
+  "outside_validated_scope": "Outside validated scope",
+  "insufficient_validation_data": "Insufficient validation data",
+  "unknown_case_conditions": "Unknown case conditions"
+ },
+ "withheld": {
+  "SUPPORTS": "SUPPORTS",
+  "INCONSISTENT": "INCONSISTENT",
+  "LIKELIHOOD_RATIO": "the likelihood ratio"
+ },
+ "cell_axis": {
+  "register": "kind of writing",
+  "time_gap": "time gap",
+  "short_questioned": "short questioned sample",
+  "language": "language"
+ },
+ "cell_shortfall": {
+  "too_few_validation_authors": "too few validation authors",
+  "error_rate_above_ceiling": "an error rate above the 10% ceiling",
+  "support_threshold_above_lr_bound": "its SUPPORTS threshold is above what the data support"
+ },
+ "basis": {
+  "account_names": "similar account names",
+  "case_documents": "case documents",
+  "examiner_knowledge": "examiner’s own knowledge",
+  "other": "other"
+ },
+ "review_via": {
+  "workspace_review": "reviewed by the examiner before comparing",
+  "spec_confirmation": "reviewed by the examiner as part of the confirmed specification"
+ },
+ "warning": {
+  "very_few_messages": "Very few messages: the style estimate is uncertain.",
+  "too_few_tokens": "Very little text: the style estimate is uncertain.",
+  "too_few_windows": "Too few text windows for a stable comparison.",
+  "mostly_quotes": "Most messages contain quotes or forwards: authored content is uncertain.",
+  "different_platforms": "Messages come from different platforms: potential domain shift.",
+  "mostly_one_word_replies": "Most content is one-word replies: weak stylometric evidence.",
+  "multiple_languages": "Multiple languages detected: the model may be out of distribution.",
+  "repetitive_text": "Unusually repetitive or auto-generated text: reliability unclear."
+ },
+ "strength_bands": [
+  "weak",
+  "moderate",
+  "moderately strong",
+  "strong",
+  "very strong",
+  "extremely strong"
+ ],
+ "scale_source": "ENFSI Guideline for Evaluative Reporting in Forensic Science (2015)"
+}

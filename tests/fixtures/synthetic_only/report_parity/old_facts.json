@@ -1,0 +1,130 @@
+[
+ [
+  "propositions.h1",
+  "H1: the known writing (A) and the questioned writing (B) were written by the same person."
+ ],
+ [
+  "propositions.h2",
+  "H2: the questioned writing (B) was written by a different person from the reference population: synthetic forum population."
+ ],
+ [
+  "decision",
+  "Evidence supports common authorship"
+ ],
+ [
+  "lr",
+  "log10 likelihood ratio 1.50"
+ ],
+ [
+  "lr.sentence",
+  "The writing is about 31.6 times more likely if the same person wrote both sides than if someone else from the reference population wrote the questioned side."
+ ],
+ [
+  "lr.verbal",
+  "The findings provide moderate support for the proposition that the same person wrote both sides, rather than that a different person from synthetic forum population wrote the questioned side."
+ ],
+ [
+  "lr.bounds",
+  "unavailable for this report"
+ ],
+ [
+  "lr.scale",
+  "Verbal scale: ENFSI Guideline for Evaluative Reporting in Forensic Science (2015). Bands: weak, moderate, moderately strong, strong, very strong, extremely strong; below a ratio of 2, no support."
+ ],
+ [
+  "population",
+  "synthetic forum population"
+ ],
+ [
+  "calibrated_score",
+  "unavailable"
+ ],
+ [
+  "component.0",
+  "luar (synthetic): raw unavailable, uncalibrated similarity (not a probability)"
+ ],
+ [
+  "eligibility",
+  "Not recorded: this report (format 1.3) predates the per-condition eligibility record, so which conditions of this case were validated is unknown."
+ ],
+ [
+  "validation",
+  "Unavailable: no validation results match this comparison’s conditions."
+ ],
+ [
+  "cells",
+  "Not recorded: this report (format 1.3) predates the per-condition validation cells."
+ ],
+ [
+  "evidence.known.account",
+  "Dee"
+ ],
+ [
+  "evidence.known.sha256",
+  "abababababababababababababababababababababababababababababababab"
+ ],
+ [
+  "evidence.known.messages",
+  "40"
+ ],
+ [
+  "evidence.questioned.account",
+  "M"
+ ],
+ [
+  "evidence.questioned.sha256",
+  "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+ ],
+ [
+  "evidence.questioned.messages",
+  "30"
+ ],
+ [
+  "evidence.genre",
+  "Kind of writing: not declared (detected automatically)."
+ ],
+ [
+  "spec",
+  "Comparison specification: none recorded: a direct comparison of uploaded files, or a comparison from before specifications were recorded."
+ ],
+ [
+  "checks",
+  "Evidence checks: not recorded for this comparison."
+ ],
+ [
+  "sizes.known.usable",
+  "40"
+ ],
+ [
+  "sizes.known.words",
+  "400"
+ ],
+ [
+  "sizes.known.windows",
+  "4"
+ ],
+ [
+  "sizes.questioned.usable",
+  "30"
+ ],
+ [
+  "sizes.questioned.words",
+  "300"
+ ],
+ [
+  "sizes.questioned.windows",
+  "3"
+ ],
+ [
+  "version.scorer",
+  "profile-luar:synthetic:luar@synthetic"
+ ],
+ [
+  "schema_version",
+  "1.3"
+ ],
+ [
+  "limitation.0",
+  "Writing-style consistency is not identity: a result never establishes who wrote a text."
+ ]
+]
