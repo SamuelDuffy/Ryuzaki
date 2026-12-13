@@ -23,7 +23,7 @@ from textstyle_api.parsing import prepare_side
 from textstyle_api.scoring import MOCK_PROFILE, ModelProfile, _mock_profiles, compare
 from textstyle_api.settings import Settings
 from textstyle_core.encoders.mock import MockEncoder
-from textstyle_core.ingest import ParseResult
+from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.schemas import Message, Window
 
 from .conftest import FakeClock
@@ -317,9 +317,10 @@ def test_prepared_sides_match_single_comparison_preparation(
     parsed: dict[str, ParseResult] = {}
     read = cross._read_case_file
 
-    def keep(svc: Any, store: Any, case: Any, file_id: str) -> ParseResult:
-        parsed[file_id] = read(svc, store, case, file_id)
-        return parsed[file_id]
+    def keep(svc: Any, store: Any, case: Any, file_id: str) -> tuple[ParseResult, Any]:
+        got = read(svc, store, case, file_id)
+        parsed[file_id] = got[0]
+        return got
 
     seen: list[tuple[Any, ...]] = []
     real_compare = scoring.compare
@@ -675,3 +676,92 @@ def test_spec_run_records_a_genre_confirmation(
     history = sc.get(f"/v1/cases/{cid}/history").json()["events"]
     started = [e for e in history if e["event"] == "comparison_started"][-1]
     assert started["genre_confirmed"] == "email_technical"
+
+
+def test_screening_records_the_bytes_it_scored_not_a_later_read(
+    sc: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The candidates file is replaced under the same exhibit while the pairs are scored: the
+    screen keeps the hash of the bytes it parsed, so a pair can't be specified from the
+    replacement."""
+    cid = _spec_case(sc)
+    svc = sc.app.state.services  # type: ignore[attr-defined]
+    path = svc.settings.cases_dir / cid / "files" / "E2.bin"
+    real_run = cross._run
+
+    def swap_then_run(*a: Any, **kw: Any) -> Any:
+        path.write_bytes(MAPPED.replace("ledger", "ledgers").encode())
+        return real_run(*a, **kw)
+
+    monkeypatch.setattr(cross, "_run", swap_then_run)
+    out = _screen(sc, cid)
+    case = sc.app.state.cases.get(cid)  # type: ignore[attr-defined]
+    [screen] = case["screenings"]
+    assert screen["candidates"]["sha256"] == sha256_hex(MAPPED.encode())
+    e2 = next(f for f in case["files"] if f["file_id"] == "E2")
+    assert screen["candidates"]["mapping"] == e2["mapping"]
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": _near(out)["pair_ref"]})
+    assert r.status_code == 409 and r.json()["code"] == "screening_stale"
+
+
+@pytest.mark.parametrize("rule", ["parser_version", "quality_config_sha256", "legacy"])
+def test_screening_with_other_selection_rules_is_stale(
+    sc: TestClient, monkeypatch: pytest.MonkeyPatch, rule: str
+) -> None:
+    """A screen records the parser and selection rules it applied; a pair from it is refused
+    when they changed since (or when an older screen did not record them)."""
+    from textstyle_api import specs
+
+    cid = _spec_case(sc)
+    out = _screen(sc, cid)
+    svc = sc.app.state.services  # type: ignore[attr-defined]
+    [screen] = sc.app.state.cases.get(cid)["screenings"]  # type: ignore[attr-defined]
+    assert screen["parser_version"] == PARSER_VERSION
+    assert screen["quality_config_sha256"] == specs.quality_sha256(svc)
+    assert "profile_rules_sha256" in screen
+    if rule == "parser_version":
+        monkeypatch.setattr(specs, "PARSER_VERSION", "parser-changed")
+    elif rule == "quality_config_sha256":
+        monkeypatch.setattr(specs, "quality_sha256", lambda svc: "f" * 64)
+    else:
+        case_json = svc.settings.cases_dir / cid / "case.json"
+        case = json.loads(case_json.read_text())
+        for k in ("parser_version", "quality_config_sha256", "profile_rules_sha256"):
+            del case["screenings"][0][k]
+        case_json.write_text(json.dumps(case))
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": _near(out)["pair_ref"]})
+    assert r.status_code == 409 and r.json()["code"] == "screening_stale"
+    assert "Synth" not in r.text
+
+
+@pytest.mark.parametrize("error", [PermissionError, OSError])
+def test_unreadable_evidence_blocks_rerun_instead_of_failing(
+    sc: TestClient,
+    calls: list[tuple[Any, ...]],
+    monkeypatch: pytest.MonkeyPatch,
+    error: type[OSError],
+) -> None:
+    """A file whose bytes can't be read (permissions, an I/O error) blocks the spec with
+    evidence_inaccessible and 409 spec_blocked, never a server error."""
+    from textstyle_api.cases import CaseStore
+
+    cid = _spec_case(sc)
+    spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
+    url = f"/v1/cases/{cid}/specs/{spec['spec_id']}"
+    real = CaseStore.file_bytes
+
+    def failing(self: CaseStore, case_id: str, file_id: str) -> bytes | None:
+        if file_id == "E1":
+            raise error(5, "unreadable")
+        return real(self, case_id, file_id)
+
+    monkeypatch.setattr(CaseStore, "file_bytes", failing)
+    r = sc.get(url)
+    assert r.status_code == 200, r.text
+    problems = r.json()["check"]["problems"]
+    assert [(p["code"], p["file_id"]) for p in problems] == [("evidence_inaccessible", "E1")]
+    n = len(calls)
+    r = sc.post(f"{url}/comparisons", json={"confirmed_spec_sha256": spec["spec_sha256"]})
+    assert r.status_code == 409 and r.json()["code"] == "spec_blocked"
+    assert "evidence_inaccessible (E1)" in r.json()["message"]
+    assert len(calls) == n

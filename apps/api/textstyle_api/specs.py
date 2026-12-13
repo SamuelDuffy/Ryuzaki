@@ -134,30 +134,31 @@ def rules_sha256(profile: ModelProfile) -> str | None:
 
 
 def new_screening(
+    svc: Services,
     store: CaseStore,
-    case: dict[str, Any],
+    files: tuple[dict[str, Any], dict[str, Any]],
     body: CrossCompareRequest,
     profile: ModelProfile,
     names: tuple[list[str], list[str]],
     n_pairs: int,
 ) -> dict[str, Any]:
     """The pairing facts of one Cross-compare run: usable account names in order (the pair
-    reference indexes them), each file's SHA-256 and mapping, the profile and declared genre."""
-
-    def file_facts(file_id: str) -> dict[str, Any]:
-        f = next(x for x in case["files"] if x["file_id"] == file_id)
-        data = store.file_bytes(case["case_id"], file_id) or b""
-        return {"file_id": file_id, "sha256": sha256_hex(data), "mapping": f.get("mapping")}
-
+    reference indexes them), each file's SHA-256 and mapping (`files`: taken from the exact
+    bytes and mapping the run parsed, never re-read), the profile, declared genre and the
+    selection rules (parser version, quality gate, profile size rules) the run applied."""
+    q_facts, k_facts = files
     return {
         "screening_id": secrets.token_hex(16),
         "time": store.now().isoformat(),
         "mode": "one_vs_all" if body.account is not None else "all_vs_all",
-        "questioned": file_facts(body.questioned_file_id) | {"accounts": names[0]},
-        "candidates": file_facts(body.candidates_file_id) | {"accounts": names[1]},
+        "questioned": dict(q_facts) | {"accounts": names[0]},
+        "candidates": dict(k_facts) | {"accounts": names[1]},
         "model_profile": profile.model_profile,
         "model_version": profile.model_version,
         "declared_register": body.writing_register,
+        "parser_version": PARSER_VERSION,
+        "quality_config_sha256": quality_sha256(svc),
+        "profile_rules_sha256": rules_sha256(profile),
         "n_pairs": n_pairs,
     }
 
@@ -176,11 +177,15 @@ def with_pair_refs(screening: dict[str, Any], pairs: list[CrossPair]) -> list[Cr
 
 
 def _content_sha256(content: dict[str, Any]) -> str:
-    # A spec made before T07 has no evidence checks: leaving the empty field out keeps its hash.
+    # A spec made before T07 has no evidence checks, and one made with evidence-checks-v1 has
+    # checks without `sources`: leaving the empty fields out keeps their hashes.
+    checks = content.get("evidence_quality")
+    if isinstance(checks, dict) and checks.get("sources") is None:
+        checks = {k: v for k, v in checks.items() if k != "sources"}
     return sha256_hex(
         canonical(
             {
-                k: v
+                k: checks if k == "evidence_quality" else v
                 for k, v in content.items()
                 if k not in _HASH_EXCLUDED and not (k == "evidence_quality" and v is None)
             }
@@ -199,6 +204,7 @@ def _spec_checks(
         [(parses[s.file_id], s.account) for s in known],
         [(parses[q.file_id], q.account)],
         svc.settings.quality,
+        ([(s.sha256, s.mapping) for s in known], [(q.sha256, q.mapping)]),
     )
 
 
@@ -278,7 +284,10 @@ def _check_file(
     f = next((x for x in case["files"] if x["file_id"] == src.file_id), None)
     if f is None:
         return "evidence_missing"
-    data = store.file_bytes(case["case_id"], src.file_id)
+    try:
+        data = store.file_bytes(case["case_id"], src.file_id)
+    except OSError:  # unreadable (permissions, I/O): blocks the run, never a server error
+        data = None
     if data is None:
         return "evidence_inaccessible"
     if sha256_hex(data) != src.sha256:
@@ -379,18 +388,25 @@ def _from_screening(
         (run["declared_register"], run["model_profile"]),
         (origin, None),
     )
-    # The spec must describe what was screened: same bytes, mappings and model.
-    stale = spec.model_version != run["model_version"] or any(
-        src.sha256 != side["sha256"]
-        or (None if src.mapping is None else src.mapping.model_dump()) != side["mapping"]
-        for src, side in ((spec.questioned, q_side), (spec.known[0], k_side))
+    # The spec must describe what was screened: same bytes, mappings, model and selection rules.
+    # A screen kept before the rules were recorded can't show it used these rules: stale.
+    rules = ("parser_version", "quality_config_sha256", "profile_rules_sha256")
+    pinned = spec.selection.model_dump()
+    stale = (
+        spec.model_version != run["model_version"]
+        or any(k not in run or run[k] != pinned[k] for k in rules)
+        or any(
+            src.sha256 != side["sha256"]
+            or (None if src.mapping is None else src.mapping.model_dump()) != side["mapping"]
+            for src, side in ((spec.questioned, q_side), (spec.known[0], k_side))
+        )
     )
     if stale:
         raise ApiError(
             409,
             "screening_stale",
-            "A file, its mapping or the model changed since that Cross-compare run. Run it "
-            "again before taking a pair to the Bench.",
+            "A file, its mapping, the model or the selection rules changed since that "
+            "Cross-compare run. Run it again before taking a pair to the Bench.",
         )
     return spec
 
