@@ -248,7 +248,11 @@ async def cross_compare(
     case_id: CaseIdPath, body: CrossCompareRequest, svc: Svc, store: Store
 ) -> CrossCompareResponse:
     case = _get(store, case_id)
-    profile = svc.profiles.get(body.model_profile)
+    profile = (
+        next(iter(svc.profiles.values()), None)
+        if body.model_profile is None
+        else svc.profiles.get(body.model_profile)
+    )
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
     plan = await run_in_threadpool(_plan, svc, store, case, body)

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ryuzaki API",
-    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Model profiles are listed at /v1/models: the mock profile is always present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE.",
+    "description": "Writing-style consistency comparison (authorship verification, not identity detection). Model profiles are listed at /v1/models: ModernBERT is the default. The LUAR profile can be enabled with TEXTSTYLE_PROFILE_BUNDLE.",
     "version": "0.1.0"
   },
   "paths": {
@@ -3601,10 +3601,16 @@
             "title": "Speaker B"
           },
           "model_profile": {
-            "type": "string",
-            "maxLength": 100,
-            "title": "Model Profile",
-            "default": "mock"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Profile"
           },
           "writing_register": {
             "anyOf": [
@@ -6164,10 +6170,16 @@
             "title": "Candidates File Id"
           },
           "model_profile": {
-            "type": "string",
-            "maxLength": 100,
-            "title": "Model Profile",
-            "default": "mock"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Profile"
           },
           "writing_register": {
             "anyOf": [

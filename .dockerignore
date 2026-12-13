@@ -1,5 +1,6 @@
 # Never send evidence, datasets, models or local state into a build context.
 data/
+experiments/fresh_authorship/modern5_run/model/
 artifacts/runs/*/predictions*
 **/node_modules
 **/.next
