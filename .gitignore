@@ -29,3 +29,6 @@ next-env.d.ts
 
 # Claude Code local state and agent worktrees
 .claude/
+
+# Offline demo outputs (make demo, T06): regenerated on every run
+artifacts/runs/demo_offline-*/

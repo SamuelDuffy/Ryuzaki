@@ -1,8 +1,36 @@
 # Five-minute demo (outline 10A.13), as built
 
-Runs on a fresh clone without private data for steps 1–4, 6 and 7a. Steps 5 and 7b need the
+Runs on a fresh clone without private data for steps 0–4, 6 and 7a. Steps 5 and 7b need the
 local datasets and a built profile. The research workbench (W3-C/D) and error explorer (W3-E)
 were not built: those steps use files and scripts instead, as noted.
+
+## 0. One command, offline, from a fresh clone (T06)
+Needs git, make and [uv](https://docs.astral.sh/uv/) (uv installs Python 3.11 if it is
+missing). The bootstrap needs the network once; the demo does not.
+```bash
+git clone <repo> && cd <repo>
+make bootstrap     # uv sync --frozen: the locked Python packages (no LUAR weights, no torch)
+make demo          # uv run --frozen --offline python scripts/demo_offline.py (20-80 s)
+```
+It runs the API in memory on the synthetic bench-demo exports
+(`tests/fixtures/synthetic_only/bench_demo/`, ground truth in `ground_truth.json`) for three
+known cases: Bob vs bobby_tides (same writer, expected SUPPORTS), Bob vs nightjar (different
+writer, expected INCONSISTENT), Bob vs an 8-message excerpt of bobby_tides (too little text,
+expected INCONCLUSIVE). It writes `artifacts/runs/demo_offline-<UTC time>/`: `report.md` and
+`report.json`, per-case API reports and printable documents in `cases/`, `smoke_profile.json`,
+`audit.jsonl` and `checksums.sha256`. Exit code 1 when a fixture hash, a check or a case
+outcome does not match.
+
+**Everything it scores is FIXTURE / SMOKE-PROFILE output, and labelled so.** The deployed `luar`
+profile needs a private bundle and model weights, so the cases are scored by a smoke profile
+built at demo time from generated synthetic personas (StyleDiffLR, Platt calibration and
+thresholds on an author-disjoint validation half; the bench-demo writers are never used to fit
+it). Its likelihood ratios describe a synthetic population, not real-world accuracy. The demo
+also re-verifies the synthetic benchmark smoke run (`DEMO_FIXTURE`, metrics recomputed from
+predictions) and lists the committed sealed-test results with their source files (checksum
+check only: PARTIAL, as in step 1). No TEXTSTYLE_* variable, API key, model download or network
+connection is used; outgoing connections raise while it runs. Manifest verification and
+replay (T05) are not built yet: the report says UNAVAILABLE.
 
 ## 1. A published run, its authors and exact source (1 min)
 ```bash
