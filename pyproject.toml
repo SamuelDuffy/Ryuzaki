@@ -51,7 +51,7 @@ files = ["packages", "apps/api", "tests", "infrastructure", "scripts"]
 
 [[tool.mypy.overrides]]
 # CI installs no model stack; torch is only imported lazily by model code and scripts.
-module = ["torch", "torch.*"]
+module = ["torch", "torch.*", "transformers", "transformers.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
