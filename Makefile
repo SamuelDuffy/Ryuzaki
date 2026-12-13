@@ -27,3 +27,13 @@ bench-smoke:
 
 verify:
 	uv run python scripts/verify_artifacts.py artifacts/runs/*/
+
+# T06: fresh-clone setup (needs the network once) and the offline demo (docs/DEMO.md).
+.PHONY: bootstrap demo
+
+bootstrap:
+	@command -v uv >/dev/null 2>&1 || { echo "bootstrap: install uv first (https://docs.astral.sh/uv/)"; exit 1; }
+	uv sync --frozen
+
+demo:
+	uv run --frozen --offline python scripts/demo_offline.py
