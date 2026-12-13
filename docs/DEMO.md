@@ -10,16 +10,35 @@ missing). The bootstrap needs the network once; the demo does not.
 ```bash
 git clone <repo> && cd <repo>
 make bootstrap     # uv sync --frozen: the locked Python packages (no LUAR weights, no torch)
-make demo          # uv run --frozen --offline python scripts/demo_offline.py (20-80 s)
+make demo          # uv run --frozen --offline python scripts/demo_offline.py (40-120 s)
 ```
 It runs the API in memory on the synthetic bench-demo exports
 (`tests/fixtures/synthetic_only/bench_demo/`, ground truth in `ground_truth.json`) for three
 known cases: Bob vs bobby_tides (same writer, expected SUPPORTS), Bob vs nightjar (different
 writer, expected INCONSISTENT), Bob vs an 8-message excerpt of bobby_tides (too little text,
 expected INCONCLUSIVE). It writes `artifacts/runs/demo_offline-<UTC time>/`: `report.md` and
-`report.json`, per-case API reports and printable documents in `cases/`, `smoke_profile.json`,
-`audit.jsonl` and `checksums.sha256`. Exit code 1 when a fixture hash, a check or a case
-outcome does not match.
+`report.json`, per-case API reports, printable documents and replay manifests in `cases/`,
+`smoke_profile.json`, `audit.jsonl` and `checksums.sha256`. Exit code 1 when a fixture hash, a
+check, a manifest replay, the tamper check or a case outcome does not match.
+
+Manifest verification and replay (T05): each case's manifest is exported from the API
+(`GET /v1/comparisons/{job}/manifest`, saved as `cases/<case>.manifest.json`) and checked
+offline by `verify_paths` (`apps/api/textstyle_api/replay.py`) against the committed inputs,
+the exported report and `audit.jsonl`. It is then replayed through the service's scoring path
+with a smoke profile rebuilt from scratch; the replay must give the same report hash. The demo
+passes only if all three cases are `verified`. A tamper self-check then flips one bit of one
+byte in a scratch copy of one questioned input (deleted afterwards; the committed fixtures are
+only read and re-hashed at the end) and requires `failed` with `input_changed`. The report
+lists each case's status, scope, replayed decision and check codes. The same check by hand:
+```bash
+R=$(ls -d artifacts/runs/demo_offline-* | tail -1); B=tests/fixtures/synthetic_only/bench_demo
+uv run --frozen --offline python scripts/verify_manifest.py $R/cases/same_writer.manifest.json \
+  --input known=$B/harbour-crew-discord.json --input questioned=$B/harbour-tips-telegram.json \
+  --report $R/cases/same_writer.report.json --audit $R/audit.jsonl --hashes-only
+```
+By hand this ends `INCOMPLETE (hashes)`: manifest, inputs, report and audit pass, and the
+profile check is `profile_missing`. The smoke profile is built in memory and has no artifact
+file to hash or load, so only the demo itself (which rebuilds it) can do the full replay.
 
 **Everything it scores is FIXTURE / SMOKE-PROFILE output, and labelled so.** The deployed `luar`
 profile needs a private bundle and model weights, so the cases are scored by a smoke profile
@@ -29,8 +48,7 @@ it). Its likelihood ratios describe a synthetic population, not real-world accur
 also re-verifies the synthetic benchmark smoke run (`DEMO_FIXTURE`, metrics recomputed from
 predictions) and lists the committed sealed-test results with their source files (checksum
 check only: PARTIAL, as in step 1). No TEXTSTYLE_* variable, API key, model download or network
-connection is used; outgoing connections raise while it runs. Manifest verification and
-replay (T05) are not built yet: the report says UNAVAILABLE.
+connection is used; outgoing connections raise while it runs.
 
 ## 1. A published run, its authors and exact source (1 min)
 ```bash

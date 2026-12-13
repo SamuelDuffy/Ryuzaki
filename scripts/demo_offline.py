@@ -23,12 +23,16 @@ a synthetic population: they say nothing about real-world accuracy.
 Also: the synthetic benchmark smoke run (experiments/configs/smoke_synthetic.yaml, run or reused
 and re-verified from its predictions), the published sealed-test results (committed artifacts,
 checksum-checked; not reproducible offline because predictions and data stay local), versions,
-the rights statement and the audit-chain check. Manifest export, verification and replay are
-T05 and not built yet: `manifest_replay_step` is the hook and reports "unavailable".
+the rights statement and the audit-chain check. Each case's T05 replay manifest is exported
+from the API, verified offline against the committed inputs, the exported report and the audit
+trail, and replayed through the service's scoring path with a freshly rebuilt smoke profile
+(`manifest_replay_step`). A tamper self-check then changes one byte of a scratch copy of one
+input and requires verification to fail with `input_changed`.
 
 Writes artifacts/runs/demo_offline-<UTC time>/ (report.md, report.json, smoke_profile.json,
-cases/, audit.jsonl, checksums.sha256). No message text is written. Exit code 1 if a fixture
-hash, a verification or a case outcome does not match.
+cases/ with reports, documents and manifests, audit.jsonl, checksums.sha256). No message text is
+written. Exit code 1 if a fixture hash, a verification, a manifest replay, the tamper check or a
+case outcome does not match.
 """
 
 from __future__ import annotations
@@ -40,9 +44,11 @@ import json
 import os
 import platform
 import random
+import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -55,9 +61,11 @@ from fastapi.testclient import TestClient
 from textstyle_api.app import API_VERSION, create_app
 from textstyle_api.audit import AUDIT_VERSION, AuditLog
 from textstyle_api.audit import verify as verify_audit
+from textstyle_api.replay import ReplayEnv, verify_paths
 from textstyle_api.scoring import ModelProfile, default_profiles
 from textstyle_api.scoring_wiring import _even_sample
-from textstyle_api.settings import Settings, utc_now
+from textstyle_api.settings import Settings, default_code_version, utc_now
+from textstyle_api.transport import ManifestVerification
 from textstyle_core.calibration import ScoreCalibrator
 from textstyle_core.decision import DecisionPolicy, choose_thresholds
 from textstyle_core.fixtures.generator import (
@@ -434,20 +442,27 @@ BANNER = (
 )
 
 
-def run_cases(
-    profile: FixtureSmokeProfile, truth: dict[str, Any], out: Path
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    audit_path = out / "audit.jsonl"
-    profiles = default_profiles()  # TEXTSTYLE_PROFILE_BUNDLE is cleared: mock only
-    base = profiles["mock"]
+def smoke_profiles(profile: FixtureSmokeProfile) -> dict[str, ModelProfile]:
+    """The service's profiles (TEXTSTYLE_PROFILE_BUNDLE is cleared: mock only) plus the smoke
+    profile, pinned by its metadata hash so a manifest replay can check it is the same one."""
+    profiles = default_profiles()
     profiles[PROFILE_NAME] = ModelProfile(
         model_profile=PROFILE_NAME,
         model_version=profile.model_version,
         is_mock=True,  # not a real model: the API adds its mock warning to every job
         description=LABEL,
-        scorer=base.scorer,
+        scorer=profiles["mock"].scorer,
         pipeline=profile,
+        profile_sha256=profile.profile_hash,
     )
+    return profiles
+
+
+def run_cases(
+    profile: FixtureSmokeProfile, truth: dict[str, Any], out: Path
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    audit_path = out / "audit.jsonl"
+    profiles = smoke_profiles(profile)
     app = create_app(
         settings=Settings(cases_dir=out / "saved_cases"),
         profiles=profiles,
@@ -483,6 +498,9 @@ def run_cases(
         doc = client.get(f"/v1/comparisons/{job}/report/document").text
         doc = doc.replace("<body>", "<body>" + BANNER, 1)
         (out / "cases" / f"{case['case_id']}.document.html").write_text(doc)
+        manifest = client.get(f"/v1/comparisons/{job}/manifest")  # audited export (T05)
+        if manifest.status_code == 200:
+            (out / "cases" / f"{case['case_id']}.manifest.json").write_bytes(manifest.content)
         rep = body["report"]
         rows.append(
             {
@@ -510,18 +528,105 @@ def run_cases(
     return rows, audit
 
 
-def manifest_replay_step(out: Path) -> dict[str, Any]:
-    """HOOK FOR T05 (docs/tasks.md): export the run's canonical manifest (immutable spec, input
-    hashes, parser/normaliser/selection versions, profile/calibrator hashes, build ID,
-    report/audit hashes), verify it offline and replay the cases from the local inputs.
-
-    Not built yet. This step verifies nothing and says so; it must stay "unavailable" until the
-    T05 verifier exists, and then call it here on `out` and report its status."""
-    del out
+def _verification(res: ManifestVerification) -> dict[str, Any]:
+    """The verifier's own result, without its free-text details (roles and hashes only)."""
+    rp = res.replay
     return {
-        "status": "unavailable",
-        "reason": "manifest export, verification and replay are T05 and not built yet",
-        "hook": "scripts/demo_offline.py:manifest_replay_step",
+        "status": res.status,
+        "scope": res.scope,
+        "manifest_sha256": res.manifest_sha256,
+        "codes": [c.code for c in res.checks if c.code is not None],
+        "checks": [{"name": c.name, "status": c.status, "code": c.code} for c in res.checks],
+        "replay": None
+        if rp is None
+        else {
+            "decision": rp.decision,
+            "abstention_reason": rp.abstention_reason,
+            "log10_likelihood_ratio": rp.log10_likelihood_ratio,
+            "report_sha256": rp.report_sha256,
+            "matches": rp.matches,
+        },
+    }
+
+
+def _manifest_path(out: Path, case: dict[str, Any]) -> Path:
+    return out / "cases" / f"{case['case_id']}.manifest.json"
+
+
+def _case_inputs(case: dict[str, Any]) -> dict[str, Path]:
+    return {
+        "known": BENCH / case["known"]["file"],
+        "questioned": BENCH / case["questioned"]["file"],
+    }
+
+
+TAMPER_ROLE = "questioned"
+TAMPER_EXPECTED_CODE = "input_changed"
+
+
+def tamper_check(out: Path, case: dict[str, Any], env: ReplayEnv) -> dict[str, Any]:
+    """Copy one case's manifest and inputs to a scratch directory (deleted afterwards: the input
+    copy holds message text), flip one bit of one byte of the questioned copy, and verify. The
+    committed fixtures are only read."""
+    with tempfile.TemporaryDirectory(prefix="demo_tamper-") as tmp:
+        scratch = Path(tmp)
+        manifest = scratch / "manifest.json"
+        shutil.copyfile(_manifest_path(out, case), manifest)
+        copies = {}
+        for role, src in _case_inputs(case).items():
+            copies[role] = scratch / f"{role}{src.suffix}"
+            shutil.copyfile(src, copies[role])
+        data = bytearray(copies[TAMPER_ROLE].read_bytes())
+        offset = len(data) // 2
+        data[offset] ^= 0x01
+        copies[TAMPER_ROLE].write_bytes(bytes(data))
+        v = _verification(
+            verify_paths(
+                manifest,
+                inputs=copies,
+                report=out / "cases" / f"{case['case_id']}.report.json",
+                audit=out / "audit.jsonl",
+                env=env,
+            )
+        )
+    return {
+        "case_id": case["case_id"],
+        "changed": f"one bit of byte {offset} of a scratch copy of the {TAMPER_ROLE} input",
+        "expected": f"failed ({TAMPER_EXPECTED_CODE})",
+        "status": v["status"],
+        "codes": v["codes"],
+        "ok": v["status"] == "failed" and TAMPER_EXPECTED_CODE in v["codes"],
+    }
+
+
+def manifest_replay_step(out: Path, truth: dict[str, Any]) -> dict[str, Any]:
+    """T05 on every case: verify the exported manifest offline against the committed inputs,
+    the exported report and the audit trail, and replay it through the service's scoring path
+    (`run_comparison`) with a smoke profile rebuilt from scratch. `verified` only if every case
+    verifies and replays and the tamper self-check fails the way it should."""
+    env = ReplayEnv(smoke_profiles(FixtureSmokeProfile()), Settings(), default_code_version())
+    rows: list[dict[str, Any]] = []
+    for case in truth["demo_cases"]:
+        manifest = _manifest_path(out, case)
+        if not manifest.is_file():  # the case failed before its manifest was exported
+            rows.append({"case_id": case["case_id"], "status": "unavailable", "codes": []})
+            continue
+        res = verify_paths(
+            manifest,
+            inputs=_case_inputs(case),
+            report=out / "cases" / f"{case['case_id']}.report.json",
+            audit=out / "audit.jsonl",
+            env=env,
+        )
+        rows.append({"case_id": case["case_id"], **_verification(res), "source": rel(manifest)})
+    exported = [c for c in truth["demo_cases"] if _manifest_path(out, c).is_file()]
+    tamper = tamper_check(out, exported[0], env) if exported else None
+    ok = bool(rows) and all(r["status"] == "verified" for r in rows)
+    return {
+        "status": "verified" if ok and tamper is not None and tamper["ok"] else "failed",
+        "verifier": "apps/api/textstyle_api/replay.py:verify_paths",
+        "cases": rows,
+        "tamper_check": tamper,
     }
 
 
@@ -642,6 +747,35 @@ def render_markdown(r: dict[str, Any]) -> str:
             f"{_fmt(p['n_authors'])} | "
             f"{p['profile']} | `{p['source']}` | {p['run_verification']} |"
         )
+    mr = r["manifest_replay"]
+    lines += [
+        "",
+        "## Manifest verification and replay (T05)",
+        "",
+        "Each case's manifest (`cases/<case>.manifest.json`, exported from the API) checked by "
+        f"`{mr['verifier']}` against the committed inputs, the exported report and "
+        "`audit.jsonl`, then replayed with a freshly rebuilt smoke profile.",
+        "",
+        "| case | status | scope | replay decision | replay log10 LR | replay matches | codes |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for v in mr["cases"]:
+        rp = v.get("replay") or {}
+        matches = rp.get("matches")
+        lines.append(
+            f"| {v['case_id']} | {v['status']} | {v.get('scope', '-')} | "
+            f"{rp.get('decision', '-')} | {_fmt(rp.get('log10_likelihood_ratio'), 2, '-')} | "
+            f"{'-' if matches is None else ('yes' if matches else 'NO')} | "
+            f"{', '.join(v['codes']) or '-'} |"
+        )
+    tc = mr["tamper_check"]
+    if tc is not None:
+        lines += [
+            "",
+            f"Tamper self-check on {tc['case_id']}: changed {tc['changed']}; expected "
+            f"{tc['expected']}, got {tc['status']} ({', '.join(tc['codes']) or '-'}): "
+            f"**{'OK' if tc['ok'] else 'FAIL'}**. The committed fixtures were only read.",
+        ]
     fx = all(f["ok"] for f in r["fixtures"])
     lines += [
         "",
@@ -651,8 +785,10 @@ def render_markdown(r: dict[str, Any]) -> str:
         f"- Smoke run recomputed from predictions: **{sm['verification']}**",
         f"- Audit chain (`{r['audit']['path']}`, {r['audit']['n_entries']} entries): "
         f"**{r['audit']['verification']}**",
-        f"- Manifest verification / replay: **{r['manifest_replay']['status'].upper()}** "
-        f"({r['manifest_replay']['reason']})",
+        f"- Manifest verification and replay, all cases: **{mr['status'].upper()}**",
+        f"- Tamper self-check: **{_tamper_line(mr['tamper_check'])}**",
+        "- Committed fixtures unchanged after the demo: "
+        f"**{'OK' if r['fixtures_unchanged_after_demo'] else 'FAIL'}**",
         f"- Network during the demo: {r['offline']}",
         "",
         "## Rights",
@@ -667,6 +803,12 @@ def render_markdown(r: dict[str, Any]) -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+def _tamper_line(tc: dict[str, Any] | None) -> str:
+    if tc is None:
+        return "NOT RUN"
+    return f"{'OK' if tc['ok'] else 'FAIL'} (got {tc['status']}: {', '.join(tc['codes']) or '-'})"
 
 
 def write_outputs(out: Path, report: dict[str, Any], profile_meta: dict[str, Any]) -> None:
@@ -687,6 +829,8 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
         smoke = smoke_benchmark(artifacts_root)
         profile = FixtureSmokeProfile()
         cases, audit = run_cases(profile, truth, out)
+        replay = manifest_replay_step(out, truth)
+        fixtures_after = check_fixtures(truth)  # the tamper check must not have touched them
     meta = {**profile.metadata, "profile_sha256": profile.profile_hash}
     report = {
         "label": LABEL,
@@ -697,8 +841,9 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
         "smoke_benchmark": smoke,
         "published_results": published_results(),
         "fixtures": fixtures,
+        "fixtures_unchanged_after_demo": all(f["ok"] for f in fixtures_after),
         "audit": audit,
-        "manifest_replay": manifest_replay_step(out),
+        "manifest_replay": replay,
         "rights": truth["rights"],
         "versions": versions(),
     }
@@ -707,6 +852,8 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
         and smoke["verification"] == "OK"
         and audit["verification"] == "OK"
         and all(c["matches_expected"] for c in cases)
+        and replay["status"] == "verified"
+        and report["fixtures_unchanged_after_demo"]
     )
     report["overall"] = "PASS" if ok else "FAIL"
     write_outputs(out, report, meta)
@@ -734,9 +881,12 @@ def main() -> int:
         f"  smoke run {report['smoke_benchmark']['run_id']}: "
         f"{report['smoke_benchmark']['verification']}"
     )
+    mr = report["manifest_replay"]
+    for v in mr["cases"]:
+        print(f"  manifest {v['case_id']:<30} {v['status']:<10} {', '.join(v['codes']) or '-'}")
     print(
-        f"  audit chain: {report['audit']['verification']}; manifest replay: "
-        f"{report['manifest_replay']['status']} (T05)"
+        f"  audit chain: {report['audit']['verification']}; manifest replay: {mr['status']}; "
+        f"tamper check: {_tamper_line(mr['tamper_check'])}"
     )
     print(f"report: {rel(a.out / 'report.md')}\noverall: {report['overall']}")
     return 0 if report["overall"] == "PASS" else 1

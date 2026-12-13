@@ -1,4 +1,5 @@
-"""T06 offline demo: fixture ground truth, offline guard, the T05 hook and (slow) the full run.
+"""T06 offline demo: fixture ground truth, offline guard and (slow) the full run with the T05
+manifest verification, replay and tamper check.
 
 All inputs are synthetic (tests/fixtures/synthetic_only/bench_demo/). No model is downloaded.
 """
@@ -96,11 +97,11 @@ def test_offline_guard_refuses_connections_and_restores(monkeypatch: pytest.Monk
     assert __import__("os").environ["TEXTSTYLE_PROFILE_BUNDLE"] == "/nonexistent.pkl"
 
 
-def test_manifest_replay_hook_claims_nothing(tmp_path: Path) -> None:
-    res = DEMO.manifest_replay_step(tmp_path)
-    assert res["status"] == "unavailable"
-    assert "T05" in res["reason"]
-    assert list(tmp_path.iterdir()) == []
+def test_tamper_line_and_markdown_without_a_tamper_run() -> None:
+    assert DEMO._tamper_line(None) == "NOT RUN"
+    assert DEMO._tamper_line({"ok": True, "status": "failed", "codes": ["input_changed"]}) == (
+        "OK (got failed: input_changed)"
+    )
 
 
 def test_markdown_never_prints_none() -> None:
@@ -118,7 +119,25 @@ def test_full_demo_offline(tmp_path: Path) -> None:
     assert by["different_writer"]["decision"] == "INCONSISTENT"
     assert by["inconclusive_too_little_text"]["decision"] == "INCONCLUSIVE"
     assert by["inconclusive_too_little_text"]["log10_likelihood_ratio"] is None
-    assert report["manifest_replay"]["status"] == "unavailable"
+    # T05: every case's exported manifest verifies and replays to the same report
+    mr = report["manifest_replay"]
+    assert mr["status"] == "verified"
+    assert [v["case_id"] for v in mr["cases"]] == list(by)
+    for v in mr["cases"]:
+        assert v["status"] == "verified", v
+        assert v["scope"] == "hashes_and_replay"
+        assert v["codes"] == []
+        assert v["replay"]["matches"] is True
+        assert v["replay"]["decision"] == by[v["case_id"]]["decision"]
+        assert v["replay"]["report_sha256"] == by[v["case_id"]]["report_sha256"]
+        manifest = json.loads((out / "cases" / f"{v['case_id']}.manifest.json").read_text())
+        assert manifest["manifest_sha256"] == v["manifest_sha256"]
+        assert manifest["model"]["profile_sha256"] == report["smoke_profile"]["profile_sha256"]
+    # the tamper self-check fails for the right reason and leaves the committed fixtures alone
+    tc = mr["tamper_check"]
+    assert tc["ok"] and tc["status"] == "failed" and "input_changed" in tc["codes"]
+    assert report["fixtures_unchanged_after_demo"] is True
+    assert all(row["ok"] for row in DEMO.check_fixtures(TRUTH))
     assert report["smoke_benchmark"]["run_category"] == "DEMO_FIXTURE"
     assert report["smoke_benchmark"]["verification"] == "OK"
     md = (out / "report.md").read_text()
