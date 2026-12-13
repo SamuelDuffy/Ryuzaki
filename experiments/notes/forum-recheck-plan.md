@@ -210,3 +210,21 @@ Notes fixed in advance:
 - The candidate keeps the deployed route's R7 and X18 inputs. They are labelled stale, so it
   is not deployable as built.
 - One seed, one split (seed 13), as for the deployed route.
+
+## Amendment 1 (2026-12-13, before any fresh-test pair was encoded or scored): observation only
+The fresh-pool build ran with no scoring (`artifacts/analyses/forum_recheck_fresh_pool-e6525a57`).
+- It found **509 eligible authors** and 49,475 messages, so the stop rule (at least 100) passes.
+- It produced **30 `negative_same_conversation` pairs** at k = 25 (shortfall 479) and 133 at
+  k = 10.
+
+With 30 pairs, the same-conversation cells at 25×5 and 25×25 have at most 60 distinct authors.
+The deployed estimator uses Clopper-Pearson with authors as n. Even at 0 false SUPPORTS, the
+upper bound with n authors is 1 − 0.025^(1/n). That is about 6% at n = 60, which is above 5%.
+So those two cells **cannot pass**, whatever the scores turn out to be. Under section 7, the
+verdict is therefore already fixed at "not validated". This follows from the sample size, not
+from any result.
+
+**No change is made.** The rule, the pool and the configs stay as frozen. The other six cells
+are still run and reported, because they show whether the route would fail for a reason
+other than sample size. The results note keeps two cases apart: cells that fail on their
+measured rate, and cells that fail only because they are too small to show the bound.
