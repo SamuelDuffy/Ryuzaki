@@ -6,6 +6,7 @@ Synthetic data only: author IDs, topics, threads and scores are generated here. 
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ import pandas as pd
 import pytest
 import textstyle_eval.t08_screening as t8
 from textstyle_core.decision import DecisionPolicy
+from textstyle_eval.artifacts.io import check_checksums
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "experiments/configs/t08_screening_forum.yaml"
@@ -294,7 +296,7 @@ def test_small_strata_are_insufficient_not_estimated(tmp_path: Path) -> None:
         assert s["status"] == "insufficient authors"
         assert all(r["value"] is None for r in s["metrics"].values())
         assert "independence_reference_any_false_supports" not in s
-    assert t8.verify_run(run_dir) == []
+    assert t8.verify_run(run_dir, profile_root=REPO) == []
 
 
 def test_verify_catches_tampering(tmp_path: Path) -> None:
@@ -302,9 +304,140 @@ def test_verify_catches_tampering(tmp_path: Path) -> None:
     ps = pd.read_parquet(run_dir / "pair_scores.parquet")
     ps.loc[0, "decision"] = "SUPPORTS" if ps.loc[0, "decision"] != "SUPPORTS" else "INCONSISTENT"
     ps.to_parquet(run_dir / "pair_scores.parquet", index=False)
-    problems = t8.verify_run(run_dir)
+    problems = t8.verify_run(run_dir, profile_root=REPO)
     assert "checksum mismatch pair_scores.parquet" in problems
     assert "stored decisions differ from the frozen thresholds" in problems
+
+
+def test_verify_rejects_a_consistent_run_built_with_a_different_policy(tmp_path: Path) -> None:
+    """A run made end to end with other thresholds (config, provenance, report and decisions all
+    agree with each other, the real profile file and hash are referenced) must not verify."""
+    cfg = _cfg()
+    real = _thresholds()
+    other = t8.FrozenThresholds(**{**asdict(real), "support_log10_lr": 0.2})
+    cfg["thresholds"] = {**cfg["thresholds"], "support_log10_lr": 0.2}
+    design = _design(cfg)
+    run_dir = t8.run(
+        tmp_path,
+        config=cfg,
+        design=design,
+        pair_scores=_scores(design),
+        thresholds=other,
+        provenance={"synthetic": True},
+    )
+    assert check_checksums(run_dir) == []
+    problems = t8.verify_run(run_dir, profile_root=REPO)
+    assert any(
+        p.startswith("config.json thresholds differ from the frozen profile") for p in problems
+    )
+    assert "provenance.json threshold support_log10_lr differs from the frozen profile" in problems
+    assert "report.json threshold support_log10_lr differs from the frozen profile" in problems
+    assert "stored decisions differ from the frozen thresholds" in problems
+
+
+def test_verify_rejects_recorded_thresholds_that_differ_from_the_config(tmp_path: Path) -> None:
+    """Config still carries the frozen values, but provenance and report record another policy
+    (and decisions follow it): the recorded policy is not the profile's."""
+    cfg = _cfg()
+    other = t8.FrozenThresholds(**{**asdict(_thresholds()), "inconsistent_log10_lr": -0.1})
+    design = _design(cfg)
+    run_dir = t8.run(
+        tmp_path,
+        config=cfg,
+        design=design,
+        pair_scores=_scores(design),
+        thresholds=other,
+        provenance={"synthetic": True},
+    )
+    problems = t8.verify_run(run_dir, profile_root=REPO)
+    assert not any(p.startswith("config.json") for p in problems)
+    assert "provenance.json threshold inconsistent_log10_lr differs from the frozen profile" in (
+        problems
+    )
+    assert "stored decisions differ from the frozen thresholds" in problems
+
+
+def _run_cohort(tmp: Path, meta: pd.DataFrame, cfg: dict[str, Any]) -> Path:
+    cell = cfg["cells"][0]
+    cohort, _ = t8.select_cohort(
+        meta,
+        known_messages=cell["known_messages"],
+        questioned_messages=cell["questioned_messages"],
+        min_messages=cfg["dataset"]["audit"]["min_messages"],
+        excluded_authors=(),
+    )
+    d, _ = t8.build_design(cohort, seed=cfg["design_seed"])
+    design = d.assign(cell=cell["name"])
+    return t8.run(
+        tmp,
+        config=cfg,
+        design=design,
+        pair_scores=_scores(design),
+        thresholds=_thresholds(),
+        provenance={"synthetic": True},
+    )
+
+
+def _assert_empty_stratum(s: dict[str, Any]) -> None:
+    assert s["status"] == "insufficient authors"
+    assert s["n_queries"] == s["n_query_authors"] == 0
+    assert s.get("by_topic", {}) == {}
+    for r in s["metrics"].values():
+        assert r["value"] is None and r["numerator"] == 0 and r["denominator"] == 0
+    names = set(s["metrics"])
+    if s["condition"] == "present":
+        assert {"top1", "truth_supports", "truth_supports_and_no_false_supports"} <= names
+    else:
+        assert "top1" not in names
+
+
+def test_zero_query_cohort_reports_every_stratum_as_insufficient(tmp_path: Path) -> None:
+    """Four authors in one topic: no query can field even K=5. The run must not crash, and
+    every planned stratum must appear with zero denominators."""
+    cfg = _cfg()
+    cfg["cells"] = [c for c in cfg["cells"] if c["name"] == "k25_q5"]
+    meta, _ = _meta()
+    meta = meta[meta.author_id.isin([f"syn_gamma_{i:03d}" for i in range(4)])]
+    run_dir = _run_cohort(tmp_path, meta, cfg)
+    per_query = pd.read_parquet(run_dir / "per_query.parquet")
+    assert per_query.empty and tuple(per_query.columns) == t8.OUTCOME_COLUMNS
+    cell = json.loads((run_dir / "report.json").read_text())["cells"]["k25_q5"]
+    assert {(s["k"], s["condition"]) for s in cell["strata"]} == {
+        (k, c) for k in t8.K_VALUES for c in t8.CONDITIONS
+    }
+    for s in cell["strata"]:
+        _assert_empty_stratum(s)
+    assert cell["common_query_strata"]["k_defining_set"] == 100
+    for s in cell["common_query_strata"]["strata"]:
+        _assert_empty_stratum(s)
+    assert cell["pair_level"] == {"impostor_pairs": None, "truth_pairs": None}
+    assert t8.verify_run(run_dir, profile_root=REPO) == []
+
+
+def test_cohort_that_cannot_field_k100_keeps_the_planned_strata(tmp_path: Path) -> None:
+    """Topic gamma alone (34 query authors, 33 impostors each): K=5..25 are estimated, K=50 and
+    K=100 are explicit zero rows, and the common-query set is defined by the configured K=100
+    (so it is empty), not by the largest K observed."""
+    cfg = _cfg()
+    cfg["cells"] = [c for c in cfg["cells"] if c["name"] == "k25_q5"]
+    meta, _ = _meta()
+    run_dir = _run_cohort(tmp_path, meta[meta.author_id.str.startswith("syn_gamma")], cfg)
+    cell = json.loads((run_dir / "report.json").read_text())["cells"]["k25_q5"]
+    by = {(s["k"], s["condition"]): s for s in cell["strata"]}
+    assert set(by) == {(k, c) for k in t8.K_VALUES for c in t8.CONDITIONS}
+    for k in (5, 10, 25):
+        for c in t8.CONDITIONS:
+            assert by[(k, c)]["status"] == "estimated"
+            assert by[(k, c)]["n_query_authors"] == 34
+    for k in (50, 100):
+        for c in t8.CONDITIONS:
+            _assert_empty_stratum(by[(k, c)])
+    common = cell["common_query_strata"]
+    assert common["k_defining_set"] == 100
+    assert len(common["strata"]) == len(t8.K_VALUES) * len(t8.CONDITIONS)
+    for s in common["strata"]:
+        _assert_empty_stratum(s)
+    assert t8.verify_run(run_dir, profile_root=REPO) == []
 
 
 def test_run_refuses_decisions_that_disagree_with_frozen_thresholds(tmp_path: Path) -> None:
