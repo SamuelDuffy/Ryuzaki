@@ -6,7 +6,8 @@ LUAR embedding at the deployed setting (one window per side, window_tokens=1e6, 
 Writes an .npz of numbers + hashed IDs to --out (a gitignored / scratch location). Message text
 never leaves this process.
 
-uv run python scripts/r5_build_features.py packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml --out <dir>
+uv run python scripts/r5_build_features.py \
+    packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml --out <dir>
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
@@ -69,7 +71,7 @@ def main() -> int:
         if ids not in agg_cache:
             vals = aggregate_corpus(corpus).values
             agg_cache[ids] = np.array(
-                [np.nan if vals.get(s) is None else float(vals[s]) for s in stats], np.float64
+                [np.nan if (v := vals.get(s)) is None else float(v) for s in stats], np.float64
             )
         if ids not in emb_cache:
             wins = build_windows(corpus.messages, corpus_id=corpus.corpus_id, config=WIN).windows
@@ -112,7 +114,7 @@ def main() -> int:
             print(f"{i}/{len(recs)} pairs, missing windows {missing_windows}", flush=True)
 
     # train-author corpora (full histories) for the train-only z-score location/scale
-    train_by_author: dict[str, list] = {}
+    train_by_author: dict[str, list[Any]] = {}
     for m in built.messages:
         if m.split == "train":
             train_by_author.setdefault(m.author_id, []).append(m)
@@ -127,10 +129,10 @@ def main() -> int:
             source_dataset=adapter.dataset_id,
         )
         vals = aggregate_corpus(c).values
-        train_aggs.append([np.nan if vals.get(s) is None else float(vals[s]) for s in stats])
+        train_aggs.append([np.nan if (v := vals.get(s)) is None else float(v) for s in stats])
 
     args.out.mkdir(parents=True, exist_ok=True)
-    cols = {k: np.array([r[k] for r in rows]) for k in rows[0]}
+    cols: dict[str, Any] = {k: np.array([r[k] for r in rows]) for k in rows[0]}
     np.savez(
         args.out / "features.npz",
         stats=np.array(stats),

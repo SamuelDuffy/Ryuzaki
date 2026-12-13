@@ -33,28 +33,63 @@ PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
 RUNS = Path("artifacts/runs")
 C = Path("packages/eval/textstyle_eval/datasets/configs")
 SPECS: list[dict[str, Any]] = [
-    {"register": "forum", "policy": "forum", "band": None,
-     "val": "w3a_reddit_val-6999bac0-728df6a3",
-     "ref": "w3a_reddit_luar_q5_slicemax_auth-621179ac", "cfg": C / "convokit_subreddit_q.yaml"},
-    {"register": "irc", "policy": "irc", "band": None,
-     "val": "x11_ubuntu_val-d2804431-cb31e9ca",
-     "ref": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16", "cfg": C / "ubuntu_irc.yaml"},
-    {"register": "irc_k100", "policy": "irc", "band": 0,
-     "val": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
-     "ref": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d", "cfg": C / "ubuntu_irc_big.yaml"},
-    {"register": "email", "policy": "email", "band": None,
-     "val": "w3a_enron_v2_val-c8a1a926-375f9185",
-     "ref": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee", "cfg": C / "enron_email_adapt_q_v2.yaml"},
-    {"register": "email_technical", "policy": "email_technical", "band": None,
-     "val": "w6_asf_val-6e34fec6-6a18eaf7",
-     "ref": "w6_asf_luar_q5_slicemax_auth-423c2dd4", "cfg": C / "asf_mailing_lists.yaml"},
-    {"register": "sms", "policy": "sms", "band": None,
-     "val": "w3a_nus_val-cb82e57b-e8c5ee64",
-     "ref": "w3a_nus_luar_q5_slicemax_auth-c4c80bad", "cfg": C / "nus_sms.yaml"},
+    {
+        "register": "forum",
+        "policy": "forum",
+        "band": None,
+        "val": "w3a_reddit_val-6999bac0-728df6a3",
+        "ref": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+        "cfg": C / "convokit_subreddit_q.yaml",
+    },
+    {
+        "register": "irc",
+        "policy": "irc",
+        "band": None,
+        "val": "x11_ubuntu_val-d2804431-cb31e9ca",
+        "ref": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+        "cfg": C / "ubuntu_irc.yaml",
+    },
+    {
+        "register": "irc_k100",
+        "policy": "irc",
+        "band": 0,
+        "val": "w5_ubuntu_big_val-ce3e9099-f54d1e29",
+        "ref": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+        "cfg": C / "ubuntu_irc_big.yaml",
+    },
+    {
+        "register": "email",
+        "policy": "email",
+        "band": None,
+        "val": "w3a_enron_v2_val-c8a1a926-375f9185",
+        "ref": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+        "cfg": C / "enron_email_adapt_q_v2.yaml",
+    },
+    {
+        "register": "email_technical",
+        "policy": "email_technical",
+        "band": None,
+        "val": "w6_asf_val-6e34fec6-6a18eaf7",
+        "ref": "w6_asf_luar_q5_slicemax_auth-423c2dd4",
+        "cfg": C / "asf_mailing_lists.yaml",
+    },
+    {
+        "register": "sms",
+        "policy": "sms",
+        "band": None,
+        "val": "w3a_nus_val-cb82e57b-e8c5ee64",
+        "ref": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+        "cfg": C / "nus_sms.yaml",
+    },
 ]
 DAY = 86400.0
-GAP_BINS = [("<7d", 0, 7), ("7-30d", 7, 30), ("1-6mo", 30, 182), ("6-18mo", 182, 547),
-            (">18mo", 547, None)]
+GAP_BINS = [
+    ("<7d", 0, 7),
+    ("7-30d", 7, 30),
+    ("1-6mo", 30, 182),
+    ("6-18mo", 182, 547),
+    (">18mo", 547, None),
+]
 _WORD = re.compile(r"[a-z]{4,}")
 
 
@@ -68,7 +103,7 @@ def _gap_days(ta: list[Any], tb: list[Any]) -> float | None:
     if not ta or not tb or any(t is None for t in ta + tb):
         return None
     a0, a1, b0, b1 = min(ta), max(ta), min(tb), max(tb)
-    g = max((b0 - a1).total_seconds(), (a0 - b1).total_seconds(), 0.0)
+    g: float = max((b0 - a1).total_seconds(), (a0 - b1).total_seconds(), 0.0)
     return g / DAY
 
 
@@ -81,7 +116,7 @@ def load_register(spec: dict[str, Any], bundle: dict[str, Any]) -> pd.DataFrame:
     else:
         fitted, rng = pol["fitted"], pol["size_range"]
         min_q_route = 0
-    val = pd.read_parquet(RUNS / spec["val"] / "predictions.parquet")
+    val: pd.DataFrame = pd.read_parquet(RUNS / spec["val"] / "predictions.parquet")
     ref = pd.read_parquet(RUNS / spec["ref"] / "predictions.parquet")
     assert set(val.split) == {"val"} and set(ref.split) == {"val"}, "validation only"
     val = val[(val.comparator == "E2") & val.raw_score.notna()].copy()
@@ -96,7 +131,9 @@ def load_register(spec: dict[str, Any], bundle: dict[str, Any]) -> pd.DataFrame:
     val["half"] = np.where(
         val.pair_id.isin(eval_ids),
         "eval",
-        np.where(~val.author_a.isin(eval_authors) & ~val.author_b.isin(eval_authors), "cal", "drop"),
+        np.where(
+            ~val.author_a.isin(eval_authors) & ~val.author_b.isin(eval_authors), "cal", "drop"
+        ),
     )
     val = val[val.half != "drop"].copy()
     val["llr"] = [
@@ -142,23 +179,46 @@ def cells_for(reg: str, df: pd.DataFrame) -> tuple[list[dict[str, Any]], dict[st
     # short questioned
     out.append(cell(ev[ev.q < 5], axis="short_questioned", name="q<5", register=reg, source=src))
     out.append(cell(ev[ev.q == 5], axis="short_questioned", name="q=5", register=reg, source=src))
-    out.append(cell(ev[ev.q >= 10], axis="short_questioned", name="q>=10 (reference)",
-                    register=reg, source=src))
+    out.append(
+        cell(
+            ev[ev.q >= 10],
+            axis="short_questioned",
+            name="q>=10 (reference)",
+            register=reg,
+            source=src,
+        )
+    )
     # cross-topic, labelled strata
     neg_st = {"negative_same_topic", "negative_same_conversation"} & set(ans.stratum)
     if neg_st or "positive_cross_topic" in set(ans.stratum):
         lab = ans[ans.stratum.isin(neg_st | {"positive_cross_topic"})]
-        out.append(cell(lab, axis="cross_topic", name="labelled: " + "+".join(
-            sorted(neg_st | ({"positive_cross_topic"} & set(ans.stratum)))), register=reg,
-            source=src))
+        out.append(
+            cell(
+                lab,
+                axis="cross_topic",
+                name="labelled: "
+                + "+".join(sorted(neg_st | ({"positive_cross_topic"} & set(ans.stratum)))),
+                register=reg,
+                source=src,
+            )
+        )
     # cross-topic proxy: cut-offs from the CALIBRATION half only (X18 rule for negatives)
     cal_a = cal[cal.q >= min_q]
     cut_neg = float(cal_a[cal_a.label == 0].overlap.quantile(0.9))
     cut_pos = float(cal_a[cal_a.label == 1].overlap.quantile(0.1))
-    proxy = ans[((ans.label == 0) & (ans.overlap >= cut_neg))
-                | ((ans.label == 1) & (ans.overlap <= cut_pos))]
-    out.append(cell(proxy, axis="cross_topic", name="proxy: high-overlap different-author, "
-                    "low-overlap same-author", register=reg, source=src))
+    proxy = ans[
+        ((ans.label == 0) & (ans.overlap >= cut_neg))
+        | ((ans.label == 1) & (ans.overlap <= cut_pos))
+    ]
+    out.append(
+        cell(
+            proxy,
+            axis="cross_topic",
+            name="proxy: high-overlap different-author, low-overlap same-author",
+            register=reg,
+            source=src,
+        )
+    )
     # time gap
     tg = ans[ans.gap_days.notna()]
     for b, lo, hi in GAP_BINS:
@@ -170,8 +230,10 @@ def cells_for(reg: str, df: pd.DataFrame) -> tuple[list[dict[str, Any]], dict[st
         "min_questioned": min_q,
         "proxy_cut_neg_overlap_p90_cal": cut_neg,
         "proxy_cut_pos_overlap_p10_cal": cut_pos,
-        "n_cal_pairs_for_cutoffs": int(len(cal_a)),
-        "share_eval_pairs_with_timestamps": float(ans.gap_days.notna().mean()) if len(ans) else None,
+        "n_cal_pairs_for_cutoffs": len(cal_a),
+        "share_eval_pairs_with_timestamps": float(ans.gap_days.notna().mean())
+        if len(ans)
+        else None,
     }
     return out, meta
 
@@ -191,14 +253,12 @@ def main() -> None:
             continue
         print("register", spec["register"], flush=True)
         df = load_register(spec, bundle)
-        df.drop(columns=["author_a", "author_b"]).to_parquet(
-            a.rows / f"{spec['register']}.parquet")
+        df.drop(columns=["author_a", "author_b"]).to_parquet(a.rows / f"{spec['register']}.parquet")
         c, m = cells_for(spec["register"], df)
         cells += c
         meta[spec["register"]] = {**m, "val_run": spec["val"], "reference_run": spec["ref"]}
         print(json.dumps(m), flush=True)
-    body = {"profile": PROFILE.name, "plan": "docs/notes/R7-plan.md", "meta": meta,
-            "cells": cells}
+    body = {"profile": PROFILE.name, "plan": "docs/notes/R7-plan.md", "meta": meta, "cells": cells}
     h = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = Path("artifacts/analyses") / f"r7_existing-{h}"
     dest.mkdir(parents=True, exist_ok=True)

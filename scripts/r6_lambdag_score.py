@@ -318,7 +318,7 @@ def main() -> int:
                 "lambdag": "0.2.0 (PyPI wheel sha256 a42988ec5a30860c5f4edfc4556d12cb83710657"
                 "142ab93d526bd19ad0d1465f; code read before use)",
                 "lambdag_file": lambdag.__file__,
-                "spacy": spacy.__version__,
+                "spacy": spacy.about.__version__,
                 "spacy_model": "en_core_web_sm 3.8.0 (wheel sha256 1932429db727d4bff3deed6b34c"
                 "fc05df17794f4a52eeb26cf8928f7c1a0fb85)",
                 "posnoise": "github.com/Halvani/POSNoise @4b0d982272dc3d521f90cf86397553f42c7b207f;"

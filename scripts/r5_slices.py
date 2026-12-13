@@ -10,8 +10,9 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+from textstyle_core.schemas.provenance import MetricRecord
 from textstyle_eval.artifacts.io import write_checksums, write_json
-from textstyle_eval.metrics import paired_bootstrap, tpr_at_fpr
+from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
 from textstyle_eval.metrics.ranking import roc_auc
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -33,7 +34,7 @@ def main() -> int:
         & ((v["label"] == 1) | (v["stratum"] == "negative_same_topic"))
     ]
 
-    def tpr5(p):  # type: ignore[no-untyped-def]
+    def tpr5(p: PairSet) -> MetricRecord:
         return tpr_at_fpr(p, 0.05)
 
     res = {}

@@ -145,7 +145,9 @@ def _decide(v: np.ndarray, sup: float, inc: float) -> np.ndarray:
     return np.where(v >= sup, "SUPPORTS", np.where(v <= inc, "INCONSISTENT", "INCONCLUSIVE"))
 
 
-def analyse_route(r: dict[str, Any], n_res: int, seed: int) -> tuple[dict[str, Any], dict]:
+def analyse_route(
+    r: dict[str, Any], n_res: int, seed: int
+) -> tuple[dict[str, Any], dict[str, Any]]:
     fp = fit_policy(
         RUNS / r["train"],
         RUNS / r["val"],
@@ -178,7 +180,9 @@ def analyse_route(r: dict[str, Any], n_res: int, seed: int) -> tuple[dict[str, A
     ev_g = ev_g.assign(llr_elub=np.clip(ev_g.llr.to_numpy(), lo, hi))
     ev_g = ev_g.assign(llr_elub_pooled=np.clip(ev_g.llr.to_numpy(), *pooled_b))
 
-    def block(name: str, cg: pd.DataFrame, eg: pd.DataFrame, b: tuple[float, float]) -> dict:
+    def block(
+        name: str, cg: pd.DataFrame, eg: pd.DataFrame, b: tuple[float, float]
+    ) -> dict[str, Any]:
         y = eg.label.to_numpy(int)
         raw, cap = eg.llr.to_numpy(), eg.llr_elub.to_numpy()
         both = y.sum() >= 2 and (1 - y).sum() >= 2
@@ -214,7 +218,7 @@ def analyse_route(r: dict[str, Any], n_res: int, seed: int) -> tuple[dict[str, A
             },
         }
         if both:
-            m = {
+            m: dict[str, Any] = {
                 k: _ci(author_grouped_bootstrap(pr, _metric(k), n_resamples=n_res, seed=seed))
                 for k in ("cllr", "cllr_min", "cllr_cal")
             }

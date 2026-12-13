@@ -18,7 +18,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -132,7 +132,7 @@ def analyze(score_dir: Path) -> dict[str, Any]:
             "fusion_coefficients_standardized": ev.attrs["fusion_coefficients"],
             "median_questioned_tokens_posnoise": float(g.questioned_tokens.median()),
             "spearman_luar_lambdag_eval": float(
-                ev[["luar_raw", "lambdag_raw"]].rank().corr().iloc[0, 1]
+                cast(float, ev[["luar_raw", "lambdag_raw"]].rank().corr().iloc[0, 1])
             ),
             "negatives": {},
         }

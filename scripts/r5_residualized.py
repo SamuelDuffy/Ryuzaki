@@ -21,6 +21,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
@@ -29,6 +30,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge  # type: ignore[import-untyped]
 from sklearn.neural_network import MLPRegressor  # type: ignore[import-untyped]
 from sklearn.preprocessing import StandardScaler  # type: ignore[import-untyped]
+from textstyle_core.schemas.provenance import MetricRecord
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
 from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
 from textstyle_eval.metrics.bootstrap import author_grouped_bootstrap as bootstrap_ci
@@ -85,7 +87,7 @@ def pairset(df: pd.DataFrame, col: str, name: str) -> PairSet:
     )
 
 
-def rec(r) -> dict:  # type: ignore[no-untyped-def]
+def rec(r: MetricRecord) -> dict[str, Any]:
     d = r.model_dump(mode="json")
     keep = (
         "metric_id",
@@ -161,7 +163,7 @@ def main() -> int:
         i_lr_oof[pred_m] = to_unit(m.decision_function(diffs[pred_m]))
     lr_full = lr_fit(diffs[tr], label[tr])
     i_lr = np.where(tr, i_lr_oof, to_unit(lr_full.decision_function(diffs)))
-    coefs = sorted(zip(kept_stats, lr_full.coef_[0].tolist()), key=lambda t: t[1])
+    coefs = sorted(zip(kept_stats, lr_full.coef_[0].tolist(), strict=True), key=lambda t: t[1])
 
     scores: dict[str, np.ndarray] = {"luar_cos": luar_cos, "I_lr": i_lr, "I_cos": i_cos}
     model_info = {}
@@ -248,10 +250,10 @@ def main() -> int:
         "val_distinct_authors": len(set(aa[va]) | set(ab[va])),
     }
 
-    def tpr5(p: PairSet):  # type: ignore[no-untyped-def]
+    def tpr5(p: PairSet) -> MetricRecord:
         return tpr_at_fpr(p, 0.05)
 
-    def tpr1(p: PairSet):  # type: ignore[no-untyped-def]
+    def tpr1(p: PairSet) -> MetricRecord:
         return tpr_at_fpr(p, 0.01)
 
     score_cols = ["luar_cos", "I_lr", "I_cos"] + [c for c in scores if c.startswith("S_")]

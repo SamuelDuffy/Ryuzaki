@@ -63,7 +63,7 @@ def hash_id(dataset: str, message_id: str, salt: str = "r4") -> str:
 def _vocab(family: str) -> list[str]:
     if family == "sentences":
         return list(SENTENCE_PATTERNS)
-    from gram2vec._load_vocab import vocab
+    from gram2vec._load_vocab import vocab  # type: ignore[import-not-found, unused-ignore]
 
     return list(vocab.get(family))
 
@@ -82,7 +82,7 @@ def extract_messages(texts: Sequence[str], batch_size: int = 256) -> dict[str, A
     """Raw per-message counts. Returns {'g2v': (n, d+1) float32 counts, 'reg_num', 'reg_den':
     (n, 41) float64}. Requires gram2vec + spaCy. Text is never stored or returned."""
     os.environ["LANGUAGE"] = "en"  # gram2vec picks its sentence matcher from $LANGUAGE
-    from gram2vec import vectorizer as v
+    from gram2vec import vectorizer as v  # type: ignore[import-not-found, unused-ignore]
 
     names, _ = g2v_columns()
     col = {n: i for i, n in enumerate(names)}
@@ -148,7 +148,7 @@ class FeatureCache:
 
 def pool_g2v(counts: NDArray[Any], fams: Sequence[str]) -> NDArray[np.float64]:
     """Side vector from the raw counts of its messages (rows)."""
-    tot = counts.sum(axis=0).astype(np.float64)
+    tot: NDArray[np.float64] = counts.sum(axis=0).astype(np.float64)
     out = np.empty_like(tot)
     fam = np.asarray(fams)
     ntok = tot[-1]

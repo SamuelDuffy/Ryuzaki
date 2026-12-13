@@ -57,7 +57,9 @@ def cell(df: pd.DataFrame, *, axis: str, name: str, register: str, source: str) 
     enough = n_s >= MIN_AUTHORS and n_d >= MIN_AUTHORS
     fs_hi = d["supports"]["ci_upper"] if d else None
     fi_hi = s["inconsistent"]["ci_upper"] if s else None
-    answered = (s and s["inconclusive"]["value"] != 1.0) or (d and d["inconclusive"]["value"] != 1.0)
+    answered = (s and s["inconclusive"]["value"] != 1.0) or (
+        d and d["inconclusive"]["value"] != 1.0
+    )
     supports_ok = bool(n_d >= MIN_AUTHORS and fs_hi is not None and fs_hi <= CEILING)
     elim_ok = bool(n_s >= MIN_AUTHORS and fi_hi is not None and fi_hi <= CEILING)
     if not answered and (s or d):
@@ -76,7 +78,7 @@ def cell(df: pd.DataFrame, *, axis: str, name: str, register: str, source: str) 
         "same_author": s,
         "different_author": d,
         "cllr": c,
-        "n_scored_pairs_for_cllr": int(len(sc)),
+        "n_scored_pairs_for_cllr": len(sc),
         "supports_validated": supports_ok,
         "eliminations_validated": elim_ok,
         "status": status,
