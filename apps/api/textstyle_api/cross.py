@@ -188,9 +188,23 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
     return _Plan(same_file, questioned, candidates, n_pairs, n_read)
 
 
-def _order(p: CrossPair) -> tuple[int, float, float]:
-    llr = p.log10_likelihood_ratio
-    return (0 if llr is not None else 1, -(llr or 0.0), -(p.similarity or -2.0))
+def _ordered(pairs: list[CrossPair]) -> list[CrossPair]:
+    """Group pairs by reference population, first appearance first, pairs without a ratio last.
+
+    File order is kept inside each group. Pairs are never sorted by strength: this is exploratory
+    screening, and ratios calibrated on different populations are not comparable (T01).
+    """
+    first: dict[str, int] = {}
+    for p in pairs:
+        if p.log10_likelihood_ratio is not None and p.calibration_population:
+            first.setdefault(p.calibration_population, len(first))
+
+    def key(p: CrossPair) -> int:
+        if p.log10_likelihood_ratio is None or not p.calibration_population:
+            return len(first)
+        return first[p.calibration_population]
+
+    return sorted(pairs, key=key)
 
 
 def _run(
@@ -221,7 +235,7 @@ def _run(
                     n_candidate=len(kc.messages),
                 )
             )
-    return sorted(pairs, key=_order)
+    return _ordered(pairs)
 
 
 @cases_router.post(
