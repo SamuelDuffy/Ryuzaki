@@ -26,7 +26,7 @@ Start T01, T02, T06 baseline, T07 specification, T08 research plan, and T09 in s
 
 - [x] **T09 — Bound Cross-compare planning work.** In `apps/api/textstyle_api/cross.py` and `packages/core/textstyle_core/ingest/{selection,prepare}.py`, group messages by speaker with one pass per parsed file, reuse same-file preparation, and compute pair counts without enumerating the cross product. Enforce the cap before building pairs or scheduling scorers. Use early count bounds to avoid preparing accounts that will never be scored, and keep CPU-bound work off the request event loop. Preserve mapping, exclusions, ordering, and same-file self-pair suppression. **Accept:** a high-speaker fixture shows bounded planning, exact counts, and zero scorer calls on an over-cap run. Extend `tests/w1_g_api/test_cross_compare.py`.
 
-- [ ] **T10 — Gate the comparison workflow in CI.** Extend `.github/workflows/ci.yml`, `Makefile`, and Playwright coverage. Exercise import → evidence checks → one pre-specified comparison → view/export → replay, and check the exploratory Cross-to-Bench handoff. Include false-support and false-inconsistent cases, coverage abstentions, print parity, and tamper detection. Use deterministic fixtures with no network model or private data during tests. **Accept:** Linux CI runs the relevant Python tests, web production build, Chromium test, and offline demo smoke. Update instructions with the exact local commands.
+- [x] **T10 — Gate the comparison workflow in CI.** Extend `.github/workflows/ci.yml`, `Makefile`, and Playwright coverage. Exercise import → evidence checks → one pre-specified comparison → view/export → replay, and check the exploratory Cross-to-Bench handoff. Include false-support and false-inconsistent cases, coverage abstentions, print parity, and tamper detection. Use deterministic fixtures with no network model or private data during tests. **Accept:** Linux CI runs the relevant Python tests, web production build, Chromium test, and offline demo smoke. Update instructions with the exact local commands.
 
 ## Research lane
 
@@ -39,6 +39,10 @@ uv run pytest tests/w1_g_api/test_cross_compare.py tests/w1_g_api/test_i1_condit
 make check
 make bench-smoke
 (cd apps/web && npm run test:e2e -- e2e/cross-compare.spec.ts e2e/bench.spec.ts e2e/workspace-report.spec.ts)
+# T10 workflow gate (CI job `workflow`, in this order):
+make test-workflow
+E2E_PORT=3501 make e2e
+make demo
 ```
 
 For handoff, report the assigned ID, changed paths, test commands and outcomes, and any open prerequisite. Leave other task boxes intact.

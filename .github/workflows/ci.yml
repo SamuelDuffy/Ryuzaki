@@ -5,14 +5,23 @@ on:
     branches: [main]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Lint, types, the fast Python tests (including the fast half of the T10 workflow test) and the
+  # web lint and production build.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - run: uv sync --locked
       - uses: actions/setup-node@v4
         with:
@@ -22,3 +31,58 @@ jobs:
       - run: npm ci
         working-directory: apps/web
       - run: make check
+
+  # T10: the comparison workflow, end to end, on synthetic fixtures with no network model or
+  # private data: the API workflow on the smoke profile, every Playwright spec in Chromium
+  # (including the live-API workflow spec) and the offline demo smoke.
+  workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      E2E_PORT: "3501"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      # make bootstrap is `uv sync --frozen`; --locked also fails if uv.lock is stale.
+      - run: uv sync --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - id: pw
+        working-directory: apps/web
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+        working-directory: apps/web
+      - name: API workflow on the smoke profile (pytest, slow part)
+        run: make test-workflow
+      - name: Playwright, Chromium (production build, live-API workflow spec)
+        run: make e2e
+      - name: Offline demo smoke
+        run: make demo
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: workflow-failure
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            artifacts/runs/demo_offline-*/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -73,6 +73,14 @@ make check                                       # ruff, mypy, pytest, web lint+
 make bench-smoke                                 # synthetic DEMO_FIXTURE run, then verify
 uv run python scripts/verify_artifacts.py artifacts/runs/<run_id>   # recompute every metric
 ```
+The comparison-workflow gate that CI also runs (job `workflow`, T10; synthetic fixtures only,
+offline, no model download):
+```bash
+(cd apps/web && npx playwright install chromium) # once (CI: --with-deps)
+make test-workflow                               # API workflow on the T06 smoke profile
+E2E_PORT=3501 make e2e                           # every Playwright spec, Chromium, incl. live-API workflow
+make demo                                        # offline demo smoke: 3 cases, manifest replay
+```
 - Without the service, the web app's case workspace shows a labelled synthetic demo case
   (no model, no datasets): see [`docs/DEMO.md`](docs/DEMO.md).
 - **Real model service** (needs the datasets in `data/`, each with its dataset card's
