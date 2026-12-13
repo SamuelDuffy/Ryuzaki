@@ -12,12 +12,16 @@ from fastapi.responses import HTMLResponse
 from pydantic import Field, TypeAdapter, ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
+from textstyle_core.schemas import ComparisonReport
 
 from .audit import AuditLog, canonical, sha256_hex
 from .document import render_document
+from .eligibility import apply_evidence
 from .errors import ApiError, error_responses, not_found
+from .evidence_quality import accept_review, evidence_checks
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
 from .log_redaction import SafeStr
+from .manifest import RunFacts, build_manifest, local_build
 from .parsing import (
     PooledPart,
     UnusableUpload,
@@ -31,14 +35,18 @@ from .parsing import (
 from .scoring import MOCK_PROFILE, ModelProfile, compare
 from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
-from .settings import Settings
+from .settings import API_VERSION, Settings
 from .transport import (
     CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
     MAX_POOLED,
     ChatFormat,
+    ComparisonSpec,
     Evidence,
     EvidenceFile,
+    EvidenceQuality,
+    EvidenceReview,
+    EvidenceReviewIn,
     FieldMapping,
     HealthResponse,
     JobStatusResponse,
@@ -58,7 +66,7 @@ from .transport import (
 )
 
 if TYPE_CHECKING:
-    from textstyle_core.schemas import ComparisonReport, Corpus
+    from textstyle_core.schemas import Corpus
 
     from .cases import CaseStore
 
@@ -244,6 +252,20 @@ def _review_ids(raw: str | None) -> list[ReviewWarningId] | None:
     except ValidationError:
         raise ApiError(
             400, "malformed_request", "review_warning_ids: expected a JSON array of warning ids."
+        ) from None
+
+
+def _evidence_review(raw: str | None) -> EvidenceReviewIn | None:
+    """T07: the examiner's review of the evidence checks shown before Compare (JSON)."""
+    if raw is None:
+        return None
+    try:
+        return EvidenceReviewIn.model_validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400,
+            "malformed_request",
+            "evidence_review: expected {checks_sha256, reviewed: [issue codes]}.",
         ) from None
 
 
@@ -641,14 +663,36 @@ async def create_comparison(
             description="With case_id: the case exhibit holding speaker_b.",
         ),
     ] = None,
+    confirm_declared_register: Annotated[
+        str | None,
+        Form(
+            max_length=40,
+            description="T03: the examiner confirms writing_register after the automatic check "
+            "challenged it (a report with abstention_reason genre_not_confirmed). Must equal "
+            "writing_register (422 genre_not_declared). Recorded with the comparison.",
+        ),
+    ] = None,
+    evidence_review: Annotated[
+        str | None,
+        Form(
+            max_length=1000,
+            description="T07: JSON {checks_sha256, reviewed} naming the evidence checks (POST "
+            "/v1/evidence-checks) the examiner reviewed for exactly these files and accounts. "
+            "It must match the checks of what is sent (409 evidence_review_stale) and cover "
+            "every issue that needs review (409 evidence_review_incomplete). Omitted = recorded "
+            "as not reviewed.",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     cases = _case_store(request, case_id)
+    check_genre_confirmation(confirm_declared_register, writing_register)
     profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
     fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")
     shown_ids = _review_ids(review_warning_ids)
     phrasing = review_phrasing if shown_ids is not None else None
+    reviewed = _evidence_review(evidence_review)
     items_a, items_b = _pool_form(pool_a, "pool_a"), _pool_form(pool_b, "pool_b")
     uploads_pool = pool_files or []
     _check_pool_files(len(uploads_pool), items_a + items_b)
@@ -667,19 +711,104 @@ async def create_comparison(
         [(sha_b, speaker_b)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_b],
         pooled=bool(pooled_a or pooled_b),
     )
+    checks = evidence_checks(
+        [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
+        [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
+        svc.settings.quality,
+    )
+    job = run_comparison(
+        svc,
+        sid,
+        cases,
+        profile,
+        (
+            SideIn(data_a, fmt_a, parsed_a, speaker_a, fm_a, mapping_source_a),
+            SideIn(data_b, fmt_b, parsed_b, speaker_b, fm_b, mapping_source_b),
+        ),
+        (pooled_a, pooled_b),
+        RunOptions(
+            writing_register=writing_register,
+            case_reference=case_reference,
+            examiner=examiner,
+            case_id=case_id,
+            known_file_id=known_file_id,
+            questioned_file_id=questioned_file_id,
+            shown_ids=shown_ids,
+            phrasing=phrasing,
+            genre_confirmed=confirm_declared_register,
+            evidence=(checks, accept_review(reviewed, checks)),
+        ),
+    )
+    response.headers["Location"] = f"/v1/comparisons/{job.job_id}"
+    return _status(job)
+
+
+@dataclass(frozen=True)
+class SideIn:
+    """One side's own account: the file's bytes, format, parse and the exact speaker."""
+
+    data: bytes
+    fmt: ChatFormat
+    parsed: ParseResult
+    speaker: str
+    mapping: FieldMapping | None = None
+    mapping_source: MappingSource | None = None
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    writing_register: str | None = None
+    case_reference: str | None = None
+    examiner: str | None = None
+    case_id: str | None = None
+    known_file_id: str | None = None
+    questioned_file_id: str | None = None
+    shown_ids: list[ReviewWarningId] | None = None
+    phrasing: ReviewPhrasing | None = None
+    spec: ComparisonSpec | None = None
+    """T02: the confirmed specification this run scores (None = a direct comparison)."""
+    evidence: tuple[EvidenceQuality, EvidenceReview | None] | None = None
+    """T07: the evidence checks of the scored sides and the examiner's review of them."""
+    genre_confirmed: str | None = None
+    """T03: the declared genre the examiner confirmed for this run (equals writing_register)."""
+
+
+def check_genre_confirmation(confirmed: str | None, declared: str | None) -> None:
+    """T03: a genre confirmation names the declared genre exactly, or is refused."""
+    if confirmed is not None and confirmed != declared:
+        raise ApiError(
+            422,
+            "genre_not_declared",
+            "A genre confirmation must name the declared kind of writing of this comparison.",
+        )
+
+
+def run_comparison(
+    svc: Services,
+    sid: str,
+    cases: CaseStore | None,
+    profile: ModelProfile,
+    sides: tuple[SideIn, SideIn],
+    pooled: tuple[list[_Pooled], list[_Pooled]],
+    opts: RunOptions,
+) -> Job:
+    """Score one known (A) / questioned (B) pair, audit it, keep it in its case and session.
+    The only scoring path: direct uploads and confirmed specifications (T02) both end here."""
+    a, b = sides
+    pooled_a, pooled_b = pooled
     job_id = str(uuid.uuid4())
     # A speaker whose messages are all excluded still gets a report: the quality gate
     # marks it insufficient and the result is INCONCLUSIVE.
     # Pooled sides (F6b) go through the same selection, windows and quality gate, so every
     # gate and the calibration band see the pooled sizes.
     corpus_a, quality_a, parts_a = prepare_pooled_side(
-        [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
+        [(a.parsed, a.speaker)] + [(p.parsed, p.item.speaker) for p in pooled_a],
         corpus_id=f"{job_id}-A",
         author_slot="A",
         quality_config=svc.settings.quality,
     )
     corpus_b, quality_b, parts_b = prepare_pooled_side(
-        [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
+        [(b.parsed, b.speaker)] + [(p.parsed, p.item.speaker) for p in pooled_b],
         corpus_id=f"{job_id}-B",
         author_slot="B",
         quality_config=svc.settings.quality,
@@ -687,7 +816,13 @@ async def create_comparison(
 
     try:
         report = compare(
-            profile, corpus_a, quality_a, corpus_b, quality_b, declared_register=writing_register
+            profile,
+            corpus_a,
+            quality_a,
+            corpus_b,
+            quality_b,
+            declared_register=opts.writing_register,
+            genre_confirmed=opts.genre_confirmed is not None,
         )
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
@@ -696,6 +831,15 @@ async def create_comparison(
     pooled_out_a = [_pooled_out(p, x) for p, x in zip(pooled_a, parts_a, strict=True)]
     pooled_out_b = [_pooled_out(p, x) for p, x in zip(pooled_b, parts_b, strict=True)]
     report = _with_pool_notes(report, pooled_out_a, pooled_out_b)
+    if opts.evidence is not None:  # T03: the T07 checks of the scored sides, as eligibility
+        checks, review = opts.evidence
+        report = ComparisonReport.model_validate(
+            apply_evidence(
+                report.model_dump(),
+                [i.model_dump() for i in checks.issues],
+                None if review is None else set(review.reviewed),
+            )
+        )
 
     now = svc.store.now()
     job = Job(
@@ -713,44 +857,70 @@ async def create_comparison(
         report=report,
     )
     report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
+    spec = opts.spec
     evidence = Evidence(
         file_a=_evidence_file(
-            (data_a, fmt_a, speaker_a), corpus_a, (fm_a, mapping_source_a), pooled_out_a
+            (a.data, a.fmt, a.speaker), corpus_a, (a.mapping, a.mapping_source), pooled_out_a
         ),
         file_b=_evidence_file(
-            (data_b, fmt_b, speaker_b), corpus_b, (fm_b, mapping_source_b), pooled_out_b
+            (b.data, b.fmt, b.speaker), corpus_b, (b.mapping, b.mapping_source), pooled_out_b
         ),
-        declared_register=writing_register,
-        review_warning_ids=shown_ids,
-        review_phrasing=phrasing,
+        declared_register=opts.writing_register,
+        review_warning_ids=opts.shown_ids,
+        review_phrasing=opts.phrasing if opts.shown_ids is not None else None,
+        spec_id=None if spec is None else spec.spec_id,
+        spec_sha256=None if spec is None else spec.spec_sha256,
+        screening_id=None
+        if spec is None or spec.screening is None
+        else spec.screening.screening_id,
+        genre_confirmed=opts.genre_confirmed,
+        evidence_quality=opts.evidence[0] if opts.evidence else None,
+        evidence_review=opts.evidence[1] if opts.evidence else None,
     )
     try:
         entry = svc.audit.append(
             "comparison_created",
             job_id=job_id,
             **_audit_fields(evidence, report, report_sha, profile, svc.code_version)
-            | {"case_reference": case_reference, "examiner": examiner},
+            | {"case_reference": opts.case_reference, "examiner": opts.examiner},
         )
-        if case_id is not None:
+        if opts.case_id is not None and cases is not None:
             _record_in_case(
                 cases,
-                case_id,
+                opts.case_id,
                 job,
                 entry["entry_sha256"],
                 evidence,
-                (known_file_id, questioned_file_id, pooled_a),
+                (opts.known_file_id, opts.questioned_file_id, pooled_a),
             )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.
         log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Could not record the audit trail.") from None
+    manifest = build_manifest(
+        RunFacts(
+            job_id=job_id,
+            analysed_at=now,
+            report=report,
+            evidence=evidence,
+            profile=profile,
+            spec=spec,
+            file_ids=(opts.known_file_id, opts.questioned_file_id),
+            quality=svc.settings.quality,
+            build=local_build(svc.code_version, API_VERSION),
+            report_sha256=report_sha,
+            audit_entry_sha256=entry["entry_sha256"],
+            audit_persistent=svc.audit.persistent,
+        )
+    )
     job = replace(
         job,
         evidence=evidence,
-        case_reference=case_reference,
-        examiner=examiner,
+        case_reference=opts.case_reference,
+        examiner=opts.examiner,
         report_sha256=report_sha,
         audit_entry_sha256=entry["entry_sha256"],
+        manifest=manifest,
     )
     svc.store.add_job(job)
     log.info(
@@ -760,8 +930,7 @@ async def create_comparison(
         len(corpus_a.messages),
         len(corpus_b.messages),
     )
-    response.headers["Location"] = f"/v1/comparisons/{job_id}"
-    return _status(job)
+    return job
 
 
 def _case_store(request: Request, case_id: str | None) -> CaseStore:
@@ -883,6 +1052,22 @@ def _audit_fields(
         out |= {"review_warning_ids": ev.review_warning_ids, "review_phrasing": ev.review_phrasing}
     if ev.file_a.pooled_with or ev.file_b.pooled_with:
         out["pool_link_source"] = "examiner_assumption"
+    if ev.genre_confirmed is not None:
+        out["genre_confirmed"] = ev.genre_confirmed
+    if ev.evidence_quality is not None:
+        r = ev.evidence_review
+        out["evidence_checks"] = {
+            "checks_sha256": ev.evidence_quality.checks_sha256,
+            "issues": [i.code for i in ev.evidence_quality.issues],
+            "reviewed": None if r is None else r.reviewed,
+            "review_via": None if r is None else r.via,
+        }
+    if ev.spec_id is not None:
+        out |= {
+            "spec_id": ev.spec_id,
+            "spec_sha256": ev.spec_sha256,
+            "screening_id": ev.screening_id,
+        }
     return out
 
 
@@ -915,6 +1100,8 @@ def _record_in_case(
             else {}
         ),
         **pooled,
+        **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
+        **({"genre_confirmed": ev.genre_confirmed} if ev.genre_confirmed is not None else {}),
     )
     known_file_id, questioned_file_id, pooled_a = sides
     if not (known_file_id and questioned_file_id):
@@ -932,6 +1119,7 @@ def _record_in_case(
             "known": known,
             "decision": report.decision,
             "log10_likelihood_ratio": report.log10_likelihood_ratio,
+            **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
         },
     )
 

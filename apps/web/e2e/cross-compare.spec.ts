@@ -26,12 +26,16 @@ const CASE = {
   choices: { known: null, questioned: null }, notes: "", notes_revision: 0, links: [], files: FILES, comparisons: [],
 };
 const acct = (side: string, account: string, n: number, usable = true) => ({ side, account, n_messages: n, usable, reason: usable ? null : "insufficient_input" });
-const pair = (questioned: string, candidate: string, decision: string, llr: number | null, sim: number) => ({
-  questioned, candidate, decision, abstention_reason: decision === "INCONCLUSIVE" ? "evidence_between_thresholds" : null,
-  log10_likelihood_ratio: llr, calibration_population: "synthetic population", similarity: sim, n_questioned: 40, n_candidate: 50,
+type Pair = ReturnType<typeof pair>;
+const pair = (
+  questioned: string, candidate: string, decision: string, llr: number | null, sim: number,
+  population: string | null = "synthetic population", reason: string | null = decision === "INCONCLUSIVE" ? "evidence_between_thresholds" : null,
+) => ({
+  questioned, candidate, decision, abstention_reason: reason,
+  log10_likelihood_ratio: llr, calibration_population: population, similarity: sim, n_questioned: 40, n_candidate: 50,
 });
 
-function response(all: boolean, planned: boolean, nPairs?: number, many = false) {
+function response(all: boolean, planned: boolean, nPairs?: number, many = false, custom?: Pair[]) {
   const accounts = [
     acct("questioned", "Anon Q", 40),
     ...(all ? [acct("questioned", "Quiet Q", 30)] : []),
@@ -40,6 +44,7 @@ function response(all: boolean, planned: boolean, nPairs?: number, many = false)
   const pairs = all
     ? [pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair("Quiet Q", "Cand A", "INCONCLUSIVE", 0.2, 0.8), pair("Anon Q", "Cand A", "INCONSISTENT", -1.5, 0.7), pair("Quiet Q", "Cand B", "INCONSISTENT", -2.5, 0.6)]
     : [pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair("Anon Q", "Cand A", "INCONSISTENT", -1.5, 0.7)];
+  if (custom) pairs.splice(0, pairs.length, ...custom);
   if (many && !all) for (let i = 0; i < 12; i++) pairs.push(pair("Anon Q", `Extra ${i}`, "INCONCLUSIVE", 0.1, 0.5 - i / 100));
   return {
     mode: all ? "all_vs_all" : "one_vs_all", model_profile: "luar", model_version: "v", is_mock: false, accounts,
@@ -48,7 +53,7 @@ function response(all: boolean, planned: boolean, nPairs?: number, many = false)
   };
 }
 
-async function mockApi(page: Page, opts: { tooMany?: boolean; many?: boolean } = {}) {
+async function mockApi(page: Page, opts: { tooMany?: boolean; many?: boolean; pairs?: Pair[] } = {}) {
   const sent: Record<string, unknown>[] = [];
   await page.route("**/v1/**", async (route) => {
     const req = route.request();
@@ -61,25 +66,47 @@ async function mockApi(page: Page, opts: { tooMany?: boolean; many?: boolean } =
       const body = JSON.parse(req.postData() ?? "{}");
       sent.push(body);
       const all = !("account" in body);
-      return ok(response(all, body.plan_only, opts.tooMany && all ? 9999 : undefined, opts.many));
+      return ok(response(all, body.plan_only, opts.tooMany && all ? 9999 : undefined, opts.many, opts.pairs));
     }
     return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
   });
   return sent;
 }
 
-test("one account against a file: plan, run, ranked list, bench hand-off", async ({ page }) => {
+/** Identity, ranking and categorical-verdict wording that Cross-compare must never show. */
+const FORBIDDEN = [
+  /more likely/i, /top match/i, /closest to/i, /best match/i, /strongest/i, /most alike/i, /rank in/i,
+  /\bSupports\b/, /\bInconsistent\b/, /\bInconclusive\b/, /probability that/i,
+];
+
+async function expectNoIdentityLanguage(page: Page) {
+  const text = await page.locator("main").innerText();
+  for (const re of FORBIDDEN) expect(text, `forbidden wording ${re}`).not.toMatch(re);
+}
+
+test("one account against a file: plan, run, exploratory list with LR wording, bench hand-off", async ({ page }) => {
   const sent = await mockApi(page);
   await page.goto("/search");
   await expect(page.getByRole("heading", { name: "Cross-compare" })).toBeVisible();
   await expect(page.getByText("1 left out: too few messages")).toBeVisible();
   await expect(page.locator("p", { hasText: "pairs" }).first()).toContainText("1 × 2 accounts");
   await page.getByRole("button", { name: "Run" }).click();
+  const list = page.getByRole("region", { name: /against every account/ });
+  await expect(list.getByRole("heading", { level: 2 })).toContainText("Exploratory");
+  await expect(list.getByRole("heading", { name: "Reference population: synthetic population" })).toBeVisible();
   const rows = page.locator("ol li");
   await expect(rows).toHaveCount(2);
+  // Positive: 10^2.6 ≈ 398, ENFSI "moderately strong", for the same writer, population named.
   await expect(rows.nth(0)).toContainText("Cand B");
-  await expect(rows.nth(0)).toContainText("Supports");
-  await expect(rows.nth(1)).toContainText("Inconsistent");
+  await expect(rows.nth(0)).toContainText("Moderately strong support for the same writer over a different writer from synthetic population");
+  // Negative: 10^1.5 ≈ 32, "moderate", for a different writer.
+  await expect(rows.nth(1)).toContainText("Moderate support for a different writer from synthetic population over the same writer");
+  for (const i of [0, 1]) {
+    await expect(rows.nth(i)).toContainText("exploratory");
+    await expect(rows.nth(i)).toContainText("Uncalibrated similarity");
+  }
+  await expect(rows.nth(0)).toContainText("0.95");
+  await expectNoIdentityLanguage(page);
   const href = await rows.nth(0).getByRole("link", { name: "Bench" }).getAttribute("href");
   expect(href).toBe(`/?case=${CASE_ID}&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`);
   // Changing a picker afterwards doesn't re-point the result at other files.
@@ -87,28 +114,32 @@ test("one account against a file: plan, run, ranked list, bench hand-off", async
   expect(await rows.nth(0).getByRole("link", { name: "Bench" }).getAttribute("href")).toBe(href);
   const run = sent.find((b) => b.plan_only === false);
   expect(run).toMatchObject({ questioned_file_id: "E1", candidates_file_id: "E2", account: "Anon Q", model_profile: "luar" });
-  await expect(page.getByText("A lead list, not a finding")).toBeVisible();
+  await expect(page.getByText("Exploratory screening, not a finding.")).toBeVisible();
 });
 
-test("every account: matrix, top match ringed, a square opens its detail", async ({ page }) => {
+test("every account: matrix in file order, nothing preselected, a square opens its detail", async ({ page }) => {
   const sent = await mockApi(page);
   await page.goto(`/search?case=${CASE_ID}`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await expect(page.getByText("2 × 2 accounts")).toBeVisible();
   await page.getByRole("button", { name: "Run" }).click();
-  await expect(page.getByRole("heading", { name: "All against all" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /All against all/ })).toContainText("Exploratory");
   const cells = page.locator("table button");
   await expect(cells).toHaveCount(4);
-  // Detail starts on the strongest pair, then follows a click.
+  // Rows keep file order (Anon Q, Quiet Q), not score order.
+  await expect(page.locator("tbody th")).toHaveText(["Anon Q", "Quiet Q"]);
+  // Nothing is preselected: there is no "top match".
   const detail = page.locator("aside");
-  await expect(detail).toContainText("Cand B");
-  await expect(detail).toContainText("Supports");
-  await page.getByRole("button", { name: "Quiet Q against Cand B: Inconsistent" }).click();
+  await expect(detail).toContainText("Pick a square");
+  // Every square is labelled exploratory and named by its LR wording, not a verdict.
+  for (const c of await cells.all()) await expect(c).toHaveAttribute("aria-label", /\(exploratory\): /);
+  await page.getByRole("button", { name: /^Quiet Q against Cand B/ }).click();
   await expect(detail).toContainText("Quiet Q");
-  await expect(detail).toContainText("Rank in its row");
-  await expect(detail).toContainText("2 of 2");
-  await page.getByRole("button", { name: "Similarity" }).click();
+  await expect(detail).toContainText("Exploratory");
+  await expect(detail).toContainText("support for the proposition that a different person from synthetic population wrote the questioned side");
+  await page.getByRole("button", { name: "Uncalibrated similarity" }).click();
   await expect(page.getByText(/uncalibrated similarity, 0\.60 to 0\.95/)).toBeVisible();
+  await expectNoIdentityLanguage(page);
   expect(sent.filter((b) => b.plan_only === false).every((b) => !("account" in b))).toBe(true);
 });
 
@@ -120,27 +151,103 @@ test("too many pairs: run is disabled with a reason", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Run" })).toBeDisabled();
 });
 
-test("matrix detail: likelihood ratio in words, bench hand-off, strongest pairs pick a square", async ({ page }) => {
+test("matrix detail: positive and neutral states in words with population, bench hand-off", async ({ page }) => {
   await mockApi(page);
   await page.goto(`/search?case=${CASE_ID}`);
   await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
   await page.getByRole("button", { name: "Run" }).click();
   const detail = page.locator("aside");
-  // 10^2.6 ≈ 398: shown as a ratio for the side it favours, never as a probability.
+  await page.getByRole("button", { name: /^Anon Q against Cand B/ }).click();
+  // 10^2.6 ≈ 398: a ratio for the proposition it favours, never a probability.
   await expect(detail).toContainText("398 : 1");
   await expect(detail).toContainText("for the same writer");
-  await expect(detail).toContainText("Calibrated on synthetic population.");
+  await expect(detail).toContainText(
+    "The findings provide moderately strong support for the proposition that the same person wrote both sides, rather than that a different person from synthetic population wrote the questioned side.",
+  );
+  await expect(detail).toContainText("Reference population: synthetic population.");
+  await expect(detail).toContainText("Uncalibrated similarity");
+  await expect(detail).toContainText("not a probability");
   await expect(detail.getByRole("link", { name: "Open on the bench" })).toHaveAttribute(
     "href",
     `/?case=${CASE_ID}&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`,
   );
-  const strongest = page.locator("div", { has: page.getByRole("heading", { name: "Pairs that support a common writer" }) }).last();
-  await expect(strongest.locator("li")).toHaveCount(1);
-  await page.getByRole("button", { name: "Quiet Q against Cand A: Inconclusive" }).click();
-  await expect(detail).toContainText("Why: between the thresholds");
-  await strongest.getByRole("button", { name: /Anon Q/ }).click();
-  await expect(detail).toContainText("Anon Q");
-  await expect(detail).toContainText("Supports");
+  // Neutral: log10 LR 0.2 (LR ≈ 1.6) favours neither; the decision-only reason is not shown.
+  await page.getByRole("button", { name: "Quiet Q against Cand A (exploratory): Favours neither proposition (reference: synthetic population)" }).click();
+  await expect(detail).toContainText("The findings do not support one proposition over the other.");
+  await expect(detail).toContainText("1.6 : 1");
+  await expect(detail).toContainText("too close to 1 to favour either");
+  await expect(detail).not.toContainText("between the thresholds");
+  // The old leaderboard of supporting pairs is gone.
+  await expect(page.getByRole("heading", { name: /common writer/ })).toHaveCount(0);
+  await expectNoIdentityLanguage(page);
+});
+
+test("mixed reference populations and unavailable ratios: grouped, never ranked across populations", async ({ page }) => {
+  await mockApi(page, {
+    pairs: [
+      pair("Anon Q", "Cand A", "SUPPORTS", 3.2, 0.7, "forum validation authors"),
+      pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95, "IRC validation authors"),
+      pair("Anon Q", "Cand C", "INCONCLUSIVE", null, 0.9, null, "no_calibration_population"),
+      pair("Anon Q", "Cand D", "INCONCLUSIVE", 1.0, 0.8, null, null),
+      pair("Anon Q", "Cand E", "INCONSISTENT", -0.1, 0.5, "IRC validation authors"),
+    ],
+  });
+  await page.goto("/search");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByRole("note")).toContainText(
+    "These pairs use 2 reference populations (forum validation authors; IRC validation authors). Likelihood ratios from different populations are not comparable",
+  );
+  await expect(page.locator("section h3")).toHaveText([
+    "Reference population: forum validation authors",
+    "Reference population: IRC validation authors",
+    "No likelihood ratio",
+  ]);
+  const group = (name: string) => page.locator("div", { has: page.getByRole("heading", { name, exact: true }) }).last();
+  const forum = group("Reference population: forum validation authors");
+  await expect(forum.locator("li")).toHaveCount(1);
+  await expect(forum).toContainText("Strong support for the same writer over a different writer from forum validation authors");
+  const irc = group("Reference population: IRC validation authors");
+  await expect(irc.locator("li")).toHaveCount(2);
+  await expect(irc.locator("li").nth(0)).toContainText("over a different writer from IRC validation authors");
+  await expect(irc.locator("li").nth(1)).toContainText("Favours neither proposition (reference: IRC validation authors)");
+  const none = group("No likelihood ratio");
+  await expect(none.locator("li")).toHaveCount(2);
+  await expect(none.locator("li").nth(0)).toContainText("No likelihood ratio: no calibration for this writing");
+  // An LR without a named reference population is not shown as a ratio.
+  await expect(none.locator("li").nth(1)).toContainText("No likelihood ratio: no reference population recorded");
+  for (const li of await page.locator("section ol li").all()) {
+    await expect(li).toContainText("exploratory");
+    await expect(li.getByRole("link", { name: "Bench" })).toBeVisible();
+  }
+  await expectNoIdentityLanguage(page);
+});
+
+test("matrix with mixed populations and an unavailable ratio", async ({ page }) => {
+  await mockApi(page, {
+    pairs: [
+      pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95, "IRC validation authors"),
+      pair("Quiet Q", "Cand A", "INCONSISTENT", -2.2, 0.6, "forum validation authors"),
+      pair("Anon Q", "Cand A", "INCONCLUSIVE", null, 0.7, null, "possible_ai_assisted_text"),
+      pair("Quiet Q", "Cand B", "INCONCLUSIVE", 0.1, 0.65, "IRC validation authors"),
+    ],
+  });
+  await page.goto(`/search?case=${CASE_ID}`);
+  await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByRole("note")).toContainText("2 reference populations");
+  const detail = page.locator("aside");
+  await page.getByRole("button", { name: "Anon Q against Cand A (exploratory): No likelihood ratio: possible AI text" }).click();
+  await expect(detail).toContainText("No likelihood ratio for this pair.");
+  await expect(detail).toContainText("Why: possible AI text");
+  await expect(detail).not.toContainText("Reference population:");
+  await page.getByRole("button", { name: /^Quiet Q against Cand A/ }).click();
+  await expect(detail).toContainText(
+    "moderately strong support for the proposition that a different person from forum validation authors wrote the questioned side",
+  );
+  await expect(detail).toContainText("158 : 1");
+  await expect(detail).toContainText("for a different writer");
+  await expect(detail).toContainText("Reference population: forum validation authors.");
+  await expectNoIdentityLanguage(page);
 });
 
 test("ranked list shows 12, then all on request", async ({ page }) => {
@@ -152,3 +259,14 @@ test("ranked list shows 12, then all on request", async ({ page }) => {
   await page.getByRole("button", { name: "Show all 14" }).click();
   await expect(rows).toHaveCount(14);
 });
+
+test("T02: a screened pair goes to the bench as an opaque reference, never by name", async ({ page }) => {
+  const ref = `${"5".repeat(32)}.0.1`;
+  await mockApi(page, { pairs: [{ ...pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair_ref: ref } as Pair] });
+  await page.goto("/search");
+  await page.getByRole("button", { name: "Run" }).click();
+  const href = await page.locator("ol li").first().getByRole("link", { name: "Bench" }).getAttribute("href");
+  expect(href).toBe(`/?case=${CASE_ID}&pair=${encodeURIComponent(ref)}`);
+  expect(href).not.toContain("Cand");
+});
+

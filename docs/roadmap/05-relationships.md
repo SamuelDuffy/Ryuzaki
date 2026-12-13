@@ -1,0 +1,41 @@
+# 05 — Observed communication network
+
+**Examiner task.** Starting from one recorded account, identify who it exchanged direct messages with, whom it explicitly replied to, and which other accounts posted in the same group conversation during the selected period.
+
+**Dependencies.** [01 — Foundation](01-foundation.md) for scoped account/conversation/message identifiers, per-importer capabilities, timestamp and reply provenance and source paging. [02 — Timeline](02-timeline.md) can share time selection. `apps/web/components/cases/CaseView.tsx::CaseMap` visualizes writing comparisons, while `buildPeople` groups examiner-linked or pooled accounts. Add a distinct “Communications” view on the case page. The new view should operate on record-scoped accounts and source events. `packages/core/textstyle_core/behaviour/interaction.py` accepts behavioral addressee signals including nick-prefix heuristics. Only explicit metadata and observed co-posting feed these evidence edges. `packages/core/textstyle_core/ingest/importers.py` captures Slack, Discord, Telegram and email reply identifiers where exported. Confirm each importer’s namespace and fields in its adapter fixture.
+
+## Edge rules
+
+| Edge type | Evidence and counts |
+| --- | --- |
+| Direct communication | Directed sender → explicit recipient on a source record, or outgoing participant → other participant when the adapter has verified two-party direct conversation metadata, with records supporting that derivation. Count distinct supporting message refs for each direction. An export with only two observed posters can still be a group. |
+| Explicit reply | Directed reply author → referenced message author after resolving the platform message ID uniquely inside the declared source namespace. Count reply events. Filter by reply time and display the parent as labeled context even if it falls outside the selected date range. Missing, ambiguous and invalid refs produce unresolved counts and no reply edge. |
+| Group co-posting | Undirected connection for two accounts with observed posts in the same explicitly grouped conversation under active filters. Report number of shared conversations, each account's observed posts and time bounds per conversation. Group connection conveys co-posting during a window with no claim of simultaneous presence, membership, or interaction. |
+
+The same row can support both direct and reply categories. Report category counts separately, with distinct record count labeled separately when needed. Use native account IDs within their evidenced namespace and exhibit-scoped account keys when the source only supplies labels. Equal display names, equal native IDs across different namespaces and style or case links do not merge records. Duplicate message IDs in a reply lookup namespace are ambiguous until foundation provides a verified duplicate identity. Unresolved reply counts describe the selected exhibits and period, since the missing recipient could belong to any account. Self-replies may appear in source evidence and do not create neighbor edges. Use timestamp rules and unknown counts from foundation. A dated query excludes undated records from edge counts and offers an all-observations scope which labels the unknowns.
+
+## Interaction and outputs
+
+- Choose a focus account on entry. Account picker shows source and platform with same-label accounts kept distinct. Switch focus from a table row or node and support Back to restore scope and selection. Filter sources, range and edge types. Start with directed direct/reply evidence. Group-only co-posting is separately selectable.
+- Draw a one-hop ego network anchored at the selected account. Direction and edge type need both an icon or pattern and text. Keep stable order and layout across filter changes using canonical identifiers and last view state. Show up to 50 neighbors with active ranking and a visible omitted count. Offer text search and a complete paged table that shares focus, filters and edge selection with the diagram. Sort the table by evidence type, count, or most recent observation. Provide keyboard-only interaction through the table and expose selected node/edge as text. In v1 exclude clustering, centrality, shortest paths, and population-level “influence” labels.
+- Select an edge to open evidence with type, direction, source, calendar range, counts and paged source excerpts. Show the reply parent/child pair, explicit recipient record, or both accounts' contributing postings grouped under the conversation, as appropriate. Include contributing record links, any missing metadata and coverage caveats. Show a specific empty state when an importer cannot produce a requested edge type. Export rows and methodology using the case's approved local artifact mechanism if foundation supplies it. Use available observations with no association, relationship quality or identity conclusions.
+
+## Algorithm, fixtures and gates
+
+Build per-snapshot indices by scoped message ID, author/time, and group conversation/time. Aggregate direct/reply edges from the focused account's incident rows. For co-posting, enumerate observed accounts in groups that the focus account posted in under the selected filters. Avoid a full group pair expansion: one group with 1,000 accounts adds at most 999 candidates to that ego view. Return stable ranked top-K for the graph and separate cursor paging for the full table and evidence rows. Generate edge identifiers from type and scoped endpoints, preserving direction. Verify aggregate-to-drilldown cardinality in the same snapshot.
+
+| Synthetic input | Expected output for focus A |
+| --- | --- |
+| Verified direct conversation D with A→B at 10:00 and B→A at 10:02, plus B's explicit reply reference to A's first post | One sent and one received direct event and one inbound reply. Two distinct records support the combined evidence. |
+| Group G with A twice and C once, no explicit replies | One shared conversation A—C, A has 2 posts and C has 1. No direct or reply edge. Two observed speakers alone do not establish a direct chat. |
+| Outside the selected range, A posts the parent of a known C→A reply in G. In range C also references a duplicate source ID and one missing ID. | One resolved inbound reply with labeled outside-range parent and two unresolved reply events. No co-post edge in G if A has no eligible in-range posts. |
+| Two exhibits have “C” with native ID 42 in different namespaces | Two separately labeled accounts, no merged edge or reply resolution across the namespaces. |
+| Group with 1,000 active distinct accounts | 999 co-post neighbors for A; 50 shown in graph and 949 available through the table. No all-pairs materialization. |
+
+Require exact edge and evidence equality against a standalone brute-force oracle on small generated graphs across filters, timestamps and collisions. Include unsupported-format, privacy/retention, and pagination stability tests in `tests/w1_g_api/`. Add a separate Playwright spec under `apps/web/e2e/` for keyboard table drilldown, node and table selection equivalence, edge type toggles, and stale filter results. Leave the existing `apps/web/e2e/case-map.spec.ts` as regression coverage. Extend Harbour Dispatch with explicit grouped replies and same-label accounts across exhibits. Benchmark 10k/100k rows and the 1,000-account fixture. Initial target is p95 < 750 ms warm server response for a focus/time filter on a documented local host, with no browser download of the complete graph and no payload containing text before evidence is opened.
+
+## Implementation handoffs for Opus
+
+1. “Inventory direct recipient, group type and reply capabilities from current importers. Implement scoped reply resolution and ego aggregation with edge provenance. Wire in a small independent oracle and namespace, filter and tie fixtures. Disable unsupported edge types.”
+2. “Add the Communications case view with shared filters, complete table, evidence drawer, and source jumps. Keep current Case Map and account linking semantics intact. Verify accessible navigation and direct/reply counts.”
+3. “Add the capped one-hop view synchronized with the table, group co-posting, and scale checks. Record latency, memory and payload size, and verify group size cannot trigger full pair expansion.”

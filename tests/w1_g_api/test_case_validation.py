@@ -84,3 +84,69 @@ def test_report_carries_case_validation_for_scored_cases_only() -> None:
     assert rep.case_validation.condition_known_messages == 10
     b3, qb3 = _side([_forum(i + 100) for i in range(3)], "B")
     assert pipe(a, qa, b3, qb3).case_validation is None
+
+
+# --- T03: eligibility from the committed R7 matrix and the case-validation tables -------------
+
+R7_MATRIX = "artifacts/analyses/r7_mismatch_matrix-7090ffa5/matrix.json"
+
+
+def _r7() -> dict[str, object]:
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    return json.loads((root / R7_MATRIX).read_text())  # type: ignore[no-any-return]
+
+
+def test_eligibility_rule_reproduces_r7_per_error_verdicts() -> None:
+    """The API's per-error-type check (textstyle_api.eligibility) gives the verdicts R7 itself
+    recorded for every cell that has them: the rule is copied, not re-tuned."""
+    from textstyle_api import eligibility as elig
+    from textstyle_eval.case_validation import decision_rule
+
+    m = _r7()
+    rule = decision_rule(m)
+    assert rule == elig.R7_RULE
+    checked = 0
+    for c in m["cells"]:  # type: ignore[attr-defined]
+        if "supports_validated" not in c:
+            continue
+        bad = elig.bad_types(c, rule, elig.BOTH)
+        assert ("SUPPORTS" not in bad) == c["supports_validated"], (c["register"], c["cell"])
+        assert ("INCONSISTENT" not in bad) == c["eliminations_validated"], (
+            c["register"],
+            c["cell"],
+        )
+        checked += 1
+    assert checked >= 20
+    with pytest.raises(ValueError, match="decision_rule"):
+        decision_rule({"cells": []})
+
+
+def test_message_counts_eligibility_cites_the_case_validation_table() -> None:
+    bundle = _bundle()
+    bundle["policies"]["forum"]["case_validation"] = _tables()  # type: ignore[index]
+    pipe = LuarPipeline(bundle, _StubScorer(0.9), "test-profile")
+    a, qa = _side([_forum(i) for i in range(20)], "A")
+    b, qb = _side([_forum(i + 100) for i in range(12)], "B")
+    rep = pipe(a, qa, b, qb)
+    assert rep.eligibility is not None and rep.case_validation is not None
+    counts = next(c for c in rep.eligibility.conditions if c.condition == "message_counts")
+    assert counts.state == "validated" and counts.source == "synthetic-run"
+    cv = rep.case_validation
+    assert counts.false_supports is not None and counts.false_inconsistent is not None
+    assert counts.false_supports.rate == cv.different_author.supports
+    assert counts.false_supports.n_authors == cv.different_author.n_authors
+    assert counts.false_inconsistent.rate == cv.same_author.inconsistent
+    # No table at or below the case's sizes: insufficient, both decisions withheld.
+    bundle["policies"]["forum"]["case_validation"] = []  # type: ignore[index]
+    rep = LuarPipeline(bundle, _StubScorer(0.9), "test-profile")(a, qa, b, qb)
+    counts = next(
+        c
+        for c in (rep.eligibility.conditions if rep.eligibility else [])
+        if c.condition == "message_counts"
+    )
+    assert counts.state == "insufficient_validation_data"
+    assert counts.reason == "no_matching_size_condition"
+    assert rep.abstention_reason == "message_counts_not_validated"

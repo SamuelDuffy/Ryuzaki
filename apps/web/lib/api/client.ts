@@ -1,4 +1,5 @@
 import type {
+  AccountMessages,
   AccountSample,
   AlternativesPhrasingRequest,
   AlternativesPhrasingResponse,
@@ -12,7 +13,10 @@ import type {
   CaseSummary,
   CaseUpdateRequest,
   ComparisonInput,
+  ComparisonSpecCreateRequest,
+  ComparisonSpecResponse,
   ErrorResponse,
+  EvidenceQuality,
   JobState,
   JobStatus,
   ModelsResponse,
@@ -22,6 +26,7 @@ import type {
   PlanResponse,
   PlanReviewRequest,
   PlanReviewResponse,
+  PairInput,
   PoolEntry,
   DescribeRequest,
   DescribeResponse,
@@ -33,6 +38,7 @@ import type {
   ReportResponse,
 } from "./types";
 import { mappingOf, setMapping } from "../fieldMapping";
+import type { components } from "./schema";
 
 /** `n` examples per reason (default 3); `speaker`: one account only; `spread`: examples spread
  *  evenly across the file instead of the first `n`. */
@@ -122,6 +128,38 @@ async function request<T>(method: string, path: string, body?: FormData | object
 
 let profile: Promise<string> | undefined;
 
+/** The pair's files, accounts, field mappings and pooled accounts as multipart fields (the
+ *  same for POST /v1/comparisons and POST /v1/evidence-checks). */
+function pairForm(input: PairInput): FormData {
+  const form = new FormData();
+  form.append("file_a", input.file_a);
+  form.append("file_b", input.file_b);
+  form.append("speaker_a", input.speaker_a);
+  form.append("speaker_b", input.speaker_b);
+  const ma = mappingOf(input.file_a);
+  const mb = mappingOf(input.file_b);
+  if (ma) form.append("mapping_a", JSON.stringify(ma.mapping));
+  if (mb) form.append("mapping_b", JSON.stringify(mb.mapping));
+  // F6b: each distinct file once in pool_files; the entries point at it by index.
+  const poolFiles: File[] = [];
+  const entries = (side: PoolEntry[] | undefined) =>
+    (side ?? []).map((e) => {
+      if (!poolFiles.includes(e.file)) poolFiles.push(e.file);
+      return {
+        file: poolFiles.indexOf(e.file),
+        speaker: e.speaker,
+        ...(e.file_id ? { file_id: e.file_id } : {}),
+        ...(e.link_basis ? { link_basis: e.link_basis } : {}),
+      };
+    });
+  const poolA = entries(input.pool_a);
+  const poolB = entries(input.pool_b);
+  for (const f of poolFiles) form.append("pool_files", f);
+  if (poolA.length) form.append("pool_a", JSON.stringify(poolA));
+  if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
+  return form;
+}
+
 /** The API routes (apps/api/openapi.json) the app uses. */
 export const api = {
   listModels(): Promise<ModelsResponse> {
@@ -166,12 +204,8 @@ export const api = {
 
   /** Synchronous on the API: answers 201 with the finished job's status. */
   async createComparison(input: ComparisonInput): Promise<JobStatus> {
-    const form = new FormData();
+    const form = pairForm(input);
     form.append("model_profile", input.model_profile ?? (await api.defaultProfile()));
-    form.append("file_a", input.file_a);
-    form.append("file_b", input.file_b);
-    form.append("speaker_a", input.speaker_a);
-    form.append("speaker_b", input.speaker_b);
     if (input.writing_register) form.append("writing_register", input.writing_register);
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
@@ -180,36 +214,19 @@ export const api = {
     if (input.questioned_file_id) form.append("questioned_file_id", input.questioned_file_id);
     const ma = mappingOf(input.file_a);
     const mb = mappingOf(input.file_b);
-    if (ma) {
-      form.append("mapping_a", JSON.stringify(ma.mapping));
-      form.append("mapping_source_a", ma.source);
-    }
-    if (mb) {
-      form.append("mapping_b", JSON.stringify(mb.mapping));
-      form.append("mapping_source_b", mb.source);
-    }
+    if (ma) form.append("mapping_source_a", ma.source);
+    if (mb) form.append("mapping_source_b", mb.source);
     if (input.review_warning_ids) {
       form.append("review_warning_ids", JSON.stringify(input.review_warning_ids));
       if (input.review_phrasing) form.append("review_phrasing", input.review_phrasing);
     }
-    // F6b: each distinct file once in pool_files; the entries point at it by index.
-    const poolFiles: File[] = [];
-    const entries = (side: PoolEntry[] | undefined) =>
-      (side ?? []).map((e) => {
-        if (!poolFiles.includes(e.file)) poolFiles.push(e.file);
-        return {
-          file: poolFiles.indexOf(e.file),
-          speaker: e.speaker,
-          ...(e.file_id ? { file_id: e.file_id } : {}),
-          ...(e.link_basis ? { link_basis: e.link_basis } : {}),
-        };
-      });
-    const poolA = entries(input.pool_a);
-    const poolB = entries(input.pool_b);
-    for (const f of poolFiles) form.append("pool_files", f);
-    if (poolA.length) form.append("pool_a", JSON.stringify(poolA));
-    if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
+    if (input.evidence_review) form.append("evidence_review", JSON.stringify(input.evidence_review));
     return request("POST", "/v1/comparisons", form);
+  },
+
+  /** T07: the evidence-quality checks of a pair before Compare (nothing is scored). */
+  evidenceChecks(input: PairInput): Promise<EvidenceQuality> {
+    return request("POST", "/v1/evidence-checks", pairForm(input));
   },
 
   getStatus(jobId: string): Promise<JobStatus> {
@@ -266,6 +283,27 @@ export const api = {
 
   crossCompare(caseId: string, input: CrossCompareRequest): Promise<CrossCompareResponse> {
     return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/cross-compare`, input);
+  },
+
+  /** T02: pin a comparison specification (from a Cross-compare pair, or an edited pair). */
+  createSpec(caseId: string, input: ComparisonSpecCreateRequest): Promise<ComparisonSpecResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/specs`, input);
+  },
+
+  getSpec(caseId: string, specId: string): Promise<ComparisonSpecResponse> {
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/specs/${encodeURIComponent(specId)}`);
+  },
+
+  /** Score a confirmed specification from the case's own files (refused if anything changed). */
+  /** T03: confirmGenre names the spec's declared genre after the automatic check challenged it. */
+  runSpec(caseId: string, specId: string, confirmedSha256: string, confirmGenre?: string | null): Promise<JobStatus> {
+    return request(
+      "POST",
+      `/v1/cases/${encodeURIComponent(caseId)}/specs/${encodeURIComponent(specId)}/comparisons`,
+      confirmGenre
+        ? { confirmed_spec_sha256: confirmedSha256, confirm_declared_register: confirmGenre }
+        : { confirmed_spec_sha256: confirmedSha256 },
+    );
   },
 
   addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut> {
@@ -325,6 +363,28 @@ export const api = {
     return request("POST", "/v1/account-sample", form);
   },
 
+  /** Messages for the reader a page at a time: one account, or the whole file (`speaker` null).
+   *  `query` filters across the view; `startAt` (a message `index`) replaces `offset`. Display
+   *  only: never store or log the text. With `record`, the viewing is recorded in the case. */
+  accountMessages(
+    file: File,
+    speaker: string | null,
+    page: { offset: number; limit: number; query: string; startAt?: number },
+    record?: ViewRecord,
+  ): Promise<AccountMessages> {
+    const form = new FormData();
+    form.append("file", file);
+    if (speaker !== null) form.append("speaker", speaker);
+    form.append("offset", String(page.offset));
+    form.append("limit", String(page.limit));
+    if (page.startAt !== undefined) form.append("start_at", String(page.startAt));
+    if (page.query.trim()) form.append("query", page.query.trim());
+    appendRecord(form, record);
+    const m = mappingOf(file)?.mapping;
+    if (m) form.append("mapping", JSON.stringify(m));
+    return request("POST", "/v1/account-messages", form);
+  },
+
   removedSample(file: File, opts: RemovedSampleOptions = {}, record?: ViewRecord): Promise<RemovedSample> {
     const form = new FormData();
     form.append("file", file);
@@ -336,10 +396,64 @@ export const api = {
     if (m) form.append("mapping", JSON.stringify(m));
     return request("POST", "/v1/removed-sample", form);
   },
+
+  /** I3: how much each scored message moves one comparison's likelihood ratio (positions only,
+   *  never text). The same inputs as the comparison, unpooled. With `record` (a saved case), the
+   *  viewing is recorded for both files. */
+  explainMessages(
+    pair: { known: File; knownSpeaker: string; questioned: File; questionedSpeaker: string },
+    record?: { caseId: string; knownFileId: string; questionedFileId: string },
+    writingRegister?: string | null,
+  ): Promise<MessageExplanation> {
+    return api.defaultProfile().then((profile) => {
+      const form = new FormData();
+      form.append("model_profile", profile);
+      form.append("file_a", pair.known);
+      form.append("file_b", pair.questioned);
+      form.append("speaker_a", pair.knownSpeaker);
+      form.append("speaker_b", pair.questionedSpeaker);
+      if (writingRegister) form.append("writing_register", writingRegister);
+      const ma = mappingOf(pair.known)?.mapping;
+      const mb = mappingOf(pair.questioned)?.mapping;
+      if (ma) form.append("mapping_a", JSON.stringify(ma));
+      if (mb) form.append("mapping_b", JSON.stringify(mb));
+      if (record) {
+        form.append("case_id", record.caseId);
+        form.append("known_file_id", record.knownFileId);
+        form.append("questioned_file_id", record.questionedFileId);
+      }
+      return request<MessageExplanation>("POST", "/v1/explain/messages", form);
+    });
+  },
 };
+
+export type MessageExplanation = components["schemas"]["MessageExplanation"];
 
 function appendRecord(form: FormData, record: ViewRecord | undefined) {
   if (!record) return;
   form.append("case_id", record.caseId);
   form.append("file_id", record.fileId);
+}
+
+/** I4 grammar view (technical email only): LambdaG's token table for one pair, on the POSNoise
+ *  skeleton of the questioned account. Display only: never store or log the tokens. With
+ *  `record` (the QUESTIONED file of a saved case), the viewing is recorded in the case. */
+export type GrammarView = components["schemas"]["GrammarViewResponse"];
+
+export function grammarView(
+  pair: { known: File; knownSpeaker: string; questioned: File; questionedSpeaker: string },
+  record?: ViewRecord,
+): Promise<GrammarView> {
+  const form = new FormData();
+  form.append("file_a", pair.known);
+  form.append("file_b", pair.questioned);
+  form.append("speaker_a", pair.knownSpeaker);
+  form.append("speaker_b", pair.questionedSpeaker);
+  form.append("writing_register", "email_technical");
+  const ma = mappingOf(pair.known)?.mapping;
+  const mb = mappingOf(pair.questioned)?.mapping;
+  if (ma) form.append("mapping_a", JSON.stringify(ma));
+  if (mb) form.append("mapping_b", JSON.stringify(mb));
+  appendRecord(form, record);
+  return request<GrammarView>("POST", "/v1/explain/grammar", form);
 }

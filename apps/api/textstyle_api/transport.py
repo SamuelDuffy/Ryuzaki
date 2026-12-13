@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from textstyle_core.schemas import ComparisonReport, ScoreSemantics
@@ -238,6 +238,100 @@ class PooledAccount(_Out):
     already in the pooled side, e.g. overlapping exports."""
 
 
+# --- Evidence-quality checks before scoring (T07) ----------------------------------------------
+# Facts about the two sides' messages that decide whether a style comparison can be read at all:
+# the same text on both sides, repeats, thin or unreadable input, missing dates, very unequal
+# amounts of writing. Counts and fixed codes only; never message text. These checks do not detect
+# machine-generated text or deliberate imitation.
+
+EVIDENCE_CHECKS_VERSION = "evidence-checks-v1"
+EvidenceIssueCode = Literal[
+    "identical_evidence",
+    "overlapping_exports",
+    "copied_text",
+    "duplicate_messages",
+    "sparse_input",
+    "unparseable_input",
+    "dates_missing",
+    "dates_partial",
+    "unbalanced_writing",
+]
+EvidenceEffect = Literal[
+    "not_comparable",
+    "may_inflate_similarity",
+    "distorts_sample",
+    "inconclusive_expected",
+    "conditions_unknown",
+    "outside_scope_possible",
+]
+"""How an issue bears on eligibility (for the validation-eligibility states):
+- `not_comparable`: the two sides are largely the same text, so a style comparison cannot test
+  the propositions.
+- `may_inflate_similarity`: material on both sides can make different writers look alike.
+- `distorts_sample`: repeated or unreadable material changes what the side's sample represents.
+- `inconclusive_expected`: the quality gate the service applies will answer INCONCLUSIVE.
+- `conditions_unknown`: a condition validation depends on (the time between the sides) cannot
+  be established.
+- `outside_scope_possible`: the sides' sizes may fall outside the validated conditions."""
+
+
+class EvidenceIssue(_Out):
+    code: EvidenceIssueCode
+    severity: Literal["review", "info"]
+    """`review`: the examiner must review it before Compare (the review is recorded);
+    `info`: shown and recorded."""
+    effect: EvidenceEffect
+    side: Literal["known", "questioned", "both", "across"]
+    """`across`: found by comparing the two sides."""
+    counts: dict[str, int]
+    message: str
+    """A fixed sentence with counts only."""
+    effect_text: str
+    """A fixed sentence: how this issue bears on the comparison."""
+
+
+class EvidenceSideFacts(_Out):
+    """One side as it would be scored (the quality gate's selection)."""
+
+    n_messages: int
+    """Usable messages."""
+    n_words: int
+    n_dated: int
+    """Usable messages with a readable timestamp."""
+    n_unparsed_lines: int
+    n_bad_timestamps: int
+    n_repeated: int
+    """Usable messages of 6+ words repeating an earlier one on this side (case and spacing
+    ignored)."""
+    quality_warnings: list[str]
+    sufficient: bool
+    """The quality gate the service applies would accept this side."""
+
+
+class EvidenceQuality(_Out):
+    checks_version: Literal["evidence-checks-v1"] = "evidence-checks-v1"
+    checks_sha256: str
+    """SHA-256 of the canonical content of every other field: the examiner's review names it."""
+    params: dict[str, float]
+    """The fixed review triggers these checks used (not model thresholds)."""
+    status: Literal["clear", "review", "info"]
+    """`review`: at least one issue needs the examiner's review."""
+    known: EvidenceSideFacts
+    questioned: EvidenceSideFacts
+    issues: list[EvidenceIssue]
+    limits: str
+    """What the checks cannot do (fixed sentence)."""
+
+
+class EvidenceReview(_Out):
+    """The examiner's review of the evidence checks for this comparison."""
+
+    checks_sha256: str
+    reviewed: list[EvidenceIssueCode]
+    via: Literal["workspace_review", "spec_confirmation"]
+    """`spec_confirmation`: the checks were pinned in the confirmed comparison specification."""
+
+
 class EvidenceFile(_Out):
     """An uploaded evidence file, identified by content hash (the file itself is not kept
     beyond the job)."""
@@ -268,6 +362,21 @@ class Evidence(_Out):
     this pair before Compare; None = the checks did not run or were not sent."""
     review_phrasing: ReviewPhrasing | None = None
     """How those warnings were worded: `deterministic` (fixed rules) or `assistant`."""
+    spec_id: str | None = None
+    """T02: the confirmed comparison specification this comparison was run from (None = a
+    direct comparison of uploaded files)."""
+    spec_sha256: str | None = None
+    """SHA-256 of that specification's canonical content, as the examiner confirmed it."""
+    screening_id: str | None = None
+    """The exploratory Cross-compare screen the specification's pair was picked from, if any."""
+    genre_confirmed: str | None = None
+    """T03: the declared genre the examiner confirmed for this comparison (sent with it, after
+    the automatic check challenged the declaration); None = no confirmation was given."""
+    evidence_quality: EvidenceQuality | None = None
+    """T07: the evidence-quality checks of exactly the scored sides (None = older comparison)."""
+    evidence_review: EvidenceReview | None = None
+    """T07: the examiner's review of those checks; None = not reviewed (e.g. an API client that
+    sent no review)."""
 
 
 class ReportResponse(_Out):
@@ -299,6 +408,14 @@ CASE_FILE_ID_PATTERN = r"^E[1-9][0-9]{0,3}$"
 
 class _In(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class EvidenceReviewIn(_In):
+    """The examiner reviewed these checks (sent as JSON in the `evidence_review` form field)."""
+
+    checks_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    reviewed: list[EvidenceIssueCode] = Field(max_length=20)
+    """Codes of the issues the examiner reviewed: must cover every `review` issue."""
 
 
 class PooledAccountIn(_In):
@@ -380,6 +497,8 @@ class CaseComparison(_Out):
     """The known side: the first account, then any linked accounts pooled into it."""
     decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
     log10_likelihood_ratio: float | None = None
+    spec_id: str | None = None
+    """T02: the confirmed specification it was run from (None = a direct comparison)."""
 
 
 class CaseSummary(_Out):
@@ -482,6 +601,7 @@ CaseEventName = Literal[
     "file_untagged",
     "report_exported",
     "comparison_deleted",
+    "comparison_specified",
 ]
 
 
@@ -518,7 +638,9 @@ class CaseEvent(_Out):
     comparison_started: ids of the automatic checks shown before Compare (None = not run)."""
     review_phrasing: ReviewPhrasing | None = None
     """comparison_started: how the warnings shown were worded (deterministic or assistant)."""
-    kind: Literal["removed_text", "account_messages"] | None = None
+    kind: (
+        Literal["removed_text", "account_messages", "chat_messages", "message_contributions"] | None
+    ) = None
     """content_viewed: what message text was shown to the examiner (never the text itself)."""
     reasons: list[str] | None = None
     """content_viewed (removed_text): the removal reasons whose examples were shown."""
@@ -543,6 +665,12 @@ class CaseEvent(_Out):
     pooled_questioned: list[PooledRef] | None = None
     """comparison_started (F6b): linked accounts pooled into that side, as exhibit and basis
     code (the accounts are in the trail as SHA-256 only). None = that side was not pooled."""
+    spec_id: str | None = None
+    """comparison_specified / comparison_started (T02): the comparison specification."""
+    screening_id: str | None = None
+    """comparison_specified (T02): the exploratory screen the pair was picked from, if any."""
+    genre_confirmed: str | None = None
+    """comparison_started (T03): the declared genre the examiner confirmed for that run."""
 
 
 class CaseHistoryResponse(_Out):
@@ -586,6 +714,36 @@ class AccountSampleResponse(_Out):
     first: list[SampleMessage]
     last: list[SampleMessage]
     """The last messages, not overlapping `first` (empty when `first` already holds them all)."""
+
+
+READER_PAGE_MAX = 100
+"""The message reader fetches at most this many messages per request."""
+READER_MAX_CHARS = 4000
+"""Each message in the reader is cut to this many characters."""
+READER_QUERY_MAX = 200
+
+
+class ReaderMessage(_Out):
+    index: int
+    """1-based position among the whole file's usable messages (stable across both views)."""
+    speaker: str
+    account_position: int
+    """1-based position among this speaker's usable messages."""
+    timestamp_utc: datetime | None
+    text: str
+    """The message as Ryuzaki reads it (after cleaning), cut to READER_MAX_CHARS."""
+    truncated: bool
+
+
+class AccountMessagesResponse(_Out):
+    n_messages: int
+    """Usable messages in view: the account's, or the whole file's without an account."""
+    n_matching: int
+    """Of those, the ones containing `query` (all of them without a query)."""
+    offset: int
+    """Index into the matching messages of the first one returned."""
+    messages: list[ReaderMessage]
+    """Matching messages in file order."""
 
 
 # --- Review removed text (F7a) -----------------------------------------------------------------
@@ -692,6 +850,9 @@ class CrossPair(_Out):
     """Raw cosine: an UNCALIBRATED similarity, never a probability."""
     n_questioned: int
     n_candidate: int
+    pair_ref: str | None = None
+    """T02: opaque reference to this pair of the recorded screen, for POST
+    /v1/cases/{case_id}/specs (`screening_pair`). Carries no account name."""
 
 
 class CrossCompareResponse(_Out):
@@ -712,3 +873,378 @@ class CrossCompareResponse(_Out):
     elapsed_ms: float | None
     encoder_cache: dict[str, int] | None = None
     """Window embeddings reused vs computed during this run (real profiles only)."""
+    screening_id: str | None = None
+    """T02: id of this run as kept with the case (None when planned_only). An exploratory
+    screen: a pair taken from it to the Bench gets its own comparison specification."""
+
+
+# --- Message contributions (I3, POST /v1/explain/messages) --------------------------------------
+# Which messages move one comparison's likelihood ratio: leave-one-message-out on the LUAR set
+# head, from the same encoding pass as the score (validation R3/R3b). Positions only, no text.
+
+
+class MessageContribution(_Out):
+    index: int
+    """The message's `index` in its file, as the reader numbers it (ReaderMessage.index)."""
+    contribution: float
+    """log10 LR of the comparison minus log10 LR with this message left out of its side, with
+    the calibrator held at the case's sizes. Positive = pulls toward the same writer."""
+
+
+class MessageExplanation(_Out):
+    status: Literal["available", "unavailable"]
+    reason: str | None
+    """Why there is no explanation: the comparison's abstention reason (no likelihood ratio),
+    or `not_supported_by_profile` / `multiple_windows`."""
+    method: Literal["leave_one_out_luar_v1"] = "leave_one_out_luar_v1"
+    units: Literal["log10_lr_at_case_sizes"] = "log10_lr_at_case_sizes"
+    calibration_population: str | None
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    log10_likelihood_ratio: float | None
+    """The comparison's own value (the same as POST /v1/comparisons for these inputs)."""
+    support_threshold_log10_lr: float | None
+    known: list[MessageContribution]
+    """Every scored known message (after subsampling to the calibrated range), in file order."""
+    questioned: list[MessageContribution]
+    top3_share: float | None
+    """Share of the total absolute contribution carried by the 3 strongest messages."""
+    rests_on_two: bool | None
+    """SUPPORTS, and leaving out the 2 most supporting messages together takes the likelihood
+    ratio below the support threshold. None when there is no explanation."""
+    note: str
+
+
+# --- Comparison specifications (T02) -----------------------------------------------------------
+# An immutable record of exactly what one comparison scores: ordered sources with their content
+# hashes and field mappings, the exact accounts, the declared genre, the resolved model profile
+# and version, and the selection rules. Kept with the case (it names accounts, like links); the
+# audit trail gets ids, hashes and codes only. A spec's id is derived from its content, so a spec
+# can never change: an edit makes a new spec.
+
+SPEC_VERSION = "comparison-spec-v1"
+SPEC_ID_PATTERN = r"^[0-9a-f]{32}$"
+SCREENING_PAIR_PATTERN = r"^[0-9a-f]{32}\.[0-9]{1,5}\.[0-9]{1,5}$"
+"""`<screening_id>.<questioned index>.<candidate index>`: indices into the screen's usable
+accounts as kept with the case. Opaque to the client; never an account name."""
+
+WritingRegister = Literal[
+    "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
+]
+
+
+class SpecSource(_Out):
+    """One account of one case file, pinned to the file's exact bytes."""
+
+    file_id: str
+    account: str
+    """Exact speaker name as parsed (kept with the case, never in the audit trail)."""
+    sha256: str
+    """SHA-256 of the case file's bytes when the spec was made."""
+    n_bytes: int
+    format: ChatFormat
+    mapping: FieldMapping | None = None
+    """`mapped` files: the field mapping the file is read with."""
+    mapping_source: MappingSource | None = None
+
+
+class SpecSelection(_Out):
+    """How messages are selected from the sources (any change blocks a rerun)."""
+
+    parser_version: str
+    speaker_match: Literal["exact"] = "exact"
+    """Accounts are matched by their exact parsed name; nothing is merged."""
+    known_side: Literal["single_account", "pooled_union_dedup"]
+    """`pooled_union_dedup`: the known accounts after the first are pooled into the known side
+    (F6b), dropping messages already in it (same timestamp and text)."""
+    quality_config_sha256: str
+    """SHA-256 of the quality-gate configuration the service applies."""
+    profile_rules_sha256: str | None
+    """SHA-256 of the profile's per-genre size rules (calibrated ranges and sampling caps);
+    None when the profile has none (the mock)."""
+
+
+class ScreeningOrigin(_Out):
+    """The exploratory Cross-compare screen a pair was picked from. Testing one account against
+    many raises the chance that some stranger looks alike: the screen is a lead list, and this
+    origin stays with every spec derived from it."""
+
+    screening_id: str
+    time: datetime
+    mode: Literal["one_vs_all", "all_vs_all"]
+    n_pairs: int
+    """Pairs scored in that screen."""
+
+
+class ComparisonSpec(_Out):
+    spec_version: Literal["comparison-spec-v1"] = "comparison-spec-v1"
+    spec_id: str
+    """First 32 hex characters of `spec_sha256`."""
+    spec_sha256: str
+    """SHA-256 of the canonical JSON of every field except spec_id, spec_sha256 and created_at."""
+    case_id: str
+    created_at: datetime
+    questioned: SpecSource
+    """Questioned writing (side B of the comparison)."""
+    known: list[SpecSource]
+    """Known writing in order: the first account is side A; any further accounts are pooled
+    into it (the examiner's assumption that they are one person)."""
+    declared_register: WritingRegister | None
+    """Genre declared by the examiner; None = detected automatically by the comparison."""
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    selection: SpecSelection
+    screening: ScreeningOrigin | None = None
+    supersedes: str | None = None
+    """The spec this one replaces after the examiner edited the pair."""
+    evidence_quality: EvidenceQuality | None = None
+    """T07: the evidence-quality checks of the specified sides, pinned with the spec, so
+    confirming the spec's hash is the examiner's review of them. None = a spec made before T07
+    (left out of its hash)."""
+
+
+SpecProblemCode = Literal[
+    "spec_altered",
+    "evidence_missing",
+    "evidence_inaccessible",
+    "evidence_changed",
+    "evidence_unreadable",
+    "mapping_changed",
+    "account_missing",
+    "parser_changed",
+    "profile_unavailable",
+    "profile_changed",
+    "selection_rules_changed",
+    "evidence_checks_changed",
+]
+
+
+class SpecProblem(_Out):
+    code: SpecProblemCode
+    file_id: str | None = None
+    message: str
+    """A fixed sentence: never an account name or file content."""
+
+
+class SpecCheck(_Out):
+    """Whether the spec can be scored now, exactly as specified."""
+
+    status: Literal["ready", "blocked"]
+    problems: list[SpecProblem]
+
+
+class ComparisonSpecResponse(_Out):
+    spec: ComparisonSpec
+    check: SpecCheck
+
+
+class ComparisonSpecCreateRequest(_In):
+    """Either `screening_pair` alone (a pair from a recorded Cross-compare screen: the files,
+    genre and profile are taken from that screen, never from the client), or an explicit
+    `questioned` + `known` (+ options), typically after editing a spec (`supersedes`)."""
+
+    screening_pair: str | None = Field(default=None, pattern=SCREENING_PAIR_PATTERN)
+    questioned: CaseChoice | None = None
+    known: list[CaseChoice] | None = Field(default=None, min_length=1, max_length=MAX_POOLED + 1)
+    declared_register: WritingRegister | None = None
+    model_profile: str | None = Field(default=None, max_length=100)
+    supersedes: str | None = Field(default=None, pattern=SPEC_ID_PATTERN)
+    """The spec being replaced; its screening origin is kept on the new spec."""
+
+
+class SpecRunRequest(_In):
+    confirmed_spec_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    """The `spec_sha256` the examiner was shown and confirmed. A different value is refused
+    (409 spec_not_confirmed) and nothing is scored."""
+    confirm_declared_register: WritingRegister | None = None
+    """T03: the examiner confirms the specification's declared genre after the automatic check
+    challenged it. Must equal the spec's `declared_register` (else 422 genre_not_declared).
+    Recorded with the comparison (evidence, audit entry, case history)."""
+
+
+# --- Replay manifests (T05) --------------------------------------------------------------------
+# A canonical, versioned record of one comparison: the immutable spec (accounts as SHA-256 only),
+# the input hashes, the parser/selection versions, the model profile and its artifact hash, the
+# build and dependency pins, and the report and audit hashes. No message text, no account names,
+# no examiner name or case reference. `manifest_sha256` is a checksum of the rest, not a
+# signature: anyone can recompute it. What binds a manifest to a comparison is the cross-check
+# against the independently kept report and audit trail (see docs/notes/T05.md).
+
+MANIFEST_VERSION = "replay-manifest-v1"
+ManifestRole = Annotated[str, Field(pattern=r"^(known|questioned)(\.pool[1-9][0-9]?)?$")]
+"""`known` / `questioned`: the side's own account; `known.pool1`, ...: accounts pooled into it
+(F6b), in order."""
+
+
+class ManifestInput(_Out):
+    """One account of one evidence file, by content hash."""
+
+    role: ManifestRole
+    file_id: str | None = None
+    """The case exhibit label (E1, ...), when the comparison named one."""
+    sha256: str
+    """SHA-256 of the file's bytes."""
+    n_bytes: int
+    format: ChatFormat
+    """The format the file was read as (replay reads it the same way)."""
+    account_sha256: str
+    """SHA-256 of the exact account name (UTF-8), as in the audit trail. Replay finds the account
+    by hashing the parsed names of the supplied file; the name is never stored here."""
+    mapping: FieldMapping | None = None
+    """`mapped` files: the field paths read (no values)."""
+    mapping_source: MappingSource | None = None
+    link_basis: LinkBasis | None = None
+    """Pooled accounts: what the examiner based the link on (code only)."""
+
+
+class ManifestOptions(_Out):
+    declared_register: str | None
+    genre_confirmed: str | None
+    """T03: the declared genre the examiner confirmed for the run, or None."""
+    evidence_checks_sha256: str | None
+    """T07: `checks_sha256` of the evidence checks of the scored sides (None = not recorded)."""
+    evidence_issues: list[EvidenceIssueCode]
+    evidence_review: EvidenceReview | None
+    """The examiner's review of those checks, as recorded (None = not reviewed)."""
+
+
+class ManifestSelection(_Out):
+    parser_version: str
+    """Core ingest version: parsing, the exclusion (normalisation) rules and the tokenizer."""
+    speaker_match: Literal["exact"] = "exact"
+    known_side: Literal["single_account", "pooled_union_dedup"]
+    questioned_side: Literal["single_account", "pooled_union_dedup"]
+    quality_config_sha256: str
+    """SHA-256 of the quality-gate configuration the service applied."""
+    profile_rules_sha256: str | None
+    """SHA-256 of the profile's size rules (None for profiles without them, such as the mock)."""
+    evidence_checks_version: str
+    register_gate_version: str
+
+
+class ManifestModel(_Out):
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    profile_sha256: str | None
+    """SHA-256 of the profile artifact (the bundle file for `luar`). The comparator, the
+    calibrators, the decision thresholds and the gates live inside it, so this hash covers them;
+    there is no separate calibrator file to hash. None = the profile has no artifact hash (the
+    code-defined mock, or a profile registered without one)."""
+    calibration_population: str | None
+    """As named in the report (None = no calibrated result)."""
+    component_versions: dict[str, str]
+    """The report's `model_versions`."""
+
+
+class ManifestBuild(_Out):
+    build_id: str
+    """The service's code version (TEXTSTYLE_BUILD_COMMIT, else the API version string)."""
+    api_version: str
+    report_schema_version: str
+    spec_version: str
+    audit_version: str
+    python: str
+    platform: str
+    """Recorded, not compared: a replay on another platform may differ in floating point."""
+    uv_lock_sha256: str | None
+    """SHA-256 of the repository's uv.lock as the service found it (None = not found: the
+    dependencies are then not pinned by this manifest)."""
+    packages: dict[str, str | None]
+    """Installed versions of the numeric and model packages (None = not installed)."""
+
+
+class ManifestResult(_Out):
+    report_sha256: str
+    """SHA-256 of the canonical JSON of the report, as printed on the signed document."""
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    audit_entry_sha256: str
+    """The `comparison_created` entry of the audit trail."""
+    audit_persistent: bool
+    """False: the service kept its audit trail in memory, so the entry cannot be checked later."""
+
+
+class ReplayManifest(_Out):
+    manifest_version: Literal["replay-manifest-v1"] = "replay-manifest-v1"
+    manifest_sha256: str
+    """SHA-256 of the canonical JSON of every other field (a checksum, not a signature)."""
+    job_id: str
+    analysed_at: datetime
+    spec: dict[str, Any] | None
+    """T02 spec runs: the confirmed specification exactly as kept, except that each source's
+    `account` is replaced by `account_sha256`. The verifier puts the names found in the supplied
+    files back and recomputes `spec_sha256`. None = a direct comparison of uploaded files."""
+    inputs: list[ManifestInput]
+    options: ManifestOptions
+    selection: ManifestSelection
+    model: ManifestModel
+    build: ManifestBuild
+    result: ManifestResult
+    limits: str
+    """What a local hash check attests to and what it does not (fixed sentence)."""
+
+
+ManifestCheckName = Literal[
+    "manifest", "inputs", "spec", "report", "audit", "profile", "dependencies", "replay"
+]
+ManifestCheckCode = Literal[
+    # failed: something differs from what the manifest records
+    "manifest_invalid",
+    "manifest_altered",
+    "input_changed",
+    "account_not_found",
+    "spec_altered",
+    "report_changed",
+    "report_mismatch",
+    "audit_chain_broken",
+    "audit_entry_mismatch",
+    "profile_changed",
+    "evidence_checks_changed",
+    "replay_mismatch",
+    # incomplete: something needed for the check was not supplied or cannot run here
+    "input_missing",
+    "report_missing",
+    "audit_missing",
+    "audit_entry_not_found",
+    "profile_missing",
+    "profile_unhashed",
+    "dependency_missing",
+    "dependencies_unpinned",
+    "dependencies_differ",
+    "selection_rules_differ",
+    "replay_not_run",
+    "replay_platform_differs",
+]
+
+
+class ManifestCheck(_Out):
+    name: ManifestCheckName
+    status: Literal["pass", "fail", "incomplete", "not_applicable"]
+    code: ManifestCheckCode | None = None
+    detail: str
+    """Fixed wording with roles, versions and hashes only: never text or account names."""
+
+
+class ReplayOutcome(_Out):
+    """The re-run's own result (from the pipeline just run, nothing copied)."""
+
+    report_sha256: str
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    evidence_checks_sha256: str
+    matches: bool
+
+
+class ManifestVerification(_Out):
+    verifier_version: Literal["manifest-verifier-v1"] = "manifest-verifier-v1"
+    status: Literal["verified", "failed", "incomplete"]
+    """`failed`: at least one check found a difference. `incomplete`: nothing differs, but at
+    least one check could not run (see its code). `verified`: every check in `scope` passed."""
+    scope: Literal["hashes", "hashes_and_replay"]
+    manifest_sha256: str | None
+    checks: list[ManifestCheck]
+    replay: ReplayOutcome | None = None
+    limits: str

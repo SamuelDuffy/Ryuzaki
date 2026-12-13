@@ -21,6 +21,7 @@ import { FileDescription, type Described } from "./FileDescription";
 import { FieldMappingPanel } from "./FieldMappingPanel";
 import { REMOVED_TEXT_ID, RemovedText, type ChosenAccount } from "./RemovedText";
 import { TagEditor } from "./FileTags";
+import { useReader } from "@/components/reader/Reader";
 import s from "./workspace.module.css";
 
 export type Side = "known" | "questioned";
@@ -87,6 +88,7 @@ export function FileDetail({
   const [removedOpen, setRemovedOpen] = useState(false);
   const removedToggle = useRef<HTMLButtonElement>(null);
   const reg = REGISTERS[file.register];
+  const reader = useReader();
   const rule = rules.byRegister[file.register];
 
 const accountRow = (a: Account, small: boolean) => {
@@ -99,6 +101,22 @@ const accountRow = (a: Account, small: boolean) => {
         <span className={s.accountMeta}>
           <span className={s.num}>{a.messages.toLocaleString("en-GB")}</span>{" "}
           messages. {roleOf(a, rule)}.
+          {upload && (
+            <>
+              {" "}
+              <button
+                type="button"
+                className={s.inlineAction}
+                aria-label={`Read ${a.name}’s messages`}
+                onClick={() => {
+                  const role = (qOn && "questioned") || (kOn && "known") || null;
+                  reader.open([{ file: upload, fileId: file.id, speaker: a.name, role, caseId: record?.caseId }]);
+                }}
+              >
+                Read
+              </button>
+            </>
+          )}
         </span>
       </span>
       <Ruler n={a.messages} rule={rule} />

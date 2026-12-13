@@ -1,0 +1,3887 @@
+{
+ "cells": [
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.2509980803062314,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.10269807934538638,
+     "ci_upper": 0.25424928046050527,
+     "denominator": 606,
+     "numerator": 107,
+     "value": 0.17656765676567657
+    },
+    "inconsistent": {
+     "ci_lower": 0.6904312668463612,
+     "ci_upper": 0.8693305102915951,
+     "denominator": 606,
+     "numerator": 475,
+     "value": 0.7838283828382838
+    },
+    "n_authors": 100,
+    "n_pairs": 606,
+    "supports": {
+     "ci_lower": 0.008263499745287839,
+     "ci_upper": 0.09880641973101295,
+     "denominator": 606,
+     "numerator": 24,
+     "value": 0.039603960396039604
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 952,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.09536863009326572,
+     "ci_upper": 0.17838327755805697,
+     "denominator": 346,
+     "numerator": 47,
+     "value": 0.13583815028901733
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 346,
+     "numerator": 2,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.8121302039358316,
+     "ci_upper": 0.9,
+     "denominator": 346,
+     "numerator": 297,
+     "value": 0.8583815028901735
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9637833073548235,
+     "ci_upper": 1.0,
+     "denominator": 606,
+     "numerator": 606,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 606,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 100,
+    "n_pairs": 606,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 606,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.9637833073548235,
+     "ci_upper": 1.0,
+     "denominator": 346,
+     "numerator": 346,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 346,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 346,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.2889857907737077,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.11687366032026227,
+     "ci_upper": 0.3029300486618005,
+     "denominator": 303,
+     "numerator": 63,
+     "value": 0.2079207920792079
+    },
+    "inconsistent": {
+     "ci_lower": 0.6509077534429412,
+     "ci_upper": 0.8483133482364166,
+     "denominator": 303,
+     "numerator": 229,
+     "value": 0.7557755775577558
+    },
+    "n_authors": 100,
+    "n_pairs": 303,
+    "supports": {
+     "ci_lower": 0.003114306254493171,
+     "ci_upper": 0.10002808988764043,
+     "denominator": 303,
+     "numerator": 11,
+     "value": 0.036303630363036306
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 476,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.13951471972039253,
+     "ci_upper": 0.2598870056497175,
+     "denominator": 173,
+     "numerator": 34,
+     "value": 0.19653179190751446
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 173,
+     "numerator": 1,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 173,
+    "supports": {
+     "ci_lower": 0.7329342532467532,
+     "ci_upper": 0.8579545454545454,
+     "denominator": 173,
+     "numerator": 138,
+     "value": 0.7976878612716763
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.2130103698387551,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.07637310606060609,
+     "ci_upper": 0.22269677347326108,
+     "denominator": 303,
+     "numerator": 44,
+     "value": 0.14521452145214522
+    },
+    "inconsistent": {
+     "ci_lower": 0.7152417338149487,
+     "ci_upper": 0.8957671688382193,
+     "denominator": 303,
+     "numerator": 246,
+     "value": 0.8118811881188119
+    },
+    "n_authors": 100,
+    "n_pairs": 303,
+    "supports": {
+     "ci_lower": 0.006711409395973154,
+     "ci_upper": 0.10131549341047894,
+     "denominator": 303,
+     "numerator": 13,
+     "value": 0.0429042904290429
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 476,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.037471590909090934,
+     "ci_upper": 0.11585786955935858,
+     "denominator": 173,
+     "numerator": 13,
+     "value": 0.07514450867052024
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 173,
+     "numerator": 1,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 173,
+    "supports": {
+     "ci_lower": 0.8809285714285714,
+     "ci_upper": 0.9585859728506787,
+     "denominator": 173,
+     "numerator": 159,
+     "value": 0.9190751445086706
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_topic+positive_cross_topic",
+   "cllr": 0.7291241546972663,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.21684701770043138,
+     "ci_upper": 0.5001420454545453,
+     "denominator": 188,
+     "numerator": 68,
+     "value": 0.3617021276595745
+    },
+    "inconsistent": {
+     "ci_lower": 0.39324101587891175,
+     "ci_upper": 0.7364895028957529,
+     "denominator": 188,
+     "numerator": 106,
+     "value": 0.5638297872340425
+    },
+    "n_authors": 88,
+    "n_pairs": 188,
+    "supports": {
+     "ci_lower": 0.005948920265780734,
+     "ci_upper": 0.20004385964912277,
+     "denominator": 188,
+     "numerator": 14,
+     "value": 0.07446808510638298
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 198,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 10,
+     "numerator": 8,
+     "value": 0.8
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 10,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 4,
+    "n_pairs": 10,
+    "supports": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 10,
+     "numerator": 2,
+     "value": 0.2
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.497979236473549,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.04834929435483874,
+     "ci_upper": 0.417590618336887,
+     "denominator": 63,
+     "numerator": 13,
+     "value": 0.20634920634920634
+    },
+    "inconsistent": {
+     "ci_lower": 0.42857142857142855,
+     "ci_upper": 0.8571428571428571,
+     "denominator": 63,
+     "numerator": 41,
+     "value": 0.6507936507936508
+    },
+    "n_authors": 67,
+    "n_pairs": 63,
+    "supports": {
+     "ci_lower": 0.014492753623188406,
+     "ci_upper": 0.3333333333333333,
+     "denominator": 63,
+     "numerator": 9,
+     "value": 0.14285714285714285
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 101,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.14634146341463414,
+     "ci_upper": 0.4857142857142857,
+     "denominator": 38,
+     "numerator": 12,
+     "value": 0.3157894736842105
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.11944486906950269,
+     "denominator": 38,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 29,
+    "n_pairs": 38,
+    "supports": {
+     "ci_lower": 0.5142857142857142,
+     "ci_upper": 0.8536585365853658,
+     "denominator": 38,
+     "numerator": 26,
+     "value": 0.6842105263157895
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.2530357597462525,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.10234128886453911,
+     "ci_upper": 0.25340603944927254,
+     "denominator": 594,
+     "numerator": 105,
+     "value": 0.17676767676767677
+    },
+    "inconsistent": {
+     "ci_lower": 0.6899250507405263,
+     "ci_upper": 0.8683425572519083,
+     "denominator": 594,
+     "numerator": 465,
+     "value": 0.7828282828282829
+    },
+    "n_authors": 100,
+    "n_pairs": 594,
+    "supports": {
+     "ci_lower": 0.008460496674533375,
+     "ci_upper": 0.10140626819102615,
+     "denominator": 594,
+     "numerator": 24,
+     "value": 0.04040404040404041
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 940,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.09536863009326572,
+     "ci_upper": 0.17838327755805697,
+     "denominator": 346,
+     "numerator": 47,
+     "value": 0.13583815028901733
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 346,
+     "numerator": 2,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.8121302039358316,
+     "ci_upper": 0.9,
+     "denominator": 346,
+     "numerator": 297,
+     "value": 0.8583815028901735
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.8888888888888888,
+     "denominator": 10,
+     "numerator": 2,
+     "value": 0.2
+    },
+    "inconsistent": {
+     "ci_lower": 0.1111111111111111,
+     "ci_upper": 1.0,
+     "denominator": 10,
+     "numerator": 8,
+     "value": 0.8
+    },
+    "n_authors": 13,
+    "n_pairs": 10,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.24705263800047095,
+     "denominator": 10,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 10,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 2,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 2,
+     "numerator": 2,
+     "value": 1.0
+    },
+    "n_authors": 2,
+    "n_pairs": 2,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 2,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 2,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.4345762716782675,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.28818636422590826,
+     "ci_upper": 0.46196859481866553,
+     "denominator": 939,
+     "numerator": 352,
+     "value": 0.37486687965921195
+    },
+    "inconsistent": {
+     "ci_lower": 0.515940693168416,
+     "ci_upper": 0.7002057388447245,
+     "denominator": 939,
+     "numerator": 572,
+     "value": 0.6091586794462194
+    },
+    "n_authors": 189,
+    "n_pairs": 939,
+    "supports": {
+     "ci_lower": 0.003432200736335907,
+     "ci_upper": 0.03469353636417457,
+     "denominator": 939,
+     "numerator": 15,
+     "value": 0.01597444089456869
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1894,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3413612565445026,
+     "ci_upper": 0.4157068062827225,
+     "denominator": 955,
+     "numerator": 362,
+     "value": 0.37905759162303665
+    },
+    "inconsistent": {
+     "ci_lower": 0.015706806282722512,
+     "ci_upper": 0.04293193717277487,
+     "denominator": 955,
+     "numerator": 27,
+     "value": 0.028272251308900525
+    },
+    "n_authors": 191,
+    "n_pairs": 955,
+    "supports": {
+     "ci_lower": 0.5549476439790576,
+     "ci_upper": 0.631413612565445,
+     "denominator": 955,
+     "numerator": 566,
+     "value": 0.5926701570680628
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9806713599320976,
+     "ci_upper": 1.0,
+     "denominator": 378,
+     "numerator": 378,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01932864006790236,
+     "denominator": 378,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 189,
+    "n_pairs": 378,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01932864006790236,
+     "denominator": 378,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.9808718058241537,
+     "ci_upper": 1.0,
+     "denominator": 382,
+     "numerator": 382,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.019128194175846325,
+     "denominator": 382,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 191,
+    "n_pairs": 382,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.019128194175846325,
+     "denominator": 382,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5599728435017892,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.36386987895716943,
+     "ci_upper": 0.5612549197699062,
+     "denominator": 378,
+     "numerator": 174,
+     "value": 0.4603174603174603
+    },
+    "inconsistent": {
+     "ci_lower": 0.4237966720779221,
+     "ci_upper": 0.627335032124052,
+     "denominator": 378,
+     "numerator": 200,
+     "value": 0.5291005291005291
+    },
+    "n_authors": 189,
+    "n_pairs": 378,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03450452803901078,
+     "denominator": 378,
+     "numerator": 4,
+     "value": 0.010582010582010581
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 760,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.5026178010471204,
+     "ci_upper": 0.612565445026178,
+     "denominator": 382,
+     "numerator": 213,
+     "value": 0.5575916230366492
+    },
+    "inconsistent": {
+     "ci_lower": 0.028795811518324606,
+     "ci_upper": 0.07329842931937172,
+     "denominator": 382,
+     "numerator": 19,
+     "value": 0.049738219895287955
+    },
+    "n_authors": 191,
+    "n_pairs": 382,
+    "supports": {
+     "ci_lower": 0.3403141361256545,
+     "ci_upper": 0.4476439790575916,
+     "denominator": 382,
+     "numerator": 150,
+     "value": 0.39267015706806285
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.35076096250361416,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.23224788992438897,
+     "ci_upper": 0.41001564945226915,
+     "denominator": 561,
+     "numerator": 178,
+     "value": 0.3172905525846702
+    },
+    "inconsistent": {
+     "ci_lower": 0.5677000999842131,
+     "ci_upper": 0.753056212983258,
+     "denominator": 561,
+     "numerator": 372,
+     "value": 0.6631016042780749
+    },
+    "n_authors": 189,
+    "n_pairs": 561,
+    "supports": {
+     "ci_lower": 0.0035971223021582736,
+     "ci_upper": 0.04726394540386402,
+     "denominator": 561,
+     "numerator": 11,
+     "value": 0.0196078431372549
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1134,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.22164048865619546,
+     "ci_upper": 0.29842931937172773,
+     "denominator": 573,
+     "numerator": 149,
+     "value": 0.2600349040139616
+    },
+    "inconsistent": {
+     "ci_lower": 0.0034904013961605585,
+     "ci_upper": 0.02617801047120419,
+     "denominator": 573,
+     "numerator": 8,
+     "value": 0.013961605584642234
+    },
+    "n_authors": 191,
+    "n_pairs": 573,
+    "supports": {
+     "ci_lower": 0.68760907504363,
+     "ci_upper": 0.7644415357766143,
+     "denominator": 573,
+     "numerator": 416,
+     "value": 0.7260034904013961
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.6570834196732447,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14114168247944342,
+     "ci_upper": 0.4445273631840795,
+     "denominator": 105,
+     "numerator": 29,
+     "value": 0.2761904761904762
+    },
+    "inconsistent": {
+     "ci_lower": 0.5094099776143268,
+     "ci_upper": 0.8468491450634308,
+     "denominator": 105,
+     "numerator": 73,
+     "value": 0.6952380952380952
+    },
+    "n_authors": 115,
+    "n_pairs": 105,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13004670329670326,
+     "denominator": 105,
+     "numerator": 3,
+     "value": 0.02857142857142857
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 209,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.44761278195488724,
+     "ci_upper": 0.6666666666666666,
+     "denominator": 104,
+     "numerator": 58,
+     "value": 0.5576923076923077
+    },
+    "inconsistent": {
+     "ci_lower": 0.045434253246753264,
+     "ci_upper": 0.1753317342043482,
+     "denominator": 104,
+     "numerator": 11,
+     "value": 0.10576923076923077
+    },
+    "n_authors": 77,
+    "n_pairs": 104,
+    "supports": {
+     "ci_lower": 0.2300862831858407,
+     "ci_upper": 0.4380952380952381,
+     "denominator": 104,
+     "numerator": 35,
+     "value": 0.33653846153846156
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.4426453495786217,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.28851052182176257,
+     "ci_upper": 0.495608108108108,
+     "denominator": 556,
+     "numerator": 215,
+     "value": 0.38669064748201437
+    },
+    "inconsistent": {
+     "ci_lower": 0.48126777983920843,
+     "ci_upper": 0.6970824952682698,
+     "denominator": 556,
+     "numerator": 332,
+     "value": 0.5971223021582733
+    },
+    "n_authors": 182,
+    "n_pairs": 556,
+    "supports": {
+     "ci_lower": 0.0014233576642336098,
+     "ci_upper": 0.039445049074716354,
+     "denominator": 556,
+     "numerator": 9,
+     "value": 0.01618705035971223
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1511,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3413612565445026,
+     "ci_upper": 0.4157068062827225,
+     "denominator": 955,
+     "numerator": 362,
+     "value": 0.37905759162303665
+    },
+    "inconsistent": {
+     "ci_lower": 0.015706806282722512,
+     "ci_upper": 0.04293193717277487,
+     "denominator": 955,
+     "numerator": 27,
+     "value": 0.028272251308900525
+    },
+    "n_authors": 191,
+    "n_pairs": 955,
+    "supports": {
+     "ci_lower": 0.5549476439790576,
+     "ci_upper": 0.631413612565445,
+     "denominator": 955,
+     "numerator": 566,
+     "value": 0.5926701570680628
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 2,
+     "value": 0.6666666666666666
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 1,
+     "value": 0.3333333333333333
+    },
+    "n_authors": 6,
+    "n_pairs": 3,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4592581264399004,
+     "denominator": 3,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 3,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.04164540816326532,
+     "ci_upper": 0.45,
+     "denominator": 56,
+     "numerator": 12,
+     "value": 0.21428571428571427
+    },
+    "inconsistent": {
+     "ci_lower": 0.5106382978723404,
+     "ci_upper": 0.95,
+     "denominator": 56,
+     "numerator": 43,
+     "value": 0.7678571428571429
+    },
+    "n_authors": 51,
+    "n_pairs": 56,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.10810810810810811,
+     "denominator": 56,
+     "numerator": 1,
+     "value": 0.017857142857142856
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 56,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1917160310995928,
+     "ci_upper": 0.574731620039037,
+     "denominator": 107,
+     "numerator": 40,
+     "value": 0.37383177570093457
+    },
+    "inconsistent": {
+     "ci_lower": 0.403421052631579,
+     "ci_upper": 0.798030303030303,
+     "denominator": 107,
+     "numerator": 65,
+     "value": 0.6074766355140186
+    },
+    "n_authors": 90,
+    "n_pairs": 107,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0695959984609465,
+     "denominator": 107,
+     "numerator": 2,
+     "value": 0.018691588785046728
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 107,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.24412978244561145,
+     "ci_upper": 0.5481285116557083,
+     "denominator": 217,
+     "numerator": 83,
+     "value": 0.3824884792626728
+    },
+    "inconsistent": {
+     "ci_lower": 0.4401866028708134,
+     "ci_upper": 0.75,
+     "denominator": 217,
+     "numerator": 131,
+     "value": 0.6036866359447005
+    },
+    "n_authors": 114,
+    "n_pairs": 217,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06250754830917873,
+     "denominator": 217,
+     "numerator": 3,
+     "value": 0.013824884792626729
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 217,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.09174729825699154,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.08281385281385284,
+     "ci_upper": 0.20140046296296296,
+     "denominator": 531,
+     "numerator": 72,
+     "value": 0.13559322033898305
+    },
+    "inconsistent": {
+     "ci_lower": 0.7703535353535353,
+     "ci_upper": 0.9050986610288936,
+     "denominator": 531,
+     "numerator": 449,
+     "value": 0.8455743879472694
+    },
+    "n_authors": 160,
+    "n_pairs": 531,
+    "supports": {
+     "ci_lower": 0.0018931458439140011,
+     "ci_upper": 0.05618293855653406,
+     "denominator": 531,
+     "numerator": 10,
+     "value": 0.018832391713747645
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1050,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.09174729825699154,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.08281385281385284,
+     "ci_upper": 0.20140046296296296,
+     "denominator": 531,
+     "numerator": 72,
+     "value": 0.13559322033898305
+    },
+    "inconsistent": {
+     "ci_lower": 0.7703535353535353,
+     "ci_upper": 0.9050986610288936,
+     "denominator": 531,
+     "numerator": 449,
+     "value": 0.8455743879472694
+    },
+    "n_authors": 160,
+    "n_pairs": 531,
+    "supports": {
+     "ci_lower": 0.0018931458439140011,
+     "ci_upper": 0.05618293855653406,
+     "denominator": 531,
+     "numerator": 10,
+     "value": 0.018832391713747645
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1050,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.13672810827407325,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0486276162379895,
+     "denominator": 53,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.9513723837620105,
+     "ci_upper": 1.0,
+     "denominator": 53,
+     "numerator": 53,
+     "value": 1.0
+    },
+    "n_authors": 74,
+    "n_pairs": 53,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0486276162379895,
+     "denominator": 53,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 101,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.041666666666666664,
+     "ci_upper": 0.25,
+     "denominator": 48,
+     "numerator": 7,
+     "value": 0.14583333333333334
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07397278534728025,
+     "denominator": 48,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 48,
+    "n_pairs": 48,
+    "supports": {
+     "ci_lower": 0.75,
+     "ci_upper": 0.9583333333333334,
+     "denominator": 48,
+     "numerator": 41,
+     "value": 0.8541666666666666
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.07558991629549237,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.06552722401344176,
+     "ci_upper": 0.19946091644204852,
+     "denominator": 368,
+     "numerator": 47,
+     "value": 0.12771739130434784
+    },
+    "inconsistent": {
+     "ci_lower": 0.7752268285460469,
+     "ci_upper": 0.9285916061339791,
+     "denominator": 368,
+     "numerator": 316,
+     "value": 0.8586956521739131
+    },
+    "n_authors": 142,
+    "n_pairs": 368,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.045619816015683906,
+     "denominator": 368,
+     "numerator": 5,
+     "value": 0.01358695652173913
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 887,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7142857142857143,
+     "denominator": 20,
+     "numerator": 6,
+     "value": 0.3
+    },
+    "inconsistent": {
+     "ci_lower": 0.17622549019607867,
+     "ci_upper": 1.0,
+     "denominator": 20,
+     "numerator": 13,
+     "value": 0.65
+    },
+    "n_authors": 22,
+    "n_pairs": 20,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3333333333333333,
+     "denominator": 20,
+     "numerator": 1,
+     "value": 0.05
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 20,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.26534013605442175,
+     "denominator": 45,
+     "numerator": 5,
+     "value": 0.1111111111111111
+    },
+    "inconsistent": {
+     "ci_lower": 0.5956948138297873,
+     "ci_upper": 1.0,
+     "denominator": 45,
+     "numerator": 38,
+     "value": 0.8444444444444444
+    },
+    "n_authors": 36,
+    "n_pairs": 45,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.17149068322981362,
+     "denominator": 45,
+     "numerator": 2,
+     "value": 0.044444444444444446
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 45,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.03153574234092699,
+     "ci_upper": 0.2740198393953707,
+     "denominator": 97,
+     "numerator": 13,
+     "value": 0.13402061855670103
+    },
+    "inconsistent": {
+     "ci_lower": 0.6987495436290617,
+     "ci_upper": 0.953707264957265,
+     "denominator": 97,
+     "numerator": 82,
+     "value": 0.845360824742268
+    },
+    "n_authors": 59,
+    "n_pairs": 97,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08792016806722688,
+     "denominator": 97,
+     "numerator": 2,
+     "value": 0.020618556701030927
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 97,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.5274697809726383,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.5670017182130584,
+     "ci_upper": 0.9516989851395433,
+     "denominator": 166,
+     "numerator": 132,
+     "value": 0.7951807228915663
+    },
+    "inconsistent": {
+     "ci_lower": 0.048301014860456765,
+     "ci_upper": 0.4329982817869416,
+     "denominator": 166,
+     "numerator": 34,
+     "value": 0.20481927710843373
+    },
+    "n_authors": 18,
+    "n_pairs": 166,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 298,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 166,
+     "numerator": 166,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 166,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5988421330457471,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6376482213438734,
+     "ci_upper": 0.9772853535353535,
+     "denominator": 83,
+     "numerator": 70,
+     "value": 0.8433734939759037
+    },
+    "inconsistent": {
+     "ci_lower": 0.022714646464646476,
+     "ci_upper": 0.36235177865612644,
+     "denominator": 83,
+     "numerator": 13,
+     "value": 0.1566265060240964
+    },
+    "n_authors": 18,
+    "n_pairs": 83,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 83,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 149,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 66,
+     "numerator": 66,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 66,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.45609742889952953,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.48880952380952386,
+     "ci_upper": 0.9303100775193798,
+     "denominator": 83,
+     "numerator": 62,
+     "value": 0.7469879518072289
+    },
+    "inconsistent": {
+     "ci_lower": 0.06968992248062023,
+     "ci_upper": 0.5111904761904761,
+     "denominator": 83,
+     "numerator": 21,
+     "value": 0.25301204819277107
+    },
+    "n_authors": 18,
+    "n_pairs": 83,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 83,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 149,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 66,
+     "numerator": 66,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 66,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_conversation",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.3,
+     "ci_upper": 1.0,
+     "denominator": 42,
+     "numerator": 37,
+     "value": 0.8809523809523809
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7,
+     "denominator": 42,
+     "numerator": 5,
+     "value": 0.11904761904761904
+    },
+    "n_authors": 12,
+    "n_pairs": 42,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.2646484693970512,
+     "denominator": 42,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 42,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.7493163952340467,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6637328831200572,
+     "ci_upper": 1.0,
+     "denominator": 11,
+     "numerator": 11,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 11,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 9,
+    "n_pairs": 11,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 11,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 16,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3976353643835254,
+     "ci_upper": 1.0,
+     "denominator": 5,
+     "numerator": 5,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 4,
+    "n_pairs": 5,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.5647593259374811,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.4941187739463603,
+     "ci_upper": 0.9714419225634179,
+     "denominator": 124,
+     "numerator": 97,
+     "value": 0.782258064516129
+    },
+    "inconsistent": {
+     "ci_lower": 0.028558077436582122,
+     "ci_upper": 0.5058812260536397,
+     "denominator": 124,
+     "numerator": 27,
+     "value": 0.21774193548387097
+    },
+    "n_authors": 18,
+    "n_pairs": 124,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 124,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 256,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.4347463768115942,
+     "ci_upper": 1.0,
+     "denominator": 32,
+     "numerator": 27,
+     "value": 0.84375
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.5652536231884058,
+     "denominator": 32,
+     "numerator": 5,
+     "value": 0.15625
+    },
+    "n_authors": 13,
+    "n_pairs": 32,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.24705263800047095,
+     "denominator": 32,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 32,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 9,
+     "numerator": 7,
+     "value": 0.7777777777777778
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 9,
+     "numerator": 2,
+     "value": 0.2222222222222222
+    },
+    "n_authors": 7,
+    "n_pairs": 9,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4096163972250033,
+     "denominator": 9,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 9,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.24205349506672508,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1464953358285163,
+     "ci_upper": 0.27458209341441325,
+     "denominator": 906,
+     "numerator": 187,
+     "value": 0.206401766004415
+    },
+    "inconsistent": {
+     "ci_lower": 0.7062750952331927,
+     "ci_upper": 0.8406444569657698,
+     "denominator": 906,
+     "numerator": 706,
+     "value": 0.7792494481236203
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.003302271787633835,
+     "ci_upper": 0.029732817819104914,
+     "denominator": 906,
+     "numerator": 13,
+     "value": 0.01434878587196468
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1464,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15454211229946524,
+     "ci_upper": 0.24100880010277492,
+     "denominator": 558,
+     "numerator": 109,
+     "value": 0.1953405017921147
+    },
+    "inconsistent": {
+     "ci_lower": 0.001706195406953202,
+     "ci_upper": 0.02,
+     "denominator": 558,
+     "numerator": 5,
+     "value": 0.008960573476702509
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.7490968019003396,
+     "ci_upper": 0.8384920852526139,
+     "denominator": 558,
+     "numerator": 444,
+     "value": 0.7956989247311828
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.97554637509441,
+     "ci_upper": 1.0,
+     "denominator": 906,
+     "numerator": 906,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 906,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 906,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.97554637509441,
+     "ci_upper": 1.0,
+     "denominator": 558,
+     "numerator": 558,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 558,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 558,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.24205349506672508,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1464953358285163,
+     "ci_upper": 0.27458209341441325,
+     "denominator": 906,
+     "numerator": 187,
+     "value": 0.206401766004415
+    },
+    "inconsistent": {
+     "ci_lower": 0.7062750952331927,
+     "ci_upper": 0.8406444569657698,
+     "denominator": 906,
+     "numerator": 706,
+     "value": 0.7792494481236203
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.003302271787633835,
+     "ci_upper": 0.029732817819104914,
+     "denominator": 906,
+     "numerator": 13,
+     "value": 0.01434878587196468
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1464,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15454211229946524,
+     "ci_upper": 0.24100880010277492,
+     "denominator": 558,
+     "numerator": 109,
+     "value": 0.1953405017921147
+    },
+    "inconsistent": {
+     "ci_lower": 0.001706195406953202,
+     "ci_upper": 0.02,
+     "denominator": 558,
+     "numerator": 5,
+     "value": 0.008960573476702509
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.7490968019003396,
+     "ci_upper": 0.8384920852526139,
+     "denominator": 558,
+     "numerator": 444,
+     "value": 0.7956989247311828
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_topic+positive_cross_topic",
+   "cllr": 0.31103959391518043,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14695839949493983,
+     "ci_upper": 0.354732454228422,
+     "denominator": 296,
+     "numerator": 70,
+     "value": 0.23648648648648649
+    },
+    "inconsistent": {
+     "ci_lower": 0.6245207921091189,
+     "ci_upper": 0.8409975984426906,
+     "denominator": 296,
+     "numerator": 220,
+     "value": 0.7432432432432432
+    },
+    "n_authors": 147,
+    "n_pairs": 296,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.05517650265776202,
+     "denominator": 296,
+     "numerator": 6,
+     "value": 0.02027027027027027
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 342,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.12485119047619062,
+     "ci_upper": 0.41304347826086957,
+     "denominator": 46,
+     "numerator": 12,
+     "value": 0.2608695652173913
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1764669118069654,
+     "denominator": 46,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 19,
+    "n_pairs": 46,
+    "supports": {
+     "ci_lower": 0.5869565217391305,
+     "ci_upper": 0.8751488095238094,
+     "denominator": 46,
+     "numerator": 34,
+     "value": 0.7391304347826086
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.38143111975054667,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.13040920716112533,
+     "ci_upper": 0.468535813522692,
+     "denominator": 85,
+     "numerator": 24,
+     "value": 0.2823529411764706
+    },
+    "inconsistent": {
+     "ci_lower": 0.5127906976744185,
+     "ci_upper": 0.861551724137931,
+     "denominator": 85,
+     "numerator": 60,
+     "value": 0.7058823529411765
+    },
+    "n_authors": 85,
+    "n_pairs": 85,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07694805194805193,
+     "denominator": 85,
+     "numerator": 1,
+     "value": 0.011764705882352941
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 122,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.4116978609625669,
+     "ci_upper": 0.75,
+     "denominator": 37,
+     "numerator": 22,
+     "value": 0.5945945945945946
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.12770286761543237,
+     "denominator": 37,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 27,
+    "n_pairs": 37,
+    "supports": {
+     "ci_lower": 0.25,
+     "ci_upper": 0.5883021390374331,
+     "denominator": 37,
+     "numerator": 15,
+     "value": 0.40540540540540543
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.24346699730096752,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.12475385944434557,
+     "ci_upper": 0.27657983313790163,
+     "denominator": 659,
+     "numerator": 128,
+     "value": 0.19423368740515934
+    },
+    "inconsistent": {
+     "ci_lower": 0.7088792736558378,
+     "ci_upper": 0.8651570931034581,
+     "denominator": 659,
+     "numerator": 522,
+     "value": 0.7921092564491654
+    },
+    "n_authors": 149,
+    "n_pairs": 659,
+    "supports": {
+     "ci_lower": 0.0014641288433382138,
+     "ci_upper": 0.03385139318885448,
+     "denominator": 659,
+     "numerator": 9,
+     "value": 0.013657056145675266
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 1213,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15384615384615385,
+     "ci_upper": 0.2414537925021796,
+     "denominator": 554,
+     "numerator": 108,
+     "value": 0.19494584837545126
+    },
+    "inconsistent": {
+     "ci_lower": 0.0017179198479997187,
+     "ci_upper": 0.020147444298820445,
+     "denominator": 554,
+     "numerator": 5,
+     "value": 0.009025270758122744
+    },
+    "n_authors": 149,
+    "n_pairs": 554,
+    "supports": {
+     "ci_lower": 0.7481761450076067,
+     "ci_upper": 0.8394436730578746,
+     "denominator": 554,
+     "numerator": 441,
+     "value": 0.796028880866426
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.5295098039215685,
+     "denominator": 14,
+     "numerator": 2,
+     "value": 0.14285714285714285
+    },
+    "inconsistent": {
+     "ci_lower": 0.47049019607843146,
+     "ci_upper": 1.0,
+     "denominator": 14,
+     "numerator": 12,
+     "value": 0.8571428571428571
+    },
+    "n_authors": 25,
+    "n_pairs": 14,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13718517153071252,
+     "denominator": 14,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 14,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.09327272727272733,
+     "ci_upper": 0.41675724637681155,
+     "denominator": 73,
+     "numerator": 18,
+     "value": 0.2465753424657534
+    },
+    "inconsistent": {
+     "ci_lower": 0.5644877328487052,
+     "ci_upper": 0.8977840909090908,
+     "denominator": 73,
+     "numerator": 54,
+     "value": 0.7397260273972602
+    },
+    "n_authors": 93,
+    "n_pairs": 73,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07576839826839826,
+     "denominator": 73,
+     "numerator": 1,
+     "value": 0.0136986301369863
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 73,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": 0.3040154194671135,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.11334478808705618,
+     "ci_upper": 0.4516433353621424,
+     "denominator": 99,
+     "numerator": 27,
+     "value": 0.2727272727272727
+    },
+    "inconsistent": {
+     "ci_lower": 0.5377333130452424,
+     "ci_upper": 0.8761107563178543,
+     "denominator": 99,
+     "numerator": 71,
+     "value": 0.7171717171717171
+    },
+    "n_authors": 94,
+    "n_pairs": 99,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.061855670103092786,
+     "denominator": 99,
+     "numerator": 1,
+     "value": 0.010101010101010102
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 102,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 1,
+     "value": 0.3333333333333333
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 3,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 3,
+    "supports": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 2,
+     "value": 0.6666666666666666
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.05453316953316954,
+     "ci_upper": 0.38188811188811184,
+     "denominator": 61,
+     "numerator": 12,
+     "value": 0.19672131147540983
+    },
+    "inconsistent": {
+     "ci_lower": 0.5714285714285714,
+     "ci_upper": 0.932231638418079,
+     "denominator": 61,
+     "numerator": 47,
+     "value": 0.7704918032786885
+    },
+    "n_authors": 61,
+    "n_pairs": 61,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13343137254901952,
+     "denominator": 61,
+     "numerator": 2,
+     "value": 0.03278688524590164
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 62,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.975,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.975,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 1,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.025000000000000022,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.43378684327751127,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.554717741935484,
+     "ci_upper": 0.9455054534949993,
+     "denominator": 322,
+     "numerator": 252,
+     "value": 0.782608695652174
+    },
+    "inconsistent": {
+     "ci_lower": 0.054494546505000664,
+     "ci_upper": 0.44528225806451605,
+     "denominator": 322,
+     "numerator": 70,
+     "value": 0.21739130434782608
+    },
+    "n_authors": 22,
+    "n_pairs": 322,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 322,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 638,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8981991608887488,
+     "ci_upper": 0.9610778443113772,
+     "denominator": 316,
+     "numerator": 294,
+     "value": 0.930379746835443
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.038922155688622756,
+     "ci_upper": 0.10180083911125118,
+     "denominator": 316,
+     "numerator": 22,
+     "value": 0.06962025316455696
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 238,
+     "numerator": 238,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 238,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 238,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 238,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 0,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 240,
+     "numerator": 240,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 240,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5072625513925315,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6222072072072072,
+     "ci_upper": 0.9724277726001863,
+     "denominator": 119,
+     "numerator": 98,
+     "value": 0.8235294117647058
+    },
+    "inconsistent": {
+     "ci_lower": 0.027572227399813617,
+     "ci_upper": 0.37779279279279276,
+     "denominator": 119,
+     "numerator": 21,
+     "value": 0.17647058823529413
+    },
+    "n_authors": 22,
+    "n_pairs": 119,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 119,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 239,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 120,
+     "numerator": 120,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 120,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 120,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 120,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.388525413767649,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.49351797505502576,
+     "ci_upper": 0.9483887595610243,
+     "denominator": 203,
+     "numerator": 154,
+     "value": 0.7586206896551724
+    },
+    "inconsistent": {
+     "ci_lower": 0.051611240438975726,
+     "ci_upper": 0.5064820249449742,
+     "denominator": 203,
+     "numerator": 49,
+     "value": 0.2413793103448276
+    },
+    "n_authors": 22,
+    "n_pairs": 203,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 203,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 399,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.835224250483559,
+     "ci_upper": 0.9375,
+     "denominator": 196,
+     "numerator": 174,
+     "value": 0.8877551020408163
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 196,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 196,
+    "supports": {
+     "ci_lower": 0.0625,
+     "ci_upper": 0.164775749516441,
+     "denominator": 196,
+     "numerator": 22,
+     "value": 0.11224489795918367
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.7313076124880462,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.3164390406395737,
+     "ci_upper": 0.9629629629629629,
+     "denominator": 70,
+     "numerator": 48,
+     "value": 0.6857142857142857
+    },
+    "inconsistent": {
+     "ci_lower": 0.037037037037037035,
+     "ci_upper": 0.6835609593604264,
+     "denominator": 70,
+     "numerator": 22,
+     "value": 0.3142857142857143
+    },
+    "n_authors": 19,
+    "n_pairs": 70,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1764669118069654,
+     "denominator": 70,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 101,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.6915028921812392,
+     "ci_upper": 1.0,
+     "denominator": 31,
+     "numerator": 31,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 31,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 10,
+    "n_pairs": 31,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 31,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.3148535778903072,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.24192157953281426,
+     "ci_upper": 1.0,
+     "denominator": 74,
+     "numerator": 43,
+     "value": 0.581081081081081
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7580784204671858,
+     "denominator": 74,
+     "numerator": 31,
+     "value": 0.4189189189189189
+    },
+    "n_authors": 14,
+    "n_pairs": 74,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.23163576165011646,
+     "denominator": 74,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 305,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8918889668889669,
+     "ci_upper": 0.9583333333333334,
+     "denominator": 231,
+     "numerator": 214,
+     "value": 0.9264069264069265
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.21801936091053398,
+     "denominator": 231,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 15,
+    "n_pairs": 231,
+    "supports": {
+     "ci_lower": 0.041666666666666664,
+     "ci_upper": 0.10811103311103311,
+     "denominator": 231,
+     "numerator": 17,
+     "value": 0.0735930735930736
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 16,
+     "numerator": 9,
+     "value": 0.5625
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 16,
+     "numerator": 7,
+     "value": 0.4375
+    },
+    "n_authors": 7,
+    "n_pairs": 16,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4096163972250033,
+     "denominator": 16,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 16,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 20,
+     "numerator": 17,
+     "value": 0.85
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 20,
+     "numerator": 3,
+     "value": 0.15
+    },
+    "n_authors": 9,
+    "n_pairs": 20,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 20,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 20,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 24,
+     "numerator": 18,
+     "value": 0.75
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 24,
+     "numerator": 6,
+     "value": 0.25
+    },
+    "n_authors": 10,
+    "n_pairs": 24,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 24,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 24,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.29240177382128674,
+     "ci_upper": 1.0,
+     "denominator": 5,
+     "numerator": 5,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7075982261787133,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 3,
+    "n_pairs": 5,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7075982261787133,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_existing-643ac065/cells.json",
+   "n_scored_pairs_for_cllr": 5,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B0 <7d",
+   "cllr": 0.3851254799638505,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.20450094260578136,
+     "ci_upper": 0.4263523391812865,
+     "denominator": 189,
+     "numerator": 59,
+     "value": 0.31216931216931215
+    },
+    "inconsistent": {
+     "ci_lower": 0.5568139834303627,
+     "ci_upper": 0.7888976083707026,
+     "denominator": 189,
+     "numerator": 128,
+     "value": 0.6772486772486772
+    },
+    "n_authors": 190,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.046952658358528125,
+     "denominator": 189,
+     "numerator": 2,
+     "value": 0.010582010582010581
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+   "n_scored_pairs_for_cllr": 380,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3036649214659686,
+     "ci_upper": 0.4451570680628271,
+     "denominator": 191,
+     "numerator": 71,
+     "value": 0.3717277486910995
+    },
+    "inconsistent": {
+     "ci_lower": 0.005235602094240838,
+     "ci_upper": 0.041884816753926704,
+     "denominator": 191,
+     "numerator": 4,
+     "value": 0.020942408376963352
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.5340314136125655,
+     "ci_upper": 0.680628272251309,
+     "denominator": 191,
+     "numerator": 116,
+     "value": 0.6073298429319371
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B1 7-30d",
+   "cllr": 0.3820151524705473,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.22577626358461275,
+     "ci_upper": 0.4573074733272272,
+     "denominator": 191,
+     "numerator": 64,
+     "value": 0.33507853403141363
+    },
+    "inconsistent": {
+     "ci_lower": 0.5171744224974892,
+     "ci_upper": 0.7571195504395903,
+     "denominator": 191,
+     "numerator": 123,
+     "value": 0.643979057591623
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06418846654140771,
+     "denominator": 191,
+     "numerator": 4,
+     "value": 0.020942408376963352
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+   "n_scored_pairs_for_cllr": 382,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.28272251308900526,
+     "ci_upper": 0.42408376963350786,
+     "denominator": 191,
+     "numerator": 67,
+     "value": 0.3507853403141361
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03664921465968586,
+     "denominator": 191,
+     "numerator": 3,
+     "value": 0.015706806282722512
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.5654450261780105,
+     "ci_upper": 0.6964659685863873,
+     "denominator": 191,
+     "numerator": 121,
+     "value": 0.6335078534031413
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B2 1-6mo",
+   "cllr": 0.39515757020697084,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.17422768100163313,
+     "ci_upper": 0.37553230409014415,
+     "denominator": 189,
+     "numerator": 51,
+     "value": 0.2698412698412698
+    },
+    "inconsistent": {
+     "ci_lower": 0.6211898395721925,
+     "ci_upper": 0.8199132009159167,
+     "denominator": 189,
+     "numerator": 137,
+     "value": 0.7248677248677249
+    },
+    "n_authors": 190,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03158312447786132,
+     "denominator": 189,
+     "numerator": 1,
+     "value": 0.005291005291005291
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+   "n_scored_pairs_for_cllr": 378,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.31746031746031744,
+     "ci_upper": 0.4656084656084656,
+     "denominator": 189,
+     "numerator": 74,
+     "value": 0.3915343915343915
+    },
+    "inconsistent": {
+     "ci_lower": 0.010582010582010581,
+     "ci_upper": 0.06349206349206349,
+     "denominator": 189,
+     "numerator": 7,
+     "value": 0.037037037037037035
+    },
+    "n_authors": 189,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.5026455026455027,
+     "ci_upper": 0.6455026455026455,
+     "denominator": 189,
+     "numerator": 108,
+     "value": 0.5714285714285714
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B3 6-18mo",
+   "cllr": 0.4053181448176495,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14997340425531916,
+     "ci_upper": 0.4047655565293602,
+     "denominator": 172,
+     "numerator": 46,
+     "value": 0.26744186046511625
+    },
+    "inconsistent": {
+     "ci_lower": 0.572901926100629,
+     "ci_upper": 0.8250453910614525,
+     "denominator": 172,
+     "numerator": 122,
+     "value": 0.7093023255813954
+    },
+    "n_authors": 178,
+    "n_pairs": 172,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07693548387096774,
+     "denominator": 172,
+     "numerator": 4,
+     "value": 0.023255813953488372
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+   "n_scored_pairs_for_cllr": 344,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.36627906976744184,
+     "ci_upper": 0.5174418604651163,
+     "denominator": 172,
+     "numerator": 76,
+     "value": 0.4418604651162791
+    },
+    "inconsistent": {
+     "ci_lower": 0.011627906976744186,
+     "ci_upper": 0.06976744186046512,
+     "denominator": 172,
+     "numerator": 7,
+     "value": 0.040697674418604654
+    },
+    "n_authors": 172,
+    "n_pairs": 172,
+    "supports": {
+     "ci_lower": 0.4418604651162791,
+     "ci_upper": 0.5930232558139535,
+     "denominator": 172,
+     "numerator": 89,
+     "value": 0.5174418604651163
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B4 >18mo",
+   "cllr": 0.5950731195751591,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.19204332229580576,
+     "ci_upper": 0.4471003016591252,
+     "denominator": 140,
+     "numerator": 44,
+     "value": 0.3142857142857143
+    },
+    "inconsistent": {
+     "ci_lower": 0.5471112556929083,
+     "ci_upper": 0.8015926640926642,
+     "denominator": 140,
+     "numerator": 95,
+     "value": 0.6785714285714286
+    },
+    "n_authors": 157,
+    "n_pairs": 140,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.038715961457896936,
+     "denominator": 140,
+     "numerator": 1,
+     "value": 0.007142857142857143
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+   "n_scored_pairs_for_cllr": 280,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.4357142857142857,
+     "ci_upper": 0.6,
+     "denominator": 140,
+     "numerator": 72,
+     "value": 0.5142857142857142
+    },
+    "inconsistent": {
+     "ci_lower": 0.05,
+     "ci_upper": 0.14285714285714285,
+     "denominator": 140,
+     "numerator": 13,
+     "value": 0.09285714285714286
+    },
+    "n_authors": 140,
+    "n_pairs": 140,
+    "supports": {
+     "ci_lower": 0.30714285714285716,
+     "ci_upper": 0.4785714285714286,
+     "denominator": 140,
+     "numerator": 55,
+     "value": 0.39285714285714285
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "not validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_platform",
+   "cell": "all register pairs, deployed (gate on)",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9227694309216049,
+     "ci_upper": 0.9942744859028955,
+     "denominator": 316,
+     "numerator": 305,
+     "value": 0.9651898734177216
+    },
+    "inconsistent": {
+     "ci_lower": 0.005725514097104597,
+     "ci_upper": 0.07723056907839515,
+     "denominator": 316,
+     "numerator": 11,
+     "value": 0.03481012658227848
+    },
+    "n_authors": 274,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.013372841999716334,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_cross_platform-1b7770de/cells.json",
+   "n_scored_pairs_for_cllr": 12,
+   "register": "forum/irc/email/sms",
+   "same_author": null,
+   "source": "new R7 cross-register pairs from evaluation-half sides (different authors only)",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_platform",
+   "cell": "counterfactual: register gate bypassed",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03560873786407766,
+     "denominator": 316,
+     "numerator": 4,
+     "value": 0.012658227848101266
+    },
+    "inconsistent": {
+     "ci_lower": 0.9643912621359223,
+     "ci_upper": 1.0,
+     "denominator": 316,
+     "numerator": 312,
+     "value": 0.9873417721518988
+    },
+    "n_authors": 274,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.013372841999716334,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_cross_platform-1b7770de/cells.json",
+   "n_scored_pairs_for_cllr": 316,
+   "register": "forum/irc/email/sms",
+   "same_author": null,
+   "source": "new R7 cross-register pairs from evaluation-half sides (different authors only)",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B0 <7d",
+   "cllr": 0.3539825837866591,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14117054875641533,
+     "ci_upper": 0.39345877412581765,
+     "denominator": 146,
+     "numerator": 37,
+     "value": 0.2534246575342466
+    },
+    "inconsistent": {
+     "ci_lower": 0.5677769526472131,
+     "ci_upper": 0.8374101377887239,
+     "denominator": 146,
+     "numerator": 105,
+     "value": 0.7191780821917808
+    },
+    "n_authors": 147,
+    "n_pairs": 146,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08209210795338376,
+     "denominator": 146,
+     "numerator": 4,
+     "value": 0.0273972602739726
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json",
+   "n_scored_pairs_for_cllr": 295,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.2483221476510067,
+     "ci_upper": 0.38926174496644295,
+     "denominator": 149,
+     "numerator": 47,
+     "value": 0.31543624161073824
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.04697986577181208,
+     "denominator": 149,
+     "numerator": 3,
+     "value": 0.020134228187919462
+    },
+    "n_authors": 149,
+    "n_pairs": 149,
+    "supports": {
+     "ci_lower": 0.5904362416107385,
+     "ci_upper": 0.7315436241610739,
+     "denominator": 149,
+     "numerator": 99,
+     "value": 0.6644295302013423
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B1 7-30d",
+   "cllr": 0.40322997422253476,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1562398538961039,
+     "ci_upper": 0.40156014565544945,
+     "denominator": 148,
+     "numerator": 40,
+     "value": 0.2702702702702703
+    },
+    "inconsistent": {
+     "ci_lower": 0.5733258426966292,
+     "ci_upper": 0.8280279657643312,
+     "denominator": 148,
+     "numerator": 105,
+     "value": 0.7094594594594594
+    },
+    "n_authors": 149,
+    "n_pairs": 148,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06411290322580644,
+     "denominator": 148,
+     "numerator": 3,
+     "value": 0.02027027027027027
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json",
+   "n_scored_pairs_for_cllr": 297,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.2684563758389262,
+     "ci_upper": 0.4228187919463087,
+     "denominator": 149,
+     "numerator": 51,
+     "value": 0.3422818791946309
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.040268456375838924,
+     "denominator": 149,
+     "numerator": 3,
+     "value": 0.020134228187919462
+    },
+    "n_authors": 149,
+    "n_pairs": 149,
+    "supports": {
+     "ci_lower": 0.5570469798657718,
+     "ci_upper": 0.7114093959731543,
+     "denominator": 149,
+     "numerator": 95,
+     "value": 0.6375838926174496
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B2 1-6mo",
+   "cllr": 0.3930370820814088,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14178609166556597,
+     "ci_upper": 0.3809705561613958,
+     "denominator": 147,
+     "numerator": 37,
+     "value": 0.25170068027210885
+    },
+    "inconsistent": {
+     "ci_lower": 0.5773464285714286,
+     "ci_upper": 0.8349731922909722,
+     "denominator": 147,
+     "numerator": 105,
+     "value": 0.7142857142857143
+    },
+    "n_authors": 148,
+    "n_pairs": 147,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.09659328817733986,
+     "denominator": 147,
+     "numerator": 5,
+     "value": 0.034013605442176874
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json",
+   "n_scored_pairs_for_cllr": 294,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.23809523809523808,
+     "ci_upper": 0.3877551020408163,
+     "denominator": 147,
+     "numerator": 46,
+     "value": 0.3129251700680272
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.047619047619047616,
+     "denominator": 147,
+     "numerator": 3,
+     "value": 0.02040816326530612
+    },
+    "n_authors": 147,
+    "n_pairs": 147,
+    "supports": {
+     "ci_lower": 0.5918367346938775,
+     "ci_upper": 0.7414965986394558,
+     "denominator": 147,
+     "numerator": 98,
+     "value": 0.6666666666666666
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B3 6-18mo",
+   "cllr": 0.45114618275871166,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14149282487377093,
+     "ci_upper": 0.39669421487603307,
+     "denominator": 120,
+     "numerator": 31,
+     "value": 0.25833333333333336
+    },
+    "inconsistent": {
+     "ci_lower": 0.5798098186643079,
+     "ci_upper": 0.8461666666666666,
+     "denominator": 120,
+     "numerator": 86,
+     "value": 0.7166666666666667
+    },
+    "n_authors": 129,
+    "n_pairs": 120,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08335084033613444,
+     "denominator": 120,
+     "numerator": 3,
+     "value": 0.025
+    }
+   },
+   "eliminations_validated": true,
+   "file": "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json",
+   "n_scored_pairs_for_cllr": 241,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.29731404958677704,
+     "ci_upper": 0.4628099173553719,
+     "denominator": 121,
+     "numerator": 46,
+     "value": 0.38016528925619836
+    },
+    "inconsistent": {
+     "ci_lower": 0.01652892561983471,
+     "ci_upper": 0.09090909090909091,
+     "denominator": 121,
+     "numerator": 6,
+     "value": 0.049586776859504134
+    },
+    "n_authors": 121,
+    "n_pairs": 121,
+    "supports": {
+     "ci_lower": 0.4793388429752066,
+     "ci_upper": 0.6611570247933884,
+     "denominator": 121,
+     "numerator": 69,
+     "value": 0.5702479338842975
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B4 >18mo",
+   "cllr": 0.7004134269725827,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.05871657754010705,
+     "ci_upper": 0.4099026639344262,
+     "denominator": 64,
+     "numerator": 14,
+     "value": 0.21875
+    },
+    "inconsistent": {
+     "ci_lower": 0.5293907563025211,
+     "ci_upper": 0.9183811362382791,
+     "denominator": 64,
+     "numerator": 47,
+     "value": 0.734375
+    },
+    "n_authors": 80,
+    "n_pairs": 64,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1690260205299594,
+     "denominator": 64,
+     "numerator": 3,
+     "value": 0.046875
+    }
+   },
+   "eliminations_validated": false,
+   "file": "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json",
+   "n_scored_pairs_for_cllr": 129,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3076923076923077,
+     "ci_upper": 0.5538461538461539,
+     "denominator": 65,
+     "numerator": 28,
+     "value": 0.4307692307692308
+    },
+    "inconsistent": {
+     "ci_lower": 0.03076923076923077,
+     "ci_upper": 0.15384615384615385,
+     "denominator": 65,
+     "numerator": 6,
+     "value": 0.09230769230769231
+    },
+    "n_authors": 65,
+    "n_pairs": 65,
+    "supports": {
+     "ci_lower": 0.35384615384615387,
+     "ci_upper": 0.6,
+     "denominator": 65,
+     "numerator": 31,
+     "value": 0.47692307692307695
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_platform",
+   "cell": "same author on two platforms (e.g. chat vs email)",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "register": "any",
+   "same_author": null,
+   "source": null,
+   "status": "insufficient authors",
+   "supports_validated": false,
+   "why": "No local corpus has the same people on two platforms in deployed registers. Only wiki article vs talk (MAC; both unsupported registers) exists; the register gate abstains on it (see prior.register_gate_tau_0.7_w10)."
+  },
+  {
+   "axis": "non_english",
+   "cell": "questioned or known writing not in English",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "register": "any",
+   "same_author": null,
+   "source": null,
+   "status": "insufficient authors",
+   "supports_validated": false,
+   "why": "Every local corpus is an English release (NUS SMS en 2015.03.09, MAC English shards, Enron, ASF, Ubuntu, Reddit). Non-English data needs an owner-approved dataset (e.g. MAC non-English shards, NUS SMS Chinese release)."
+  }
+ ],
+ "decision_rule": {
+  "ci": "author-grouped bootstrap 95% (B=1000, seed 0); exact Clopper-Pearson with authors as n for 0/n and n/n",
+  "false_inconsistent_upper_ci_max": 0.1,
+  "false_supports_upper_ci_max": 0.1,
+  "min_distinct_authors_per_class": 30
+ },
+ "plan": "docs/notes/R7-plan.md",
+ "prior": {
+  "register_gate_tau_0.7_w10": {
+   "different_register_flag_rate": 0.9762949956101844,
+   "different_register_pairs": 1139,
+   "file": "artifacts/analyses/register_gate-a058bfd7/report.json",
+   "same_author_article_vs_talk_flag_rate": 0.9760479041916168,
+   "same_author_article_vs_talk_pairs": 167
+  }
+ },
+ "profile": "profile-luar-1668bbdc",
+ "sources": [
+  "artifacts/analyses/r7_existing-643ac065/cells.json",
+  "artifacts/analyses/r7_time_gap_irc-8105f3f5/cells.json",
+  "artifacts/analyses/r7_cross_platform-1b7770de/cells.json",
+  "artifacts/analyses/r7_time_gap_asf-6d149da7/cells.json"
+ ]
+}

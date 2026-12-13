@@ -1,0 +1,402 @@
+{
+ "job_id": "job-t04",
+ "status": "INCONCLUSIVE",
+ "generated_at": "2026-12-01T10:00:00Z",
+ "deletion_deadline": "2026-12-01T11:00:00Z",
+ "report": {
+  "schema_version": "1.5",
+  "decision": "INCONCLUSIVE",
+  "abstention_reason": "not_validated_register",
+  "components": [
+   {
+    "name": "luar",
+    "version": "synthetic",
+    "raw_score": 0.8125,
+    "score_semantics": "uncalibrated_similarity",
+    "n_windows": 4,
+    "n_messages": 52
+   }
+  ],
+  "calibrated_score": null,
+  "log10_likelihood_ratio": 2.6,
+  "calibration_population": "synthetic email population",
+  "quality_a": {
+   "eligible_messages": 40,
+   "total_tokens": 1200,
+   "n_windows": 4,
+   "languages": {},
+   "excluded_reason_counts": {},
+   "warnings": [],
+   "sufficient": true,
+   "n_total_messages": 40,
+   "unique_words": null,
+   "n_conversations": 1,
+   "time_span_seconds": 600.0
+  },
+  "quality_b": {
+   "eligible_messages": 12,
+   "total_tokens": 310,
+   "n_windows": 1,
+   "languages": {},
+   "excluded_reason_counts": {},
+   "warnings": [
+    "mostly_one_word_replies"
+   ],
+   "sufficient": true,
+   "n_total_messages": 12,
+   "unique_words": null,
+   "n_conversations": 1,
+   "time_span_seconds": 600.0
+  },
+  "model_versions": {
+   "scorer": "profile-luar:synthetic:luar@synthetic",
+   "parser": "parser-synthetic"
+  },
+  "limitations": [
+   "Writing-style consistency is not identity: a result never establishes who wrote a text.",
+   "Not validated for this condition: email writing has too few validation authors (synthetic).",
+   "Register gate: known=email, questioned=email, distance=0.10 (mismatch at >= 0.5)."
+  ],
+  "case_validation": {
+   "writing_register": "email",
+   "calibration_population": "synthetic email population",
+   "validated_run": "run-synthetic",
+   "condition_known_messages": 25,
+   "condition_questioned_messages": 10,
+   "case_known_messages": 40,
+   "case_questioned_messages": 12,
+   "same_author": {
+    "n_authors": 18,
+    "n_pairs": 36,
+    "supports": {
+     "value": 0.5555555555555556,
+     "ci_lower": 0.38,
+     "ci_upper": 0.71,
+     "numerator": 20,
+     "denominator": 36
+    },
+    "inconclusive": {
+     "value": 0.3333333333333333,
+     "ci_lower": 0.19,
+     "ci_upper": 0.5,
+     "numerator": 12,
+     "denominator": 36
+    },
+    "inconsistent": {
+     "value": 0.1111111111111111,
+     "ci_lower": 0.03,
+     "ci_upper": 0.25,
+     "numerator": 4,
+     "denominator": 36
+    },
+    "misleading_lr": {
+     "value": 0.08333333333333333,
+     "ci_lower": 0.02,
+     "ci_upper": 0.2,
+     "numerator": 3,
+     "denominator": 36
+    }
+   },
+   "different_author": {
+    "n_authors": 31,
+    "n_pairs": 1250,
+    "supports": {
+     "value": 0.004,
+     "ci_lower": 0.001,
+     "ci_upper": 0.009,
+     "numerator": 5,
+     "denominator": 1250
+    },
+    "inconclusive": {
+     "value": 0.192,
+     "ci_lower": 0.17,
+     "ci_upper": 0.21,
+     "numerator": 240,
+     "denominator": 1250
+    },
+    "inconsistent": {
+     "value": 0.804,
+     "ci_lower": 0.78,
+     "ci_upper": 0.83,
+     "numerator": 1005,
+     "denominator": 1250
+    },
+    "misleading_lr": {
+     "value": 0.048,
+     "ci_lower": 0.037,
+     "ci_upper": 0.061,
+     "numerator": 60,
+     "denominator": 1250
+    }
+   },
+   "cllr": 0.36,
+   "cllr_min": 0.1,
+   "cllr_cal": 0.26,
+   "note": "Synthetic validation note."
+  },
+  "style_features": null,
+  "log10_lr_bounds": {
+   "method": "elub",
+   "lower": -1.47,
+   "upper": 1.14,
+   "source_run": "run-synthetic-val",
+   "condition_known_messages": 25,
+   "condition_questioned_messages": 10,
+   "n_same_pairs": 40,
+   "n_diff_pairs": 1250,
+   "n_authors": 23
+  },
+  "mismatch_conditions": [
+   {
+    "axis": "register",
+    "cell": "this kind of writing",
+    "writing_register": "email",
+    "source_analysis": "artifacts/analyses/synthetic-r7",
+    "status": "not_validated",
+    "reasons": [
+     "too_few_validation_authors",
+     "support_threshold_above_lr_bound"
+    ],
+    "same_author": {
+     "n_authors": 18,
+     "n_pairs": 36,
+     "supports": {
+      "value": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.1,
+      "numerator": 0,
+      "denominator": 36
+     },
+     "inconclusive": {
+      "value": 1.0,
+      "ci_lower": 0.9,
+      "ci_upper": 1.0,
+      "numerator": 36,
+      "denominator": 36
+     },
+     "inconsistent": {
+      "value": 0.0,
+      "ci_lower": 0.0,
+      "ci_upper": 0.1,
+      "numerator": 0,
+      "denominator": 36
+     }
+    },
+    "different_author": {
+     "n_authors": 31,
+     "n_pairs": 120,
+     "supports": {
+      "value": 0.016666666666666666,
+      "ci_lower": 0.0,
+      "ci_upper": 0.06,
+      "numerator": 2,
+      "denominator": 120
+     },
+     "inconclusive": {
+      "value": 0.8333333333333334,
+      "ci_lower": 0.76,
+      "ci_upper": 0.9,
+      "numerator": 100,
+      "denominator": 120
+     },
+     "inconsistent": {
+      "value": 0.15,
+      "ci_lower": 0.09,
+      "ci_upper": 0.22,
+      "numerator": 18,
+      "denominator": 120
+     }
+    }
+   },
+   {
+    "axis": "time_gap",
+    "cell": "more than 18 months",
+    "writing_register": "email",
+    "source_analysis": "artifacts/analyses/synthetic-r7",
+    "status": "no_data"
+   }
+  ],
+  "eligibility": {
+   "coverage_metadata": true,
+   "conditions": [
+    {
+     "condition": "writing_register",
+     "state": "outside_validated_scope",
+     "reason": "too_few_validation_authors",
+     "detail": "Email writing has too few validation authors for a categorical decision (synthetic).",
+     "source": "artifacts/analyses/synthetic-r7",
+     "false_supports": {
+      "rate": {
+       "value": 0.025,
+       "ci_lower": 0.01,
+       "ci_upper": 0.07,
+       "numerator": 3,
+       "denominator": 120
+      },
+      "n_authors": 41
+     },
+     "false_inconsistent": {
+      "rate": {
+       "value": 0.12222222222222222,
+       "ci_lower": 0.06,
+       "ci_upper": 0.21,
+       "numerator": 11,
+       "denominator": 90
+      },
+      "n_authors": 38
+     },
+     "withholds": [
+      "SUPPORTS",
+      "INCONSISTENT"
+     ]
+    },
+    {
+     "condition": "time_gap",
+     "state": "validated",
+     "reason": "validated",
+     "detail": "Both sides are dated and less than 6 months apart (synthetic).",
+     "source": "artifacts/analyses/synthetic-r7",
+     "false_supports": null,
+     "false_inconsistent": {
+      "rate": {
+       "value": 0.0125,
+       "ci_lower": 0.0,
+       "ci_upper": 0.07,
+       "numerator": 1,
+       "denominator": 80
+      },
+      "n_authors": 40
+     },
+     "withholds": []
+    },
+    {
+     "condition": "message_counts",
+     "state": "insufficient_validation_data",
+     "reason": "too_few_validation_authors",
+     "detail": "Synthetic shortfall for 12 questioned messages.",
+     "source": null,
+     "false_supports": null,
+     "false_inconsistent": null,
+     "withholds": []
+    }
+   ],
+   "genre_check": {
+    "declared": "email",
+    "detected_known": "email",
+    "detected_questioned": "forum",
+    "challenged": false,
+    "confirmed": false
+   }
+  }
+ },
+ "evidence": {
+  "file_a": {
+   "sha256": "abababababababababababababababababababababababababababababababab",
+   "n_bytes": 900,
+   "format": "mapped",
+   "speaker": "Dee",
+   "n_messages_used": 40,
+   "mapping": {
+    "speaker": "author.name",
+    "text": "body",
+    "timestamp": "created_at",
+    "conversation_id": null
+   },
+   "mapping_source": "heuristic",
+   "pooled_with": [
+    {
+     "sha256": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+     "n_bytes": 300,
+     "format": "whatsapp",
+     "speaker": "dee2",
+     "file_id": "E3",
+     "link_basis": "case_documents",
+     "n_messages_used": 15,
+     "n_duplicates_removed": 2
+    }
+   ]
+  },
+  "file_b": {
+   "sha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+   "n_bytes": 400,
+   "format": "whatsapp",
+   "speaker": "M",
+   "n_messages_used": 12,
+   "mapping": null,
+   "mapping_source": null,
+   "pooled_with": []
+  },
+  "declared_register": "email",
+  "review_warning_ids": null,
+  "review_phrasing": null,
+  "spec_id": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+  "spec_sha256": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e",
+  "screening_id": "7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c",
+  "genre_confirmed": null,
+  "evidence_quality": {
+   "checks_version": "evidence-checks-v1",
+   "checks_sha256": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+   "params": {
+    "copied_words": 8.0
+   },
+   "status": "review",
+   "known": {
+    "n_messages": 40,
+    "n_words": 360,
+    "n_dated": 40,
+    "n_unparsed_lines": 0,
+    "n_bad_timestamps": 0,
+    "n_repeated": 0,
+    "quality_warnings": [],
+    "sufficient": true
+   },
+   "questioned": {
+    "n_messages": 12,
+    "n_words": 108,
+    "n_dated": 7,
+    "n_unparsed_lines": 0,
+    "n_bad_timestamps": 0,
+    "n_repeated": 0,
+    "quality_warnings": [],
+    "sufficient": true
+   },
+   "issues": [
+    {
+     "code": "copied_text",
+     "severity": "review",
+     "effect": "may_inflate_similarity",
+     "side": "across",
+     "counts": {
+      "n_passages": 2
+     },
+     "message": "2 passages of 8 or more words appear on both sides.",
+     "effect_text": "Shared passages can make different writers look alike."
+    },
+    {
+     "code": "dates_partial",
+     "severity": "info",
+     "effect": "conditions_unknown",
+     "side": "questioned",
+     "counts": {
+      "n_undated": 5
+     },
+     "message": "5 questioned messages have no date.",
+     "effect_text": "The time between the sides is bounded from the dated messages only."
+    }
+   ],
+   "limits": "These checks find shared, repeated, thin or undated material in the two sides. They do not detect machine-generated text or deliberate imitation of someone's style, and passing them is no evidence against either."
+  },
+  "evidence_review": {
+   "checks_sha256": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+   "reviewed": [
+    "copied_text"
+   ],
+   "via": "workspace_review"
+  }
+ },
+ "case_reference": "SYN-T04",
+ "examiner": "Synthetic Examiner",
+ "report_sha256": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+ "audit_entry_sha256": "1212121212121212121212121212121212121212121212121212121212121212",
+ "code_version": "synthetic-code"
+}

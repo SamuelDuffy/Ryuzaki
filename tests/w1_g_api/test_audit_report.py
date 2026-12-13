@@ -1,15 +1,19 @@
+# ruff: noqa: RUF001  (the report's typographic minus and en dash are asserted as printed)
 """Audit trail (hash chain), evidence hashes and the printable report document."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.app import create_app
 from textstyle_api.audit import AuditLog, verify
+from textstyle_api.sessions import Job
 from textstyle_api.settings import utc_now
 
 KNOWN = "\n".join(f"[2026-01-01 10:{i:02d}:00] Ava: synthetic known line {i} ok" for i in range(12))
@@ -201,9 +205,206 @@ def test_document_renders_full_schema_13_report() -> None:
     html = render_document(
         job, code_version="v", exported_at=now.isoformat(), audit_persistent=True
     )
-    assert "about 39.8 times more probable" in html and "moderate support" in html
-    assert "0% (0/36; 95% CI 0 to 15%)" in html
+    assert "about 39.8 times more likely" in html and "moderate support" in html
+    assert "0% (0 of 36; 95% CI 0–15%)" in html
     assert "uses ellipses (...)" in html and "shared unusual habit" in html
     assert "&lt;A&gt;" in html and "<A>" not in html  # speaker names are escaped
     assert "synthetic &lt;note&gt; &amp; test" in html and "a &lt;b&gt; limitation" in html
     assert "MOCK" not in html and "held in memory only" not in html
+    assert "Replay manifest: unavailable for this job." in html  # a job without a manifest
+
+
+def test_manifest_binds_report_audit_and_document(tmp_path: Path) -> None:
+    """T05: the exported manifest names the report and audit hashes the document prints, its own
+    hash is printed on the document, its export is in the audit chain, and it holds no text or
+    names. A changed report or audit entry fails against it."""
+    from textstyle_api.replay import verify_manifest
+
+    log = tmp_path / "audit.jsonl"
+    c = _client(AuditLog(utc_now, log))
+    job = _compare(c)
+    body = c.get(f"/v1/comparisons/{job}/report").json()
+    manifest = c.get(f"/v1/comparisons/{job}/manifest").json()
+    assert manifest["result"]["report_sha256"] == body["report_sha256"]
+    assert manifest["result"]["audit_entry_sha256"] == body["audit_entry_sha256"]
+    assert manifest["result"]["audit_persistent"] is True
+    html = c.get(f"/v1/comparisons/{job}/report/document").text
+    assert manifest["manifest_sha256"] in html and "scripts/verify_manifest.py" in html
+    text = json.dumps(manifest)
+    for secret in ("Ava", "Ben", "synthetic", "CASE-7", "E. Xam"):
+        assert secret not in text
+    entries = [json.loads(x) for x in log.read_text().splitlines()]
+    assert [e["event"] for e in entries] == [
+        "comparison_created",
+        "manifest_exported",
+        "report_exported",
+    ]
+    assert entries[1]["manifest_sha256"] == manifest["manifest_sha256"]
+    assert verify(log)[0] == []
+    inputs = {"known": KNOWN.encode(), "questioned": QUEST.encode()}
+    ok = verify_manifest(manifest, inputs=inputs, report=body, audit=entries)
+    assert ok.status == "verified", ok.checks
+    body["report"]["limitations"] = body["report"]["limitations"][1:]
+    entries[0]["decision"] = "SUPPORTS"
+    bad = verify_manifest(manifest, inputs=inputs, report=body, audit=entries)
+    assert bad.status == "failed"
+    assert {c.code for c in bad.checks if c.status == "fail"} == {
+        "report_changed",
+        "audit_chain_broken",
+    }
+
+
+# --- T04: the printable report and the web views show the same material information ----------
+# The fixtures are synthetic ReportResponse bodies. `*_facts.json` and `labels.json` hold the
+# expected wording; the web side (apps/web/e2e/workspace-report.spec.ts) checks its own
+# formatter and pages against the same files. Regenerate with T04_REGEN=1 after a deliberate
+# wording change, and review the diff.
+
+PARITY = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "report_parity"
+
+
+def _parity_job(name: str) -> Job:
+    from datetime import UTC, datetime
+
+    from textstyle_api.transport import ReportResponse
+
+    body = ReportResponse.model_validate_json((PARITY / f"{name}_report.json").read_text())
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    return Job(
+        job_id=body.job_id,
+        owner="o",
+        status=body.status,
+        stages_completed=["REPORTED"],
+        model_profile="luar",
+        model_version="profile-luar:synthetic",
+        created_at=now,
+        expires_at=now,
+        warnings=[],
+        report=body.report,
+        evidence=body.evidence,
+        case_reference=body.case_reference,
+        examiner=body.examiner,
+        report_sha256=body.report_sha256,
+        audit_entry_sha256=body.audit_entry_sha256,
+    )
+
+
+class _FactParser(HTMLParser):
+    """Text of every `data-fact` element (tags stripped, entities decoded, spaces folded)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.facts: list[tuple[str, str]] = []
+        self._open: list[tuple[str | None, list[str]]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in {"br", "meta"}:
+            return
+        self._open.append((dict(attrs).get("data-fact"), []))
+
+    def handle_endtag(self, tag: str) -> None:
+        key, parts = self._open.pop()
+        text = "".join(parts)
+        if key is not None:
+            self.facts.append((key, " ".join(text.split())))
+        if self._open:
+            self._open[-1][1].append(text)
+
+    def handle_data(self, data: str) -> None:
+        if self._open:
+            self._open[-1][1].append(data)
+
+
+def _printed_facts(job: Job) -> list[tuple[str, str]]:
+    from textstyle_api.document import render_document
+
+    html = render_document(job, code_version="v", exported_at="t", audit_persistent=True)
+    p = _FactParser()
+    p.feed(html)
+    return p.facts
+
+
+def _golden(name: str, value: object) -> object:
+    path = PARITY / name
+    if os.environ.get("T04_REGEN"):
+        path.write_text(json.dumps(value, indent=1, ensure_ascii=False) + "\n")
+    return json.loads(path.read_text())
+
+
+@pytest.mark.parametrize("name", ["t04", "old"])
+def test_printable_report_shows_exactly_the_material_facts(name: str) -> None:
+    from textstyle_api.report_format import material_facts
+
+    job = _parity_job(name)
+    facts = [list(f) for f in material_facts(job.report, job.evidence)]
+    assert facts == _golden(f"{name}_facts.json", facts)
+    # Every fact once, in a data-fact element, with exactly the shared wording, in order.
+    assert sorted(list(f) for f in _printed_facts(job)) == sorted(facts)
+
+
+def test_wording_tables_match_the_web() -> None:
+    from textstyle_api import report_format as rf
+
+    labels = {
+        **rf.LABEL_TABLES,
+        "strength_bands": list(rf.STRENGTH_BANDS),
+        "scale_source": rf.VERBAL_SCALE_SOURCE,
+    }
+    assert labels == _golden("labels.json", labels)
+
+
+def test_parity_fixture_states_bound_mismatch_and_asymmetric_rates() -> None:
+    """The acceptance fixture: an LR beyond its empirical bound, a mismatch warning and
+    asymmetric error rates, each stated with its population, interval and distinct authors."""
+    from textstyle_api.report_format import material_facts
+
+    job = _parity_job("t04")
+    f = dict(material_facts(job.report, job.evidence))
+    assert f["lr"] == "log10 likelihood ratio 2.60"  # the value is never changed
+    assert f["lr.bounds"] == "log10 LR −1.47 to 1.14"
+    assert "stated at the bound (moderate support)" in f["lr.bounds.position"]
+    assert f["lr.verbal"].startswith("The findings provide moderate support")  # not "strong"
+    assert "synthetic email population" in f["lr.verbal"]
+    assert "23 distinct authors" in f["lr.bounds.basis"]
+    assert f["cell.0.title"] == (
+        "Not validated for this condition: kind of writing (email) (too few validation authors; "
+        "its SUPPORTS threshold is above what the data support)"
+    )
+    assert f["elig.0.rates"] == (
+        "False SUPPORTS (different writers): 3% (3 of 120; 95% CI 1–7%), 41 distinct authors. "
+        "False INCONSISTENT (same writer): 12% (11 of 90; 95% CI 6–21%), 38 distinct authors."
+    )
+    assert f["elig.0.withheld"] == "Not given: SUPPORTS, INCONSISTENT."
+    assert f["validation.different_author.supports"] == "0% (5 of 1,250; 95% CI 0–1%)"
+    assert f["validation.different_author.n_authors"] == "31"
+    assert f["spec"].startswith("Comparison specification: " + "5e" * 16)
+    assert f["checks.0"].endswith("(copied_text; reviewed)")
+    assert f["checks.1"].endswith("(dates_partial; for information)")
+    assert f["evidence.known.pooled.0"].endswith(
+        "link basis: case documents; 2 repeated messages removed"
+    )
+
+
+def test_old_report_states_what_is_unavailable() -> None:
+    from textstyle_api.report_format import material_facts
+
+    job = _parity_job("old")
+    f = dict(material_facts(job.report, job.evidence))
+    assert f["eligibility"].startswith("Not recorded: this report (format 1.3)")
+    assert f["cells"].startswith("Not recorded: this report (format 1.3)")
+    assert f["lr.bounds"] == "unavailable for this report"
+    assert f["validation"].startswith("Unavailable:")
+    assert f["checks"] == "Evidence checks: not recorded for this comparison."
+    assert f["spec"].startswith("Comparison specification: none recorded")
+    assert f["component.0"] == (
+        "luar (synthetic): raw unavailable, uncalibrated similarity (not a probability)"
+    )
+
+
+def test_number_formatting_matches_javascript_tofixed() -> None:
+    from textstyle_api.report_format import fixed, signed, times
+
+    assert fixed(12.5, 0) == "13" and fixed(0.125, 2) == "0.13"  # exact ties round up
+    assert fixed(2.675, 2) == "2.67"  # 2.675 is just below the tie in binary, as in JS
+    assert signed(-1.0) == "−1.00" and signed(0.004) == "0.00"
+    assert times(2.07) == "117" and times(1.6) == "39.8" and times(4) == "10,000"

@@ -3,7 +3,7 @@
 // Cross-compare inside a saved case: pick a questioned file and one account in it (or every
 // account), pick a file to compare against, and every pair runs through the full comparison
 // pipeline on the service (POST /v1/cases/{id}/cross-compare). One account gives a ranked list;
-// every account gives a matrix. It is a lead list: the strongest pairs go to the bench.
+// every account gives a matrix. It is exploratory screening: any pair can go to the bench.
 //
 // The time estimate uses end-to-end timings measured on this computer (lib/crossCost.json, which
 // names its artifacts/runs source); nothing else here is a number the service did not return.
@@ -130,8 +130,11 @@ export function CrossCompare() {
     }
   };
 
+  // T02: the bench gets an opaque reference to the screened pair and pins a specification from
+  // what the service actually screened (files, mappings, genre, model). Without one (an older
+  // service), the legacy preselection by exhibit and account.
   const bench = (p: CrossPair) =>
-    `/?case=${caseId}&q=${encodeURIComponent(`${result?.q}:${p.questioned}`)}&k=${encodeURIComponent(`${result?.k}:${p.candidate}`)}`;
+    p.pair_ref ? `/?case=${caseId}&pair=${encodeURIComponent(p.pair_ref)}` : `/?case=${caseId}&q=${encodeURIComponent(`${result?.q}:${p.questioned}`)}&k=${encodeURIComponent(`${result?.k}:${p.candidate}`)}`;
 
   return (
     <div className={s.root}>
@@ -222,8 +225,10 @@ export function CrossCompare() {
         {result && result.mode === "all_vs_all" && <Matrix key={`${result.q}-${result.k}-${result.elapsed_ms}`} result={result} sameFile={result.q === result.k} bench={bench} />}
         {result && (
           <p className={x.note}>
-            A lead list, not a finding: testing one account against many raises the chance that some stranger looks alike.
-            Take the strongest pairs to the bench.
+            Exploratory screening, not a finding. Each pair shows how strongly its writing favours the same writer or a
+            different writer from its reference population; it is not an identification. Testing one account against
+            many raises the chance that a different writer looks alike, so no pair here is a conclusion. Take a pair to
+            the bench for a full comparison.
           </p>
         )}
       </main>

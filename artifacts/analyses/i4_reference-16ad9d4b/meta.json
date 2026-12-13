@@ -1,0 +1,15 @@
+{
+ "agreement_with_research_masking": {
+  "identical": 14146,
+  "n": 14146
+ },
+ "model_file": "data/models/lambdag_ref-16ad9d4b.json.gz",
+ "model_sha256": "16ad9d4bd2fe755f2e59a2787143b9f00c9b96f564158b9b95412fc01b0d72b4",
+ "n_messages": 14146,
+ "n_sentences": 185549,
+ "n_train_authors": 290,
+ "note": "the model file holds text-derived POSNoise token sequences: gitignored, never committed",
+ "population": "ASF technical mailing lists, train-split authors (<= 50 messages each)",
+ "posnoise_pattern_sha256": "fcdc7babf5ad8c3ac4f8942cd6b63829f1a57afb17a84b75874021ef11293934",
+ "split_manifest_hash": "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+}

@@ -1,0 +1,499 @@
+{
+ "note": "columns as returned by lambdag.visualize; column 't' holds the token and is NOT written here",
+ "pairs": [
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.06312697126601394,
+    "kept_word": 0.611879685149779,
+    "posnoise_placeholder": 0.32499334358420695,
+    "punctuation": 0.0
+   },
+   "label": 0,
+   "n_rows_tokens": 174,
+   "n_sentences": 20,
+   "seconds": 1.1116569170262665,
+   "share_tokens_positive": 0.39655172413793105,
+   "token_share": {
+    "end_of_sentence": 0.11494252873563218,
+    "kept_word": 0.5459770114942529,
+    "posnoise_placeholder": 0.3390804597701149
+   },
+   "top10_categories": {
+    "kept_word": 8,
+    "posnoise_placeholder": 2
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.06542547643117769,
+    "kept_word": 0.7037235294738858,
+    "posnoise_placeholder": 0.22915644023125323,
+    "punctuation": 0.0016945538636833032
+   },
+   "label": 0,
+   "n_rows_tokens": 602,
+   "n_sentences": 80,
+   "seconds": 2.3464868750888854,
+   "share_tokens_positive": 0.39867109634551495,
+   "token_share": {
+    "end_of_sentence": 0.132890365448505,
+    "kept_word": 0.53156146179402,
+    "posnoise_placeholder": 0.3338870431893688,
+    "punctuation": 0.0016611295681063123
+   },
+   "top10_categories": {
+    "kept_word": 10
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.11801165608866951,
+    "kept_word": 0.22346359490688555,
+    "posnoise_placeholder": 0.6281616032435864,
+    "punctuation": 0.03036314576085855
+   },
+   "label": 0,
+   "n_rows_tokens": 829,
+   "n_sentences": 205,
+   "seconds": 2.757734165992588,
+   "share_tokens_positive": 0.3208685162846803,
+   "token_share": {
+    "end_of_sentence": 0.24728588661037396,
+    "kept_word": 0.195416164053076,
+    "posnoise_placeholder": 0.548854041013269,
+    "punctuation": 0.008443908323281062
+   },
+   "top10_categories": {
+    "posnoise_placeholder": 10
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.07984742342912064,
+    "kept_word": 0.5567546344725341,
+    "posnoise_placeholder": 0.3633979420983452,
+    "punctuation": 0.0
+   },
+   "label": 0,
+   "n_rows_tokens": 429,
+   "n_sentences": 53,
+   "seconds": 1.418848958099261,
+   "share_tokens_positive": 0.5034965034965035,
+   "token_share": {
+    "end_of_sentence": 0.12354312354312354,
+    "kept_word": 0.5034965034965035,
+    "posnoise_placeholder": 0.372960372960373
+   },
+   "top10_categories": {
+    "kept_word": 5,
+    "posnoise_placeholder": 5
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.07097850296983022,
+    "kept_word": 0.5273969575220936,
+    "posnoise_placeholder": 0.39459434530639936,
+    "punctuation": 0.007030194201676932
+   },
+   "label": 0,
+   "n_rows_tokens": 518,
+   "n_sentences": 78,
+   "seconds": 1.6405353341251612,
+   "share_tokens_positive": 0.4420849420849421,
+   "token_share": {
+    "end_of_sentence": 0.15057915057915058,
+    "kept_word": 0.44594594594594594,
+    "posnoise_placeholder": 0.39768339768339767,
+    "punctuation": 0.005791505791505791
+   },
+   "top10_categories": {
+    "kept_word": 6,
+    "posnoise_placeholder": 4
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.044903898403293264,
+    "kept_word": 0.5919143061517939,
+    "posnoise_placeholder": 0.36094829330349126,
+    "punctuation": 0.002233502141421751
+   },
+   "label": 0,
+   "n_rows_tokens": 757,
+   "n_sentences": 62,
+   "seconds": 1.192762666149065,
+   "share_tokens_positive": 0.4464993394980185,
+   "token_share": {
+    "end_of_sentence": 0.08190224570673713,
+    "kept_word": 0.48877146631439894,
+    "posnoise_placeholder": 0.42800528401585203,
+    "punctuation": 0.001321003963011889
+   },
+   "top10_categories": {
+    "kept_word": 7,
+    "posnoise_placeholder": 3
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.06315518658876898,
+    "kept_word": 0.6487504874010697,
+    "posnoise_placeholder": 0.2331794275002312,
+    "punctuation": 0.05491489850993003
+   },
+   "label": 0,
+   "n_rows_tokens": 302,
+   "n_sentences": 40,
+   "seconds": 1.1898381251376122,
+   "share_tokens_positive": 0.4735099337748344,
+   "token_share": {
+    "end_of_sentence": 0.13245033112582782,
+    "kept_word": 0.5264900662251656,
+    "posnoise_placeholder": 0.33112582781456956,
+    "punctuation": 0.009933774834437087
+   },
+   "top10_categories": {
+    "kept_word": 6,
+    "posnoise_placeholder": 1,
+    "punctuation": 3
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.060094713203663865,
+    "kept_word": 0.6372019793230729,
+    "posnoise_placeholder": 0.29295132317263484,
+    "punctuation": 0.009751984300628515
+   },
+   "label": 0,
+   "n_rows_tokens": 243,
+   "n_sentences": 21,
+   "seconds": 1.1844478328712285,
+   "share_tokens_positive": 0.4279835390946502,
+   "token_share": {
+    "end_of_sentence": 0.08641975308641975,
+    "kept_word": 0.5061728395061729,
+    "posnoise_placeholder": 0.40329218106995884,
+    "punctuation": 0.00411522633744856
+   },
+   "top10_categories": {
+    "end_of_sentence": 2,
+    "kept_word": 7,
+    "posnoise_placeholder": 1
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.05761984836230529,
+    "kept_word": 0.6816182969721779,
+    "posnoise_placeholder": 0.24707565786997418,
+    "punctuation": 0.01368619679554251
+   },
+   "label": 0,
+   "n_rows_tokens": 136,
+   "n_sentences": 22,
+   "seconds": 2.3179933328647166,
+   "share_tokens_positive": 0.4338235294117647,
+   "token_share": {
+    "end_of_sentence": 0.16176470588235295,
+    "kept_word": 0.5,
+    "posnoise_placeholder": 0.33088235294117646,
+    "punctuation": 0.007352941176470588
+   },
+   "top10_categories": {
+    "kept_word": 9,
+    "posnoise_placeholder": 1
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.04876979279134981,
+    "kept_word": 0.5667044931243822,
+    "posnoise_placeholder": 0.3806333609470292,
+    "punctuation": 0.0038923531372386296
+   },
+   "label": 0,
+   "n_rows_tokens": 475,
+   "n_sentences": 65,
+   "seconds": 2.807249082950875,
+   "share_tokens_positive": 0.45473684210526316,
+   "token_share": {
+    "end_of_sentence": 0.1368421052631579,
+    "kept_word": 0.45052631578947366,
+    "posnoise_placeholder": 0.4105263157894737,
+    "punctuation": 0.002105263157894737
+   },
+   "top10_categories": {
+    "kept_word": 7,
+    "posnoise_placeholder": 3
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.044505252566567975,
+    "kept_word": 0.7243308110109857,
+    "posnoise_placeholder": 0.23116393642244637,
+    "punctuation": 0.0
+   },
+   "label": 0,
+   "n_rows_tokens": 258,
+   "n_sentences": 34,
+   "seconds": 1.8139190420042723,
+   "share_tokens_positive": 0.43023255813953487,
+   "token_share": {
+    "end_of_sentence": 0.13178294573643412,
+    "kept_word": 0.6046511627906976,
+    "posnoise_placeholder": 0.26356589147286824
+   },
+   "top10_categories": {
+    "kept_word": 9,
+    "posnoise_placeholder": 1
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.0407186498430979,
+    "kept_word": 0.6517832641302537,
+    "posnoise_placeholder": 0.3074980860266484,
+    "punctuation": 0.0
+   },
+   "label": 0,
+   "n_rows_tokens": 265,
+   "n_sentences": 38,
+   "seconds": 1.3075623330660164,
+   "share_tokens_positive": 0.4528301886792453,
+   "token_share": {
+    "end_of_sentence": 0.14339622641509434,
+    "kept_word": 0.5509433962264151,
+    "posnoise_placeholder": 0.30566037735849055
+   },
+   "top10_categories": {
+    "kept_word": 8,
+    "posnoise_placeholder": 2
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.058341814826904904,
+    "kept_word": 0.28430074035314673,
+    "posnoise_placeholder": 0.6318397345028188,
+    "punctuation": 0.02551771031712941
+   },
+   "label": 0,
+   "n_rows_tokens": 495,
+   "n_sentences": 54,
+   "seconds": 2.310743249952793,
+   "share_tokens_positive": 0.38181818181818183,
+   "token_share": {
+    "end_of_sentence": 0.10909090909090909,
+    "kept_word": 0.24242424242424243,
+    "posnoise_placeholder": 0.6222222222222222,
+    "punctuation": 0.026262626262626262
+   },
+   "top10_categories": {
+    "kept_word": 2,
+    "posnoise_placeholder": 8
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.13176476818057586,
+    "kept_word": 0.2485655042892155,
+    "posnoise_placeholder": 0.588523783001433,
+    "punctuation": 0.031145944528775584
+   },
+   "label": 1,
+   "n_rows_tokens": 287,
+   "n_sentences": 66,
+   "seconds": 2.7369318751152605,
+   "share_tokens_positive": 0.7804878048780488,
+   "token_share": {
+    "end_of_sentence": 0.22996515679442509,
+    "kept_word": 0.24390243902439024,
+    "posnoise_placeholder": 0.5087108013937283,
+    "punctuation": 0.017421602787456445
+   },
+   "top10_categories": {
+    "kept_word": 1,
+    "posnoise_placeholder": 9
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.12319761632724613,
+    "kept_word": 0.23960587371977765,
+    "posnoise_placeholder": 0.6096628203645595,
+    "punctuation": 0.027533689588416656
+   },
+   "label": 1,
+   "n_rows_tokens": 366,
+   "n_sentences": 82,
+   "seconds": 1.953043958172202,
+   "share_tokens_positive": 0.7923497267759563,
+   "token_share": {
+    "end_of_sentence": 0.22404371584699453,
+    "kept_word": 0.2650273224043716,
+    "posnoise_placeholder": 0.49453551912568305,
+    "punctuation": 0.01639344262295082
+   },
+   "top10_categories": {
+    "posnoise_placeholder": 10
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.09926580767756447,
+    "kept_word": 0.4771397888093991,
+    "posnoise_placeholder": 0.4235944035130365,
+    "punctuation": 0.0
+   },
+   "label": 1,
+   "n_rows_tokens": 385,
+   "n_sentences": 79,
+   "seconds": 2.3948348329868168,
+   "share_tokens_positive": 0.9090909090909091,
+   "token_share": {
+    "end_of_sentence": 0.2051948051948052,
+    "kept_word": 0.36103896103896105,
+    "posnoise_placeholder": 0.43376623376623374
+   },
+   "top10_categories": {
+    "kept_word": 7,
+    "posnoise_placeholder": 3
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.11377233964105667,
+    "kept_word": 0.42583294634116414,
+    "posnoise_placeholder": 0.4144758921790681,
+    "punctuation": 0.04591882183871112
+   },
+   "label": 1,
+   "n_rows_tokens": 488,
+   "n_sentences": 93,
+   "seconds": 2.4894429589621723,
+   "share_tokens_positive": 0.5901639344262295,
+   "token_share": {
+    "end_of_sentence": 0.19057377049180327,
+    "kept_word": 0.4036885245901639,
+    "posnoise_placeholder": 0.39139344262295084,
+    "punctuation": 0.014344262295081968
+   },
+   "top10_categories": {
+    "kept_word": 3,
+    "posnoise_placeholder": 4,
+    "punctuation": 3
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.0764211563051866,
+    "kept_word": 0.5831040911926555,
+    "posnoise_placeholder": 0.3164165431868366,
+    "punctuation": 0.02405820931532132
+   },
+   "label": 1,
+   "n_rows_tokens": 749,
+   "n_sentences": 97,
+   "seconds": 2.6912805000320077,
+   "share_tokens_positive": 0.5500667556742324,
+   "token_share": {
+    "end_of_sentence": 0.1295060080106809,
+    "kept_word": 0.507343124165554,
+    "posnoise_placeholder": 0.35781041388518026,
+    "punctuation": 0.0053404539385847796
+   },
+   "top10_categories": {
+    "kept_word": 7,
+    "posnoise_placeholder": 2,
+    "punctuation": 1
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.058634698517278636,
+    "kept_word": 0.6307535854718016,
+    "posnoise_placeholder": 0.2984136985757402,
+    "punctuation": 0.012198017435179533
+   },
+   "label": 1,
+   "n_rows_tokens": 866,
+   "n_sentences": 116,
+   "seconds": 3.583043250022456,
+   "share_tokens_positive": 0.5669745958429562,
+   "token_share": {
+    "end_of_sentence": 0.13394919168591224,
+    "kept_word": 0.47344110854503463,
+    "posnoise_placeholder": 0.38221709006928406,
+    "punctuation": 0.010392609699769052
+   },
+   "top10_categories": {
+    "kept_word": 9,
+    "posnoise_placeholder": 1
+   }
+  },
+  {
+   "abs_lambdag_mass_share": {
+    "end_of_sentence": 0.06816752600776177,
+    "kept_word": 0.5022756610100763,
+    "posnoise_placeholder": 0.42903181623205644,
+    "punctuation": 0.0005249967501052366
+   },
+   "label": 1,
+   "n_rows_tokens": 282,
+   "n_sentences": 43,
+   "seconds": 1.0580839170143008,
+   "share_tokens_positive": 0.5957446808510638,
+   "token_share": {
+    "end_of_sentence": 0.1524822695035461,
+    "kept_word": 0.3829787234042553,
+    "posnoise_placeholder": 0.4574468085106383,
+    "punctuation": 0.0070921985815602835
+   },
+   "top10_categories": {
+    "kept_word": 7,
+    "posnoise_placeholder": 3
+   }
+  }
+ ],
+ "reference_sentences": 185549,
+ "spec": {
+  "cell": "25x5",
+  "n": 20,
+  "population": "asf",
+  "r": 30,
+  "scores": "r6_lambdag-asf-0c0b9d1d",
+  "seed": 0
+ },
+ "summary": {
+  "mean_abs_mass_share": {
+   "end_of_sentence": 0.07433615497137169,
+   "kept_word": 0.5258550115413075,
+   "posnoise_placeholder": 0.38528562256308974,
+   "punctuation": 0.019364281232307937
+  },
+  "n_pairs": 20,
+  "n_same_author": 7,
+  "rows_p50": 407.0,
+  "seconds_p50": 2.1318936040624976,
+  "seconds_p95": 2.846038791304455,
+  "top10_category_totals": {
+   "end_of_sentence": 2,
+   "kept_word": 118,
+   "posnoise_placeholder": 73,
+   "punctuation": 7
+  }
+ },
+ "table_columns": [
+  "sentence_id",
+  "token_id",
+  "t",
+  "lambdaG",
+  "sentence_lambdaG",
+  "zlambdaG",
+  "token_contribution",
+  "sent_contribution"
+ ]
+}

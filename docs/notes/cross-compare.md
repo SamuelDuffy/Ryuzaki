@@ -14,9 +14,10 @@
   per process however many pairs it is in.
 - `/search` page (nav: Cross-compare): case, questioned file, account or "every account",
   file to compare against, kind of writing. A live plan line (accounts, pairs, time estimate).
-  One account: ranked list with decision, strength and a diverging LR bar. Every account: matrix
-  (rows strongest first, each row's top match ringed, same-file diagonal hatched), colour by
-  result or similarity, a detail panel, and the strongest pairs. "Bench" opens the comparison
+  One account: a list with LR wording and a diverging LR bar. Every account: matrix (same-file
+  diagonal hatched), colour by likelihood ratio or similarity, and a detail panel. (Superseded by
+  T01: everything is labelled exploratory, no verdict chips, rankings or "top match"; pairs are
+  grouped by reference population; see docs/notes/T01.md.) "Bench" opens the comparison
   bench with both accounts preselected (`/?case=…&q=E1:acct&k=E2:acct`).
 - Transport models `CrossCompare*` in `transport.py`; OpenAPI and web types regenerated.
 

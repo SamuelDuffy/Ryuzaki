@@ -1,5 +1,7 @@
 // The comparison bench (home page): pick a questioned account and a known person from the evidence
 // pool, compare, and read the summary. The API is mocked; the demo files are synthetic.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 const SPEAKERS: Record<string, [string, number][]> = {
@@ -12,7 +14,12 @@ const outcome = (s: number, n: number, x: number) => ({
   n_authors: 50, n_pairs: 60, supports: rate(s), inconclusive: rate(n), inconsistent: rate(x), misleading_lr: rate(0),
 });
 
-async function mockApi(page: Page, sent: string[], decision: "SUPPORTS" | "INCONCLUSIVE" = "SUPPORTS") {
+async function mockApi(
+  page: Page,
+  sent: string[],
+  decision: "SUPPORTS" | "INCONCLUSIVE" = "SUPPORTS",
+  extra: Record<string, unknown> = {},
+) {
   await page.route("**/v1/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
@@ -49,6 +56,7 @@ async function mockApi(page: Page, sent: string[], decision: "SUPPORTS" | "INCON
             writing_register: "forum", source_analysis: "s", note: "",
             features: [{ name: "f1", label: "ends messages with no punctuation", units: "fraction", value_known: 0.9, value_questioned: 0.8, percentile_known: 98, percentile_questioned: 96, difference: "similar", shared_unusual: true, validated_auc: 0.68, validated_auc_ci_lower: null, validated_auc_ci_upper: null, validated_n_authors: 50 }],
           },
+          ...extra,
         },
       });
     return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
@@ -78,7 +86,7 @@ test("bench: questioned on the left, a linked known person on the right, summary
 
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("98 in 100")).toBeVisible();
+  await expect(page.getByText("98% (0 of 0; no interval)")).toBeVisible();
   await expect(page.getByRole("img", { name: /for the same writer/ })).toBeVisible();
   await expect(page.getByText("Each habit is weak evidence on its own", { exact: false })).toBeVisible();
   // Known = Bob (file_a), questioned = bobby_tides (file_b), bob25 pooled into the known side.
@@ -136,4 +144,256 @@ test("bench: an unreadable file says so in the pool and offers no accounts", asy
   await page.locator('input[type="file"]').setInputFiles({ name: "broken.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Couldn’t read this file. Is the Ryuzaki service running?")).toBeVisible();
   await expect(page.getByText("Add files to the evidence pool below, then pick an account here.").first()).toBeVisible();
+});
+
+test("bench: strength is stated at the supported bound, and an unvalidated condition says so", async ({ page }) => {
+  // LR 2.8 (moderately strong on its own) is beyond the synthetic supported range [-1.5, 1.2].
+  await mockApi(page, [], "SUPPORTS", {
+    log10_lr_bounds: {
+      method: "elub", lower: -1.5, upper: 1.2, source_run: "r", condition_known_messages: 25,
+      condition_questioned_messages: 25, n_same_pairs: 40, n_diff_pairs: 60, n_authors: 30,
+    },
+    mismatch_conditions: [
+      { axis: "time_gap", cell: "1 to 6 months", writing_register: "forum", source_analysis: "s", status: "no_data" },
+      { axis: "short_questioned", cell: "5 to 9 questioned messages", writing_register: "forum", source_analysis: "s",
+        status: "validated", same_author: null, different_author: null },
+    ],
+  });
+  await page.goto("/");
+  await pickPair(page);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByTestId("bench-bound")).toHaveText("log10 LR −1.50 to 1.20 (strength stated at the bound)");
+  await expect(page.locator("dt:has-text('Strength') + dd")).toHaveText("moderate");
+  const conds = page.getByTestId("bench-conditions");
+  await expect(conds).toHaveText("Not validated for this condition: time gap: 1 to 6 months (no data)");
+  await expect(page.getByText("ENFSI Guideline for Evaluative Reporting in Forensic Science (2015)", { exact: false })).toBeVisible();
+});
+
+test("bench: the summary words its facts exactly as the full and printable reports (T04)", async ({ page }) => {
+  // The shared synthetic parity fixture (tests/w1_g_api/test_audit_report.py checks the print).
+  const dir = join(__dirname, "..", "..", "..", "tests", "fixtures", "synthetic_only", "report_parity");
+  const body = JSON.parse(readFileSync(join(dir, "t04_report.json"), "utf-8")) as { report: Record<string, unknown> };
+  const expected = new Map(JSON.parse(readFileSync(join(dir, "t04_facts.json"), "utf-8")) as [string, string][]);
+  await mockApi(page, [], "INCONCLUSIVE", body.report);
+  await page.goto("/");
+  await pickPair(page);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByTestId("bench-bound")).toBeVisible();
+  const shown = (await page
+    .locator("[data-fact]")
+    .evaluateAll((els) =>
+      els.map((e) => [e.getAttribute("data-fact") ?? "", e.textContent.replace(/\s+/g, " ").trim()]),
+    )) as [string, string][];
+  for (const [k, text] of shown) expect(text, k).toBe(expected.get(k));
+  // What the summary must carry: reason, LR with its bound, population, what is withheld, and
+  // both error rates with distinct authors.
+  expect(new Set(shown.map(([k]) => k))).toEqual(
+    new Set([
+      "reason",
+      "lr",
+      "lr.bounds",
+      "lr.sentence",
+      "elig.0.state",
+      "elig.0.withheld",
+      "elig.2.state",
+      "cell.0.title",
+      "cell.1.title",
+      "validation.same_author.supports",
+      "validation.different_author.supports",
+      "validation.same_author.n_authors",
+      "validation.different_author.n_authors",
+      "population",
+    ]),
+  );
+});
+
+// ---- T02: an immutable comparison specification from Cross-compare -------------------------
+const CASE_ID = "0123456789abcdef0123456789abcdef";
+const SCREEN = "5".repeat(32);
+const SPEC_A = "c".repeat(32);
+const SPEC_B = "d".repeat(32);
+const casePreview = (format: string, speakers: [string, number][], mapping: unknown = null) => ({
+  format, parser_version: "p1", sha256: "ab".repeat(32), n_bytes: 900, n_messages: 90, n_unparsed_lines: 0,
+  excluded_reason_counts: {}, warnings: [], mapping,
+  register_check: { status: "unavailable", writing_register: null, supported: null, reason: "no_register_gate", gate_score: null, gate_score_semantics: null, n_messages: 0, min_messages: 5, model_profile: null, gate_version: null },
+  speakers: speakers.map(([speaker, n]) => ({ speaker, n_messages: n, n_tokens: n * 8, first_message_utc: null, last_message_utc: null })),
+});
+const MAPPING = { speaker: "sender", text: "body", timestamp: null, conversation_id: null };
+const SPEC_CASE = {
+  case_id: CASE_ID, name: "Synthetic inquiry", description: "", created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+  retention_days: 30, delete_after: "2026-12-31T00:00:00Z", n_files: 2, n_comparisons: 0, n_links: 0,
+  choices: { known: null, questioned: null }, notes: "", notes_revision: 0, links: [], comparisons: [],
+  files: [
+    { file_id: "E1", filename: "tips.txt", added_at: "2026-12-01T00:00:00Z", tags: [], preview: casePreview("txt", [["Anon Q", 40]]) },
+    { file_id: "E2", filename: "crew.csv", added_at: "2026-12-01T00:00:00Z", tags: [], mapping_source: "examiner", preview: casePreview("mapped", [["Cand A", 50], ["Cand B", 45]], MAPPING) },
+  ],
+};
+const src = (file_id: string, account: string, mapped = false) => ({
+  file_id, account, sha256: "ab".repeat(32), n_bytes: 900, format: mapped ? "mapped" : "txt",
+  mapping: mapped ? MAPPING : null, mapping_source: mapped ? "examiner" : null,
+});
+const specOf = (id: string, known: string, supersedes: string | null = null) => ({
+  spec_version: "comparison-spec-v1", spec_id: id, spec_sha256: id + id, case_id: CASE_ID, created_at: "2026-12-02T00:00:00Z",
+  questioned: src("E1", "Anon Q"), known: [src("E2", known, true)], declared_register: "email_technical",
+  model_profile: "luar", model_version: "luar-v7", is_mock: false,
+  selection: { parser_version: "p1", speaker_match: "exact", known_side: "single_account", quality_config_sha256: "q".repeat(64), profile_rules_sha256: null },
+  screening: { screening_id: SCREEN, time: "2026-12-02T00:00:00Z", mode: "one_vs_all", n_pairs: 2 }, supersedes,
+});
+const READY = { status: "ready", problems: [] };
+
+async function mockSpecApi(page: Page, check: unknown = READY) {
+  const sent: { path: string; body: string }[] = [];
+  await mockApi(page, []);
+  await page.route(`**/v1/cases/${CASE_ID}**`, async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const ok = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (req.method() === "POST") sent.push({ path, body: req.postData() ?? "" });
+    if (path === `/v1/cases/${CASE_ID}`) return ok(SPEC_CASE);
+    if (path.endsWith("/content")) return route.fulfill({ status: 200, contentType: "application/octet-stream", body: "synthetic" });
+    if (path === `/v1/cases/${CASE_ID}/specs`) {
+      const body = JSON.parse(req.postData() ?? "{}");
+      const spec = body.supersedes ? specOf(SPEC_B, body.known[0].account, body.supersedes) : specOf(SPEC_A, "Cand B");
+      return ok({ spec, check: READY }, 201);
+    }
+    if (path === `/v1/cases/${CASE_ID}/specs/${SPEC_A}`) return ok({ spec: specOf(SPEC_A, "Cand B"), check });
+    if (path === `/v1/cases/${CASE_ID}/specs/${SPEC_A}/comparisons` || path === `/v1/cases/${CASE_ID}/specs/${SPEC_B}/comparisons`)
+      return ok({ job_id: "job-b", status: "COMPLETED", stages_completed: [], model_profile: "luar", warnings: [] }, 201);
+    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+  });
+  return sent;
+}
+
+test("T02 bench: a Cross-compare pair is pinned as a spec, confirmed, then scored from the case", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  const direct: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && new URL(r.url()).pathname === "/v1/comparisons" && direct.push(r.url()));
+  await page.goto(`/?case=${CASE_ID}&pair=${SCREEN}.0.1`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await expect(spec).toContainText("Technical email (declared)");
+  await expect(spec).toContainText("read with the saved mapping (account ← sender, text ← body)");
+  await expect(spec).toContainText("exploratory Cross-compare screen of 2 pairs");
+  await expect(spec).toContainText("luar · luar-v7");
+  expect(JSON.parse(sent[0]!.body)).toEqual({ screening_pair: `${SCREEN}.0.1` });
+  // The URL now names the pinned spec, not the screen pair and never an account.
+  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(page.getByRole("region", { name: "Questioned writing" })).toContainText("Anon Q");
+  await expect(page.getByRole("region", { name: "Known writer" })).toContainText("Cand B");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  await expect(compare).toBeDisabled();
+  await spec.getByLabel("I have checked this specification").check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const run = sent.find((s) => s.path.endsWith(`/specs/${SPEC_A}/comparisons`));
+  expect(JSON.parse(run!.body)).toEqual({ confirmed_spec_sha256: SPEC_A + SPEC_A });
+  expect(direct).toEqual([]);
+});
+
+test("T02 bench: editing the pair needs a new spec, which keeps the screen and options", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await spec.getByLabel("I have checked this specification").check();
+  const k = page.getByRole("region", { name: "Known writer" });
+  await k.getByRole("button", { name: "Remove Cand B" }).click();
+  await k.getByRole("searchbox").fill("Cand");
+  await k.getByRole("button", { name: /^Cand A / }).click();
+  await expect(spec).toContainText("You changed the accounts");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  await expect(compare).toBeDisabled();
+  await spec.getByRole("button", { name: "Save as a new specification" }).click();
+  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_B}`);
+  const made = JSON.parse(sent.find((s) => s.path.endsWith("/specs"))!.body);
+  expect(made).toEqual({
+    questioned: { file_id: "E1", account: "Anon Q" }, known: [{ file_id: "E2", account: "Cand A" }],
+    declared_register: "email_technical", model_profile: "luar", supersedes: SPEC_A,
+  });
+  await expect(spec).toContainText("exploratory Cross-compare screen of 2 pairs");
+  // The new spec is confirmed on its own.
+  await expect(compare).toBeDisabled();
+  await spec.getByLabel("I have checked this specification").check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  expect(sent.some((s) => s.path.endsWith(`/specs/${SPEC_B}/comparisons`))).toBe(true);
+});
+
+test("T07 bench: the spec shows its pinned evidence checks; identical sides can't be confirmed", async ({ page }) => {
+  await mockSpecApi(page);
+  const evidence = (issues: unknown[]) => ({
+    checks_version: "evidence-checks-v1", checks_sha256: "e".repeat(64), params: {}, status: "review",
+    known: {}, questioned: {}, issues, limits: "They do not detect machine-generated text or deliberate imitation.",
+  });
+  const copied = { code: "copied_text", severity: "review", effect: "may_inflate_similarity", side: "across", counts: {},
+    message: "3 questioned messages of 6 or more words repeat a known message word for word.", effect_text: "Shared text." };
+  let issues: unknown[] = [copied];
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_A}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spec: { ...specOf(SPEC_A, "Cand B"), evidence_quality: evidence(issues) }, check: READY }) }),
+  );
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await expect(spec.getByTestId("spec-evidence")).toContainText("repeat a known message word for word");
+  await expect(spec.getByTestId("spec-evidence")).toContainText("deliberate imitation");
+  await spec.getByLabel("I have checked this specification and its evidence checks").check();
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
+
+  issues = [{ ...copied, code: "identical_evidence", effect: "not_comparable", message: "30 of 30 questioned messages of 3 or more words also appear on the known side." }];
+  await page.reload();
+  await expect(spec.getByTestId("spec-not-comparable")).toBeVisible();
+  await expect(page.getByLabel("I have checked this specification")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+});
+
+test("T02 bench: changed evidence blocks the rerun with its reason", async ({ page }) => {
+  await mockSpecApi(page, {
+    status: "blocked",
+    problems: [{ code: "evidence_changed", file_id: "E2", message: "This file's content differs from the specified SHA-256." }],
+  });
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(page.getByTestId("spec-blocked")).toContainText("E2: This file's content differs from the specified SHA-256.");
+  await expect(page.getByLabel("I have checked this specification")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+});
+
+test("T03 bench: a challenged genre is confirmed by the examiner and the spec run again", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  let reports = 0;
+  await page.route("**/v1/comparisons/job-b/report", async (route) => {
+    if (reports++ > 0) return route.fallback(); // the confirmed run: mockApi's SUPPORTS report
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        job_id: "job-b",
+        status: "INCONCLUSIVE",
+        report: {
+          decision: "INCONCLUSIVE",
+          abstention_reason: "genre_not_confirmed",
+          log10_likelihood_ratio: null,
+          calibration_population: null,
+          case_validation: null,
+          eligibility: {
+            coverage_metadata: true,
+            genre_check: { declared: "email_technical", detected_known: "irc", detected_questioned: "irc", challenged: true, confirmed: false },
+            conditions: [],
+          },
+        },
+      }),
+    });
+  });
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await spec.getByLabel(/I have checked this specification/).check();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  const box = page.getByTestId("genre-confirm");
+  await expect(box).toContainText("Declared as Technical email, but the automatic check reads both sides as Group chat.");
+  const again = box.getByRole("button", { name: "Compare again with the declaration confirmed" });
+  await expect(again).toBeDisabled();
+  await box.getByLabel("I confirm this is Technical email").check();
+  await again.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const runs = sent.filter((s) => s.path.endsWith(`/specs/${SPEC_A}/comparisons`)).map((s) => JSON.parse(s.body));
+  expect(runs).toEqual([
+    { confirmed_spec_sha256: SPEC_A + SPEC_A },
+    { confirmed_spec_sha256: SPEC_A + SPEC_A, confirm_declared_register: "email_technical" },
+  ]);
 });

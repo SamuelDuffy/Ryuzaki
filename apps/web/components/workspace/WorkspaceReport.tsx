@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { REPORT_STATES, TERMINAL_STATES, apiBaseUrl, errorText } from "@/lib/api/client";
-import type {
-  CaseValidation,
-  ComparisonReport,
-  JobStatus,
-  QualityReport,
-  ReportResponse,
-  ValidatedRate,
-} from "@/lib/api/types";
+import type { ComparisonReport, JobStatus, QualityReport, ReportResponse } from "@/lib/api/types";
 import { api } from "@/lib/api/client";
+import { SiteNav } from "@/components/site/SiteNav";
 import { BASIS_TEXT } from "@/lib/aliases";
-import { DECISION_DISPLAY, SEMANTICS_LABEL, warningText } from "@/lib/semantics";
+import { DECISION_DISPLAY, STRENGTH_BANDS, verbalStrength, warningText } from "@/lib/semantics";
+import { OUTCOME_COLS, OUTCOME_ROWS, materialFacts } from "@/lib/reportFormat";
+import { F, factKeys, factMap, type FactMap } from "./Fact";
 import ws from "./workspace.module.css";
 import s from "./WorkspaceReport.module.css";
 
+export { REASON_TEXT, STATE_LABEL, lrSentence } from "@/lib/reportFormat";
+
 type EvidenceFile = NonNullable<ReportResponse["evidence"]>["file_a"];
 
-/** Every number on this page comes from the job status or report response; nulls say "unavailable". */
+/** Every number on this page comes from the job status or report response; nulls say "unavailable".
+ * The report's material information is worded by lib/reportFormat.ts, the same rules as the
+ * printable report (T04), and each piece sits in a data-fact element. */
 
 type State =
   | { kind: "waiting"; status: JobStatus | null }
@@ -64,35 +64,9 @@ function MappingFacts({ side, file }: { side: string; file: EvidenceFile | undef
 const CASE_HREF = "/workspace";
 const UNAVAILABLE = "unavailable";
 
-/** Plain wording for the API's abstention reasons; unknown codes are shown as sent. */
-export const REASON_TEXT: Record<string, string> = {
-  insufficient_input: "One or both sides have too little usable writing.",
-  insufficient_known_text: "The known side has fewer messages than the calibration needs.",
-  insufficient_questioned_text: "The questioned side has fewer messages than the calibration needs.",
-  register_mismatch: "The two sides are different kinds of writing, so their styles can’t be compared fairly.",
-  possible_ai_assisted_text:
-    "One side may be written or polished by AI, which can make different people look alike.",
-  no_calibration_population: "There is no calibration for this kind of writing.",
-  no_score: "The model couldn’t produce a score for these messages.",
-  evidence_between_thresholds:
-    "The result falls between the thresholds set on validation data, so it is too close to call.",
-  no_validated_decision_policy: "This model profile has no validated decision rule (it is the placeholder model).",
-};
-
-function reasonText(code: string): string {
-  return Object.hasOwn(REASON_TEXT, code) ? (REASON_TEXT[code] ?? code) : code;
-}
-
 /** Notes the pipeline adds about the checks it ran on this comparison (scoring_wiring.py). */
-const CHECK_NOTE = /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap)/;
-
-function isMissing(v: number | null | undefined): v is null | undefined {
-  return v === null || v === undefined;
-}
-
-function num(v: number | null | undefined): string {
-  return isMissing(v) ? UNAVAILABLE : v.toLocaleString("en-GB");
-}
+const CHECK_NOTE =
+  /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap|Not validated for this condition|Time gap|Evidence check)/;
 
 function when(iso: string): string {
   const d = new Date(iso);
@@ -101,38 +75,26 @@ function when(iso: string): string {
     : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** ENFSI-style strength bands: |log10 LR| below 1, 2, 3, 4; "very strong" beyond. */
-export const STRENGTH_BANDS = ["weak", "moderate", "moderately strong", "strong"] as const;
+export { STRENGTH_BANDS };
 
-export function strength(log10Lr: number): string {
-  return STRENGTH_BANDS[Math.floor(Math.abs(log10Lr))] ?? "very strong";
-}
-
-export function lrSentence(log10Lr: number): string {
-  const ratio = Math.pow(10, Math.abs(log10Lr));
-  const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1);
-  return log10Lr >= 0
-    ? `The writing is about ${times} times more likely if the same person wrote both sides than if someone else from the reference population wrote the questioned side.`
-    : `The writing is about ${times} times more likely if different people wrote the two sides than if the same person wrote both.`;
-}
-
-function rate(r: ValidatedRate): string {
-  if (isMissing(r.value)) return UNAVAILABLE;
-  const ci =
-    isMissing(r.ci_lower) || isMissing(r.ci_upper)
-      ? "no interval"
-      : `${(100 * r.ci_lower).toFixed(0)}–${(100 * r.ci_upper).toFixed(0)}%`;
-  return `${(100 * r.value).toFixed(0)}% (${r.numerator} of ${r.denominator}; ${ci})`;
+/** Verbal strength (ENFSI 2015 scale) as a short label, e.g. "moderate" or "no support". */
+export function strength(log10Lr: number, range?: { lower: number; upper: number } | null): string {
+  const { label } = verbalStrength(log10Lr, range);
+  return label === "no" ? "no support" : label;
 }
 
 function ExhibitSide({
   role,
+  side,
   exhibit,
   file,
+  fx,
 }: {
   role: string;
+  side: "known" | "questioned";
   exhibit: string | null;
   file: EvidenceFile | undefined;
+  fx: FactMap;
 }) {
   return (
     <span className={`${ws.slot} ${s.side}`}>
@@ -145,15 +107,19 @@ function ExhibitSide({
           </span>
         )}
       </span>
-      <span className={ws.slotName}>{file ? file.speaker : "Account unavailable"}</span>
+      <span className={ws.slotName}>{file ? <F fx={fx} k={`evidence.${side}.account`} /> : "Account unavailable"}</span>
       <span className={ws.slotWhere}>
-        {file
-          ? `${file.n_messages_used.toLocaleString("en-GB")} messages used${
-              file.pooled_with.length
-                ? ` (pooled with ${file.pooled_with.length} linked account${file.pooled_with.length === 1 ? "" : "s"})`
-                : ""
-            }, ${file.format} file`
-          : "The report has no evidence record"}
+        {file ? (
+          <>
+            <F fx={fx} k={`evidence.${side}.messages`} /> messages used
+            {file.pooled_with.length
+              ? ` (pooled with ${file.pooled_with.length} linked account${file.pooled_with.length === 1 ? "" : "s"})`
+              : ""}
+            , {file.format} file
+          </>
+        ) : (
+          "The report has no evidence record"
+        )}
       </span>
     </span>
   );
@@ -219,21 +185,19 @@ function PooledSides({ ev }: { ev: ReportResponse["evidence"] }) {
   );
 }
 
-function Verdict({ r }: { r: ComparisonReport }) {
+function Verdict({ r, fx }: { r: ComparisonReport; fx: FactMap }) {
   const inconclusive = r.decision === "INCONCLUSIVE";
   const sides: [string, QualityReport][] = [
     ["Known side", r.quality_a],
     ["Questioned side", r.quality_b],
   ];
-  const reasons = [
-    ...(r.abstention_reason ? [reasonText(r.abstention_reason)] : []),
-    ...sides
-      .filter(([, q]) => !q.sufficient)
-      .map(([label, q]) => {
-        const w = (q.warnings ?? []).map(warningText).join(" ");
-        return `${label}: not enough usable writing.${w ? ` ${w}` : ""}`;
-      }),
-  ];
+  const insufficient = sides
+    .filter(([, q]) => !q.sufficient)
+    .map(([label, q]) => {
+      const w = (q.warnings ?? []).map(warningText).join(" ");
+      return `${label}: not enough usable writing.${w ? ` ${w}` : ""}`;
+    });
+  const hasReasons = fx.has("reason") || insufficient.length > 0;
   if (inconclusive) {
     return (
       <section className={`${s.card} ${s.inconclusive}`} aria-labelledby="decision-h" data-testid="ws-decision">
@@ -244,16 +208,17 @@ function Verdict({ r }: { r: ComparisonReport }) {
           <span className={s.markInconclusive} aria-hidden="true">
             ?
           </span>
-          Inconclusive: no decision is made
+          <F fx={fx} k="decision" />
         </p>
         <p className={s.verdictDetail}>
           This is not a result for or against the same writer. Read it as “no answer”, for the reasons below.
         </p>
         <div className={s.reasons}>
           <h3 className={ws.h3}>Why</h3>
-          {reasons.length > 0 ? (
+          {hasReasons ? (
             <ul data-testid="ws-reasons">
-              {reasons.map((t) => (
+              <F fx={fx} k="reason" as="li" />
+              {insufficient.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
@@ -274,48 +239,65 @@ function Verdict({ r }: { r: ComparisonReport }) {
         <span className={s.markVerdict} aria-hidden="true">
           {d.icon}
         </span>
-        {d.title}
+        <F fx={fx} k="decision" />
       </p>
       <p className={s.verdictDetail}>{d.detail} Writing style is not identity: this never establishes who wrote a text.</p>
-      {reasons.length > 0 && (
+      {hasReasons && (
         <p className={s.verdictDetail}>
-          <strong>Note:</strong> {reasons.join(" ")}
+          <strong>Note:</strong> <F fx={fx} k="reason" /> {insufficient.join(" ")}
         </p>
       )}
     </section>
   );
 }
 
-function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
-  const population = r.calibration_population ?? "not named in the report";
+/** The LR, its ENFSI verbal strength, and the range the validation data support (ELUB). Beyond
+ * that range the verbal label is taken at the bound; the value is shown unchanged. */
+function LrStatement({ fx }: { fx: FactMap }) {
+  return (
+    <div data-testid="ws-lr" className={s.lr}>
+      <F fx={fx} k="lr.sentence" as="p" className={s.lrLead} />
+      <p>
+        <F fx={fx} k="lr.verbal" /> (<F fx={fx} k="lr" />
+        .) It weighs the writing only; it is not the chance that the same person wrote both.
+      </p>
+      <p className={s.bound} data-testid="ws-lr-bound">
+        <span className={s.boundLabel}>Supported by validation data</span>
+        <F fx={fx} k="lr.bounds" />
+        {fx.has("lr.bounds.position") && (
+          <span className={s.boundNote}>
+            {" "}
+            <F fx={fx} k="lr.bounds.position" /> <F fx={fx} k="lr.bounds.basis" />
+          </span>
+        )}
+      </p>
+      <F fx={fx} k="lr.scale" as="p" className={s.scaleSource} testId="ws-scale-source" />
+    </div>
+  );
+}
+
+function Strength({ fx, pooled }: { fx: FactMap; pooled: string[] }) {
   return (
     <section className={s.card} aria-labelledby="strength-h">
       <h2 id="strength-h" className={s.cardLabel}>
         How strong is the evidence
       </h2>
-      {isMissing(r.log10_likelihood_ratio) ? (
+      {fx.has("lr.withheld") ? (
         <p data-testid="ws-lr">
-          <strong>Likelihood ratio: unavailable.</strong> No calibrated likelihood ratio was produced for this comparison.
+          <strong>
+            <F fx={fx} k="lr" />
+          </strong>{" "}
+          <F fx={fx} k="lr.withheld" />
         </p>
       ) : (
-        <div data-testid="ws-lr" className={s.lr}>
-          <p className={s.lrLead}>{lrSentence(r.log10_likelihood_ratio)}</p>
-          <p>
-            That is <strong>{strength(r.log10_likelihood_ratio)}</strong> support for{" "}
-            {r.log10_likelihood_ratio >= 0 ? "the same writer" : "different writers"} (log10 likelihood ratio{" "}
-            {r.log10_likelihood_ratio.toFixed(2)}). It weighs the writing only; it is not
-            the chance that the same person wrote both.
-          </p>
-        </div>
+        <LrStatement fx={fx} />
       )}
       <dl className={ws.facts}>
         <dt>Calibrated on</dt>
-        <dd data-testid="ws-population">{population}</dd>
+        <F fx={fx} k="population" as="dd" testId="ws-population" />
         <dt>Calibrated score</dt>
-        <dd data-testid="ws-calibrated">
-          {isMissing(r.calibrated_score)
-            ? UNAVAILABLE
-            : `${r.calibrated_score.toFixed(3)} (calibrated on ${population})`}
+        <dd>
+          <F fx={fx} k="calibrated_score" testId="ws-calibrated" />
           {pooled.length > 0 && (
             <span className={ws.factNote} data-testid="ws-calibrated-pooled">
               {" "}
@@ -325,13 +307,10 @@ function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
             </span>
           )}
         </dd>
-        {r.components.map((c) => (
-          <div key={`${c.name}@${c.version}`} className={s.factPair}>
-            <dt>Raw score ({c.name})</dt>
-            <dd>
-              {c.raw_score === null ? UNAVAILABLE : c.raw_score.toFixed(3)}{" "}
-              <span className={ws.factNote}>{SEMANTICS_LABEL[c.score_semantics]}</span>
-            </dd>
+        {factKeys(fx, "component.").map((k) => (
+          <div key={k} className={s.factPair}>
+            <dt>Raw score</dt>
+            <F fx={fx} k={k} as="dd" />
           </div>
         ))}
       </dl>
@@ -339,16 +318,13 @@ function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
   );
 }
 
-function ChecksAndWarnings({ r, status }: { r: ComparisonReport; status: JobStatus | null }) {
-  const notes = r.limitations.filter((l) => CHECK_NOTE.test(l));
+function ChecksAndWarnings({ r, fx, status }: { r: ComparisonReport; fx: FactMap; status: JobStatus | null }) {
+  const notes = r.limitations.flatMap((l, i) => (CHECK_NOTE.test(l) ? [`limitation.${i}`] : []));
   const sides: [string, QualityReport][] = [
     ["Known side", r.quality_a],
     ["Questioned side", r.quality_b],
   ];
-  const warnings = [
-    ...(status?.warnings ?? []),
-    ...sides.flatMap(([label, q]) => (q.warnings ?? []).map((w) => `${label}: ${warningText(w)}`)),
-  ];
+  const warnings = factKeys(fx, "warning.");
   return (
     <section className={s.card} aria-labelledby="checks-h">
       <h2 id="checks-h" className={s.cardLabel}>
@@ -364,13 +340,13 @@ function ChecksAndWarnings({ r, status }: { r: ComparisonReport; status: JobStat
             </span>
           </li>
         ))}
-        {notes.map((n) => (
-          <li key={n} className={ws.check}>
+        {notes.map((k) => (
+          <li key={k} className={ws.check}>
             <span className={ws.dot_todo} aria-hidden="true" />
-            <span>{n}</span>
+            <F fx={fx} k={k} />
           </li>
         ))}
-        {warnings.map((w) => (
+        {(status?.warnings ?? []).map((w) => (
           <li key={w} className={ws.check}>
             <span className={ws.dot_problem} aria-hidden="true" />
             <span>
@@ -379,15 +355,157 @@ function ChecksAndWarnings({ r, status }: { r: ComparisonReport; status: JobStat
             </span>
           </li>
         ))}
+        {warnings.map((k) => (
+          <li key={k} className={ws.check}>
+            <span className={ws.dot_problem} aria-hidden="true" />
+            <span>
+              <span className={ws.srOnly}>Warning: </span>
+              <F fx={fx} k={k} />
+            </span>
+          </li>
+        ))}
       </ul>
     </section>
   );
 }
 
-function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportResponse }) {
+/** R7 validation cells this case falls in, each with its own measured rates (schema 1.4). */
+function Conditions({ fx }: { fx: FactMap }) {
+  const cells = factKeys(fx, "cell.").filter((k) => k.endsWith(".title"));
+  if (fx.has("cells")) return <F fx={fx} k="cells" as="p" className={s.small} testId="ws-conditions" />;
+  if (!cells.length) return null;
+  return (
+    <div data-testid="ws-conditions">
+      <h3 className={ws.h3}>Conditions of this case</h3>
+      <ul className={s.cells}>
+        {cells.map((title) => {
+          const k = title.slice(0, -".title".length);
+          return (
+            <li key={k} className={s.cellItem}>
+              <F fx={fx} k={title} as="p" className={s.cellTitle} />
+              {fx.has(`${k}.data`) ? (
+                <F fx={fx} k={`${k}.data`} as="p" className={s.small} />
+              ) : (
+                <div className={s.tableWrap} tabIndex={0} role="region" aria-label={`${fx.get(title)}: rates`}>
+                  <table className={s.table}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Validation pairs</th>
+                        <th scope="col">Distinct authors</th>
+                        <th scope="col">Supports</th>
+                        <th scope="col">Inconclusive</th>
+                        <th scope="col">Inconsistent</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {OUTCOME_ROWS.map(([side, label]) => (
+                        <tr key={side}>
+                          <th scope="row">{label}</th>
+                          {fx.has(`${k}.${side}`) ? (
+                            <F fx={fx} k={`${k}.${side}`} as="td" />
+                          ) : (
+                            (["n_authors", "supports", "inconclusive", "inconsistent"] as const).map((c) => (
+                              <F key={c} fx={fx} k={`${k}.${side}.${c}`} as="td" />
+                            ))
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <F fx={fx} k={`${k}.source`} as="p" className={s.small} />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** T03 (schema 1.5): validation eligibility, one row per condition that applies to this case. */
+function EligibilityCard({ r, fx }: { r: ComparisonReport; fx: FactMap }) {
+  const conds = r.eligibility?.conditions ?? [];
+  return (
+    <section className={s.card} aria-labelledby="elig-h" data-testid="ws-eligibility">
+      <h2 id="elig-h" className={s.cardLabel}>
+        Validation eligibility
+      </h2>
+      {!r.eligibility ? (
+        <F fx={fx} k="eligibility" as="p" className={s.small} testId="ws-eligibility-unrecorded" />
+      ) : (
+        <>
+          <F fx={fx} k="eligibility.coverage" as="p" className={s.small} testId="ws-eligibility-legacy" />
+          <F fx={fx} k="eligibility" as="p" className={s.small} />
+          {conds.length > 0 && (
+            <ul className={s.cells}>
+              {conds.map((c, i) => (
+                <li key={`elig.${i}`} className={s.cellItem} data-testid={`ws-elig-${c.condition}`} data-state={c.state}>
+                  <F fx={fx} k={`elig.${i}.state`} as="p" className={s.cellTitle} />
+                  <p className={s.small}>
+                    <F fx={fx} k={`elig.${i}.detail`} />
+                    {fx.has(`elig.${i}.withheld`) && (
+                      <>
+                        {" "}
+                        <F fx={fx} k={`elig.${i}.withheld`} as="strong" />
+                      </>
+                    )}
+                  </p>
+                  <F fx={fx} k={`elig.${i}.rates`} as="p" className={s.small} />
+                  <F fx={fx} k={`elig.${i}.source`} as="p" className={s.small} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {fx.has("genre_check") && (
+            <p className={s.small} data-testid="ws-genre-check">
+              Genre check. <F fx={fx} k="genre_check" />
+            </p>
+          )}
+          {conds.length > 0 && (
+            <p className={s.small}>
+              Rates are validation pairs with 95% intervals, counted by distinct authors. A condition that is not
+              validated withholds the result it does not support.
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** T07 evidence checks and T02 specification, as the printable report states them. */
+function EvidenceRecord({ fx }: { fx: FactMap }) {
+  const issues = factKeys(fx, "checks.").filter((k) => k !== "checks.limits");
+  return (
+    <section className={s.card} aria-labelledby="evidence-h" data-testid="ws-evidence">
+      <h2 id="evidence-h" className={s.cardLabel}>
+        Evidence checks and specification
+      </h2>
+      <F fx={fx} k="evidence" as="p" />
+      <F fx={fx} k="checks" as="p" testId="ws-evidence-checks" />
+      {issues.length > 0 && (
+        <ul className={s.list}>
+          {issues.map((k) => (
+            <F key={k} fx={fx} k={k} as="li" />
+          ))}
+        </ul>
+      )}
+      <F fx={fx} k="checks.limits" as="p" className={s.small} />
+      <p data-testid="ws-spec">
+        <F fx={fx} k="spec" /> <F fx={fx} k="spec.screening" />
+      </p>
+      <p className={s.small}>
+        <F fx={fx} k="evidence.genre" /> <F fx={fx} k="evidence.genre_confirmed" />
+      </p>
+    </section>
+  );
+}
+
+function SampleSizes({ r, response, fx }: { r: ComparisonReport; response: ReportResponse; fx: FactMap }) {
   const ev = response.evidence;
   const pooled = pooledSides(ev);
-  const cv: CaseValidation | null | undefined = r.case_validation;
+  const cv = r.case_validation;
   return (
     <section className={s.card} aria-labelledby="sizes-h">
       <h2 id="sizes-h" className={s.cardLabel}>
@@ -407,16 +525,16 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
           <tbody>
             {(
               [
-                ["Known", ev?.file_a, r.quality_a],
-                ["Questioned", ev?.file_b, r.quality_b],
+                ["known", "Known"],
+                ["questioned", "Questioned"],
               ] as const
-            ).map(([label, f, q]) => (
-              <tr key={label}>
+            ).map(([side, label]) => (
+              <tr key={side}>
                 <th scope="row">{label}</th>
-                <td>{num(f?.n_messages_used)}</td>
-                <td>{num(q.eligible_messages)}</td>
-                <td>{num(q.total_tokens)}</td>
-                <td>{num(q.n_windows)}</td>
+                <td>{ev ? <F fx={fx} k={`evidence.${side}.messages`} /> : UNAVAILABLE}</td>
+                {(["usable", "words", "windows"] as const).map((c) => (
+                  <F key={c} fx={fx} k={`sizes.${side}.${c}`} as="td" />
+                ))}
               </tr>
             ))}
           </tbody>
@@ -425,12 +543,7 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
       <h3 className={ws.h3}>How the method did on similar validation cases</h3>
       {cv ? (
         <div data-testid="ws-validation">
-          <p className={s.small}>
-            {cv.writing_register.replaceAll("_", " ")} validation pairs with {cv.condition_known_messages} known and{" "}
-            {cv.condition_questioned_messages} questioned messages (this case: {cv.case_known_messages} and{" "}
-            {cv.case_questioned_messages}). Calibrated on {cv.calibration_population}. Run{" "}
-            <code>{cv.validated_run}</code>.
-          </p>
+          <F fx={fx} k="validation.condition" as="p" className={s.small} />
           {pooled.length > 0 && (
             <p className={s.small} data-testid="ws-validation-pooled">
               <strong>Not the same conditions:</strong> these validation pairs used one account per side. This case’s{" "}
@@ -452,35 +565,25 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
                 </tr>
               </thead>
               <tbody>
-                {(
-                  [
-                    ["Same writer", cv.same_author],
-                    ["Different writers", cv.different_author],
-                  ] as const
-                ).map(([label, o]) => (
-                  <tr key={label}>
+                {OUTCOME_ROWS.map(([side, label]) => (
+                  <tr key={side}>
                     <th scope="row">{label}</th>
-                    <td>{o.n_authors}</td>
-                    <td>{o.n_pairs}</td>
-                    <td>{rate(o.supports)}</td>
-                    <td>{rate(o.inconclusive)}</td>
-                    <td>{rate(o.inconsistent)}</td>
-                    <td>{rate(o.misleading_lr)}</td>
+                    {(["n_authors", "n_pairs", ...OUTCOME_COLS] as const).map((c) => (
+                      <F key={c} fx={fx} k={`validation.${side}.${c}`} as="td" />
+                    ))}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className={s.small}>
-            Intervals are 95%. Cllr {isMissing(cv.cllr) ? UNAVAILABLE : `${cv.cllr.toFixed(2)} bits`} (0 is perfect, 1
-            tells you nothing). {cv.note}
+          <p className={s.small} data-testid="ws-cllr">
+            Intervals are 95%. <F fx={fx} k="validation.cllr" /> <F fx={fx} k="validation.note" />
           </p>
         </div>
       ) : (
-        <p className={s.small} data-testid="ws-validation">
-          Unavailable: no validation results match this comparison’s conditions.
-        </p>
+        <F fx={fx} k="validation" as="p" className={s.small} testId="ws-validation" />
       )}
+      <Conditions fx={fx} />
     </section>
   );
 }
@@ -588,6 +691,8 @@ export function WorkspaceReport({
     const ev = response.evidence;
     const profile = status?.model_profile ?? UNAVAILABLE;
     const version = status?.model_version ?? r.model_versions.scorer ?? UNAVAILABLE;
+    const fx = factMap(materialFacts(response));
+    const pooledKeys = [...factKeys(fx, "evidence.known.pooled."), ...factKeys(fx, "evidence.questioned.pooled.")];
     body = (
       <>
         <section aria-labelledby="q-title" className={ws.question}>
@@ -599,34 +704,40 @@ export function WorkspaceReport({
           </div>
           <p className={ws.sentence} data-testid="ws-question">
             <span>Is the writing style of</span>
-            <ExhibitSide role="Questioned writing" exhibit={questionedExhibit} file={ev?.file_b} />
+            <ExhibitSide role="Questioned writing" side="questioned" exhibit={questionedExhibit} file={ev?.file_b} fx={fx} />
             <span>consistent with the writer of</span>
-            <ExhibitSide role="Known writing" exhibit={knownExhibit} file={ev?.file_a} />
+            <ExhibitSide role="Known writing" side="known" exhibit={knownExhibit} file={ev?.file_a} fx={fx} />
             <span>or with someone else?</span>
           </p>
+          <ul className={s.propositions} data-testid="ws-propositions">
+            <F fx={fx} k="propositions.h1" as="li" />
+            <F fx={fx} k="propositions.h2" as="li" />
+          </ul>
           <p className={ws.questionNote}>Ryuzaki compares writing style. It doesn’t identify who wrote something.</p>
           <PooledSides ev={ev} />
         </section>
 
-        <Verdict r={r} />
+        <Verdict r={r} fx={fx} />
 
         <div className={s.columns}>
-          <Strength r={r} pooled={pooledSides(ev)} />
-          <ChecksAndWarnings r={r} status={status} />
+          <Strength fx={fx} pooled={pooledSides(ev)} />
+          <ChecksAndWarnings r={r} fx={fx} status={status} />
         </div>
 
-        <SampleSizes r={r} response={response} />
+        <EligibilityCard r={r} fx={fx} />
+
+        <SampleSizes r={r} response={response} fx={fx} />
+
+        <EvidenceRecord fx={fx} />
 
         <section className={s.card} aria-labelledby="limits-h">
           <h2 id="limits-h" className={s.cardLabel}>
             Limits of this method
           </h2>
           <ul className={s.list}>
-            {r.limitations
-              .filter((l) => !CHECK_NOTE.test(l))
-              .map((l) => (
-                <li key={l}>{l}</li>
-              ))}
+            {r.limitations.map((l, i) =>
+              CHECK_NOTE.test(l) ? null : <F key={`limitation.${i}`} fx={fx} k={`limitation.${i}`} as="li" />,
+            )}
           </ul>
         </section>
 
@@ -640,22 +751,31 @@ export function WorkspaceReport({
               <dd>{profile}</dd>
               <dt>Model version</dt>
               <dd>{version}</dd>
-              {Object.entries(r.model_versions)
-                .filter(([k]) => k !== "scorer")
-                .map(([k, v]) => (
+              {factKeys(fx, "version.").map((k) => {
+                const name = k.slice("version.".length);
+                return (
                   <div key={k} className={s.factPair}>
-                    <dt>{k.charAt(0).toUpperCase() + k.slice(1)} version</dt>
-                    <dd>{v}</dd>
+                    <dt>{name.charAt(0).toUpperCase() + name.slice(1)} version</dt>
+                    <F fx={fx} k={k} as="dd" />
                   </div>
-                ))}
+                );
+              })}
               <dt>Report format</dt>
-              <dd>version {r.schema_version}</dd>
+              <dd>
+                version <F fx={fx} k="schema_version" />
+              </dd>
               <dt>Code version</dt>
               <dd>{response.code_version ?? UNAVAILABLE}</dd>
               <dt>Known file SHA-256</dt>
-              <dd className={ws.hash}>{ev?.file_a.sha256 ?? UNAVAILABLE}</dd>
+              <dd className={ws.hash}>{ev ? <F fx={fx} k="evidence.known.sha256" /> : UNAVAILABLE}</dd>
               <dt>Questioned file SHA-256</dt>
-              <dd className={ws.hash}>{ev?.file_b.sha256 ?? UNAVAILABLE}</dd>
+              <dd className={ws.hash}>{ev ? <F fx={fx} k="evidence.questioned.sha256" /> : UNAVAILABLE}</dd>
+              {pooledKeys.map((k) => (
+                <div key={k} className={s.factPair}>
+                  <dt>{k.includes(".known.") ? "Known" : "Questioned"} side, linked account</dt>
+                  <F fx={fx} k={k} as="dd" />
+                </div>
+              ))}
               <MappingFacts side="Known" file={ev?.file_a} />
               <MappingFacts side="Questioned" file={ev?.file_b} />
               <dt>Report SHA-256</dt>
@@ -721,9 +841,9 @@ export function WorkspaceReport({
 
   return (
     <div className={ws.root}>
+      <SiteNav />
       <header className={ws.header}>
         <div className={ws.headerLeft}>
-          <span className={ws.brand}>Ryuzaki</span>
           <h1 className={`${ws.caseTitle} ${s.title}`} ref={heading} tabIndex={-1}>
             Comparison report
           </h1>

@@ -25,6 +25,15 @@ AI-assisted-text gate with per-genre, per-size thresholds (pair-level false flag
 Registers without a calibrated policy (essay, wiki_*) are listed as unsupported, so
 the API answers INCONCLUSIVE for them instead of borrowing another genre's calibration.
 
+Schema 1.4 (I1, owner-approved 2026-12-09): each route also carries ELUB bounds of its
+calibration-half LRs (pooled and per condition; reported next to the LR, never applied), the
+R7 mismatch cells it can fall in (register baseline, time-gap bins, 5 questioned messages), and
+`validated`: False when R7 found the register baseline not validated. Such a route still
+reports its LR and bound but always answers INCONCLUSIVE (not_validated_register). The bundle
+carries R7's non-English cell and the > 18-month false-elimination evidence. R7 measured the
+profile in R7_PROFILE; the build refuses to attach its cells unless every route's thresholds
+equal that profile's.
+
 Writes data/models/profile-luar-<hash8>.pkl (gitignored: the gates' vocabularies are text
 fragments) and artifacts/models/profile-luar-<hash8>.json (metadata only: sources, thresholds,
 versions; no text).
@@ -42,10 +51,19 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from textstyle_api.scoring_wiring import max_upper
 from textstyle_eval.artifacts.compute import by_unit
 from textstyle_eval.artifacts.io import sha256_file, write_json
-from textstyle_eval.case_validation import condition_tables
-from textstyle_eval.fusion_run import fit_policy
+from textstyle_eval.case_validation import (
+    LONG_GAP_DAYS,
+    condition_tables,
+    decision_rule,
+    language_cell,
+    long_gap_evidence,
+    lr_bounds,
+    mismatch_cells,
+)
+from textstyle_eval.fusion_run import _features, _sizes, fit_policy
 
 RUNS = Path("artifacts/runs")
 LUAR_PARAMS = {"window_tokens": 1000000, "min_window_fraction": 0.0}
@@ -182,6 +200,56 @@ def _tables(fp: Any, reg: str, population: str, reference: str, min_q: int) -> A
     )
 
 
+def _cal_frame(fp: Any) -> pd.DataFrame:
+    """Deployed log10 LRs of the calibration half (as R1 computed them), with sizes and units."""
+    half = fp.cal_half
+    x, _ = _features(half, fp.comparators, fp.size_features)
+    k, q = _sizes(half)
+    u = by_unit(half)
+    return pd.DataFrame(
+        {
+            "llr": fp.calibrator.log10_lr(fp.fusion.score(x)),
+            "label": half["label"].to_numpy(int),
+            "author_a": u["author_a"].astype(str).to_numpy(),
+            "author_b": u["author_b"].astype(str).to_numpy(),
+            "k": k,
+            "q": q,
+        }
+    )
+
+
+def _bounds(fp: Any, val: str, min_questioned: int) -> dict[str, Any]:
+    return lr_bounds(_cal_frame(fp), min_questioned_messages=min_questioned, run_id=val)
+
+
+def _route_cells(
+    r7: dict[str, Any], r7_register: str, fp: Any, bounds: dict[str, Any]
+) -> dict[str, Any]:
+    """R7 cells for a route. A not-validated register cell also records when the SUPPORTS
+    threshold is above the ELUB upper bound of every condition the route serves (R1)."""
+    cells = mismatch_cells(r7, str(R7_MATRIX.parent), r7_register)
+    reg = cells["register"]
+    if reg["status"] == "not_validated" and fp.policy.support_log10_lr > max_upper(bounds):
+        reg["reasons"] = [*reg["reasons"], "support_threshold_above_lr_bound"]
+    return cells
+
+
+def _check_r7_profile(meta_regs: dict[str, Any]) -> None:
+    """R7's cells describe R7_PROFILE's thresholds; refuse them for a profile that differs."""
+    ref = json.loads((Path("artifacts/models") / f"{R7_PROFILE}.json").read_text())["registers"]
+    for reg, m in meta_regs.items():
+        r = ref.get(reg)
+        same = r is not None and all(
+            abs(r[k] - m[k]) < 1e-9 for k in ("support_log10_lr", "inconsistent_log10_lr")
+        )
+        bands = [(b["support_log10_lr"], b["inconsistent_log10_lr"]) for b in m["bands"]]
+        ref_bands = [
+            (b["support_log10_lr"], b["inconsistent_log10_lr"]) for b in (r or {}).get("bands", [])
+        ]
+        if not same or bands != ref_bands:
+            raise SystemExit(f"{reg}: thresholds differ from {R7_PROFILE}; R7 cells do not apply")
+
+
 def _strip(fp: Any) -> Any:
     return replace(fp, cal_half=fp.cal_half.iloc[:0], eval_half=fp.eval_half.iloc[:0])
 
@@ -199,6 +267,10 @@ TOPIC_REPORTS = {
 REGISTER_GATE_REPORT = ANALYSES / "register_gate-a058bfd7/report.json"
 AI_GATE_THRESHOLDS = ANALYSES / "ai_gate_thresholds-aac7075f/report.json"  # per genre x window
 AI_WINDOWS = {"5", "10"}  # the window sizes scoring_wiring looks up
+R7_MATRIX = ANALYSES / "r7_mismatch_matrix-7090ffa5/matrix.json"  # mismatch cells (R7)
+R7_PROFILE = "profile-luar-1668bbdc"  # the profile R7 measured
+R7_REGISTER = {"forum": "forum", "email": "email", "irc": "irc", "sms": "sms"}
+R7_BAND_REGISTER = {"irc": "irc_k100"}
 
 
 def check_ai_thresholds(taus: dict[str, Any]) -> None:
@@ -292,6 +364,9 @@ def main() -> None:
     meta_regs: dict[str, Any] = {}
     style = style_feature_tables(STYLE_REPORT)
     topic = topic_warning_tables([TOPIC_REPORTS[r] for r in REGISTERS])
+    r7 = json.loads(R7_MATRIX.read_text())
+    if r7["profile"] != R7_PROFILE:
+        raise SystemExit(f"{R7_MATRIX} measured {r7['profile']}, expected {R7_PROFILE}")
     for reg, (train, val, population, reference) in REGISTERS.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
         _check_reference(reg, fp, reference)
@@ -309,11 +384,15 @@ def main() -> None:
             )
             _check_reference(f"{reg} band", bfp, b["reference"])
             btables = _tables(bfp, reg, b["population"], b["reference"], b["min_questioned"])
+            bbounds = _bounds(bfp, b["val"], b["min_questioned"])
+            bcells = _route_cells(r7, R7_BAND_REGISTER[reg], bfp, bbounds)
             common = {
                 "min_known": b["min_known"],
                 "min_questioned": b["min_questioned"],
                 "size_range": _size_range(bfp),
                 "case_validation": btables,
+                "lr_bounds": bbounds,
+                "mismatch": bcells,
             }
             bands.append({"fitted": _strip(bfp), **common})
             meta_bands.append(
@@ -327,6 +406,13 @@ def main() -> None:
                     **common,
                 }
             )
+        bounds = _bounds(fp, val, fp.policy.min_questioned_messages)
+        cells = _route_cells(r7, R7_REGISTER[reg], fp, bounds)
+        r1 = {
+            "lr_bounds": bounds,
+            "mismatch": cells,
+            "validated": cells["register"]["status"] == "validated",
+        }
         policies[reg] = {
             "fitted": _strip(fp),
             "size_range": size_range,
@@ -334,6 +420,7 @@ def main() -> None:
             "style_features": style.get(reg),
             "topic_warning": topic.get(reg),
             "bands": bands,
+            **r1,
         }
         meta_regs[reg] = {
             "train_run": train,
@@ -348,6 +435,7 @@ def main() -> None:
             "style_features": style.get(reg),
             "topic_warning": topic.get(reg),
             "bands": meta_bands,
+            **r1,
         }
     for reg in sorted(set(a.with_candidate)):
         v = VARIANTS[reg]
@@ -365,6 +453,13 @@ def main() -> None:
             )
         size_range = _size_range(fp)
         tables = _tables(fp, reg, population, v["reference"], fp.policy.min_questioned_messages)
+        bounds = _bounds(fp, v["val"], fp.policy.min_questioned_messages)
+        cells = _route_cells(r7, reg, fp, bounds)
+        r1 = {
+            "lr_bounds": bounds,
+            "mismatch": cells,
+            "validated": cells["register"]["status"] == "validated",
+        }
         policies[reg] = {
             "fitted": _strip(fp),
             "size_range": size_range,
@@ -374,6 +469,7 @@ def main() -> None:
             "bands": [],
             "variant_of": v["variant_of"],
             "labels": list(v["labels"]),
+            **r1,
         }
         meta_regs[reg] = {
             "train_run": v["train"],
@@ -392,7 +488,16 @@ def main() -> None:
             "variant_of": v["variant_of"],
             "declared_only": True,
             "labels": list(v["labels"]),
+            **r1,
         }
+    _check_r7_profile(meta_regs)
+    conditions = {
+        "source_analysis": str(R7_MATRIX.parent),
+        "language_cell": language_cell(r7, str(R7_MATRIX.parent)),
+        "long_gap_days": LONG_GAP_DAYS,
+        "long_gap_evidence": long_gap_evidence(r7),
+        "decision_rule": decision_rule(r7),  # T03: the per-case eligibility check
+    }
     rg_report = REGISTER_GATE_REPORT
     ai_thr = AI_GATE_THRESHOLDS
     ai_thr_body = json.loads(ai_thr.read_text())
@@ -410,6 +515,7 @@ def main() -> None:
         "register_gate_threshold": 0.7,
         "ai_gate": ai_gate,
         "ai_gate_thresholds": {r: v["tau"] for r, v in ai_thr_body["genres"].items()},
+        "conditions": conditions,
     }
     check_ai_thresholds(bundle["ai_gate_thresholds"])
     meta = {
@@ -427,6 +533,7 @@ def main() -> None:
             "model_sha256": sha256_file(ai_pkl),
             "per_genre_tau": bundle["ai_gate_thresholds"],
         },
+        "conditions": conditions,
         "sides": "file A = known writing, file B = questioned writing",
     }
     h = hashlib.sha256(json.dumps(meta, sort_keys=True).encode()).hexdigest()[:8]

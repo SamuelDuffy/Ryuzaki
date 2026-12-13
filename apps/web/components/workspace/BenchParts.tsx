@@ -122,11 +122,13 @@ export function AccountCard({
   account: p,
   file: f,
   tone,
+  onRead,
   onRemove,
 }: {
   account: AccountRef;
   file: PoolFile | undefined;
   tone: "q" | "k";
+  onRead: () => void;
   onRemove: () => void;
 }) {
   const sp = f?.state === "read" ? f.preview.speakers.find((x) => x.speaker === p.speaker) : undefined;
@@ -146,9 +148,14 @@ export function AccountCard({
           {sp ? ` · ${dateSpan(sp.first_message_utc, sp.last_message_utc)}` : ""}
         </span>
       </span>
-      <button type="button" className={b.textBtn} aria-label={`Remove ${p.speaker}`} onClick={onRemove}>
-        Remove
-      </button>
+      <span className={b.cardActions}>
+        <button type="button" className={b.textBtn} aria-label={`Read ${p.speaker}’s messages`} onClick={onRead}>
+          Read
+        </button>
+        <button type="button" className={b.textBtn} aria-label={`Remove ${p.speaker}`} onClick={onRemove}>
+          Remove
+        </button>
+      </span>
     </li>
   );
 }
@@ -170,11 +177,13 @@ export function EvidencePool({
   sides,
   onAdd,
   onDemo,
+  onRead,
 }: {
   pool: PoolFile[];
   sides: (fileId: string) => { q: boolean; k: boolean };
   onAdd: (files: File[]) => void;
   onDemo: (() => void) | null;
+  onRead: (f: PoolFile) => void;
 }) {
   const [input, setInput] = useState<HTMLInputElement | null>(null);
   return (
@@ -217,7 +226,14 @@ export function EvidencePool({
               {sides(f.id).k && <span className={`${b.used} ${b.usedK}`}>Known</span>}
             </span>
             <strong>{f.file.name}</strong>
-            <span className={b.count}>{fileCount(f)}</span>
+            <span className={b.fileFoot}>
+              <span className={b.count}>{fileCount(f)}</span>
+              {f.state === "read" && (
+                <button type="button" className={b.textBtn} aria-label={`Read the whole chat in ${f.file.name}`} onClick={() => onRead(f)}>
+                  Read
+                </button>
+              )}
+            </span>
           </li>
         ))}
       </ul>

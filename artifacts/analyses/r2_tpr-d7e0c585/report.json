@@ -1,0 +1,182 @@
+{
+ "analysis_id": "r2_tpr-d7e0c585",
+ "registers": {
+  "email": {
+   "methods": {
+    "a_platt": {
+     "tpr": 0.6962025316455697
+    },
+    "b_isotonic": {
+     "diff_vs_a": {
+      "ci_lower": -0.14063501602564102,
+      "ci_upper": 0.022435897435897467,
+      "status": "ok",
+      "value": -0.08860759493670889,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.6075949367088608
+    },
+    "d_bigauss": {
+     "diff_vs_a": {
+      "ci_lower": -0.0064102564102563875,
+      "ci_upper": 0.009377966772151919,
+      "status": "ok",
+      "value": 0.0,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.6962025316455697
+    }
+   },
+   "n_authors": 41,
+   "n_neg": 390,
+   "n_pos": 316,
+   "negatives": "pos_vs_all_neg_exploratory"
+  },
+  "forum": {
+   "methods": {
+    "a2_direct_logistic_E2": {
+     "diff_vs_a": {
+      "ci_lower": -0.07962444574282469,
+      "ci_upper": 0.015995467524425395,
+      "status": "ok",
+      "value": -0.0014326647564469885,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.839541547277937
+    },
+    "a_platt": {
+     "tpr": 0.8409742120343839
+    },
+    "b_isotonic": {
+     "diff_vs_a": {
+      "ci_lower": -0.05918803418803425,
+      "ci_upper": 0.012652426540439658,
+      "status": "ok",
+      "value": -0.01862464183381085,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.8223495702005731
+    },
+    "c_snorm_logistic": {
+     "diff_vs_a": {
+      "ci_lower": -0.05015078854995801,
+      "ci_upper": 0.14707087753134032,
+      "status": "ok",
+      "value": 0.054441260744985676,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.8954154727793696
+    },
+    "d_bigauss": {
+     "diff_vs_a": {
+      "ci_lower": -0.013119533527696792,
+      "ci_upper": 0.013122427542445544,
+      "status": "ok",
+      "value": 0.0014326647564469885,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.8424068767908309
+    }
+   },
+   "n_authors": 200,
+   "n_neg": 378,
+   "n_pos": 698,
+   "negatives": "pos_vs_same_topic_neg"
+  },
+  "irc": {
+   "methods": {
+    "a_platt": {
+     "tpr": 0.7367875647668394
+    },
+    "b_isotonic": {
+     "diff_vs_a": {
+      "ci_lower": -0.07150259067357512,
+      "ci_upper": 0.009339378238341946,
+      "status": "ok",
+      "value": -0.016062176165803077,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.7207253886010363
+    },
+    "d_bigauss": {
+     "diff_vs_a": {
+      "ci_lower": -0.0036269430051814044,
+      "ci_upper": 0.0056994818652850165,
+      "status": "ok",
+      "value": 0.0031088082901554737,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.7398963730569948
+    }
+   },
+   "n_authors": 386,
+   "n_neg": 1927,
+   "n_pos": 1930,
+   "negatives": "pos_vs_all_neg_exploratory"
+  },
+  "sms": {
+   "methods": {
+    "a_platt": {
+     "tpr": 0.7147058823529412
+    },
+    "b_isotonic": {
+     "diff_vs_a": {
+      "ci_lower": -0.21540441176470593,
+      "ci_upper": 0.023328760075458654,
+      "status": "ok",
+      "value": -0.016176470588235348,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.6985294117647058
+    },
+    "d_bigauss": {
+     "diff_vs_a": {
+      "ci_lower": -0.035608308605341255,
+      "ci_upper": 0.023738872403560766,
+      "status": "ok",
+      "value": -0.022058823529411797,
+      "warnings": [
+       "inconclusive: CI for A - B includes 0"
+      ]
+     },
+     "tpr": 0.6926470588235294
+    }
+   },
+   "n_authors": 47,
+   "n_neg": 775,
+   "n_pos": 680,
+   "negatives": "pos_vs_all_neg_exploratory"
+  }
+ },
+ "spec": {
+  "B": 1000,
+  "metric": "tpr_at_fpr_0.05",
+  "min_questioned": 5,
+  "registers": [
+   "email",
+   "forum",
+   "irc",
+   "sms"
+  ],
+  "seed": 0,
+  "version": "1"
+ }
+}

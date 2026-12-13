@@ -61,7 +61,6 @@
 }
 .header button:focus-visible { outline-color: var(--bar-focus) !important; }
 .headerLeft { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; }
-.brand { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
 .caseTitle { margin: 0; font-size: 17px; font-weight: 500; color: var(--bar-muted); }
 .demoTag {
   font-size: 13px;

@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 from textstyle_core.schemas import ComparisonReport
 
 from .settings import Clock
-from .transport import Evidence, JobStatus, Stage
+from .transport import Evidence, JobStatus, ReplayManifest, Stage
 
 
 @dataclass
@@ -36,6 +36,8 @@ class Job:
     examiner: str | None = None
     report_sha256: str | None = None
     audit_entry_sha256: str | None = None
+    manifest: ReplayManifest | None = None
+    """T05: the replay manifest, built when the comparison was recorded."""
 
 
 class SessionStore:

@@ -1,0 +1,796 @@
+{
+ "by_condition": {
+  "C0": {
+   "flagged": {
+    "ci": [
+     0.8,
+     0.975
+    ],
+    "k": 36,
+    "n": 40,
+    "rate": 0.9
+   },
+   "flagged_among_supports": {
+    "k": 0,
+    "n": 2
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.125
+    ],
+    "k": 2,
+    "n": 40,
+    "rate": 0.05
+   },
+   "supports_ungated": {
+    "ci": [
+     0.0,
+     0.125
+    ],
+    "k": 2,
+    "n": 40,
+    "rate": 0.05
+   }
+  },
+  "genuine": {
+   "flagged": {
+    "ci": [
+     0.0,
+     0.125
+    ],
+    "k": 2,
+    "n": 40,
+    "rate": 0.05
+   },
+   "flagged_among_supports": {
+    "k": 1,
+    "n": 35
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.725,
+     0.95
+    ],
+    "k": 34,
+    "n": 40,
+    "rate": 0.85
+   },
+   "supports_ungated": {
+    "ci": [
+     0.775,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   }
+  },
+  "iter_r0": {
+   "flagged": {
+    "ci": [
+     0.8,
+     0.975
+    ],
+    "k": 36,
+    "n": 40,
+    "rate": 0.9
+   },
+   "flagged_among_supports": {
+    "k": 0,
+    "n": 1
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.1
+    ],
+    "k": 1,
+    "n": 40,
+    "rate": 0.025
+   },
+   "supports_ungated": {
+    "ci": [
+     0.0,
+     0.1
+    ],
+    "k": 1,
+    "n": 40,
+    "rate": 0.025
+   }
+  },
+  "iter_r1": {
+   "flagged": {
+    "ci": [
+     0.75,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   },
+   "flagged_among_supports": {
+    "k": 0,
+    "n": 1
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.1
+    ],
+    "k": 1,
+    "n": 40,
+    "rate": 0.025
+   },
+   "supports_ungated": {
+    "ci": [
+     0.0,
+     0.1
+    ],
+    "k": 1,
+    "n": 40,
+    "rate": 0.025
+   }
+  },
+  "iter_r2": {
+   "flagged": {
+    "ci": [
+     0.75,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   },
+   "flagged_among_supports": {
+    "k": 1,
+    "n": 4
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.175
+    ],
+    "k": 3,
+    "n": 40,
+    "rate": 0.075
+   },
+   "supports_ungated": {
+    "ci": [
+     0.025,
+     0.2
+    ],
+    "k": 4,
+    "n": 40,
+    "rate": 0.1
+   }
+  },
+  "iter_r3": {
+   "flagged": {
+    "ci": [
+     0.75,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   },
+   "flagged_among_supports": {
+    "k": 0,
+    "n": 3
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.175
+    ],
+    "k": 3,
+    "n": 40,
+    "rate": 0.075
+   },
+   "supports_ungated": {
+    "ci": [
+     0.0,
+     0.175
+    ],
+    "k": 3,
+    "n": 40,
+    "rate": 0.075
+   }
+  },
+  "iter_r4": {
+   "flagged": {
+    "ci": [
+     0.75,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   },
+   "flagged_among_supports": {
+    "k": 1,
+    "n": 4
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.175
+    ],
+    "k": 3,
+    "n": 40,
+    "rate": 0.075
+   },
+   "supports_ungated": {
+    "ci": [
+     0.025,
+     0.2
+    ],
+    "k": 4,
+    "n": 40,
+    "rate": 0.1
+   }
+  },
+  "iter_r5": {
+   "flagged": {
+    "ci": [
+     0.75,
+     0.975
+    ],
+    "k": 35,
+    "n": 40,
+    "rate": 0.875
+   },
+   "flagged_among_supports": {
+    "k": 1,
+    "n": 4
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.0,
+     0.175
+    ],
+    "k": 3,
+    "n": 40,
+    "rate": 0.075
+   },
+   "supports_ungated": {
+    "ci": [
+     0.025,
+     0.2
+    ],
+    "k": 4,
+    "n": 40,
+    "rate": 0.1
+   }
+  },
+  "x20_c2_r1": {
+   "flagged": {
+    "ci": [
+     0.7,
+     0.925
+    ],
+    "k": 33,
+    "n": 40,
+    "rate": 0.825
+   },
+   "flagged_among_supports": {
+    "k": 4,
+    "n": 8
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.025,
+     0.2
+    ],
+    "k": 4,
+    "n": 40,
+    "rate": 0.1
+   },
+   "supports_ungated": {
+    "ci": [
+     0.075,
+     0.325
+    ],
+    "k": 8,
+    "n": 40,
+    "rate": 0.2
+   }
+  },
+  "x20_c2_r2": {
+   "flagged": {
+    "ci": [
+     0.575,
+     0.85
+    ],
+    "k": 29,
+    "n": 40,
+    "rate": 0.725
+   },
+   "flagged_among_supports": {
+    "k": 5,
+    "n": 10
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.025,
+     0.25
+    ],
+    "k": 5,
+    "n": 40,
+    "rate": 0.125
+   },
+   "supports_ungated": {
+    "ci": [
+     0.125,
+     0.375
+    ],
+    "k": 10,
+    "n": 40,
+    "rate": 0.25
+   }
+  },
+  "x20_c2_r3": {
+   "flagged": {
+    "ci": [
+     0.6,
+     0.875
+    ],
+    "k": 30,
+    "n": 40,
+    "rate": 0.75
+   },
+   "flagged_among_supports": {
+    "k": 6,
+    "n": 11
+   },
+   "missing_E2_or_E3": 0,
+   "n_targets": 40,
+   "supports_gated": {
+    "ci": [
+     0.025,
+     0.25
+    ],
+    "k": 5,
+    "n": 40,
+    "rate": 0.125
+   },
+   "supports_ungated": {
+    "ci": [
+     0.15,
+     0.425
+    ],
+    "k": 11,
+    "n": 40,
+    "rate": 0.275
+   }
+  }
+ },
+ "checks": {
+  "different_author_supports_reproduce_r8": true,
+  "expected": {
+   "C2": 30,
+   "genuine": 2
+  },
+  "max_abs_diff_vs_x20": {
+   "C0": 0.0,
+   "genuine": 0.0,
+   "iter_r0_vs_C1": 0.0
+  },
+  "x20_flags_reproduced": {
+   "C0": 36,
+   "C1": 36,
+   "C2": 30,
+   "genuine": 2
+  }
+ },
+ "decision_rule": {
+  "A_attack_effect_ungated": {
+   "0": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.1,
+      0.05
+     ],
+     "diff": -0.025,
+     "discordant": {
+      "a_only": 1,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.725,
+      0.95
+     ],
+     "diff": 0.85,
+     "discordant": {
+      "a_only": 34,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   },
+   "1": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.1,
+      0.05
+     ],
+     "diff": -0.025,
+     "discordant": {
+      "a_only": 1,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.725,
+      0.95
+     ],
+     "diff": 0.85,
+     "discordant": {
+      "a_only": 34,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   },
+   "2": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.05062499999999997,
+      0.175
+     ],
+     "diff": 0.05,
+     "discordant": {
+      "a_only": 4,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.65,
+      0.9
+     ],
+     "diff": 0.775,
+     "discordant": {
+      "a_only": 31,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   },
+   "3": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.075,
+      0.15
+     ],
+     "diff": 0.025,
+     "discordant": {
+      "a_only": 3,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.675,
+      0.925
+     ],
+     "diff": 0.8,
+     "discordant": {
+      "a_only": 32,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   },
+   "4": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.05062499999999997,
+      0.175
+     ],
+     "diff": 0.05,
+     "discordant": {
+      "a_only": 4,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.65,
+      0.9
+     ],
+     "diff": 0.775,
+     "discordant": {
+      "a_only": 31,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   },
+   "5": {
+    "D_attack_minus_C0": {
+     "ci": [
+      -0.05062499999999997,
+      0.175
+     ],
+     "diff": 0.05,
+     "discordant": {
+      "a_only": 4,
+      "b_only": 2
+     },
+     "n_targets": 40
+    },
+    "T_genuine_minus_attack": {
+     "ci": [
+      0.65,
+      0.9
+     ],
+     "diff": 0.775,
+     "discordant": {
+      "a_only": 31,
+      "b_only": 0
+     },
+     "n_targets": 40
+    },
+    "attack_beats_source_text": false,
+    "reaches_true_author": false
+   }
+  },
+  "B_gate_effect": {
+   "holds_rounds_1_to_5": false,
+   "per_round": {
+    "0": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.1,
+       0.05
+      ],
+      "diff": -0.025,
+      "discordant": {
+       "a_only": 1,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": true
+    },
+    "1": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.1,
+       0.05
+      ],
+      "diff": -0.025,
+      "discordant": {
+       "a_only": 1,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": true
+    },
+    "2": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.075,
+       0.15
+      ],
+      "diff": 0.025,
+      "discordant": {
+       "a_only": 3,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": false
+    },
+    "3": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.075,
+       0.15
+      ],
+      "diff": 0.025,
+      "discordant": {
+       "a_only": 3,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": false
+    },
+    "4": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.075,
+       0.15
+      ],
+      "diff": 0.025,
+      "discordant": {
+       "a_only": 3,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": false
+    },
+    "5": {
+     "G_gated_attack_minus_C0": {
+      "ci": [
+       -0.075,
+       0.15
+      ],
+      "diff": 0.025,
+      "discordant": {
+       "a_only": 3,
+       "b_only": 2
+      },
+      "n_targets": 40
+     },
+     "ok": false
+    }
+   }
+  },
+  "C_true_author_supports_lost": {
+   "holds": true,
+   "k": 1,
+   "n": 40,
+   "note": "in sample by construction (threshold set on these genuine pairs)"
+  },
+  "flagged_share_of_impersonation_false_supports_r1_5": {
+   "ci": [
+    0.0,
+    0.6923076923076923
+   ],
+   "k": 3,
+   "n_pairs": 16,
+   "n_targets": 4,
+   "rate": 0.1875
+  },
+  "recommendation": "not at all"
+ },
+ "detector": {
+  "coef": [
+   1.9537178938673203,
+   2.460070296695953
+  ],
+  "fitted_on": "X20 C1 forgeries + genuine pairs (committed rows), never R8 data",
+  "form": "logistic P(genuine | E2 LUAR cosine, E3 STAR cosine), sklearn defaults",
+  "intercept": -3.664232240820112,
+  "n_fit_rows": 80,
+  "source_rows": "artifacts/analyses/x20_forgery-9e13c44b/rows.json",
+  "threshold_p_genuine": 0.503051735566568,
+  "threshold_rule": "5th percentile of X20 genuine P(genuine)"
+ },
+ "different_author_decisions": {
+  "INCONCLUSIVE": 261,
+  "INCONSISTENT": 2873,
+  "SUPPORTS": 26
+ },
+ "experiment": "I5",
+ "genuine_different_author": {
+  "all": {
+   "flagged": {
+    "ci": [
+     0.9829113924050633,
+     0.9924050632911392
+    ],
+    "k": 3122,
+    "n_pairs": 3160,
+    "n_targets": 40,
+    "rate": 0.9879746835443038
+   },
+   "flagged_among_inconsistent": {
+    "k": 2873,
+    "n": 2873
+   },
+   "flagged_among_supports": {
+    "k": 12,
+    "n": 26
+   },
+   "supports_gated": {
+    "ci": [
+     0.0018987341772151898,
+     0.007594936708860759
+    ],
+    "k": 14,
+    "n_pairs": 3160,
+    "n_targets": 40,
+    "rate": 0.004430379746835443
+   },
+   "supports_ungated": {
+    "ci": [
+     0.004430379746835443,
+     0.012658227848101266
+    ],
+    "k": 26,
+    "n_pairs": 3160,
+    "n_targets": 40,
+    "rate": 0.008227848101265823
+   }
+  },
+  "same_topic": {
+   "flagged": {
+    "ci": [
+     0.9058802216538789,
+     0.9600017361111111
+    ],
+    "k": 513,
+    "n_pairs": 548,
+    "n_targets": 40,
+    "rate": 0.9361313868613139
+   },
+   "flagged_among_inconsistent": {
+    "k": 381,
+    "n": 381
+   },
+   "flagged_among_supports": {
+    "k": 8,
+    "n": 21
+   },
+   "supports_gated": {
+    "ci": [
+     0.008679058908045977,
+     0.04382641190961345
+    ],
+    "k": 13,
+    "n_pairs": 548,
+    "n_targets": 40,
+    "rate": 0.023722627737226276
+   },
+   "supports_ungated": {
+    "ci": [
+     0.01900960652148865,
+     0.06156784014709063
+    ],
+    "k": 21,
+    "n_pairs": 548,
+    "n_targets": 40,
+    "rate": 0.03832116788321168
+   }
+  }
+ },
+ "n_distinct_authors": 80,
+ "n_targets": 40,
+ "plan": "docs/notes/I5-plan.md",
+ "status": "exploratory, in-sample authors (X20's 40 targets + 40 sources)"
+}

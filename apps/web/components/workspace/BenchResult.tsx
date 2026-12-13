@@ -1,10 +1,15 @@
 "use client";
 
 // The bench's result, right under Compare: verdict, evidence scale, how reliable results like this
-// are (from validation on other people, never from this case), and the readable habits.
+// are (from validation on other people, never from this case), and the readable habits. The
+// report's material information is worded by lib/reportFormat.ts, as in the full and printable
+// reports (T04).
 import Link from "next/link";
 import type { ReportResponse } from "@/lib/api/types";
-import { REASON_TEXT, STRENGTH_BANDS, lrSentence, strength } from "./WorkspaceReport";
+import { STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "@/lib/semantics";
+import { benchFacts } from "@/lib/reportFormat";
+import { F, factMap, type FactMap } from "./Fact";
+import { strength } from "./WorkspaceReport";
 import b from "./ComparisonBench.module.css";
 
 type Rep = ReportResponse["report"];
@@ -21,13 +26,6 @@ const KIND: Partial<Record<string, string>> = {
   email: "business email",
   email_technical: "technical email",
   sms: "text messages",
-};
-const POPULATION: Partial<Record<string, string>> = {
-  forum: "forum writers on Reddit",
-  irc: "Ubuntu IRC chat users",
-  email: "Enron email writers",
-  email_technical: "Apache mailing-list writers",
-  sms: "NUS SMS texters",
 };
 const OUTCOMES = [
   ["supports", "Supports", b.segS],
@@ -51,7 +49,7 @@ function EvidenceScale({ lr }: { lr: number }) {
         role="img"
         aria-label={`Likelihood ratio about ${times} to 1 ${lr >= 0 ? "for the same writer" : "for different writers"}`}
       >
-        {[-4, -3, -2, -1, 1, 2, 3, 4].map((t) => (
+        {[-4, -3, -2, -1, -Math.log10(2), Math.log10(2), 1, 2, 3, 4].map((t) => (
           <span key={t} className={b.tick} style={{ left: pos(t) }} />
         ))}
         <span className={b.mid} style={{ left: pos(0) }} />
@@ -65,27 +63,29 @@ function EvidenceScale({ lr }: { lr: number }) {
         <span>Favours the same writer</span>
       </div>
       <p className={b.figNote}>
-        Ticks mark the strength bands ({STRENGTH_BANDS.join(", ")}) on each side; the scale is a log scale, so each tick
-        is ten times the last.
+        Ticks mark the strength bands ({STRENGTH_BANDS.join(", ")}) on each side, from {VERBAL_SCALE_SOURCE}; below 2
+        to 1 there is no support either way. Log scale.
       </p>
     </figure>
   );
 }
 
 /** How validation pairs with this amount of writing came out, same writer vs different writers. */
-function TestOutcomes({ cv, decision }: { cv: Validation; decision: Rep["decision"] }) {
+function TestOutcomes({ cv, decision, fx }: { cv: Validation; decision: Rep["decision"]; fx: FactMap }) {
   const rows = [
-    ["Same writer", cv.same_author],
-    ["Different writers", cv.different_author],
+    ["Same writer", cv.same_author, "same_author"],
+    ["Different writers", cv.different_author, "different_author"],
   ] as const;
   return (
     <figure className={b.fig}>
       <figcaption className={b.figTitle}>Outcomes in those tests</figcaption>
-      {rows.map(([label, o]) => (
+      {rows.map(([label, o, side]) => (
         <div key={label} className={b.outRow}>
           <span className={b.outLabel}>
             {label}
-            <span className={b.outN}>{o.n_authors} people</span>
+            <span className={b.outN}>
+              <F fx={fx} k={`validation.${side}.n_authors`} /> distinct authors
+            </span>
           </span>
           <span className={b.stack} role="img" aria-label={OUTCOMES.map(([k, l]) => `${l} ${pct(o[k].value)}`).join(", ")}>
             {OUTCOMES.map(([k, l, cls]) => {
@@ -170,18 +170,18 @@ function Habits({ rep, q, k }: { rep: Rep; q: string; k: string }) {
   );
 }
 
-function lead(rep: Rep, q: string, k: string): string {
+function lead(rep: Rep, q: string, k: string, fx: FactMap) {
   switch (rep.decision) {
     case "SUPPORTS":
       return `The writing of ${q} is consistent with ${k}.`;
     case "INCONSISTENT":
       return `The writing of ${q} differs from ${k}’s more than one person’s usually does.`;
     case "INCONCLUSIVE":
-      return REASON_TEXT[rep.abstention_reason ?? ""] ?? "The evidence doesn’t point clearly either way.";
+      return fx.has("reason") ? <F fx={fx} k="reason" /> : "The evidence doesn’t point clearly either way.";
   }
 }
 
-function Reliability({ cv, decision }: { cv: Validation; decision: Rep["decision"] }) {
+function Reliability({ cv, decision, fx }: { cv: Validation; decision: Rep["decision"]; fx: FactMap }) {
   return (
     <section className={b.reliability} aria-labelledby="rel-h">
       <h3 id="rel-h">How reliable results like this are</h3>
@@ -190,16 +190,79 @@ function Reliability({ cv, decision }: { cv: Validation; decision: Rep["decision
         <dl className={b.relFacts}>
           <div>
             <dt>Real matches found</dt>
-            <dd>{pct(cv.same_author.supports.value)}</dd>
+            <F fx={fx} k="validation.same_author.supports" as="dd" />
           </div>
           <div>
             <dt>Different people wrongly matched</dt>
-            <dd>{pct(cv.different_author.supports.value)}</dd>
+            <F fx={fx} k="validation.different_author.supports" as="dd" />
           </div>
         </dl>
-        <TestOutcomes cv={cv} decision={decision} />
+        <TestOutcomes cv={cv} decision={decision} fx={fx} />
       </div>
     </section>
+  );
+}
+
+/** One line per condition of the case that validation does not cover: the eligibility states
+ * (schema 1.5) and the R7 cells (schema 1.4), worded as in the report. */
+function NotValidated({ rep, fx }: { rep: Rep; fx: FactMap }) {
+  const conds = (rep.eligibility?.conditions ?? []).flatMap((c, i) => (c.state === "validated" ? [] : [`elig.${i}`]));
+  const cells = (rep.mismatch_conditions ?? []).flatMap((c, i) => (c.status === "validated" ? [] : [`cell.${i}.title`]));
+  if (!cells.length && !conds.length) return null;
+  return (
+    <ul className={b.small} data-testid="bench-conditions">
+      {conds.map((k) => (
+        <li key={k}>
+          <F fx={fx} k={`${k}.state`} />. <F fx={fx} k={`${k}.withheld`} />
+        </li>
+      ))}
+      {cells.map((k) => (
+        <F key={k} fx={fx} k={k} as="li" />
+      ))}
+    </ul>
+  );
+}
+
+/** This case: evidence scale, LR, strength (ENFSI; at the bound when the LR is beyond the range
+ * the validation data support), that range, and the sizes compared. */
+function ThisCase({ rep, fx }: { rep: Rep; fx: FactMap }) {
+  const cv = rep.case_validation;
+  const lr = rep.log10_likelihood_ratio;
+  const bounds = rep.log10_lr_bounds ?? null;
+  const outside = lr != null && bounds != null && (lr > bounds.upper || lr < bounds.lower);
+  return (
+    <div className={b.thisCase}>
+      {lr != null && <EvidenceScale lr={lr} />}
+      <dl className={b.caseFacts}>
+        {lr != null && (
+          <>
+            <div>
+              <dt>Likelihood ratio</dt>
+              <F fx={fx} k="lr" as="dd" />
+            </div>
+            <div>
+              <dt>Strength</dt>
+              <dd>{strength(lr, bounds)}</dd>
+            </div>
+            <div>
+              <dt>Supported range</dt>
+              <dd data-testid="bench-bound">
+                <F fx={fx} k="lr.bounds" />
+                {outside ? " (strength stated at the bound)" : ""}
+              </dd>
+            </div>
+          </>
+        )}
+        {cv && (
+          <div>
+            <dt>Messages compared</dt>
+            <dd>
+              {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
   );
 }
 
@@ -218,40 +281,28 @@ export function BenchResult({
   others: { known: string; decision: string }[];
 }) {
   const cv = rep.case_validation;
-  const lr = rep.log10_likelihood_ratio;
+  const fx = factMap(benchFacts(rep));
   return (
     <>
       <div className={b.verdictRow}>
         <span className={`${b.verdict} ${b[`v${rep.decision}`]}`}>{VERDICT[rep.decision]}</span>
-        <p className={b.lead}>{lead(rep, q, k)}</p>
+        <p className={b.lead}>{lead(rep, q, k, fx)}</p>
       </div>
-      <div className={b.thisCase}>
-        {lr != null && <EvidenceScale lr={lr} />}
-        <dl className={b.caseFacts}>
-          {lr != null && (
-            <div>
-              <dt>Strength</dt>
-              <dd>{strength(lr)}</dd>
-            </div>
-          )}
-          {cv && (
-            <div>
-              <dt>Messages compared</dt>
-              <dd>
-                {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
-              </dd>
-            </div>
-          )}
-        </dl>
-      </div>
-      {lr != null && <p className={b.small}>{lrSentence(lr)}</p>}
-      {cv && <Reliability cv={cv} decision={rep.decision} />}
+      <ThisCase rep={rep} fx={fx} />
+      <F fx={fx} k="lr.sentence" as="p" className={b.small} />
+      {fx.has("lr.withheld") && (
+        <p className={b.small}>
+          <F fx={fx} k="lr" /> <F fx={fx} k="lr.withheld" />
+        </p>
+      )}
+      <NotValidated rep={rep} fx={fx} />
+      {cv && <Reliability cv={cv} decision={rep.decision} fx={fx} />}
       <Habits rep={rep} q={q} k={k} />
       {cv && (
         <p className={b.small}>
-          Read as {KIND[cv.writing_register] ?? cv.writing_register.replaceAll("_", " ")}, and tested against{" "}
-          {POPULATION[cv.writing_register] ?? "its calibration writers"}. Test figures are for this amount of writing (
-          {cv.condition_known_messages} known, {cv.condition_questioned_messages} questioned).
+          Read as {KIND[cv.writing_register] ?? cv.writing_register.replaceAll("_", " ")}, calibrated on{" "}
+          <F fx={fx} k="population" />. Test figures are for this amount of writing ({cv.condition_known_messages} known,{" "}
+          {cv.condition_questioned_messages} questioned).
           {pooledKnown && " Known side pools the accounts you linked (your assumption)."}
         </p>
       )}

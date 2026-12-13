@@ -1,0 +1,75 @@
+{
+ "author_ids": "salted hashes of split units (people)",
+ "counts": {
+  "known_sides": 3170,
+  "pairs": 3176,
+  "reference_messages": 14146,
+  "reference_sentences": 185549,
+  "reference_train_authors": 290,
+  "val_people": 264,
+  "val_people_by_half": {
+   "0": 149,
+   "1": 115
+  }
+ },
+ "plan": "docs/notes/I4-plan.md",
+ "score_semantics": {
+  "lambdag_raw": "uncalibrated lambdaG (log10 grammar-model likelihood ratio sum)",
+  "luar_raw": "uncalibrated similarity (raw cosine)"
+ },
+ "software": {
+  "lambdag": "0.2.0 (PyPI wheel sha256 a42988ec5a30860c5f4edfc4556d12cb83710657142ab93d526bd19ad0d1465f)",
+  "lambdag_file": "/Users/samduffy/Ryuzaki/.venv/lib/python3.11/site-packages/lambdag/__init__.py",
+  "luar": "luar-mud+split16-meannorm-v1@f1db50251805ed69b43cf4f72ea2f0e231f36a1c",
+  "posnoise": "Halvani/POSNoise @4b0d982272dc3d521f90cf86397553f42c7b207f, pattern list En v2.1, re-implemented in scripts/r6_lambdag_score.py",
+  "spacy": "3.8.7",
+  "spacy_model": "en_core_web_sm 3.8.0 (wheel sha256 1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85); reference default is lg"
+ },
+ "spec": {
+  "dataset_config": "packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml",
+  "half_salt": "i4-email-fusion-v1",
+  "lambdag": {
+   "order": 10,
+   "r": 30,
+   "ref_per_author": 50,
+   "ref_seed": 13
+  },
+  "luar": {
+   "id": "E2",
+   "kind": "luar",
+   "params": {
+    "min_window_fraction": 0.0,
+    "window_tokens": 1000000
+   }
+  },
+  "sampler": {
+   "asymmetric_positive_fallback": false,
+   "length_match_attempts": 20,
+   "length_tolerance": 0.15,
+   "messages_per_side": [
+    25
+   ],
+   "negatives_per_author": 8,
+   "positives_per_author": 4,
+   "questioned_sizes": [
+    5
+   ],
+   "strata": [
+    "positive_same_topic",
+    "positive_cross_topic",
+    "negative_same_topic"
+   ]
+  },
+  "sampler_seed": 4004,
+  "split_manifest_hash": "c6ec17d892edd65eea430a638d8efdee7da60a6aedcd366a07dc737bd0900f50"
+ },
+ "timing": {
+  "known_side_seconds_p50": 2.8060188540257514,
+  "known_side_seconds_p95": 7.0745971165597386,
+  "lambdag_wall_seconds_this_call": 5717.102180541959,
+  "luar_pair_ms_p50": 116.02022894658148,
+  "posnoise_messages_this_call": 6325,
+  "posnoise_seconds_this_call": 55.76679037488066,
+  "workers": 2
+ }
+}

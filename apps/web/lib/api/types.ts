@@ -10,6 +10,9 @@ export type ComponentScore = Schemas["ComponentScore"];
 export type ComparisonReport = Schemas["ComparisonReport"];
 export type CaseValidation = Schemas["CaseValidation"];
 export type ValidatedRate = Schemas["ValidatedRate"];
+export type Eligibility = Schemas["Eligibility"];
+export type ConditionEligibility = Schemas["ConditionEligibility"];
+export type ErrorRate = Schemas["ErrorRate"];
 export type StyleFeatures = Schemas["StyleFeatures"];
 export type ReportResponse = Schemas["ReportResponse"];
 export type JobStatus = Schemas["JobStatusResponse"];
@@ -41,6 +44,17 @@ export type CrossCompareRequest = Schemas["CrossCompareRequest"];
 export type CrossCompareResponse = Schemas["CrossCompareResponse"];
 export type CrossPair = Schemas["CrossPair"];
 export type CrossAccount = Schemas["CrossAccount"];
+/** T02: an immutable comparison specification kept with a case, and whether it can run now. */
+export type ComparisonSpec = Schemas["ComparisonSpec"];
+export type ComparisonSpecResponse = Schemas["ComparisonSpecResponse"];
+export type ComparisonSpecCreateRequest = Schemas["ComparisonSpecCreateRequest"];
+export type SpecSource = Schemas["SpecSource"];
+export type SpecProblem = Schemas["SpecProblem"];
+/** T07: evidence-quality checks of a pair before scoring (counts and codes, never text). */
+export type EvidenceQuality = Schemas["EvidenceQuality"];
+export type EvidenceIssue = Schemas["EvidenceIssue"];
+/** Sent as JSON in the `evidence_review` form field of POST /v1/comparisons. */
+export type EvidenceReviewIn = { checks_sha256: string; reviewed: EvidenceIssue["code"][] };
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
 /** One audit-trail event of a saved case (ids, hashes, counts and times only). */
@@ -49,6 +63,7 @@ export type CaseHistory = Schemas["CaseHistoryResponse"];
 export type PlanApprovalRequest = Schemas["PlanApprovalRequest"];
 export type CaseLink = Schemas["CaseLink"];
 /** A few of one account's messages (F6): shown on request, never stored or logged. */
+export type AccountMessages = Schemas["AccountMessagesResponse"];
 export type AccountSample = Schemas["AccountSampleResponse"];
 export type SampleMessage = Schemas["SampleMessage"];
 /** What cleaning left out of one file (F7a): shown on request, never stored or logged. */
@@ -99,7 +114,11 @@ export type ComparisonInput = {
    *  comparison (accounts and answer) in its list. */
   known_file_id?: string;
   questioned_file_id?: string;
+  /** T07: the evidence checks the examiner reviewed for exactly these files and accounts. */
+  evidence_review?: EvidenceReviewIn;
 };
+/** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
+export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];
 
 /** A linked account to pool into a side: the file holding it, the exact account name, its

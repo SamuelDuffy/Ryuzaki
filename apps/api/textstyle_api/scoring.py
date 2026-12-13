@@ -11,6 +11,7 @@ Nothing here is a trained or calibrated model:
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -57,6 +58,9 @@ class ModelProfile:
     # Real profiles bring a full validated pipeline (scoring_wiring.LuarPipeline).
     # Called as pipeline(corpus_a, quality_a, corpus_b, quality_b, declared_register=...).
     pipeline: Callable[..., ComparisonReport] | None = None
+    profile_sha256: str | None = None
+    """T05: SHA-256 of the profile artifact (the bundle file, which holds the comparator,
+    calibrators, thresholds and gates). None = no artifact (the code-defined mock)."""
 
 
 def default_profiles() -> dict[str, ModelProfile]:
@@ -77,6 +81,7 @@ def default_profiles() -> dict[str, ModelProfile]:
             ),
             scorer=pipe.scorer,
             pipeline=pipe,
+            profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         )
     return profiles
 
@@ -112,10 +117,14 @@ def compare(
     quality_b: QualityReport,
     *,
     declared_register: str | None = None,
+    genre_confirmed: bool = False,
 ) -> ComparisonReport:
+    """`genre_confirmed` (T03): the examiner confirmed `declared_register` after the automatic
+    check challenged it. Passed on only when set, so pipelines without it keep working."""
     if profile.pipeline is not None:
+        extra = {"genre_confirmed": True} if genre_confirmed else {}
         return profile.pipeline(
-            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register
+            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register, **extra
         )
     versions = {"scorer": profile.model_version, "parser": PARSER_VERSION}
     if not (quality_a.sufficient and quality_b.sufficient):

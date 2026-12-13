@@ -1,0 +1,41 @@
+{
+ "counts": {
+  "known_sides": 20,
+  "pairs_scored": 51,
+  "reference_messages": 38700,
+  "reference_sentences": 52157,
+  "reference_train_authors": 774,
+  "val_messages_masked": 46192
+ },
+ "score_semantics": "uncalibrated lambdaG (log10 grammar-model likelihood ratio sum)",
+ "software": {
+  "lambdag": "0.2.0 (PyPI wheel sha256 a42988ec5a30860c5f4edfc4556d12cb83710657142ab93d526bd19ad0d1465f; code read before use)",
+  "lambdag_file": "/Users/samduffy/.cache/uv/archive-v0/emlc0qesGVtDd8q7/lib/python3.11/site-packages/lambdag/__init__.py",
+  "posnoise": "github.com/Halvani/POSNoise @4b0d982272dc3d521f90cf86397553f42c7b207f; pattern list En v2.1 sha256 fcdc7babf5ad8c3ac4f8942cd6b63829f1a57afb17a84b75874021ef11293934; algorithm re-implemented in this script (core.py read)",
+  "spacy": "3.8.7",
+  "spacy_model": "en_core_web_sm 3.8.0 (wheel sha256 1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85)"
+ },
+ "spec": {
+  "known_sizes": [
+   10,
+   25
+  ],
+  "max_groups": 20,
+  "order": 10,
+  "pair_manifest_hash": "f54d1e2981ab54dcfe5963473bbcf3cccff1d497601190c868a6849a80bfd71f",
+  "population": "ubuntu",
+  "r": 30,
+  "ref_per_author": 50,
+  "seed": 13,
+  "val_predictions_sha256": "3619f92a16b4434dfbe28383cda6b778d2647c105a068b9c4054c7e8dfa5a255",
+  "val_run": "w5_ubuntu_big_val-ce3e9099-f54d1e29"
+ },
+ "timing": {
+  "group_seconds_p50": 1.0837028959067538,
+  "group_seconds_p95": 14.822225163970142,
+  "lambdag_wall_seconds": 33.71987258293666,
+  "posnoise_messages_this_call": 84892,
+  "posnoise_seconds_this_call": 159.13468258385547,
+  "workers": 2
+ }
+}

@@ -19,10 +19,16 @@ import {
   STUDIES,
   studyOf,
 } from "@/lib/researchCatalog";
+import { FINDINGS } from "@/lib/researchFindings";
+import { Finding } from "./Finding";
 import { Card, Loading, Num, Source } from "./ui";
 import styles from "./workbench.module.css";
 
-type Loaded = { runs: ResearchRun[]; comparisons: ResearchComparison[] };
+type Loaded = {
+  runs: ResearchRun[];
+  comparisons: ResearchComparison[];
+  analyses: string[];
+};
 
 const uniq = (xs: (string | null | undefined)[]) =>
   [...new Set(xs.filter((x): x is string => typeof x === "string"))].sort();
@@ -39,10 +45,19 @@ export function Workbench() {
 
   useEffect(() => {
     let live = true;
-    Promise.all([research.listRuns(), research.listComparisons()])
+    Promise.all([
+      research.listRuns(),
+      research.listComparisons(),
+      research.listAnalyses(),
+    ])
       .then(
-        ([r, c]) =>
-          live && setData({ runs: r.runs, comparisons: c.comparisons }),
+        ([r, c, a]) =>
+          live &&
+          setData({
+            runs: r.runs,
+            comparisons: c.comparisons,
+            analyses: a.analyses.map((x) => x.analysis_id),
+          }),
       )
       .catch(
         (e: unknown) =>
@@ -81,7 +96,9 @@ export function Workbench() {
     );
 
   const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)));
+    setPicked((p) =>
+      p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2),
+    );
 
   return (
     <>
@@ -102,7 +119,11 @@ export function Workbench() {
                 const n = data.runs.filter(
                   (r) => studyOf(r.run_id)?.code === st.code,
                 ).length;
-                if (!n) return null;
+                const nA = data.analyses.filter(
+                  (id) => studyOf(id)?.code === st.code,
+                ).length;
+                if (!n && !nA) return null;
+                const found = FINDINGS[st.code];
                 return (
                   <li key={st.code} className={styles.study}>
                     <div className={styles.studyHead}>
@@ -111,19 +132,26 @@ export function Workbench() {
                     </div>
                     <p>{st.question}</p>
                     <p className={styles.why}>{st.why}</p>
+                    {found && <Finding finding={found} />}
                     <div className={styles.studyFoot}>
-                      <button
-                        type="button"
-                        className={styles.linkBtn}
-                        onClick={() => {
-                          setStudy(st.code);
-                          document
-                            .getElementById("registry-h")
-                            ?.scrollIntoView({ behavior: "smooth" });
-                        }}
-                      >
-                        {n} {n === 1 ? "run" : "runs"}
-                      </button>
+                      {n > 0 ? (
+                        <button
+                          type="button"
+                          className={styles.linkBtn}
+                          onClick={() => {
+                            setStudy(st.code);
+                            document
+                              .getElementById("registry-h")
+                              ?.scrollIntoView({ behavior: "smooth" });
+                          }}
+                        >
+                          {n} {n === 1 ? "run" : "runs"}
+                        </button>
+                      ) : (
+                        <span className={styles.analysisCount}>
+                          {nA} {nA === 1 ? "analysis" : "analyses"}
+                        </span>
+                      )}
                       <code title="Write-up in the repository">{st.note}</code>
                     </div>
                   </li>
@@ -219,7 +247,9 @@ export function Workbench() {
             disabled={picked.length !== 2}
             onClick={() => {
               const [a = "", b = ""] = picked;
-              router.push(`/research/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`);
+              router.push(
+                `/research/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+              );
             }}
           >
             Compare the two ticked runs

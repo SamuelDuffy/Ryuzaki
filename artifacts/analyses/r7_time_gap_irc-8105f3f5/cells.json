@@ -1,0 +1,322 @@
+{
+ "cells": [
+  {
+   "axis": "time_gap",
+   "cell": "B0 <7d",
+   "cllr": 0.3851254799638505,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.20450094260578136,
+     "ci_upper": 0.4263523391812865,
+     "denominator": 189,
+     "numerator": 59,
+     "value": 0.31216931216931215
+    },
+    "inconsistent": {
+     "ci_lower": 0.5568139834303627,
+     "ci_upper": 0.7888976083707026,
+     "denominator": 189,
+     "numerator": 128,
+     "value": 0.6772486772486772
+    },
+    "n_authors": 190,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.046952658358528125,
+     "denominator": 189,
+     "numerator": 2,
+     "value": 0.010582010582010581
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 380,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3036649214659686,
+     "ci_upper": 0.4451570680628271,
+     "denominator": 191,
+     "numerator": 71,
+     "value": 0.3717277486910995
+    },
+    "inconsistent": {
+     "ci_lower": 0.005235602094240838,
+     "ci_upper": 0.041884816753926704,
+     "denominator": 191,
+     "numerator": 4,
+     "value": 0.020942408376963352
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.5340314136125655,
+     "ci_upper": 0.680628272251309,
+     "denominator": 191,
+     "numerator": 116,
+     "value": 0.6073298429319371
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B1 7-30d",
+   "cllr": 0.3820151524705473,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.22577626358461275,
+     "ci_upper": 0.4573074733272272,
+     "denominator": 191,
+     "numerator": 64,
+     "value": 0.33507853403141363
+    },
+    "inconsistent": {
+     "ci_lower": 0.5171744224974892,
+     "ci_upper": 0.7571195504395903,
+     "denominator": 191,
+     "numerator": 123,
+     "value": 0.643979057591623
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06418846654140771,
+     "denominator": 191,
+     "numerator": 4,
+     "value": 0.020942408376963352
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 382,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.28272251308900526,
+     "ci_upper": 0.42408376963350786,
+     "denominator": 191,
+     "numerator": 67,
+     "value": 0.3507853403141361
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03664921465968586,
+     "denominator": 191,
+     "numerator": 3,
+     "value": 0.015706806282722512
+    },
+    "n_authors": 191,
+    "n_pairs": 191,
+    "supports": {
+     "ci_lower": 0.5654450261780105,
+     "ci_upper": 0.6964659685863873,
+     "denominator": 191,
+     "numerator": 121,
+     "value": 0.6335078534031413
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B2 1-6mo",
+   "cllr": 0.39515757020697084,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.17422768100163313,
+     "ci_upper": 0.37553230409014415,
+     "denominator": 189,
+     "numerator": 51,
+     "value": 0.2698412698412698
+    },
+    "inconsistent": {
+     "ci_lower": 0.6211898395721925,
+     "ci_upper": 0.8199132009159167,
+     "denominator": 189,
+     "numerator": 137,
+     "value": 0.7248677248677249
+    },
+    "n_authors": 190,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03158312447786132,
+     "denominator": 189,
+     "numerator": 1,
+     "value": 0.005291005291005291
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 378,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.31746031746031744,
+     "ci_upper": 0.4656084656084656,
+     "denominator": 189,
+     "numerator": 74,
+     "value": 0.3915343915343915
+    },
+    "inconsistent": {
+     "ci_lower": 0.010582010582010581,
+     "ci_upper": 0.06349206349206349,
+     "denominator": 189,
+     "numerator": 7,
+     "value": 0.037037037037037035
+    },
+    "n_authors": 189,
+    "n_pairs": 189,
+    "supports": {
+     "ci_lower": 0.5026455026455027,
+     "ci_upper": 0.6455026455026455,
+     "denominator": 189,
+     "numerator": 108,
+     "value": 0.5714285714285714
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B3 6-18mo",
+   "cllr": 0.4053181448176495,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14997340425531916,
+     "ci_upper": 0.4047655565293602,
+     "denominator": 172,
+     "numerator": 46,
+     "value": 0.26744186046511625
+    },
+    "inconsistent": {
+     "ci_lower": 0.572901926100629,
+     "ci_upper": 0.8250453910614525,
+     "denominator": 172,
+     "numerator": 122,
+     "value": 0.7093023255813954
+    },
+    "n_authors": 178,
+    "n_pairs": 172,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07693548387096774,
+     "denominator": 172,
+     "numerator": 4,
+     "value": 0.023255813953488372
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 344,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.36627906976744184,
+     "ci_upper": 0.5174418604651163,
+     "denominator": 172,
+     "numerator": 76,
+     "value": 0.4418604651162791
+    },
+    "inconsistent": {
+     "ci_lower": 0.011627906976744186,
+     "ci_upper": 0.06976744186046512,
+     "denominator": 172,
+     "numerator": 7,
+     "value": 0.040697674418604654
+    },
+    "n_authors": 172,
+    "n_pairs": 172,
+    "supports": {
+     "ci_lower": 0.4418604651162791,
+     "ci_upper": 0.5930232558139535,
+     "denominator": 172,
+     "numerator": 89,
+     "value": 0.5174418604651163
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B4 >18mo",
+   "cllr": 0.5950731195751591,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.19204332229580576,
+     "ci_upper": 0.4471003016591252,
+     "denominator": 140,
+     "numerator": 44,
+     "value": 0.3142857142857143
+    },
+    "inconsistent": {
+     "ci_lower": 0.5471112556929083,
+     "ci_upper": 0.8015926640926642,
+     "denominator": 140,
+     "numerator": 95,
+     "value": 0.6785714285714286
+    },
+    "n_authors": 157,
+    "n_pairs": 140,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.038715961457896936,
+     "denominator": 140,
+     "numerator": 1,
+     "value": 0.007142857142857143
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 280,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.4357142857142857,
+     "ci_upper": 0.6,
+     "denominator": 140,
+     "numerator": 72,
+     "value": 0.5142857142857142
+    },
+    "inconsistent": {
+     "ci_lower": 0.05,
+     "ci_upper": 0.14285714285714285,
+     "denominator": 140,
+     "numerator": 13,
+     "value": 0.09285714285714286
+    },
+    "n_authors": 140,
+    "n_pairs": 140,
+    "supports": {
+     "ci_lower": 0.30714285714285716,
+     "ci_upper": 0.4785714285714286,
+     "denominator": 140,
+     "numerator": 55,
+     "value": 0.39285714285714285
+    }
+   },
+   "source": "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned",
+   "status": "not validated",
+   "supports_validated": true
+  }
+ ],
+ "known_messages": 25,
+ "median_gap_days_same_author": {
+  "B0 <7d": 0.9555555555555556,
+  "B1 7-30d": 15.543055555555556,
+  "B2 1-6mo": 78.54861111111111,
+  "B3 6-18mo": 283.85868055555557,
+  "B4 >18mo": 700.5916666666667
+ },
+ "n_eval_half_nicks_with_timestamps": 191,
+ "plan": "docs/notes/R7-plan.md",
+ "profile": "profile-luar-1668bbdc.pkl",
+ "questioned_messages": 10,
+ "seed": 21
+}

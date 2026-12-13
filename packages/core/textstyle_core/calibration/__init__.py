@@ -20,9 +20,13 @@ from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyp
 
 Method = Literal["platt", "isotonic"]
 _LN10 = math.log(10.0)
-# Isotonic posteriors of exactly 0/1 would give infinite LRs. Clip so |log10 LR| stays finite
-# and modest: an empirical calibrator cannot support more than ~1/n evidence anyway.
+# Isotonic posteriors of exactly 0/1 would give infinite LRs, so the ISOTONIC branch clips them
+# to keep log10 LR finite. This is a numerical guard only: it does not bound the LR by what the
+# data support, and the Platt branch (every deployed route) is never clipped. The data-supported
+# range is `elub` below, which is reported next to the LR and never applied to its value (R1).
 _EPS_FLOOR = 1e-4
+ELUB_STEP = 0.01
+ELUB_MAX_LOG10 = 12.0
 
 
 @dataclass
@@ -106,4 +110,64 @@ def cllr_min(scores: npt.ArrayLike, labels: npt.ArrayLike) -> float:
     return cllr(cal.log10_lr(scores), labels)
 
 
-__all__ = ["Method", "ScoreCalibrator", "cllr", "cllr_min"]
+def cllr_min_exact(scores: npt.ArrayLike, labels: npt.ArrayLike) -> float:
+    """Cllr after the optimal monotone (PAV) map on the same data, without an eps clip.
+
+    Discrimination-only cost; Cllr - Cllr_min_exact is the calibration loss (Cllr_cal). A PAV
+    block holding a same-author pair has posterior > 0 and one holding a different-author pair
+    has posterior < 1, so every cost term is finite. Ties are pooled by IsotonicRegression.
+    """
+    s = np.asarray(scores, dtype=np.float64)
+    y = np.asarray(labels).astype(int)
+    ns, nd = int(y.sum()), int((1 - y).sum())
+    if ns == 0 or nd == 0:
+        raise ValueError("Cllr_min needs both classes")
+    iso = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip").fit(s, y)
+    p = np.asarray(iso.predict(s), dtype=np.float64)
+    ps, pd_ = p[y == 1], p[y == 0]
+    c_same = float(np.mean(np.log2(1.0 + (1.0 - ps) / ps * (ns / nd))))
+    c_diff = float(np.mean(np.log2(1.0 + pd_ / (1.0 - pd_) * (nd / ns))))
+    return 0.5 * (c_same + c_diff)
+
+
+def elub(
+    log10_lrs: npt.ArrayLike, labels: npt.ArrayLike, *, add_misleading: int = 1
+) -> tuple[float, float]:
+    """(lower, upper) log10 LR bounds that these validation LRs empirically support.
+
+    ELUB (Vergeer, Bolck, Peschier, Berger & Hendrikse 2016, Science & Justice 56:482-491).
+    At a threshold t > 1 (prior odds 1/t) a system beats the neutral system (LR = 1 always) iff
+    P(LR > t | Hs) > t * P(LR > t | Hd); at t < 1 iff P(LR <= t | Hs) < t * P(LR <= t | Hd). One
+    misleading dummy is added per class, so the bounds are finite and shrink with less data.
+    The upper bound is the last grid point (step 0.01 log10) before the condition first fails,
+    scanning up from 0; the lower bound mirrors it. Pairs are counted, not authors, so with
+    several pairs per author the bounds are if anything too generous.
+    """
+    llr = np.asarray(log10_lrs, dtype=np.float64)
+    y = np.asarray(labels).astype(bool)
+    same, diff = llr[y], llr[~y]
+    if same.size == 0 or diff.size == 0:
+        raise ValueError("ELUB needs both classes")
+    ns, nd = same.size + add_misleading, diff.size + add_misleading
+    grid = np.arange(0.0, ELUB_MAX_LOG10 + ELUB_STEP / 2, ELUB_STEP)
+    # upper: the dummy Hd comparison lies above every t, so it adds to the Hd count only
+    p_s_up = (same[None, :] > grid[:, None]).sum(1) / ns
+    p_d_up = ((diff[None, :] > grid[:, None]).sum(1) + add_misleading) / nd
+    upper = _last_ok(grid, p_s_up > (10.0**grid) * p_d_up)
+    # lower: t = 10^-g; the dummy Hs comparison lies below every t
+    t = -grid
+    p_s_lo = ((same[None, :] <= t[:, None]).sum(1) + add_misleading) / ns
+    p_d_lo = (diff[None, :] <= t[:, None]).sum(1) / nd
+    lower = -_last_ok(grid, p_s_lo < (10.0**t) * p_d_lo)
+    return float(lower) + 0.0, float(upper)
+
+
+def _last_ok(grid: npt.NDArray[np.float64], ok: npt.NDArray[np.bool_]) -> float:
+    """Grid value just before the first failure (0 when it fails at once)."""
+    if ok.all():
+        return float(grid[-1])
+    first_fail = int(np.argmin(ok))
+    return float(grid[first_fail - 1]) if first_fail > 0 else 0.0
+
+
+__all__ = ["Method", "ScoreCalibrator", "cllr", "cllr_min", "cllr_min_exact", "elub"]

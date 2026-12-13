@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
-const API = "http://localhost:8000";
+import { LIVE_API as API } from "./liveApi";
 const CORS = { "Access-Control-Allow-Origin": `http://127.0.0.1:${process.env.E2E_PORT ?? 3107}` };
 const ARTIFACTS = join(__dirname, "..", "..", "..", "artifacts");
 
@@ -70,6 +70,7 @@ async function stub(page: Page) {
         warnings: bad.map((c) => `${c.field} differs: the runs did not score the same pairs`),
       });
     }
+    if (path === "/v1/research/analyses") return json(route, 200, { root: "artifacts/analyses", analyses: [] });
     if (path.startsWith("/v1/research/score-histograms/"))
       return json(route, 200, {
         run_id: NEURAL,
