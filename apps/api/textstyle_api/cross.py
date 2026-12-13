@@ -49,6 +49,7 @@ from .log_redaction import SafeStr
 from .parsing import refine_format
 from .routes import _SUFFIXES, Svc, _parse
 from .scoring import ModelProfile, compare
+from .specs import new_screening, with_pair_refs
 from .transport import (
     CROSS_MAX_PAIRS,
     ChatFormat,
@@ -291,6 +292,10 @@ async def cross_compare(
         {"reused": cache.hits - before[0], "computed": cache.misses - before[1]} if cache else None
     )
     tally = Counter(p.decision for p in pairs)
+    # T02: keep what was screened, so a pair can be specified from it (opaque pair_ref).
+    names = ([s[0] for s in use_q], [s[0] for s in use_k])
+    screening = new_screening(store, case, body, profile, names, len(pairs))
+    pairs = with_pair_refs(screening, pairs)
     try:
         store.record(
             case_id,
@@ -305,7 +310,9 @@ async def cross_compare(
             model_profile=profile.model_profile,
             model_version=profile.model_version,
             declared_register=body.writing_register,
+            screening_id=screening["screening_id"],
         )
+        store.add_screening(case_id, screening)
     except OSError:
         raise _audit_failed() from None
     log.info(
@@ -316,5 +323,10 @@ async def cross_compare(
         int(elapsed),
     )
     return CrossCompareResponse(
-        **base, planned_only=False, pairs=pairs, elapsed_ms=elapsed, encoder_cache=cache_stats
+        **base,
+        planned_only=False,
+        pairs=pairs,
+        elapsed_ms=elapsed,
+        encoder_cache=cache_stats,
+        screening_id=screening["screening_id"],
     )

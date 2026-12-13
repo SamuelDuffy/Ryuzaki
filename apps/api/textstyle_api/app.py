@@ -37,6 +37,7 @@ from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
 from .settings import Clock, Settings, utc_now
+from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 
 API_VERSION = "0.1.0"
 log = logging.getLogger("textstyle_api.access")

@@ -41,6 +41,12 @@ export type CrossCompareRequest = Schemas["CrossCompareRequest"];
 export type CrossCompareResponse = Schemas["CrossCompareResponse"];
 export type CrossPair = Schemas["CrossPair"];
 export type CrossAccount = Schemas["CrossAccount"];
+/** T02: an immutable comparison specification kept with a case, and whether it can run now. */
+export type ComparisonSpec = Schemas["ComparisonSpec"];
+export type ComparisonSpecResponse = Schemas["ComparisonSpecResponse"];
+export type ComparisonSpecCreateRequest = Schemas["ComparisonSpecCreateRequest"];
+export type SpecSource = Schemas["SpecSource"];
+export type SpecProblem = Schemas["SpecProblem"];
 export type CaseCreateRequest = Schemas["CaseCreateRequest"];
 export type CaseUpdateRequest = Schemas["CaseUpdateRequest"];
 /** One audit-trail event of a saved case (ids, hashes, counts and times only). */

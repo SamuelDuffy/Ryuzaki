@@ -20,6 +20,7 @@ from textstyle_api import cross, scoring
 from textstyle_api.audit import AuditLog, sha256_hex
 from textstyle_api.embed_cache import CachingEncoder
 from textstyle_api.parsing import prepare_side
+from textstyle_api.scoring import MOCK_PROFILE, ModelProfile, _mock_profiles, compare
 from textstyle_api.settings import Settings
 from textstyle_core.encoders.mock import MockEncoder
 from textstyle_core.ingest import ParseResult
@@ -358,3 +359,277 @@ def test_prepared_sides_match_single_comparison_preparation(
                 quality_config=cfg,
             )
             assert (kc, kq) == ref_k and (qc, qq) == ref_q
+
+
+# ---- T02: immutable comparison specifications, Cross-compare -> Bench ----------------------
+
+MAPPED = "sender,body\n" + "".join(
+    f"{name},{words} {i}\n"
+    for name, words in (
+        ("Near Synth", f"tide nets harbour gulls {MARK}"),
+        ("Far Synth", "spreadsheet quarterly invoice ledger"),
+    )
+    for i in range(30)
+)
+MAPPING = {"speaker": "sender", "text": "body"}
+
+
+@pytest.fixture
+def calls() -> list[tuple[Any, ...]]:
+    return []
+
+
+@pytest.fixture
+def sc(
+    make_client: Callable[..., TestClient],
+    tmp_path: Path,
+    audit: AuditLog,
+    calls: list[tuple[Any, ...]],
+) -> TestClient:
+    """A 'real' profile whose pipeline records exactly what it scores (then answers like the
+    mock): the messages of each side and the declared genre."""
+    mock = _mock_profiles()[MOCK_PROFILE]
+
+    def pipe(ca: Any, qa: Any, cb: Any, qb: Any, *, declared_register: str | None = None) -> Any:
+        calls.append(
+            (
+                tuple(m.text for m in ca.messages),
+                tuple(m.text for m in cb.messages),
+                declared_register,
+            )
+        )
+        return compare(mock, ca, qa, cb, qb)
+
+    real = ModelProfile("real", "rec-1", False, "synthetic", mock.scorer, pipeline=pipe)
+    return make_client(
+        settings=Settings(cases_dir=tmp_path / "store"), audit=audit, profiles={"real": real}
+    )
+
+
+def _spec_case(c: TestClient) -> str:
+    r = c.post("/v1/cases", json={"name": "spec"})
+    cid: str = r.json()["case_id"]
+    r = c.post(
+        f"/v1/cases/{cid}/files",
+        files={"file": ("E1.txt", QUESTIONED.encode(), "text/plain")},
+        data={"file_id": "E1"},
+    )
+    assert r.status_code == 201, r.text
+    r = c.post(
+        f"/v1/cases/{cid}/files",
+        files={"file": ("crew.csv", MAPPED.encode(), "text/csv")},
+        data={"file_id": "E2", "mapping": json.dumps(MAPPING), "mapping_source": "examiner"},
+    )
+    assert r.status_code == 201, r.text
+    return cid
+
+
+def _screen(c: TestClient, cid: str) -> Any:
+    r = _run(
+        c,
+        cid,
+        questioned_file_id="E1",
+        account="Anon Synth",
+        candidates_file_id="E2",
+        model_profile="real",
+        writing_register="email_technical",
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _near(out: Any) -> Any:
+    return next(p for p in out["pairs"] if p["candidate"] == "Near Synth")
+
+
+def _specify(c: TestClient, cid: str, ref: str) -> Any:
+    r = c.post(f"/v1/cases/{cid}/specs", json={"screening_pair": ref})
+    assert r.status_code == 201, r.text
+    return r.json()["spec"]
+
+
+def test_spec_scores_the_screened_pair_with_the_same_inputs(
+    sc: TestClient, calls: list[tuple[Any, ...]]
+) -> None:
+    """Declared non-default genre and a mapped file: the Bench run from the spec scores exactly
+    what Cross-compare scored for that pair, with the same model."""
+    cid = _spec_case(sc)
+    n0 = len(calls)
+    out = _screen(sc, cid)
+    near = _near(out)
+    ref = near["pair_ref"]
+    assert out["screening_id"] and ref.startswith(out["screening_id"] + ".")
+    assert "Synth" not in ref
+    by_candidate = {c[0][0].split()[0]: c for c in calls[n0:]}
+    screened = by_candidate["tide"]
+    assert screened[2] == "email_technical"
+
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": ref})
+    assert r.status_code == 201, r.text
+    body = r.json()
+    spec = body["spec"]
+    assert body["check"] == {"status": "ready", "problems": []}
+    assert spec["questioned"]["file_id"] == "E1"
+    assert spec["questioned"]["account"] == "Anon Synth"
+    assert [k["account"] for k in spec["known"]] == ["Near Synth"]
+    assert spec["known"][0]["format"] == "mapped"
+    assert spec["known"][0]["mapping"]["speaker"] == "sender"
+    assert spec["known"][0]["sha256"] == sha256_hex(MAPPED)
+    assert spec["declared_register"] == "email_technical"
+    assert (spec["model_profile"], spec["model_version"]) == ("real", "rec-1")
+    assert spec["screening"]["screening_id"] == out["screening_id"]
+    assert spec["screening"]["n_pairs"] == 2
+    assert spec["selection"]["known_side"] == "single_account"
+    assert spec["spec_id"] == spec["spec_sha256"][:32]
+
+    # Specifying the same pair again gives the same (immutable) spec.
+    assert _specify(sc, cid, ref) == spec
+
+    n = len(calls)
+    r = sc.post(
+        f"/v1/cases/{cid}/specs/{spec['spec_id']}/comparisons",
+        json={"confirmed_spec_sha256": spec["spec_sha256"]},
+    )
+    assert r.status_code == 201, r.text
+    assert calls[n:] == [screened]
+    rep = sc.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()
+    ev = rep["evidence"]
+    assert ev["spec_id"] == spec["spec_id"] and ev["spec_sha256"] == spec["spec_sha256"]
+    assert ev["screening_id"] == out["screening_id"]
+    assert ev["declared_register"] == "email_technical"
+    assert ev["file_a"]["mapping"]["text"] == "body" and ev["file_a"]["speaker"] == "Near Synth"
+    assert ev["file_b"]["speaker"] == "Anon Synth"
+    case = sc.get(f"/v1/cases/{cid}").json()
+    assert case["comparisons"][-1]["spec_id"] == spec["spec_id"]
+
+
+def test_spec_needs_confirmation_of_its_hash(sc: TestClient, calls: list[tuple[Any, ...]]) -> None:
+    cid = _spec_case(sc)
+    spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
+    n = len(calls)
+    r = sc.post(
+        f"/v1/cases/{cid}/specs/{spec['spec_id']}/comparisons",
+        json={"confirmed_spec_sha256": "0" * 64},
+    )
+    assert r.status_code == 409 and r.json()["code"] == "spec_not_confirmed"
+    assert len(calls) == n
+
+
+def test_edit_makes_a_new_spec_that_keeps_the_screening_origin(sc: TestClient) -> None:
+    cid = _spec_case(sc)
+    out = _screen(sc, cid)
+    old = _specify(sc, cid, _near(out)["pair_ref"])
+    r = sc.post(
+        f"/v1/cases/{cid}/specs",
+        json={
+            "questioned": {"file_id": "E1", "account": "Anon Synth"},
+            "known": [
+                {"file_id": "E2", "account": "Near Synth"},
+                {"file_id": "E2", "account": "Far Synth"},
+            ],
+            "declared_register": old["declared_register"],
+            "model_profile": old["model_profile"],
+            "supersedes": old["spec_id"],
+        },
+    )
+    assert r.status_code == 201, r.text
+    new = r.json()["spec"]
+    assert new["spec_id"] != old["spec_id"] and new["supersedes"] == old["spec_id"]
+    assert new["screening"] == old["screening"]
+    assert new["selection"]["known_side"] == "pooled_union_dedup"
+    # The old spec is unchanged.
+    assert sc.get(f"/v1/cases/{cid}/specs/{old['spec_id']}").json()["spec"] == old
+    # An account cannot be on both sides.
+    r = sc.post(
+        f"/v1/cases/{cid}/specs",
+        json={
+            "questioned": {"file_id": "E1", "account": "Anon Synth"},
+            "known": [{"file_id": "E1", "account": "Anon Synth"}],
+            "model_profile": "real",
+        },
+    )
+    assert r.status_code == 422 and r.json()["code"] == "same_account"
+    # screening_pair takes no other fields: they come from the screen.
+    r = sc.post(
+        f"/v1/cases/{cid}/specs",
+        json={"screening_pair": _near(out)["pair_ref"], "model_profile": "mock"},
+    )
+    assert r.status_code == 400
+
+
+def test_missing_or_changed_evidence_blocks_rerun_with_a_reason(
+    sc: TestClient, calls: list[tuple[Any, ...]]
+) -> None:
+    cid = _spec_case(sc)
+    out = _screen(sc, cid)
+    spec = _specify(sc, cid, _near(out)["pair_ref"])
+    url = f"/v1/cases/{cid}/specs/{spec['spec_id']}"
+    confirm = {"confirmed_spec_sha256": spec["spec_sha256"]}
+
+    assert sc.delete(f"/v1/cases/{cid}/files/E2").status_code == 204
+    check = sc.get(url).json()["check"]
+    assert check["status"] == "blocked"
+    assert [(p["code"], p["file_id"]) for p in check["problems"]] == [("evidence_missing", "E2")]
+    n = len(calls)
+    r = sc.post(f"{url}/comparisons", json=confirm)
+    assert r.status_code == 409 and r.json()["code"] == "spec_blocked"
+    assert "evidence_missing (E2)" in r.json()["message"]
+    assert len(calls) == n
+
+    # Re-added under the same exhibit label with other content: changed, never silently used.
+    r = sc.post(
+        f"/v1/cases/{cid}/files",
+        files={"file": ("crew.csv", MAPPED.replace("ledger", "ledgers").encode(), "text/csv")},
+        data={"file_id": "E2", "mapping": json.dumps(MAPPING)},
+    )
+    assert r.status_code == 201, r.text
+    check = sc.get(url).json()["check"]
+    assert [p["code"] for p in check["problems"]] == ["evidence_changed"]
+    assert sc.post(f"{url}/comparisons", json=confirm).status_code == 409
+    assert len(calls) == n
+    # A pair from the old screen can no longer be specified either.
+    far = next(p for p in out["pairs"] if p["candidate"] == "Far Synth")
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": far["pair_ref"]})
+    assert r.status_code == 409 and r.json()["code"] == "screening_stale"
+    assert MARK not in r.text and "Synth" not in r.text
+
+
+def test_inaccessible_evidence_and_unloaded_profile_block_rerun(sc: TestClient) -> None:
+    cid = _spec_case(sc)
+    spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
+    url = f"/v1/cases/{cid}/specs/{spec['spec_id']}"
+    svc = sc.app.state.services  # type: ignore[attr-defined]
+    (svc.settings.cases_dir / cid / "files" / "E1.bin").unlink()
+    svc.profiles.pop("real")
+    problems = sc.get(url).json()["check"]["problems"]
+    assert [(p["code"], p["file_id"]) for p in problems] == [
+        ("evidence_inaccessible", "E1"),
+        ("profile_unavailable", None),
+    ]
+
+
+def test_unknown_spec_and_pair(sc: TestClient) -> None:
+    cid = _spec_case(sc)
+    assert sc.get(f"/v1/cases/{cid}/specs/{'a' * 32}").status_code == 404
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": f"{'b' * 32}.0.0"})
+    assert r.status_code == 404 and r.json()["code"] == "screening_not_found"
+    out = _screen(sc, cid)
+    r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": f"{out['screening_id']}.0.9"})
+    assert r.status_code == 422 and r.json()["code"] == "unknown_pair"
+
+
+def test_spec_audit_has_ids_and_hashes_only(sc: TestClient, audit: AuditLog) -> None:
+    cid = _spec_case(sc)
+    spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
+    sc.post(
+        f"/v1/cases/{cid}/specs/{spec['spec_id']}/comparisons",
+        json={"confirmed_spec_sha256": spec["spec_sha256"]},
+    )
+    [made] = [e for e in audit.entries() if e["event"] == "comparison_specified"]
+    assert made["spec_id"] == spec["spec_id"] and made["screening_id"]
+    created = [e for e in audit.entries() if e["event"] == "comparison_created"][-1]
+    assert created["spec_sha256"] == spec["spec_sha256"]
+    dumped = json.dumps(audit.entries())
+    assert MARK not in dumped and "Synth" not in dumped
+    history = sc.get(f"/v1/cases/{cid}/history").json()["events"]
+    assert any(e["event"] == "comparison_specified" and e["spec_id"] for e in history)

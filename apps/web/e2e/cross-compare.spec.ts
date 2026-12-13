@@ -260,3 +260,13 @@ test("ranked list shows 12, then all on request", async ({ page }) => {
   await expect(rows).toHaveCount(14);
 });
 
+test("T02: a screened pair goes to the bench as an opaque reference, never by name", async ({ page }) => {
+  const ref = `${"5".repeat(32)}.0.1`;
+  await mockApi(page, { pairs: [{ ...pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair_ref: ref } as Pair] });
+  await page.goto("/search");
+  await page.getByRole("button", { name: "Run" }).click();
+  const href = await page.locator("ol li").first().getByRole("link", { name: "Bench" }).getAttribute("href");
+  expect(href).toBe(`/?case=${CASE_ID}&pair=${encodeURIComponent(ref)}`);
+  expect(href).not.toContain("Cand");
+});
+

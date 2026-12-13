@@ -181,6 +181,8 @@ export function describeEvent(e: CaseEvent): string {
       return `Printable report opened${job(e)}`;
     case "comparison_deleted":
       return `Comparison report deleted${job(e)}`;
+    case "comparison_specified":
+      return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
     default:
       return "Recorded event";
   }

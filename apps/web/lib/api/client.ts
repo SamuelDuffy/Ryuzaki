@@ -13,6 +13,8 @@ import type {
   CaseSummary,
   CaseUpdateRequest,
   ComparisonInput,
+  ComparisonSpecCreateRequest,
+  ComparisonSpecResponse,
   ErrorResponse,
   JobState,
   JobStatus,
@@ -268,6 +270,24 @@ export const api = {
 
   crossCompare(caseId: string, input: CrossCompareRequest): Promise<CrossCompareResponse> {
     return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/cross-compare`, input);
+  },
+
+  /** T02: pin a comparison specification (from a Cross-compare pair, or an edited pair). */
+  createSpec(caseId: string, input: ComparisonSpecCreateRequest): Promise<ComparisonSpecResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/specs`, input);
+  },
+
+  getSpec(caseId: string, specId: string): Promise<ComparisonSpecResponse> {
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/specs/${encodeURIComponent(specId)}`);
+  },
+
+  /** Score a confirmed specification from the case's own files (refused if anything changed). */
+  runSpec(caseId: string, specId: string, confirmedSha256: string): Promise<JobStatus> {
+    return request(
+      "POST",
+      `/v1/cases/${encodeURIComponent(caseId)}/specs/${encodeURIComponent(specId)}/comparisons`,
+      { confirmed_spec_sha256: confirmedSha256 },
+    );
   },
 
   addCaseFile(caseId: string, file: File, fileId?: string): Promise<CaseFileOut> {

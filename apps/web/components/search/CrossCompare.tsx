@@ -130,8 +130,11 @@ export function CrossCompare() {
     }
   };
 
+  // T02: the bench gets an opaque reference to the screened pair and pins a specification from
+  // what the service actually screened (files, mappings, genre, model). Without one (an older
+  // service), the legacy preselection by exhibit and account.
   const bench = (p: CrossPair) =>
-    `/?case=${caseId}&q=${encodeURIComponent(`${result?.q}:${p.questioned}`)}&k=${encodeURIComponent(`${result?.k}:${p.candidate}`)}`;
+    p.pair_ref ? `/?case=${caseId}&pair=${encodeURIComponent(p.pair_ref)}` : `/?case=${caseId}&q=${encodeURIComponent(`${result?.q}:${p.questioned}`)}&k=${encodeURIComponent(`${result?.k}:${p.candidate}`)}`;
 
   return (
     <div className={s.root}>

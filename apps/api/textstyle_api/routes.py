@@ -667,19 +667,83 @@ async def create_comparison(
         [(sha_b, speaker_b)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_b],
         pooled=bool(pooled_a or pooled_b),
     )
+    job = run_comparison(
+        svc,
+        sid,
+        cases,
+        profile,
+        (
+            SideIn(data_a, fmt_a, parsed_a, speaker_a, fm_a, mapping_source_a),
+            SideIn(data_b, fmt_b, parsed_b, speaker_b, fm_b, mapping_source_b),
+        ),
+        (pooled_a, pooled_b),
+        RunOptions(
+            writing_register=writing_register,
+            case_reference=case_reference,
+            examiner=examiner,
+            case_id=case_id,
+            known_file_id=known_file_id,
+            questioned_file_id=questioned_file_id,
+            shown_ids=shown_ids,
+            phrasing=phrasing,
+        ),
+    )
+    response.headers["Location"] = f"/v1/comparisons/{job.job_id}"
+    return _status(job)
+
+
+@dataclass(frozen=True)
+class SideIn:
+    """One side's own account: the file's bytes, format, parse and the exact speaker."""
+
+    data: bytes
+    fmt: ChatFormat
+    parsed: ParseResult
+    speaker: str
+    mapping: FieldMapping | None = None
+    mapping_source: MappingSource | None = None
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    writing_register: str | None = None
+    case_reference: str | None = None
+    examiner: str | None = None
+    case_id: str | None = None
+    known_file_id: str | None = None
+    questioned_file_id: str | None = None
+    shown_ids: list[ReviewWarningId] | None = None
+    phrasing: ReviewPhrasing | None = None
+    spec: tuple[str, str, str | None] | None = None
+    """T02: (spec_id, spec_sha256, screening_id) when run from a confirmed specification."""
+
+
+def run_comparison(
+    svc: Services,
+    sid: str,
+    cases: CaseStore,
+    profile: ModelProfile,
+    sides: tuple[SideIn, SideIn],
+    pooled: tuple[list[_Pooled], list[_Pooled]],
+    opts: RunOptions,
+) -> Job:
+    """Score one known (A) / questioned (B) pair, audit it, keep it in its case and session.
+    The only scoring path: direct uploads and confirmed specifications (T02) both end here."""
+    a, b = sides
+    pooled_a, pooled_b = pooled
     job_id = str(uuid.uuid4())
     # A speaker whose messages are all excluded still gets a report: the quality gate
     # marks it insufficient and the result is INCONCLUSIVE.
     # Pooled sides (F6b) go through the same selection, windows and quality gate, so every
     # gate and the calibration band see the pooled sizes.
     corpus_a, quality_a, parts_a = prepare_pooled_side(
-        [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
+        [(a.parsed, a.speaker)] + [(p.parsed, p.item.speaker) for p in pooled_a],
         corpus_id=f"{job_id}-A",
         author_slot="A",
         quality_config=svc.settings.quality,
     )
     corpus_b, quality_b, parts_b = prepare_pooled_side(
-        [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
+        [(b.parsed, b.speaker)] + [(p.parsed, p.item.speaker) for p in pooled_b],
         corpus_id=f"{job_id}-B",
         author_slot="B",
         quality_config=svc.settings.quality,
@@ -687,7 +751,12 @@ async def create_comparison(
 
     try:
         report = compare(
-            profile, corpus_a, quality_a, corpus_b, quality_b, declared_register=writing_register
+            profile,
+            corpus_a,
+            quality_a,
+            corpus_b,
+            quality_b,
+            declared_register=opts.writing_register,
         )
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
@@ -713,32 +782,36 @@ async def create_comparison(
         report=report,
     )
     report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
+    spec_id, spec_sha, screening_id = opts.spec or (None, None, None)
     evidence = Evidence(
         file_a=_evidence_file(
-            (data_a, fmt_a, speaker_a), corpus_a, (fm_a, mapping_source_a), pooled_out_a
+            (a.data, a.fmt, a.speaker), corpus_a, (a.mapping, a.mapping_source), pooled_out_a
         ),
         file_b=_evidence_file(
-            (data_b, fmt_b, speaker_b), corpus_b, (fm_b, mapping_source_b), pooled_out_b
+            (b.data, b.fmt, b.speaker), corpus_b, (b.mapping, b.mapping_source), pooled_out_b
         ),
-        declared_register=writing_register,
-        review_warning_ids=shown_ids,
-        review_phrasing=phrasing,
+        declared_register=opts.writing_register,
+        review_warning_ids=opts.shown_ids,
+        review_phrasing=opts.phrasing if opts.shown_ids is not None else None,
+        spec_id=spec_id,
+        spec_sha256=spec_sha,
+        screening_id=screening_id,
     )
     try:
         entry = svc.audit.append(
             "comparison_created",
             job_id=job_id,
             **_audit_fields(evidence, report, report_sha, profile, svc.code_version)
-            | {"case_reference": case_reference, "examiner": examiner},
+            | {"case_reference": opts.case_reference, "examiner": opts.examiner},
         )
-        if case_id is not None:
+        if opts.case_id is not None:
             _record_in_case(
                 cases,
-                case_id,
+                opts.case_id,
                 job,
                 entry["entry_sha256"],
                 evidence,
-                (known_file_id, questioned_file_id, pooled_a),
+                (opts.known_file_id, opts.questioned_file_id, pooled_a),
             )
     except OSError as e:
         # No unaudited results: if the trail cannot be written, the comparison fails.
@@ -747,8 +820,8 @@ async def create_comparison(
     job = replace(
         job,
         evidence=evidence,
-        case_reference=case_reference,
-        examiner=examiner,
+        case_reference=opts.case_reference,
+        examiner=opts.examiner,
         report_sha256=report_sha,
         audit_entry_sha256=entry["entry_sha256"],
     )
@@ -760,8 +833,7 @@ async def create_comparison(
         len(corpus_a.messages),
         len(corpus_b.messages),
     )
-    response.headers["Location"] = f"/v1/comparisons/{job_id}"
-    return _status(job)
+    return job
 
 
 def _case_store(request: Request, case_id: str | None) -> CaseStore:
@@ -883,6 +955,12 @@ def _audit_fields(
         out |= {"review_warning_ids": ev.review_warning_ids, "review_phrasing": ev.review_phrasing}
     if ev.file_a.pooled_with or ev.file_b.pooled_with:
         out["pool_link_source"] = "examiner_assumption"
+    if ev.spec_id is not None:
+        out |= {
+            "spec_id": ev.spec_id,
+            "spec_sha256": ev.spec_sha256,
+            "screening_id": ev.screening_id,
+        }
     return out
 
 
@@ -915,6 +993,7 @@ def _record_in_case(
             else {}
         ),
         **pooled,
+        **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
     )
     known_file_id, questioned_file_id, pooled_a = sides
     if not (known_file_id and questioned_file_id):
@@ -932,6 +1011,7 @@ def _record_in_case(
             "known": known,
             "decision": report.decision,
             "log10_likelihood_ratio": report.log10_likelihood_ratio,
+            **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
         },
     )
 

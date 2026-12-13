@@ -23,5 +23,13 @@ export default async function BenchPage({
     return fileId && speaker ? { fileId, speaker } : null;
   };
   const preset = id ? { questioned: pick(q.q), known: pick(q.k) } : null;
-  return <ComparisonBench caseId={id} preset={preset} />;
+  // T02: an opaque reference to a comparison specification (?spec=<id>), or to a pair of a
+  // recorded Cross-compare screen (?pair=<ref>) that the bench turns into one. Case mode only.
+  const opaque = (v: unknown, re: RegExp) => (typeof v === "string" && re.test(v) ? v : null);
+  const specId = opaque(q.spec, /^[0-9a-f]{32}$/);
+  const pair = opaque(q.pair, /^[0-9a-f]{32}\.[0-9]{1,5}\.[0-9]{1,5}$/);
+  let specRef: { spec: string } | { pair: string } | null = null;
+  if (id && specId) specRef = { spec: specId };
+  else if (id && pair) specRef = { pair };
+  return <ComparisonBench caseId={id} preset={specRef ? null : preset} specRef={specRef} />;
 }

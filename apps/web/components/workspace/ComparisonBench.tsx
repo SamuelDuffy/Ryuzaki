@@ -4,13 +4,15 @@
 // on the right (one or more accounts, possibly across files: the examiner's assumption), the
 // evidence pool underneath, and the result right under Compare. Nicknames are display labels only;
 // the account names as they appear in the files are always shown and are what the report records.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { TERMINAL_STATES, api } from "@/lib/api/client";
+import { ApiError, TERMINAL_STATES, api } from "@/lib/api/client";
 import { SiteNav } from "@/components/site/SiteNav";
-import type { ReportResponse } from "@/lib/api/types";
+import type { JobStatus, ReportResponse } from "@/lib/api/types";
 import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
 import { BenchResult } from "./BenchResult";
+import { SpecPanel } from "./SpecPanel";
+import { specRefs, useSpec, type SpecRef } from "./useSpec";
 import { useReader, type OpenRequest } from "@/components/reader/Reader";
 import s from "./workspace.module.css";
 import b from "./ComparisonBench.module.css";
@@ -65,6 +67,16 @@ function useCasePool(
   return { caseName, next };
 }
 
+/** Wait (up to 90 s) for a comparison's report. */
+async function waitForReport(job: JobStatus): Promise<{ job: string; report: ReportResponse }> {
+  let status = job;
+  for (let i = 0; i < 90 && !TERMINAL_STATES.has(status.status); i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    status = await api.getStatus(job.job_id);
+  }
+  return { job: job.job_id, report: await api.getReport(job.job_id) };
+}
+
 /** Run one comparison and wait (up to 90 s) for its report. The known side's first account is
  *  side A; any further known accounts are pooled into it. */
 async function runComparison(
@@ -84,12 +96,7 @@ async function runComparison(
       : {}),
     ...(rest.length ? { pool_a: rest.map((k) => ({ file: k.file, speaker: k.ref.speaker, file_id: k.ref.fileId })) } : {}),
   });
-  let status = job;
-  for (let i = 0; i < 90 && !TERMINAL_STATES.has(status.status); i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    status = await api.getStatus(job.job_id);
-  }
-  return { job: job.job_id, report: await api.getReport(job.job_id) };
+  return waitForReport(job);
 }
 
 function Nickname({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
@@ -196,7 +203,15 @@ function KnownSide({ accounts, pool, used, nick, onNick, onRead, onChange }: Sid
   );
 }
 
-export function ComparisonBench({ caseId = null, preset = null }: { caseId?: string | null; preset?: Preset }) {
+export function ComparisonBench({
+  caseId = null,
+  preset = null,
+  specRef = null,
+}: {
+  caseId?: string | null;
+  preset?: Preset;
+  specRef?: SpecRef | null;
+}) {
   const [pool, setPool] = useState<PoolFile[]>([]);
   const [questioned, setQuestioned] = useState<AccountRef | null>(null);
   const [known, setKnown] = useState<AccountRef[]>([]);
@@ -204,6 +219,16 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
   const [result, setResult] = useState<Result | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const { caseName, next } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+  const pickSides = useCallback(([q, ...k]: AccountRef[]) => {
+    setQuestioned(q ?? null);
+    setKnown(k);
+  }, []);
+  const specMode = !!(caseId && specRef);
+  const spec = useSpec(caseId, specMode ? specRef : null, pool.length > 0, pickSides);
+  const [confirmed, setConfirmed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const specId = spec.spec?.spec_id;
+  useEffect(() => setConfirmed(false), [specId]);
   const reader = useReader();
   /** Open the chosen sides in the reader (questioned first), with `focus` in front. */
   const read = (focus: AccountRef) => {
@@ -246,8 +271,6 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
   const sides = (id: string) => ({ q: questioned?.fileId === id, k: known.some((k) => k.fileId === id) });
   const qLabel = questioned ? nick.questioned.trim() || questioned.speaker : "";
   const kLabel = nick.known.trim() || known[0]?.speaker || "";
-  const ready = !!questioned && known.length > 0 && result?.kind !== "running";
-
   // A result belongs to the accounts it was run on: changing either side clears it, so an old
   // verdict is never shown under the new pair's names, and a run that finishes late is dropped.
   const selection = [questioned ? refKey(questioned) : "", ...known.map(refKey)].join("|");
@@ -257,18 +280,52 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
     setResult(null);
   }, [selection]);
 
+  // T02, spec mode: Compare scores the confirmed specification, and only while the bench shows
+  // exactly its accounts; an edit needs a new specification first.
+  const pinned = spec.spec;
+  const edited = !!pinned && selection !== specRefs(pinned).map(refKey).join("|");
+  const specReady =
+    spec.state?.kind === "loaded" && spec.state.value.check.status === "ready" && !edited && confirmed;
+  const ready = !!questioned && known.length > 0 && result?.kind !== "running" && (!specMode || specReady);
+
+  const saveNewSpec = async () => {
+    if (!caseId || !pinned || !questioned) return;
+    setSaving(true);
+    try {
+      const choice = (r: AccountRef) => ({ file_id: r.fileId, account: r.speaker });
+      spec.replace(
+        await api.createSpec(caseId, {
+          questioned: choice(questioned),
+          known: known.map(choice),
+          declared_register: pinned.declared_register,
+          model_profile: pinned.model_profile,
+          supersedes: pinned.spec_id,
+        }),
+      );
+    } catch (e) {
+      setResult({ kind: "error", text: e instanceof ApiError ? e.message : spec.failed });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const compare = async () => {
     const [q] = questioned ? withFile(questioned) : [];
     if (!q) return;
     const ranOn = selection;
     setResult({ kind: "running" });
     try {
-      const done = await runComparison(caseId, q, known.flatMap(withFile));
+      const done =
+        specMode && pinned && caseId
+          ? await waitForReport(await api.runSpec(caseId, pinned.spec_id, pinned.spec_sha256))
+          : await runComparison(caseId, q, known.flatMap(withFile));
       if (!done || current.current !== ranOn) return;
       setResult({ kind: "done", ...done });
       setRuns((r) => [{ questioned: qLabel, known: kLabel, decision: done.report.report.decision }, ...r]);
-    } catch {
-      if (current.current === ranOn) setResult({ kind: "error", text: FAILED });
+    } catch (e) {
+      // A refused spec run (changed evidence, unconfirmed spec) says why.
+      const text = specMode && e instanceof ApiError ? e.message : FAILED;
+      if (current.current === ranOn) setResult({ kind: "error", text });
     }
   };
 
@@ -312,6 +369,17 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
             onRead={read}
           />
         </div>
+
+        {specMode && spec.state && (
+          <SpecPanel
+            state={spec.state}
+            edited={edited}
+            confirmed={confirmed}
+            saving={saving}
+            onConfirm={setConfirmed}
+            onSaveNew={() => void saveNewSpec()}
+          />
+        )}
 
         <div className={b.go}>
           <button type="button" className={b.compare} disabled={!ready} onClick={() => void compare()}>

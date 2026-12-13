@@ -162,3 +162,18 @@
 .caseBar a { color: var(--blue); font-weight: 600; }
 .cardActions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .fileFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+/* T02: the comparison specification shown before Compare. */
+.spec { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 22px; display: grid; gap: 12px; min-width: 0; }
+.specHead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.specHead h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+.spec code { font-size: 12px; color: var(--muted); }
+.specNote { margin: 0; font-size: 13px; color: var(--muted); }
+.specList { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 14px; }
+.specList dt { color: var(--muted); }
+.specList dd { margin: 0; overflow-wrap: anywhere; }
+.specMuted { color: var(--muted); font-size: 13px; }
+.specAction { display: grid; gap: 8px; }
+.specProblems { margin: 0; padding-left: 18px; font-size: 14px; }
+.specConfirm { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+@media (max-width: 560px) { .specList { grid-template-columns: minmax(0, 1fr); } }

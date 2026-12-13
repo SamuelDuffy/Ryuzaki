@@ -71,6 +71,10 @@ from .transport import (
 log = logging.getLogger("textstyle_api.cases")
 
 CASE_VERSION = "case-v1"
+SCREENINGS_KEPT = 20
+"""Cross-compare runs kept with a case for specifying a pair from them (T02)."""
+SPECS_KEPT = 500
+"""Comparison specifications kept with a case (oldest dropped first)."""
 _CASE_ID = re.compile(CASE_ID_PATTERN)
 _FILE_ID = re.compile(CASE_FILE_ID_PATTERN)
 _SIDES = ("known", "questioned")
@@ -91,6 +95,7 @@ _CASE_EVENTS = frozenset(
         "accounts_unlinked",
         "file_tagged",
         "file_untagged",
+        "comparison_specified",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -475,6 +480,43 @@ class CaseStore:
             case["comparisons"] = case["comparisons"][-500:]
             case["updated_at"] = _iso(self._clock())
             self._write(case)
+
+    def add_screening(self, case_id: str, entry: dict[str, Any]) -> None:
+        """Keep an exploratory Cross-compare run's pairing facts (file hashes, usable account
+        names in order, profile and genre) with the case, so a pair can later be specified
+        from what was actually screened (T02). The last SCREENINGS_KEPT runs are kept."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                return
+            case["screenings"] = [*case.get("screenings", []), entry][-SCREENINGS_KEPT:]
+            self._write(case)
+
+    def add_spec(self, case_id: str, spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+        """Keep a comparison specification with the case (T02). Specs are content-addressed:
+        an identical spec returns the one already kept, never a changed copy. Returns the
+        kept spec and whether it is new."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                raise FileNotFoundError(case_id)
+            specs: dict[str, Any] = case.setdefault("specs", {})
+            kept = specs.get(spec["spec_id"])
+            if kept is not None:
+                return kept, False
+            specs[spec["spec_id"]] = spec
+            if len(specs) > SPECS_KEPT:
+                case["specs"] = dict(list(specs.items())[-SPECS_KEPT:])
+            case["updated_at"] = _iso(self._clock())
+            self._write(case)
+            return spec, True
+
+    def remove_spec(self, case_id: str, spec_id: str) -> None:
+        """Undo `add_spec` when its audit entry could not be written."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is not None and case.get("specs", {}).pop(spec_id, None) is not None:
+                self._write(case)
 
     def record(self, case_id: str, event: str, **fields: Any) -> dict[str, Any]:
         """Append a case event to the audit trail (raises OSError if it cannot be written)."""

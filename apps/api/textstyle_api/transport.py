@@ -268,6 +268,13 @@ class Evidence(_Out):
     this pair before Compare; None = the checks did not run or were not sent."""
     review_phrasing: ReviewPhrasing | None = None
     """How those warnings were worded: `deterministic` (fixed rules) or `assistant`."""
+    spec_id: str | None = None
+    """T02: the confirmed comparison specification this comparison was run from (None = a
+    direct comparison of uploaded files)."""
+    spec_sha256: str | None = None
+    """SHA-256 of that specification's canonical content, as the examiner confirmed it."""
+    screening_id: str | None = None
+    """The exploratory Cross-compare screen the specification's pair was picked from, if any."""
 
 
 class ReportResponse(_Out):
@@ -380,6 +387,8 @@ class CaseComparison(_Out):
     """The known side: the first account, then any linked accounts pooled into it."""
     decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
     log10_likelihood_ratio: float | None = None
+    spec_id: str | None = None
+    """T02: the confirmed specification it was run from (None = a direct comparison)."""
 
 
 class CaseSummary(_Out):
@@ -482,6 +491,7 @@ CaseEventName = Literal[
     "file_untagged",
     "report_exported",
     "comparison_deleted",
+    "comparison_specified",
 ]
 
 
@@ -545,6 +555,10 @@ class CaseEvent(_Out):
     pooled_questioned: list[PooledRef] | None = None
     """comparison_started (F6b): linked accounts pooled into that side, as exhibit and basis
     code (the accounts are in the trail as SHA-256 only). None = that side was not pooled."""
+    spec_id: str | None = None
+    """comparison_specified / comparison_started (T02): the comparison specification."""
+    screening_id: str | None = None
+    """comparison_specified (T02): the exploratory screen the pair was picked from, if any."""
 
 
 class CaseHistoryResponse(_Out):
@@ -724,6 +738,9 @@ class CrossPair(_Out):
     """Raw cosine: an UNCALIBRATED similarity, never a probability."""
     n_questioned: int
     n_candidate: int
+    pair_ref: str | None = None
+    """T02: opaque reference to this pair of the recorded screen, for POST
+    /v1/cases/{case_id}/specs (`screening_pair`). Carries no account name."""
 
 
 class CrossCompareResponse(_Out):
@@ -744,6 +761,9 @@ class CrossCompareResponse(_Out):
     elapsed_ms: float | None
     encoder_cache: dict[str, int] | None = None
     """Window embeddings reused vs computed during this run (real profiles only)."""
+    screening_id: str | None = None
+    """T02: id of this run as kept with the case (None when planned_only). An exploratory
+    screen: a pair taken from it to the Bench gets its own comparison specification."""
 
 
 # --- Message contributions (I3, POST /v1/explain/messages) --------------------------------------
@@ -780,3 +800,142 @@ class MessageExplanation(_Out):
     """SUPPORTS, and leaving out the 2 most supporting messages together takes the likelihood
     ratio below the support threshold. None when there is no explanation."""
     note: str
+
+
+# --- Comparison specifications (T02) -----------------------------------------------------------
+# An immutable record of exactly what one comparison scores: ordered sources with their content
+# hashes and field mappings, the exact accounts, the declared genre, the resolved model profile
+# and version, and the selection rules. Kept with the case (it names accounts, like links); the
+# audit trail gets ids, hashes and codes only. A spec's id is derived from its content, so a spec
+# can never change: an edit makes a new spec.
+
+SPEC_VERSION = "comparison-spec-v1"
+SPEC_ID_PATTERN = r"^[0-9a-f]{32}$"
+SCREENING_PAIR_PATTERN = r"^[0-9a-f]{32}\.[0-9]{1,5}\.[0-9]{1,5}$"
+"""`<screening_id>.<questioned index>.<candidate index>`: indices into the screen's usable
+accounts as kept with the case. Opaque to the client; never an account name."""
+
+WritingRegister = Literal[
+    "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
+]
+
+
+class SpecSource(_Out):
+    """One account of one case file, pinned to the file's exact bytes."""
+
+    file_id: str
+    account: str
+    """Exact speaker name as parsed (kept with the case, never in the audit trail)."""
+    sha256: str
+    """SHA-256 of the case file's bytes when the spec was made."""
+    n_bytes: int
+    format: ChatFormat
+    mapping: FieldMapping | None = None
+    """`mapped` files: the field mapping the file is read with."""
+    mapping_source: MappingSource | None = None
+
+
+class SpecSelection(_Out):
+    """How messages are selected from the sources (any change blocks a rerun)."""
+
+    parser_version: str
+    speaker_match: Literal["exact"] = "exact"
+    """Accounts are matched by their exact parsed name; nothing is merged."""
+    known_side: Literal["single_account", "pooled_union_dedup"]
+    """`pooled_union_dedup`: the known accounts after the first are pooled into the known side
+    (F6b), dropping messages already in it (same timestamp and text)."""
+    quality_config_sha256: str
+    """SHA-256 of the quality-gate configuration the service applies."""
+    profile_rules_sha256: str | None
+    """SHA-256 of the profile's per-genre size rules (calibrated ranges and sampling caps);
+    None when the profile has none (the mock)."""
+
+
+class ScreeningOrigin(_Out):
+    """The exploratory Cross-compare screen a pair was picked from. Testing one account against
+    many raises the chance that some stranger looks alike: the screen is a lead list, and this
+    origin stays with every spec derived from it."""
+
+    screening_id: str
+    time: datetime
+    mode: Literal["one_vs_all", "all_vs_all"]
+    n_pairs: int
+    """Pairs scored in that screen."""
+
+
+class ComparisonSpec(_Out):
+    spec_version: Literal["comparison-spec-v1"] = "comparison-spec-v1"
+    spec_id: str
+    """First 32 hex characters of `spec_sha256`."""
+    spec_sha256: str
+    """SHA-256 of the canonical JSON of every field except spec_id, spec_sha256 and created_at."""
+    case_id: str
+    created_at: datetime
+    questioned: SpecSource
+    """Questioned writing (side B of the comparison)."""
+    known: list[SpecSource]
+    """Known writing in order: the first account is side A; any further accounts are pooled
+    into it (the examiner's assumption that they are one person)."""
+    declared_register: WritingRegister | None
+    """Genre declared by the examiner; None = detected automatically by the comparison."""
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    selection: SpecSelection
+    screening: ScreeningOrigin | None = None
+    supersedes: str | None = None
+    """The spec this one replaces after the examiner edited the pair."""
+
+
+SpecProblemCode = Literal[
+    "spec_altered",
+    "evidence_missing",
+    "evidence_inaccessible",
+    "evidence_changed",
+    "evidence_unreadable",
+    "mapping_changed",
+    "account_missing",
+    "parser_changed",
+    "profile_unavailable",
+    "profile_changed",
+    "selection_rules_changed",
+]
+
+
+class SpecProblem(_Out):
+    code: SpecProblemCode
+    file_id: str | None = None
+    message: str
+    """A fixed sentence: never an account name or file content."""
+
+
+class SpecCheck(_Out):
+    """Whether the spec can be scored now, exactly as specified."""
+
+    status: Literal["ready", "blocked"]
+    problems: list[SpecProblem]
+
+
+class ComparisonSpecResponse(_Out):
+    spec: ComparisonSpec
+    check: SpecCheck
+
+
+class ComparisonSpecCreateRequest(_In):
+    """Either `screening_pair` alone (a pair from a recorded Cross-compare screen: the files,
+    genre and profile are taken from that screen, never from the client), or an explicit
+    `questioned` + `known` (+ options), typically after editing a spec (`supersedes`)."""
+
+    screening_pair: str | None = Field(default=None, pattern=SCREENING_PAIR_PATTERN)
+    questioned: CaseChoice | None = None
+    known: list[CaseChoice] | None = Field(default=None, min_length=1, max_length=MAX_POOLED + 1)
+    declared_register: WritingRegister | None = None
+    model_profile: str | None = Field(default=None, max_length=100)
+    supersedes: str | None = Field(default=None, pattern=SPEC_ID_PATTERN)
+    """The spec being replaced; its screening origin is kept on the new spec."""
+
+
+class SpecRunRequest(_In):
+    confirmed_spec_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    """The `spec_sha256` the examiner was shown and confirmed. A different value is refused
+    (409 spec_not_confirmed) and nothing is scored."""

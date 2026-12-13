@@ -1564,6 +1564,301 @@
         }
       }
     },
+    "/v1/cases/{case_id}/specs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Pin a comparison specification (from a Cross-compare pair, or an edited pair)",
+        "operationId": "create_spec_v1_cases__case_id__specs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparisonSpecCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonSpecResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/specs/{spec_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A comparison specification and whether it can be scored now",
+        "operationId": "get_spec_v1_cases__case_id__specs__spec_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Spec Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonSpecResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/specs/{spec_id}/comparisons": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Score a confirmed specification from the case's own files",
+        "operationId": "run_spec_v1_cases__case_id__specs__spec_id__comparisons_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "spec_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Spec Id"
+            }
+          },
+          {
+            "name": "textstyle_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textstyle Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/cross-compare": {
       "post": {
         "tags": [
@@ -3700,6 +3995,17 @@
               }
             ],
             "title": "Log10 Likelihood Ratio"
+          },
+          "spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec Id"
           }
         },
         "additionalProperties": false,
@@ -3783,7 +4089,8 @@
               "file_tagged",
               "file_untagged",
               "report_exported",
-              "comparison_deleted"
+              "comparison_deleted",
+              "comparison_specified"
             ],
             "title": "Event"
           },
@@ -4151,6 +4458,28 @@
               }
             ],
             "title": "Pooled Questioned"
+          },
+          "spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec Id"
+          },
+          "screening_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Id"
           }
         },
         "additionalProperties": false,
@@ -4895,6 +5224,224 @@
         ],
         "title": "ComparisonReport"
       },
+      "ComparisonSpec": {
+        "properties": {
+          "spec_version": {
+            "type": "string",
+            "const": "comparison-spec-v1",
+            "title": "Spec Version",
+            "default": "comparison-spec-v1"
+          },
+          "spec_id": {
+            "type": "string",
+            "title": "Spec Id"
+          },
+          "spec_sha256": {
+            "type": "string",
+            "title": "Spec Sha256"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/SpecSource"
+          },
+          "known": {
+            "items": {
+              "$ref": "#/components/schemas/SpecSource"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "declared_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "email_technical",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Register"
+          },
+          "model_profile": {
+            "type": "string",
+            "title": "Model Profile"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/SpecSelection"
+          },
+          "screening": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreeningOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec_id",
+          "spec_sha256",
+          "case_id",
+          "created_at",
+          "questioned",
+          "known",
+          "declared_register",
+          "model_profile",
+          "model_version",
+          "is_mock",
+          "selection"
+        ],
+        "title": "ComparisonSpec"
+      },
+      "ComparisonSpecCreateRequest": {
+        "properties": {
+          "screening_pair": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}\\.[0-9]{1,5}\\.[0-9]{1,5}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Pair"
+          },
+          "questioned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseChoice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "known": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CaseChoice"
+                },
+                "type": "array",
+                "maxItems": 9,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known"
+          },
+          "declared_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "email_technical",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Register"
+          },
+          "model_profile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Profile"
+          },
+          "supersedes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supersedes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ComparisonSpecCreateRequest",
+        "description": "Either `screening_pair` alone (a pair from a recorded Cross-compare screen: the files,\ngenre and profile are taken from that screen, never from the client), or an explicit\n`questioned` + `known` (+ options), typically after editing a spec (`supersedes`)."
+      },
+      "ComparisonSpecResponse": {
+        "properties": {
+          "spec": {
+            "$ref": "#/components/schemas/ComparisonSpec"
+          },
+          "check": {
+            "$ref": "#/components/schemas/SpecCheck"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spec",
+          "check"
+        ],
+        "title": "ComparisonSpecResponse"
+      },
       "CompatCheck": {
         "properties": {
           "field": {
@@ -5224,6 +5771,17 @@
               }
             ],
             "title": "Encoder Cache"
+          },
+          "screening_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Id"
           }
         },
         "additionalProperties": false,
@@ -5313,6 +5871,17 @@
           "n_candidate": {
             "type": "integer",
             "title": "N Candidate"
+          },
+          "pair_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pair Ref"
           }
         },
         "additionalProperties": false,
@@ -5535,6 +6104,39 @@
               }
             ],
             "title": "Review Phrasing"
+          },
+          "spec_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec Id"
+          },
+          "spec_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec Sha256"
+          },
+          "screening_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screening Id"
           }
         },
         "additionalProperties": false,
@@ -8426,6 +9028,41 @@
         ],
         "title": "ScoreHistogramsResponse"
       },
+      "ScreeningOrigin": {
+        "properties": {
+          "screening_id": {
+            "type": "string",
+            "title": "Screening Id"
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "one_vs_all",
+              "all_vs_all"
+            ],
+            "title": "Mode"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "title": "N Pairs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "screening_id",
+          "time",
+          "mode",
+          "n_pairs"
+        ],
+        "title": "ScreeningOrigin",
+        "description": "The exploratory Cross-compare screen a pair was picked from. Testing one account against\nmany raises the chance that some stranger looks alike: the screen is a lead list, and this\norigin stays with every spec derived from it."
+      },
       "SizeBandRules": {
         "properties": {
           "min_known": {
@@ -8512,6 +9149,208 @@
           "register_check"
         ],
         "title": "SpeakerSummary"
+      },
+      "SpecCheck": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "blocked"
+            ],
+            "title": "Status"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/SpecProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "problems"
+        ],
+        "title": "SpecCheck",
+        "description": "Whether the spec can be scored now, exactly as specified."
+      },
+      "SpecProblem": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "spec_altered",
+              "evidence_missing",
+              "evidence_inaccessible",
+              "evidence_changed",
+              "evidence_unreadable",
+              "mapping_changed",
+              "account_missing",
+              "parser_changed",
+              "profile_unavailable",
+              "profile_changed",
+              "selection_rules_changed"
+            ],
+            "title": "Code"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "SpecProblem"
+      },
+      "SpecRunRequest": {
+        "properties": {
+          "confirmed_spec_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Confirmed Spec Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirmed_spec_sha256"
+        ],
+        "title": "SpecRunRequest"
+      },
+      "SpecSelection": {
+        "properties": {
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "speaker_match": {
+            "type": "string",
+            "const": "exact",
+            "title": "Speaker Match",
+            "default": "exact"
+          },
+          "known_side": {
+            "type": "string",
+            "enum": [
+              "single_account",
+              "pooled_union_dedup"
+            ],
+            "title": "Known Side"
+          },
+          "quality_config_sha256": {
+            "type": "string",
+            "title": "Quality Config Sha256"
+          },
+          "profile_rules_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Rules Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parser_version",
+          "known_side",
+          "quality_config_sha256",
+          "profile_rules_sha256"
+        ],
+        "title": "SpecSelection",
+        "description": "How messages are selected from the sources (any change blocks a rerun)."
+      },
+      "SpecSource": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "account": {
+            "type": "string",
+            "title": "Account"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "json",
+              "whatsapp",
+              "discord",
+              "telegram",
+              "email",
+              "mapped"
+            ],
+            "title": "Format"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "account",
+          "sha256",
+          "n_bytes",
+          "format"
+        ],
+        "title": "SpecSource",
+        "description": "One account of one case file, pinned to the file's exact bytes."
       },
       "StyleFeature": {
         "properties": {

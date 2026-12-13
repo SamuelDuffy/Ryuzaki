@@ -166,3 +166,124 @@ test("bench: strength is stated at the supported bound, and an unvalidated condi
   await expect(conds).toHaveText("Not validated for this condition: time gap 1 to 6 months (no data).");
   await expect(page.getByText("ENFSI Guideline for Evaluative Reporting in Forensic Science (2015)", { exact: false })).toBeVisible();
 });
+
+// ---- T02: an immutable comparison specification from Cross-compare -------------------------
+const CASE_ID = "0123456789abcdef0123456789abcdef";
+const SCREEN = "5".repeat(32);
+const SPEC_A = "c".repeat(32);
+const SPEC_B = "d".repeat(32);
+const casePreview = (format: string, speakers: [string, number][], mapping: unknown = null) => ({
+  format, parser_version: "p1", sha256: "ab".repeat(32), n_bytes: 900, n_messages: 90, n_unparsed_lines: 0,
+  excluded_reason_counts: {}, warnings: [], mapping,
+  register_check: { status: "unavailable", writing_register: null, supported: null, reason: "no_register_gate", gate_score: null, gate_score_semantics: null, n_messages: 0, min_messages: 5, model_profile: null, gate_version: null },
+  speakers: speakers.map(([speaker, n]) => ({ speaker, n_messages: n, n_tokens: n * 8, first_message_utc: null, last_message_utc: null })),
+});
+const MAPPING = { speaker: "sender", text: "body", timestamp: null, conversation_id: null };
+const SPEC_CASE = {
+  case_id: CASE_ID, name: "Synthetic inquiry", description: "", created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+  retention_days: 30, delete_after: "2026-12-31T00:00:00Z", n_files: 2, n_comparisons: 0, n_links: 0,
+  choices: { known: null, questioned: null }, notes: "", notes_revision: 0, links: [], comparisons: [],
+  files: [
+    { file_id: "E1", filename: "tips.txt", added_at: "2026-12-01T00:00:00Z", tags: [], preview: casePreview("txt", [["Anon Q", 40]]) },
+    { file_id: "E2", filename: "crew.csv", added_at: "2026-12-01T00:00:00Z", tags: [], mapping_source: "examiner", preview: casePreview("mapped", [["Cand A", 50], ["Cand B", 45]], MAPPING) },
+  ],
+};
+const src = (file_id: string, account: string, mapped = false) => ({
+  file_id, account, sha256: "ab".repeat(32), n_bytes: 900, format: mapped ? "mapped" : "txt",
+  mapping: mapped ? MAPPING : null, mapping_source: mapped ? "examiner" : null,
+});
+const specOf = (id: string, known: string, supersedes: string | null = null) => ({
+  spec_version: "comparison-spec-v1", spec_id: id, spec_sha256: id + id, case_id: CASE_ID, created_at: "2026-12-02T00:00:00Z",
+  questioned: src("E1", "Anon Q"), known: [src("E2", known, true)], declared_register: "email_technical",
+  model_profile: "luar", model_version: "luar-v7", is_mock: false,
+  selection: { parser_version: "p1", speaker_match: "exact", known_side: "single_account", quality_config_sha256: "q".repeat(64), profile_rules_sha256: null },
+  screening: { screening_id: SCREEN, time: "2026-12-02T00:00:00Z", mode: "one_vs_all", n_pairs: 2 }, supersedes,
+});
+const READY = { status: "ready", problems: [] };
+
+async function mockSpecApi(page: Page, check: unknown = READY) {
+  const sent: { path: string; body: string }[] = [];
+  await mockApi(page, []);
+  await page.route(`**/v1/cases/${CASE_ID}**`, async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname;
+    const ok = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (req.method() === "POST") sent.push({ path, body: req.postData() ?? "" });
+    if (path === `/v1/cases/${CASE_ID}`) return ok(SPEC_CASE);
+    if (path.endsWith("/content")) return route.fulfill({ status: 200, contentType: "application/octet-stream", body: "synthetic" });
+    if (path === `/v1/cases/${CASE_ID}/specs`) {
+      const body = JSON.parse(req.postData() ?? "{}");
+      const spec = body.supersedes ? specOf(SPEC_B, body.known[0].account, body.supersedes) : specOf(SPEC_A, "Cand B");
+      return ok({ spec, check: READY }, 201);
+    }
+    if (path === `/v1/cases/${CASE_ID}/specs/${SPEC_A}`) return ok({ spec: specOf(SPEC_A, "Cand B"), check });
+    if (path === `/v1/cases/${CASE_ID}/specs/${SPEC_A}/comparisons` || path === `/v1/cases/${CASE_ID}/specs/${SPEC_B}/comparisons`)
+      return ok({ job_id: "job-b", status: "COMPLETED", stages_completed: [], model_profile: "luar", warnings: [] }, 201);
+    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+  });
+  return sent;
+}
+
+test("T02 bench: a Cross-compare pair is pinned as a spec, confirmed, then scored from the case", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  const direct: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && new URL(r.url()).pathname === "/v1/comparisons" && direct.push(r.url()));
+  await page.goto(`/?case=${CASE_ID}&pair=${SCREEN}.0.1`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await expect(spec).toContainText("Technical email (declared)");
+  await expect(spec).toContainText("read with the saved mapping (account ← sender, text ← body)");
+  await expect(spec).toContainText("exploratory Cross-compare screen of 2 pairs");
+  await expect(spec).toContainText("luar · luar-v7");
+  expect(JSON.parse(sent[0]!.body)).toEqual({ screening_pair: `${SCREEN}.0.1` });
+  // The URL now names the pinned spec, not the screen pair and never an account.
+  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(page.getByRole("region", { name: "Questioned writing" })).toContainText("Anon Q");
+  await expect(page.getByRole("region", { name: "Known writer" })).toContainText("Cand B");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  await expect(compare).toBeDisabled();
+  await spec.getByLabel("I have checked this specification").check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const run = sent.find((s) => s.path.endsWith(`/specs/${SPEC_A}/comparisons`));
+  expect(JSON.parse(run!.body)).toEqual({ confirmed_spec_sha256: SPEC_A + SPEC_A });
+  expect(direct).toEqual([]);
+});
+
+test("T02 bench: editing the pair needs a new spec, which keeps the screen and options", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await spec.getByLabel("I have checked this specification").check();
+  const k = page.getByRole("region", { name: "Known writer" });
+  await k.getByRole("button", { name: "Remove Cand B" }).click();
+  await k.getByRole("searchbox").fill("Cand");
+  await k.getByRole("button", { name: /^Cand A / }).click();
+  await expect(spec).toContainText("You changed the accounts");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  await expect(compare).toBeDisabled();
+  await spec.getByRole("button", { name: "Save as a new specification" }).click();
+  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_B}`);
+  const made = JSON.parse(sent.find((s) => s.path.endsWith("/specs"))!.body);
+  expect(made).toEqual({
+    questioned: { file_id: "E1", account: "Anon Q" }, known: [{ file_id: "E2", account: "Cand A" }],
+    declared_register: "email_technical", model_profile: "luar", supersedes: SPEC_A,
+  });
+  await expect(spec).toContainText("exploratory Cross-compare screen of 2 pairs");
+  // The new spec is confirmed on its own.
+  await expect(compare).toBeDisabled();
+  await spec.getByLabel("I have checked this specification").check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  expect(sent.some((s) => s.path.endsWith(`/specs/${SPEC_B}/comparisons`))).toBe(true);
+});
+
+test("T02 bench: changed evidence blocks the rerun with its reason", async ({ page }) => {
+  await mockSpecApi(page, {
+    status: "blocked",
+    problems: [{ code: "evidence_changed", file_id: "E2", message: "This file's content differs from the specified SHA-256." }],
+  });
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(page.getByTestId("spec-blocked")).toContainText("E2: This file's content differs from the specified SHA-256.");
+  await expect(page.getByLabel("I have checked this specification")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+});

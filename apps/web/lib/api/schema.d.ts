@@ -366,6 +366,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/specs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pin a comparison specification (from a Cross-compare pair, or an edited pair) */
+        post: operations["create_spec_v1_cases__case_id__specs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/specs/{spec_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A comparison specification and whether it can be scored now */
+        get: operations["get_spec_v1_cases__case_id__specs__spec_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/specs/{spec_id}/comparisons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Score a confirmed specification from the case's own files */
+        post: operations["run_spec_v1_cases__case_id__specs__spec_id__comparisons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/cross-compare": {
         parameters: {
             query?: never;
@@ -1089,6 +1140,8 @@ export interface components {
             decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
             /** Log10 Likelihood Ratio */
             log10_likelihood_ratio?: number | null;
+            /** Spec Id */
+            spec_id?: string | null;
         };
         /** CaseCreateRequest */
         CaseCreateRequest: {
@@ -1112,7 +1165,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -1174,6 +1227,10 @@ export interface components {
             pooled_known?: components["schemas"]["PooledRef"][] | null;
             /** Pooled Questioned */
             pooled_questioned?: components["schemas"]["PooledRef"][] | null;
+            /** Spec Id */
+            spec_id?: string | null;
+            /** Screening Id */
+            screening_id?: string | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -1431,6 +1488,65 @@ export interface components {
             /** Mismatch Conditions */
             mismatch_conditions?: (components["schemas"]["ValidatedCell"] | components["schemas"]["NotValidatedCell"] | components["schemas"]["NoDataCell"])[] | null;
         };
+        /** ComparisonSpec */
+        ComparisonSpec: {
+            /**
+             * Spec Version
+             * @default comparison-spec-v1
+             * @constant
+             */
+            spec_version: "comparison-spec-v1";
+            /** Spec Id */
+            spec_id: string;
+            /** Spec Sha256 */
+            spec_sha256: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            questioned: components["schemas"]["SpecSource"];
+            /** Known */
+            known: components["schemas"]["SpecSource"][];
+            /** Declared Register */
+            declared_register: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Is Mock */
+            is_mock: boolean;
+            selection: components["schemas"]["SpecSelection"];
+            screening?: components["schemas"]["ScreeningOrigin"] | null;
+            /** Supersedes */
+            supersedes?: string | null;
+        };
+        /**
+         * ComparisonSpecCreateRequest
+         * @description Either `screening_pair` alone (a pair from a recorded Cross-compare screen: the files,
+         *     genre and profile are taken from that screen, never from the client), or an explicit
+         *     `questioned` + `known` (+ options), typically after editing a spec (`supersedes`).
+         */
+        ComparisonSpecCreateRequest: {
+            /** Screening Pair */
+            screening_pair?: string | null;
+            questioned?: components["schemas"]["CaseChoice"] | null;
+            /** Known */
+            known?: components["schemas"]["CaseChoice"][] | null;
+            /** Declared Register */
+            declared_register?: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
+            /** Model Profile */
+            model_profile?: string | null;
+            /** Supersedes */
+            supersedes?: string | null;
+        };
+        /** ComparisonSpecResponse */
+        ComparisonSpecResponse: {
+            spec: components["schemas"]["ComparisonSpec"];
+            check: components["schemas"]["SpecCheck"];
+        };
         /** CompatCheck */
         CompatCheck: {
             /** Field */
@@ -1546,6 +1662,8 @@ export interface components {
             encoder_cache?: {
                 [key: string]: number;
             } | null;
+            /** Screening Id */
+            screening_id?: string | null;
         };
         /** CrossPair */
         CrossPair: {
@@ -1570,6 +1688,8 @@ export interface components {
             n_questioned: number;
             /** N Candidate */
             n_candidate: number;
+            /** Pair Ref */
+            pair_ref?: string | null;
         };
         /**
          * DecisionRates
@@ -1632,6 +1752,12 @@ export interface components {
             review_warning_ids?: ("sides_linked" | "same_file" | "register_mismatch" | "time_gap" | "ai_era" | "dates_unknown" | "heavy_quote_removal" | "shared_or_bot_name" | "name_pattern" | "small_side" | "side_has_links" | "register_unchecked")[] | null;
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
+            /** Spec Id */
+            spec_id?: string | null;
+            /** Spec Sha256 */
+            spec_sha256?: string | null;
+            /** Screening Id */
+            screening_id?: string | null;
         };
         /**
          * EvidenceFile
@@ -2641,6 +2767,28 @@ export interface components {
             groups: components["schemas"]["HistogramGroup"][];
         };
         /**
+         * ScreeningOrigin
+         * @description The exploratory Cross-compare screen a pair was picked from. Testing one account against
+         *     many raises the chance that some stranger looks alike: the screen is a lead list, and this
+         *     origin stays with every spec derived from it.
+         */
+        ScreeningOrigin: {
+            /** Screening Id */
+            screening_id: string;
+            /**
+             * Time
+             * Format: date-time
+             */
+            time: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "one_vs_all" | "all_vs_all";
+            /** N Pairs */
+            n_pairs: number;
+        };
+        /**
          * SizeBandRules
          * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
          */
@@ -2669,6 +2817,81 @@ export interface components {
             /** Last Message Utc */
             last_message_utc?: string | null;
             register_check: components["schemas"]["RegisterVerdict"];
+        };
+        /**
+         * SpecCheck
+         * @description Whether the spec can be scored now, exactly as specified.
+         */
+        SpecCheck: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "blocked";
+            /** Problems */
+            problems: components["schemas"]["SpecProblem"][];
+        };
+        /** SpecProblem */
+        SpecProblem: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "spec_altered" | "evidence_missing" | "evidence_inaccessible" | "evidence_changed" | "evidence_unreadable" | "mapping_changed" | "account_missing" | "parser_changed" | "profile_unavailable" | "profile_changed" | "selection_rules_changed";
+            /** File Id */
+            file_id?: string | null;
+            /** Message */
+            message: string;
+        };
+        /** SpecRunRequest */
+        SpecRunRequest: {
+            /** Confirmed Spec Sha256 */
+            confirmed_spec_sha256: string;
+        };
+        /**
+         * SpecSelection
+         * @description How messages are selected from the sources (any change blocks a rerun).
+         */
+        SpecSelection: {
+            /** Parser Version */
+            parser_version: string;
+            /**
+             * Speaker Match
+             * @default exact
+             * @constant
+             */
+            speaker_match: "exact";
+            /**
+             * Known Side
+             * @enum {string}
+             */
+            known_side: "single_account" | "pooled_union_dedup";
+            /** Quality Config Sha256 */
+            quality_config_sha256: string;
+            /** Profile Rules Sha256 */
+            profile_rules_sha256: string | null;
+        };
+        /**
+         * SpecSource
+         * @description One account of one case file, pinned to the file's exact bytes.
+         */
+        SpecSource: {
+            /** File Id */
+            file_id: string;
+            /** Account */
+            account: string;
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email" | "mapped";
+            mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /**
          * StyleFeature
@@ -3952,6 +4175,210 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_spec_v1_cases__case_id__specs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ComparisonSpecCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonSpecResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_spec_v1_cases__case_id__specs__spec_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComparisonSpecResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_spec_v1_cases__case_id__specs__spec_id__comparisons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                spec_id: string;
+            };
+            cookie?: {
+                textstyle_session?: string | null;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpecRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobStatusResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
