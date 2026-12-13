@@ -1,0 +1,12 @@
+# Forum re-check fresh test (experiments/notes/forum-recheck-plan.md, section 5): untouched 2016
+# accounts, LUAR (E2) only as in W4-A. Run ONCE; frozen profiles are applied to its predictions
+# by scripts/forum_recheck_apply.py and nothing is tuned on it (CLAUDE.md rule 2).
+run_name: forum_recheck_fresh2016
+run_category: SEALED_TEST
+hypothesis_id: FORUM_RECHECK
+dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_fresh2016.yaml
+eval_split: test
+comparators:
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 1000, seed: 0}

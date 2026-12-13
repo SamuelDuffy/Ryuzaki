@@ -100,6 +100,18 @@ REGISTERS = {
     ),
 }
 
+# Forum re-check candidate (experiments/notes/forum-recheck-plan.md; RESEARCH, not deployable):
+# the forum route rebuilt with thread IDs from ConvoKit `root`. OPT-IN with --forum-recheck; the
+# default build ignores it. R7's cells and the X18 topic table were measured on the deployed
+# forum route, so the candidate carries them labelled as stale inputs.
+FORUM_RECHECK = (
+    "TRAIN_RUN_ID",
+    "VAL_RUN_ID",
+    "convokit_subreddit val calibration-half authors (thread IDs from root)",
+    "REFERENCE_RUN_ID",
+)
+FORUM_RECHECK_STALE = ["mismatch", "topic_warning"]
+
 # Size bands with their own calibration (W5, owner-approved 2026-11-27): used only when a case
 # has at least min_known known AND min_questioned questioned messages; otherwise the register's
 # default route above applies (known text subsampled to its calibrated maximum).
@@ -234,10 +246,13 @@ def _route_cells(
     return cells
 
 
-def _check_r7_profile(meta_regs: dict[str, Any]) -> None:
-    """R7's cells describe R7_PROFILE's thresholds; refuse them for a profile that differs."""
+def _check_r7_profile(meta_regs: dict[str, Any], skip: frozenset[str] = frozenset()) -> None:
+    """R7's cells describe R7_PROFILE's thresholds; refuse them for a profile that differs.
+    `skip`: routes whose R7 cells are carried as labelled stale inputs (forum re-check)."""
     ref = json.loads((Path("artifacts/models") / f"{R7_PROFILE}.json").read_text())["registers"]
     for reg, m in meta_regs.items():
+        if reg in skip:
+            continue
         r = ref.get(reg)
         same = r is not None and all(
             abs(r[k] - m[k]) < 1e-9 for k in ("support_log10_lr", "inconsistent_log10_lr")
@@ -359,7 +374,15 @@ def main() -> None:
         help="include a declared-only candidate route (not frozen); default: none, which "
         "reproduces the deployed profile byte for byte",
     )
+    ap.add_argument(
+        "--forum-recheck",
+        action="store_true",
+        help="research candidate: the forum route from the thread-ID re-check runs "
+        "(FORUM_RECHECK); never the deployed profile",
+    )
     a = ap.parse_args()
+    registers = {**REGISTERS, "forum": FORUM_RECHECK} if a.forum_recheck else REGISTERS
+    recheck = {"forum"} if a.forum_recheck else set()
     policies: dict[str, Any] = {}
     meta_regs: dict[str, Any] = {}
     style = style_feature_tables(STYLE_REPORT)
@@ -367,7 +390,7 @@ def main() -> None:
     r7 = json.loads(R7_MATRIX.read_text())
     if r7["profile"] != R7_PROFILE:
         raise SystemExit(f"{R7_MATRIX} measured {r7['profile']}, expected {R7_PROFILE}")
-    for reg, (train, val, population, reference) in REGISTERS.items():
+    for reg, (train, val, population, reference) in registers.items():
         fp = fit_policy(RUNS / train, RUNS / val, ["E2"], population=population, **POLICY_KW)
         _check_reference(reg, fp, reference)
         size_range = _size_range(fp)
@@ -422,6 +445,9 @@ def main() -> None:
             "bands": bands,
             **r1,
         }
+        if reg in recheck:
+            policies[reg]["candidate"] = "forum_recheck"
+            policies[reg]["stale_inputs"] = list(FORUM_RECHECK_STALE)
         meta_regs[reg] = {
             "train_run": train,
             "val_run": val,
@@ -437,6 +463,9 @@ def main() -> None:
             "bands": meta_bands,
             **r1,
         }
+        if reg in recheck:
+            meta_regs[reg]["candidate"] = "forum_recheck"
+            meta_regs[reg]["stale_inputs"] = list(FORUM_RECHECK_STALE)
     for reg in sorted(set(a.with_candidate)):
         v = VARIANTS[reg]
         if not _validation_passes(v):
@@ -490,7 +519,7 @@ def main() -> None:
             "labels": list(v["labels"]),
             **r1,
         }
-    _check_r7_profile(meta_regs)
+    _check_r7_profile(meta_regs, skip=frozenset(recheck))
     conditions = {
         "source_analysis": str(R7_MATRIX.parent),
         "language_cell": language_cell(r7, str(R7_MATRIX.parent)),

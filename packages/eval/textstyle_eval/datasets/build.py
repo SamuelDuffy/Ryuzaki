@@ -19,7 +19,7 @@ import yaml
 from textstyle_eval.datasets.asf_lists import AsfListsAdapter
 from textstyle_eval.datasets.audit import AuditConfig
 from textstyle_eval.datasets.base import BaseAdapter
-from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
+from textstyle_eval.datasets.convokit_subreddit import AuthorExclusion, ConvoKitSubredditAdapter
 from textstyle_eval.datasets.enron_email import EnronEmailAdapter
 from textstyle_eval.datasets.million_authors import MillionAuthorsAdapter
 from textstyle_eval.datasets.nus_sms import NusSmsAdapter
@@ -78,11 +78,20 @@ def make_adapter(cfg: Mapping[str, Any], base_dir: Path) -> BaseAdapter:
     }
     if name == "convokit_subreddit":
         rng = cfg.get("date_range") or {}
+        ex = cfg.get("exclude_authors")
         return ConvoKitSubredditAdapter(
             source,
             cfg["subreddits"],
             date_from=_utc(rng.get("from")),
             date_to=_utc(rng.get("to")),
+            thread_ids=cfg.get("thread_ids", "conversation_id"),
+            exclude_authors=None
+            if ex is None
+            else AuthorExclusion(
+                active_from=_utc(ex.get("active_from")),
+                scan=tuple(ex.get("scan", ())),
+                any_time_in=tuple(ex.get("any_time_in", ())),
+            ),
             **common,
         )
     if name == "enron_email":
