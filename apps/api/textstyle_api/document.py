@@ -233,6 +233,17 @@ def _quality(q: QualityReport) -> str:
     )
 
 
+def _manifest_item(job: Job) -> str:
+    """T05: the replay manifest's hash and where to get and check it."""
+    if job.manifest is None:
+        return "<li>Replay manifest: unavailable for this job.</li>"
+    return (
+        f"<li>Replay manifest SHA-256: <code>{_e(job.manifest.manifest_sha256)}</code> "
+        f"(<code>GET /v1/comparisons/{_e(job.job_id)}/manifest</code>; check and re-run it with "
+        "<code>scripts/verify_manifest.py</code>)</li>"
+    )
+
+
 def render_document(
     job: Job, *, code_version: str, exported_at: str, audit_persistent: bool
 ) -> str:
@@ -323,7 +334,7 @@ Analysis: {_e(job.created_at.isoformat())} · This document exported: {_e(export
 
 <h2>8. Integrity</h2>
 <ul><li>Report SHA-256 (canonical JSON of the result): <code>{_e(job.report_sha256)}</code></li>
-<li>Audit-trail entry SHA-256: <code>{_e(job.audit_entry_sha256)}</code></li></ul>
+<li>Audit-trail entry SHA-256: <code>{_e(job.audit_entry_sha256)}</code></li>{_manifest_item(job)}</ul>
 <p class="small">The audit trail is hash-chained: any edit, removal or reordering of entries is detected by
 <code>scripts/verify_audit_log.py</code>. The entry above records the evidence hashes, the versions and this result.</p>
 

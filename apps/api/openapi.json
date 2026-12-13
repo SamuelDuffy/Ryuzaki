@@ -635,6 +635,125 @@
         }
       }
     },
+    "/v1/comparisons/{job_id}/manifest": {
+      "get": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Replay manifest of a comparison (hashes, ids and versions; no text or names)",
+        "operationId": "get_manifest_v1_comparisons__job_id__manifest_get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "textstyle_session",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Textstyle Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplayManifest"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/manifests/verify": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Verify a replay manifest against supplied files and re-run it with this service",
+        "operationId": "verify_manifest_route_v1_manifests_verify_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_verify_manifest_route_v1_manifests_verify_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestVerification"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/plan": {
       "post": {
         "tags": [
@@ -4099,6 +4218,82 @@
           "file"
         ],
         "title": "Body_removed_sample_v1_removed_sample_post"
+      },
+      "Body_verify_manifest_route_v1_manifests_verify_post": {
+        "properties": {
+          "manifest": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Manifest",
+            "description": "The manifest JSON."
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report",
+            "description": "The exported report JSON (optional)."
+          },
+          "audit_log": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Log",
+            "description": "The audit trail, JSONL (optional)."
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inputs",
+            "description": "Evidence files, in the order of input_roles."
+          },
+          "input_roles": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Roles",
+            "description": "JSON array of manifest roles, one per input file ([\"known\", \"questioned\", \"known.pool1\", ...])."
+          },
+          "replay": {
+            "type": "boolean",
+            "title": "Replay",
+            "description": "Re-run the comparison with this service's profiles.",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "manifest"
+        ],
+        "title": "Body_verify_manifest_route_v1_manifests_verify_post"
       },
       "CaseChoice": {
         "properties": {
@@ -7595,6 +7790,575 @@
         "title": "LrBounds",
         "description": "The log10 LR range the validation data empirically support (ELUB). Reported next to the\nLR, never applied to it: an LR outside the range rests on extrapolation by the calibration.\nMeasured on the calibration half of `source_run` for the stated condition."
       },
+      "ManifestBuild": {
+        "properties": {
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "report_schema_version": {
+            "type": "string",
+            "title": "Report Schema Version"
+          },
+          "spec_version": {
+            "type": "string",
+            "title": "Spec Version"
+          },
+          "audit_version": {
+            "type": "string",
+            "title": "Audit Version"
+          },
+          "python": {
+            "type": "string",
+            "title": "Python"
+          },
+          "platform": {
+            "type": "string",
+            "title": "Platform"
+          },
+          "uv_lock_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uv Lock Sha256"
+          },
+          "packages": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Packages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "build_id",
+          "api_version",
+          "report_schema_version",
+          "spec_version",
+          "audit_version",
+          "python",
+          "platform",
+          "uv_lock_sha256",
+          "packages"
+        ],
+        "title": "ManifestBuild"
+      },
+      "ManifestCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "manifest",
+              "inputs",
+              "spec",
+              "report",
+              "audit",
+              "profile",
+              "dependencies",
+              "replay"
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "incomplete",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "manifest_invalid",
+                  "manifest_altered",
+                  "input_changed",
+                  "account_not_found",
+                  "spec_altered",
+                  "report_changed",
+                  "report_mismatch",
+                  "audit_chain_broken",
+                  "audit_entry_mismatch",
+                  "profile_changed",
+                  "evidence_checks_changed",
+                  "replay_mismatch",
+                  "input_missing",
+                  "report_missing",
+                  "audit_missing",
+                  "audit_entry_not_found",
+                  "profile_missing",
+                  "profile_unhashed",
+                  "dependency_missing",
+                  "dependencies_unpinned",
+                  "dependencies_differ",
+                  "selection_rules_differ",
+                  "replay_not_run"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "status",
+          "detail"
+        ],
+        "title": "ManifestCheck"
+      },
+      "ManifestInput": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^(known|questioned)(\\.pool[1-9][0-9]?)?$",
+            "title": "Role"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "json",
+              "whatsapp",
+              "discord",
+              "telegram",
+              "email",
+              "mapped"
+            ],
+            "title": "Format"
+          },
+          "account_sha256": {
+            "type": "string",
+            "title": "Account Sha256"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
+          },
+          "link_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account_names",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "sha256",
+          "n_bytes",
+          "format",
+          "account_sha256"
+        ],
+        "title": "ManifestInput",
+        "description": "One account of one evidence file, by content hash."
+      },
+      "ManifestModel": {
+        "properties": {
+          "model_profile": {
+            "type": "string",
+            "title": "Model Profile"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "is_mock": {
+            "type": "boolean",
+            "title": "Is Mock"
+          },
+          "profile_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Sha256"
+          },
+          "calibration_population": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibration Population"
+          },
+          "component_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Component Versions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_profile",
+          "model_version",
+          "is_mock",
+          "profile_sha256",
+          "calibration_population",
+          "component_versions"
+        ],
+        "title": "ManifestModel"
+      },
+      "ManifestOptions": {
+        "properties": {
+          "declared_register": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Register"
+          },
+          "genre_confirmed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre Confirmed"
+          },
+          "evidence_checks_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Checks Sha256"
+          },
+          "evidence_issues": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "identical_evidence",
+                "overlapping_exports",
+                "copied_text",
+                "duplicate_messages",
+                "sparse_input",
+                "unparseable_input",
+                "dates_missing",
+                "dates_partial",
+                "unbalanced_writing"
+              ]
+            },
+            "type": "array",
+            "title": "Evidence Issues"
+          },
+          "evidence_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declared_register",
+          "genre_confirmed",
+          "evidence_checks_sha256",
+          "evidence_issues",
+          "evidence_review"
+        ],
+        "title": "ManifestOptions"
+      },
+      "ManifestResult": {
+        "properties": {
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "abstention_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention Reason"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          },
+          "audit_entry_sha256": {
+            "type": "string",
+            "title": "Audit Entry Sha256"
+          },
+          "audit_persistent": {
+            "type": "boolean",
+            "title": "Audit Persistent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_sha256",
+          "decision",
+          "abstention_reason",
+          "log10_likelihood_ratio",
+          "audit_entry_sha256",
+          "audit_persistent"
+        ],
+        "title": "ManifestResult"
+      },
+      "ManifestSelection": {
+        "properties": {
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "speaker_match": {
+            "type": "string",
+            "const": "exact",
+            "title": "Speaker Match",
+            "default": "exact"
+          },
+          "known_side": {
+            "type": "string",
+            "enum": [
+              "single_account",
+              "pooled_union_dedup"
+            ],
+            "title": "Known Side"
+          },
+          "questioned_side": {
+            "type": "string",
+            "enum": [
+              "single_account",
+              "pooled_union_dedup"
+            ],
+            "title": "Questioned Side"
+          },
+          "quality_config_sha256": {
+            "type": "string",
+            "title": "Quality Config Sha256"
+          },
+          "profile_rules_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Rules Sha256"
+          },
+          "evidence_checks_version": {
+            "type": "string",
+            "title": "Evidence Checks Version"
+          },
+          "register_gate_version": {
+            "type": "string",
+            "title": "Register Gate Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parser_version",
+          "known_side",
+          "questioned_side",
+          "quality_config_sha256",
+          "profile_rules_sha256",
+          "evidence_checks_version",
+          "register_gate_version"
+        ],
+        "title": "ManifestSelection"
+      },
+      "ManifestVerification": {
+        "properties": {
+          "verifier_version": {
+            "type": "string",
+            "const": "manifest-verifier-v1",
+            "title": "Verifier Version",
+            "default": "manifest-verifier-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "failed",
+              "incomplete"
+            ],
+            "title": "Status"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "hashes",
+              "hashes_and_replay"
+            ],
+            "title": "Scope"
+          },
+          "manifest_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manifest Sha256"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "replay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplayOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "scope",
+          "manifest_sha256",
+          "checks",
+          "limits"
+        ],
+        "title": "ManifestVerification"
+      },
       "MappingProposalResponse": {
         "properties": {
           "source": {
@@ -8991,6 +9755,142 @@
           "groups"
         ],
         "title": "RemovedSampleResponse"
+      },
+      "ReplayManifest": {
+        "properties": {
+          "manifest_version": {
+            "type": "string",
+            "const": "replay-manifest-v1",
+            "title": "Manifest Version",
+            "default": "replay-manifest-v1"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "analysed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Analysed At"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestInput"
+            },
+            "type": "array",
+            "title": "Inputs"
+          },
+          "options": {
+            "$ref": "#/components/schemas/ManifestOptions"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/ManifestSelection"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ManifestModel"
+          },
+          "build": {
+            "$ref": "#/components/schemas/ManifestBuild"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ManifestResult"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "manifest_sha256",
+          "job_id",
+          "analysed_at",
+          "spec",
+          "inputs",
+          "options",
+          "selection",
+          "model",
+          "build",
+          "result",
+          "limits"
+        ],
+        "title": "ReplayManifest"
+      },
+      "ReplayOutcome": {
+        "properties": {
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "abstention_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abstention Reason"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          },
+          "evidence_checks_sha256": {
+            "type": "string",
+            "title": "Evidence Checks Sha256"
+          },
+          "matches": {
+            "type": "boolean",
+            "title": "Matches"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "report_sha256",
+          "decision",
+          "abstention_reason",
+          "log10_likelihood_ratio",
+          "evidence_checks_sha256",
+          "matches"
+        ],
+        "title": "ReplayOutcome",
+        "description": "The re-run's own result (from the pipeline just run, nothing copied)."
       },
       "ReportResponse": {
         "properties": {

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 import time
 from pathlib import Path
 from typing import Any
@@ -32,15 +31,16 @@ from .explain_messages import explain_messages_router
 from .lambdag_view import grammar_router
 from .log_redaction import SafeStr, install_log_redaction
 from .removed_sample import removed_sample_router
+from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
-from .settings import Clock, Settings, utc_now
+from .settings import API_VERSION as API_VERSION  # re-exported (scripts import it from here)
+from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 
-API_VERSION = "0.1.0"
 log = logging.getLogger("textstyle_api.access")
 
 
@@ -119,7 +119,7 @@ def create_app(
         store=SessionStore(clock, settings.session_ttl, settings.job_ttl),
         profiles=default_profiles() if profiles is None else profiles,
         audit=audit if audit is not None else AuditLog.from_env(clock),
-        code_version=os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}",
+        code_version=default_code_version(),
     )
     # Saved cases on this machine; anything past its retention deadline is deleted now.
     app.state.cases = CaseStore(settings.cases_dir, clock, app.state.services.audit)

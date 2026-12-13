@@ -18,7 +18,6 @@ hashes and codes only (CLAUDE.md rule 4).
 
 from __future__ import annotations
 
-import dataclasses
 import secrets
 from dataclasses import dataclass
 from typing import Annotated, Any
@@ -31,6 +30,7 @@ from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, cases_router
 from .errors import ApiError, error_responses, not_found
 from .evidence_quality import evidence_checks
+from .manifest import profile_rules_sha256, quality_config_sha256
 from .parsing import has_speaker, refine_format
 from .routes import (
     _SUFFIXES,
@@ -123,14 +123,11 @@ def _read(store: CaseStore, case: dict[str, Any], file_id: str) -> _Read:
 
 
 def quality_sha256(svc: Services) -> str:
-    q = dataclasses.asdict(svc.settings.quality)
-    q["blocking_warnings"] = sorted(q["blocking_warnings"])
-    return sha256_hex(canonical(q))
+    return quality_config_sha256(svc.settings.quality)
 
 
 def rules_sha256(profile: ModelProfile) -> str | None:
-    rules = getattr(profile.pipeline, "rules", None) if profile.pipeline is not None else None
-    return None if rules is None else sha256_hex(canonical(rules()))
+    return profile_rules_sha256(profile)
 
 
 # -- screening (called by the Cross-compare route) ---------------------------------------------
@@ -563,11 +560,7 @@ def run_spec(
             case_id=case_id,
             known_file_id=first.file_id,
             questioned_file_id=spec.questioned.file_id,
-            spec=(
-                spec.spec_id,
-                spec.spec_sha256,
-                None if spec.screening is None else spec.screening.screening_id,
-            ),
+            spec=spec,
             genre_confirmed=body.confirm_declared_register,
             evidence=(checks, review),
         ),

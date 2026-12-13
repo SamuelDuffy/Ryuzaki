@@ -21,6 +21,7 @@ from .errors import ApiError, error_responses, not_found
 from .evidence_quality import accept_review, evidence_checks
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
 from .log_redaction import SafeStr
+from .manifest import RunFacts, build_manifest, local_build
 from .parsing import (
     PooledPart,
     UnusableUpload,
@@ -34,12 +35,13 @@ from .parsing import (
 from .scoring import MOCK_PROFILE, ModelProfile, compare
 from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
-from .settings import Settings
+from .settings import API_VERSION, Settings
 from .transport import (
     CASE_FILE_ID_PATTERN,
     CASE_ID_PATTERN,
     MAX_POOLED,
     ChatFormat,
+    ComparisonSpec,
     Evidence,
     EvidenceFile,
     EvidenceQuality,
@@ -763,8 +765,8 @@ class RunOptions:
     questioned_file_id: str | None = None
     shown_ids: list[ReviewWarningId] | None = None
     phrasing: ReviewPhrasing | None = None
-    spec: tuple[str, str, str | None] | None = None
-    """T02: (spec_id, spec_sha256, screening_id) when run from a confirmed specification."""
+    spec: ComparisonSpec | None = None
+    """T02: the confirmed specification this run scores (None = a direct comparison)."""
     evidence: tuple[EvidenceQuality, EvidenceReview | None] | None = None
     """T07: the evidence checks of the scored sides and the examiner's review of them."""
     genre_confirmed: str | None = None
@@ -784,7 +786,7 @@ def check_genre_confirmation(confirmed: str | None, declared: str | None) -> Non
 def run_comparison(
     svc: Services,
     sid: str,
-    cases: CaseStore,
+    cases: CaseStore | None,
     profile: ModelProfile,
     sides: tuple[SideIn, SideIn],
     pooled: tuple[list[_Pooled], list[_Pooled]],
@@ -855,7 +857,7 @@ def run_comparison(
         report=report,
     )
     report_sha = sha256_hex(canonical(report.model_dump(mode="json")))
-    spec_id, spec_sha, screening_id = opts.spec or (None, None, None)
+    spec = opts.spec
     evidence = Evidence(
         file_a=_evidence_file(
             (a.data, a.fmt, a.speaker), corpus_a, (a.mapping, a.mapping_source), pooled_out_a
@@ -866,9 +868,11 @@ def run_comparison(
         declared_register=opts.writing_register,
         review_warning_ids=opts.shown_ids,
         review_phrasing=opts.phrasing if opts.shown_ids is not None else None,
-        spec_id=spec_id,
-        spec_sha256=spec_sha,
-        screening_id=screening_id,
+        spec_id=None if spec is None else spec.spec_id,
+        spec_sha256=None if spec is None else spec.spec_sha256,
+        screening_id=None
+        if spec is None or spec.screening is None
+        else spec.screening.screening_id,
         genre_confirmed=opts.genre_confirmed,
         evidence_quality=opts.evidence[0] if opts.evidence else None,
         evidence_review=opts.evidence[1] if opts.evidence else None,
@@ -880,7 +884,7 @@ def run_comparison(
             **_audit_fields(evidence, report, report_sha, profile, svc.code_version)
             | {"case_reference": opts.case_reference, "examiner": opts.examiner},
         )
-        if opts.case_id is not None:
+        if opts.case_id is not None and cases is not None:
             _record_in_case(
                 cases,
                 opts.case_id,
@@ -893,6 +897,22 @@ def run_comparison(
         # No unaudited results: if the trail cannot be written, the comparison fails.
         log.error("audit write failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Could not record the audit trail.") from None
+    manifest = build_manifest(
+        RunFacts(
+            job_id=job_id,
+            analysed_at=now,
+            report=report,
+            evidence=evidence,
+            profile=profile,
+            spec=spec,
+            file_ids=(opts.known_file_id, opts.questioned_file_id),
+            quality=svc.settings.quality,
+            build=local_build(svc.code_version, API_VERSION),
+            report_sha256=report_sha,
+            audit_entry_sha256=entry["entry_sha256"],
+            audit_persistent=svc.audit.persistent,
+        )
+    )
     job = replace(
         job,
         evidence=evidence,
@@ -900,6 +920,7 @@ def run_comparison(
         examiner=opts.examiner,
         report_sha256=report_sha,
         audit_entry_sha256=entry["entry_sha256"],
+        manifest=manifest,
     )
     svc.store.add_job(job)
     log.info(

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 from textstyle_core.schemas import ComparisonReport, ScoreSemantics
@@ -1060,3 +1060,190 @@ class SpecRunRequest(_In):
     """T03: the examiner confirms the specification's declared genre after the automatic check
     challenged it. Must equal the spec's `declared_register` (else 422 genre_not_declared).
     Recorded with the comparison (evidence, audit entry, case history)."""
+
+
+# --- Replay manifests (T05) --------------------------------------------------------------------
+# A canonical, versioned record of one comparison: the immutable spec (accounts as SHA-256 only),
+# the input hashes, the parser/selection versions, the model profile and its artifact hash, the
+# build and dependency pins, and the report and audit hashes. No message text, no account names,
+# no examiner name or case reference. `manifest_sha256` is a checksum of the rest, not a
+# signature: anyone can recompute it. What binds a manifest to a comparison is the cross-check
+# against the independently kept report and audit trail (see docs/notes/T05.md).
+
+MANIFEST_VERSION = "replay-manifest-v1"
+ManifestRole = Annotated[str, Field(pattern=r"^(known|questioned)(\.pool[1-9][0-9]?)?$")]
+"""`known` / `questioned`: the side's own account; `known.pool1`, ...: accounts pooled into it
+(F6b), in order."""
+
+
+class ManifestInput(_Out):
+    """One account of one evidence file, by content hash."""
+
+    role: ManifestRole
+    file_id: str | None = None
+    """The case exhibit label (E1, ...), when the comparison named one."""
+    sha256: str
+    """SHA-256 of the file's bytes."""
+    n_bytes: int
+    format: ChatFormat
+    """The format the file was read as (replay reads it the same way)."""
+    account_sha256: str
+    """SHA-256 of the exact account name (UTF-8), as in the audit trail. Replay finds the account
+    by hashing the parsed names of the supplied file; the name is never stored here."""
+    mapping: FieldMapping | None = None
+    """`mapped` files: the field paths read (no values)."""
+    mapping_source: MappingSource | None = None
+    link_basis: LinkBasis | None = None
+    """Pooled accounts: what the examiner based the link on (code only)."""
+
+
+class ManifestOptions(_Out):
+    declared_register: str | None
+    genre_confirmed: str | None
+    """T03: the declared genre the examiner confirmed for the run, or None."""
+    evidence_checks_sha256: str | None
+    """T07: `checks_sha256` of the evidence checks of the scored sides (None = not recorded)."""
+    evidence_issues: list[EvidenceIssueCode]
+    evidence_review: EvidenceReview | None
+    """The examiner's review of those checks, as recorded (None = not reviewed)."""
+
+
+class ManifestSelection(_Out):
+    parser_version: str
+    """Core ingest version: parsing, the exclusion (normalisation) rules and the tokenizer."""
+    speaker_match: Literal["exact"] = "exact"
+    known_side: Literal["single_account", "pooled_union_dedup"]
+    questioned_side: Literal["single_account", "pooled_union_dedup"]
+    quality_config_sha256: str
+    """SHA-256 of the quality-gate configuration the service applied."""
+    profile_rules_sha256: str | None
+    """SHA-256 of the profile's size rules (None for profiles without them, such as the mock)."""
+    evidence_checks_version: str
+    register_gate_version: str
+
+
+class ManifestModel(_Out):
+    model_profile: str
+    model_version: str
+    is_mock: bool
+    profile_sha256: str | None
+    """SHA-256 of the profile artifact (the bundle file for `luar`). The comparator, the
+    calibrators, the decision thresholds and the gates live inside it, so this hash covers them;
+    there is no separate calibrator file to hash. None = the profile has no artifact hash (the
+    code-defined mock, or a profile registered without one)."""
+    calibration_population: str | None
+    """As named in the report (None = no calibrated result)."""
+    component_versions: dict[str, str]
+    """The report's `model_versions`."""
+
+
+class ManifestBuild(_Out):
+    build_id: str
+    """The service's code version (TEXTSTYLE_BUILD_COMMIT, else the API version string)."""
+    api_version: str
+    report_schema_version: str
+    spec_version: str
+    audit_version: str
+    python: str
+    platform: str
+    """Recorded, not compared: a replay on another platform may differ in floating point."""
+    uv_lock_sha256: str | None
+    """SHA-256 of the repository's uv.lock as the service found it (None = not found: the
+    dependencies are then not pinned by this manifest)."""
+    packages: dict[str, str | None]
+    """Installed versions of the numeric and model packages (None = not installed)."""
+
+
+class ManifestResult(_Out):
+    report_sha256: str
+    """SHA-256 of the canonical JSON of the report, as printed on the signed document."""
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    audit_entry_sha256: str
+    """The `comparison_created` entry of the audit trail."""
+    audit_persistent: bool
+    """False: the service kept its audit trail in memory, so the entry cannot be checked later."""
+
+
+class ReplayManifest(_Out):
+    manifest_version: Literal["replay-manifest-v1"] = "replay-manifest-v1"
+    manifest_sha256: str
+    """SHA-256 of the canonical JSON of every other field (a checksum, not a signature)."""
+    job_id: str
+    analysed_at: datetime
+    spec: dict[str, Any] | None
+    """T02 spec runs: the confirmed specification exactly as kept, except that each source's
+    `account` is replaced by `account_sha256`. The verifier puts the names found in the supplied
+    files back and recomputes `spec_sha256`. None = a direct comparison of uploaded files."""
+    inputs: list[ManifestInput]
+    options: ManifestOptions
+    selection: ManifestSelection
+    model: ManifestModel
+    build: ManifestBuild
+    result: ManifestResult
+    limits: str
+    """What a local hash check attests to and what it does not (fixed sentence)."""
+
+
+ManifestCheckName = Literal[
+    "manifest", "inputs", "spec", "report", "audit", "profile", "dependencies", "replay"
+]
+ManifestCheckCode = Literal[
+    # failed: something differs from what the manifest records
+    "manifest_invalid",
+    "manifest_altered",
+    "input_changed",
+    "account_not_found",
+    "spec_altered",
+    "report_changed",
+    "report_mismatch",
+    "audit_chain_broken",
+    "audit_entry_mismatch",
+    "profile_changed",
+    "evidence_checks_changed",
+    "replay_mismatch",
+    # incomplete: something needed for the check was not supplied or cannot run here
+    "input_missing",
+    "report_missing",
+    "audit_missing",
+    "audit_entry_not_found",
+    "profile_missing",
+    "profile_unhashed",
+    "dependency_missing",
+    "dependencies_unpinned",
+    "dependencies_differ",
+    "selection_rules_differ",
+    "replay_not_run",
+]
+
+
+class ManifestCheck(_Out):
+    name: ManifestCheckName
+    status: Literal["pass", "fail", "incomplete", "not_applicable"]
+    code: ManifestCheckCode | None = None
+    detail: str
+    """Fixed wording with roles, versions and hashes only: never text or account names."""
+
+
+class ReplayOutcome(_Out):
+    """The re-run's own result (from the pipeline just run, nothing copied)."""
+
+    report_sha256: str
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    abstention_reason: str | None
+    log10_likelihood_ratio: float | None
+    evidence_checks_sha256: str
+    matches: bool
+
+
+class ManifestVerification(_Out):
+    verifier_version: Literal["manifest-verifier-v1"] = "manifest-verifier-v1"
+    status: Literal["verified", "failed", "incomplete"]
+    """`failed`: at least one check found a difference. `incomplete`: nothing differs, but at
+    least one check could not run (see its code). `verified`: every check in `scope` passed."""
+    scope: Literal["hashes", "hashes_and_replay"]
+    manifest_sha256: str | None
+    checks: list[ManifestCheck]
+    replay: ReplayOutcome | None = None
+    limits: str

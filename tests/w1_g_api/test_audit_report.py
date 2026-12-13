@@ -207,3 +207,44 @@ def test_document_renders_full_schema_13_report() -> None:
     assert "&lt;A&gt;" in html and "<A>" not in html  # speaker names are escaped
     assert "synthetic &lt;note&gt; &amp; test" in html and "a &lt;b&gt; limitation" in html
     assert "MOCK" not in html and "held in memory only" not in html
+    assert "Replay manifest: unavailable for this job." in html  # a job without a manifest
+
+
+def test_manifest_binds_report_audit_and_document(tmp_path: Path) -> None:
+    """T05: the exported manifest names the report and audit hashes the document prints, its own
+    hash is printed on the document, its export is in the audit chain, and it holds no text or
+    names. A changed report or audit entry fails against it."""
+    from textstyle_api.replay import verify_manifest
+
+    log = tmp_path / "audit.jsonl"
+    c = _client(AuditLog(utc_now, log))
+    job = _compare(c)
+    body = c.get(f"/v1/comparisons/{job}/report").json()
+    manifest = c.get(f"/v1/comparisons/{job}/manifest").json()
+    assert manifest["result"]["report_sha256"] == body["report_sha256"]
+    assert manifest["result"]["audit_entry_sha256"] == body["audit_entry_sha256"]
+    assert manifest["result"]["audit_persistent"] is True
+    html = c.get(f"/v1/comparisons/{job}/report/document").text
+    assert manifest["manifest_sha256"] in html and "scripts/verify_manifest.py" in html
+    text = json.dumps(manifest)
+    for secret in ("Ava", "Ben", "synthetic", "CASE-7", "E. Xam"):
+        assert secret not in text
+    entries = [json.loads(x) for x in log.read_text().splitlines()]
+    assert [e["event"] for e in entries] == [
+        "comparison_created",
+        "manifest_exported",
+        "report_exported",
+    ]
+    assert entries[1]["manifest_sha256"] == manifest["manifest_sha256"]
+    assert verify(log)[0] == []
+    inputs = {"known": KNOWN.encode(), "questioned": QUEST.encode()}
+    ok = verify_manifest(manifest, inputs=inputs, report=body, audit=entries)
+    assert ok.status == "verified", ok.checks
+    body["report"]["limitations"] = body["report"]["limitations"][1:]
+    entries[0]["decision"] = "SUPPORTS"
+    bad = verify_manifest(manifest, inputs=inputs, report=body, audit=entries)
+    assert bad.status == "failed"
+    assert {c.code for c in bad.checks if c.status == "fail"} == {
+        "report_changed",
+        "audit_chain_broken",
+    }

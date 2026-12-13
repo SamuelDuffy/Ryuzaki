@@ -12,6 +12,7 @@ from textstyle_core.quality import QualityConfig
 
 Clock = Callable[[], datetime]
 
+API_VERSION = "0.1.0"
 CASES_DIR_ENV = "TEXTSTYLE_CASES_DIR"
 # apps/api/textstyle_api/settings.py -> repo root; data/ is gitignored (CLAUDE.md rule 4).
 _REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -20,6 +21,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 def default_cases_dir() -> Path:
     env = os.environ.get(CASES_DIR_ENV)
     return Path(env) if env else _REPO_ROOT / "data" / "cases"
+
+
+def default_code_version() -> str:
+    """The build id recorded with every comparison (and compared by a manifest replay)."""
+    return os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}"
 
 
 def utc_now() -> datetime:
