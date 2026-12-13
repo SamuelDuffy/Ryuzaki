@@ -11,7 +11,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.app import create_app
-from textstyle_api.scoring import DEFAULT_PROFILE_ENV
 from textstyle_api.settings import CASES_DIR_ENV, Settings
 
 
@@ -64,7 +63,6 @@ def comparison_files_fixture() -> Callable[..., Files]:
 def _isolated_cases_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Every app built in these tests keeps saved cases under tmp, never in data/cases."""
     monkeypatch.setenv(CASES_DIR_ENV, str(tmp_path / "cases"))
-    monkeypatch.setenv(DEFAULT_PROFILE_ENV, "mock")
 
 
 @pytest.fixture

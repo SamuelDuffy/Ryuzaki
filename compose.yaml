@@ -1,16 +1,16 @@
 # Offline Ryuzaki: API + web UI on this machine only (docs/OFFLINE.md).
-#   docker compose up --build
+#   PROFILE=./data/models/profile-luar-bac18e3a.pkl TEXTSTYLE_BUILD_COMMIT=$(git rev-parse HEAD) \
+#     docker compose up --build
 services:
   api:
     build: {context: ., dockerfile: docker/api.Dockerfile}
     ports: ["127.0.0.1:8000:8000"]          # not reachable from other machines
     environment:
-      TEXTSTYLE_MODERNBERT_MODEL_DIR: /app/modernbert-model
       TEXTSTYLE_BUILD_COMMIT: ${TEXTSTYLE_BUILD_COMMIT:-unknown}
     volumes:
       - type: bind                           # host path, relative to this file or absolute
-        source: ${MODERNBERT_MODEL_DIR:-./experiments/fresh_authorship/modern5_run/model}
-        target: /app/modernbert-model
+        source: ${PROFILE:?set PROFILE to a built profile .pkl}
+        target: /app/data/models/profile.pkl
         read_only: true
       - audit:/audit                         # hash-chained audit trail persists here
   web:

@@ -1,13 +1,20 @@
-"""Model registry and comparison dispatch for the API."""
+"""Comparison pipeline behind the core `Scorer` protocol, with a mock scorer.
+
+Nothing here is a trained or calibrated model:
+- `MockScorer` returns a word-set Jaccard overlap labelled `uncalibrated_similarity`.
+- No profile has a validated decision policy, so every report is INCONCLUSIVE
+  (insufficient input, or no validated decision threshold). A real profile must
+  bring a validation-derived policy (Wave 2+) before SUPPORTS/INCONSISTENT exist.
+- The quality gate is core `assess_quality` with `Settings.quality` thresholds
+  (core `QualityConfig` defaults: provisional usability values, not tuned).
+"""
 
 from __future__ import annotations
 
 import hashlib
-import os
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from textstyle_core.encoders.modernbert import VERSION, ModernBertVerifier
 from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.schemas import (
     ComparisonReport,
@@ -17,10 +24,6 @@ from textstyle_core.schemas import (
     Scorer,
 )
 
-from .modernbert import PROFILE as MODERNBERT_PROFILE
-from .modernbert import ModernBertPipeline
-
-DEFAULT_PROFILE_ENV = "TEXTSTYLE_DEFAULT_PROFILE"
 MOCK_PROFILE = "mock"
 MOCK_VERSION = "mock-word-jaccard-0"
 
@@ -61,32 +64,11 @@ class ModelProfile:
 
 
 def default_profiles() -> dict[str, ModelProfile]:
-    default = os.getenv(DEFAULT_PROFILE_ENV, MODERNBERT_PROFILE)
-    if default == MOCK_PROFILE:
-        return _mock_profiles()
-    if default not in {MODERNBERT_PROFILE, "luar"}:
-        raise ValueError(f"Invalid {DEFAULT_PROFILE_ENV}: {default}")
+    profiles = _mock_profiles()
+    from .scoring_wiring import LuarPipeline, bundle_path_from_env
 
-    modernbert = ModernBertPipeline(ModernBertVerifier())
-    profiles = {
-        MODERNBERT_PROFILE: ModelProfile(
-            model_profile=MODERNBERT_PROFILE,
-            model_version=VERSION,
-            is_mock=False,
-            description="Local PAN ModernBERT with the published binary cosine threshold.",
-            scorer=modernbert,
-            pipeline=modernbert,
-        )
-    }
-    bundle = os.getenv("TEXTSTYLE_PROFILE_BUNDLE")
-    if bundle:
-        from pathlib import Path
-
-        from .scoring_wiring import LuarPipeline
-
-        path = Path(bundle)
-        if not path.is_file():
-            raise FileNotFoundError("TEXTSTYLE_PROFILE_BUNDLE does not name a readable LUAR bundle")
+    path = bundle_path_from_env()
+    if path is not None:
         pipe = LuarPipeline.from_bundle(path)
         profiles["luar"] = ModelProfile(
             model_profile="luar",
@@ -101,9 +83,7 @@ def default_profiles() -> dict[str, ModelProfile]:
             pipeline=pipe,
             profile_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
         )
-    if default not in profiles:
-        raise ValueError("LUAR rollback requires TEXTSTYLE_PROFILE_BUNDLE")
-    return {default: profiles[default]} | profiles | _mock_profiles()
+    return profiles
 
 
 def _mock_profiles() -> dict[str, ModelProfile]:

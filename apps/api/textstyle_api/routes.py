@@ -32,7 +32,7 @@ from .parsing import (
     preview,
     refine_format,
 )
-from .scoring import ModelProfile, compare
+from .scoring import MOCK_PROFILE, ModelProfile, compare
 from .scoring_wiring import REGISTER_GATE_MIN_MESSAGES
 from .sessions import Job, SessionStore
 from .settings import API_VERSION, Settings
@@ -470,10 +470,12 @@ async def parse_preview(
 
 
 def _register_checks(svc: Services, sides: list[list[str]]) -> list[RegisterVerdict]:
-    """Return the default profile's register verdict for each message collection."""
-    profile = next(iter(svc.profiles.values()), None)
-    if profile is not None and not hasattr(profile.pipeline, "detect_registers"):
-        profile = None
+    """The deployed register gate's verdict per message collection, in order. The gate comes
+    from the first loaded profile that has one; with none loaded every verdict is
+    `unavailable`, and a collection below the gate's minimum is `unknown` (never guessed)."""
+    profile = next(
+        (p for p in svc.profiles.values() if hasattr(p.pipeline, "detect_registers")), None
+    )
 
     def empty(n: int, status: Literal["unknown", "unavailable"]) -> RegisterVerdict:
         return RegisterVerdict(
@@ -561,7 +563,7 @@ async def create_comparison(
     file_b: Annotated[UploadFile, File()],
     speaker_a: Annotated[str, Form(min_length=1, max_length=200)],
     speaker_b: Annotated[str, Form(min_length=1, max_length=200)],
-    model_profile: Annotated[str | None, Form(max_length=100)] = None,
+    model_profile: Annotated[str, Form(max_length=100)] = MOCK_PROFILE,
     writing_register: Annotated[
         Literal[
             "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"
@@ -684,11 +686,7 @@ async def create_comparison(
 ) -> JobStatusResponse:
     cases = _case_store(request, case_id)
     check_genre_confirmation(confirm_declared_register, writing_register)
-    profile = (
-        next(iter(svc.profiles.values()), None)
-        if model_profile is None
-        else svc.profiles.get(model_profile)
-    )
+    profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
     fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")

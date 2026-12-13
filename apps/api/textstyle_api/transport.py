@@ -817,7 +817,7 @@ class CrossCompareRequest(_In):
     questioned_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
     account: str | None = Field(default=None, min_length=1, max_length=200)
     candidates_file_id: str = Field(pattern=CASE_FILE_ID_PATTERN)
-    model_profile: str | None = Field(default=None, max_length=100)
+    model_profile: str = Field(default="mock", max_length=100)
     writing_register: (
         Literal[
             "sms", "email", "email_technical", "forum", "irc", "essay", "wiki_article", "wiki_talk"

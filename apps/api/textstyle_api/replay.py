@@ -58,7 +58,7 @@ from .routes import (
     router,
     run_comparison,
 )
-from .scoring import ModelProfile, _mock_profiles, default_profiles
+from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
 from .settings import API_VERSION, Settings, default_code_version, utc_now
 from .specs import _content_sha256
@@ -86,7 +86,7 @@ class ReplayEnv:
 
 def local_env(bundle: Path | None = None) -> ReplayEnv:
     """This checkout's environment: the default settings and build id, and the profiles the
-    service would load, with an optional LUAR bundle override."""
+    service would load (the mock, plus `luar` from `bundle` or TEXTSTYLE_PROFILE_BUNDLE)."""
     saved = os.environ.get("TEXTSTYLE_PROFILE_BUNDLE")
     if bundle is not None:
         os.environ["TEXTSTYLE_PROFILE_BUNDLE"] = str(bundle)
@@ -99,7 +99,8 @@ def local_env(bundle: Path | None = None) -> ReplayEnv:
         if named and "luar" not in profiles:
             failed = True
         if failed:
-            profiles = _mock_profiles()
+            os.environ.pop("TEXTSTYLE_PROFILE_BUNDLE", None)
+            profiles = default_profiles()
     finally:
         if saved is None:
             os.environ.pop("TEXTSTYLE_PROFILE_BUNDLE", None)

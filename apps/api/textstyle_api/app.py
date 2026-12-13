@@ -110,8 +110,8 @@ def create_app(
         version=API_VERSION,
         description=(
             "Writing-style consistency comparison (authorship verification, not identity "
-            "detection). Model profiles are listed at /v1/models: ModernBERT is the default. "
-            "The LUAR profile can be enabled with TEXTSTYLE_PROFILE_BUNDLE."
+            "detection). Model profiles are listed at /v1/models: the mock profile is always "
+            "present; the validated 'luar' profile is enabled by TEXTSTYLE_PROFILE_BUNDLE."
         ),
     )
     app.state.services = Services(
