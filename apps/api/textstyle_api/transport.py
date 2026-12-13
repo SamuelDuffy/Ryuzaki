@@ -244,7 +244,9 @@ class PooledAccount(_Out):
 # amounts of writing. Counts and fixed codes only; never message text. These checks do not detect
 # machine-generated text or deliberate imitation.
 
-EVIDENCE_CHECKS_VERSION = "evidence-checks-v1"
+EVIDENCE_CHECKS_VERSION = "evidence-checks-v2"
+"""v2: `checks_sha256` also covers `sources` (the checked files, accounts, mappings and
+pooling). v1 checks (no `sources`) are still read from kept reports and specs."""
 EvidenceIssueCode = Literal[
     "identical_evidence",
     "overlapping_exports",
@@ -308,10 +310,32 @@ class EvidenceSideFacts(_Out):
     """The quality gate the service applies would accept this side."""
 
 
+class EvidenceSourceRef(_Out):
+    """One checked account, by hashes only (never its name or text)."""
+
+    file_sha256: str
+    account_sha256: str
+    """SHA-256 of the exact account name."""
+    mapping_sha256: str | None
+    """SHA-256 of the canonical field mapping; None = the file's own format."""
+
+
+class EvidenceSources(_Out):
+    """What the checks were run on: each side's account first, then its pooled accounts."""
+
+    known: list[EvidenceSourceRef]
+    questioned: list[EvidenceSourceRef]
+    known_side: Literal["single_account", "pooled_union_dedup"]
+    questioned_side: Literal["single_account", "pooled_union_dedup"]
+
+
 class EvidenceQuality(_Out):
-    checks_version: Literal["evidence-checks-v1"] = "evidence-checks-v1"
+    checks_version: Literal["evidence-checks-v1", "evidence-checks-v2"] = "evidence-checks-v2"
     checks_sha256: str
-    """SHA-256 of the canonical content of every other field: the examiner's review names it."""
+    """SHA-256 of the canonical content of every other field: the examiner's review names it,
+    and through `sources` it names the exact files, accounts, mappings and pooling."""
+    sources: EvidenceSources | None = None
+    """None = checks made before evidence-checks-v2 (not bound to their sources)."""
     params: dict[str, float]
     """The fixed review triggers these checks used (not model thresholds)."""
     status: Literal["clear", "review", "info"]

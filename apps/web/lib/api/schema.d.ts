@@ -1992,12 +1992,13 @@ export interface components {
         EvidenceQuality: {
             /**
              * Checks Version
-             * @default evidence-checks-v1
-             * @constant
+             * @default evidence-checks-v2
+             * @enum {string}
              */
-            checks_version: "evidence-checks-v1";
+            checks_version: "evidence-checks-v1" | "evidence-checks-v2";
             /** Checks Sha256 */
             checks_sha256: string;
+            sources?: components["schemas"]["EvidenceSources"] | null;
             /** Params */
             params: {
                 [key: string]: number;
@@ -2050,6 +2051,38 @@ export interface components {
             quality_warnings: string[];
             /** Sufficient */
             sufficient: boolean;
+        };
+        /**
+         * EvidenceSourceRef
+         * @description One checked account, by hashes only (never its name or text).
+         */
+        EvidenceSourceRef: {
+            /** File Sha256 */
+            file_sha256: string;
+            /** Account Sha256 */
+            account_sha256: string;
+            /** Mapping Sha256 */
+            mapping_sha256: string | null;
+        };
+        /**
+         * EvidenceSources
+         * @description What the checks were run on: each side's account first, then its pooled accounts.
+         */
+        EvidenceSources: {
+            /** Known */
+            known: components["schemas"]["EvidenceSourceRef"][];
+            /** Questioned */
+            questioned: components["schemas"]["EvidenceSourceRef"][];
+            /**
+             * Known Side
+             * @enum {string}
+             */
+            known_side: "single_account" | "pooled_union_dedup";
+            /**
+             * Questioned Side
+             * @enum {string}
+             */
+            questioned_side: "single_account" | "pooled_union_dedup";
         };
         /** FieldInfo */
         FieldInfo: {

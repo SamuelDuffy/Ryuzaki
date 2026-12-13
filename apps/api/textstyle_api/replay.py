@@ -64,6 +64,7 @@ from .settings import API_VERSION, Settings, default_code_version, utc_now
 from .specs import _content_sha256
 from .transport import (
     ComparisonSpec,
+    FieldMapping,
     ManifestCheck,
     ManifestInput,
     ManifestVerification,
@@ -271,12 +272,17 @@ def _replay(
             for n, role in enumerate(roles)
         ]
 
+    def files(side_name: str) -> list[tuple[str, FieldMapping | None]]:
+        roles = [side_name] + [i.role for i in m.inputs if i.role.startswith(f"{side_name}.pool")]
+        return [(sha256_hex(resolved[r].data), resolved[r].item.mapping) for r in roles]
+
     known, questioned = side("known"), side("questioned")
     pooled = (pool("known"), pool("questioned"))
     checks = evidence_checks(
         [(known.parsed, known.speaker)] + [(p.parsed, p.item.speaker) for p in pooled[0]],
         [(questioned.parsed, questioned.speaker)] + [(p.parsed, p.item.speaker) for p in pooled[1]],
         svc.settings.quality,
+        (files("known"), files("questioned")),
     )
     recorded = m.options.evidence_checks_sha256
     try:

@@ -44,6 +44,9 @@ from .transport import (
     EvidenceReview,
     EvidenceReviewIn,
     EvidenceSideFacts,
+    EvidenceSourceRef,
+    EvidenceSources,
+    FieldMapping,
 )
 
 MIN_COPY_WORDS = 6
@@ -99,6 +102,8 @@ EFFECT_TEXT: dict[EvidenceEffect, str] = {
 }
 
 Side = tuple[ParseResult, str]
+SourceFile = tuple[str, FieldMapping | None]
+"""The SHA-256 of a side part's file bytes and the field mapping it was parsed with."""
 
 
 def _fold(text: str) -> str:
@@ -349,11 +354,43 @@ def _balance(known: EvidenceSideFacts, questioned: EvidenceSideFacts) -> list[Ev
     ]
 
 
+def _sources(
+    known: list[Side],
+    questioned: list[Side],
+    files: tuple[Sequence[SourceFile], Sequence[SourceFile]],
+) -> EvidenceSources:
+    def refs(parts: list[Side], side_files: Sequence[SourceFile]) -> list[EvidenceSourceRef]:
+        if len(parts) != len(side_files):
+            raise ValueError("one source file per side part")
+        return [
+            EvidenceSourceRef(
+                file_sha256=sha,
+                account_sha256=sha256_hex(account),
+                mapping_sha256=None
+                if mapping is None
+                else sha256_hex(canonical(mapping.model_dump(mode="json"))),
+            )
+            for (_, account), (sha, mapping) in zip(parts, side_files, strict=True)
+        ]
+
+    return EvidenceSources(
+        known=refs(known, files[0]),
+        questioned=refs(questioned, files[1]),
+        known_side="pooled_union_dedup" if len(known) > 1 else "single_account",
+        questioned_side="pooled_union_dedup" if len(questioned) > 1 else "single_account",
+    )
+
+
 def evidence_checks(
-    known: list[Side], questioned: list[Side], cfg: QualityConfig
+    known: list[Side],
+    questioned: list[Side],
+    cfg: QualityConfig,
+    files: tuple[Sequence[SourceFile], Sequence[SourceFile]],
 ) -> EvidenceQuality:
     """The checks for one comparison. Each side is its own account first, then any pooled
-    accounts, exactly as `run_comparison` receives them."""
+    accounts, exactly as `run_comparison` receives them. `files` gives each part's file hash
+    and mapping, in the same order: the checks' hash binds them (with the hashed account names
+    and the pooling), so a review names exactly the evidence it reviewed."""
     k_msgs, k = _side(known, "known", cfg)
     q_msgs, q = _side(questioned, "questioned", cfg)
     issues = [
@@ -374,6 +411,7 @@ def evidence_checks(
         "questioned": q.model_dump(mode="json"),
         "issues": [i.model_dump(mode="json") for i in issues],
         "limits": LIMITS,
+        "sources": _sources(known, questioned, files).model_dump(mode="json"),
     }
     return EvidenceQuality.model_validate(content | {"checks_sha256": checks_sha256(content)})
 
