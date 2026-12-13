@@ -177,7 +177,7 @@ def test_printable_report_lists_the_pooled_accounts(pc: TestClient) -> None:
     job = _post(pc, (FILE_C,), pool_a=[ALIAS]).json()["job_id"]
     html = pc.get(f"/v1/comparisons/{job}/report/document").text
     assert "Linked accounts pooled in" in html
-    assert "ana.synth in E3" in html and "case_documents" in html
+    assert "ana.synth in E3" in html and "link basis: case documents" in html
     assert "not established by Ryuzaki" in html
     assert MARKER not in html
 

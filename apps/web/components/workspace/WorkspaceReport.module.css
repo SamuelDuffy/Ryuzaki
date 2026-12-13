@@ -123,6 +123,9 @@
 .pooledList { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
 .pooledNote { margin: 0; font-size: 14px; color: var(--muted); }
 
+/* T04: the two propositions under the question (same wording as the printable report). */
+.propositions { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--muted); }
+
 .link {
   color: var(--blue);
   font-weight: 600;

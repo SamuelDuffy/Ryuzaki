@@ -1,5 +1,7 @@
 // The comparison bench (home page): pick a questioned account and a known person from the evidence
 // pool, compare, and read the summary. The API is mocked; the demo files are synthetic.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 const SPEAKERS: Record<string, [string, number][]> = {
@@ -84,7 +86,7 @@ test("bench: questioned on the left, a linked known person on the right, summary
 
   await page.getByRole("button", { name: "Compare", exact: true }).click();
   await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("98 in 100")).toBeVisible();
+  await expect(page.getByText("98% (0 of 0; no interval)")).toBeVisible();
   await expect(page.getByRole("img", { name: /for the same writer/ })).toBeVisible();
   await expect(page.getByText("Each habit is weak evidence on its own", { exact: false })).toBeVisible();
   // Known = Bob (file_a), questioned = bobby_tides (file_b), bob25 pooled into the known side.
@@ -163,8 +165,46 @@ test("bench: strength is stated at the supported bound, and an unvalidated condi
   await expect(page.getByTestId("bench-bound")).toHaveText("log10 LR −1.50 to 1.20 (strength stated at the bound)");
   await expect(page.locator("dt:has-text('Strength') + dd")).toHaveText("moderate");
   const conds = page.getByTestId("bench-conditions");
-  await expect(conds).toHaveText("Not validated for this condition: time gap 1 to 6 months (no data).");
+  await expect(conds).toHaveText("Not validated for this condition: time gap: 1 to 6 months (no data)");
   await expect(page.getByText("ENFSI Guideline for Evaluative Reporting in Forensic Science (2015)", { exact: false })).toBeVisible();
+});
+
+test("bench: the summary words its facts exactly as the full and printable reports (T04)", async ({ page }) => {
+  // The shared synthetic parity fixture (tests/w1_g_api/test_audit_report.py checks the print).
+  const dir = join(__dirname, "..", "..", "..", "tests", "fixtures", "synthetic_only", "report_parity");
+  const body = JSON.parse(readFileSync(join(dir, "t04_report.json"), "utf-8")) as { report: Record<string, unknown> };
+  const expected = new Map(JSON.parse(readFileSync(join(dir, "t04_facts.json"), "utf-8")) as [string, string][]);
+  await mockApi(page, [], "INCONCLUSIVE", body.report);
+  await page.goto("/");
+  await pickPair(page);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByTestId("bench-bound")).toBeVisible();
+  const shown = (await page
+    .locator("[data-fact]")
+    .evaluateAll((els) =>
+      els.map((e) => [e.getAttribute("data-fact") ?? "", e.textContent.replace(/\s+/g, " ").trim()]),
+    )) as [string, string][];
+  for (const [k, text] of shown) expect(text, k).toBe(expected.get(k));
+  // What the summary must carry: reason, LR with its bound, population, what is withheld, and
+  // both error rates with distinct authors.
+  expect(new Set(shown.map(([k]) => k))).toEqual(
+    new Set([
+      "reason",
+      "lr",
+      "lr.bounds",
+      "lr.sentence",
+      "elig.0.state",
+      "elig.0.withheld",
+      "elig.2.state",
+      "cell.0.title",
+      "cell.1.title",
+      "validation.same_author.supports",
+      "validation.different_author.supports",
+      "validation.same_author.n_authors",
+      "validation.different_author.n_authors",
+      "population",
+    ]),
+  );
 });
 
 // ---- T02: an immutable comparison specification from Cross-compare -------------------------

@@ -1,6 +1,11 @@
 // Workspace report view against a stubbed API (Playwright route interception).
 // Every body here is synthetic test data shaped like the API contract, not a result.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test, type Page, type Route } from "@playwright/test";
+import type { ReportResponse } from "../lib/api/types";
+import { LABEL_TABLES, materialFacts, type Fact } from "../lib/reportFormat";
+import { STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "../lib/semantics";
 
 /** CORS for the page's own origin (the app and the API run on different ports). */
 function cors(route: Route) {
@@ -197,7 +202,7 @@ test("workspace report: INCONCLUSIVE looks different and gives its reasons", asy
   await expect(reasons).toContainText("Very few messages");
 
   await expect(page.getByTestId("ws-lr")).toContainText("Likelihood ratio: unavailable.");
-  await expect(page.getByTestId("ws-population")).toHaveText("not named in the report");
+  await expect(page.getByTestId("ws-population")).toHaveText("not named (no calibrated result)");
   await expect(page.getByTestId("ws-validation")).toContainText("Unavailable");
   // An exhibit id that isn't one is dropped, never echoed.
   await expect(page.getByTestId("ws-question")).not.toContainText("not-an-exhibit");
@@ -332,7 +337,7 @@ test("workspace report: an unvalidated kind of writing keeps its LR and bound bu
   await expect(lr).toContainText("The findings provide moderate support for the proposition that the same person wrote both sides");
   await expect(page.getByTestId("ws-lr-bound")).toContainText("log10 LR −1.47 to 1.14");
   await expect(page.getByTestId("ws-lr-bound")).toContainText("outside that range");
-  await expect(page.getByTestId("ws-lr-bound")).toContainText("100 calibration pairs from 23 authors");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("100 calibration pairs (40 same-author, 60 different-author) from 23 distinct authors");
   await expect(page.getByTestId("ws-scale-source")).toContainText(
     "Verbal scale: ENFSI Guideline for Evaluative Reporting in Forensic Science (2015).",
   );
@@ -347,7 +352,7 @@ test("workspace report: an unvalidated kind of writing keeps its LR and bound bu
   await expect(conds).toContainText("No validation pairs exist for this condition.");
   const same = conds.getByRole("row", { name: /Same writer/ });
   await expect(same.getByRole("cell").first()).toHaveText("18");
-  await expect(same).toContainText("0% (0 of 20; 10–90%)");
+  await expect(same).toContainText("0% (0 of 20; 95% CI 10–90%)");
 });
 
 test("workspace report: ENFSI verbal labels, inside the bound and at the scale's ends", async ({ page }) => {
@@ -468,8 +473,8 @@ test("workspace report: eligibility shows each state with reason, source and bot
   const reg = card.getByTestId("ws-elig-writing_register");
   await expect(reg).toHaveAttribute("data-state", "validated");
   await expect(reg).toContainText("Kind of writing: Validated");
-  await expect(reg).toContainText("False SUPPORTS (different writers): 3% (3 of 120; 0–7%), 41 authors");
-  await expect(reg).toContainText("False INCONSISTENT (same writer): 2% (2 of 90; 0–7%), 38 authors");
+  await expect(reg).toContainText("False SUPPORTS (different writers): 3% (3 of 120; 95% CI 0–7%), 41 distinct authors");
+  await expect(reg).toContainText("False INCONSISTENT (same writer): 2% (2 of 90; 95% CI 0–7%), 38 distinct authors");
   await expect(reg).toContainText("artifacts/analyses/synthetic-r7");
   const counts = card.getByTestId("ws-elig-message_counts");
   await expect(counts).toContainText("Message counts: Outside validated scope");
@@ -549,4 +554,68 @@ test("workspace report: a report from before eligibility says it is not recorded
   });
   await page.goto("/report/job-old");
   await expect(page.getByTestId("ws-eligibility-unrecorded")).toContainText("Not recorded: this report (format 1.3)");
+});
+
+// --- T04: web and printable report agree. The fixtures and expected wording are shared with
+// tests/w1_g_api/test_audit_report.py, which checks the printable HTML against the same files. --
+
+const PARITY = join(__dirname, "..", "..", "..", "tests", "fixtures", "synthetic_only", "report_parity");
+const parity = <T>(name: string): T => JSON.parse(readFileSync(join(PARITY, name), "utf-8")) as T;
+
+/** Every data-fact element on the page as [key, text], spaces folded as in the Python test. */
+async function shownFacts(page: Page): Promise<Fact[]> {
+  return page
+    .locator("[data-fact]")
+    .evaluateAll((els) =>
+      els.map((e) => [e.getAttribute("data-fact") ?? "", e.textContent.replace(/\s+/g, " ").trim()]),
+    ) as Promise<Fact[]>;
+}
+
+test("report parity: the web wording tables and formatter equal the printable report's", () => {
+  expect({ ...LABEL_TABLES, strength_bands: [...STRENGTH_BANDS], scale_source: VERBAL_SCALE_SOURCE }).toEqual(
+    parity("labels.json"),
+  );
+  for (const name of ["t04", "old"]) {
+    expect(materialFacts(parity<ReportResponse>(`${name}_report.json`)), name).toEqual(parity(`${name}_facts.json`));
+  }
+});
+
+for (const [name, terminal] of [
+  ["t04", "INCONCLUSIVE"],
+  ["old", "COMPLETED"],
+] as const) {
+  test(`report parity: the workspace report shows every material fact of the ${name} fixture as printed`, async ({
+    page,
+  }) => {
+    const body = parity<ReportResponse>(`${name}_report.json`);
+    const expected = new Map(parity<Fact[]>(`${name}_facts.json`));
+    await stubJob(page, body.job_id, terminal, body.report, body.evidence);
+    await page.goto(`/report/${body.job_id}?known=E7&questioned=E8`);
+    await expect(page.getByTestId("ws-decision")).toBeVisible();
+    const shown = await shownFacts(page);
+    // Every fact is on the page, and every marked element carries exactly the printed wording.
+    expect(new Set(shown.map(([k]) => k))).toEqual(new Set(expected.keys()));
+    for (const [k, text] of shown) expect(text, k).toBe(expected.get(k));
+  });
+}
+
+test("report parity: an out-of-range LR, a mismatch warning and asymmetric error rates read the same", async ({
+  page,
+}) => {
+  const body = parity<ReportResponse>("t04_report.json");
+  await stubJob(page, body.job_id, "INCONCLUSIVE", body.report, body.evidence);
+  await page.goto(`/report/${body.job_id}`);
+  await expect(page.getByTestId("ws-lr")).toContainText("log10 likelihood ratio 2.60");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText(
+    "log10 LR −1.47 to 1.14 This value is outside that range, so the strength is stated at the bound (moderate support)",
+  );
+  await expect(page.getByTestId("ws-conditions")).toContainText(
+    "Not validated for this condition: kind of writing (email) (too few validation authors;",
+  );
+  const reg = page.getByTestId("ws-elig-writing_register");
+  await expect(reg).toContainText("False SUPPORTS (different writers): 3% (3 of 120; 95% CI 1–7%), 41 distinct authors.");
+  await expect(reg).toContainText("False INCONSISTENT (same writer): 12% (11 of 90; 95% CI 6–21%), 38 distinct authors.");
+  await expect(page.getByTestId("ws-evidence-checks")).toContainText("reviewed by the examiner before comparing");
+  await expect(page.getByTestId("ws-spec")).toContainText(`Comparison specification: ${"5e".repeat(16)}`);
+  await expect(page.getByTestId("ws-propositions")).toContainText("synthetic email population");
 });

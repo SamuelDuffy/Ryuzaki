@@ -1,0 +1,330 @@
+[
+ [
+  "propositions.h1",
+  "H1: the known writing (A) and the questioned writing (B) were written by the same person."
+ ],
+ [
+  "propositions.h2",
+  "H2: the questioned writing (B) was written by a different person from the reference population: synthetic email population."
+ ],
+ [
+  "decision",
+  "Inconclusive: no decision is made"
+ ],
+ [
+  "reason",
+  "This kind of writing has not been validated, so no decision is made. The likelihood ratio is shown with the range the validation data support."
+ ],
+ [
+  "lr",
+  "log10 likelihood ratio 2.60"
+ ],
+ [
+  "lr.sentence",
+  "The writing is about 398 times more likely if the same person wrote both sides than if someone else from the reference population wrote the questioned side."
+ ],
+ [
+  "lr.verbal",
+  "The findings provide moderate support for the proposition that the same person wrote both sides, rather than that a different person from synthetic email population wrote the questioned side."
+ ],
+ [
+  "lr.bounds",
+  "log10 LR −1.47 to 1.14"
+ ],
+ [
+  "lr.bounds.position",
+  "This value is outside that range, so the strength is stated at the bound (moderate support); the value beyond it rests on extrapolation."
+ ],
+ [
+  "lr.bounds.basis",
+  "ELUB method, 1,290 calibration pairs (40 same-author, 1,250 different-author) from 23 distinct authors, 25 known and 10 questioned messages; source run-synthetic-val."
+ ],
+ [
+  "lr.scale",
+  "Verbal scale: ENFSI Guideline for Evaluative Reporting in Forensic Science (2015). Bands: weak, moderate, moderately strong, strong, very strong, extremely strong; below a ratio of 2, no support."
+ ],
+ [
+  "population",
+  "synthetic email population"
+ ],
+ [
+  "calibrated_score",
+  "unavailable"
+ ],
+ [
+  "component.0",
+  "luar (synthetic): raw 0.813, uncalibrated similarity (not a probability)"
+ ],
+ [
+  "elig.0.state",
+  "Kind of writing: Outside validated scope"
+ ],
+ [
+  "elig.0.detail",
+  "Email writing has too few validation authors for a categorical decision (synthetic)."
+ ],
+ [
+  "elig.0.withheld",
+  "Not given: SUPPORTS, INCONSISTENT."
+ ],
+ [
+  "elig.0.rates",
+  "False SUPPORTS (different writers): 3% (3 of 120; 95% CI 1–7%), 41 distinct authors. False INCONSISTENT (same writer): 12% (11 of 90; 95% CI 6–21%), 38 distinct authors."
+ ],
+ [
+  "elig.0.source",
+  "Source: artifacts/analyses/synthetic-r7"
+ ],
+ [
+  "elig.1.state",
+  "Time between the sides: Validated"
+ ],
+ [
+  "elig.1.detail",
+  "Both sides are dated and less than 6 months apart (synthetic)."
+ ],
+ [
+  "elig.1.rates",
+  "False SUPPORTS (different writers): not measured. False INCONSISTENT (same writer): 1% (1 of 80; 95% CI 0–7%), 40 distinct authors."
+ ],
+ [
+  "elig.1.source",
+  "Source: artifacts/analyses/synthetic-r7"
+ ],
+ [
+  "elig.2.state",
+  "Message counts: Insufficient validation data"
+ ],
+ [
+  "elig.2.detail",
+  "Synthetic shortfall for 12 questioned messages."
+ ],
+ [
+  "elig.2.source",
+  "Source: none recorded"
+ ],
+ [
+  "genre_check",
+  "Declared: email. Automatic check: email (known), forum (questioned). Challenged: no. Confirmed by the examiner: no."
+ ],
+ [
+  "validation.condition",
+  "email validation pairs with 25 known and 10 questioned messages (this case: 40 and 12). Calibrated on synthetic email population. Run run-synthetic."
+ ],
+ [
+  "validation.same_author.n_authors",
+  "18"
+ ],
+ [
+  "validation.same_author.n_pairs",
+  "36"
+ ],
+ [
+  "validation.same_author.supports",
+  "56% (20 of 36; 95% CI 38–71%)"
+ ],
+ [
+  "validation.same_author.inconclusive",
+  "33% (12 of 36; 95% CI 19–50%)"
+ ],
+ [
+  "validation.same_author.inconsistent",
+  "11% (4 of 36; 95% CI 3–25%)"
+ ],
+ [
+  "validation.same_author.misleading_lr",
+  "8% (3 of 36; 95% CI 2–20%)"
+ ],
+ [
+  "validation.different_author.n_authors",
+  "31"
+ ],
+ [
+  "validation.different_author.n_pairs",
+  "1,250"
+ ],
+ [
+  "validation.different_author.supports",
+  "0% (5 of 1,250; 95% CI 0–1%)"
+ ],
+ [
+  "validation.different_author.inconclusive",
+  "19% (240 of 1,250; 95% CI 17–21%)"
+ ],
+ [
+  "validation.different_author.inconsistent",
+  "80% (1,005 of 1,250; 95% CI 78–83%)"
+ ],
+ [
+  "validation.different_author.misleading_lr",
+  "5% (60 of 1,250; 95% CI 4–6%)"
+ ],
+ [
+  "validation.cllr",
+  "Cllr 0.36 bits (0 is perfect, 1 tells you nothing): 0.10 from discrimination (Cllr_min), 0.26 from calibration (Cllr_cal)."
+ ],
+ [
+  "validation.note",
+  "Synthetic validation note."
+ ],
+ [
+  "cell.0.title",
+  "Not validated for this condition: kind of writing (email) (too few validation authors; its SUPPORTS threshold is above what the data support)"
+ ],
+ [
+  "cell.0.same_author.n_authors",
+  "18"
+ ],
+ [
+  "cell.0.same_author.supports",
+  "0% (0 of 36; 95% CI 0–10%)"
+ ],
+ [
+  "cell.0.same_author.inconclusive",
+  "100% (36 of 36; 95% CI 90–100%)"
+ ],
+ [
+  "cell.0.same_author.inconsistent",
+  "0% (0 of 36; 95% CI 0–10%)"
+ ],
+ [
+  "cell.0.different_author.n_authors",
+  "31"
+ ],
+ [
+  "cell.0.different_author.supports",
+  "2% (2 of 120; 95% CI 0–6%)"
+ ],
+ [
+  "cell.0.different_author.inconclusive",
+  "83% (100 of 120; 95% CI 76–90%)"
+ ],
+ [
+  "cell.0.different_author.inconsistent",
+  "15% (18 of 120; 95% CI 9–22%)"
+ ],
+ [
+  "cell.0.source",
+  "Source: artifacts/analyses/synthetic-r7"
+ ],
+ [
+  "cell.1.title",
+  "Not validated for this condition: time gap: more than 18 months (no data)"
+ ],
+ [
+  "cell.1.data",
+  "No validation pairs exist for this condition."
+ ],
+ [
+  "cell.1.source",
+  "Source: artifacts/analyses/synthetic-r7"
+ ],
+ [
+  "evidence.known.account",
+  "Dee"
+ ],
+ [
+  "evidence.known.sha256",
+  "abababababababababababababababababababababababababababababababab"
+ ],
+ [
+  "evidence.known.messages",
+  "40"
+ ],
+ [
+  "evidence.known.pooled.0",
+  "dee2 in E3: 15 messages, file SHA-256 9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a, link basis: case documents; 2 repeated messages removed"
+ ],
+ [
+  "evidence.questioned.account",
+  "M"
+ ],
+ [
+  "evidence.questioned.sha256",
+  "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+ ],
+ [
+  "evidence.questioned.messages",
+  "12"
+ ],
+ [
+  "evidence.genre",
+  "Kind of writing: declared by the examiner as email."
+ ],
+ [
+  "spec",
+  "Comparison specification: 5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e (SHA-256 5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e), confirmed by the examiner."
+ ],
+ [
+  "spec.screening",
+  "Pair picked from exploratory screen 7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c."
+ ],
+ [
+  "checks",
+  "Evidence checks (evidence-checks-v1, SHA-256 c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4): reviewed by the examiner before comparing."
+ ],
+ [
+  "checks.0",
+  "2 passages of 8 or more words appear on both sides. Shared passages can make different writers look alike. (copied_text; reviewed)"
+ ],
+ [
+  "checks.1",
+  "5 questioned messages have no date. The time between the sides is bounded from the dated messages only. (dates_partial; for information)"
+ ],
+ [
+  "checks.limits",
+  "These checks find shared, repeated, thin or undated material in the two sides. They do not detect machine-generated text or deliberate imitation of someone's style, and passing them is no evidence against either."
+ ],
+ [
+  "sizes.known.usable",
+  "40"
+ ],
+ [
+  "sizes.known.words",
+  "1,200"
+ ],
+ [
+  "sizes.known.windows",
+  "4"
+ ],
+ [
+  "sizes.questioned.usable",
+  "12"
+ ],
+ [
+  "sizes.questioned.words",
+  "310"
+ ],
+ [
+  "sizes.questioned.windows",
+  "1"
+ ],
+ [
+  "warning.questioned.0",
+  "Questioned side: Most content is one-word replies: weak stylometric evidence."
+ ],
+ [
+  "version.parser",
+  "parser-synthetic"
+ ],
+ [
+  "version.scorer",
+  "profile-luar:synthetic:luar@synthetic"
+ ],
+ [
+  "schema_version",
+  "1.5"
+ ],
+ [
+  "limitation.0",
+  "Writing-style consistency is not identity: a result never establishes who wrote a text."
+ ],
+ [
+  "limitation.1",
+  "Not validated for this condition: email writing has too few validation authors (synthetic)."
+ ],
+ [
+  "limitation.2",
+  "Register gate: known=email, questioned=email, distance=0.10 (mismatch at >= 0.5)."
+ ]
+]

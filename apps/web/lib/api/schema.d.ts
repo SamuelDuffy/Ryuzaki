@@ -175,6 +175,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/comparisons/{job_id}/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replay manifest of a comparison (hashes, ids and versions; no text or names) */
+        get: operations["get_manifest_v1_comparisons__job_id__manifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/manifests/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a replay manifest against supplied files and re-run it with this service */
+        post: operations["verify_manifest_route_v1_manifests_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plan": {
         parameters: {
             query?: never;
@@ -1152,6 +1186,40 @@ export interface components {
              * @description The file's exhibit id in that case.
              */
             file_id?: string | null;
+        };
+        /** Body_verify_manifest_route_v1_manifests_verify_post */
+        Body_verify_manifest_route_v1_manifests_verify_post: {
+            /**
+             * Manifest
+             * @description The manifest JSON.
+             */
+            manifest: string;
+            /**
+             * Report
+             * @description The exported report JSON (optional).
+             */
+            report?: string | null;
+            /**
+             * Audit Log
+             * @description The audit trail, JSONL (optional).
+             */
+            audit_log?: string | null;
+            /**
+             * Inputs
+             * @description Evidence files, in the order of input_roles.
+             */
+            inputs?: string[] | null;
+            /**
+             * Input Roles
+             * @description JSON array of manifest roles, one per input file (["known", "questioned", "known.pool1", ...]).
+             */
+            input_roles?: string | null;
+            /**
+             * Replay
+             * @description Re-run the comparison with this service's profiles.
+             * @default true
+             */
+            replay: boolean;
         };
         /** CaseChoice */
         CaseChoice: {
@@ -2248,6 +2316,174 @@ export interface components {
             /** N Authors */
             n_authors: number;
         };
+        /** ManifestBuild */
+        ManifestBuild: {
+            /** Build Id */
+            build_id: string;
+            /** Api Version */
+            api_version: string;
+            /** Report Schema Version */
+            report_schema_version: string;
+            /** Spec Version */
+            spec_version: string;
+            /** Audit Version */
+            audit_version: string;
+            /** Python */
+            python: string;
+            /** Platform */
+            platform: string;
+            /** Uv Lock Sha256 */
+            uv_lock_sha256: string | null;
+            /** Packages */
+            packages: {
+                [key: string]: string | null;
+            };
+        };
+        /** ManifestCheck */
+        ManifestCheck: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "manifest" | "inputs" | "spec" | "report" | "audit" | "profile" | "dependencies" | "replay";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail" | "incomplete" | "not_applicable";
+            /** Code */
+            code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run") | null;
+            /** Detail */
+            detail: string;
+        };
+        /**
+         * ManifestInput
+         * @description One account of one evidence file, by content hash.
+         */
+        ManifestInput: {
+            /** Role */
+            role: string;
+            /** File Id */
+            file_id?: string | null;
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * Format
+             * @enum {string}
+             */
+            format: "txt" | "json" | "whatsapp" | "discord" | "telegram" | "email" | "mapped";
+            /** Account Sha256 */
+            account_sha256: string;
+            mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+            /** Link Basis */
+            link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
+        };
+        /** ManifestModel */
+        ManifestModel: {
+            /** Model Profile */
+            model_profile: string;
+            /** Model Version */
+            model_version: string;
+            /** Is Mock */
+            is_mock: boolean;
+            /** Profile Sha256 */
+            profile_sha256: string | null;
+            /** Calibration Population */
+            calibration_population: string | null;
+            /** Component Versions */
+            component_versions: {
+                [key: string]: string;
+            };
+        };
+        /** ManifestOptions */
+        ManifestOptions: {
+            /** Declared Register */
+            declared_register: string | null;
+            /** Genre Confirmed */
+            genre_confirmed: string | null;
+            /** Evidence Checks Sha256 */
+            evidence_checks_sha256: string | null;
+            /** Evidence Issues */
+            evidence_issues: ("identical_evidence" | "overlapping_exports" | "copied_text" | "duplicate_messages" | "sparse_input" | "unparseable_input" | "dates_missing" | "dates_partial" | "unbalanced_writing")[];
+            evidence_review: components["schemas"]["EvidenceReview"] | null;
+        };
+        /** ManifestResult */
+        ManifestResult: {
+            /** Report Sha256 */
+            report_sha256: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Abstention Reason */
+            abstention_reason: string | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio: number | null;
+            /** Audit Entry Sha256 */
+            audit_entry_sha256: string;
+            /** Audit Persistent */
+            audit_persistent: boolean;
+        };
+        /** ManifestSelection */
+        ManifestSelection: {
+            /** Parser Version */
+            parser_version: string;
+            /**
+             * Speaker Match
+             * @default exact
+             * @constant
+             */
+            speaker_match: "exact";
+            /**
+             * Known Side
+             * @enum {string}
+             */
+            known_side: "single_account" | "pooled_union_dedup";
+            /**
+             * Questioned Side
+             * @enum {string}
+             */
+            questioned_side: "single_account" | "pooled_union_dedup";
+            /** Quality Config Sha256 */
+            quality_config_sha256: string;
+            /** Profile Rules Sha256 */
+            profile_rules_sha256: string | null;
+            /** Evidence Checks Version */
+            evidence_checks_version: string;
+            /** Register Gate Version */
+            register_gate_version: string;
+        };
+        /** ManifestVerification */
+        ManifestVerification: {
+            /**
+             * Verifier Version
+             * @default manifest-verifier-v1
+             * @constant
+             */
+            verifier_version: "manifest-verifier-v1";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "failed" | "incomplete";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "hashes" | "hashes_and_replay";
+            /** Manifest Sha256 */
+            manifest_sha256: string | null;
+            /** Checks */
+            checks: components["schemas"]["ManifestCheck"][];
+            replay?: components["schemas"]["ReplayOutcome"] | null;
+            /** Limits */
+            limits: string;
+        };
         /** MappingProposalResponse */
         MappingProposalResponse: {
             /**
@@ -2749,6 +2985,58 @@ export interface components {
         RemovedSampleResponse: {
             /** Groups */
             groups: components["schemas"]["RemovedGroup"][];
+        };
+        /** ReplayManifest */
+        ReplayManifest: {
+            /**
+             * Manifest Version
+             * @default replay-manifest-v1
+             * @constant
+             */
+            manifest_version: "replay-manifest-v1";
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Job Id */
+            job_id: string;
+            /**
+             * Analysed At
+             * Format: date-time
+             */
+            analysed_at: string;
+            /** Spec */
+            spec: {
+                [key: string]: unknown;
+            } | null;
+            /** Inputs */
+            inputs: components["schemas"]["ManifestInput"][];
+            options: components["schemas"]["ManifestOptions"];
+            selection: components["schemas"]["ManifestSelection"];
+            model: components["schemas"]["ManifestModel"];
+            build: components["schemas"]["ManifestBuild"];
+            result: components["schemas"]["ManifestResult"];
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * ReplayOutcome
+         * @description The re-run's own result (from the pipeline just run, nothing copied).
+         */
+        ReplayOutcome: {
+            /** Report Sha256 */
+            report_sha256: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "SUPPORTS" | "INCONSISTENT" | "INCONCLUSIVE";
+            /** Abstention Reason */
+            abstention_reason: string | null;
+            /** Log10 Likelihood Ratio */
+            log10_likelihood_ratio: number | null;
+            /** Evidence Checks Sha256 */
+            evidence_checks_sha256: string;
+            /** Matches */
+            matches: boolean;
         };
         /**
          * ReportResponse
@@ -3678,6 +3966,90 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_manifest_v1_comparisons__job_id__manifest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: {
+                textstyle_session?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplayManifest"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    verify_manifest_route_v1_manifests_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_verify_manifest_route_v1_manifests_verify_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManifestVerification"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
