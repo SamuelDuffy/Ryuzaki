@@ -31,8 +31,8 @@ input and requires verification to fail with `input_changed`.
 
 Writes artifacts/runs/demo_offline-<UTC time>/ (report.md, report.json, smoke_profile.json,
 cases/ with reports, documents and manifests, audit.jsonl, checksums.sha256). No message text is
-written. Exit code 1 if a fixture hash, a verification, a manifest replay, the tamper check or a
-case outcome does not match.
+written. Exit code 1 if a fixture hash, a verification (including a published run's checksum
+check), a manifest replay, the tamper check or a case outcome does not match.
 """
 
 from __future__ import annotations
@@ -96,12 +96,28 @@ LABEL = (
 # ---------------------------------------------------------------- offline guard
 
 
+def git_head() -> str | None:
+    """This checkout's commit, or None outside a git checkout."""
+    try:
+        r = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return r.stdout.strip() or None
+
+
 @contextmanager
 def offline() -> Iterator[None]:
-    """No profile bundle, agent or model hub, and no outgoing connections, while the demo runs."""
+    """No profile bundle, agent or model hub, and no outgoing connections, while the demo runs.
+    The one TEXTSTYLE_* variable set is TEXTSTYLE_BUILD_COMMIT (this checkout's commit), so the
+    manifests record a pinned build; without a commit the replay ends `build_unpinned`."""
     saved_env = dict(os.environ)
     for k in [k for k in os.environ if k.startswith("TEXTSTYLE_")]:
         del os.environ[k]
+    commit = git_head()
+    if commit is not None:
+        os.environ["TEXTSTYLE_BUILD_COMMIT"] = commit
     os.environ.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
 
     def refuse(*_: object, **__: object) -> Any:
@@ -398,13 +414,14 @@ def smoke_benchmark(artifacts_root: Path) -> dict[str, Any]:
     }
 
 
-def published_results() -> list[dict[str, Any]]:
+def published_results(root: Path = ROOT) -> list[dict[str, Any]]:
     """Sealed-test primary metrics as committed. Not recomputed: predictions and data stay
-    local, so each referenced run is only checksum-checked (PARTIAL)."""
+    local, so each referenced run is only checksum-checked (PARTIAL). A run that fails its check
+    has its values withheld (null, status "unavailable")."""
     out = []
-    for path in sorted(ROOT.glob(PUBLISHED)):
+    for path in sorted(root.glob(PUBLISHED)):
         rep = json.loads(path.read_text())
-        run_dir = ROOT / "artifacts" / "runs" / rep["run"]
+        run_dir = root / "artifacts" / "runs" / rep["run"]
         if (run_dir / "predictions.parquet").exists():
             status = "OK" if not verify_run(run_dir) else "FAIL"
         elif run_dir.is_dir():
@@ -412,6 +429,8 @@ def published_results() -> list[dict[str, Any]]:
         else:
             status = "unavailable"
         prim = rep["primary"]["tpr_at_fpr_0p05"]
+        if status == "FAIL":  # never display a number from a run that failed verification
+            prim = {"status": "unavailable"}
         out.append(
             {
                 "register": rep["register"],
@@ -734,7 +753,8 @@ def render_markdown(r: dict[str, Any]) -> str:
         "## Published sealed-test results (committed artifacts; not reproduced here)",
         "",
         "Read from the files named below. Their predictions and datasets are not in a fresh "
-        "clone, so the referenced runs are checksum-checked only (PARTIAL), never recomputed.",
+        "clone, so the referenced runs are checksum-checked only (PARTIAL), never recomputed. "
+        "A run whose check FAILs has its values withheld and fails the demo.",
         "",
         "| register | TPR at FPR <= 5% | 95% CI | negatives | authors | profile | source "
         "| run check |",
@@ -835,7 +855,8 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
     report = {
         "label": LABEL,
         "generated_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "offline": "TEXTSTYLE_* cleared, HF hub offline, outgoing socket connections refused",
+        "offline": "TEXTSTYLE_* cleared (TEXTSTYLE_BUILD_COMMIT set to the git commit), HF hub "
+        "offline, outgoing socket connections refused",
         "cases": cases,
         "smoke_profile": {**meta, "source": rel(out / "smoke_profile.json")},
         "smoke_benchmark": smoke,
@@ -854,6 +875,7 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
         and all(c["matches_expected"] for c in cases)
         and replay["status"] == "verified"
         and report["fixtures_unchanged_after_demo"]
+        and all(p["run_verification"] != "FAIL" for p in report["published_results"])
     )
     report["overall"] = "PASS" if ok else "FAIL"
     write_outputs(out, report, meta)

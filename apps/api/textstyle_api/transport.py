@@ -1163,7 +1163,8 @@ class ManifestModel(_Out):
 
 class ManifestBuild(_Out):
     build_id: str
-    """The service's code version (TEXTSTYLE_BUILD_COMMIT, else the API version string)."""
+    """The service's code version (TEXTSTYLE_BUILD_COMMIT, else the API version string, which
+    does not pin the code: a replay check of such a run is `build_unpinned`)."""
     api_version: str
     report_schema_version: str
     spec_version: str
@@ -1236,6 +1237,7 @@ ManifestCheckCode = Literal[
     "profile_unhashed",
     "dependency_missing",
     "dependencies_unpinned",
+    "build_unpinned",
     "dependencies_differ",
     "selection_rules_differ",
     "replay_not_run",

@@ -2385,7 +2385,7 @@ export interface components {
              */
             status: "pass" | "fail" | "incomplete" | "not_applicable";
             /** Code */
-            code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run" | "replay_platform_differs") | null;
+            code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "build_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run" | "replay_platform_differs") | null;
             /** Detail */
             detail: string;
         };

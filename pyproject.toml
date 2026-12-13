@@ -50,7 +50,8 @@ warn_unused_configs = true
 files = ["packages", "apps/api", "tests", "infrastructure", "scripts"]
 
 [[tool.mypy.overrides]]
-# CI installs no model stack; torch and transformers are only imported lazily by model code and scripts.
+# CI installs no model stack; torch and transformers are only imported lazily by model code
+# and scripts.
 module = ["torch", "torch.*", "transformers", "transformers.*"]
 ignore_missing_imports = true
 
