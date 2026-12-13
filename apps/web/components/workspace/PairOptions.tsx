@@ -3,7 +3,10 @@
 // Per-comparison options for the chosen pair: pooling linked accounts into a side (F6b) and
 // declaring both sides technical email (W6). Both are opt-in, keyed to the accounts they were
 // ticked for, and cleared whenever the pair changes, so they never carry over to another comparison.
+// Then the evidence checks of the pair (T07), reviewed before Compare.
 import { useEffect, useState } from "react";
+import { api } from "@/lib/api/client";
+import type { EvidenceIssue, EvidenceQuality, EvidenceReviewIn, PairInput } from "@/lib/api/types";
 import { BASIS_TEXT, refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
 import { TECHNICAL_EMAIL, canDeclareTechnical, type Ctx, type Pair } from "@/lib/caseWorkspace";
 import { linkedAccounts, poolProblem, type PooledRef } from "@/lib/pooling";
@@ -158,5 +161,134 @@ export function PairOptions({
       })}
       {o.canTechnical && <TechnicalOption o={o} minQuestioned={minTechnical} onStatus={onStatus} />}
     </>
+  );
+}
+
+// T07: evidence-quality checks of the chosen pair, before Compare. The API reads exactly what
+// Compare would score (same files, accounts, mappings and pooled accounts) and answers with
+// counts and fixed sentences, never message text. Issues that need review must be ticked as
+// reviewed; the review is sent with the comparison and recorded in its report. Two sides that
+// are largely the same text can't be compared here at all.
+
+export type EvidenceState = { kind: "running" } | { kind: "done"; value: EvidenceQuality } | { kind: "unavailable" };
+
+export function useEvidenceChecks(key: string | null, build: () => PairInput | null) {
+  const [state, setState] = useState<EvidenceState | null>(null);
+  const [reviewedSha, setReviewedSha] = useState<string | null>(null);
+  useEffect(() => {
+    const input = key ? build() : null;
+    if (!input) {
+      setState(null);
+      return;
+    }
+    let stop = false;
+    setState({ kind: "running" });
+    api
+      .evidenceChecks(input)
+      .then((value) => !stop && setState({ kind: "done", value }))
+      .catch(() => !stop && setState({ kind: "unavailable" }));
+    return () => {
+      stop = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` names everything `build` reads
+  }, [key]);
+  const value = state?.kind === "done" ? state.value : null;
+  const notComparable = !!value?.issues.some((i) => i.effect === "not_comparable");
+  const needsReview = value?.status === "review";
+  const reviewed = !!value && reviewedSha === value.checks_sha256;
+  return {
+    state,
+    notComparable,
+    needsReview,
+    reviewed,
+    setReviewed: (on: boolean) => setReviewedSha(on && value ? value.checks_sha256 : null),
+    /** Compare waits for the checks, then for the review they need. Checks that could not run
+     *  don't block: the service records its own checks with the comparison, as not reviewed. */
+    blocked: state?.kind === "running" || notComparable || (needsReview && !reviewed),
+    /** What Compare sends: the checks shown, and every issue in them as seen by the examiner. */
+    review: (): EvidenceReviewIn | undefined =>
+      value && !notComparable && (!needsReview || reviewed)
+        ? { checks_sha256: value.checks_sha256, reviewed: value.issues.map((i) => i.code) }
+        : undefined,
+  };
+}
+
+export type EvidenceChecksState = ReturnType<typeof useEvidenceChecks>;
+
+function IssueItem({ issue }: { issue: EvidenceIssue }) {
+  const review = issue.severity === "review";
+  return (
+    <li className={review ? s.check : `${s.check} ${s.checkMuted}`} data-testid={`evidence-${issue.code}`}>
+      <span className={s[review ? "dot_problem" : "dot_todo"]} aria-hidden="true" />
+      <span>
+        <span className={s.srOnly}>{review ? "Needs review: " : "Note: "}</span>
+        {issue.message}
+        <details className={s.more}>
+          <summary>How this affects the result</summary>
+          <p>{issue.effect_text}</p>
+        </details>
+      </span>
+    </li>
+  );
+}
+
+export const NO_ISSUES = "Evidence checks: no shared, repeated, thin or undated material found.";
+
+export function EvidenceIssueList({ issues }: { issues: EvidenceIssue[] }) {
+  return (
+    <ul className={s.checks} aria-label="Evidence checks">
+      {issues.map((i) => (
+        <IssueItem key={`${i.code}:${i.side}`} issue={i} />
+      ))}
+    </ul>
+  );
+}
+
+/** The evidence checks of the chosen pair, with the review they need. */
+export function EvidenceChecks({ e, onStatus }: { e: EvidenceChecksState; onStatus: (text: string) => void }) {
+  const st = e.state;
+  if (!st) return null;
+  if (st.kind !== "done")
+    return (
+      <p className={s.linkPoolNote} data-testid="evidence-checks" aria-live="polite">
+        {st.kind === "running"
+          ? "Checking the evidence…"
+          : "Evidence checks could not run here; the service records its own with the comparison."}
+      </p>
+    );
+  const q = st.value;
+  if (!q.issues.length)
+    return (
+      <p className={s.linkPoolNote} data-testid="evidence-checks">
+        {NO_ISSUES} {q.limits}
+      </p>
+    );
+  return (
+    <div className={s.linkPool} data-testid="evidence-checks">
+      <EvidenceIssueList issues={q.issues} />
+      {e.notComparable ? (
+        <p className={s.linkPoolProblem} role="alert">
+          The two sides are largely the same text, so Compare is off for this pair.
+        </p>
+      ) : (
+        e.needsReview && (
+          <label className={s.linkPoolLabel}>
+            <input
+              type="checkbox"
+              checked={e.reviewed}
+              aria-describedby="evidence-review-note"
+              onChange={(ev) => {
+                e.setReviewed(ev.target.checked);
+                onStatus(ev.target.checked ? "Evidence issues marked as reviewed." : "Evidence issues not reviewed.");
+              }}
+            />
+            <span>I have reviewed these evidence issues</span>
+          </label>
+        )
+      )}
+      <p id="evidence-review-note" className={s.linkPoolNote}>
+        Your review is recorded with the comparison. {q.limits}
+      </p>
+    </div>
   );
 }

@@ -158,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/evidence-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evidence-quality checks for a pair before Compare (nothing is scored) */
+        post: operations["check_evidence_v1_evidence_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plan": {
         parameters: {
             query?: never;
@@ -890,6 +907,27 @@ export interface components {
              */
             mapping_proposal?: string | null;
         };
+        /** Body_check_evidence_v1_evidence_checks_post */
+        Body_check_evidence_v1_evidence_checks_post: {
+            /** File A */
+            file_a: string;
+            /** File B */
+            file_b: string;
+            /** Speaker A */
+            speaker_a: string;
+            /** Speaker B */
+            speaker_b: string;
+            /** Mapping A */
+            mapping_a?: string | null;
+            /** Mapping B */
+            mapping_b?: string | null;
+            /** Pool Files */
+            pool_files?: string[] | null;
+            /** Pool A */
+            pool_a?: string | null;
+            /** Pool B */
+            pool_b?: string | null;
+        };
         /** Body_create_comparison_v1_comparisons_post */
         Body_create_comparison_v1_comparisons_post: {
             /** File A */
@@ -980,6 +1018,11 @@ export interface components {
              * @description With case_id: the case exhibit holding speaker_b.
              */
             questioned_file_id?: string | null;
+            /**
+             * Evidence Review
+             * @description T07: JSON {checks_sha256, reviewed} naming the evidence checks (POST /v1/evidence-checks) the examiner reviewed for exactly these files and accounts. It must match the checks of what is sent (409 evidence_review_stale) and cover every issue that needs review (409 evidence_review_incomplete). Omitted = recorded as not reviewed.
+             */
+            evidence_review?: string | null;
         };
         /** Body_explain_messages_v1_explain_messages_post */
         Body_explain_messages_v1_explain_messages_post: {
@@ -1522,6 +1565,7 @@ export interface components {
             screening?: components["schemas"]["ScreeningOrigin"] | null;
             /** Supersedes */
             supersedes?: string | null;
+            evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
         };
         /**
          * ComparisonSpecCreateRequest
@@ -1758,6 +1802,8 @@ export interface components {
             spec_sha256?: string | null;
             /** Screening Id */
             screening_id?: string | null;
+            evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
+            evidence_review?: components["schemas"]["EvidenceReview"] | null;
         };
         /**
          * EvidenceFile
@@ -1786,6 +1832,100 @@ export interface components {
              * @default []
              */
             pooled_with: components["schemas"]["PooledAccount"][];
+        };
+        /** EvidenceIssue */
+        EvidenceIssue: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "identical_evidence" | "overlapping_exports" | "copied_text" | "duplicate_messages" | "sparse_input" | "unparseable_input" | "dates_missing" | "dates_partial" | "unbalanced_writing";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "review" | "info";
+            /**
+             * Effect
+             * @enum {string}
+             */
+            effect: "not_comparable" | "may_inflate_similarity" | "distorts_sample" | "inconclusive_expected" | "conditions_unknown" | "outside_scope_possible";
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "known" | "questioned" | "both" | "across";
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Message */
+            message: string;
+            /** Effect Text */
+            effect_text: string;
+        };
+        /** EvidenceQuality */
+        EvidenceQuality: {
+            /**
+             * Checks Version
+             * @default evidence-checks-v1
+             * @constant
+             */
+            checks_version: "evidence-checks-v1";
+            /** Checks Sha256 */
+            checks_sha256: string;
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "clear" | "review" | "info";
+            known: components["schemas"]["EvidenceSideFacts"];
+            questioned: components["schemas"]["EvidenceSideFacts"];
+            /** Issues */
+            issues: components["schemas"]["EvidenceIssue"][];
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * EvidenceReview
+         * @description The examiner's review of the evidence checks for this comparison.
+         */
+        EvidenceReview: {
+            /** Checks Sha256 */
+            checks_sha256: string;
+            /** Reviewed */
+            reviewed: ("identical_evidence" | "overlapping_exports" | "copied_text" | "duplicate_messages" | "sparse_input" | "unparseable_input" | "dates_missing" | "dates_partial" | "unbalanced_writing")[];
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "workspace_review" | "spec_confirmation";
+        };
+        /**
+         * EvidenceSideFacts
+         * @description One side as it would be scored (the quality gate's selection).
+         */
+        EvidenceSideFacts: {
+            /** N Messages */
+            n_messages: number;
+            /** N Words */
+            n_words: number;
+            /** N Dated */
+            n_dated: number;
+            /** N Unparsed Lines */
+            n_unparsed_lines: number;
+            /** N Bad Timestamps */
+            n_bad_timestamps: number;
+            /** N Repeated */
+            n_repeated: number;
+            /** Quality Warnings */
+            quality_warnings: string[];
+            /** Sufficient */
+            sufficient: boolean;
         };
         /** FieldInfo */
         FieldInfo: {
@@ -2837,7 +2977,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "spec_altered" | "evidence_missing" | "evidence_inaccessible" | "evidence_changed" | "evidence_unreadable" | "mapping_changed" | "account_missing" | "parser_changed" | "profile_unavailable" | "profile_changed" | "selection_rules_changed";
+            code: "spec_altered" | "evidence_missing" | "evidence_inaccessible" | "evidence_changed" | "evidence_unreadable" | "mapping_changed" | "account_missing" | "parser_changed" | "profile_unavailable" | "profile_changed" | "selection_rules_changed" | "evidence_checks_changed";
             /** File Id */
             file_id?: string | null;
             /** Message */
@@ -3409,6 +3549,66 @@ export interface operations {
                 };
                 content: {
                     "text/html": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_evidence_v1_evidence_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_check_evidence_v1_evidence_checks_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceQuality"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

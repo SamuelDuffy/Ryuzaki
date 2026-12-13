@@ -4,7 +4,8 @@
 // ordered sources (with their content hashes and field mappings), the declared kind of writing,
 // the model and the selection rules. The examiner confirms it; an edit needs a new one; a spec
 // whose evidence went missing or changed is blocked with the reason. Nothing here is a score.
-import type { ComparisonSpecResponse, SpecProblem, SpecSource } from "@/lib/api/types";
+import type { ComparisonSpecResponse, EvidenceQuality, SpecProblem, SpecSource } from "@/lib/api/types";
+import { EvidenceIssueList, NO_ISSUES } from "./PairOptions";
 import b from "./ComparisonBench.module.css";
 
 const KIND: Record<string, string> = {
@@ -106,9 +107,31 @@ export function SpecPanel({
           exact account names · {spec.selection.known_side === "pooled_union_dedup" ? "known accounts pooled, repeats dropped" : "one known account"} ·{" "}
           {spec.selection.parser_version}
         </dd>
+        <SpecEvidence q={spec.evidence_quality} />
       </dl>
-      <SpecAction {...{ edited, saving, onSaveNew, confirmed, onConfirm }} problems={check.status === "blocked" ? check.problems : null} />
+      <SpecAction
+        {...{ edited, saving, onSaveNew, confirmed, onConfirm }}
+        problems={check.status === "blocked" ? check.problems : null}
+        notComparable={notComparable(spec.evidence_quality)}
+      />
     </section>
+  );
+}
+
+const notComparable = (q: EvidenceQuality | null | undefined) => !!q?.issues.some((i) => i.effect === "not_comparable");
+
+/** T07: the evidence checks pinned in the spec (none for a spec made before them). Confirming
+ *  the spec is the examiner's review of them. */
+function SpecEvidence({ q }: { q: EvidenceQuality | null | undefined }) {
+  if (!q) return null;
+  return (
+    <>
+      <dt>Evidence checks</dt>
+      <dd data-testid="spec-evidence">
+        {q.issues.length ? <EvidenceIssueList issues={q.issues} /> : <span className={b.specMuted}>{NO_ISSUES}</span>}
+        <p className={b.specMuted}>{q.limits}</p>
+      </dd>
+    </>
   );
 }
 
@@ -118,6 +141,7 @@ function SpecAction(props: {
   saving: boolean;
   onSaveNew: () => void;
   problems: SpecProblem[] | null;
+  notComparable: boolean;
   confirmed: boolean;
   onConfirm: (v: boolean) => void;
 }) {
@@ -144,10 +168,16 @@ function SpecAction(props: {
         </ul>
       </div>
     );
+  if (props.notComparable)
+    return (
+      <div className={b.specAction} data-testid="spec-not-comparable">
+        <p className={b.err}>The two sides are largely the same text, so this specification can’t be compared.</p>
+      </div>
+    );
   return (
     <label className={b.specConfirm}>
       <input type="checkbox" checked={props.confirmed} onChange={(e) => props.onConfirm(e.target.checked)} />
-      I have checked this specification
+      I have checked this specification and its evidence checks
     </label>
   );
 }

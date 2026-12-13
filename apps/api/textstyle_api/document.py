@@ -17,7 +17,7 @@ from textstyle_core.schemas import CaseValidation, QualityReport, StyleFeatures,
 
 if TYPE_CHECKING:
     from .sessions import Job
-    from .transport import EvidenceFile
+    from .transport import Evidence, EvidenceFile
 
 DECISION_TEXT = {
     "SUPPORTS": (
@@ -197,6 +197,29 @@ def _pool_rows(a: EvidenceFile, b: EvidenceFile) -> str:
     )
 
 
+def _evidence_checks(ev: Evidence) -> str:
+    """T07: the evidence-quality checks of the scored sides and the examiner's review of them."""
+    q, r = ev.evidence_quality, ev.evidence_review
+    if q is None:
+        return "<p>Evidence checks: not recorded for this comparison.</p>"
+    items = "".join(
+        f"<li>{_e(i.message)} {_e(i.effect_text)} <span class='small'>({_e(i.code)})</span></li>"
+        for i in q.issues
+    )
+    review = (
+        "not reviewed by the examiner"
+        if r is None
+        else "reviewed by the examiner as part of the confirmed specification"
+        if r.via == "spec_confirmation"
+        else "reviewed by the examiner before comparing"
+    )
+    return (
+        f"<p>Evidence checks ({_e(q.checks_version)}, SHA-256 <code>{_e(q.checks_sha256)}</code>): "
+        f"{'no issues found' if not q.issues else review}.</p>"
+        f"{f'<ul>{items}</ul>' if items else ''}<p class='small'>{_e(q.limits)}</p>"
+    )
+
+
 def _quality(q: QualityReport) -> str:
     warns = ", ".join(q.warnings) or "none"
     return (
@@ -240,7 +263,8 @@ def render_document(
 <tr><th scope="row">Input quality</th><td>{_quality(r.quality_a)}</td><td>{_quality(r.quality_b)}</td></tr>
 </tbody></table>
 <p>Kind of writing: {"declared by the examiner as <strong>" + _e(ev.declared_register) + "</strong>" if ev.declared_register else "not declared (detected automatically)"}.
-To confirm these are the files examined, compute the SHA-256 of each evidence file and compare.</p>"""
+To confirm these are the files examined, compute the SHA-256 of each evidence file and compare.</p>
+{_evidence_checks(ev)}"""
     else:
         evidence = "<p>Evidence identification unavailable for this job.</p>"
     versions = "".join(
