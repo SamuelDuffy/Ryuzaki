@@ -53,6 +53,29 @@ CI_LEVEL = 0.95
 DECISION_CODE = {"SUPPORTS": 1.0, "INCONCLUSIVE": 0.0, "INCONSISTENT": -1.0}
 META_COLUMNS = ("author_id", "topic", "conversation_id", "message_id", "timestamp_utc")
 FORBIDDEN_COLUMNS = ("text", "content", "message", "message_text", "body")
+# Config-recorded frozen values that the referenced profile JSON must carry (load_frozen_thresholds)
+FROZEN_THRESHOLD_KEYS = (
+    "support_log10_lr",
+    "inconsistent_log10_lr",
+    "min_questioned_messages",
+    "population",
+    "bundle_sha256",
+    "profile_json_sha256",
+)
+OUTCOME_COLUMNS = (
+    "cell",
+    "query_author",
+    "topic",
+    "k",
+    "condition",
+    "n_candidates",
+    "n_false_supports",
+    "any_false_supports",
+    "all_impostors_inconsistent",
+    "truth_supports",
+    "top1",
+    "top1_tie",
+)
 RESEARCH_FLAGS = {
     "research_only": True,
     "activates_product_screening": False,
@@ -282,7 +305,7 @@ def query_outcomes(design: pd.DataFrame, pair_scores: pd.DataFrame) -> pd.DataFr
             row["top1"] = bool(np.isfinite(t) and t > best_imp)
             row["top1_tie"] = bool(np.isfinite(t) and t == best_imp)
         out.append(row)
-    return pd.DataFrame(out)
+    return pd.DataFrame(out, columns=list(OUTCOME_COLUMNS))
 
 
 def _cluster_rate(hits: np.ndarray, n_authors: int) -> dict[str, Any]:
@@ -315,11 +338,15 @@ def _cluster_mean(x: np.ndarray) -> dict[str, Any]:
     return {"value": float(x.mean()), "ci_lower": lo, "ci_upper": hi, "n_queries": len(x)}
 
 
-def _stratum(g: pd.DataFrame, design_g: pd.DataFrame, min_authors: int) -> dict[str, Any]:
+def _stratum(
+    g: pd.DataFrame, design_g: pd.DataFrame, min_authors: int, *, present: bool
+) -> dict[str, Any]:
+    """One stratum. An empty ``g`` (no query can field it) is an explicit insufficient-authors
+    row: zero denominators and null rates."""
     if g.query_author.duplicated().any():
         raise ValueError("a query author has more than one query in a stratum")
     n_q = int(g.query_author.nunique())
-    cand = design_g[~design_g.is_truth].candidate_author
+    cand = design_g[~design_g.is_truth.astype(bool)].candidate_author
     base: dict[str, Any] = {
         "n_queries": len(g),
         "n_query_authors": n_q,
@@ -328,13 +355,13 @@ def _stratum(g: pd.DataFrame, design_g: pd.DataFrame, min_authors: int) -> dict[
         "n_topics": int(g.topic.nunique()),
     }
     names = ["any_false_supports", "all_impostors_inconsistent"]
-    if (g.condition == "present").all():
+    if present:
         names += ["top1", "truth_supports", "truth_supports_and_no_false_supports"]
         g = g.assign(
             truth_supports_and_no_false_supports=g.truth_supports.astype(bool)
             & ~g.any_false_supports
         )
-    if n_q < min_authors:
+    if n_q == 0 or n_q < min_authors:
         base["status"] = "insufficient authors"
         base["metrics"] = {
             m: {"value": None, "numerator": int(g[m].astype(bool).sum()), "denominator": len(g)}
@@ -382,17 +409,27 @@ def summarize(
     design: pd.DataFrame,
     pair_scores: pd.DataFrame,
     *,
+    cells: Sequence[str],
+    k_values: Sequence[int] = K_VALUES,
+    conditions: Sequence[str] = CONDITIONS,
     min_query_authors: int = MIN_QUERY_AUTHORS,
 ) -> dict[str, Any]:
-    cells: dict[str, Any] = {}
-    for cell, oc in outcomes.groupby("cell", sort=True):
+    """Every configured (cell, K, condition) stratum gets a row, also when no query can field
+    it (explicit "insufficient authors" with zero denominators). Per-topic rows cover the topics
+    that field the stratum."""
+    plan = [(k, c) for k in sorted(int(x) for x in k_values) for c in sorted(conditions)]
+    k_max = plan[-1][0]
+    cell_out: dict[str, Any] = {}
+    for cell in sorted(str(c) for c in cells):
+        oc = outcomes[outcomes.cell == cell]
         dc = design[design.cell == cell]
-        pair_level = _pair_level(pair_scores, design, str(cell))
+        pair_level = _pair_level(pair_scores, design, cell)
         strata = []
-        for (k_key, cond), g in oc.groupby(["k", "condition"], sort=True):
-            k = int(str(k_key))
+        for k, cond in plan:
+            g = oc[(oc.k == k) & (oc.condition == cond)]
             dg = dc[(dc.k == k) & (dc.condition == cond)]
-            s = {"k": k, "condition": cond, **_stratum(g, dg, min_query_authors)}
+            present = cond == "present"
+            s = {"k": k, "condition": cond, **_stratum(g, dg, min_query_authors, present=present)}
             imp = pair_level["impostor_pairs"]
             if s["status"] == "estimated" and imp is not None:
                 p = imp["supports"]["value"]
@@ -401,28 +438,33 @@ def summarize(
             by_topic = {}
             for topic, gt in g.groupby("topic", sort=True):
                 dt = dg[dg.topic == topic]
-                by_topic[str(topic)] = _stratum(gt, dt, min_query_authors)
+                by_topic[str(topic)] = _stratum(gt, dt, min_query_authors, present=present)
             s["by_topic"] = by_topic
             strata.append(s)
-        # Sensitivity: the same queries at every K (those that can field the largest K), so the
-        # K trend is not confounded by which topics can field large candidate sets.
-        common = set(oc[oc.k == oc.k.max()].query_author)
+        # Sensitivity: the same queries at every K (those that can field the configured largest
+        # K), so the K trend is not confounded by which topics can field large candidate sets.
+        common = set(oc[oc.k == k_max].query_author)
         oc_common = oc[oc.query_author.isin(common)]
         dcc = dc[dc.query_author.isin(common)]
         common_strata = [
             {
-                "k": int(str(k_key)),
+                "k": k,
                 "condition": cond,
-                **_stratum(g, dcc[(dcc.k == k_key) & (dcc.condition == cond)], min_query_authors),
+                **_stratum(
+                    oc_common[(oc_common.k == k) & (oc_common.condition == cond)],
+                    dcc[(dcc.k == k) & (dcc.condition == cond)],
+                    min_query_authors,
+                    present=cond == "present",
+                ),
             }
-            for (k_key, cond), g in oc_common.groupby(["k", "condition"], sort=True)
+            for k, cond in plan
         ]
-        cells[str(cell)] = {
+        cell_out[cell] = {
             "pair_level": pair_level,
             "strata": strata,
-            "common_query_strata": {"k_defining_set": int(oc.k.max()), "strata": common_strata},
+            "common_query_strata": {"k_defining_set": k_max, "strata": common_strata},
         }
-    return {"cells": cells}
+    return {"cells": cell_out}
 
 
 # ---------------------------------------------------------------- run, artifact, verify
@@ -449,12 +491,41 @@ def _decide_all(
     )
 
 
+def _score_semantics(th: FrozenThresholds) -> str:
+    return "calibrated log10 LR from the frozen profile; calibration population: " + th.population
+
+
+def _threshold_problems(
+    label: str, recorded: Mapping[str, Any], frozen: FrozenThresholds, profile_root: Path
+) -> list[str]:
+    """``recorded`` (a provenance or report thresholds block) must equal the thresholds read
+    from the profile JSON; the profile path may be spelled differently but must be the file."""
+    want = asdict(frozen)
+    if set(recorded) != set(want):
+        return [f"{label} thresholds have fields {sorted(recorded)}, expected {sorted(want)}"]
+    out = [
+        f"{label} threshold {key} differs from the frozen profile"
+        for key in sorted(want)
+        if key != "profile_json" and recorded[key] != want[key]
+    ]
+    rec_path = (profile_root / str(recorded["profile_json"])).resolve()
+    if rec_path != (profile_root / frozen.profile_json).resolve():
+        out.append(f"{label} threshold profile_json is not the configured profile")
+    return out
+
+
 def _compute(
     design: pd.DataFrame, pair_scores: pd.DataFrame, cfg: Mapping[str, Any]
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     outcomes = query_outcomes(design, pair_scores)
     report = summarize(
-        outcomes, design, pair_scores, min_query_authors=int(cfg["min_query_authors"])
+        outcomes,
+        design,
+        pair_scores,
+        cells=[str(c["name"]) for c in cfg["cells"]],
+        k_values=[int(k) for k in cfg["k_values"]],
+        conditions=[str(c) for c in cfg["conditions"]],
+        min_query_authors=int(cfg["min_query_authors"]),
     )
     return outcomes, report
 
@@ -500,8 +571,7 @@ def run(
     report = {
         "task": "T08",
         **RESEARCH_FLAGS,
-        "score_semantics": "calibrated log10 LR from the frozen profile; calibration population: "
-        + thresholds.population,
+        "score_semantics": _score_semantics(thresholds),
         "thresholds": asdict(thresholds),
         **report,
     }
@@ -524,24 +594,40 @@ def run(
     return run_dir
 
 
-def verify_run(run_dir: Path, *, profile_root: Path | None = None) -> list[str]:
-    """Problems (empty = verifies): checksums, research flags, no text columns, decisions
-    re-derived from the recorded frozen thresholds, and per-query/report recomputed. With
-    ``profile_root`` the recorded profile JSON's sha256 is checked against the file too."""
+def verify_run(run_dir: Path, *, profile_root: Path) -> list[str]:
+    """Problems (empty = verifies): checksums, research flags, no text columns, the frozen
+    thresholds bound to the profile JSON, decisions re-derived from those thresholds, and
+    per-query/report recomputed.
+
+    The thresholds are read from the profile JSON that config.json names (under
+    ``profile_root``) with load_frozen_thresholds and the config's frozen values, so a run whose
+    config, provenance or report records a different policy fails even if it is internally
+    consistent. Decisions are re-derived from the profile's values, never the recorded ones."""
     problems = check_checksums(run_dir)
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     prov = json.loads((run_dir / "provenance.json").read_text(encoding="utf-8"))
     stored = json.loads((run_dir / "report.json").read_text(encoding="utf-8"))
-    th = FrozenThresholds(**prov["thresholds"])
     for key, want in RESEARCH_FLAGS.items():
         if stored.get(key) != want or prov.get(key) != want:
             problems.append(f"research flag {key} is not {want}")
-    if profile_root is not None:
-        f = profile_root / th.profile_json
-        if not f.exists():
-            problems.append(f"profile JSON {th.profile_json} not found")
-        elif sha256_file(f) != th.profile_json_sha256:
-            problems.append("profile JSON sha256 differs from the recorded frozen thresholds")
+    tcfg = cfg["thresholds"]
+    f = profile_root / str(tcfg["profile_json"])
+    if not f.exists():
+        return [*problems, f"profile JSON {tcfg['profile_json']} not found"]
+    th = load_frozen_thresholds(f, str(tcfg["register"]))
+    th = FrozenThresholds(**{**asdict(th), "profile_json": str(tcfg["profile_json"])})
+    try:
+        load_frozen_thresholds(
+            f, str(tcfg["register"]), {k: tcfg[k] for k in FROZEN_THRESHOLD_KEYS}
+        )
+    except ValueError as exc:
+        problems.append(f"config.json thresholds differ from the frozen profile: {exc}")
+    problems += _threshold_problems("provenance.json", prov.get("thresholds", {}), th, profile_root)
+    problems += _threshold_problems("report.json", stored.get("thresholds", {}), th, profile_root)
+    if stored.get("score_semantics") != _score_semantics(th):
+        problems.append(
+            "report.json score_semantics does not name the frozen calibration population"
+        )
     d = pd.read_parquet(run_dir / "design.parquet")
     ps = pd.read_parquet(run_dir / "pair_scores.parquet")
     for name, df in (("design", d), ("pair_scores", ps)):
