@@ -8,9 +8,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ApiError, TERMINAL_STATES, api } from "@/lib/api/client";
 import { SiteNav } from "@/components/site/SiteNav";
-import type { JobStatus, ReportResponse } from "@/lib/api/types";
+import type { EvidenceReviewIn, JobStatus, PairInput, ReportResponse } from "@/lib/api/types";
 import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
 import { BenchResult } from "./BenchResult";
+import { EvidenceChecks, evidenceBlockText, useEvidenceChecks } from "./PairOptions";
 import { GenreConfirm, SpecPanel } from "./SpecPanel";
 import { specRefs, useSpec, type SpecRef } from "./useSpec";
 import { useReader, type OpenRequest } from "@/components/reader/Reader";
@@ -77,24 +78,38 @@ async function waitForReport(job: JobStatus): Promise<{ job: string; report: Rep
   return { job: job.job_id, report: await api.getReport(job.job_id) };
 }
 
-/** Run one comparison and wait (up to 90 s) for its report. The known side's first account is
- *  side A; any further known accounts are pooled into it. */
-async function runComparison(
-  caseId: string | null,
-  questioned: { ref: AccountRef; file: File },
-  known: { ref: AccountRef; file: File }[],
-): Promise<{ job: string; report: ReportResponse } | null> {
+type WithFile = { ref: AccountRef; file: File };
+
+/** The files and accounts a direct comparison sends: the known side's first account is side A;
+ *  any further known accounts are pooled into it. The evidence checks (T07) read exactly this. */
+function pairInput(questioned: WithFile, known: WithFile[]): PairInput | null {
   const [first, ...rest] = known;
   if (!first) return null;
-  const job = await api.createComparison({
+  return {
     file_a: first.file,
     speaker_a: first.ref.speaker,
     file_b: questioned.file,
     speaker_b: questioned.ref.speaker,
+    ...(rest.length ? { pool_a: rest.map((k) => ({ file: k.file, speaker: k.ref.speaker, file_id: k.ref.fileId })) } : {}),
+  };
+}
+
+/** Run one comparison and wait (up to 90 s) for its report, with the evidence review (T07). */
+async function runComparison(
+  caseId: string | null,
+  questioned: WithFile,
+  known: WithFile[],
+  evidenceReview: EvidenceReviewIn | undefined,
+): Promise<{ job: string; report: ReportResponse } | null> {
+  const input = pairInput(questioned, known);
+  const first = known[0];
+  if (!input || !first) return null;
+  const job = await api.createComparison({
+    ...input,
     ...(caseId
       ? { case_id: caseId, known_file_id: first.ref.fileId, questioned_file_id: questioned.ref.fileId }
       : {}),
-    ...(rest.length ? { pool_a: rest.map((k) => ({ file: k.file, speaker: k.ref.speaker, file_id: k.ref.fileId })) } : {}),
+    ...(evidenceReview ? { evidence_review: evidenceReview } : {}),
   });
   return waitForReport(job);
 }
@@ -218,6 +233,7 @@ export function ComparisonBench({
   const [nick, setNick] = useState({ questioned: "", known: "" });
   const [result, setResult] = useState<Result | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
+  const [status, setStatus] = useState("");
   const { caseName, next } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
   const pickSides = useCallback(([q, ...k]: AccountRef[]) => {
     setQuestioned(q ?? null);
@@ -271,14 +287,26 @@ export function ComparisonBench({
   const sides = (id: string) => ({ q: questioned?.fileId === id, k: known.some((k) => k.fileId === id) });
   const qLabel = questioned ? nick.questioned.trim() || questioned.speaker : "";
   const kLabel = nick.known.trim() || known[0]?.speaker || "";
-  // A result belongs to the accounts it was run on: changing either side clears it, so an old
-  // verdict is never shown under the new pair's names, and a run that finishes late is dropped.
+  // A result belongs to the accounts (and, in spec mode, the specification) it was run on:
+  // changing either clears it, so an old verdict is never shown under the new pair's names or
+  // another spec, and a run that finishes late is dropped.
   const selection = [questioned ? refKey(questioned) : "", ...known.map(refKey)].join("|");
-  const current = useRef(selection);
+  const runKey = `${selection}#${specMode ? (specId ?? "") : ""}`;
+  const current = useRef(runKey);
   useEffect(() => {
-    current.current = selection;
+    current.current = runKey;
     setResult(null);
-  }, [selection]);
+  }, [runKey]);
+
+  // T07, direct comparisons (no spec): the evidence checks of exactly what Compare sends, reviewed
+  // before Compare as in the workspace. A spec carries its own pinned checks instead.
+  const directPair = (): PairInput | null => {
+    const [q] = questioned ? withFile(questioned) : [];
+    const k = known.flatMap(withFile);
+    return q && k.length === known.length ? pairInput(q, k) : null;
+  };
+  const evidenceKey = !specMode && questioned && known.length ? selection : null;
+  const evidence = useEvidenceChecks(evidenceKey, directPair);
 
   // T02, spec mode: Compare scores the confirmed specification, and only while the bench shows
   // exactly its accounts; an edit needs a new specification first.
@@ -286,7 +314,10 @@ export function ComparisonBench({
   const edited = !!pinned && selection !== specRefs(pinned).map(refKey).join("|");
   const specReady =
     spec.state?.kind === "loaded" && spec.state.value.check.status === "ready" && !edited && confirmed;
-  const ready = !!questioned && known.length > 0 && result?.kind !== "running" && (!specMode || specReady);
+  // Every submission path (Compare and the genre rerun) needs this: a confirmed, unedited, ready
+  // spec in spec mode, and the evidence checks' review otherwise.
+  const allowed = specMode ? specReady : !evidence.blocked;
+  const ready = !!questioned && known.length > 0 && result?.kind !== "running" && allowed;
 
   const saveNewSpec = async () => {
     if (!caseId || !pinned || !questioned) return;
@@ -312,14 +343,14 @@ export function ComparisonBench({
   // T03: confirmGenre re-runs the spec with its declared genre confirmed by the examiner.
   const compare = async (confirmGenre?: string) => {
     const [q] = questioned ? withFile(questioned) : [];
-    if (!q) return;
-    const ranOn = selection;
+    if (!q || !allowed) return;
+    const ranOn = runKey;
     setResult({ kind: "running" });
     try {
       const done =
         specMode && pinned && caseId
           ? await waitForReport(await api.runSpec(caseId, pinned.spec_id, pinned.spec_sha256, confirmGenre))
-          : await runComparison(caseId, q, known.flatMap(withFile));
+          : await runComparison(caseId, q, known.flatMap(withFile), evidence.review());
       if (!done || current.current !== ranOn) return;
       setResult({ kind: "done", ...done });
       setRuns((r) => [{ questioned: qLabel, known: kLabel, decision: done.report.report.decision }, ...r]);
@@ -382,11 +413,17 @@ export function ComparisonBench({
           />
         )}
 
+        {!specMode && <EvidenceChecks e={evidence} onStatus={setStatus} />}
+        <p className={s.srOnly} role="status">
+          {status}
+        </p>
+
         <div className={b.go}>
           <button type="button" className={b.compare} disabled={!ready} onClick={() => void compare()}>
             {result?.kind === "running" ? "Comparing…" : "Compare"}
           </button>
           {(!questioned || !known.length) && <span className={b.goHint}>Choose an account on each side.</span>}
+          {evidenceKey && evidence.blocked && <span className={b.goHint}>{evidenceBlockText(evidence)}</span>}
         </div>
 
         {result && (
@@ -406,7 +443,11 @@ export function ComparisonBench({
               />
             )}
             {result.kind === "done" && specMode && rep?.abstention_reason === "genre_not_confirmed" && (
-              <GenreConfirm check={rep.eligibility?.genre_check ?? null} onConfirm={(g) => void compare(g)} />
+              <GenreConfirm
+                check={rep.eligibility?.genre_check ?? null}
+                disabled={!specReady}
+                onConfirm={(g) => void compare(g)}
+              />
             )}
           </section>
         )}

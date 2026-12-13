@@ -193,7 +193,16 @@ type GenreCheck = NonNullable<NonNullable<ComparisonReport["eligibility"]>["genr
 
 /** T03: the automatic check reliably disagrees with the spec's declared kind of writing. The
  *  examiner confirms the declaration to score it; the confirmation is recorded with the run. */
-export function GenreConfirm({ check, onConfirm }: { check: GenreCheck | null; onConfirm: (genre: string) => void }) {
+export function GenreConfirm({
+  check,
+  disabled,
+  onConfirm,
+}: {
+  check: GenreCheck | null;
+  /** The spec is no longer confirmed, ready and unedited (T02): no rerun until it is again. */
+  disabled: boolean;
+  onConfirm: (genre: string) => void;
+}) {
   const [ticked, setTicked] = useState(false);
   const declared = check?.declared;
   if (!declared) return null;
@@ -207,7 +216,7 @@ export function GenreConfirm({ check, onConfirm }: { check: GenreCheck | null; o
         <input type="checkbox" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />I confirm this is{" "}
         {kind(declared)}
       </label>
-      <button type="button" className={b.linkBtn} disabled={!ticked} onClick={() => onConfirm(declared)}>
+      <button type="button" className={b.linkBtn} disabled={!ticked || disabled} onClick={() => onConfirm(declared)}>
         Compare again with the declaration confirmed
       </button>
     </div>
