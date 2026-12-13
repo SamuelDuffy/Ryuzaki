@@ -485,6 +485,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/evidence/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bounded page of the case's evidence events (metadata only, never message text) */
+        get: operations["evidence_events_v1_cases__case_id__evidence_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/evidence/message-view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One message's text by its evidence ref (recorded as viewed before it is returned) */
+        post: operations["view_evidence_message_v1_cases__case_id__evidence_message_view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -786,6 +820,23 @@ export interface components {
             /** Messages */
             messages: components["schemas"]["ReaderMessage"][];
         };
+        /**
+         * AccountRef
+         * @description A case-local opaque account reference. The display label is kept separately (on the
+         *     event), so the same label in two namespaces gives two refs: a label alone never proves
+         *     account continuity across exports. Reviewed links are assertions, not merged refs.
+         */
+        AccountRef: {
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Namespace Kind
+             * @enum {string}
+             */
+            namespace_kind: "exhibit" | "platform";
+            /** Namespace */
+            namespace: string;
+        };
         /** AccountSampleResponse */
         AccountSampleResponse: {
             /** N Messages */
@@ -843,6 +894,63 @@ export interface components {
              * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
              */
             note: string;
+        };
+        /**
+         * AnalysisResult
+         * @description Versioned envelope every case analysis returns. The feature owns `payload`; the envelope
+         *     pins what it was computed on (snapshot, scope, config digest), whether it is usable
+         *     (`status` with stable reason codes), how much evidence it covers, and which class of
+         *     statement it makes. `result_id` is the digest of everything else.
+         */
+        AnalysisResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** Body_account_messages_v1_account_messages_post */
         Body_account_messages_v1_account_messages_post: {
@@ -1319,7 +1427,11 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message") | null;
+            /** Row Index */
+            row_index?: number | null;
+            /** Parse Revision */
+            parse_revision?: string | null;
             /** Reasons */
             reasons?: string[] | null;
             /** N Shown */
@@ -1477,6 +1589,28 @@ export interface components {
              * @default []
              */
             comparisons: components["schemas"]["CaseComparison"][];
+        };
+        /**
+         * CaseSnapshot
+         * @description The sources (and any consumed metadata version) a result or page was computed on.
+         *     `snapshot_id` is the digest of every other field, so a relevant source change gives a new
+         *     snapshot while notes, tags and names leave it unchanged.
+         */
+        CaseSnapshot: {
+            /**
+             * Schema Version
+             * @default evidence-v1
+             * @constant
+             */
+            schema_version: "evidence-v1";
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Sources */
+            sources: components["schemas"]["SnapshotSource"][];
+            /** Links Sha256 */
+            links_sha256?: string | null;
         };
         /** CaseSummary */
         CaseSummary: {
@@ -1735,6 +1869,37 @@ export interface components {
             /** Withholds */
             withholds?: ("SUPPORTS" | "INCONSISTENT" | "LIKELIHOOD_RATIO")[];
         };
+        /**
+         * ConversationRef
+         * @description A case-local opaque conversation reference (same namespace rule as AccountRef).
+         */
+        ConversationRef: {
+            /** Conversation Ref */
+            conversation_ref: string;
+            /**
+             * Namespace Kind
+             * @enum {string}
+             */
+            namespace_kind: "exhibit" | "platform";
+            /** Namespace */
+            namespace: string;
+        };
+        /**
+         * CoverageCount
+         * @description One count with its unit and, where it is a share, its denominator.
+         */
+        CoverageCount: {
+            /** Name */
+            name: string;
+            /** Count */
+            count: number;
+            /** Unit */
+            unit: string;
+            /** Denominator */
+            denominator?: number | null;
+            /** Denominator Name */
+            denominator_name?: string | null;
+        };
         /** CrossAccount */
         CrossAccount: {
             /**
@@ -1930,6 +2095,55 @@ export interface components {
             evidence_review?: components["schemas"]["EvidenceReview"] | null;
         };
         /**
+         * EvidenceEvent
+         * @description One imported message as metadata: no text. Labels are case-sensitive data; they are
+         *     returned only to authorized case views and never logged.
+         */
+        EvidenceEvent: {
+            ref: components["schemas"]["MessageRef"];
+            /** Importer */
+            importer: string;
+            /**
+             * Evidence Kind
+             * @enum {string}
+             */
+            evidence_kind: "chat_message" | "email_message" | "mapped_record";
+            account: components["schemas"]["AccountRef"];
+            /** Account Label */
+            account_label: string;
+            conversation?: components["schemas"]["ConversationRef"] | null;
+            /** Native Conversation Id */
+            native_conversation_id?: string | null;
+            /** Native Message Id */
+            native_message_id?: string | null;
+            /** Source Locator */
+            source_locator?: string | null;
+            timestamp: components["schemas"]["Timestamp"];
+            reply?: components["schemas"]["ReplyLink"] | null;
+            text: components["schemas"]["TextEligibility"];
+        };
+        /**
+         * EvidenceEventsPage
+         * @description One bounded page of metadata events (no text) for a normalized scope. Events sort by
+         *     UTC time (undated last), then exhibit number, then source ordinal (`row_index`).
+         *     `next_cursor` is bound to the snapshot and this exact scope. An unavailable source is
+         *     listed in `sources` and makes `coverage.status` `partial`; an empty page with every
+         *     source available is a real empty result.
+         */
+        EvidenceEventsPage: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            scope: components["schemas"]["EvidenceScope"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Events */
+            events: components["schemas"]["EvidenceEvent"][];
+            /** N Events In Scope */
+            n_events_in_scope: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+            coverage: components["schemas"]["AnalysisResult"];
+        };
+        /**
          * EvidenceFile
          * @description An uploaded evidence file, identified by content hash (the file itself is not kept
          *     beyond the job).
@@ -1988,6 +2202,30 @@ export interface components {
             /** Effect Text */
             effect_text: string;
         };
+        /**
+         * EvidenceMessageView
+         * @description The text of one resolved message, shown to the examiner only after the viewing was
+         *     recorded (`content_viewed`, kind `evidence_message`). Never cached, logged or kept.
+         */
+        EvidenceMessageView: {
+            event: components["schemas"]["EvidenceEvent"];
+            /**
+             * View
+             * @default parsed
+             * @constant
+             */
+            view: "parsed";
+            /** View Sha256 */
+            view_sha256: string;
+            /** Text */
+            text: string;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /** EvidenceMessageViewRequest */
+        EvidenceMessageViewRequest: {
+            ref: components["schemas"]["MessageRef"];
+        };
         /** EvidenceQuality */
         EvidenceQuality: {
             /**
@@ -2031,6 +2269,39 @@ export interface components {
             via: "workspace_review" | "spec_confirmation";
         };
         /**
+         * EvidenceScope
+         * @description A normalized selection inside one authorized case and snapshot. Empty `file_ids` /
+         *     `account_refs` mean all. The optional UTC range is half-open `[start, end)` and applies to
+         *     dated events only; undated events follow `undated` (an explicit path outside dated
+         *     bins). Normalization (sorted, de-duplicated, UTC) makes equal selections hash equal.
+         */
+        EvidenceScope: {
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+            /**
+             * Account Refs
+             * @default []
+             */
+            account_refs: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Undated
+             * @default include
+             * @enum {string}
+             */
+            undated: "include" | "exclude" | "only";
+        };
+        /**
          * EvidenceSideFacts
          * @description One side as it would be scored (the quality gate's selection).
          */
@@ -2063,6 +2334,20 @@ export interface components {
             account_sha256: string;
             /** Mapping Sha256 */
             mapping_sha256: string | null;
+        };
+        /** EvidenceSourceStatus */
+        EvidenceSourceStatus: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable") | null;
+            /** N Events */
+            n_events?: number | null;
         };
         /**
          * EvidenceSources
@@ -2618,6 +2903,24 @@ export interface components {
             /** Note */
             note: string;
         };
+        /**
+         * MessageRef
+         * @description One parsed message of one exact source revision. `row_index` is `RawMessage.index` (the
+         *     importer's message ordinal), not a byte offset: stable for the same bytes and parse
+         *     revision. A ref resolves only in its own case and only against that exact revision.
+         */
+        MessageRef: {
+            /** Case Id */
+            case_id: string;
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Row Index */
+            row_index: number;
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -3072,6 +3375,30 @@ export interface components {
             matches: boolean;
         };
         /**
+         * ReplyLink
+         * @description A reply the source records natively. Resolved only inside the same exhibit (the one
+         *     namespace the importer confirms) and only when exactly one message there has the target
+         *     id. Several candidates stay `ambiguous`, none `target_missing`: never a guess.
+         */
+        ReplyLink: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved" | "ambiguous" | "target_missing";
+            /** Native Target Id */
+            native_target_id: string;
+            target?: components["schemas"]["MessageRef"] | null;
+            /** N Candidates */
+            n_candidates: number;
+            /**
+             * Basis
+             * @default native_reply_id_same_exhibit
+             * @constant
+             */
+            basis: "native_reply_id_same_exhibit";
+        };
+        /**
          * ReportResponse
          * @description Job metadata around the shared ComparisonReport contract.
          */
@@ -3337,6 +3664,22 @@ export interface components {
             /** Calibration Population */
             calibration_population: string;
         };
+        /**
+         * SnapshotSource
+         * @description One case exhibit as a snapshot reads it.
+         */
+        SnapshotSource: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Importer */
+            importer: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Mapping Sha256 */
+            mapping_sha256?: string | null;
+        };
         /** SpeakerSummary */
         SpeakerSummary: {
             /** Speaker */
@@ -3477,6 +3820,33 @@ export interface components {
             features: components["schemas"]["StyleFeature"][];
             /** Note */
             note: string;
+        };
+        /**
+         * TextEligibility
+         * @description Whether the message's text would enter style scoring (core `classify`). The event itself
+         *     is kept either way: the original event and its scoring eligibility are distinct.
+         */
+        TextEligibility: {
+            /** Eligible */
+            eligible: boolean;
+            /** Exclusion Reason */
+            exclusion_reason?: string | null;
+        };
+        /**
+         * Timestamp
+         * @description A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.
+         *     The viewer's timezone only changes formatting.
+         */
+        Timestamp: {
+            /** Utc */
+            utc: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "explicit" | "assumed" | "unknown";
+            /** Reason */
+            reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
         };
         /** ValidatedCell */
         ValidatedCell: {
@@ -5120,6 +5490,150 @@ export interface operations {
             };
             /** @description unsupported_media_type */
             415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    evidence_events_v1_cases__case_id__evidence_events_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Undated events: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                limit?: number;
+                cursor?: string | null;
+                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceEventsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    view_evidence_message_v1_cases__case_id__evidence_message_view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceMessageViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceMessageView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -44,7 +44,15 @@ from typing import Any, Literal
 
 from textstyle_core.normalize import style_view
 
-from .parsers import ParseConfig, ParseError, ParseResult, RawMessage, _check_count, _parse_iso
+from .parsers import (
+    ParseConfig,
+    ParseError,
+    ParseResult,
+    RawMessage,
+    TimeBasis,
+    _check_count,
+    _parse_iso_basis,
+)
 
 ImportFormat = Literal[
     "whatsapp_txt", "slack_export", "discord_json", "telegram_json", "email", "mapped"
@@ -95,6 +103,7 @@ def import_whatsapp(data: str, *, source_id: str, config: ParseConfig | None = N
                     text="\n".join(cur["text"]),
                     timestamp_utc=cur["ts"],
                     conversation_id=source_id,
+                    time_basis="zoneless" if cur["ts"] is not None else "unreadable",
                 )
             )
 
@@ -164,6 +173,7 @@ def import_slack(root: Path, *, source_id: str, config: ParseConfig | None = Non
                         conversation_id=conv,
                         source_message_id=f"{chan.name}/{it.get('ts')}" if it.get("ts") else None,
                         reply_to=f"{chan.name}/{thread}" if is_reply else None,
+                        time_basis="epoch" if ts is not None else "unreadable",
                     )
                 )
     _check_count(len(msgs), cfg)
@@ -187,8 +197,8 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
         if author.get("isBot") or not content.strip():
             skipped += 1
             continue
-        ts, ok = _parse_iso(it.get("timestamp"))
-        bad_ts += not ok
+        ts, basis = _parse_iso_basis(it.get("timestamp"))
+        bad_ts += basis == "unreadable"
         name = author.get("name") or author.get("nickname") or author.get("id")
         ref = it.get("reference") if isinstance(it.get("reference"), dict) else {}
         msgs.append(
@@ -200,6 +210,7 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
                 conversation_id=conv,
                 source_message_id=str(it["id"]) if it.get("id") is not None else None,
                 reply_to=str(ref["messageId"]) if (ref or {}).get("messageId") else None,
+                time_basis=basis,
             )
         )
     _check_count(len(msgs), cfg)
@@ -234,8 +245,8 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
         if not text.strip():
             skipped += 1
             continue
-        ts, ok = _parse_iso(it.get("date"))
-        bad_ts += not ok
+        ts, basis = _parse_iso_basis(it.get("date"))
+        bad_ts += basis == "unreadable"
         msgs.append(
             RawMessage(
                 index=len(msgs),
@@ -245,6 +256,7 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
                 conversation_id=conv,
                 source_message_id=str(it["id"]) if it.get("id") is not None else None,
                 reply_to=str(it["reply_to_message_id"]) if it.get("reply_to_message_id") else None,
+                time_basis=basis,
             )
         )
     _check_count(len(msgs), cfg)
@@ -390,25 +402,33 @@ def _import_email_messages(
 ) -> ParseResult:
     cfg = config or ParseConfig()
     skipped = bad_ts = 0
-    # (sender, stripped text, time, thread, message id, in-reply-to), kept in input order.
-    rows: list[tuple[str, str, datetime | None, str | None, str | None, str | None]] = []
+    # (sender, stripped text, time, thread, message id, in-reply-to, time basis), in input order.
+    rows: list[
+        tuple[str, str, datetime | None, str | None, str | None, str | None, TimeBasis | None]
+    ] = []
     for m in raw_msgs:
         sender = parseaddr(str(m.get("From") or ""))[1].lower()
         body = _plain_body(m)
         if not sender or not body:
             skipped += 1
             continue
+        basis: TimeBasis | None = "offset"
         try:
             ts: datetime | None = parsedate_to_datetime(str(m.get("Date")))
             if ts is not None and ts.tzinfo is None:
                 ts = ts.replace(tzinfo=UTC)
+                basis = "zoneless"
         except (TypeError, ValueError, IndexError):
             ts = None
         bad_ts += ts is None
+        if ts is None:
+            basis = None if m.get("Date") is None else "unreadable"
         ts_utc = ts.astimezone(UTC) if ts else None
         mid = str(m.get("Message-ID") or "").strip() or None
         irt = str(m.get("In-Reply-To") or "").strip() or None
-        rows.append((sender, strip_email_body(style_view(body)), ts_utc, _thread_id(m), mid, irt))
+        rows.append(
+            (sender, strip_email_body(style_view(body)), ts_utc, _thread_id(m), mid, irt, basis)
+        )
     # Repeated per-sender signatures (no "-- " delimiter in most corporate mail).
     by_sender: dict[str, list[int]] = {}
     for i, row in enumerate(rows):
@@ -418,7 +438,7 @@ def _import_email_messages(
         for i, t in zip(idxs, clean_sender_bodies([texts[i] for i in idxs]), strict=True):
             texts[i] = t
     msgs: list[RawMessage] = []
-    for (sender, _, ts_utc, thread, mid, irt), text in zip(rows, texts, strict=True):
+    for (sender, _, ts_utc, thread, mid, irt, basis), text in zip(rows, texts, strict=True):
         if not text:
             skipped += 1
             continue
@@ -431,6 +451,7 @@ def _import_email_messages(
                 conversation_id=thread,
                 source_message_id=mid,
                 reply_to=irt,
+                time_basis=basis,
             )
         )
     _check_count(len(msgs), cfg)
@@ -466,12 +487,15 @@ def _records(text: str) -> list[object]:
     return rows
 
 
-def _mapped_time(raw: object) -> datetime | None:
-    """ISO-8601 or epoch seconds; None when missing or unreadable."""
+def _mapped_time(raw: object) -> tuple[datetime | None, TimeBasis | None]:
+    """ISO-8601 or epoch seconds, and how it was read; (None, None) when missing."""
     if raw in (None, ""):
-        return None
-    ts, ok = _parse_iso(raw)
-    return ts if ok and ts is not None else _ts_from_epoch(raw)
+        return None, None
+    ts, basis = _parse_iso_basis(raw)
+    if ts is not None:
+        return ts, basis
+    epoch = _ts_from_epoch(raw)
+    return (epoch, "epoch") if epoch is not None else (None, "unreadable")
 
 
 def import_mapped(
@@ -497,8 +521,8 @@ def import_mapped(
             skipped += 1
             continue
         raw_ts = _get(row, mapping["timestamp"]) if "timestamp" in mapping else None
-        ts = _mapped_time(raw_ts)
-        bad_ts += raw_ts not in (None, "") and ts is None
+        ts, basis = _mapped_time(raw_ts)
+        bad_ts += basis == "unreadable"
         conv = _get(row, mapping["conversation_id"]) if "conversation_id" in mapping else None
         msgs.append(
             RawMessage(
@@ -507,6 +531,7 @@ def import_mapped(
                 text=style_view(body),
                 timestamp_utc=ts,
                 conversation_id=None if conv is None else str(conv),
+                time_basis=basis,
             )
         )
     return ParseResult(source_id, "json_chat", tuple(msgs), skipped, bad_ts)

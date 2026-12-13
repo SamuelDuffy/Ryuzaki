@@ -1,0 +1,381 @@
+"""Harbour Dispatch: the roadmap's worked example case (SYNTHETIC ONLY: every account, message
+and file is invented; nothing comes from a dataset).
+
+    uv run python scripts/make_harbour_dispatch.py
+    # -> tests/fixtures/synthetic_only/harbour_dispatch/
+
+Case "Harbour Dispatch":
+- E1 `E1-dispatch-discord.json`  DiscordChatExporter JSON, 2026-03-01, `harbour-desk` and
+  `tide-replies`. Native message ids, explicit UTC offsets, one reply to a message in the
+  export (resolves) and one to a message that is not in it (stays unresolved), one bot message
+  the importer skips.
+- E2 `E2-dispatch-log.csv`  records read with an approved field mapping, 2026-03-02. Labels also
+  seen in E1 (`harbour-desk`, `tide-replies`) plus `quay-watch`, an exact repeat of an E1
+  dispatch, explicit (offset), assumed (no zone, read as UTC) and missing or unreadable times,
+  one media placeholder (kept as an event, excluded from scoring) and two rows at the same
+  UTC instant (the source-ordinal tiebreak). No native ids: the mapped importer has none.
+Unrelated case "Other port":
+- `other-case-telegram.json`  Telegram Desktop JSON reusing the label `harbour-desk` and the
+  native ids 1001/1002, so refs and accounts from the two cases must never mix.
+
+`expected.json` holds the fixture facts the tests check the projection against: per row the
+account label, native id, time status/reason/UTC, reply target and scoring eligibility, the
+expected event order (UTC, exhibit, row), two pinned scopes, the repeated labels and the exact
+repeat. Times without a zone are read as UTC: that is the importers' recorded policy, pinned
+here as `timezone_policy`.
+"""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_dispatch"
+
+REPEATED = "Dispatch 16: all vessels hold at the outer anchorage, fog bank moving in."
+
+# E1 (Discord): (native id, author, ISO time, text, reply-to native id, is bot)
+E1_ROWS: list[tuple[str, str, str, str, str | None, bool]] = [
+    (
+        "1001",
+        "harbour-desk",
+        "2026-03-01T07:30:00+00:00",
+        "Dispatch 14: pilot boat leaves berth 3 at 08:15, tug Marlow standing by.",
+        None,
+        False,
+    ),
+    (
+        "1002",
+        "tide-replies",
+        "2026-03-01T07:42:00+00:00",
+        "Copy that, gauge at the outer mark reads 2.1 m and rising.",
+        "1001",
+        False,
+    ),
+    (
+        "1003",
+        "harbour-desk",
+        "2026-03-01T09:05:00+01:00",
+        "Dispatch 15: berth 5 closed until noon for dredging works.",
+        None,
+        False,
+    ),
+    (
+        "1099",
+        "dock-bot",
+        "2026-03-01T08:10:00+00:00",
+        "Automated notice: berth schedule refreshed.",
+        None,
+        True,
+    ),
+    (
+        "1004",
+        "tide-replies",
+        "2026-03-01T08:20:00+00:00",
+        "Following up on the swell report, still choppy past the breakwater.",
+        "0999",
+        False,
+    ),
+    ("1005", "harbour-desk", "2026-03-01T09:00:00+00:00", REPEATED, None, False),
+]
+
+# E2 (CSV, mapped): (author, time value as written, text)
+E2_ROWS: list[tuple[str, str, str]] = [
+    ("harbour-desk", "2026-03-02T09:00:00", REPEATED),
+    (
+        "harbour-desk",
+        "2026-03-02T09:40:00+00:00",
+        "Dispatch 17: crane 2 back in service, loading resumes on the north quay.",
+    ),
+    (
+        "quay-watch",
+        "2026-03-02T09:40:00",
+        "Gate C barrier stuck again, sending the night crew round with the manual key.",
+    ),
+    (
+        "quay-watch",
+        "2026-03-02T11:30:00+01:00",
+        "Fog lifting slowly, visibility about four cables from the watch hut.",
+    ),
+    (
+        "harbour-desk",
+        "2026-03-02T12:00:00",
+        "Dispatch 18: outer anchorage released, pilots resume normal rotation.",
+    ),
+    (
+        "tide-replies",
+        "",
+        "Logged the noon reading late, tide table copy is on the clipboard by the door.",
+    ),
+    ("quay-watch", "sometime tuesday", "Shift handover notes are in the blue folder as usual."),
+    ("harbour-desk", "2026-03-02T12:30:00+00:00", "<Media omitted>"),
+]
+E2_MAPPING = {
+    "speaker": "posted_by",
+    "text": "body",
+    "timestamp": "posted_at",
+    "conversation_id": "thread",
+}
+
+# Other case (Telegram): (native id, author, naive ISO time, text, reply-to native id)
+OTHER_ROWS: list[tuple[int, str, str, str, int | None]] = [
+    (
+        1001,
+        "harbour-desk",
+        "2026-03-01T07:30:00",
+        "Dispatch 3: ferry slip closed for repairs.",
+        None,
+    ),
+    (1002, "pier-office", "2026-03-01T07:50:00", "Noted, rerouting the morning crossing.", 1001),
+]
+
+
+README = """# Harbour Dispatch (synthetic only)
+
+Generated by `scripts/make_harbour_dispatch.py`. Every account, message and file is invented.
+The roadmap's worked example (docs/roadmap/01-foundation.md): case "Harbour Dispatch" with E1
+(Discord JSON, explicit times, one resolvable reply and one reply to a message outside the
+export) and E2 (CSV read with the approved mapping in `expected.json`: repeated labels, an exact
+repeat of an E1 dispatch, explicit, assumed, missing and unreadable times, a media placeholder),
+plus an unrelated case "Other port" (Telegram JSON reusing a label and native ids).
+
+`expected.json` is the ground truth the Phase 01 foundation tests check: per-row labels, native
+ids, time status, reply targets and eligibility, the event order and three pinned scopes.
+"""
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def e1_bytes() -> bytes:
+    messages = []
+    for mid, author, ts, text, reply, bot in E1_ROWS:
+        m: dict[str, Any] = {
+            "id": mid,
+            "type": "Reply" if reply else "Default",
+            "timestamp": ts,
+            "content": text,
+            "author": {"id": f"user-{author}", "name": author, "isBot": bot},
+        }
+        if reply:
+            m["reference"] = {"messageId": reply, "channelId": "chan-dispatch"}
+        messages.append(m)
+    doc = {
+        "guild": {"id": "guild-harbour", "name": "Harbour Ops (synthetic)"},
+        "channel": {"id": "chan-dispatch", "name": "dispatch"},
+        "messages": messages,
+    }
+    return (json.dumps(doc, indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def e2_bytes() -> bytes:
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["posted_by", "posted_at", "thread", "body"])
+    for author, ts, text in E2_ROWS:
+        w.writerow([author, ts, "harbour-ops", text])
+    return buf.getvalue().encode()
+
+
+def other_bytes() -> bytes:
+    doc = {
+        "name": "Other port (synthetic)",
+        "type": "public_channel",
+        "id": 777,
+        "messages": [
+            {
+                "id": mid,
+                "type": "message",
+                "date": ts,
+                "from": author,
+                "from_id": f"user-{author}",
+                "text": text,
+                **({"reply_to_message_id": reply} if reply else {}),
+            }
+            for mid, author, ts, text, reply in OTHER_ROWS
+        ],
+    }
+    return (json.dumps(doc, indent=1, ensure_ascii=False) + "\n").encode()
+
+
+def _time(value: str) -> dict[str, Any]:
+    """The pinned policy: offset -> explicit; no zone -> assumed UTC; empty -> absent;
+    unreadable -> unknown."""
+    if not value:
+        return {"status": "unknown", "reason": "absent", "utc": None}
+    try:
+        ts = datetime.fromisoformat(value)
+    except ValueError:
+        return {"status": "unknown", "reason": "unreadable", "utc": None}
+    if ts.tzinfo is None:
+        utc = ts.replace(tzinfo=UTC)
+        return {"status": "assumed", "reason": "zoneless_read_as_utc", "utc": utc.isoformat()}
+    return {"status": "explicit", "reason": None, "utc": ts.astimezone(UTC).isoformat()}
+
+
+def _expected_rows() -> dict[str, list[dict[str, Any]]]:
+    kept = [r for r in E1_ROWS if not r[5]]
+    by_native = {r[0]: i for i, r in enumerate(kept)}
+    e1 = []
+    for i, (mid, author, ts, _text, reply, _bot) in enumerate(kept):
+        target = by_native.get(reply) if reply else None
+        e1.append(
+            {
+                "row_index": i,
+                "account_label": author,
+                "native_message_id": mid,
+                **{f"timestamp_{k}": v for k, v in _time(ts).items()},
+                "reply": None
+                if reply is None
+                else {
+                    "status": "resolved" if target is not None else "target_missing",
+                    "native_target_id": reply,
+                    "target_row_index": target,
+                },
+                "eligible": True,
+            }
+        )
+    e2 = [
+        {
+            "row_index": i,
+            "account_label": author,
+            "native_message_id": None,
+            **{f"timestamp_{k}": v for k, v in _time(ts).items()},
+            "reply": None,
+            "eligible": text != "<Media omitted>",
+        }
+        for i, (author, ts, text) in enumerate(E2_ROWS)
+    ]
+    other_native = {r[0]: i for i, r in enumerate(OTHER_ROWS)}
+    other = [
+        {
+            "row_index": i,
+            "account_label": author,
+            "native_message_id": str(mid),
+            **{f"timestamp_{k}": v for k, v in _time(ts).items()},
+            "reply": None
+            if reply is None
+            else {
+                "status": "resolved",
+                "native_target_id": str(reply),
+                "target_row_index": other_native[reply],
+            },
+            "eligible": True,
+        }
+        for i, (mid, author, ts, _text, reply) in enumerate(OTHER_ROWS)
+    ]
+    return {"E1": e1, "E2": e2, "other:E1": other}
+
+
+def _order(rows: dict[str, list[dict[str, Any]]]) -> list[list[Any]]:
+    """Expected event order of the Harbour Dispatch case: UTC (undated last), exhibit, row."""
+    flat = [(fid, r) for fid in ("E1", "E2") for r in rows[fid]]
+
+    def key(item: tuple[str, dict[str, Any]]) -> tuple[bool, str, int, int]:
+        fid, r = item
+        utc = r["timestamp_utc"]
+        return (utc is None, utc or "", int(fid[1:]), r["row_index"])
+
+    return [[fid, r["row_index"]] for fid, r in sorted(flat, key=key)]
+
+
+def _in_range(rows: dict[str, list[dict[str, Any]]], start: str, end: str) -> list[list[Any]]:
+    lo, hi = datetime.fromisoformat(start), datetime.fromisoformat(end)
+    return [
+        [fid, row]
+        for fid, row in _order(rows)
+        for r in [rows[fid][row]]
+        if r["timestamp_utc"] is not None and lo <= datetime.fromisoformat(r["timestamp_utc"]) < hi
+    ]
+
+
+def build() -> dict[str, bytes]:
+    """Every fixture file by name, exactly as committed."""
+    files = {
+        "E1-dispatch-discord.json": e1_bytes(),
+        "E2-dispatch-log.csv": e2_bytes(),
+        "other-case-telegram.json": other_bytes(),
+    }
+    rows = _expected_rows()
+    day1 = ("2026-03-01T00:00:00+00:00", "2026-03-02T00:00:00+00:00")
+    window = ("2026-03-02T09:30:00+00:00", "2026-03-02T11:00:00+00:00")
+    expected = {
+        "synthetic_only": True,
+        "generator": "scripts/make_harbour_dispatch.py",
+        "timezone_policy": "Times with an offset are explicit. Times without a zone are read as "
+        "UTC by the importer and marked assumed (zoneless_read_as_utc). Missing or unreadable "
+        "times are unknown and stay outside dated ranges.",
+        "cases": {
+            "harbour_dispatch": {
+                "name": "Harbour Dispatch (synthetic)",
+                "exhibits": {
+                    "E1": {
+                        "filename": "E1-dispatch-discord.json",
+                        "media_type": "application/json",
+                        "importer": "discord",
+                        "mapping": None,
+                        "sha256": _sha(files["E1-dispatch-discord.json"]),
+                        "source_rows_not_imported": 1,
+                    },
+                    "E2": {
+                        "filename": "E2-dispatch-log.csv",
+                        "media_type": "text/csv",
+                        "importer": "mapped",
+                        "mapping": E2_MAPPING,
+                        "sha256": _sha(files["E2-dispatch-log.csv"]),
+                        "source_rows_not_imported": 0,
+                    },
+                },
+            },
+            "other_port": {
+                "name": "Other port (synthetic)",
+                "exhibits": {
+                    "E1": {
+                        "filename": "other-case-telegram.json",
+                        "media_type": "application/json",
+                        "importer": "telegram",
+                        "mapping": None,
+                        "sha256": _sha(files["other-case-telegram.json"]),
+                        "source_rows_not_imported": 0,
+                    }
+                },
+            },
+        },
+        "rows": rows,
+        "order": _order(rows),
+        "scopes": {
+            "day_one": {"start": day1[0], "end": day1[1], "events": _in_range(rows, *day1)},
+            "morning_window": {
+                "start": window[0],
+                "end": window[1],
+                "events": _in_range(rows, *window),
+            },
+            "undated_only": {
+                "events": [[f, r] for f, r in _order(rows) if rows[f][r]["timestamp_utc"] is None]
+            },
+        },
+        "repeated_labels": {"harbour-desk": ["E1", "E2"], "tide-replies": ["E1", "E2"]},
+        "exact_repeats": [[["E1", 4], ["E2", 0]]],
+    }
+    files["expected.json"] = (json.dumps(expected, indent=1) + "\n").encode()
+    files["README.md"] = README.encode()
+    return files
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    files = build()
+    for name, data in files.items():
+        (OUT / name).write_bytes(data)
+    print(f"wrote {len(files)} files to {OUT}")
+
+
+if __name__ == "__main__":
+    main()

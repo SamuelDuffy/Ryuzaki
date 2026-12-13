@@ -29,6 +29,12 @@ from typing import Literal
 from textstyle_core.normalize import style_view
 
 ChatFormat = Literal["txt_chat", "txt_single", "json_chat"]
+TimeBasis = Literal["offset", "epoch", "zoneless", "unreadable"]
+"""How a message's time was read from the source (RawMessage.time_basis):
+- ``offset``: the source value carried a UTC offset or zone;
+- ``epoch``: epoch seconds (UTC by definition);
+- ``zoneless``: the source gave a local time with no zone, read as UTC by the importer's policy;
+- ``unreadable``: the source had a value that could not be read (``timestamp_utc`` is None)."""
 
 
 class ParseError(ValueError):
@@ -56,6 +62,10 @@ class RawMessage:
     """The platform's own message id, when the export has one (for reply links)."""
     reply_to: str | None = None
     """source_message_id of the message this one replies to, when the export records it."""
+    time_basis: TimeBasis | None = field(default=None, compare=False)
+    """How `timestamp_utc` was read (see TimeBasis). None: the source had no time value.
+    Descriptive metadata only: it never changes `timestamp_utc`, so it is left out of
+    equality."""
 
 
 @dataclass(frozen=True)
@@ -135,6 +145,7 @@ def parse_txt_chat(
             text="\n".join(lines).rstrip("\n"),
             timestamp_utc=ts,
             conversation_id=source_id,
+            time_basis="zoneless" if ts is not None else "unreadable",
         )
         for i, (speaker, lines, ts) in enumerate(entries)
     )
@@ -155,19 +166,20 @@ def parse_txt_single(
     return ParseResult(source_id, "txt_single", messages)
 
 
-def _parse_iso(value: object) -> tuple[datetime | None, bool]:
-    """Return (timestamp, ok). `None`/missing is ok; anything unparseable is not."""
+def _parse_iso_basis(value: object) -> tuple[datetime | None, TimeBasis | None]:
+    """Return (timestamp, how it was read). `None`/missing gives (None, None); anything
+    unparseable gives (None, "unreadable"); naive values are read as UTC ("zoneless")."""
     if value is None:
-        return None, True
+        return None, None
     if not isinstance(value, str):
-        return None, False
+        return None, "unreadable"
     try:
         ts = datetime.fromisoformat(value)
     except ValueError:
-        return None, False
+        return None, "unreadable"
     if ts.tzinfo is None:
-        ts = ts.replace(tzinfo=UTC)
-    return ts.astimezone(UTC), True
+        return ts.replace(tzinfo=UTC), "zoneless"
+    return ts.astimezone(UTC), "offset"
 
 
 def parse_json_chat(
@@ -197,8 +209,8 @@ def parse_json_chat(
         conv = item.get("conversation_id")
         if conv is not None and not isinstance(conv, str):
             raise ParseError(f"item {i}: 'conversation_id' must be a string or null")
-        ts, ok = _parse_iso(item.get("timestamp"))
-        bad_ts += not ok
+        ts, basis = _parse_iso_basis(item.get("timestamp"))
+        bad_ts += basis == "unreadable"
         messages.append(
             RawMessage(
                 index=i,
@@ -206,6 +218,7 @@ def parse_json_chat(
                 text=style_view(content),
                 timestamp_utc=ts,
                 conversation_id=conv,
+                time_basis=basis,
             )
         )
     return ParseResult(source_id, "json_chat", tuple(messages), 0, bad_ts)

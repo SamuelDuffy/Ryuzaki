@@ -2142,6 +2142,317 @@
         }
       }
     },
+    "/v1/cases/{case_id}/evidence/events": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A bounded page of the case's evidence events (metadata only, never message text)",
+        "operationId": "evidence_events_v1_cases__case_id__evidence_events_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "undated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "include",
+                "exclude",
+                "only"
+              ],
+              "type": "string",
+              "description": "Undated events: include, exclude, or only them.",
+              "default": "include",
+              "title": "Undated"
+            },
+            "description": "Undated events: include, exclude, or only them."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since.",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceEventsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/evidence/message-view": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One message's text by its evidence ref (recorded as viewed before it is returned)",
+        "operationId": "view_evidence_message_v1_cases__case_id__evidence_message_view_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceMessageViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceMessageView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -3101,6 +3412,38 @@
         ],
         "title": "AccountMessagesResponse"
       },
+      "AccountRef": {
+        "properties": {
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "namespace_kind": {
+            "type": "string",
+            "enum": [
+              "exhibit",
+              "platform"
+            ],
+            "title": "Namespace Kind"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Namespace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account_ref",
+          "namespace_kind",
+          "namespace"
+        ],
+        "title": "AccountRef",
+        "description": "A case-local opaque account reference. The display label is kept separately (on the\nevent), so the same label in two namespaces gives two refs: a label alone never proves\naccount continuity across exports. Reviewed links are assertions, not merged refs."
+      },
       "AccountSampleResponse": {
         "properties": {
           "n_messages": {
@@ -3233,6 +3576,122 @@
           "phrasing"
         ],
         "title": "AlternativesPhrasingResponse"
+      },
+      "AnalysisResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class"
+        ],
+        "title": "AnalysisResult",
+        "description": "Versioned envelope every case analysis returns. The feature owns `payload`; the envelope\npins what it was computed on (snapshot, scope, config digest), whether it is usable\n(`status` with stable reason codes), how much evidence it covers, and which class of\nstatement it makes. `result_id` is the digest of everything else."
       },
       "Body_account_messages_v1_account_messages_post": {
         "properties": {
@@ -4697,7 +5156,8 @@
                   "removed_text",
                   "account_messages",
                   "chat_messages",
-                  "message_contributions"
+                  "message_contributions",
+                  "evidence_message"
                 ]
               },
               {
@@ -4705,6 +5165,28 @@
               }
             ],
             "title": "Kind"
+          },
+          "row_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Row Index"
+          },
+          "parse_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parse Revision"
           },
           "reasons": {
             "anyOf": [
@@ -5193,6 +5675,54 @@
           "links"
         ],
         "title": "CaseResponse"
+      },
+      "CaseSnapshot": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "evidence-v1",
+            "title": "Schema Version",
+            "default": "evidence-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SnapshotSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "links_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot_id",
+          "sources"
+        ],
+        "title": "CaseSnapshot",
+        "description": "The sources (and any consumed metadata version) a result or page was computed on.\n`snapshot_id` is the digest of every other field, so a relevant source change gives a new\nsnapshot while notes, tags and names leave it unchanged."
       },
       "CaseSummary": {
         "properties": {
@@ -6094,6 +6624,92 @@
         "title": "ConditionEligibility",
         "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
       },
+      "ConversationRef": {
+        "properties": {
+          "conversation_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Conversation Ref"
+          },
+          "namespace_kind": {
+            "type": "string",
+            "enum": [
+              "exhibit",
+              "platform"
+            ],
+            "title": "Namespace Kind"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Namespace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conversation_ref",
+          "namespace_kind",
+          "namespace"
+        ],
+        "title": "ConversationRef",
+        "description": "A case-local opaque conversation reference (same namespace rule as AccountRef)."
+      },
+      "CoverageCount": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "denominator_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "count",
+          "unit"
+        ],
+        "title": "CoverageCount",
+        "description": "One count with its unit and, where it is a share, its denominator."
+      },
       "CrossAccount": {
         "properties": {
           "side": {
@@ -6742,6 +7358,165 @@
         ],
         "title": "Evidence"
       },
+      "EvidenceEvent": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "evidence_kind": {
+            "type": "string",
+            "enum": [
+              "chat_message",
+              "email_message",
+              "mapped_record"
+            ],
+            "title": "Evidence Kind"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "account_label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Account Label"
+          },
+          "conversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "native_conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Conversation Id"
+          },
+          "native_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Message Id"
+          },
+          "source_locator": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Locator"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplyLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "$ref": "#/components/schemas/TextEligibility"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "importer",
+          "evidence_kind",
+          "account",
+          "account_label",
+          "timestamp",
+          "text"
+        ],
+        "title": "EvidenceEvent",
+        "description": "One imported message as metadata: no text. Labels are case-sensitive data; they are\nreturned only to authorized case views and never logged."
+      },
+      "EvidenceEventsPage": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceEvent"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "n_events_in_scope": {
+            "type": "integer",
+            "title": "N Events In Scope"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/AnalysisResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "scope",
+          "sources",
+          "events",
+          "n_events_in_scope",
+          "coverage"
+        ],
+        "title": "EvidenceEventsPage",
+        "description": "One bounded page of metadata events (no text) for a normalized scope. Events sort by\nUTC time (undated last), then exhibit number, then source ordinal (`row_index`).\n`next_cursor` is bound to the snapshot and this exact scope. An unavailable source is\nlisted in `sources` and makes `coverage.status` `partial`; an empty page with every\nsource available is a real empty result."
+      },
       "EvidenceFile": {
         "properties": {
           "sha256": {
@@ -6896,6 +7671,54 @@
         ],
         "title": "EvidenceIssue"
       },
+      "EvidenceMessageView": {
+        "properties": {
+          "event": {
+            "$ref": "#/components/schemas/EvidenceEvent"
+          },
+          "view": {
+            "type": "string",
+            "const": "parsed",
+            "title": "View",
+            "default": "parsed"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event",
+          "view_sha256",
+          "text",
+          "truncated"
+        ],
+        "title": "EvidenceMessageView",
+        "description": "The text of one resolved message, shown to the examiner only after the viewing was\nrecorded (`content_viewed`, kind `evidence_message`). Never cached, logged or kept."
+      },
+      "EvidenceMessageViewRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "EvidenceMessageViewRequest"
+      },
       "EvidenceQuality": {
         "properties": {
           "checks_version": {
@@ -7011,6 +7834,80 @@
         "title": "EvidenceReview",
         "description": "The examiner's review of the evidence checks for this comparison."
       },
+      "EvidenceScope": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids",
+            "default": []
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs",
+            "default": []
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot_id"
+        ],
+        "title": "EvidenceScope",
+        "description": "A normalized selection inside one authorized case and snapshot. Empty `file_ids` /\n`account_refs` mean all. The optional UTC range is half-open `[start, end)` and applies to\ndated events only; undated events follow `undated` (an explicit path outside dated\nbins). Normalization (sorted, de-duplicated, UTC) makes equal selections hash equal."
+      },
       "EvidenceSideFacts": {
         "properties": {
           "n_messages": {
@@ -7095,6 +7992,57 @@
         ],
         "title": "EvidenceSourceRef",
         "description": "One checked account, by hashes only (never its name or text)."
+      },
+      "EvidenceSourceStatus": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_events": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Events"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "status"
+        ],
+        "title": "EvidenceSourceStatus"
       },
       "EvidenceSources": {
         "properties": {
@@ -8710,6 +9658,47 @@
         ],
         "title": "MessageExplanation"
       },
+      "MessageRef": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "row_index": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Row Index"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "row_index"
+        ],
+        "title": "MessageRef",
+        "description": "One parsed message of one exact source revision. `row_index` is `RawMessage.index` (the\nimporter's message ordinal), not a byte offset: stable for the same bytes and parse\nrevision. A ref resolves only in its own case and only against that exact revision."
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -9983,6 +10972,55 @@
         "title": "ReplayOutcome",
         "description": "The re-run's own result (from the pipeline just run, nothing copied)."
       },
+      "ReplyLink": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "ambiguous",
+              "target_missing"
+            ],
+            "title": "Status"
+          },
+          "native_target_id": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Native Target Id"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_candidates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Candidates"
+          },
+          "basis": {
+            "type": "string",
+            "const": "native_reply_id_same_exhibit",
+            "title": "Basis",
+            "default": "native_reply_id_same_exhibit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "native_target_id",
+          "n_candidates"
+        ],
+        "title": "ReplyLink",
+        "description": "A reply the source records natively. Resolved only inside the same exhibit (the one\nnamespace the importer confirms) and only when exactly one message there has the target\nid. Several candidates stay `ambiguous`, none `target_missing`: never a guess."
+      },
       "ReportResponse": {
         "properties": {
           "job_id": {
@@ -10761,6 +11799,53 @@
         "title": "SizeBandRules",
         "description": "A separately calibrated size band (e.g. W5: IRC with >= 100 known messages)."
       },
+      "SnapshotSource": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "mapping_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "file_sha256",
+          "importer",
+          "parse_revision"
+        ],
+        "title": "SnapshotSource",
+        "description": "One case exhibit as a snapshot reads it."
+      },
       "SpeakerSummary": {
         "properties": {
           "speaker": {
@@ -11165,6 +12250,83 @@
         ],
         "title": "StyleFeatures",
         "description": "Readable features confirmed on held-out validation authors for this genre."
+      },
+      "TextEligibility": {
+        "properties": {
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "eligible"
+        ],
+        "title": "TextEligibility",
+        "description": "Whether the message's text would enter style scoring (core `classify`). The event itself\nis kept either way: the original event and its scoring eligibility are distinct."
+      },
+      "Timestamp": {
+        "properties": {
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "assumed",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "zoneless_read_as_utc",
+                  "basis_not_recorded",
+                  "absent",
+                  "unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "utc",
+          "status"
+        ],
+        "title": "Timestamp",
+        "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
       },
       "ValidatedCell": {
         "properties": {

@@ -1,0 +1,24 @@
+{
+ "name": "Other port (synthetic)",
+ "type": "public_channel",
+ "id": 777,
+ "messages": [
+  {
+   "id": 1001,
+   "type": "message",
+   "date": "2026-03-01T07:30:00",
+   "from": "harbour-desk",
+   "from_id": "user-harbour-desk",
+   "text": "Dispatch 3: ferry slip closed for repairs."
+  },
+  {
+   "id": 1002,
+   "type": "message",
+   "date": "2026-03-01T07:50:00",
+   "from": "pier-office",
+   "from_id": "user-pier-office",
+   "text": "Noted, rerouting the morning crossing.",
+   "reply_to_message_id": 1001
+  }
+ ]
+}
