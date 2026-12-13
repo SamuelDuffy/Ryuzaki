@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import platform
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import timedelta
@@ -317,6 +318,15 @@ def _replay(
             "The evidence checks of the supplied inputs differ from the recorded ones.",
             "evidence_checks_changed",
         ), outcome
+    if not outcome.matches and m.build.platform != _this_platform():
+        # Floating point can differ across OS/CPU, so a mismatch here proves nothing either way.
+        return check(
+            "replay",
+            "incomplete",
+            f"The re-run gave a different report_sha256 on {_this_platform()}; the original ran "
+            f"on {m.build.platform}, so the replay must be repeated on that platform.",
+            "replay_platform_differs",
+        ), outcome
     if not outcome.matches:
         return check(
             "replay",
@@ -328,6 +338,11 @@ def _replay(
     return check(
         "replay", "pass", f"The re-run reproduced report_sha256 {outcome.report_sha256}."
     ), outcome
+
+
+def _this_platform() -> str:
+    """Same format as the manifest's build.platform."""
+    return f"{platform.system()} {platform.machine()}"
 
 
 def verify_manifest(

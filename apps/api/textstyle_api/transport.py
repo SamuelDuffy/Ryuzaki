@@ -1215,6 +1215,7 @@ ManifestCheckCode = Literal[
     "dependencies_differ",
     "selection_rules_differ",
     "replay_not_run",
+    "replay_platform_differs",
 ]
 
 

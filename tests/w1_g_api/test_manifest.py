@@ -212,6 +212,18 @@ def test_profile_that_scores_differently_under_the_same_label_fails_replay(ref: 
     assert res.replay is not None and not res.replay.matches
 
 
+def test_mismatch_on_another_platform_is_incomplete(
+    ref: Ref, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Owner decision 2026-12-13: floating point may differ across OS/CPU, so a mismatching
+    replay on another platform is incomplete (repeat it there), not evidence of tampering."""
+    from textstyle_api import replay
+
+    monkeypatch.setattr(replay, "_this_platform", lambda: "OtherOS othercpu")
+    res = ref.verify(env=ref.env(profiles=ref.profiles | {"real": _profile(value=0.2)}))
+    assert res.status == "incomplete" and _codes(res) == {"replay": "replay_platform_differs"}
+
+
 def test_edited_manifest_fails(ref: Ref) -> None:
     m = copy.deepcopy(ref.manifest)
     m["result"]["decision"] = "INCONSISTENT"  # not re-hashed

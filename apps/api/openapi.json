@@ -7914,7 +7914,8 @@
                   "dependencies_unpinned",
                   "dependencies_differ",
                   "selection_rules_differ",
-                  "replay_not_run"
+                  "replay_not_run",
+                  "replay_platform_differs"
                 ]
               },
               {
