@@ -12,11 +12,19 @@ from .parsers import (
     parse_txt_chat,
     parse_txt_single,
 )
-from .prepare import PreparedCorpus, View, mask_messages, prepare_corpus
+from .prepare import (
+    PreparedCorpus,
+    View,
+    below_message_floor,
+    mask_messages,
+    prepare_corpus,
+    prepare_selection,
+)
 from .selection import (
     SpeakerSelection,
     SpeakerSelectionError,
     SpeakerSummary,
+    group_by_speaker,
     list_speakers,
     select_speaker,
 )
@@ -35,7 +43,9 @@ __all__ = [
     "SpeakerSelectionError",
     "SpeakerSummary",
     "View",
+    "below_message_floor",
     "decode_input",
+    "group_by_speaker",
     "list_speakers",
     "mask_messages",
     "parse",
@@ -43,5 +53,6 @@ __all__ = [
     "parse_txt_chat",
     "parse_txt_single",
     "prepare_corpus",
+    "prepare_selection",
     "select_speaker",
 ]

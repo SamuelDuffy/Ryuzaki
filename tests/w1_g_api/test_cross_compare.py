@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -15,11 +16,13 @@ from typing import Any
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import cross
+from textstyle_api import cross, scoring
 from textstyle_api.audit import AuditLog, sha256_hex
 from textstyle_api.embed_cache import CachingEncoder
+from textstyle_api.parsing import prepare_side
 from textstyle_api.settings import Settings
 from textstyle_core.encoders.mock import MockEncoder
+from textstyle_core.ingest import ParseResult
 from textstyle_core.schemas import Message, Window
 
 from .conftest import FakeClock
@@ -189,3 +192,169 @@ def test_caching_encoder_matches_inner_and_reuses() -> None:
     enc.encode(w3, m3)
     assert len(enc._cache) == 2
     assert enc.encode([], {}).shape[0] == 0
+
+
+# --- T09: bounded planning --------------------------------------------------------------------
+
+N_BIG, N_THIN = 60, 40
+
+
+def _crowd() -> str:
+    """N_BIG usable speakers and N_THIN below the message floor, lines interleaved."""
+    rows: list[tuple[str, str]] = []
+    for i in range(25):
+        rows += [
+            (f"Big{s:02d} Synth", f"lantern {s} river {i} stone path {s * i} moss {MARK}")
+            for s in range(N_BIG)
+        ]
+        if i < 3:
+            rows += [(f"Thin{s:02d} Synth", f"ok {s} {i}") for s in range(N_THIN)]
+    lines = [
+        f"[2026-01-01 {10 + k // 3600:02d}:{k // 60 % 60:02d}:{k % 60:02d}] {name}: {text}"
+        for k, (name, text) in enumerate(rows)
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _crowd_case(c: TestClient) -> str:
+    cid = _case(c)
+    r = c.post(
+        f"/v1/cases/{cid}/files",
+        files={"file": ("E3.txt", _crowd().encode(), "text/plain")},
+        data={"file_id": "E3"},
+    )
+    assert r.status_code == 201, r.text
+    return cid
+
+
+class _Calls:
+    """Counts calls to module-level functions of `cross` while delegating to them."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
+        self.n: Counter[str] = Counter()
+        self.kwargs: dict[str, list[dict[str, Any]]] = {n: [] for n in names}
+        for name in names:
+            monkeypatch.setattr(cross, name, self._wrap(name, getattr(cross, name)))
+
+    def _wrap(self, name: str, fn: Callable[..., Any]) -> Callable[..., Any]:
+        def counted(*args: Any, **kwargs: Any) -> Any:
+            self.n[name] += 1
+            self.kwargs[name].append(kwargs)
+            return fn(*args, **kwargs)
+
+        return counted
+
+
+PLANNING = ("group_by_speaker", "select_speaker", "prepare_selection", "compare", "_run")
+
+
+def test_high_speaker_plan_is_bounded_and_exact(
+    cc: TestClient, monkeypatch: pytest.MonkeyPatch, audit: AuditLog
+) -> None:
+    cid = _crowd_case(cc)
+    calls = _Calls(monkeypatch, *PLANNING)
+    n_audit = len(audit.entries())
+    body = {"questioned_file_id": "E3", "candidates_file_id": "E3"}
+    out = _run(cc, cid, **body, plan_only=True).json()
+    # Exact: every ordered pair of distinct usable speakers, self-pairs suppressed.
+    assert out["n_pairs"] == N_BIG * (N_BIG - 1) > out["max_pairs"]
+    assert out["n_messages_to_read"] == N_BIG * 25
+    assert len(out["accounts"]) == 2 * (N_BIG + N_THIN)
+    for side in ("questioned", "candidate"):
+        listed = [a for a in out["accounts"] if a["side"] == side]
+        # Order of first appearance, unchanged.
+        assert [a["account"] for a in listed[: N_BIG + 1]] == [
+            *(f"Big{s:02d} Synth" for s in range(N_BIG)),
+            "Thin00 Synth",
+        ]
+        assert sum(a["usable"] for a in listed) == N_BIG
+        thin = [a for a in listed if a["account"].startswith("Thin")]
+        assert len(thin) == N_THIN
+        assert all(
+            a["n_messages"] == 3 and a["reason"] == "insufficient_input" and not a["usable"]
+            for a in thin
+        )
+    # Bounded: one grouping pass for the (shared) file, one selection per account, windows and
+    # quality only for accounts above the message floor, each prepared once for both sides.
+    assert calls.n["group_by_speaker"] == 1
+    assert calls.n["select_speaker"] == N_BIG + N_THIN
+    assert all(kw["groups"] is not None for kw in calls.kwargs["select_speaker"])
+    assert calls.n["prepare_selection"] == N_BIG
+    assert calls.n["compare"] == calls.n["_run"] == 0
+
+    # The same request, run for real: over the cap, refused before any pair is built or scored.
+    r = _run(cc, cid, **body)
+    assert r.status_code == 422 and r.json()["code"] == "too_many_pairs"
+    assert str(N_BIG * (N_BIG - 1)) in r.json()["message"]
+    assert calls.n["compare"] == calls.n["_run"] == 0
+    assert len(audit.entries()) == n_audit
+    assert MARK not in r.text
+
+
+def test_high_speaker_one_vs_all_runs_exact_count(
+    cc: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cid = _crowd_case(cc)
+    calls = _Calls(monkeypatch, *PLANNING)
+    r = _run(cc, cid, questioned_file_id="E1", account="Anon Synth", candidates_file_id="E3")
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["n_pairs"] == len(out["pairs"]) == calls.n["compare"] == N_BIG
+    assert {p["candidate"] for p in out["pairs"]} == {f"Big{s:02d} Synth" for s in range(N_BIG)}
+    # One grouping pass per file; only the named questioned account is selected there.
+    assert calls.n["group_by_speaker"] == 2
+    assert calls.n["select_speaker"] == 1 + N_BIG + N_THIN
+    assert calls.n["prepare_selection"] == 1 + N_BIG
+
+
+def test_prepared_sides_match_single_comparison_preparation(
+    cc: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Every scored side is exactly what `prepare_side` (the single comparison) builds for that
+    account and label, including questioned sides reused from the same file."""
+    cid = _case(cc)
+    parsed: dict[str, ParseResult] = {}
+    read = cross._read_case_file
+
+    def keep(svc: Any, store: Any, case: Any, file_id: str) -> ParseResult:
+        parsed[file_id] = read(svc, store, case, file_id)
+        return parsed[file_id]
+
+    seen: list[tuple[Any, ...]] = []
+    real_compare = scoring.compare
+
+    def spy(profile: Any, kc: Any, kq: Any, qc: Any, qq: Any, **kw: Any) -> Any:
+        seen.append((kc, kq, qc, qq))
+        return real_compare(profile, kc, kq, qc, qq, **kw)
+
+    monkeypatch.setattr(cross, "_read_case_file", keep)
+    monkeypatch.setattr(cross, "compare", spy)
+    cfg = Settings().quality
+    for q_file, account in (("E2", None), ("E1", "Anon Synth")):
+        seen.clear()
+        body: dict[str, Any] = {"questioned_file_id": q_file, "candidates_file_id": "E2"}
+        if account is not None:
+            body["account"] = account
+        assert _run(cc, cid, **body).status_code == 200
+        speakers = list(dict.fromkeys(m.speaker for m in parsed[q_file].messages))
+        q_names = [account] if account is not None else speakers
+        k_names = list(dict.fromkeys(m.speaker for m in parsed["E2"].messages))
+        assert len(seen) == 2
+        for kc, kq, qc, qq in seen:
+            k = k_names.index(kc.messages[0].author_id)
+            q = q_names.index(qc.messages[0].author_id)
+            ref_k = prepare_side(
+                parsed["E2"],
+                k_names[k],
+                corpus_id=f"cross-k-{k}",
+                author_slot="A",
+                quality_config=cfg,
+            )
+            ref_q = prepare_side(
+                parsed[q_file],
+                q_names[q],
+                corpus_id=f"cross-q-{q}",
+                author_slot="B",
+                quality_config=cfg,
+            )
+            assert (kc, kq) == ref_k and (qc, qq) == ref_q
