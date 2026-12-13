@@ -52,7 +52,115 @@ class _StubScorer:
         )
 
 
-def _bundle() -> dict[str, object]:
+COVERAGE_SRC = "artifacts/analyses/synthetic-coverage"
+
+
+def _rates(n_authors: int, false_rate: float, same: bool) -> dict[str, object]:
+    """Synthetic decision rates for one validation class (100 pairs)."""
+
+    def r(v: float) -> dict[str, object]:
+        k = round(100 * v)
+        return {
+            "value": k / 100,
+            "ci_lower": 0.0,
+            "ci_upper": k / 100 + 0.03,
+            "numerator": k,
+            "denominator": 100,
+        }
+
+    right, wrong = 0.7, false_rate
+    return {
+        "n_authors": n_authors,
+        "n_pairs": 100,
+        "supports": r(right if same else wrong),
+        "inconclusive": r(1 - right - wrong),
+        "inconsistent": r(wrong if same else right),
+    }
+
+
+def validated_cell(axis: str, cell: str) -> dict[str, object]:
+    return {
+        "axis": axis,
+        "cell": cell,
+        "writing_register": "forum",
+        "source_analysis": COVERAGE_SRC,
+        "status": "validated",
+        "same_author": _rates(60, 0.02, True),
+        "different_author": _rates(60, 0.02, False),
+    }
+
+
+def coverage() -> tuple[dict[str, object], dict[str, object]]:
+    """Synthetic I1/T03 coverage (route `mismatch` cells, bundle `conditions`) under which every
+    condition of an English, forum, dated-or-not case is validated, except that undated cases
+    withhold INCONSISTENT (time gap unknown)."""
+    gaps = [
+        (7.0, "under 7 days"),
+        (30.0, "7 to 30 days"),
+        (182.0, "1 to 6 months"),
+        (547.0, "6 to 18 months"),
+        (None, "more than 18 months"),
+    ]
+    mismatch = {
+        "register": validated_cell("register", "this kind of writing"),
+        "time_gap": [{"max_days": d, "cell": validated_cell("time_gap", w)} for d, w in gaps],
+        "short_questioned": validated_cell("short_questioned", "5 to 9 questioned messages"),
+    }
+    conditions = {
+        "source_analysis": COVERAGE_SRC,
+        "language_cell": {
+            "axis": "language",
+            "cell": "writing not in English",
+            "writing_register": "any",
+            "source_analysis": COVERAGE_SRC,
+            "status": "no_data",
+        },
+        "long_gap_days": 547.0,
+        "long_gap_evidence": [
+            {
+                "register": "forum",
+                "n_authors": 60,
+                "value": 0.02,
+                "ci_lower": 0.0,
+                "ci_upper": 0.05,
+                "numerator": 2,
+                "denominator": 100,
+            }
+        ],
+    }
+    return mismatch, conditions
+
+
+def _bundle(covered: bool = True) -> dict[str, object]:
+    """A synthetic profile. covered=False is a profile built before coverage was recorded."""
+    b = _legacy_bundle()
+    if covered:
+        mismatch, conditions = coverage()
+        b["policies"]["forum"]["mismatch"] = mismatch  # type: ignore[index]
+        b["conditions"] = conditions
+        b["policies"]["forum"]["case_validation"] = [size_table()]  # type: ignore[index]
+    return b
+
+
+def size_table(k: int = 10, q: int = 10) -> dict[str, object]:
+    """A synthetic schema-1.2 case-validation table for one size condition."""
+    same, diff = _rates(60, 0.02, True), _rates(60, 0.02, False)
+    extra = {"misleading_lr": same["inconsistent"]}
+    return {
+        "writing_register": "forum",
+        "calibration_population": "synthetic forum population",
+        "validated_run": "synthetic-val-run",
+        "condition_known_messages": k,
+        "condition_questioned_messages": q,
+        "same_author": same | extra,
+        "different_author": diff | {"misleading_lr": diff["supports"]},
+        "cllr": 0.5,
+        "cllr_min": 0.4,
+        "cllr_cal": 0.1,
+    }
+
+
+def _legacy_bundle() -> dict[str, object]:
     reg = RegisterGate().fit(
         _windows(_forum, 30) + _windows(_irc, 30), ["forum"] * 30 + ["irc"] * 30
     )
@@ -128,7 +236,8 @@ def test_declared_genre_chooses_calibration_and_disagreement_is_reported() -> No
     # irc text declared as forum: the declared calibration is used and the disagreement flagged
     a, qa = _side([_irc(i) for i in range(20)], "A")
     b, qb = _side([_irc(i + 50) for i in range(8)], "B")
-    rep = pipe(a, qa, b, qb, declared_register="forum")
+    # (T03: both sides agree on irc, so the declaration is challenged; it needs confirming)
+    rep = pipe(a, qa, b, qb, declared_register="forum", genre_confirmed=True)
     assert rep.calibration_population == "synthetic forum population"
     assert any("GENRE CHECK DISAGREES" in x for x in rep.limitations)
     # a declared genre without a calibration population abstains
@@ -231,6 +340,8 @@ def _variant_bundle(min_questioned: int = 5) -> dict[str, object]:
         "fitted": _Fitted(tech),
         "size_range": {"known": [10, 25], "questioned": [5, 25]},
         "bands": [],
+        "mismatch": coverage()[0],
+        "case_validation": [size_table()],
         "variant_of": "forum",
         "labels": ["Possible pretraining overlap: synthetic label."],
     }

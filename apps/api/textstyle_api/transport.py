@@ -275,6 +275,9 @@ class Evidence(_Out):
     """SHA-256 of that specification's canonical content, as the examiner confirmed it."""
     screening_id: str | None = None
     """The exploratory Cross-compare screen the specification's pair was picked from, if any."""
+    genre_confirmed: str | None = None
+    """T03: the declared genre the examiner confirmed for this comparison (sent with it, after
+    the automatic check challenged the declaration); None = no confirmation was given."""
 
 
 class ReportResponse(_Out):
@@ -559,6 +562,8 @@ class CaseEvent(_Out):
     """comparison_specified / comparison_started (T02): the comparison specification."""
     screening_id: str | None = None
     """comparison_specified (T02): the exploratory screen the pair was picked from, if any."""
+    genre_confirmed: str | None = None
+    """comparison_started (T03): the declared genre the examiner confirmed for that run."""
 
 
 class CaseHistoryResponse(_Out):
@@ -939,3 +944,7 @@ class SpecRunRequest(_In):
     confirmed_spec_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     """The `spec_sha256` the examiner was shown and confirmed. A different value is refused
     (409 spec_not_confirmed) and nothing is scored."""
+    confirm_declared_register: WritingRegister | None = None
+    """T03: the examiner confirms the specification's declared genre after the automatic check
+    challenged it. Must equal the spec's `declared_register` (else 422 genre_not_declared).
+    Recorded with the comparison (evidence, audit entry, case history)."""

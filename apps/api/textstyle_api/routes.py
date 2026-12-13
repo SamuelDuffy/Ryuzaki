@@ -641,8 +641,18 @@ async def create_comparison(
             description="With case_id: the case exhibit holding speaker_b.",
         ),
     ] = None,
+    confirm_declared_register: Annotated[
+        str | None,
+        Form(
+            max_length=40,
+            description="T03: the examiner confirms writing_register after the automatic check "
+            "challenged it (a report with abstention_reason genre_not_confirmed). Must equal "
+            "writing_register (422 genre_not_declared). Recorded with the comparison.",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     cases = _case_store(request, case_id)
+    check_genre_confirmation(confirm_declared_register, writing_register)
     profile = svc.profiles.get(model_profile)
     if profile is None:
         raise ApiError(422, "unknown_model_profile", "model_profile is not available.")
@@ -686,6 +696,7 @@ async def create_comparison(
             questioned_file_id=questioned_file_id,
             shown_ids=shown_ids,
             phrasing=phrasing,
+            genre_confirmed=confirm_declared_register,
         ),
     )
     response.headers["Location"] = f"/v1/comparisons/{job.job_id}"
@@ -716,6 +727,18 @@ class RunOptions:
     phrasing: ReviewPhrasing | None = None
     spec: tuple[str, str, str | None] | None = None
     """T02: (spec_id, spec_sha256, screening_id) when run from a confirmed specification."""
+    genre_confirmed: str | None = None
+    """T03: the declared genre the examiner confirmed for this run (equals writing_register)."""
+
+
+def check_genre_confirmation(confirmed: str | None, declared: str | None) -> None:
+    """T03: a genre confirmation names the declared genre exactly, or is refused."""
+    if confirmed is not None and confirmed != declared:
+        raise ApiError(
+            422,
+            "genre_not_declared",
+            "A genre confirmation must name the declared kind of writing of this comparison.",
+        )
 
 
 def run_comparison(
@@ -757,6 +780,7 @@ def run_comparison(
             corpus_b,
             quality_b,
             declared_register=opts.writing_register,
+            genre_confirmed=opts.genre_confirmed is not None,
         )
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
@@ -796,6 +820,7 @@ def run_comparison(
         spec_id=spec_id,
         spec_sha256=spec_sha,
         screening_id=screening_id,
+        genre_confirmed=opts.genre_confirmed,
     )
     try:
         entry = svc.audit.append(
@@ -955,6 +980,8 @@ def _audit_fields(
         out |= {"review_warning_ids": ev.review_warning_ids, "review_phrasing": ev.review_phrasing}
     if ev.file_a.pooled_with or ev.file_b.pooled_with:
         out["pool_link_source"] = "examiner_assumption"
+    if ev.genre_confirmed is not None:
+        out["genre_confirmed"] = ev.genre_confirmed
     if ev.spec_id is not None:
         out |= {
             "spec_id": ev.spec_id,
@@ -994,6 +1021,7 @@ def _record_in_case(
         ),
         **pooled,
         **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
+        **({"genre_confirmed": ev.genre_confirmed} if ev.genre_confirmed is not None else {}),
     )
     known_file_id, questioned_file_id, pooled_a = sides
     if not (known_file_id and questioned_file_id):

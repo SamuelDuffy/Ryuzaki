@@ -112,10 +112,14 @@ def compare(
     quality_b: QualityReport,
     *,
     declared_register: str | None = None,
+    genre_confirmed: bool = False,
 ) -> ComparisonReport:
+    """`genre_confirmed` (T03): the examiner confirmed `declared_register` after the automatic
+    check challenged it. Passed on only when set, so pipelines without it keep working."""
     if profile.pipeline is not None:
+        extra = {"genre_confirmed": True} if genre_confirmed else {}
         return profile.pipeline(
-            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register
+            corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register, **extra
         )
     versions = {"scorer": profile.model_version, "parser": PARSER_VERSION}
     if not (quality_a.sufficient and quality_b.sufficient):

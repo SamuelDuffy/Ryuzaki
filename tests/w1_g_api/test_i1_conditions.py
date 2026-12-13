@@ -52,6 +52,17 @@ def _side(n_auth: int, n: int = 100, inc: int = 2) -> dict[str, Any]:
     }
 
 
+def _diff(n_auth: int, n: int = 100, fs: int = 2) -> dict[str, Any]:
+    """Different-author rates: `fs` false SUPPORTS."""
+    return {
+        "n_authors": n_auth,
+        "n_pairs": n,
+        "supports": _rate(fs, n),
+        "inconclusive": _rate(10, n),
+        "inconsistent": _rate(n - 10 - fs, n),
+    }
+
+
 def _r7(**c: Any) -> dict[str, Any]:
     return {
         "axis": "time_gap",
@@ -73,31 +84,41 @@ def _matrix() -> dict[str, Any]:
                 cell="all answered sizes",
                 status="validated",
                 same_author=_side(100),
-                different_author=_side(100),
+                different_author=_diff(100),
             ),
             _r7(
                 axis="short_questioned",
                 cell="q=5",
                 status="not validated",
                 same_author=_side(100),
-                different_author=_side(100),
+                different_author=_diff(100),
             ),
-            _r7(cell="<7d", status="validated", same_author=_side(90), different_author=_side(90)),
-            _r7(cell="7-30d", status="insufficient authors", different_author=_side(5)),
+            _r7(cell="<7d", status="validated", same_author=_side(90), different_author=_diff(90)),
+            _r7(cell="7-30d", status="insufficient authors", different_author=_diff(5)),
             _r7(cell=">18mo", status="insufficient authors"),
             _r7(
                 register="irc",
                 cell="<7d",
                 status="validated",
                 same_author=_side(50),
-                different_author=_side(50),
+                different_author=_diff(50),
+            ),
+            *(
+                _r7(
+                    register="irc",
+                    cell=f"B{i} {b}",
+                    status="validated",
+                    same_author=_side(150, 150, 3),
+                    different_author=_diff(150, 150),
+                )
+                for i, b in enumerate(["<7d", "7-30d", "1-6mo", "6-18mo"])
             ),
             _r7(
                 register="irc",
                 cell="B4 >18mo",
                 status="not validated",
                 same_author=_side(140, 140, 13),
-                different_author=_side(150),
+                different_author=_diff(150),
             ),
             _r7(
                 register="email",
@@ -105,7 +126,7 @@ def _matrix() -> dict[str, Any]:
                 cell="all answered sizes",
                 status="insufficient authors",
                 same_author=_side(18),
-                different_author=_side(18),
+                different_author=_diff(18),
             ),
             {
                 "axis": "non_english",
@@ -193,7 +214,7 @@ def test_r7_cells_become_schema_cells_with_their_own_rates() -> None:
     # IRC has a dedicated gap run (B-bins): its > 18-month cell is used, not the generic one
     irc = mismatch_cells(_matrix(), SRC, "irc")
     assert irc["time_gap"][-1]["cell"]["status"] == "not_validated"
-    assert irc["time_gap"][0]["cell"]["status"] == "no_data"  # no "B0 <7d" cell in this matrix
+    assert irc["time_gap"][0]["cell"]["cell"] == "under 7 days"  # from the dedicated B0 run
     assert language_cell(_matrix(), SRC)["status"] == "no_data"
     ev = long_gap_evidence(_matrix())
     assert ev == [{"register": "irc", "n_authors": 140, **_rate(13, 140)}]
@@ -365,3 +386,248 @@ def test_schema_14_rules_and_old_reports_stay_readable() -> None:
 def test_r8_limitation_is_on_every_report() -> None:
     line = next(x for x in LIMITATIONS if "red-team R8" in x)
     assert "1 of 40 targets to 4 of 40" in line and "flagged none" in line
+
+
+# --- T03: validation eligibility per condition (schema 1.5) ----------------------------------
+
+
+def _states(rep: ComparisonReport) -> dict[str, Any]:
+    assert rep.eligibility is not None
+    return {c.condition: c for c in rep.eligibility.conditions}
+
+
+def _dated(
+    pipe: LuarPipeline, gap_days: float, *, undated_known: int = 0, n_q: int = 12
+) -> ComparisonReport:
+    """Known: 20 messages from T0 (the first `undated_known` carry no time); questioned: n_q
+    messages from T0 + gap_days."""
+    a, qa = _msgs([_forum(i) for i in range(20)], "A", T0)
+    if undated_known:
+        msgs = tuple(
+            m.model_copy(update={"timestamp_utc": None}) if i < undated_known else m
+            for i, m in enumerate(a.messages)
+        )
+        a = a.model_copy(update={"messages": msgs})
+    b, qb = _msgs([_forum(i + 100) for i in range(n_q)], "B", T0 + timedelta(days=gap_days))
+    return pipe(a, qa, b, qb)
+
+
+def test_validated_conditions_carry_both_error_rates_with_source() -> None:
+    rep = _dated(_pipe(value=0.95), 3)
+    assert rep.decision == "SUPPORTS"
+    st = _states(rep)
+    assert {k: v.state for k, v in st.items()} == {
+        "language": "validated",
+        "genre_declaration": "validated",
+        "calibration_population": "validated",
+        "writing_register": "validated",
+        "message_counts": "validated",
+        "time_gap": "validated",
+    }
+    reg = st["writing_register"]
+    assert reg.source == SRC and reg.withholds == []
+    assert reg.false_supports is not None and reg.false_inconsistent is not None
+    assert (reg.false_supports.rate.numerator, reg.false_supports.rate.denominator) == (2, 100)
+    assert reg.false_supports.n_authors == 100
+    assert reg.false_inconsistent.rate.ci_upper is not None
+    counts = st["message_counts"]  # 12 questioned: the case-validation table, not R7's q=5 cell
+    assert counts.source == "synthetic-run" and counts.false_supports is not None
+    gap = st["time_gap"]
+    assert gap.false_inconsistent is not None and gap.false_inconsistent.n_authors == 150
+    assert st["calibration_population"].source == "synthetic-val"
+    assert rep.eligibility is not None and rep.eligibility.coverage_metadata
+
+
+def test_long_gap_is_outside_validated_scope_and_withholds_inconsistent_only() -> None:
+    rep = _dated(_pipe(value=0.05), 600)
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "time_gap_not_validated"
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "outside_validated_scope" and gap.reason == "error_rate_above_ceiling"
+    assert gap.withholds == ["INCONSISTENT"]
+    assert gap.false_inconsistent is not None
+    assert (gap.false_inconsistent.rate.numerator, gap.false_inconsistent.n_authors) == (13, 140)
+    assert _dated(_pipe(value=0.95), 600).decision == "SUPPORTS"
+
+
+def test_missing_dates_are_unknown_case_conditions() -> None:
+    rep = _case(_pipe(value=0.05), None, n_q=12)
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "time_gap_unknown"
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "unknown_case_conditions" and gap.reason == "dates_missing"
+    assert "0 of 20 known and 0 of 12 questioned" in gap.detail
+    assert any(x.startswith("Time gap: The time between") for x in rep.limitations)
+    assert rep.log10_likelihood_ratio is not None  # the LR's population still applies
+    assert _case(_pipe(value=0.95), None, n_q=12).decision == "SUPPORTS"
+
+
+def test_partial_dates_bound_the_gap_from_above() -> None:
+    # 5 of 20 known messages undated; dated spans 300 days apart: the true gap is 0-300 days,
+    # and every bin up to 6-18 months is validated for eliminations.
+    rep = _dated(_pipe(value=0.05), 300, undated_known=5)
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "validated" and gap.reason == "dates_partial"
+    assert "15 of 20 known and 12 of 12 questioned" in gap.detail
+    assert rep.decision == "INCONSISTENT"
+    # The same with a not-validated bin inside the range (> 18 months): unknown, withheld.
+    rep = _dated(_pipe(value=0.05), 600, undated_known=5)
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "unknown_case_conditions" and gap.reason == "dates_partial"
+    assert rep.abstention_reason == "time_gap_unknown"
+    # Fully dated in a gap bin without data: insufficient validation data.
+    pipe = _pipe(value=0.05)
+    pipe.bundle["policies"]["forum"]["mismatch"]["time_gap"][2]["cell"] = {
+        "axis": "time_gap",
+        "cell": "1 to 6 months",
+        "writing_register": "forum",
+        "source_analysis": SRC,
+        "status": "no_data",
+    }
+    gap = _states(_dated(pipe, 60))["time_gap"]
+    assert gap.state == "insufficient_validation_data" and gap.reason == "no_validation_pairs"
+    assert gap.false_inconsistent is None and gap.withholds == ["INCONSISTENT"]
+
+
+def test_insufficient_register_withholds_both_and_keeps_the_lr() -> None:
+    rep = _case(_pipe(validated=False, value=0.95), None)
+    reg = _states(rep)["writing_register"]
+    assert reg.state == "insufficient_validation_data"
+    assert reg.reason == "too_few_validation_authors"
+    assert reg.withholds == ["SUPPORTS", "INCONSISTENT"]
+    assert reg.false_supports is not None and reg.false_supports.n_authors == 18
+    assert rep.abstention_reason == "not_validated_register"
+    assert rep.log10_likelihood_ratio is not None
+
+
+def test_short_questioned_cell_withholds_only_the_decision_it_fails() -> None:
+    pipe = _pipe(value=0.95)
+    short = pipe.bundle["policies"]["forum"]["mismatch"]["short_questioned"]
+    short["different_author"] = _diff(100, 100, 9) | {
+        "supports": {**_rate(9, 100), "ci_upper": 0.11}
+    }
+    rep = _case(pipe, None, n_q=8)
+    counts = _states(rep)["message_counts"]
+    assert counts.state == "outside_validated_scope" and counts.withholds == ["SUPPORTS"]
+    assert rep.decision == "INCONCLUSIVE"
+    assert rep.abstention_reason == "message_counts_not_validated"
+    assert any(x.startswith("Not validated for this condition: Measured") for x in rep.limitations)
+
+
+def _irc_case(confirmed: bool) -> tuple[ComparisonReport, LuarPipeline]:
+    from .test_scoring_wiring import _irc
+
+    pipe = _pipe(value=0.95)
+    a, qa = _msgs([_irc(i) for i in range(20)], "A", None)
+    b, qb = _msgs([_irc(i + 50) for i in range(12)], "B", None)
+    return pipe(a, qa, b, qb, declared_register="forum", genre_confirmed=confirmed), pipe
+
+
+def test_reliable_genre_disagreement_needs_confirmation() -> None:
+    rep, pipe = _irc_case(False)
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "genre_not_confirmed"
+    assert rep.log10_likelihood_ratio is None and rep.calibration_population is None
+    assert pipe.scorer.seen is None  # type: ignore[attr-defined]
+    assert rep.eligibility is not None and rep.eligibility.genre_check is not None
+    g = rep.eligibility.genre_check
+    assert (g.declared, g.detected_known, g.detected_questioned) == ("forum", "irc", "irc")
+    assert g.challenged and not g.confirmed
+    st = _states(rep)
+    assert st["genre_declaration"].state == "unknown_case_conditions"
+    assert st["genre_declaration"].withholds == ["SUPPORTS", "INCONSISTENT"]
+    assert st["calibration_population"].withholds == ["LIKELIHOOD_RATIO"]
+    rep, _ = _irc_case(True)
+    assert rep.decision == "SUPPORTS" and rep.log10_likelihood_ratio is not None
+    assert rep.eligibility is not None and rep.eligibility.genre_check is not None
+    assert rep.eligibility.genre_check.confirmed
+    assert _states(rep)["genre_declaration"].reason == "confirmed_by_examiner"
+
+
+def test_unreliable_genre_disagreement_does_not_challenge() -> None:
+    from types import SimpleNamespace
+
+    from textstyle_api.scoring_wiring import genre_check
+
+    split = SimpleNamespace(known_register="forum", questioned_register="irc")
+    assert not genre_check("forum", split, None, (20, 12), False)["challenged"]
+    same = SimpleNamespace(known_register="irc", questioned_register="irc")
+    assert genre_check("forum", same, None, (20, 12), False)["challenged"]
+    assert not genre_check("forum", same, None, (20, 4), False)["challenged"]  # short side
+    assert not genre_check("forum_technical", same, "irc", (20, 12), False)["challenged"]
+    assert not genre_check(None, same, None, (20, 12), True)["confirmed"]
+
+
+def test_legacy_profile_records_missing_coverage_and_decides_nothing() -> None:
+    from .test_scoring_wiring import _bundle as synthetic_bundle
+
+    pipe = LuarPipeline(synthetic_bundle(covered=False), _StubScorer(0.95), "test-profile")
+    rep = _case(pipe, 30)
+    assert rep.decision == "INCONCLUSIVE"
+    assert rep.abstention_reason == "coverage_metadata_missing"
+    assert rep.log10_likelihood_ratio is not None
+    assert rep.eligibility is not None and not rep.eligibility.coverage_metadata
+    st = _states(rep)
+    assert st["writing_register"].reason == "coverage_metadata_missing"
+    assert st["writing_register"].state == "insufficient_validation_data"
+    assert st["time_gap"].reason == "coverage_metadata_missing"
+    assert st["message_counts"].state == "insufficient_validation_data"  # no 1.2 tables
+
+
+def test_schema_15_withholding_is_enforced_and_old_reports_load() -> None:
+    rep = _dated(_pipe(value=0.95), 3)
+    old = rep.model_dump(exclude={"eligibility"}) | {"schema_version": "1.4"}
+    assert ComparisonReport.model_validate(old).eligibility is None
+    bad = rep.model_dump()
+    bad["eligibility"]["conditions"][0]["withholds"] = ["SUPPORTS"]
+    with pytest.raises(ValidationError, match="eligibility withholds SUPPORTS"):
+        ComparisonReport.model_validate(bad)
+    bad = rep.model_dump()
+    bad["eligibility"]["conditions"][0]["withholds"] = ["LIKELIHOOD_RATIO"]
+    with pytest.raises(ValidationError, match="withholds the likelihood ratio"):
+        ComparisonReport.model_validate(bad)
+
+
+def test_direct_comparison_genre_confirmation_round_trip(
+    make_client: Any,
+) -> None:
+    """API: a reliably challenged declaration gives genre_not_confirmed with no LR; the same
+    comparison sent with the confirmation is scored and records it; a confirmation that names
+    another genre is refused."""
+    from textstyle_api.scoring import MockScorer, ModelProfile
+
+    from .test_scoring_wiring import _irc
+
+    pipe = _pipe(value=0.95)
+    real = ModelProfile("real", "test-profile", False, "synthetic", MockScorer(), pipeline=pipe)
+    c = make_client(profiles={"real": real})
+
+    def chat(speaker: str, texts: list[str]) -> bytes:
+        lines = [
+            f"[2026-01-01 10:{i // 60:02d}:{i % 60:02d}] {speaker}: {t}"
+            for i, t in enumerate(texts)
+        ]
+        return ("\n".join(lines) + "\n").encode()
+
+    files = {
+        "file_a": ("a.txt", chat("Ana Synth", [_irc(i) for i in range(20)]), "text/plain"),
+        "file_b": ("b.txt", chat("Cy Synth", [_irc(i + 50) for i in range(12)]), "text/plain"),
+    }
+    form = {
+        "speaker_a": "Ana Synth",
+        "speaker_b": "Cy Synth",
+        "model_profile": "real",
+        "writing_register": "forum",
+    }
+
+    def run(**extra: str) -> Any:
+        r = c.post("/v1/comparisons", files=files, data=form | extra)
+        return r if r.status_code != 201 else c.get(f"/v1/comparisons/{r.json()['job_id']}/report")
+
+    body = run().json()
+    assert body["report"]["abstention_reason"] == "genre_not_confirmed"
+    assert body["report"]["log10_likelihood_ratio"] is None
+    assert body["evidence"]["genre_confirmed"] is None
+    body = run(confirm_declared_register="forum").json()
+    assert body["report"]["log10_likelihood_ratio"] is not None
+    assert body["report"]["eligibility"]["genre_check"]["confirmed"] is True
+    assert body["evidence"]["genre_confirmed"] == "forum"
+    r = run(confirm_declared_register="irc")
+    assert r.status_code == 422 and r.json()["code"] == "genre_not_declared"

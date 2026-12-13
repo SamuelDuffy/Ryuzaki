@@ -284,3 +284,20 @@ def long_gap_evidence(matrix: dict[str, Any]) -> list[dict[str, Any]]:
     if not out:
         raise ValueError("R7 matrix has no measured > 18-month cell")
     return out
+
+
+RULE_KEYS = (
+    "min_distinct_authors_per_class",
+    "false_supports_upper_ci_max",
+    "false_inconsistent_upper_ci_max",
+)
+
+
+def decision_rule(matrix: dict[str, Any]) -> dict[str, Any]:
+    """R7's predeclared cell rule, copied into the profile (T03) so the per-case eligibility
+    check applies the same rule the cells were judged by."""
+    rule = matrix.get("decision_rule") or {}
+    missing = [k for k in RULE_KEYS if k not in rule]
+    if missing:
+        raise ValueError(f"R7 matrix decision_rule lacks {missing}")
+    return {k: rule[k] for k in RULE_KEYS}

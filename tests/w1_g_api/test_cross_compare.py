@@ -390,13 +390,16 @@ def sc(
     mock): the messages of each side and the declared genre."""
     mock = _mock_profiles()[MOCK_PROFILE]
 
-    def pipe(ca: Any, qa: Any, cb: Any, qb: Any, *, declared_register: str | None = None) -> Any:
+    def pipe(
+        ca: Any, qa: Any, cb: Any, qb: Any, *, declared_register: str | None = None, **kw: Any
+    ) -> Any:
         calls.append(
             (
                 tuple(m.text for m in ca.messages),
                 tuple(m.text for m in cb.messages),
                 declared_register,
             )
+            + ((kw["genre_confirmed"],) if kw else ())  # T03: only sent when confirmed
         )
         return compare(mock, ca, qa, cb, qb)
 
@@ -633,3 +636,42 @@ def test_spec_audit_has_ids_and_hashes_only(sc: TestClient, audit: AuditLog) -> 
     assert MARK not in dumped and "Synth" not in dumped
     history = sc.get(f"/v1/cases/{cid}/history").json()["events"]
     assert any(e["event"] == "comparison_specified" and e["spec_id"] for e in history)
+
+
+def test_spec_run_records_a_genre_confirmation(
+    sc: TestClient, audit: AuditLog, calls: list[tuple[Any, ...]]
+) -> None:
+    """T03: a confirmation of the spec's declared genre is passed to the pipeline and recorded
+    with the comparison (evidence, audit entry, case history); a confirmation naming another
+    genre is refused and nothing is scored."""
+    cid = _spec_case(sc)
+    spec = _specify(sc, cid, _near(_screen(sc, cid))["pair_ref"])
+    url = f"/v1/cases/{cid}/specs/{spec['spec_id']}/comparisons"
+    n = len(calls)
+    r = sc.post(
+        url,
+        json={"confirmed_spec_sha256": spec["spec_sha256"], "confirm_declared_register": "email"},
+    )
+    assert r.status_code == 422 and r.json()["code"] == "genre_not_declared"
+    assert len(calls) == n
+    r = sc.post(url, json={"confirmed_spec_sha256": spec["spec_sha256"]})
+    assert r.status_code == 201 and len(calls[-1]) == 3  # unconfirmed: nothing extra sent
+    plain = sc.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()["evidence"]
+    assert plain["genre_confirmed"] is None
+    r = sc.post(
+        url,
+        json={
+            "confirmed_spec_sha256": spec["spec_sha256"],
+            "confirm_declared_register": "email_technical",
+        },
+    )
+    assert r.status_code == 201, r.text
+    assert calls[-1][2:] == ("email_technical", True)
+    ev = sc.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()["evidence"]
+    assert ev["genre_confirmed"] == "email_technical" and ev["spec_id"] == spec["spec_id"]
+    created = [e for e in audit.entries() if e["event"] == "comparison_created"][-1]
+    assert created["genre_confirmed"] == "email_technical"
+    assert created["spec_id"] == spec["spec_id"]
+    history = sc.get(f"/v1/cases/{cid}/history").json()["events"]
+    started = [e for e in history if e["event"] == "comparison_started"][-1]
+    assert started["genre_confirmed"] == "email_technical"

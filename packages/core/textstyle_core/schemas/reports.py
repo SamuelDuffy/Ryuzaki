@@ -6,19 +6,26 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1.4"
+REPORT_SCHEMA_VERSION = "1.5"
 # 1.1: + optional log10_likelihood_ratio (2026-11-25)
 # 1.2: + optional case_validation (2026-11-25, approved by the owner)
 # 1.3: + optional style_features (2026-11-26, approved by the owner)
 # 1.4: + optional log10_lr_bounds, mismatch_conditions; CaseValidation + optional cllr_min,
 #      cllr_cal (2026-12-09, approved by the owner; docs/notes/I1.md). Older reports stay valid.
+# 1.5: + optional eligibility (T03, docs/notes/T03.md): one validation-eligibility state per
+#      applicable case condition. Older reports stay valid and read as "not recorded".
 
 NotValidatedReason = Literal[
     "not_validated_register",
     "time_gap_not_validated",
     "language_not_validated",
+    # schema 1.5, T03:
+    "time_gap_unknown",
+    "message_counts_not_validated",
+    "genre_not_confirmed",
+    "coverage_metadata_missing",
 ]
-"""Abstention reasons (schema 1.4) for a case outside the validated conditions (rule 6)."""
+"""Abstention reasons (schema 1.4, 1.5) for a case outside the validated conditions (rule 6)."""
 
 Decision = Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
 
@@ -189,6 +196,83 @@ MismatchCell = Annotated[
 ]
 
 
+EligibilityState = Literal[
+    "validated",
+    "outside_validated_scope",
+    "insufficient_validation_data",
+    "unknown_case_conditions",
+]
+"""validated: the case's condition was validated. outside_validated_scope: validation measured
+it and an error rate is above the ceiling. insufficient_validation_data: too few validation
+authors, no pairs, or coverage not recorded. unknown_case_conditions: the case does not show
+which condition it is in (e.g. no dates, a challenged genre)."""
+
+EligibilityCondition = Literal[
+    "language",
+    "writing_register",
+    "genre_declaration",
+    "calibration_population",
+    "message_counts",
+    "time_gap",
+]
+
+Withheld = Literal["SUPPORTS", "INCONSISTENT", "LIKELIHOOD_RATIO"]
+
+
+class ErrorRate(BaseModel):
+    """One error type measured for a condition, with the distinct authors behind it (rule 7)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    rate: ValidatedRate
+    n_authors: int = Field(ge=0)
+
+
+class ConditionEligibility(BaseModel):
+    """Whether one condition of this case is inside what validation covered (schema 1.5)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    condition: EligibilityCondition
+    state: EligibilityState
+    reason: str = Field(min_length=1)
+    """Machine code for the state, e.g. "dates_missing", "too_few_validation_authors"."""
+    detail: str = Field(min_length=1)
+    source: str | None = None
+    """The study the state and rates come from (artifact path or validated run); None if none."""
+    false_supports: ErrorRate | None = None
+    """Different-author validation pairs answered SUPPORTS, where measured."""
+    false_inconsistent: ErrorRate | None = None
+    """Same-author validation pairs answered INCONSISTENT, where measured."""
+    withholds: list[Withheld] = Field(default_factory=list)
+    """What this condition does not allow the report to give."""
+
+
+class GenreCheck(BaseModel):
+    """The declared kind of writing against the automatic check (schema 1.5)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    declared: str | None
+    detected_known: str
+    detected_questioned: str
+    challenged: bool
+    """Both sides' checks agree with each other and not with the declared genre."""
+    confirmed: bool
+    """The examiner confirmed the declared genre for this comparison (recorded with it)."""
+
+
+class Eligibility(BaseModel):
+    """Validation eligibility of this case, condition by condition (schema 1.5, T03)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    coverage_metadata: bool
+    """False when the model profile was built before validation coverage was recorded."""
+    conditions: list[ConditionEligibility]
+    genre_check: GenreCheck | None = None
+
+
 DifferenceAssessment = Literal["similar", "within_normal_variation", "unusually_different"]
 
 
@@ -252,6 +336,8 @@ class ComparisonReport(BaseModel):
     """What the validation data support for this route and condition (schema 1.4)."""
     mismatch_conditions: list[MismatchCell] | None = None
     """Validation cells this case falls in beyond its size condition (schema 1.4, R7)."""
+    eligibility: Eligibility | None = None
+    """Validation eligibility per case condition (schema 1.5); None = not recorded."""
 
     @model_validator(mode="after")
     def _check_semantics(self) -> ComparisonReport:
@@ -265,6 +351,12 @@ class ComparisonReport(BaseModel):
             raise ValueError("INCONCLUSIVE requires an abstention_reason")
         if self.decision != "INCONCLUSIVE" and self.abstention_reason is not None:
             raise ValueError("abstention_reason is only valid for INCONCLUSIVE")
+        conds = self.eligibility.conditions if self.eligibility else []
+        withheld = {w for c in conds for w in c.withholds}
+        if self.decision in withheld:
+            raise ValueError(f"eligibility withholds {self.decision}")
+        if "LIKELIHOOD_RATIO" in withheld and self.log10_likelihood_ratio is not None:
+            raise ValueError("eligibility withholds the likelihood ratio")
         insufficient = not (self.quality_a.sufficient and self.quality_b.sufficient)
         if insufficient and self.decision != "INCONCLUSIVE":
             raise ValueError("insufficient input must yield INCONCLUSIVE")

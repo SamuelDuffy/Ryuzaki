@@ -42,6 +42,7 @@ from .routes import (
     _parse,
     _Pooled,
     _status,
+    check_genre_confirmation,
     run_comparison,
 )
 from .scoring import ModelProfile
@@ -479,6 +480,7 @@ def run_spec(
         raise ApiError(
             409, "spec_not_confirmed", "Confirm the specification as it is now before comparing."
         )
+    check_genre_confirmation(body.confirm_declared_register, spec.declared_register)
     check, read = check_spec(svc, store, case, spec)
     if check.status == "blocked":
         codes = ", ".join(p.code + (f" ({p.file_id})" if p.file_id else "") for p in check.problems)
@@ -516,6 +518,7 @@ def run_spec(
                 spec.spec_sha256,
                 None if spec.screening is None else spec.screening.screening_id,
             ),
+            genre_confirmed=body.confirm_declared_register,
         ),
     )
     response.headers["Location"] = f"/v1/comparisons/{job.job_id}"

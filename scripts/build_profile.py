@@ -57,6 +57,7 @@ from textstyle_eval.artifacts.io import sha256_file, write_json
 from textstyle_eval.case_validation import (
     LONG_GAP_DAYS,
     condition_tables,
+    decision_rule,
     language_cell,
     long_gap_evidence,
     lr_bounds,
@@ -495,6 +496,7 @@ def main() -> None:
         "language_cell": language_cell(r7, str(R7_MATRIX.parent)),
         "long_gap_days": LONG_GAP_DAYS,
         "long_gap_evidence": long_gap_evidence(r7),
+        "decision_rule": decision_rule(r7),  # T03: the per-case eligibility check
     }
     rg_report = REGISTER_GATE_REPORT
     ai_thr = AI_GATE_THRESHOLDS
