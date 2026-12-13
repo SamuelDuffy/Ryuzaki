@@ -1,0 +1,61 @@
+/* Grammar view (I4). Panel look of the case pages: white, 1px grey rule, 10px corners, muted small
+   label. Tints: blue leans known writer, orange leans other writers (they also differ in lightness). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--rule, #c5cdd6);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--ink, #13213a);
+}
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.label { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted, #475467); letter-spacing: 0.01em; }
+.toggle {
+  padding: 4px 12px;
+  border: 1px solid var(--rule, #c5cdd6);
+  border-radius: 6px;
+  background: var(--surface, #fff);
+  font-size: 13px;
+}
+.toggle:hover { background: var(--surface-2, #f7f8fa); }
+.note, .meta, .error { margin: 0; font-size: 13px; color: var(--muted, #475467); }
+.error { color: var(--orange-ink, #5e2a06); }
+.num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink, #13213a); }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 12px; color: var(--muted, #475467); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 3px; }
+.swatchKnown { background: rgba(28, 95, 166, 0.6); }
+.swatchOther { background: rgba(214, 110, 30, 0.55); }
+.marks { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.mark { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600; color: var(--ink, #13213a); }
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  border-top: 1px solid var(--rule-soft, #e1e6eb);
+}
+.message { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--rule-soft, #e1e6eb); }
+.msgLabel { font-size: 12px; font-weight: 600; color: var(--muted, #475467); }
+.text {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.tok { padding: 0 3px; border-radius: 3px; }
+.end { color: var(--muted, #475467); }
+
+@media (forced-colors: active) {
+  .panel, .toggle { border-color: CanvasText; }
+  .tok { forced-color-adjust: none; }
+}

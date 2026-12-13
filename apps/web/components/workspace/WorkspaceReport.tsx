@@ -12,8 +12,19 @@ import type {
   ValidatedRate,
 } from "@/lib/api/types";
 import { api } from "@/lib/api/client";
+import { SiteNav } from "@/components/site/SiteNav";
 import { BASIS_TEXT } from "@/lib/aliases";
-import { DECISION_DISPLAY, SEMANTICS_LABEL, warningText } from "@/lib/semantics";
+import {
+  CELL_AXIS,
+  CELL_SHORTFALL,
+  DECISION_DISPLAY,
+  SEMANTICS_LABEL,
+  STRENGTH_BANDS,
+  VERBAL_SCALE_SOURCE,
+  enfsiSentence,
+  verbalStrength,
+  warningText,
+} from "@/lib/semantics";
 import ws from "./workspace.module.css";
 import s from "./WorkspaceReport.module.css";
 
@@ -77,6 +88,11 @@ export const REASON_TEXT: Record<string, string> = {
   evidence_between_thresholds:
     "The result falls between the thresholds set on validation data, so it is too close to call.",
   no_validated_decision_policy: "This model profile has no validated decision rule (it is the placeholder model).",
+  not_validated_register:
+    "This kind of writing has not been validated, so no decision is made. The likelihood ratio is shown with the range the validation data support.",
+  time_gap_not_validated:
+    "The two sides were written more than 18 months apart. Over gaps that long the method wrongly separated the same person too often in validation, so an “inconsistent” result is not given.",
+  language_not_validated: "The writing is not in English. The method has not been validated on other languages.",
 };
 
 function reasonText(code: string): string {
@@ -84,7 +100,8 @@ function reasonText(code: string): string {
 }
 
 /** Notes the pipeline adds about the checks it ran on this comparison (scoring_wiring.py). */
-const CHECK_NOTE = /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap)/;
+const CHECK_NOTE =
+  /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap|Not validated for this condition|Time gap)/;
 
 function isMissing(v: number | null | undefined): v is null | undefined {
   return v === null || v === undefined;
@@ -101,11 +118,16 @@ function when(iso: string): string {
     : d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
 
-/** ENFSI-style strength bands: |log10 LR| below 1, 2, 3, 4; "very strong" beyond. */
-export const STRENGTH_BANDS = ["weak", "moderate", "moderately strong", "strong"] as const;
+export { STRENGTH_BANDS };
 
-export function strength(log10Lr: number): string {
-  return STRENGTH_BANDS[Math.floor(Math.abs(log10Lr))] ?? "very strong";
+/** Verbal strength (ENFSI 2015 scale) as a short label, e.g. "moderate" or "no support". */
+export function strength(log10Lr: number, range?: { lower: number; upper: number } | null): string {
+  const { label } = verbalStrength(log10Lr, range);
+  return label === "no" ? "no support" : label;
+}
+
+function signed(v: number): string {
+  return `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
 }
 
 export function lrSentence(log10Lr: number): string {
@@ -286,6 +308,48 @@ function Verdict({ r }: { r: ComparisonReport }) {
   );
 }
 
+type Bounds = NonNullable<ComparisonReport["log10_lr_bounds"]>;
+
+/** The LR, its ENFSI verbal strength, and the range the validation data support (ELUB). Beyond
+ * that range the verbal label is taken at the bound; the value is shown unchanged. */
+function LrStatement({ lr, bounds, population }: { lr: number; bounds: Bounds | null; population: string }) {
+  const v = verbalStrength(lr, bounds);
+  const where =
+    bounds?.condition_known_messages != null && bounds.condition_questioned_messages != null
+      ? `${bounds.condition_known_messages} known and ${bounds.condition_questioned_messages} questioned messages`
+      : "the sizes this calibration serves";
+  return (
+    <div data-testid="ws-lr" className={s.lr}>
+      <p className={s.lrLead}>{lrSentence(lr)}</p>
+      <p>
+        {enfsiSentence(v.label, lr >= 0, population)} (log10 likelihood ratio {signed(lr)}.) It weighs the writing only;
+        it is not the chance that the same person wrote both.
+      </p>
+      {bounds ? (
+        <p className={s.bound} data-testid="ws-lr-bound">
+          <span className={s.boundLabel}>Supported by validation data</span>
+          log10 LR {signed(bounds.lower)} to {signed(bounds.upper)}
+          <span className={s.boundNote}>
+            {v.atBound
+              ? ` This value is outside that range, so the strength is stated at the bound (${v.label} support); the value beyond it rests on extrapolation.`
+              : " This value is inside it."}{" "}
+            ELUB method, {bounds.n_same_pairs + bounds.n_diff_pairs} calibration pairs from {bounds.n_authors} authors,{" "}
+            {where}.
+          </span>
+        </p>
+      ) : (
+        <p className={s.bound} data-testid="ws-lr-bound">
+          <span className={s.boundLabel}>Supported by validation data</span>
+          unavailable for this report
+        </p>
+      )}
+      <p className={s.scaleSource} data-testid="ws-scale-source">
+        Verbal scale: {VERBAL_SCALE_SOURCE}. Bands: {STRENGTH_BANDS.join(", ")}; below a ratio of 2, no support.
+      </p>
+    </div>
+  );
+}
+
 function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
   const population = r.calibration_population ?? "not named in the report";
   return (
@@ -298,15 +362,7 @@ function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
           <strong>Likelihood ratio: unavailable.</strong> No calibrated likelihood ratio was produced for this comparison.
         </p>
       ) : (
-        <div data-testid="ws-lr" className={s.lr}>
-          <p className={s.lrLead}>{lrSentence(r.log10_likelihood_ratio)}</p>
-          <p>
-            That is <strong>{strength(r.log10_likelihood_ratio)}</strong> support for{" "}
-            {r.log10_likelihood_ratio >= 0 ? "the same writer" : "different writers"} (log10 likelihood ratio{" "}
-            {r.log10_likelihood_ratio.toFixed(2)}). It weighs the writing only; it is not
-            the chance that the same person wrote both.
-          </p>
-        </div>
+        <LrStatement lr={r.log10_likelihood_ratio} bounds={r.log10_lr_bounds ?? null} population={population} />
       )}
       <dl className={ws.facts}>
         <dt>Calibrated on</dt>
@@ -381,6 +437,74 @@ function ChecksAndWarnings({ r, status }: { r: ComparisonReport; status: JobStat
         ))}
       </ul>
     </section>
+  );
+}
+
+type Cell = NonNullable<ComparisonReport["mismatch_conditions"]>[number];
+
+function cellTitle(c: Cell): string {
+  const axis = CELL_AXIS[c.axis] ?? c.axis;
+  const what = c.axis === "register" ? `${axis} (${c.writing_register.replaceAll("_", " ")})` : `${axis}: ${c.cell}`;
+  if (c.status === "validated") return `Validated for this condition: ${what}`;
+  const why =
+    c.status === "no_data" ? "no data" : c.reasons.map((x) => CELL_SHORTFALL[x] ?? x.replaceAll("_", " ")).join("; ");
+  return `Not validated for this condition: ${what} (${why})`;
+}
+
+/** R7 validation cells this case falls in, each with its own measured rates (schema 1.4). */
+function Conditions({ cells }: { cells: Cell[] }) {
+  if (!cells.length) return null;
+  return (
+    <div data-testid="ws-conditions">
+      <h3 className={ws.h3}>Conditions of this case</h3>
+      <ul className={s.cells}>
+        {cells.map((c) => (
+          <li key={`${c.axis}-${c.cell}`} className={s.cellItem} data-status={c.status}>
+            <p className={s.cellTitle}>{cellTitle(c)}</p>
+            {c.status === "no_data" ? (
+              <p className={s.small}>No validation pairs exist for this condition.</p>
+            ) : (
+              <div className={s.tableWrap} tabIndex={0} role="region" aria-label={`${cellTitle(c)}: rates`}>
+                <table className={s.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">Validation pairs</th>
+                      <th scope="col">Distinct authors</th>
+                      <th scope="col">Supports</th>
+                      <th scope="col">Inconclusive</th>
+                      <th scope="col">Inconsistent</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        ["Same writer", c.same_author],
+                        ["Different writers", c.different_author],
+                      ] as const
+                    ).map(([label, o]) => (
+                      <tr key={label}>
+                        <th scope="row">{label}</th>
+                        {o ? (
+                          <>
+                            <td>{o.n_authors}</td>
+                            <td>{rate(o.supports)}</td>
+                            <td>{rate(o.inconclusive)}</td>
+                            <td>{rate(o.inconsistent)}</td>
+                          </>
+                        ) : (
+                          <td colSpan={4}>no data</td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className={s.small}>Rates and intervals are this condition’s own, from {cells[0]?.source_analysis}.</p>
+    </div>
   );
 }
 
@@ -471,9 +595,13 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
               </tbody>
             </table>
           </div>
-          <p className={s.small}>
+          <p className={s.small} data-testid="ws-cllr">
             Intervals are 95%. Cllr {isMissing(cv.cllr) ? UNAVAILABLE : `${cv.cllr.toFixed(2)} bits`} (0 is perfect, 1
-            tells you nothing). {cv.note}
+            tells you nothing)
+            {!isMissing(cv.cllr_min) && !isMissing(cv.cllr_cal)
+              ? `: ${cv.cllr_min.toFixed(2)} from discrimination (Cllr_min), ${cv.cllr_cal.toFixed(2)} from calibration (Cllr_cal).`
+              : "."}{" "}
+            {cv.note}
           </p>
         </div>
       ) : (
@@ -481,6 +609,7 @@ function SampleSizes({ r, response }: { r: ComparisonReport; response: ReportRes
           Unavailable: no validation results match this comparison’s conditions.
         </p>
       )}
+      <Conditions cells={r.mismatch_conditions ?? []} />
     </section>
   );
 }
@@ -721,9 +850,9 @@ export function WorkspaceReport({
 
   return (
     <div className={ws.root}>
+      <SiteNav />
       <header className={ws.header}>
         <div className={ws.headerLeft}>
-          <span className={ws.brand}>Ryuzaki</span>
           <h1 className={`${ws.caseTitle} ${s.title}`} ref={heading} tabIndex={-1}>
             Comparison report
           </h1>

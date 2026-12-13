@@ -1,0 +1,3167 @@
+{
+ "cells": [
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.2509980803062314,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.10269807934538638,
+     "ci_upper": 0.25424928046050527,
+     "denominator": 606,
+     "numerator": 107,
+     "value": 0.17656765676567657
+    },
+    "inconsistent": {
+     "ci_lower": 0.6904312668463612,
+     "ci_upper": 0.8693305102915951,
+     "denominator": 606,
+     "numerator": 475,
+     "value": 0.7838283828382838
+    },
+    "n_authors": 100,
+    "n_pairs": 606,
+    "supports": {
+     "ci_lower": 0.008263499745287839,
+     "ci_upper": 0.09880641973101295,
+     "denominator": 606,
+     "numerator": 24,
+     "value": 0.039603960396039604
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 952,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.09536863009326572,
+     "ci_upper": 0.17838327755805697,
+     "denominator": 346,
+     "numerator": 47,
+     "value": 0.13583815028901733
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 346,
+     "numerator": 2,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.8121302039358316,
+     "ci_upper": 0.9,
+     "denominator": 346,
+     "numerator": 297,
+     "value": 0.8583815028901735
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9637833073548235,
+     "ci_upper": 1.0,
+     "denominator": 606,
+     "numerator": 606,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 606,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 100,
+    "n_pairs": 606,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 606,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.9637833073548235,
+     "ci_upper": 1.0,
+     "denominator": 346,
+     "numerator": 346,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 346,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03621669264517646,
+     "denominator": 346,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.2889857907737077,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.11687366032026227,
+     "ci_upper": 0.3029300486618005,
+     "denominator": 303,
+     "numerator": 63,
+     "value": 0.2079207920792079
+    },
+    "inconsistent": {
+     "ci_lower": 0.6509077534429412,
+     "ci_upper": 0.8483133482364166,
+     "denominator": 303,
+     "numerator": 229,
+     "value": 0.7557755775577558
+    },
+    "n_authors": 100,
+    "n_pairs": 303,
+    "supports": {
+     "ci_lower": 0.003114306254493171,
+     "ci_upper": 0.10002808988764043,
+     "denominator": 303,
+     "numerator": 11,
+     "value": 0.036303630363036306
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 476,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.13951471972039253,
+     "ci_upper": 0.2598870056497175,
+     "denominator": 173,
+     "numerator": 34,
+     "value": 0.19653179190751446
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 173,
+     "numerator": 1,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 173,
+    "supports": {
+     "ci_lower": 0.7329342532467532,
+     "ci_upper": 0.8579545454545454,
+     "denominator": 173,
+     "numerator": 138,
+     "value": 0.7976878612716763
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.2130103698387551,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.07637310606060609,
+     "ci_upper": 0.22269677347326108,
+     "denominator": 303,
+     "numerator": 44,
+     "value": 0.14521452145214522
+    },
+    "inconsistent": {
+     "ci_lower": 0.7152417338149487,
+     "ci_upper": 0.8957671688382193,
+     "denominator": 303,
+     "numerator": 246,
+     "value": 0.8118811881188119
+    },
+    "n_authors": 100,
+    "n_pairs": 303,
+    "supports": {
+     "ci_lower": 0.006711409395973154,
+     "ci_upper": 0.10131549341047894,
+     "denominator": 303,
+     "numerator": 13,
+     "value": 0.0429042904290429
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 476,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.037471590909090934,
+     "ci_upper": 0.11585786955935858,
+     "denominator": 173,
+     "numerator": 13,
+     "value": 0.07514450867052024
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 173,
+     "numerator": 1,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 173,
+    "supports": {
+     "ci_lower": 0.8809285714285714,
+     "ci_upper": 0.9585859728506787,
+     "denominator": 173,
+     "numerator": 159,
+     "value": 0.9190751445086706
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_topic+positive_cross_topic",
+   "cllr": 0.7291241546972663,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.21684701770043138,
+     "ci_upper": 0.5001420454545453,
+     "denominator": 188,
+     "numerator": 68,
+     "value": 0.3617021276595745
+    },
+    "inconsistent": {
+     "ci_lower": 0.39324101587891175,
+     "ci_upper": 0.7364895028957529,
+     "denominator": 188,
+     "numerator": 106,
+     "value": 0.5638297872340425
+    },
+    "n_authors": 88,
+    "n_pairs": 188,
+    "supports": {
+     "ci_lower": 0.005948920265780734,
+     "ci_upper": 0.20004385964912277,
+     "denominator": 188,
+     "numerator": 14,
+     "value": 0.07446808510638298
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 198,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 10,
+     "numerator": 8,
+     "value": 0.8
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 10,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 4,
+    "n_pairs": 10,
+    "supports": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 10,
+     "numerator": 2,
+     "value": 0.2
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.497979236473549,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.04834929435483874,
+     "ci_upper": 0.417590618336887,
+     "denominator": 63,
+     "numerator": 13,
+     "value": 0.20634920634920634
+    },
+    "inconsistent": {
+     "ci_lower": 0.42857142857142855,
+     "ci_upper": 0.8571428571428571,
+     "denominator": 63,
+     "numerator": 41,
+     "value": 0.6507936507936508
+    },
+    "n_authors": 67,
+    "n_pairs": 63,
+    "supports": {
+     "ci_lower": 0.014492753623188406,
+     "ci_upper": 0.3333333333333333,
+     "denominator": 63,
+     "numerator": 9,
+     "value": 0.14285714285714285
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 101,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.14634146341463414,
+     "ci_upper": 0.4857142857142857,
+     "denominator": 38,
+     "numerator": 12,
+     "value": 0.3157894736842105
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.11944486906950269,
+     "denominator": 38,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 29,
+    "n_pairs": 38,
+    "supports": {
+     "ci_lower": 0.5142857142857142,
+     "ci_upper": 0.8536585365853658,
+     "denominator": 38,
+     "numerator": 26,
+     "value": 0.6842105263157895
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.2530357597462525,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.10234128886453911,
+     "ci_upper": 0.25340603944927254,
+     "denominator": 594,
+     "numerator": 105,
+     "value": 0.17676767676767677
+    },
+    "inconsistent": {
+     "ci_lower": 0.6899250507405263,
+     "ci_upper": 0.8683425572519083,
+     "denominator": 594,
+     "numerator": 465,
+     "value": 0.7828282828282829
+    },
+    "n_authors": 100,
+    "n_pairs": 594,
+    "supports": {
+     "ci_lower": 0.008460496674533375,
+     "ci_upper": 0.10140626819102615,
+     "denominator": 594,
+     "numerator": 24,
+     "value": 0.04040404040404041
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 940,
+   "register": "forum",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.09536863009326572,
+     "ci_upper": 0.17838327755805697,
+     "denominator": 346,
+     "numerator": 47,
+     "value": 0.13583815028901733
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.018077799000881568,
+     "denominator": 346,
+     "numerator": 2,
+     "value": 0.005780346820809248
+    },
+    "n_authors": 100,
+    "n_pairs": 346,
+    "supports": {
+     "ci_lower": 0.8121302039358316,
+     "ci_upper": 0.9,
+     "denominator": 346,
+     "numerator": 297,
+     "value": 0.8583815028901735
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.8888888888888888,
+     "denominator": 10,
+     "numerator": 2,
+     "value": 0.2
+    },
+    "inconsistent": {
+     "ci_lower": 0.1111111111111111,
+     "ci_upper": 1.0,
+     "denominator": 10,
+     "numerator": 8,
+     "value": 0.8
+    },
+    "n_authors": 13,
+    "n_pairs": 10,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.24705263800047095,
+     "denominator": 10,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 10,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 2,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 2,
+     "numerator": 2,
+     "value": 1.0
+    },
+    "n_authors": 2,
+    "n_pairs": 2,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 2,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 2,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "forum",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.4345762716782675,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.28818636422590826,
+     "ci_upper": 0.46196859481866553,
+     "denominator": 939,
+     "numerator": 352,
+     "value": 0.37486687965921195
+    },
+    "inconsistent": {
+     "ci_lower": 0.515940693168416,
+     "ci_upper": 0.7002057388447245,
+     "denominator": 939,
+     "numerator": 572,
+     "value": 0.6091586794462194
+    },
+    "n_authors": 189,
+    "n_pairs": 939,
+    "supports": {
+     "ci_lower": 0.003432200736335907,
+     "ci_upper": 0.03469353636417457,
+     "denominator": 939,
+     "numerator": 15,
+     "value": 0.01597444089456869
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1894,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3413612565445026,
+     "ci_upper": 0.4157068062827225,
+     "denominator": 955,
+     "numerator": 362,
+     "value": 0.37905759162303665
+    },
+    "inconsistent": {
+     "ci_lower": 0.015706806282722512,
+     "ci_upper": 0.04293193717277487,
+     "denominator": 955,
+     "numerator": 27,
+     "value": 0.028272251308900525
+    },
+    "n_authors": 191,
+    "n_pairs": 955,
+    "supports": {
+     "ci_lower": 0.5549476439790576,
+     "ci_upper": 0.631413612565445,
+     "denominator": 955,
+     "numerator": 566,
+     "value": 0.5926701570680628
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9806713599320976,
+     "ci_upper": 1.0,
+     "denominator": 378,
+     "numerator": 378,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01932864006790236,
+     "denominator": 378,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 189,
+    "n_pairs": 378,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.01932864006790236,
+     "denominator": 378,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.9808718058241537,
+     "ci_upper": 1.0,
+     "denominator": 382,
+     "numerator": 382,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.019128194175846325,
+     "denominator": 382,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 191,
+    "n_pairs": 382,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.019128194175846325,
+     "denominator": 382,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5599728435017892,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.36386987895716943,
+     "ci_upper": 0.5612549197699062,
+     "denominator": 378,
+     "numerator": 174,
+     "value": 0.4603174603174603
+    },
+    "inconsistent": {
+     "ci_lower": 0.4237966720779221,
+     "ci_upper": 0.627335032124052,
+     "denominator": 378,
+     "numerator": 200,
+     "value": 0.5291005291005291
+    },
+    "n_authors": 189,
+    "n_pairs": 378,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03450452803901078,
+     "denominator": 378,
+     "numerator": 4,
+     "value": 0.010582010582010581
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 760,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.5026178010471204,
+     "ci_upper": 0.612565445026178,
+     "denominator": 382,
+     "numerator": 213,
+     "value": 0.5575916230366492
+    },
+    "inconsistent": {
+     "ci_lower": 0.028795811518324606,
+     "ci_upper": 0.07329842931937172,
+     "denominator": 382,
+     "numerator": 19,
+     "value": 0.049738219895287955
+    },
+    "n_authors": 191,
+    "n_pairs": 382,
+    "supports": {
+     "ci_lower": 0.3403141361256545,
+     "ci_upper": 0.4476439790575916,
+     "denominator": 382,
+     "numerator": 150,
+     "value": 0.39267015706806285
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.35076096250361416,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.23224788992438897,
+     "ci_upper": 0.41001564945226915,
+     "denominator": 561,
+     "numerator": 178,
+     "value": 0.3172905525846702
+    },
+    "inconsistent": {
+     "ci_lower": 0.5677000999842131,
+     "ci_upper": 0.753056212983258,
+     "denominator": 561,
+     "numerator": 372,
+     "value": 0.6631016042780749
+    },
+    "n_authors": 189,
+    "n_pairs": 561,
+    "supports": {
+     "ci_lower": 0.0035971223021582736,
+     "ci_upper": 0.04726394540386402,
+     "denominator": 561,
+     "numerator": 11,
+     "value": 0.0196078431372549
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1134,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.22164048865619546,
+     "ci_upper": 0.29842931937172773,
+     "denominator": 573,
+     "numerator": 149,
+     "value": 0.2600349040139616
+    },
+    "inconsistent": {
+     "ci_lower": 0.0034904013961605585,
+     "ci_upper": 0.02617801047120419,
+     "denominator": 573,
+     "numerator": 8,
+     "value": 0.013961605584642234
+    },
+    "n_authors": 191,
+    "n_pairs": 573,
+    "supports": {
+     "ci_lower": 0.68760907504363,
+     "ci_upper": 0.7644415357766143,
+     "denominator": 573,
+     "numerator": 416,
+     "value": 0.7260034904013961
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.6570834196732447,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14114168247944342,
+     "ci_upper": 0.4445273631840795,
+     "denominator": 105,
+     "numerator": 29,
+     "value": 0.2761904761904762
+    },
+    "inconsistent": {
+     "ci_lower": 0.5094099776143268,
+     "ci_upper": 0.8468491450634308,
+     "denominator": 105,
+     "numerator": 73,
+     "value": 0.6952380952380952
+    },
+    "n_authors": 115,
+    "n_pairs": 105,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13004670329670326,
+     "denominator": 105,
+     "numerator": 3,
+     "value": 0.02857142857142857
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 209,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.44761278195488724,
+     "ci_upper": 0.6666666666666666,
+     "denominator": 104,
+     "numerator": 58,
+     "value": 0.5576923076923077
+    },
+    "inconsistent": {
+     "ci_lower": 0.045434253246753264,
+     "ci_upper": 0.1753317342043482,
+     "denominator": 104,
+     "numerator": 11,
+     "value": 0.10576923076923077
+    },
+    "n_authors": 77,
+    "n_pairs": 104,
+    "supports": {
+     "ci_lower": 0.2300862831858407,
+     "ci_upper": 0.4380952380952381,
+     "denominator": 104,
+     "numerator": 35,
+     "value": 0.33653846153846156
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "not validated",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.4426453495786217,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.28851052182176257,
+     "ci_upper": 0.495608108108108,
+     "denominator": 556,
+     "numerator": 215,
+     "value": 0.38669064748201437
+    },
+    "inconsistent": {
+     "ci_lower": 0.48126777983920843,
+     "ci_upper": 0.6970824952682698,
+     "denominator": 556,
+     "numerator": 332,
+     "value": 0.5971223021582733
+    },
+    "n_authors": 182,
+    "n_pairs": 556,
+    "supports": {
+     "ci_lower": 0.0014233576642336098,
+     "ci_upper": 0.039445049074716354,
+     "denominator": 556,
+     "numerator": 9,
+     "value": 0.01618705035971223
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1511,
+   "register": "irc",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3413612565445026,
+     "ci_upper": 0.4157068062827225,
+     "denominator": 955,
+     "numerator": 362,
+     "value": 0.37905759162303665
+    },
+    "inconsistent": {
+     "ci_lower": 0.015706806282722512,
+     "ci_upper": 0.04293193717277487,
+     "denominator": 955,
+     "numerator": 27,
+     "value": 0.028272251308900525
+    },
+    "n_authors": 191,
+    "n_pairs": 955,
+    "supports": {
+     "ci_lower": 0.5549476439790576,
+     "ci_upper": 0.631413612565445,
+     "denominator": 955,
+     "numerator": 566,
+     "value": 0.5926701570680628
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 2,
+     "value": 0.6666666666666666
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 1,
+     "value": 0.3333333333333333
+    },
+    "n_authors": 6,
+    "n_pairs": 3,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4592581264399004,
+     "denominator": 3,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 3,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.04164540816326532,
+     "ci_upper": 0.45,
+     "denominator": 56,
+     "numerator": 12,
+     "value": 0.21428571428571427
+    },
+    "inconsistent": {
+     "ci_lower": 0.5106382978723404,
+     "ci_upper": 0.95,
+     "denominator": 56,
+     "numerator": 43,
+     "value": 0.7678571428571429
+    },
+    "n_authors": 51,
+    "n_pairs": 56,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.10810810810810811,
+     "denominator": 56,
+     "numerator": 1,
+     "value": 0.017857142857142856
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 56,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1917160310995928,
+     "ci_upper": 0.574731620039037,
+     "denominator": 107,
+     "numerator": 40,
+     "value": 0.37383177570093457
+    },
+    "inconsistent": {
+     "ci_lower": 0.403421052631579,
+     "ci_upper": 0.798030303030303,
+     "denominator": 107,
+     "numerator": 65,
+     "value": 0.6074766355140186
+    },
+    "n_authors": 90,
+    "n_pairs": 107,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0695959984609465,
+     "denominator": 107,
+     "numerator": 2,
+     "value": 0.018691588785046728
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 107,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.24412978244561145,
+     "ci_upper": 0.5481285116557083,
+     "denominator": 217,
+     "numerator": 83,
+     "value": 0.3824884792626728
+    },
+    "inconsistent": {
+     "ci_lower": 0.4401866028708134,
+     "ci_upper": 0.75,
+     "denominator": 217,
+     "numerator": 131,
+     "value": 0.6036866359447005
+    },
+    "n_authors": 114,
+    "n_pairs": 217,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06250754830917873,
+     "denominator": 217,
+     "numerator": 3,
+     "value": 0.013824884792626729
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 217,
+   "register": "irc",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.09174729825699154,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.08281385281385284,
+     "ci_upper": 0.20140046296296296,
+     "denominator": 531,
+     "numerator": 72,
+     "value": 0.13559322033898305
+    },
+    "inconsistent": {
+     "ci_lower": 0.7703535353535353,
+     "ci_upper": 0.9050986610288936,
+     "denominator": 531,
+     "numerator": 449,
+     "value": 0.8455743879472694
+    },
+    "n_authors": 160,
+    "n_pairs": 531,
+    "supports": {
+     "ci_lower": 0.0018931458439140011,
+     "ci_upper": 0.05618293855653406,
+     "denominator": 531,
+     "numerator": 10,
+     "value": 0.018832391713747645
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1050,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.09174729825699154,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.08281385281385284,
+     "ci_upper": 0.20140046296296296,
+     "denominator": 531,
+     "numerator": 72,
+     "value": 0.13559322033898305
+    },
+    "inconsistent": {
+     "ci_lower": 0.7703535353535353,
+     "ci_upper": 0.9050986610288936,
+     "denominator": 531,
+     "numerator": 449,
+     "value": 0.8455743879472694
+    },
+    "n_authors": 160,
+    "n_pairs": 531,
+    "supports": {
+     "ci_lower": 0.0018931458439140011,
+     "ci_upper": 0.05618293855653406,
+     "denominator": 531,
+     "numerator": 10,
+     "value": 0.018832391713747645
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1050,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.13672810827407325,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0486276162379895,
+     "denominator": 53,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.9513723837620105,
+     "ci_upper": 1.0,
+     "denominator": 53,
+     "numerator": 53,
+     "value": 1.0
+    },
+    "n_authors": 74,
+    "n_pairs": 53,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.0486276162379895,
+     "denominator": 53,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 101,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.041666666666666664,
+     "ci_upper": 0.25,
+     "denominator": 48,
+     "numerator": 7,
+     "value": 0.14583333333333334
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07397278534728025,
+     "denominator": 48,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 48,
+    "n_pairs": 48,
+    "supports": {
+     "ci_lower": 0.75,
+     "ci_upper": 0.9583333333333334,
+     "denominator": 48,
+     "numerator": 41,
+     "value": 0.8541666666666666
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.07558991629549237,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.06552722401344176,
+     "ci_upper": 0.19946091644204852,
+     "denominator": 368,
+     "numerator": 47,
+     "value": 0.12771739130434784
+    },
+    "inconsistent": {
+     "ci_lower": 0.7752268285460469,
+     "ci_upper": 0.9285916061339791,
+     "denominator": 368,
+     "numerator": 316,
+     "value": 0.8586956521739131
+    },
+    "n_authors": 142,
+    "n_pairs": 368,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.045619816015683906,
+     "denominator": 368,
+     "numerator": 5,
+     "value": 0.01358695652173913
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 887,
+   "register": "irc_k100",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.009633911368015413,
+     "ci_upper": 0.030828516377649325,
+     "denominator": 519,
+     "numerator": 10,
+     "value": 0.019267822736030827
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.021097274650684894,
+     "denominator": 519,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 173,
+    "n_pairs": 519,
+    "supports": {
+     "ci_lower": 0.9691714836223507,
+     "ci_upper": 0.9903660886319846,
+     "denominator": 519,
+     "numerator": 509,
+     "value": 0.9807321772639692
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 1,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7142857142857143,
+     "denominator": 20,
+     "numerator": 6,
+     "value": 0.3
+    },
+    "inconsistent": {
+     "ci_lower": 0.17622549019607867,
+     "ci_upper": 1.0,
+     "denominator": 20,
+     "numerator": 13,
+     "value": 0.65
+    },
+    "n_authors": 22,
+    "n_pairs": 20,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3333333333333333,
+     "denominator": 20,
+     "numerator": 1,
+     "value": 0.05
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 20,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.26534013605442175,
+     "denominator": 45,
+     "numerator": 5,
+     "value": 0.1111111111111111
+    },
+    "inconsistent": {
+     "ci_lower": 0.5956948138297873,
+     "ci_upper": 1.0,
+     "denominator": 45,
+     "numerator": 38,
+     "value": 0.8444444444444444
+    },
+    "n_authors": 36,
+    "n_pairs": 45,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.17149068322981362,
+     "denominator": 45,
+     "numerator": 2,
+     "value": 0.044444444444444446
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 45,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.03153574234092699,
+     "ci_upper": 0.2740198393953707,
+     "denominator": 97,
+     "numerator": 13,
+     "value": 0.13402061855670103
+    },
+    "inconsistent": {
+     "ci_lower": 0.6987495436290617,
+     "ci_upper": 0.953707264957265,
+     "denominator": 97,
+     "numerator": 82,
+     "value": 0.845360824742268
+    },
+    "n_authors": 59,
+    "n_pairs": 97,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08792016806722688,
+     "denominator": 97,
+     "numerator": 2,
+     "value": 0.020618556701030927
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 97,
+   "register": "irc_k100",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.5274697809726383,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.5670017182130584,
+     "ci_upper": 0.9516989851395433,
+     "denominator": 166,
+     "numerator": 132,
+     "value": 0.7951807228915663
+    },
+    "inconsistent": {
+     "ci_lower": 0.048301014860456765,
+     "ci_upper": 0.4329982817869416,
+     "denominator": 166,
+     "numerator": 34,
+     "value": 0.20481927710843373
+    },
+    "n_authors": 18,
+    "n_pairs": 166,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 298,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 166,
+     "numerator": 166,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 166,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 166,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5988421330457471,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6376482213438734,
+     "ci_upper": 0.9772853535353535,
+     "denominator": 83,
+     "numerator": 70,
+     "value": 0.8433734939759037
+    },
+    "inconsistent": {
+     "ci_lower": 0.022714646464646476,
+     "ci_upper": 0.36235177865612644,
+     "denominator": 83,
+     "numerator": 13,
+     "value": 0.1566265060240964
+    },
+    "n_authors": 18,
+    "n_pairs": 83,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 83,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 149,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 66,
+     "numerator": 66,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 66,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.45609742889952953,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.48880952380952386,
+     "ci_upper": 0.9303100775193798,
+     "denominator": 83,
+     "numerator": 62,
+     "value": 0.7469879518072289
+    },
+    "inconsistent": {
+     "ci_lower": 0.06968992248062023,
+     "ci_upper": 0.5111904761904761,
+     "denominator": 83,
+     "numerator": 21,
+     "value": 0.25301204819277107
+    },
+    "n_authors": 18,
+    "n_pairs": 83,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 83,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 149,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 66,
+     "numerator": 66,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 66,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 66,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_conversation",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.3,
+     "ci_upper": 1.0,
+     "denominator": 42,
+     "numerator": 37,
+     "value": 0.8809523809523809
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7,
+     "denominator": 42,
+     "numerator": 5,
+     "value": 0.11904761904761904
+    },
+    "n_authors": 12,
+    "n_pairs": 42,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.2646484693970512,
+     "denominator": 42,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 42,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.7493163952340467,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6637328831200572,
+     "ci_upper": 1.0,
+     "denominator": 11,
+     "numerator": 11,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 11,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 9,
+    "n_pairs": 11,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 11,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 16,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3976353643835254,
+     "ci_upper": 1.0,
+     "denominator": 5,
+     "numerator": 5,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 4,
+    "n_pairs": 5,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.6023646356164746,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.5647593259374811,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.4941187739463603,
+     "ci_upper": 0.9714419225634179,
+     "denominator": 124,
+     "numerator": 97,
+     "value": 0.782258064516129
+    },
+    "inconsistent": {
+     "ci_lower": 0.028558077436582122,
+     "ci_upper": 0.5058812260536397,
+     "denominator": 124,
+     "numerator": 27,
+     "value": 0.21774193548387097
+    },
+    "n_authors": 18,
+    "n_pairs": 124,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 124,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 256,
+   "register": "email",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8146980318621478,
+     "ci_upper": 1.0,
+     "denominator": 132,
+     "numerator": 132,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 18,
+    "n_pairs": 132,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.18530196813785216,
+     "denominator": 132,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.15811388300841903,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 1,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.4347463768115942,
+     "ci_upper": 1.0,
+     "denominator": 32,
+     "numerator": 27,
+     "value": 0.84375
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.5652536231884058,
+     "denominator": 32,
+     "numerator": 5,
+     "value": 0.15625
+    },
+    "n_authors": 13,
+    "n_pairs": 32,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.24705263800047095,
+     "denominator": 32,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 32,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 9,
+     "numerator": 7,
+     "value": 0.7777777777777778
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 9,
+     "numerator": 2,
+     "value": 0.2222222222222222
+    },
+    "n_authors": 7,
+    "n_pairs": 9,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4096163972250033,
+     "denominator": 9,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 9,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.24205349506672508,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1464953358285163,
+     "ci_upper": 0.27458209341441325,
+     "denominator": 906,
+     "numerator": 187,
+     "value": 0.206401766004415
+    },
+    "inconsistent": {
+     "ci_lower": 0.7062750952331927,
+     "ci_upper": 0.8406444569657698,
+     "denominator": 906,
+     "numerator": 706,
+     "value": 0.7792494481236203
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.003302271787633835,
+     "ci_upper": 0.029732817819104914,
+     "denominator": 906,
+     "numerator": 13,
+     "value": 0.01434878587196468
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1464,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15454211229946524,
+     "ci_upper": 0.24100880010277492,
+     "denominator": 558,
+     "numerator": 109,
+     "value": 0.1953405017921147
+    },
+    "inconsistent": {
+     "ci_lower": 0.001706195406953202,
+     "ci_upper": 0.02,
+     "denominator": 558,
+     "numerator": 5,
+     "value": 0.008960573476702509
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.7490968019003396,
+     "ci_upper": 0.8384920852526139,
+     "denominator": 558,
+     "numerator": 444,
+     "value": 0.7956989247311828
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": null,
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.97554637509441,
+     "ci_upper": 1.0,
+     "denominator": 906,
+     "numerator": 906,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 906,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 906,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.97554637509441,
+     "ci_upper": 1.0,
+     "denominator": 558,
+     "numerator": 558,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 558,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.02445362490559,
+     "denominator": 558,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": true
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.24205349506672508,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1464953358285163,
+     "ci_upper": 0.27458209341441325,
+     "denominator": 906,
+     "numerator": 187,
+     "value": 0.206401766004415
+    },
+    "inconsistent": {
+     "ci_lower": 0.7062750952331927,
+     "ci_upper": 0.8406444569657698,
+     "denominator": 906,
+     "numerator": 706,
+     "value": 0.7792494481236203
+    },
+    "n_authors": 149,
+    "n_pairs": 906,
+    "supports": {
+     "ci_lower": 0.003302271787633835,
+     "ci_upper": 0.029732817819104914,
+     "denominator": 906,
+     "numerator": 13,
+     "value": 0.01434878587196468
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1464,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15454211229946524,
+     "ci_upper": 0.24100880010277492,
+     "denominator": 558,
+     "numerator": 109,
+     "value": 0.1953405017921147
+    },
+    "inconsistent": {
+     "ci_lower": 0.001706195406953202,
+     "ci_upper": 0.02,
+     "denominator": 558,
+     "numerator": 5,
+     "value": 0.008960573476702509
+    },
+    "n_authors": 149,
+    "n_pairs": 558,
+    "supports": {
+     "ci_lower": 0.7490968019003396,
+     "ci_upper": 0.8384920852526139,
+     "denominator": 558,
+     "numerator": 444,
+     "value": 0.7956989247311828
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "labelled: negative_same_topic+positive_cross_topic",
+   "cllr": 0.31103959391518043,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14695839949493983,
+     "ci_upper": 0.354732454228422,
+     "denominator": 296,
+     "numerator": 70,
+     "value": 0.23648648648648649
+    },
+    "inconsistent": {
+     "ci_lower": 0.6245207921091189,
+     "ci_upper": 0.8409975984426906,
+     "denominator": 296,
+     "numerator": 220,
+     "value": 0.7432432432432432
+    },
+    "n_authors": 147,
+    "n_pairs": 296,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.05517650265776202,
+     "denominator": 296,
+     "numerator": 6,
+     "value": 0.02027027027027027
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 342,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.12485119047619062,
+     "ci_upper": 0.41304347826086957,
+     "denominator": 46,
+     "numerator": 12,
+     "value": 0.2608695652173913
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1764669118069654,
+     "denominator": 46,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 19,
+    "n_pairs": 46,
+    "supports": {
+     "ci_lower": 0.5869565217391305,
+     "ci_upper": 0.8751488095238094,
+     "denominator": 46,
+     "numerator": 34,
+     "value": 0.7391304347826086
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.38143111975054667,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.13040920716112533,
+     "ci_upper": 0.468535813522692,
+     "denominator": 85,
+     "numerator": 24,
+     "value": 0.2823529411764706
+    },
+    "inconsistent": {
+     "ci_lower": 0.5127906976744185,
+     "ci_upper": 0.861551724137931,
+     "denominator": 85,
+     "numerator": 60,
+     "value": 0.7058823529411765
+    },
+    "n_authors": 85,
+    "n_pairs": 85,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07694805194805193,
+     "denominator": 85,
+     "numerator": 1,
+     "value": 0.011764705882352941
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 122,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.4116978609625669,
+     "ci_upper": 0.75,
+     "denominator": 37,
+     "numerator": 22,
+     "value": 0.5945945945945946
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.12770286761543237,
+     "denominator": 37,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 27,
+    "n_pairs": 37,
+    "supports": {
+     "ci_lower": 0.25,
+     "ci_upper": 0.5883021390374331,
+     "denominator": 37,
+     "numerator": 15,
+     "value": 0.40540540540540543
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.24346699730096752,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.12475385944434557,
+     "ci_upper": 0.27657983313790163,
+     "denominator": 659,
+     "numerator": 128,
+     "value": 0.19423368740515934
+    },
+    "inconsistent": {
+     "ci_lower": 0.7088792736558378,
+     "ci_upper": 0.8651570931034581,
+     "denominator": 659,
+     "numerator": 522,
+     "value": 0.7921092564491654
+    },
+    "n_authors": 149,
+    "n_pairs": 659,
+    "supports": {
+     "ci_lower": 0.0014641288433382138,
+     "ci_upper": 0.03385139318885448,
+     "denominator": 659,
+     "numerator": 9,
+     "value": 0.013657056145675266
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 1213,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.15384615384615385,
+     "ci_upper": 0.2414537925021796,
+     "denominator": 554,
+     "numerator": 108,
+     "value": 0.19494584837545126
+    },
+    "inconsistent": {
+     "ci_lower": 0.0017179198479997187,
+     "ci_upper": 0.020147444298820445,
+     "denominator": 554,
+     "numerator": 5,
+     "value": 0.009025270758122744
+    },
+    "n_authors": 149,
+    "n_pairs": 554,
+    "supports": {
+     "ci_lower": 0.7481761450076067,
+     "ci_upper": 0.8394436730578746,
+     "denominator": 554,
+     "numerator": 441,
+     "value": 0.796028880866426
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.5295098039215685,
+     "denominator": 14,
+     "numerator": 2,
+     "value": 0.14285714285714285
+    },
+    "inconsistent": {
+     "ci_lower": 0.47049019607843146,
+     "ci_upper": 1.0,
+     "denominator": 14,
+     "numerator": 12,
+     "value": 0.8571428571428571
+    },
+    "n_authors": 25,
+    "n_pairs": 14,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13718517153071252,
+     "denominator": 14,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 14,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.09327272727272733,
+     "ci_upper": 0.41675724637681155,
+     "denominator": 73,
+     "numerator": 18,
+     "value": 0.2465753424657534
+    },
+    "inconsistent": {
+     "ci_lower": 0.5644877328487052,
+     "ci_upper": 0.8977840909090908,
+     "denominator": 73,
+     "numerator": 54,
+     "value": 0.7397260273972602
+    },
+    "n_authors": 93,
+    "n_pairs": 73,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.07576839826839826,
+     "denominator": 73,
+     "numerator": 1,
+     "value": 0.0136986301369863
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 73,
+   "register": "email_technical",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": 0.3040154194671135,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.11334478808705618,
+     "ci_upper": 0.4516433353621424,
+     "denominator": 99,
+     "numerator": 27,
+     "value": 0.2727272727272727
+    },
+    "inconsistent": {
+     "ci_lower": 0.5377333130452424,
+     "ci_upper": 0.8761107563178543,
+     "denominator": 99,
+     "numerator": 71,
+     "value": 0.7171717171717171
+    },
+    "n_authors": 94,
+    "n_pairs": 99,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.061855670103092786,
+     "denominator": 99,
+     "numerator": 1,
+     "value": 0.010101010101010102
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 102,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 1,
+     "value": 0.3333333333333333
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.841886116991581,
+     "denominator": 3,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 2,
+    "n_pairs": 3,
+    "supports": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 3,
+     "numerator": 2,
+     "value": 0.6666666666666666
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.05453316953316954,
+     "ci_upper": 0.38188811188811184,
+     "denominator": 61,
+     "numerator": 12,
+     "value": 0.19672131147540983
+    },
+    "inconsistent": {
+     "ci_lower": 0.5714285714285714,
+     "ci_upper": 0.932231638418079,
+     "denominator": 61,
+     "numerator": 47,
+     "value": 0.7704918032786885
+    },
+    "n_authors": 61,
+    "n_pairs": 61,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.13343137254901952,
+     "denominator": 61,
+     "numerator": 2,
+     "value": 0.03278688524590164
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 62,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.975,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.975,
+     "denominator": 1,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 1,
+    "n_pairs": 1,
+    "supports": {
+     "ci_lower": 0.025000000000000022,
+     "ci_upper": 1.0,
+     "denominator": 1,
+     "numerator": 1,
+     "value": 1.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "baseline",
+   "cell": "all answered sizes",
+   "cllr": 0.43378684327751127,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.554717741935484,
+     "ci_upper": 0.9455054534949993,
+     "denominator": 322,
+     "numerator": 252,
+     "value": 0.782608695652174
+    },
+    "inconsistent": {
+     "ci_lower": 0.054494546505000664,
+     "ci_upper": 0.44528225806451605,
+     "denominator": 322,
+     "numerator": 70,
+     "value": 0.21739130434782608
+    },
+    "n_authors": 22,
+    "n_pairs": 322,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 322,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 638,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8981991608887488,
+     "ci_upper": 0.9610778443113772,
+     "denominator": 316,
+     "numerator": 294,
+     "value": 0.930379746835443
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.038922155688622756,
+     "ci_upper": 0.10180083911125118,
+     "denominator": 316,
+     "numerator": 22,
+     "value": 0.06962025316455696
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q<5",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 238,
+     "numerator": 238,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 238,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 238,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 238,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 0,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 240,
+     "numerator": 240,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 240,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 240,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q=5",
+   "cllr": 0.5072625513925315,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.6222072072072072,
+     "ci_upper": 0.9724277726001863,
+     "denominator": 119,
+     "numerator": 98,
+     "value": 0.8235294117647058
+    },
+    "inconsistent": {
+     "ci_lower": 0.027572227399813617,
+     "ci_upper": 0.37779279279279276,
+     "denominator": 119,
+     "numerator": 21,
+     "value": 0.17647058823529413
+    },
+    "n_authors": 22,
+    "n_pairs": 119,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 119,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 239,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8456274871844255,
+     "ci_upper": 1.0,
+     "denominator": 120,
+     "numerator": 120,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 120,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 120,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 120,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "short_questioned",
+   "cell": "q>=10 (reference)",
+   "cllr": 0.388525413767649,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.49351797505502576,
+     "ci_upper": 0.9483887595610243,
+     "denominator": 203,
+     "numerator": 154,
+     "value": 0.7586206896551724
+    },
+    "inconsistent": {
+     "ci_lower": 0.051611240438975726,
+     "ci_upper": 0.5064820249449742,
+     "denominator": 203,
+     "numerator": 49,
+     "value": 0.2413793103448276
+    },
+    "n_authors": 22,
+    "n_pairs": 203,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 203,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 399,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.835224250483559,
+     "ci_upper": 0.9375,
+     "denominator": 196,
+     "numerator": 174,
+     "value": 0.8877551020408163
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.15437251281557451,
+     "denominator": 196,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 22,
+    "n_pairs": 196,
+    "supports": {
+     "ci_lower": 0.0625,
+     "ci_upper": 0.164775749516441,
+     "denominator": 196,
+     "numerator": 22,
+     "value": 0.11224489795918367
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "cross_topic",
+   "cell": "proxy: high-overlap different-author, low-overlap same-author",
+   "cllr": 0.7313076124880462,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.3164390406395737,
+     "ci_upper": 0.9629629629629629,
+     "denominator": 70,
+     "numerator": 48,
+     "value": 0.6857142857142857
+    },
+    "inconsistent": {
+     "ci_lower": 0.037037037037037035,
+     "ci_upper": 0.6835609593604264,
+     "denominator": 70,
+     "numerator": 22,
+     "value": 0.3142857142857143
+    },
+    "n_authors": 19,
+    "n_pairs": 70,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1764669118069654,
+     "denominator": 70,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 101,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.6915028921812392,
+     "ci_upper": 1.0,
+     "denominator": 31,
+     "numerator": 31,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 31,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 10,
+    "n_pairs": 31,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 31,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "<7d",
+   "cllr": 0.3148535778903072,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.24192157953281426,
+     "ci_upper": 1.0,
+     "denominator": 74,
+     "numerator": 43,
+     "value": 0.581081081081081
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7580784204671858,
+     "denominator": 74,
+     "numerator": 31,
+     "value": 0.4189189189189189
+    },
+    "n_authors": 14,
+    "n_pairs": 74,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.23163576165011646,
+     "denominator": 74,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 305,
+   "register": "sms",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.8918889668889669,
+     "ci_upper": 0.9583333333333334,
+     "denominator": 231,
+     "numerator": 214,
+     "value": 0.9264069264069265
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.21801936091053398,
+     "denominator": 231,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 15,
+    "n_pairs": 231,
+    "supports": {
+     "ci_lower": 0.041666666666666664,
+     "ci_upper": 0.10811103311103311,
+     "denominator": 231,
+     "numerator": 17,
+     "value": 0.0735930735930736
+    }
+   },
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "7-30d",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 16,
+     "numerator": 9,
+     "value": 0.5625
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 16,
+     "numerator": 7,
+     "value": 0.4375
+    },
+    "n_authors": 7,
+    "n_pairs": 16,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.4096163972250033,
+     "denominator": 16,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 16,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "1-6mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 20,
+     "numerator": 17,
+     "value": 0.85
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 20,
+     "numerator": 3,
+     "value": 0.15
+    },
+    "n_authors": 9,
+    "n_pairs": 20,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.3362671168799428,
+     "denominator": 20,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 20,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": "6-18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 24,
+     "numerator": 18,
+     "value": 0.75
+    },
+    "inconsistent": {
+     "ci_lower": null,
+     "ci_upper": null,
+     "denominator": 24,
+     "numerator": 6,
+     "value": 0.25
+    },
+    "n_authors": 10,
+    "n_pairs": 24,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.30849710781876083,
+     "denominator": 24,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 24,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "insufficient authors",
+   "supports_validated": false
+  },
+  {
+   "axis": "time_gap",
+   "cell": ">18mo",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.29240177382128674,
+     "ci_upper": 1.0,
+     "denominator": 5,
+     "numerator": 5,
+     "value": 1.0
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7075982261787133,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    },
+    "n_authors": 3,
+    "n_pairs": 5,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.7075982261787133,
+     "denominator": 5,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 5,
+   "register": "sms",
+   "same_author": null,
+   "source": "existing val run, evaluation half",
+   "status": "abstains by design",
+   "supports_validated": false
+  }
+ ],
+ "meta": {
+  "email": {
+   "min_questioned": 5,
+   "n_cal_pairs_for_cutoffs": 408,
+   "proxy_cut_neg_overlap_p90_cal": 0.14694317022016354,
+   "proxy_cut_pos_overlap_p10_cal": 0.04719169719169719,
+   "ref_max_abs_llr_diff": 1.3322676295501878e-15,
+   "reference_run": "w3a_enron_v2_luar_q5_slicemax_auth-c9166aee",
+   "share_eval_pairs_with_timestamps": 1.0,
+   "thresholds_support_inconsistent": [
+    1.4222805610128997,
+    -1.2370494610292238
+   ],
+   "val_run": "w3a_enron_v2_val-c8a1a926-375f9185"
+  },
+  "email_technical": {
+   "min_questioned": 10,
+   "n_cal_pairs_for_cutoffs": 1325,
+   "proxy_cut_neg_overlap_p90_cal": 0.18048780487804877,
+   "proxy_cut_pos_overlap_p10_cal": 0.1329986086147051,
+   "ref_max_abs_llr_diff": 1.7763568394002505e-15,
+   "reference_run": "w6_asf_luar_q5_slicemax_auth-423c2dd4",
+   "share_eval_pairs_with_timestamps": 1.0,
+   "thresholds_support_inconsistent": [
+    0.8326627007707305,
+    -0.7403133891659053
+   ],
+   "val_run": "w6_asf_val-6e34fec6-6a18eaf7"
+  },
+  "forum": {
+   "min_questioned": 5,
+   "n_cal_pairs_for_cutoffs": 958,
+   "proxy_cut_neg_overlap_p90_cal": 0.136905369638804,
+   "proxy_cut_pos_overlap_p10_cal": 0.06289308176100629,
+   "ref_max_abs_llr_diff": 2.220446049250313e-15,
+   "reference_run": "w3a_reddit_luar_q5_slicemax_auth-621179ac",
+   "share_eval_pairs_with_timestamps": 1.0,
+   "thresholds_support_inconsistent": [
+    0.5899083826717423,
+    -0.6609450174486697
+   ],
+   "val_run": "w3a_reddit_val-6999bac0-728df6a3"
+  },
+  "irc": {
+   "min_questioned": 5,
+   "n_cal_pairs_for_cutoffs": 1963,
+   "proxy_cut_neg_overlap_p90_cal": 0.10147621651175509,
+   "proxy_cut_pos_overlap_p10_cal": 0.029850746268656716,
+   "ref_max_abs_llr_diff": 2.220446049250313e-15,
+   "reference_run": "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16",
+   "share_eval_pairs_with_timestamps": 1.0,
+   "thresholds_support_inconsistent": [
+    0.7205871580632868,
+    -0.631701047033698
+   ],
+   "val_run": "x11_ubuntu_val-d2804431-cb31e9ca"
+  },
+  "irc_k100": {
+   "min_questioned": 5,
+   "n_cal_pairs_for_cutoffs": 1239,
+   "proxy_cut_neg_overlap_p90_cal": 0.18362282878411912,
+   "proxy_cut_pos_overlap_p10_cal": 0.05526093180635086,
+   "ref_max_abs_llr_diff": 2.220446049250313e-15,
+   "reference_run": "w5_ubuntu_k100_luar_q5_slicemax_auth-b9d7a51d",
+   "share_eval_pairs_with_timestamps": 1.0,
+   "thresholds_support_inconsistent": [
+    0.4371016178402976,
+    -1.2179162443072904
+   ],
+   "val_run": "w5_ubuntu_big_val-ce3e9099-f54d1e29"
+  },
+  "sms": {
+   "min_questioned": 5,
+   "n_cal_pairs_for_cutoffs": 817,
+   "proxy_cut_neg_overlap_p90_cal": 0.0830601092896175,
+   "proxy_cut_pos_overlap_p10_cal": 0.017138225758915417,
+   "ref_max_abs_llr_diff": 1.4432899320127035e-15,
+   "reference_run": "w3a_nus_luar_q5_slicemax_auth-c4c80bad",
+   "share_eval_pairs_with_timestamps": 0.5799373040752351,
+   "thresholds_support_inconsistent": [
+    1.4573607157778097,
+    -1.542778372934783
+   ],
+   "val_run": "w3a_nus_val-cb82e57b-e8c5ee64"
+  }
+ },
+ "plan": "docs/notes/R7-plan.md",
+ "profile": "profile-luar-1668bbdc.pkl"
+}

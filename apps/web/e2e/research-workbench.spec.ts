@@ -70,6 +70,7 @@ async function stub(page: Page) {
         warnings: bad.map((c) => `${c.field} differs: the runs did not score the same pairs`),
       });
     }
+    if (path === "/v1/research/analyses") return json(route, 200, { root: "artifacts/analyses", analyses: [] });
     if (path.startsWith("/v1/research/score-histograms/"))
       return json(route, 200, {
         run_id: NEURAL,

@@ -55,6 +55,11 @@ module = ["torch", "torch.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+# lambdag 0.2.0 ships no type information (grammar view, I4).
+module = ["lambdag.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = ["textstyle_core.*", "textstyle_api.*", "textstyle_eval.*", "textstyle_workers.*"]
 strict = true
 

@@ -14,7 +14,21 @@ Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
     too few known messages -> insufficient_known_text; more messages than calibrated are
     subsampled evenly (never extrapolated)
  6. LUAR cosine -> size-conditioned fusion -> Platt log10 LR -> DecisionPolicy (>= 5 questioned)
+ 7. validated conditions (schema 1.4, I1; profiles built before it skip this step):
+    - a route whose register R7 could not validate (Enron email, SMS) keeps its LR and bound but
+      answers INCONCLUSIVE not_validated_register;
+    - a time gap over 18 months turns INCONSISTENT into INCONCLUSIVE time_gap_not_validated
+      (R7: false eliminations); SUPPORTS is unaffected;
+    - the R7 cells the case falls in, and the ELUB bound of its condition, go on the report.
+Non-English input (either side) is INCONCLUSIVE language_not_validated before scoring (rule 6).
 The report carries the log10 LR, its calibration population, component scores and versions.
+
+Time gap: the time between the two sides' message spans, 0 when they overlap (R7's definition:
+for known-before-questioned that is first questioned minus last known), from the messages that
+carry a timestamp in the samples actually scored. Without a timestamp on both sides there is no
+gap check. Language: a side is non-English when more of its messages are detected as another
+language (quality.language stopword-v1, incl. non-Latin scripts) than as English; undetermined
+messages do not count.
 Declared-only variants (W6 candidate: writing_register "email_technical" -> the ASF
 technical-email calibration) are never detected automatically; they use their parent
 register's AI-gate thresholds and add their own labels to the report.
@@ -24,11 +38,14 @@ from __future__ import annotations
 
 import os
 import pickle
+from collections import Counter
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from textstyle_core.ingest import PARSER_VERSION
+from textstyle_core.quality.language import UNDETERMINED, detect_language
 from textstyle_core.schemas import (
     CaseValidation,
     ComparisonReport,
@@ -39,6 +56,7 @@ from textstyle_core.schemas import (
     Scorer,
     StyleFeatures,
 )
+from textstyle_core.schemas.reports import NotValidatedReason
 
 from .explain import compare_style, topic_note, topic_overlap
 
@@ -102,7 +120,164 @@ LIMITATIONS = [
     "messages and LUAR picked the closest rewrites, the result was SUPPORTS for 11 of 40 "
     "forum targets (red-team X20), and the AI gate flagged none. SUPPORTS does not rule out "
     "imitation.",
+    "Imitation with access to a verifier's scores: when a small local AI model rewrote another "
+    "person's forum messages over 5 rounds, using the verifier's score as feedback, false "
+    "SUPPORTS against a known sample the attacker never saw rose from 1 of 40 targets to 4 of "
+    "40, and the AI-text gate flagged none of the 40 in any round (red-team R8).",
 ]
+
+VERBAL_SCALE_SOURCE = (
+    "ENFSI Guideline for Evaluative Reporting in Forensic Science (2015), guidance note 4"
+)
+
+
+def time_gap_days(known: Sequence[Message], questioned: Sequence[Message]) -> float | None:
+    """Days between the two sides' message spans (0 if they overlap); None unless both sides
+    have at least one timestamp. Naive timestamps are read as UTC."""
+
+    def times(ms: Sequence[Message]) -> list[datetime]:
+        return [
+            t if t.tzinfo else t.replace(tzinfo=UTC)
+            for t in (m.timestamp_utc for m in ms)
+            if t is not None
+        ]
+
+    tk, tq = times(known), times(questioned)
+    if not tk or not tq:
+        return None
+    secs = max(0.0, (min(tq) - max(tk)).total_seconds(), (min(tk) - max(tq)).total_seconds())
+    return secs / 86400.0
+
+
+def mostly_non_english(texts: Sequence[str]) -> bool:
+    """More messages detected as another language (or a non-Latin script) than as English."""
+    langs = Counter(detect_language(t) for t in texts)
+    other = sum(n for lang, n in langs.items() if lang not in ("en", UNDETERMINED))
+    return other > langs["en"]
+
+
+def gap_cell(cells: dict[str, Any] | None, days: float | None) -> dict[str, Any] | None:
+    """The R7 time-gap cell for a measured gap (bins: upper edges in days, last open)."""
+    if not cells or days is None:
+        return None
+    for b in cells["time_gap"]:
+        if b["max_days"] is None or days < b["max_days"]:
+            return dict(b["cell"])
+    return None
+
+
+def max_upper(bounds: dict[str, Any]) -> float:
+    """The largest ELUB upper bound over the route's conditions (the pooled one if none)."""
+    return max((b["upper"] for b in bounds["conditions"]), default=bounds["pooled"]["upper"])
+
+
+def bound_for(bounds: dict[str, Any] | None, cv: dict[str, Any] | None) -> dict[str, Any] | None:
+    """The ELUB bound of the case's validated condition, else the route's pooled bound."""
+    if not bounds:
+        return None
+    if cv is not None:
+        for b in bounds["conditions"]:
+            if (b["condition_known_messages"], b["condition_questioned_messages"]) == (
+                cv["condition_known_messages"],
+                cv["condition_questioned_messages"],
+            ):
+                return dict(b)
+    return dict(bounds["pooled"])
+
+
+def apply_conditions(
+    decision: Decision,
+    reason: str | None,
+    *,
+    route: dict[str, Any],
+    register: str,
+    support: float,
+    conditions: dict[str, Any] | None,
+    known: Sequence[Message],
+    questioned: Sequence[Message],
+) -> tuple[Decision, str | None, list[dict[str, Any]], list[str]]:
+    """Step 7 (schema 1.4): the R7 cells this scored case falls in, and the decision they
+    allow. A not-validated register never gives SUPPORTS or INCONSISTENT (an abstention for too
+    little text keeps its own reason); a gap over 18 months withholds INCONSISTENT (SUPPORTS is
+    unaffected). Profiles without cells change nothing."""
+    mcells = route.get("mismatch")
+    if not mcells:
+        return decision, reason, [], []
+    cells: list[dict[str, Any]] = []
+    notes: list[str] = []
+    out_reason: str | None = reason
+    if mcells["register"]["status"] != "validated":
+        cells.append(mcells["register"])
+        bounds = route.get("lr_bounds")
+        upper = max_upper(bounds) if bounds else None
+        notes.append(not_validated_note(register, mcells["register"], support, upper))
+        if reason in (None, "evidence_between_thresholds"):
+            nv: NotValidatedReason = "not_validated_register"
+            decision, out_reason = "INCONCLUSIVE", nv
+    days = time_gap_days(known, questioned)
+    gc = gap_cell(mcells, days)
+    if gc is not None:
+        cells.append(gc)
+    long_gap = days is not None and conditions and days > conditions["long_gap_days"]
+    if long_gap and decision == "INCONSISTENT" and days is not None and conditions:
+        notes.append(long_gap_note(days, conditions))
+        tg: NotValidatedReason = "time_gap_not_validated"
+        decision, out_reason = "INCONCLUSIVE", tg
+    if mcells.get("short_questioned") and len(questioned) < 10:
+        cells.append(mcells["short_questioned"])
+    return decision, out_reason, cells, notes
+
+
+def _pct(r: dict[str, Any]) -> str:
+    ci = (
+        ""
+        if r.get("ci_lower") is None or r.get("ci_upper") is None
+        else f", 95% CI {100 * r['ci_lower']:.1f}-{100 * r['ci_upper']:.1f}%"
+    )
+    return f"{r['numerator']} of {r['denominator']} ({100 * r['value']:.1f}%{ci})"
+
+
+_REGISTER_WORDS = {"irc": "IRC chat", "email_technical": "technical email"}
+
+
+def long_gap_note(days: float, conditions: dict[str, Any]) -> str:
+    """Why an INCONSISTENT is withheld, citing the measured R7 false-elimination rates."""
+    ev = "; ".join(
+        f"{_REGISTER_WORDS.get(e['register'], e['register'])}: {_pct(e)} same-person pairs"
+        for e in conditions["long_gap_evidence"]
+    )
+    return (
+        f"Time gap: the known and questioned writing are {days / 30.44:.0f} months apart "
+        f"(more than {conditions['long_gap_days'] / 30.44:.0f}). In validation, gaps over 18 "
+        f"months made the same person look like a stranger: {ev} came out INCONSISTENT "
+        f"({conditions['source_analysis']}). An INCONSISTENT result is therefore not given."
+    )
+
+
+def not_validated_note(
+    register: str, cell: dict[str, Any], support: float, upper: float | None
+) -> str:
+    """Plain statement of why a register's route answers INCONCLUSIVE, from its R7 cell."""
+    parts = []
+    if "too_few_validation_authors" in cell["reasons"]:
+        s, d = cell.get("same_author"), cell.get("different_author")
+        n = min(x["n_authors"] if x else 0 for x in (s, d))
+        parts.append(
+            f"its validation data have {n} people per class, fewer than the 30 the validation "
+            "rule needs"
+        )
+    if "error_rate_above_ceiling" in cell["reasons"]:
+        parts.append("an error rate on its validation data is above the 10% ceiling")
+    if "support_threshold_above_lr_bound" in cell["reasons"] and upper is not None:
+        parts.append(
+            f"its SUPPORTS threshold (log10 LR {support:.2f}) is above the largest log10 LR its "
+            f"calibration data support in any condition it serves ({upper:.2f})"
+        )
+    return (
+        f"Not validated for this condition: {register} writing cannot be validated with the "
+        f"data available: {'; '.join(parts)} ({cell['source_analysis']}). The likelihood ratio "
+        "is shown with its bound, but no decision is made."
+    )
 
 
 def choose_route(pol: dict[str, Any], n_known: int, n_questioned: int) -> dict[str, Any]:
@@ -227,6 +402,8 @@ class LuarPipeline:
         extra: list[str] | None = None,
         case_validation: dict[str, Any] | None = None,
         style_features: StyleFeatures | None = None,
+        bounds: dict[str, Any] | None = None,
+        cells: list[dict[str, Any]] | None = None,
     ) -> ComparisonReport:
         return ComparisonReport(
             decision=decision,
@@ -242,6 +419,8 @@ class LuarPipeline:
             if case_validation is None
             else CaseValidation.model_validate(case_validation),
             style_features=style_features,
+            log10_lr_bounds=bounds,
+            mismatch_conditions=cells or None,
         )
 
     def __call__(
@@ -257,6 +436,16 @@ class LuarPipeline:
             return self._report("INCONCLUSIVE", "insufficient_input", quality_a, quality_b)
         known = [m.text for m in corpus_a.messages]
         questioned = [m.text for m in corpus_b.messages]
+        conditions = self.bundle.get("conditions")
+        if mostly_non_english(known) or mostly_non_english(questioned):
+            lang: NotValidatedReason = "language_not_validated"
+            return self._report(
+                "INCONCLUSIVE",
+                lang,
+                quality_a,
+                quality_b,
+                cells=[conditions["language_cell"]] if conditions else None,
+            )
         rcheck = self.bundle["register_gate"].check(known, questioned)
         thr = self.bundle["register_gate_threshold"]
         notes = [
@@ -327,6 +516,20 @@ class LuarPipeline:
         # Validation performance under this case's conditions (schema 1.2); profiles built
         # before 1.2 have no tables, which leaves the field empty.
         cv = lookup(cv_tables, len(ca.messages), len(cb.messages))
+        # Schema 1.4 (I1): the data-supported LR range and the validated conditions.
+        route_src = route["band"] or pol
+        bound = bound_for(route_src.get("lr_bounds"), cv)
+        decision, why, cells, cnotes = apply_conditions(
+            decision,
+            reason,
+            route=route_src,
+            register=register,
+            support=fitted.policy.support_log10_lr,
+            conditions=conditions,
+            known=ca.messages,
+            questioned=cb.messages,
+        )
+        notes.extend(cnotes)
         # Readable habits confirmed for this genre (schema 1.3, X16); illustration only.
         sf = compare_style(pol.get("style_features"), register, ca, cb)
         # Topic-overlap caution (X18); only profiles that carry the validated table emit it.
@@ -338,7 +541,7 @@ class LuarPipeline:
             notes.append(tn)
         return self._report(
             decision,
-            reason,
+            why,
             quality_a,
             quality_b,
             components=[comp],
@@ -347,6 +550,8 @@ class LuarPipeline:
             extra=notes,
             case_validation=cv,
             style_features=sf,
+            bounds=bound,
+            cells=cells,
         )
 
 

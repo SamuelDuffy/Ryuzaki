@@ -1,0 +1,550 @@
+{
+ "k10": {
+  "C_luar_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9736650485436892,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 183.0,
+    "result_status": "ok",
+    "value": 0.8883495145631068,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "I_lr": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.8195388349514563,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 61.0,
+    "result_status": "ok",
+    "value": 0.2961165048543689,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "S_I_lr_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9783980582524271,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 183.0,
+    "result_status": "ok",
+    "value": 0.8883495145631068,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "S_I_lr_mlp_minus_luar_cos_tpr5": {
+   "ci_lower": -0.10680914042150136,
+   "ci_upper": 0.23266206044264676,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 406,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.009708737864077666,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "luar_cos": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9715776699029127,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 181.0,
+    "result_status": "ok",
+    "value": 0.8786407766990292,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  }
+ },
+ "k10vs5": {
+  "C_luar_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9469417475728158,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 159.0,
+    "result_status": "ok",
+    "value": 0.7718446601941747,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "I_lr": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.8023300970873786,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 53.0,
+    "result_status": "ok",
+    "value": 0.25728155339805825,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "S_I_lr_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9516504854368932,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 161.0,
+    "result_status": "ok",
+    "value": 0.7815533980582524,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  },
+  "S_I_lr_mlp_minus_luar_cos_tpr5": {
+   "ci_lower": -0.1855346629820976,
+   "ci_upper": 0.24757281553398058,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 406,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.06796116504854366,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "luar_cos": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.942621359223301,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 206.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 406,
+    "numerator": 147.0,
+    "result_status": "ok",
+    "value": 0.7135922330097088,
+    "warnings": [
+     "achieved_fpr=0.05 (fp=10, n_neg=200)"
+    ]
+   }
+  }
+ },
+ "k25": {
+  "C_luar_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9945531855079595,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 139.0,
+    "result_status": "ok",
+    "value": 0.972027972027972,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "I_lr": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9227606564289981,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 73.0,
+    "result_status": "ok",
+    "value": 0.5104895104895105,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "S_I_lr_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9943774818146678,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 138.0,
+    "result_status": "ok",
+    "value": 0.965034965034965,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "S_I_lr_mlp_minus_luar_cos_tpr5": {
+   "ci_lower": -0.09601113629644224,
+   "ci_upper": 0.007518796992481258,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 199,
+   "n_pairs": 342,
+   "numerator": null,
+   "result_status": "ok",
+   "value": -0.027972027972028024,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "luar_cos": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9989457778402502,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 142.0,
+    "result_status": "ok",
+    "value": 0.993006993006993,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  }
+ },
+ "k25vs5": {
+  "C_luar_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9680922092982395,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 123.0,
+    "result_status": "ok",
+    "value": 0.8601398601398601,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "I_lr": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.7989598341357136,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 44.0,
+    "result_status": "ok",
+    "value": 0.3076923076923077,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "S_I_lr_mlp": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9677056611729978,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 119.0,
+    "result_status": "ok",
+    "value": 0.8321678321678322,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  },
+  "S_I_lr_mlp_minus_luar_cos_tpr5": {
+   "ci_lower": -0.24631631986055125,
+   "ci_upper": 0.1870616007194244,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 199,
+   "n_pairs": 342,
+   "numerator": null,
+   "result_status": "ok",
+   "value": -0.020979020979020935,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "luar_cos": {
+   "auc": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": null,
+    "estimation_method": null,
+    "metric_id": "roc_auc",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9734687423129635,
+    "warnings": []
+   },
+   "tpr5": {
+    "ci_lower": null,
+    "ci_upper": null,
+    "denominator": 143.0,
+    "estimation_method": null,
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 199,
+    "n_pairs": 342,
+    "numerator": 122.0,
+    "result_status": "ok",
+    "value": 0.8531468531468531,
+    "warnings": [
+     "achieved_fpr=0.0452261 (fp=9, n_neg=199)"
+    ]
+   }
+  }
+ }
+}

@@ -518,7 +518,9 @@ class CaseEvent(_Out):
     comparison_started: ids of the automatic checks shown before Compare (None = not run)."""
     review_phrasing: ReviewPhrasing | None = None
     """comparison_started: how the warnings shown were worded (deterministic or assistant)."""
-    kind: Literal["removed_text", "account_messages"] | None = None
+    kind: (
+        Literal["removed_text", "account_messages", "chat_messages", "message_contributions"] | None
+    ) = None
     """content_viewed: what message text was shown to the examiner (never the text itself)."""
     reasons: list[str] | None = None
     """content_viewed (removed_text): the removal reasons whose examples were shown."""
@@ -586,6 +588,36 @@ class AccountSampleResponse(_Out):
     first: list[SampleMessage]
     last: list[SampleMessage]
     """The last messages, not overlapping `first` (empty when `first` already holds them all)."""
+
+
+READER_PAGE_MAX = 100
+"""The message reader fetches at most this many messages per request."""
+READER_MAX_CHARS = 4000
+"""Each message in the reader is cut to this many characters."""
+READER_QUERY_MAX = 200
+
+
+class ReaderMessage(_Out):
+    index: int
+    """1-based position among the whole file's usable messages (stable across both views)."""
+    speaker: str
+    account_position: int
+    """1-based position among this speaker's usable messages."""
+    timestamp_utc: datetime | None
+    text: str
+    """The message as Ryuzaki reads it (after cleaning), cut to READER_MAX_CHARS."""
+    truncated: bool
+
+
+class AccountMessagesResponse(_Out):
+    n_messages: int
+    """Usable messages in view: the account's, or the whole file's without an account."""
+    n_matching: int
+    """Of those, the ones containing `query` (all of them without a query)."""
+    offset: int
+    """Index into the matching messages of the first one returned."""
+    messages: list[ReaderMessage]
+    """Matching messages in file order."""
 
 
 # --- Review removed text (F7a) -----------------------------------------------------------------
@@ -712,3 +744,39 @@ class CrossCompareResponse(_Out):
     elapsed_ms: float | None
     encoder_cache: dict[str, int] | None = None
     """Window embeddings reused vs computed during this run (real profiles only)."""
+
+
+# --- Message contributions (I3, POST /v1/explain/messages) --------------------------------------
+# Which messages move one comparison's likelihood ratio: leave-one-message-out on the LUAR set
+# head, from the same encoding pass as the score (validation R3/R3b). Positions only, no text.
+
+
+class MessageContribution(_Out):
+    index: int
+    """The message's `index` in its file, as the reader numbers it (ReaderMessage.index)."""
+    contribution: float
+    """log10 LR of the comparison minus log10 LR with this message left out of its side, with
+    the calibrator held at the case's sizes. Positive = pulls toward the same writer."""
+
+
+class MessageExplanation(_Out):
+    status: Literal["available", "unavailable"]
+    reason: str | None
+    """Why there is no explanation: the comparison's abstention reason (no likelihood ratio),
+    or `not_supported_by_profile` / `multiple_windows`."""
+    method: Literal["leave_one_out_luar_v1"] = "leave_one_out_luar_v1"
+    units: Literal["log10_lr_at_case_sizes"] = "log10_lr_at_case_sizes"
+    calibration_population: str | None
+    decision: Literal["SUPPORTS", "INCONSISTENT", "INCONCLUSIVE"]
+    log10_likelihood_ratio: float | None
+    """The comparison's own value (the same as POST /v1/comparisons for these inputs)."""
+    support_threshold_log10_lr: float | None
+    known: list[MessageContribution]
+    """Every scored known message (after subsampling to the calibrated range), in file order."""
+    questioned: list[MessageContribution]
+    top3_share: float | None
+    """Share of the total absolute contribution carried by the 3 strongest messages."""
+    rests_on_two: bool | None
+    """SUPPORTS, and leaving out the 2 most supporting messages together takes the likelihood
+    ratio below the support threshold. None when there is no explanation."""
+    note: str

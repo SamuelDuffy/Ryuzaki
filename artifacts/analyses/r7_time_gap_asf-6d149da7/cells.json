@@ -1,0 +1,322 @@
+{
+ "cells": [
+  {
+   "axis": "time_gap",
+   "cell": "B0 <7d",
+   "cllr": 0.3539825837866591,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14117054875641533,
+     "ci_upper": 0.39345877412581765,
+     "denominator": 146,
+     "numerator": 37,
+     "value": 0.2534246575342466
+    },
+    "inconsistent": {
+     "ci_lower": 0.5677769526472131,
+     "ci_upper": 0.8374101377887239,
+     "denominator": 146,
+     "numerator": 105,
+     "value": 0.7191780821917808
+    },
+    "n_authors": 147,
+    "n_pairs": 146,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08209210795338376,
+     "denominator": 146,
+     "numerator": 4,
+     "value": 0.0273972602739726
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 295,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.2483221476510067,
+     "ci_upper": 0.38926174496644295,
+     "denominator": 149,
+     "numerator": 47,
+     "value": 0.31543624161073824
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.04697986577181208,
+     "denominator": 149,
+     "numerator": 3,
+     "value": 0.020134228187919462
+    },
+    "n_authors": 149,
+    "n_pairs": 149,
+    "supports": {
+     "ci_lower": 0.5904362416107385,
+     "ci_upper": 0.7315436241610739,
+     "denominator": 149,
+     "numerator": 99,
+     "value": 0.6644295302013423
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B1 7-30d",
+   "cllr": 0.40322997422253476,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.1562398538961039,
+     "ci_upper": 0.40156014565544945,
+     "denominator": 148,
+     "numerator": 40,
+     "value": 0.2702702702702703
+    },
+    "inconsistent": {
+     "ci_lower": 0.5733258426966292,
+     "ci_upper": 0.8280279657643312,
+     "denominator": 148,
+     "numerator": 105,
+     "value": 0.7094594594594594
+    },
+    "n_authors": 149,
+    "n_pairs": 148,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.06411290322580644,
+     "denominator": 148,
+     "numerator": 3,
+     "value": 0.02027027027027027
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 297,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.2684563758389262,
+     "ci_upper": 0.4228187919463087,
+     "denominator": 149,
+     "numerator": 51,
+     "value": 0.3422818791946309
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.040268456375838924,
+     "denominator": 149,
+     "numerator": 3,
+     "value": 0.020134228187919462
+    },
+    "n_authors": 149,
+    "n_pairs": 149,
+    "supports": {
+     "ci_lower": 0.5570469798657718,
+     "ci_upper": 0.7114093959731543,
+     "denominator": 149,
+     "numerator": 95,
+     "value": 0.6375838926174496
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B2 1-6mo",
+   "cllr": 0.3930370820814088,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14178609166556597,
+     "ci_upper": 0.3809705561613958,
+     "denominator": 147,
+     "numerator": 37,
+     "value": 0.25170068027210885
+    },
+    "inconsistent": {
+     "ci_lower": 0.5773464285714286,
+     "ci_upper": 0.8349731922909722,
+     "denominator": 147,
+     "numerator": 105,
+     "value": 0.7142857142857143
+    },
+    "n_authors": 148,
+    "n_pairs": 147,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.09659328817733986,
+     "denominator": 147,
+     "numerator": 5,
+     "value": 0.034013605442176874
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 294,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.23809523809523808,
+     "ci_upper": 0.3877551020408163,
+     "denominator": 147,
+     "numerator": 46,
+     "value": 0.3129251700680272
+    },
+    "inconsistent": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.047619047619047616,
+     "denominator": 147,
+     "numerator": 3,
+     "value": 0.02040816326530612
+    },
+    "n_authors": 147,
+    "n_pairs": 147,
+    "supports": {
+     "ci_lower": 0.5918367346938775,
+     "ci_upper": 0.7414965986394558,
+     "denominator": 147,
+     "numerator": 98,
+     "value": 0.6666666666666666
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B3 6-18mo",
+   "cllr": 0.45114618275871166,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.14149282487377093,
+     "ci_upper": 0.39669421487603307,
+     "denominator": 120,
+     "numerator": 31,
+     "value": 0.25833333333333336
+    },
+    "inconsistent": {
+     "ci_lower": 0.5798098186643079,
+     "ci_upper": 0.8461666666666666,
+     "denominator": 120,
+     "numerator": 86,
+     "value": 0.7166666666666667
+    },
+    "n_authors": 129,
+    "n_pairs": 120,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.08335084033613444,
+     "denominator": 120,
+     "numerator": 3,
+     "value": 0.025
+    }
+   },
+   "eliminations_validated": true,
+   "n_scored_pairs_for_cllr": 241,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.29731404958677704,
+     "ci_upper": 0.4628099173553719,
+     "denominator": 121,
+     "numerator": 46,
+     "value": 0.38016528925619836
+    },
+    "inconsistent": {
+     "ci_lower": 0.01652892561983471,
+     "ci_upper": 0.09090909090909091,
+     "denominator": 121,
+     "numerator": 6,
+     "value": 0.049586776859504134
+    },
+    "n_authors": 121,
+    "n_pairs": 121,
+    "supports": {
+     "ci_lower": 0.4793388429752066,
+     "ci_upper": 0.6611570247933884,
+     "denominator": 121,
+     "numerator": 69,
+     "value": 0.5702479338842975
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "validated",
+   "supports_validated": true
+  },
+  {
+   "axis": "time_gap",
+   "cell": "B4 >18mo",
+   "cllr": 0.7004134269725827,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.05871657754010705,
+     "ci_upper": 0.4099026639344262,
+     "denominator": 64,
+     "numerator": 14,
+     "value": 0.21875
+    },
+    "inconsistent": {
+     "ci_lower": 0.5293907563025211,
+     "ci_upper": 0.9183811362382791,
+     "denominator": 64,
+     "numerator": 47,
+     "value": 0.734375
+    },
+    "n_authors": 80,
+    "n_pairs": 64,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.1690260205299594,
+     "denominator": 64,
+     "numerator": 3,
+     "value": 0.046875
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 129,
+   "register": "email_technical",
+   "same_author": {
+    "inconclusive": {
+     "ci_lower": 0.3076923076923077,
+     "ci_upper": 0.5538461538461539,
+     "denominator": 65,
+     "numerator": 28,
+     "value": 0.4307692307692308
+    },
+    "inconsistent": {
+     "ci_lower": 0.03076923076923077,
+     "ci_upper": 0.15384615384615385,
+     "denominator": 65,
+     "numerator": 6,
+     "value": 0.09230769230769231
+    },
+    "n_authors": 65,
+    "n_pairs": 65,
+    "supports": {
+     "ci_lower": 0.35384615384615387,
+     "ci_upper": 0.6,
+     "denominator": 65,
+     "numerator": 31,
+     "value": 0.47692307692307695
+    }
+   },
+   "source": "new R7 X21-style gap pairs, ASF evaluation-half authors, same-project negatives, 10 known x 10 questioned",
+   "status": "not validated",
+   "supports_validated": false
+  }
+ ],
+ "known_messages": 10,
+ "median_gap_days_same_author": {
+  "B0 <7d": 2.0753125,
+  "B1 7-30d": 17.62011574074074,
+  "B2 1-6mo": 80.38133101851852,
+  "B3 6-18mo": 241.09586805555554,
+  "B4 >18mo": 627.3493055555556
+ },
+ "n_eval_half_authors_with_timestamps": 149,
+ "plan": "docs/notes/R7-plan.md",
+ "profile": "profile-luar-1668bbdc.pkl",
+ "questioned_messages": 10,
+ "seed": 21
+}

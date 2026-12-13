@@ -1,6 +1,6 @@
 // Plain-language catalogue of the studies behind the research runs. Written from each study's
-// note (path given); describes what was asked, never a result: every number on the research
-// pages still comes from the run's own files. Matched against run ids by prefix, first match wins.
+// note (path given): what was asked, never a result (results live in researchFindings.ts, their
+// numbers read from artifact files). Matched against run and analysis ids by prefix, first wins.
 
 export type Study = {
   code: string;
@@ -12,8 +12,9 @@ export type Study = {
   group: Group;
 };
 
-export type Group = "built" | "stress" | "candidates" | "tools";
+export type Group = "forensic" | "built" | "stress" | "candidates" | "tools";
 export const GROUPS: [Group, string, string][] = [
+  ["forensic", "Forensic readiness (December 2026)", "What separates a forensic instrument from a demo: defensible likelihood ratios, validation on case-like conditions, and explanations an examiner can stand behind."],
   ["built", "How the app's model was built", "Choosing the model, calibrating it per kind of writing, and the one-time sealed test."],
   ["stress", "Stress tests", "Where it struggles: other kinds of writing, little text, disguise, rewriting, communities."],
   ["candidates", "Newer candidates", "Bigger models tried against LUAR alone. None is in the app unless it wins clearly."],
@@ -245,6 +246,78 @@ export const STUDIES: Study[] = [
     why: "Sizes how big a cross-comparison can be.",
     note: "scripts/bench_search_cost.py",
     match: /^search_cost/,
+  },
+  {
+    code: "R1",
+    group: "forensic",
+    title: "How far the likelihood ratio can be trusted",
+    question: "Bounded each route's likelihood ratio by what its calibration data can support (ELUB), split Cllr into discrimination and calibration loss, and drew Tippett plots.",
+    why: "A forensic ratio must not claim more than its data supports.",
+    note: "docs/notes/R1.md",
+    match: /^r1_/,
+  },
+  {
+    code: "R2",
+    group: "forensic",
+    title: "Choosing the calibration method",
+    question: "The current logistic (Platt) calibration against isotonic, bi-Gaussian and a normalisation-based method, fitted and tested on different validation authors.",
+    why: "The ratio is only as good as the step that turns a score into it.",
+    note: "docs/notes/R2.md",
+    match: /^r2_/,
+  },
+  {
+    code: "R3",
+    group: "forensic",
+    title: "Which messages drive a result",
+    question: "Each message's contribution, measured by leaving it out and scoring again with LUAR.",
+    why: "An examiner needs to see what the result rests on.",
+    note: "docs/notes/R3.md",
+    match: /^r3b?_/,
+  },
+  {
+    code: "R4",
+    group: "forensic",
+    title: "Gram2vec as readable features",
+    question: "A published set of 618 named grammar features, against Ryuzaki's 41 writing-habit features and LUAR, on the same chat and email pairs.",
+    why: "Features an examiner can name are easier to defend than a neural score.",
+    note: "docs/notes/R4.md",
+    match: /^r4_/,
+  },
+  {
+    code: "R5",
+    group: "forensic",
+    title: "Explained part plus residual",
+    question: "Residualized Similarity: readable features score the pair and LUAR adds only what they miss, so each score splits into explained and unexplained parts.",
+    why: "Tests whether explanation can come without losing accuracy.",
+    note: "docs/notes/R5.md",
+    match: /^r5_/,
+  },
+  {
+    code: "R6",
+    group: "forensic",
+    title: "LambdaG, a grammar-model method",
+    question: "LambdaG (Nini et al.), a readable likelihood-ratio method from forensic linguistics, alone and combined with LUAR on email and chat.",
+    why: "A second, explainable method with standing in the field.",
+    note: "docs/notes/R6.md",
+    match: /^r6_/,
+  },
+  {
+    code: "R7",
+    group: "forensic",
+    title: "Validation under mismatched conditions",
+    question: "Error rates of the deployed system cell by cell: topic, platform, time between the writings, very short samples, language.",
+    why: "A court asks for the error rate on data like this case.",
+    note: "docs/notes/R7.md",
+    match: /^r7_/,
+  },
+  {
+    code: "R8",
+    group: "forensic",
+    title: "Imitation with score feedback",
+    question: "A local language model imitated 40 writers and rewrote its weakest messages over 5 rounds, guided by the verifier's own score.",
+    why: "A determined forger may have access to a similar tool.",
+    note: "docs/notes/R8.md",
+    match: /^r8_/,
   },
 ];
 

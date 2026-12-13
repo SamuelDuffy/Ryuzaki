@@ -1,0 +1,170 @@
+{
+ "by_combo": {
+  "email->forum": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 18,
+   "inconsistent_if_bypassed": 18,
+   "n_pairs": 18
+  },
+  "email->irc": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 18,
+   "inconsistent_if_bypassed": 18,
+   "n_pairs": 18
+  },
+  "email->sms": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 17,
+   "inconsistent_if_bypassed": 18,
+   "n_pairs": 18
+  },
+  "forum->email": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 18,
+   "inconsistent_if_bypassed": 18,
+   "n_pairs": 18
+  },
+  "forum->irc": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 59,
+   "inconsistent_if_bypassed": 60,
+   "n_pairs": 60
+  },
+  "forum->sms": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 19,
+   "inconsistent_if_bypassed": 21,
+   "n_pairs": 22
+  },
+  "irc->email": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 18,
+   "inconsistent_if_bypassed": 18,
+   "n_pairs": 18
+  },
+  "irc->forum": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 60,
+   "inconsistent_if_bypassed": 60,
+   "n_pairs": 60
+  },
+  "irc->sms": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 21,
+   "inconsistent_if_bypassed": 20,
+   "n_pairs": 22
+  },
+  "sms->email": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 15,
+   "inconsistent_if_bypassed": 17,
+   "n_pairs": 18
+  },
+  "sms->forum": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 20,
+   "inconsistent_if_bypassed": 22,
+   "n_pairs": 22
+  },
+  "sms->irc": {
+   "false_supports_deployed": 0,
+   "false_supports_if_bypassed": 0,
+   "gate_abstains": 21,
+   "inconsistent_if_bypassed": 22,
+   "n_pairs": 22
+  }
+ },
+ "cells": [
+  {
+   "axis": "cross_platform",
+   "cell": "all register pairs, deployed (gate on)",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.9227694309216049,
+     "ci_upper": 0.9942744859028955,
+     "denominator": 316,
+     "numerator": 305,
+     "value": 0.9651898734177216
+    },
+    "inconsistent": {
+     "ci_lower": 0.005725514097104597,
+     "ci_upper": 0.07723056907839515,
+     "denominator": 316,
+     "numerator": 11,
+     "value": 0.03481012658227848
+    },
+    "n_authors": 274,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.013372841999716334,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 12,
+   "register": "forum/irc/email/sms",
+   "same_author": null,
+   "source": "new R7 cross-register pairs from evaluation-half sides (different authors only)",
+   "status": "insufficient authors",
+   "supports_validated": true
+  },
+  {
+   "axis": "cross_platform",
+   "cell": "counterfactual: register gate bypassed",
+   "cllr": null,
+   "different_author": {
+    "inconclusive": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.03560873786407766,
+     "denominator": 316,
+     "numerator": 4,
+     "value": 0.012658227848101266
+    },
+    "inconsistent": {
+     "ci_lower": 0.9643912621359223,
+     "ci_upper": 1.0,
+     "denominator": 316,
+     "numerator": 312,
+     "value": 0.9873417721518988
+    },
+    "n_authors": 274,
+    "n_pairs": 316,
+    "supports": {
+     "ci_lower": 0.0,
+     "ci_upper": 0.013372841999716334,
+     "denominator": 316,
+     "numerator": 0,
+     "value": 0.0
+    }
+   },
+   "eliminations_validated": false,
+   "n_scored_pairs_for_cllr": 316,
+   "register": "forum/irc/email/sms",
+   "same_author": null,
+   "source": "new R7 cross-register pairs from evaluation-half sides (different authors only)",
+   "status": "insufficient authors",
+   "supports_validated": true
+  }
+ ],
+ "gate_threshold": 0.7,
+ "known_messages": 10,
+ "plan": "docs/notes/R7-plan.md",
+ "profile": "profile-luar-1668bbdc.pkl",
+ "questioned_messages": 10,
+ "seed": 7
+}

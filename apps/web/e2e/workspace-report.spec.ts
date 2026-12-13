@@ -254,3 +254,159 @@ test("workspace report: files read directly have no field rows", async ({ page }
   await expect(record.locator("dt:has-text('Model profile')")).toBeVisible();
   await expect(record.getByText("fields used")).toHaveCount(0);
 });
+
+const cvWithSplit = {
+  writing_register: "email",
+  calibration_population: "synthetic email population",
+  validated_run: "run-synthetic",
+  condition_known_messages: 25,
+  condition_questioned_messages: 25,
+  case_known_messages: 30,
+  case_questioned_messages: 25,
+  same_author: outcome(18),
+  different_author: outcome(18),
+  cllr: 0.36,
+  cllr_min: 0.1,
+  cllr_cal: 0.26,
+  note: "Synthetic note.",
+};
+const bounds = (lower: number, upper: number) => ({
+  method: "elub",
+  lower,
+  upper,
+  source_run: "run-synthetic-val",
+  condition_known_messages: 25,
+  condition_questioned_messages: 25,
+  n_same_pairs: 40,
+  n_diff_pairs: 60,
+  n_authors: 23,
+});
+const side = (n_authors: number) => ({
+  n_authors,
+  n_pairs: 20,
+  supports: rate(0, 20),
+  inconclusive: rate(20, 20),
+  inconsistent: rate(0, 20),
+});
+
+test("workspace report: an unvalidated kind of writing keeps its LR and bound but decides nothing", async ({ page }) => {
+  await stubJob(page, "job-nv", "INCONCLUSIVE", {
+    decision: "INCONCLUSIVE",
+    abstention_reason: "not_validated_register",
+    calibrated_score: null,
+    log10_likelihood_ratio: 1.6,
+    calibration_population: "synthetic email population",
+    limitations: [
+      "Not validated for this condition: email writing cannot be validated with the data available: synthetic reason.",
+    ],
+    case_validation: cvWithSplit,
+    log10_lr_bounds: bounds(-1.47, 1.14),
+    mismatch_conditions: [
+      {
+        axis: "register",
+        cell: "this kind of writing",
+        writing_register: "email",
+        source_analysis: "artifacts/analyses/synthetic-r7",
+        status: "not_validated",
+        reasons: ["too_few_validation_authors", "support_threshold_above_lr_bound"],
+        same_author: side(18),
+        different_author: side(18),
+      },
+      {
+        axis: "time_gap",
+        cell: "more than 18 months",
+        writing_register: "email",
+        source_analysis: "artifacts/analyses/synthetic-r7",
+        status: "no_data",
+      },
+    ],
+  });
+  await page.goto("/report/job-nv?known=E7&questioned=E8");
+
+  await expect(page.getByTestId("ws-decision")).toContainText("Inconclusive: no decision is made");
+  await expect(page.getByTestId("ws-reasons")).toContainText("This kind of writing has not been validated");
+  await expect(page.getByTestId("ws-checks")).toContainText("Not validated for this condition: email writing");
+  // The LR is shown unchanged; its strength is stated at the bound (1.14: moderate, not 1.6's value).
+  const lr = page.getByTestId("ws-lr");
+  await expect(lr).toContainText("log10 likelihood ratio 1.60");
+  await expect(lr).toContainText("The findings provide moderate support for the proposition that the same person wrote both sides");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("log10 LR −1.47 to 1.14");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("outside that range");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("100 calibration pairs from 23 authors");
+  await expect(page.getByTestId("ws-scale-source")).toContainText(
+    "Verbal scale: ENFSI Guideline for Evaluative Reporting in Forensic Science (2015).",
+  );
+  await expect(page.getByTestId("ws-cllr")).toContainText(
+    "Cllr 0.36 bits (0 is perfect, 1 tells you nothing): 0.10 from discrimination (Cllr_min), 0.26 from calibration (Cllr_cal).",
+  );
+  const conds = page.getByTestId("ws-conditions");
+  await expect(conds).toContainText(
+    "Not validated for this condition: kind of writing (email) (too few validation authors; its SUPPORTS threshold is above what the data support)",
+  );
+  await expect(conds).toContainText("Not validated for this condition: time gap: more than 18 months (no data)");
+  await expect(conds).toContainText("No validation pairs exist for this condition.");
+  const same = conds.getByRole("row", { name: /Same writer/ });
+  await expect(same.getByRole("cell").first()).toHaveText("18");
+  await expect(same).toContainText("0% (0 of 20; 10–90%)");
+});
+
+test("workspace report: ENFSI verbal labels, inside the bound and at the scale's ends", async ({ page }) => {
+  const report = (lr: number, b: unknown, reason: string | null = null) => ({
+    decision: reason ? "INCONCLUSIVE" : "SUPPORTS",
+    abstention_reason: reason,
+    calibrated_score: null,
+    log10_likelihood_ratio: lr,
+    calibration_population: "synthetic forum population",
+    limitations: [],
+    case_validation: null,
+    log10_lr_bounds: b,
+  });
+  await stubJob(page, "job-in", "COMPLETED", report(0.85, bounds(-2, 2)));
+  await page.goto("/report/job-in");
+  await expect(page.getByTestId("ws-lr")).toContainText("The findings provide weak support");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("This value is inside it.");
+
+  await page.unrouteAll();
+  await stubJob(page, "job-none", "INCONCLUSIVE", report(0.2, bounds(-2, 2), "evidence_between_thresholds"));
+  await page.goto("/report/job-none");
+  await expect(page.getByTestId("ws-lr")).toContainText("The findings do not support one proposition over the other.");
+
+  await page.unrouteAll();
+  await stubJob(page, "job-ext", "COMPLETED", report(6.4, null));
+  await page.goto("/report/job-ext");
+  await expect(page.getByTestId("ws-lr")).toContainText("The findings provide extremely strong support");
+  await expect(page.getByTestId("ws-lr-bound")).toContainText("unavailable for this report");
+});
+
+test("workspace report: a long time gap and non-English input explain themselves", async ({ page }) => {
+  await stubJob(page, "job-gap", "INCONCLUSIVE", {
+    decision: "INCONCLUSIVE",
+    abstention_reason: "time_gap_not_validated",
+    calibrated_score: null,
+    log10_likelihood_ratio: -1.9,
+    calibration_population: "synthetic IRC population",
+    limitations: ["Time gap: the known and questioned writing are 24 months apart (synthetic)."],
+    case_validation: null,
+    log10_lr_bounds: bounds(-2.05, 1.72),
+  });
+  await page.goto("/report/job-gap");
+  await expect(page.getByTestId("ws-reasons")).toContainText("more than 18 months apart");
+  await expect(page.getByTestId("ws-checks")).toContainText("Time gap: the known and questioned writing are 24 months apart");
+  await expect(page.getByTestId("ws-lr")).toContainText(
+    "The findings provide moderate support for the proposition that a different person from synthetic IRC population wrote the questioned side",
+  );
+
+  await page.unrouteAll();
+  await stubJob(page, "job-lang", "INCONCLUSIVE", {
+    ...INCONCLUSIVE,
+    abstention_reason: "language_not_validated",
+    mismatch_conditions: [
+      { axis: "language", cell: "writing not in English", writing_register: "any", source_analysis: "s", status: "no_data" },
+    ],
+  });
+  await page.goto("/report/job-lang");
+  await expect(page.getByTestId("ws-reasons")).toContainText("The writing is not in English.");
+  await expect(page.getByTestId("ws-conditions")).toContainText(
+    "Not validated for this condition: language: writing not in English (no data)",
+  );
+});

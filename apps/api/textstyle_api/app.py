@@ -27,6 +27,8 @@ from .body_limit import BodySizeLimitMiddleware
 from .cases import CaseStore, cases_router
 from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
+from .explain_messages import explain_messages_router
+from .lambdag_view import grammar_router
 from .log_redaction import SafeStr, install_log_redaction
 from .removed_sample import removed_sample_router
 from .request_id import RequestIdMiddleware, current_request_id
@@ -139,6 +141,8 @@ def create_app(
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
     app.include_router(research_router)
+    app.include_router(explain_messages_router)
+    app.include_router(grammar_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(AccessLogMiddleware)

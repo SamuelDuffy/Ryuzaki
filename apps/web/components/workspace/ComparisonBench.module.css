@@ -160,3 +160,5 @@
 .habits { max-width: 640px; }
 .caseBar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px max(4vw, 16px); background: var(--surface); border-bottom: 1px solid var(--rule); font-size: 14px; }
 .caseBar a { color: var(--blue); font-weight: 600; }
+.cardActions { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.fileFoot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

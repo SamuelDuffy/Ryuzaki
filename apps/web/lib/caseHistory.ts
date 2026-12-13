@@ -158,6 +158,7 @@ export function describeEvent(e: CaseEvent): string {
       const where = e.file_id ? ` in ${e.file_id}` : "";
       const n = e.n_shown ?? 0;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
+      if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
     }

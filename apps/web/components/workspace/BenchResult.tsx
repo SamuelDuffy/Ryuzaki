@@ -4,7 +4,8 @@
 // are (from validation on other people, never from this case), and the readable habits.
 import Link from "next/link";
 import type { ReportResponse } from "@/lib/api/types";
-import { REASON_TEXT, STRENGTH_BANDS, lrSentence, strength } from "./WorkspaceReport";
+import { CELL_AXIS, CELL_SHORTFALL, STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "@/lib/semantics";
+import { REASON_TEXT, lrSentence, strength } from "./WorkspaceReport";
 import b from "./ComparisonBench.module.css";
 
 type Rep = ReportResponse["report"];
@@ -51,7 +52,7 @@ function EvidenceScale({ lr }: { lr: number }) {
         role="img"
         aria-label={`Likelihood ratio about ${times} to 1 ${lr >= 0 ? "for the same writer" : "for different writers"}`}
       >
-        {[-4, -3, -2, -1, 1, 2, 3, 4].map((t) => (
+        {[-4, -3, -2, -1, -Math.log10(2), Math.log10(2), 1, 2, 3, 4].map((t) => (
           <span key={t} className={b.tick} style={{ left: pos(t) }} />
         ))}
         <span className={b.mid} style={{ left: pos(0) }} />
@@ -65,8 +66,8 @@ function EvidenceScale({ lr }: { lr: number }) {
         <span>Favours the same writer</span>
       </div>
       <p className={b.figNote}>
-        Ticks mark the strength bands ({STRENGTH_BANDS.join(", ")}) on each side; the scale is a log scale, so each tick
-        is ten times the last.
+        Ticks mark the strength bands ({STRENGTH_BANDS.join(", ")}) on each side, from {VERBAL_SCALE_SOURCE}; below 2
+        to 1 there is no support either way. Log scale.
       </p>
     </figure>
   );
@@ -203,6 +204,68 @@ function Reliability({ cv, decision }: { cv: Validation; decision: Rep["decision
   );
 }
 
+type Cell = NonNullable<Rep["mismatch_conditions"]>[number];
+
+/** One line per condition the case falls in that validation did not cover (R7). */
+function NotValidated({ cells }: { cells: Cell[] }) {
+  const open = cells.filter((c) => c.status !== "validated");
+  if (!open.length) return null;
+  return (
+    <ul className={b.small} data-testid="bench-conditions">
+      {open.map((c) => {
+        const what = c.axis === "register" ? CELL_AXIS.register : `${CELL_AXIS[c.axis] ?? c.axis} ${c.cell}`;
+        const why = c.status === "no_data" ? "no data" : c.reasons.map((x) => CELL_SHORTFALL[x] ?? x).join("; ");
+        return (
+          <li key={`${c.axis}-${c.cell}`}>
+            Not validated for this condition: {what} ({why}).
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+const fmt = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
+
+/** This case: evidence scale, strength (ENFSI; at the bound when the LR is beyond the range the
+ * validation data support), that range, and the sizes compared. */
+function ThisCase({ rep }: { rep: Rep }) {
+  const cv = rep.case_validation;
+  const lr = rep.log10_likelihood_ratio;
+  const bounds = rep.log10_lr_bounds ?? null;
+  const outside = lr != null && bounds != null && (lr > bounds.upper || lr < bounds.lower);
+  return (
+    <div className={b.thisCase}>
+      {lr != null && <EvidenceScale lr={lr} />}
+      <dl className={b.caseFacts}>
+        {lr != null && (
+          <>
+            <div>
+              <dt>Strength</dt>
+              <dd>{strength(lr, bounds)}</dd>
+            </div>
+            <div>
+              <dt>Supported range</dt>
+              <dd data-testid="bench-bound">
+                {bounds ? `log10 LR ${fmt(bounds.lower)} to ${fmt(bounds.upper)}` : "unavailable"}
+                {outside ? " (strength stated at the bound)" : ""}
+              </dd>
+            </div>
+          </>
+        )}
+        {cv && (
+          <div>
+            <dt>Messages compared</dt>
+            <dd>
+              {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 /** A finished comparison. `others`: earlier results this session for the same questioned side. */
 export function BenchResult({
   job,
@@ -225,26 +288,9 @@ export function BenchResult({
         <span className={`${b.verdict} ${b[`v${rep.decision}`]}`}>{VERDICT[rep.decision]}</span>
         <p className={b.lead}>{lead(rep, q, k)}</p>
       </div>
-      <div className={b.thisCase}>
-        {lr != null && <EvidenceScale lr={lr} />}
-        <dl className={b.caseFacts}>
-          {lr != null && (
-            <div>
-              <dt>Strength</dt>
-              <dd>{strength(lr)}</dd>
-            </div>
-          )}
-          {cv && (
-            <div>
-              <dt>Messages compared</dt>
-              <dd>
-                {cv.case_known_messages} known, {cv.case_questioned_messages} questioned
-              </dd>
-            </div>
-          )}
-        </dl>
-      </div>
+      <ThisCase rep={rep} />
       {lr != null && <p className={b.small}>{lrSentence(lr)}</p>}
+      <NotValidated cells={rep.mismatch_conditions ?? []} />
       {cv && <Reliability cv={cv} decision={rep.decision} />}
       <Habits rep={rep} q={q} k={k} />
       {cv && (

@@ -17,6 +17,9 @@ const REASON: Record<string, string> = {
   no_validated_decision_policy: "mock model",
   no_score: "no score",
   evidence_between_thresholds: "between the thresholds",
+  not_validated_register: "not validated for this writing",
+  time_gap_not_validated: "time gap over 18 months",
+  language_not_validated: "not English",
 };
 
 /** A log10 likelihood ratio as "N : 1" plus the side it favours. */

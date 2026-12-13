@@ -73,6 +73,29 @@
 .lr { display: flex; flex-direction: column; gap: 8px; }
 .lrLead { font-size: 18px; font-weight: 600; line-height: 1.4; }
 .factPair { display: contents; }
+/* The range the validation data support (ELUB): a quiet panel, no edge colour. */
+.bound {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.boundLabel {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.boundNote { color: var(--muted); }
+.scaleSource { font-size: 13px; color: var(--muted); }
+
+/* Validation cells the case falls in (R7, schema 1.4) */
+.cells { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.cellItem { display: flex; flex-direction: column; gap: 6px; }
+.cellTitle { font-size: 14px; font-weight: 600; }
 
 /* Tables */
 .tableWrap { overflow-x: auto; }

@@ -35,8 +35,13 @@ RUN_FILES: tuple[str, ...] = (
     "fusion.json",
     "eval_population.json",
     "timings.json",
+    # Summaries written by a study's own script (X23-X26 report.json, the cross-compare check's
+    # results.json): metrics, counts, hashes and protocol wording; committed, no message text.
+    "report.json",
+    "results.json",
 )
-ANALYSIS_FILES: tuple[str, ...] = ("report.json",)
+# Analyses name their summary report.json, or results.json / matrix.json (numbers only, committed).
+ANALYSIS_FILES: tuple[str, ...] = ("report.json", "results.json", "matrix.json")
 COMPARISON_FILES: tuple[str, ...] = ("comparison.json",)
 
 Kind = Literal["runs", "analyses", "comparisons"]

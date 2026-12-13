@@ -1748,6 +1748,98 @@
         }
       }
     },
+    "/v1/account-messages": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Messages for the reader, a page at a time: one account or the whole file (never kept)",
+        "description": "The same text guarantees as /v1/account-sample: shown to the caller only, never logged\nor kept, and a saved case's file is recorded as viewed before any text is returned.",
+        "operationId": "account_messages_v1_account_messages_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_account_messages_v1_account_messages_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountMessagesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/removed-sample": {
       "post": {
         "tags": [
@@ -2295,10 +2387,235 @@
           }
         }
       }
+    },
+    "/v1/explain/messages": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "How much each scored message moves one comparison's likelihood ratio (no text)",
+        "description": "Inputs of POST /v1/comparisons for one unpooled pair. Message text is never returned,\nlogged or kept; only reader positions and numbers.",
+        "operationId": "explain_messages_v1_explain_messages_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_explain_messages_v1_explain_messages_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageExplanation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/explain/grammar": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Grammar view (technical email only): LambdaG token table for one pair, never kept",
+        "operationId": "grammar_view_v1_explain_grammar_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_grammar_view_v1_explain_grammar_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrammarViewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccountMessagesResponse": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          },
+          "n_matching": {
+            "type": "integer",
+            "title": "N Matching"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ReaderMessage"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "n_matching",
+          "offset",
+          "messages"
+        ],
+        "title": "AccountMessagesResponse"
+      },
       "AccountSampleResponse": {
         "properties": {
           "n_messages": {
@@ -2431,6 +2748,114 @@
           "phrasing"
         ],
         "title": "AlternativesPhrasingResponse"
+      },
+      "Body_account_messages_v1_account_messages_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "speaker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaker",
+            "description": "One account; omit for the whole file."
+          },
+          "offset": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 50
+          },
+          "start_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start At",
+            "description": "Start at the first matching message whose `index` is at least this (instead of `offset`): keeps the reader's place when it switches view."
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query",
+            "description": "Only messages containing this text (case-insensitive). Never logged."
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping",
+            "description": "Field mapping (see /v1/parse-preview)."
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case the file belongs to: the viewing is then recorded in the case history (file, hashed account, how many shown; never the text)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The file's exhibit id in that case."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_account_messages_v1_account_messages_post"
       },
       "Body_account_sample_v1_account_sample_post": {
         "properties": {
@@ -2827,6 +3252,129 @@
         ],
         "title": "Body_create_comparison_v1_comparisons_post"
       },
+      "Body_explain_messages_v1_explain_messages_post": {
+        "properties": {
+          "file_a": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File A"
+          },
+          "file_b": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File B"
+          },
+          "speaker_a": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker A"
+          },
+          "speaker_b": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker B"
+          },
+          "model_profile": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Model Profile",
+            "default": "luar"
+          },
+          "writing_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "email_technical",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Register",
+            "description": "As for POST /v1/comparisons."
+          },
+          "mapping_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping A"
+          },
+          "mapping_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping B"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case both files belong to: the viewing is recorded in its history for each file (hashed account, how many messages; never text or positions)."
+          },
+          "known_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known File Id"
+          },
+          "questioned_file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questioned File Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_a",
+          "file_b",
+          "speaker_a",
+          "speaker_b"
+        ],
+        "title": "Body_explain_messages_v1_explain_messages_post"
+      },
       "Body_get_file_structure_v1_file_structure_post": {
         "properties": {
           "file": {
@@ -2840,6 +3388,108 @@
           "file"
         ],
         "title": "Body_get_file_structure_v1_file_structure_post"
+      },
+      "Body_grammar_view_v1_explain_grammar_post": {
+        "properties": {
+          "file_a": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File A",
+            "description": "File holding the KNOWN account."
+          },
+          "file_b": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File B",
+            "description": "File holding the QUESTIONED account."
+          },
+          "speaker_a": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker A"
+          },
+          "speaker_b": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker B"
+          },
+          "writing_register": {
+            "type": "string",
+            "enum": [
+              "sms",
+              "email",
+              "email_technical",
+              "forum",
+              "irc",
+              "essay",
+              "wiki_article",
+              "wiki_talk"
+            ],
+            "title": "Writing Register",
+            "description": "Must be 'email_technical': the only register this view is validated on."
+          },
+          "mapping_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping A"
+          },
+          "mapping_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping B"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id",
+            "description": "Saved case: the viewing of the questioned file is then recorded (file, hashed account, sentences shown; never the text)."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The QUESTIONED file's exhibit id."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_a",
+          "file_b",
+          "speaker_a",
+          "speaker_b",
+          "writing_register"
+        ],
+        "title": "Body_grammar_view_v1_explain_grammar_post"
       },
       "Body_mapping_proposal_v1_mapping_proposal_post": {
         "properties": {
@@ -3349,7 +3999,9 @@
                 "type": "string",
                 "enum": [
                   "removed_text",
-                  "account_messages"
+                  "account_messages",
+                  "chat_messages",
+                  "message_contributions"
                 ]
               },
               {
@@ -4034,6 +4686,29 @@
             ],
             "title": "Cllr"
           },
+          "cllr_min": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cllr Min"
+          },
+          "cllr_cal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cllr Cal"
+          },
           "note": {
             "type": "string",
             "title": "Note"
@@ -4061,7 +4736,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.3"
+            "default": "1.4"
           },
           "decision": {
             "type": "string",
@@ -4164,6 +4839,48 @@
                 "type": "null"
               }
             ]
+          },
+          "log10_lr_bounds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LrBounds"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mismatch_conditions": {
+            "anyOf": [
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ValidatedCell"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NotValidatedCell"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NoDataCell"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "status",
+                    "mapping": {
+                      "no_data": "#/components/schemas/NoDataCell",
+                      "not_validated": "#/components/schemas/NotValidatedCell",
+                      "validated": "#/components/schemas/ValidatedCell"
+                    }
+                  }
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mismatch Conditions"
           }
         },
         "additionalProperties": false,
@@ -4612,6 +5329,40 @@
           "n_candidate"
         ],
         "title": "CrossPair"
+      },
+      "DecisionRates": {
+        "properties": {
+          "n_authors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Authors"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "supports": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconclusive": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "inconsistent": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_authors",
+          "n_pairs",
+          "supports",
+          "inconclusive",
+          "inconsistent"
+        ],
+        "title": "DecisionRates",
+        "description": "Decision rates for one kind of validation pair in a mismatch cell (R7)."
       },
       "DescribeRequest": {
         "properties": {
@@ -5148,6 +5899,202 @@
         ],
         "title": "FileStructureResponse"
       },
+      "GrammarReference": {
+        "properties": {
+          "population": {
+            "type": "string",
+            "title": "Population"
+          },
+          "n_authors": {
+            "type": "integer",
+            "title": "N Authors"
+          },
+          "n_sentences": {
+            "type": "integer",
+            "title": "N Sentences"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "replications": {
+            "type": "integer",
+            "title": "Replications"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "population",
+          "n_authors",
+          "n_sentences",
+          "sha256",
+          "replications",
+          "order"
+        ],
+        "title": "GrammarReference"
+      },
+      "GrammarSentence": {
+        "properties": {
+          "message": {
+            "type": "integer",
+            "title": "Message"
+          },
+          "lambdag": {
+            "type": "number",
+            "title": "Lambdag"
+          },
+          "tokens": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarToken"
+            },
+            "type": "array",
+            "title": "Tokens"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message",
+          "lambdag",
+          "tokens"
+        ],
+        "title": "GrammarSentence"
+      },
+      "GrammarToken": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "word",
+              "placeholder",
+              "punctuation",
+              "end"
+            ],
+            "title": "Kind"
+          },
+          "lambdag": {
+            "type": "number",
+            "title": "Lambdag"
+          },
+          "contribution_pct": {
+            "type": "number",
+            "title": "Contribution Pct"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "kind",
+          "lambdag",
+          "contribution_pct"
+        ],
+        "title": "GrammarToken"
+      },
+      "GrammarViewResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "inconclusive"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_few_known_messages",
+                  "no_questioned_text",
+                  "reference_too_small"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "writing_register": {
+            "type": "string",
+            "const": "email_technical",
+            "title": "Writing Register"
+          },
+          "score_semantics": {
+            "type": "string",
+            "title": "Score Semantics"
+          },
+          "lambdag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lambdag"
+          },
+          "n_known_messages": {
+            "type": "integer",
+            "title": "N Known Messages"
+          },
+          "n_known_used": {
+            "type": "integer",
+            "title": "N Known Used"
+          },
+          "n_questioned_messages": {
+            "type": "integer",
+            "title": "N Questioned Messages"
+          },
+          "n_questioned_used": {
+            "type": "integer",
+            "title": "N Questioned Used"
+          },
+          "n_questioned_tokens": {
+            "type": "integer",
+            "title": "N Questioned Tokens"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/GrammarReference"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarSentence"
+            },
+            "type": "array",
+            "title": "Sentences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "writing_register",
+          "score_semantics",
+          "lambdag",
+          "n_known_messages",
+          "n_known_used",
+          "n_questioned_messages",
+          "n_questioned_used",
+          "n_questioned_tokens",
+          "reference",
+          "sentences"
+        ],
+        "title": "GrammarViewResponse"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -5298,6 +6245,82 @@
         "title": "JobStatusResponse",
         "description": "Outline 12.3."
       },
+      "LrBounds": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "const": "elub",
+            "title": "Method",
+            "default": "elub"
+          },
+          "lower": {
+            "type": "number",
+            "maximum": 0.0,
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Upper"
+          },
+          "source_run": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Run"
+          },
+          "condition_known_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Known Messages"
+          },
+          "condition_questioned_messages": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition Questioned Messages"
+          },
+          "n_same_pairs": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Same Pairs"
+          },
+          "n_diff_pairs": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Diff Pairs"
+          },
+          "n_authors": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Authors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lower",
+          "upper",
+          "source_run",
+          "n_same_pairs",
+          "n_diff_pairs",
+          "n_authors"
+        ],
+        "title": "LrBounds",
+        "description": "The log10 LR range the validation data empirically support (ELUB). Reported next to the\nLR, never applied to it: an LR outside the range rests on extrapolation by the calibration.\nMeasured on the calibration half of `source_run` for the stated condition."
+      },
       "MappingProposalResponse": {
         "properties": {
           "source": {
@@ -5406,6 +6429,158 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
+      "MessageContribution": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "contribution"
+        ],
+        "title": "MessageContribution"
+      },
+      "MessageExplanation": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "method": {
+            "type": "string",
+            "const": "leave_one_out_luar_v1",
+            "title": "Method",
+            "default": "leave_one_out_luar_v1"
+          },
+          "units": {
+            "type": "string",
+            "const": "log10_lr_at_case_sizes",
+            "title": "Units",
+            "default": "log10_lr_at_case_sizes"
+          },
+          "calibration_population": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calibration Population"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SUPPORTS",
+              "INCONSISTENT",
+              "INCONCLUSIVE"
+            ],
+            "title": "Decision"
+          },
+          "log10_likelihood_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Log10 Likelihood Ratio"
+          },
+          "support_threshold_log10_lr": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Support Threshold Log10 Lr"
+          },
+          "known": {
+            "items": {
+              "$ref": "#/components/schemas/MessageContribution"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "questioned": {
+            "items": {
+              "$ref": "#/components/schemas/MessageContribution"
+            },
+            "type": "array",
+            "title": "Questioned"
+          },
+          "top3_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top3 Share"
+          },
+          "rests_on_two": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rests On Two"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "calibration_population",
+          "decision",
+          "log10_likelihood_ratio",
+          "support_threshold_log10_lr",
+          "known",
+          "questioned",
+          "top3_share",
+          "rests_on_two",
+          "note"
+        ],
+        "title": "MessageExplanation"
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -5478,6 +6653,131 @@
           "models"
         ],
         "title": "ModelsResponse"
+      },
+      "NoDataCell": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "register",
+              "time_gap",
+              "short_questioned",
+              "language"
+            ],
+            "title": "Axis"
+          },
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell"
+          },
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "source_analysis": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Analysis"
+          },
+          "status": {
+            "type": "string",
+            "const": "no_data",
+            "title": "Status",
+            "default": "no_data"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "cell",
+          "writing_register",
+          "source_analysis"
+        ],
+        "title": "NoDataCell",
+        "description": "No validation pairs exist for this condition."
+      },
+      "NotValidatedCell": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "register",
+              "time_gap",
+              "short_questioned",
+              "language"
+            ],
+            "title": "Axis"
+          },
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell"
+          },
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "source_analysis": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Analysis"
+          },
+          "status": {
+            "type": "string",
+            "const": "not_validated",
+            "title": "Status",
+            "default": "not_validated"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_few_validation_authors",
+                "error_rate_above_ceiling",
+                "support_threshold_above_lr_bound"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reasons"
+          },
+          "same_author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "different_author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "cell",
+          "writing_register",
+          "source_analysis",
+          "reasons",
+          "same_author",
+          "different_author"
+        ],
+        "title": "NotValidatedCell"
       },
       "OutcomeRates": {
         "properties": {
@@ -6090,6 +7390,53 @@
           "sufficient"
         ],
         "title": "QualityReport"
+      },
+      "ReaderMessage": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "speaker": {
+            "type": "string",
+            "title": "Speaker"
+          },
+          "account_position": {
+            "type": "integer",
+            "title": "Account Position"
+          },
+          "timestamp_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Utc"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "speaker",
+          "account_position",
+          "timestamp_utc",
+          "text",
+          "truncated"
+        ],
+        "title": "ReaderMessage"
       },
       "RegisterRules": {
         "properties": {
@@ -7294,6 +8641,72 @@
         ],
         "title": "StyleFeatures",
         "description": "Readable features confirmed on held-out validation authors for this genre."
+      },
+      "ValidatedCell": {
+        "properties": {
+          "axis": {
+            "type": "string",
+            "enum": [
+              "register",
+              "time_gap",
+              "short_questioned",
+              "language"
+            ],
+            "title": "Axis"
+          },
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Cell"
+          },
+          "writing_register": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Writing Register"
+          },
+          "source_analysis": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Source Analysis"
+          },
+          "status": {
+            "type": "string",
+            "const": "validated",
+            "title": "Status",
+            "default": "validated"
+          },
+          "same_author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "different_author": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRates"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "axis",
+          "cell",
+          "writing_register",
+          "source_analysis",
+          "same_author",
+          "different_author"
+        ],
+        "title": "ValidatedCell"
       },
       "ValidatedRate": {
         "properties": {

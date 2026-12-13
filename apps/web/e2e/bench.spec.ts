@@ -12,7 +12,12 @@ const outcome = (s: number, n: number, x: number) => ({
   n_authors: 50, n_pairs: 60, supports: rate(s), inconclusive: rate(n), inconsistent: rate(x), misleading_lr: rate(0),
 });
 
-async function mockApi(page: Page, sent: string[], decision: "SUPPORTS" | "INCONCLUSIVE" = "SUPPORTS") {
+async function mockApi(
+  page: Page,
+  sent: string[],
+  decision: "SUPPORTS" | "INCONCLUSIVE" = "SUPPORTS",
+  extra: Record<string, unknown> = {},
+) {
   await page.route("**/v1/**", async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
@@ -49,6 +54,7 @@ async function mockApi(page: Page, sent: string[], decision: "SUPPORTS" | "INCON
             writing_register: "forum", source_analysis: "s", note: "",
             features: [{ name: "f1", label: "ends messages with no punctuation", units: "fraction", value_known: 0.9, value_questioned: 0.8, percentile_known: 98, percentile_questioned: 96, difference: "similar", shared_unusual: true, validated_auc: 0.68, validated_auc_ci_lower: null, validated_auc_ci_upper: null, validated_n_authors: 50 }],
           },
+          ...extra,
         },
       });
     return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
@@ -136,4 +142,27 @@ test("bench: an unreadable file says so in the pool and offers no accounts", asy
   await page.locator('input[type="file"]').setInputFiles({ name: "broken.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
   await expect(page.getByText("Couldn’t read this file. Is the Ryuzaki service running?")).toBeVisible();
   await expect(page.getByText("Add files to the evidence pool below, then pick an account here.").first()).toBeVisible();
+});
+
+test("bench: strength is stated at the supported bound, and an unvalidated condition says so", async ({ page }) => {
+  // LR 2.8 (moderately strong on its own) is beyond the synthetic supported range [-1.5, 1.2].
+  await mockApi(page, [], "SUPPORTS", {
+    log10_lr_bounds: {
+      method: "elub", lower: -1.5, upper: 1.2, source_run: "r", condition_known_messages: 25,
+      condition_questioned_messages: 25, n_same_pairs: 40, n_diff_pairs: 60, n_authors: 30,
+    },
+    mismatch_conditions: [
+      { axis: "time_gap", cell: "1 to 6 months", writing_register: "forum", source_analysis: "s", status: "no_data" },
+      { axis: "short_questioned", cell: "5 to 9 questioned messages", writing_register: "forum", source_analysis: "s",
+        status: "validated", same_author: null, different_author: null },
+    ],
+  });
+  await page.goto("/");
+  await pickPair(page);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByTestId("bench-bound")).toHaveText("log10 LR −1.50 to 1.20 (strength stated at the bound)");
+  await expect(page.locator("dt:has-text('Strength') + dd")).toHaveText("moderate");
+  const conds = page.getByTestId("bench-conditions");
+  await expect(conds).toHaveText("Not validated for this condition: time gap 1 to 6 months (no data).");
+  await expect(page.getByText("ENFSI Guideline for Evaluative Reporting in Forensic Science (2015)", { exact: false })).toBeVisible();
 });

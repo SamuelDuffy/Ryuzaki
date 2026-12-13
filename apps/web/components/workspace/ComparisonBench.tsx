@@ -11,6 +11,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import type { ReportResponse } from "@/lib/api/types";
 import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
 import { BenchResult } from "./BenchResult";
+import { useReader, type OpenRequest } from "@/components/reader/Reader";
 import s from "./workspace.module.css";
 import b from "./ComparisonBench.module.css";
 
@@ -104,11 +105,17 @@ function Token({ text, tone, empty }: { text: string; tone: string | undefined; 
   return text ? <span className={`${b.token} ${tone}`}>{text}</span> : <span className={b.slot}>{empty}</span>;
 }
 
-type SideProps = { pool: PoolFile[]; used: Set<string>; nick: string; onNick: (v: string) => void };
+type SideProps = {
+  pool: PoolFile[];
+  used: Set<string>;
+  nick: string;
+  onNick: (v: string) => void;
+  onRead: (a: AccountRef) => void;
+};
 
 const fileOf = (pool: PoolFile[], ref: AccountRef) => pool.find((f) => f.id === ref.fileId);
 
-function QuestionedSide({ account, pool, used, nick, onNick, onPick }: SideProps & {
+function QuestionedSide({ account, pool, used, nick, onNick, onRead, onPick }: SideProps & {
   account: AccountRef | null;
   onPick: (p: AccountRef | null) => void;
 }) {
@@ -121,7 +128,13 @@ function QuestionedSide({ account, pool, used, nick, onNick, onPick }: SideProps
       {account ? (
         <>
           <ul className={b.cards}>
-            <AccountCard account={account} file={fileOf(pool, account)} tone="q" onRemove={() => onPick(null)} />
+            <AccountCard
+              account={account}
+              file={fileOf(pool, account)}
+              tone="q"
+              onRead={() => onRead(account)}
+              onRemove={() => onPick(null)}
+            />
           </ul>
           <Nickname value={nick} onChange={onNick} placeholder="optional, e.g. Anon" />
         </>
@@ -132,7 +145,7 @@ function QuestionedSide({ account, pool, used, nick, onNick, onPick }: SideProps
   );
 }
 
-function KnownSide({ accounts, pool, used, nick, onNick, onChange }: SideProps & {
+function KnownSide({ accounts, pool, used, nick, onNick, onRead, onChange }: SideProps & {
   accounts: AccountRef[];
   onChange: (a: AccountRef[]) => void;
 }) {
@@ -152,6 +165,7 @@ function KnownSide({ accounts, pool, used, nick, onNick, onChange }: SideProps &
               account={k}
               file={fileOf(pool, k)}
               tone="k"
+              onRead={() => onRead(k)}
               onRemove={() => onChange(accounts.filter((x) => refKey(x) !== refKey(k)))}
             />
           ))}
@@ -190,6 +204,19 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
   const [result, setResult] = useState<Result | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const { caseName, next } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+  const reader = useReader();
+  /** Open the chosen sides in the reader (questioned first), with `focus` in front. */
+  const read = (focus: AccountRef) => {
+    const sides = [
+      ...(questioned ? [{ ref: questioned, role: "questioned" as const }] : []),
+      ...known.map((ref) => ({ ref, role: "known" as const })),
+    ];
+    const reqs = sides.flatMap(({ ref, role }): OpenRequest[] => {
+      const file = fileOf(pool, ref)?.file;
+      return file ? [{ file, fileId: ref.fileId, speaker: ref.speaker, role, caseId }] : [];
+    });
+    reader.open(reqs, Math.max(0, reqs.findIndex((q) => q.fileId === focus.fileId && q.speaker === focus.speaker)));
+  };
 
   const addFiles = async (files: File[]) => {
     const added = files.map((file): PoolFile => ({ id: `E${next.current++}`, file, state: "reading" }));
@@ -273,6 +300,7 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
             nick={nick.questioned}
             onNick={(v) => setNick({ ...nick, questioned: v })}
             onPick={setQuestioned}
+            onRead={read}
           />
           <KnownSide
             accounts={known}
@@ -281,6 +309,7 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
             nick={nick.known}
             onNick={(v) => setNick({ ...nick, known: v })}
             onChange={setKnown}
+            onRead={read}
           />
         </div>
 
@@ -310,7 +339,13 @@ export function ComparisonBench({ caseId = null, preset = null }: { caseId?: str
           </section>
         )}
 
-        <EvidencePool pool={pool} sides={sides} onAdd={(f) => void addFiles(f)} onDemo={caseId ? null : () => void loadDemo()} />
+        <EvidencePool
+          pool={pool}
+          sides={sides}
+          onAdd={(f) => void addFiles(f)}
+          onDemo={caseId ? null : () => void loadDemo()}
+          onRead={(f) => reader.open([{ file: f.file, fileId: f.id, speaker: null, caseId }])}
+        />
       </main>
     </div>
   );

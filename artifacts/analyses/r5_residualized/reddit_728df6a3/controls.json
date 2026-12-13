@@ -1,0 +1,355 @@
+{
+ "controls": {
+  "C_fuse_lr": {
+   "roc_auc_primary": {
+    "ci_lower": 0.9009988653172346,
+    "ci_upper": 0.9474388878950867,
+    "denominator": null,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9258353620440787,
+    "warnings": []
+   },
+   "tpr5_minus_luar_cos": {
+    "ci_lower": -0.05240968706381793,
+    "ci_upper": 0.12149342787962646,
+    "denominator": null,
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.055873925501432664,
+    "warnings": [
+     "inconclusive: CI for A - B includes 0"
+    ]
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.5099898013695304,
+    "ci_upper": 0.7224063196877986,
+    "denominator": 698.0,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": 447.0,
+    "result_status": "ok",
+    "value": 0.6404011461318052,
+    "warnings": [
+     "achieved_fpr=0.0488722 (fp=39, n_neg=798)"
+    ]
+   }
+  },
+  "C_luar_mlp": {
+   "roc_auc_primary": {
+    "ci_lower": 0.9554493850183642,
+    "ci_upper": 0.9812569440375771,
+    "denominator": null,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9699248120300751,
+    "warnings": []
+   },
+   "tpr5_minus_luar_cos": {
+    "ci_lower": 0.16366448593550922,
+    "ci_upper": 0.37834797555385785,
+    "denominator": null,
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.2808022922636103,
+    "warnings": []
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.7562873360854784,
+    "ci_upper": 0.9250118563685638,
+    "denominator": 698.0,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": 604.0,
+    "result_status": "ok",
+    "value": 0.8653295128939829,
+    "warnings": [
+     "achieved_fpr=0.0488722 (fp=39, n_neg=798)"
+    ]
+   }
+  },
+  "C_luar_ridge": {
+   "roc_auc_primary": {
+    "ci_lower": 0.9630476717717096,
+    "ci_upper": 0.9847766059298546,
+    "denominator": null,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9747344722838616,
+    "warnings": []
+   },
+   "tpr5_minus_luar_cos": {
+    "ci_lower": 0.17737077986894856,
+    "ci_upper": 0.39774171802773495,
+    "denominator": null,
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.2965616045845272,
+    "warnings": []
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.783324780058651,
+    "ci_upper": 0.9387471655328797,
+    "denominator": 698.0,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": 615.0,
+    "result_status": "ok",
+    "value": 0.8810888252148997,
+    "warnings": [
+     "achieved_fpr=0.0488722 (fp=39, n_neg=798)"
+    ]
+   }
+  },
+  "C_luar_size_lr": {
+   "roc_auc_primary": {
+    "ci_lower": 0.9553779580772364,
+    "ci_upper": 0.9832333333711962,
+    "denominator": null,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "roc_auc",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.9712407810356838,
+    "warnings": []
+   },
+   "tpr5_minus_luar_cos": {
+    "ci_lower": 0.16481709304220313,
+    "ci_upper": 0.35574483897605286,
+    "denominator": null,
+    "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": null,
+    "result_status": "ok",
+    "value": 0.2578796561604584,
+    "warnings": []
+   },
+   "tpr_at_fpr_0p05": {
+    "ci_lower": 0.7492538472369468,
+    "ci_upper": 0.9269707062600322,
+    "denominator": 698.0,
+    "estimation_method": "author-grouped vertex bootstrap; percentile 0.95; B=1000; valid=1000; seed=0",
+    "metric_id": "tpr_at_fpr_0p05",
+    "n_authors": 200,
+    "n_pairs": 1496,
+    "numerator": 588.0,
+    "result_status": "ok",
+    "value": 0.8424068767908309,
+    "warnings": [
+     "achieved_fpr=0.0488722 (fp=39, n_neg=798)"
+    ]
+   }
+  }
+ },
+ "residualized_minus_control": {
+  "S_I_cos_mlp-C_fuse_lr": {
+   "ci_lower": 0.16114727321485167,
+   "ci_upper": 0.373149982151719,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.2435530085959885,
+   "warnings": []
+  },
+  "S_I_cos_mlp-C_luar_mlp": {
+   "ci_lower": -0.03109835944062852,
+   "ci_upper": 0.0933014846002248,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.01862464183381085,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_cos_mlp-C_luar_ridge": {
+   "ci_lower": -0.04191898811073505,
+   "ci_upper": 0.07079926850258174,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.002865329512893977,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_cos_mlp-C_luar_size_lr": {
+   "ci_lower": -0.04341480083311636,
+   "ci_upper": 0.12646183764377356,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.04154727793696278,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_mlp-C_fuse_lr": {
+   "ci_lower": 0.13856384676775738,
+   "ci_upper": 0.34378551136363633,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.22206303724928367,
+   "warnings": []
+  },
+  "S_I_lr_mlp-C_luar_mlp": {
+   "ci_lower": -0.058435921717171664,
+   "ci_upper": 0.0854834791059281,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": -0.002865329512893977,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_mlp-C_luar_ridge": {
+   "ci_lower": -0.07714577259475211,
+   "ci_upper": 0.05669746677740862,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": -0.01862464183381085,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_mlp-C_luar_size_lr": {
+   "ci_lower": -0.06560246278962711,
+   "ci_upper": 0.10605271259087355,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.02005730659025795,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_ridge-C_fuse_lr": {
+   "ci_lower": 0.1485703781512605,
+   "ci_upper": 0.35899122807017547,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.22779369627507162,
+   "warnings": []
+  },
+  "S_I_lr_ridge-C_luar_mlp": {
+   "ci_lower": -0.04548673705897506,
+   "ci_upper": 0.09448485616243515,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.002865329512893977,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_ridge-C_luar_ridge": {
+   "ci_lower": -0.049140499983671336,
+   "ci_upper": 0.049751849424103343,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": -0.012893982808022897,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  },
+  "S_I_lr_ridge-C_luar_size_lr": {
+   "ci_lower": -0.056657223796033995,
+   "ci_upper": 0.11553478911616832,
+   "denominator": null,
+   "estimation_method": "paired author-grouped vertex bootstrap of A - B; percentile 0.95; B=1000; valid=1000; seed=0",
+   "metric_id": "tpr_at_fpr_0p05__diff_a_minus_b",
+   "n_authors": 200,
+   "n_pairs": 1496,
+   "numerator": null,
+   "result_status": "ok",
+   "value": 0.025787965616045905,
+   "warnings": [
+    "inconclusive: CI for A - B includes 0"
+   ]
+  }
+ },
+ "scores_parquet_sha256": "dd5cca871ceef0d58aad1e09311c2490931715ccbc922f089a5ced58a975438c"
+}

@@ -1,4 +1,5 @@
 import type {
+  AccountMessages,
   AccountSample,
   AlternativesPhrasingRequest,
   AlternativesPhrasingResponse,
@@ -33,6 +34,7 @@ import type {
   ReportResponse,
 } from "./types";
 import { mappingOf, setMapping } from "../fieldMapping";
+import type { components } from "./schema";
 
 /** `n` examples per reason (default 3); `speaker`: one account only; `spread`: examples spread
  *  evenly across the file instead of the first `n`. */
@@ -325,6 +327,28 @@ export const api = {
     return request("POST", "/v1/account-sample", form);
   },
 
+  /** Messages for the reader a page at a time: one account, or the whole file (`speaker` null).
+   *  `query` filters across the view; `startAt` (a message `index`) replaces `offset`. Display
+   *  only: never store or log the text. With `record`, the viewing is recorded in the case. */
+  accountMessages(
+    file: File,
+    speaker: string | null,
+    page: { offset: number; limit: number; query: string; startAt?: number },
+    record?: ViewRecord,
+  ): Promise<AccountMessages> {
+    const form = new FormData();
+    form.append("file", file);
+    if (speaker !== null) form.append("speaker", speaker);
+    form.append("offset", String(page.offset));
+    form.append("limit", String(page.limit));
+    if (page.startAt !== undefined) form.append("start_at", String(page.startAt));
+    if (page.query.trim()) form.append("query", page.query.trim());
+    appendRecord(form, record);
+    const m = mappingOf(file)?.mapping;
+    if (m) form.append("mapping", JSON.stringify(m));
+    return request("POST", "/v1/account-messages", form);
+  },
+
   removedSample(file: File, opts: RemovedSampleOptions = {}, record?: ViewRecord): Promise<RemovedSample> {
     const form = new FormData();
     form.append("file", file);
@@ -336,10 +360,64 @@ export const api = {
     if (m) form.append("mapping", JSON.stringify(m));
     return request("POST", "/v1/removed-sample", form);
   },
+
+  /** I3: how much each scored message moves one comparison's likelihood ratio (positions only,
+   *  never text). The same inputs as the comparison, unpooled. With `record` (a saved case), the
+   *  viewing is recorded for both files. */
+  explainMessages(
+    pair: { known: File; knownSpeaker: string; questioned: File; questionedSpeaker: string },
+    record?: { caseId: string; knownFileId: string; questionedFileId: string },
+    writingRegister?: string | null,
+  ): Promise<MessageExplanation> {
+    return api.defaultProfile().then((profile) => {
+      const form = new FormData();
+      form.append("model_profile", profile);
+      form.append("file_a", pair.known);
+      form.append("file_b", pair.questioned);
+      form.append("speaker_a", pair.knownSpeaker);
+      form.append("speaker_b", pair.questionedSpeaker);
+      if (writingRegister) form.append("writing_register", writingRegister);
+      const ma = mappingOf(pair.known)?.mapping;
+      const mb = mappingOf(pair.questioned)?.mapping;
+      if (ma) form.append("mapping_a", JSON.stringify(ma));
+      if (mb) form.append("mapping_b", JSON.stringify(mb));
+      if (record) {
+        form.append("case_id", record.caseId);
+        form.append("known_file_id", record.knownFileId);
+        form.append("questioned_file_id", record.questionedFileId);
+      }
+      return request<MessageExplanation>("POST", "/v1/explain/messages", form);
+    });
+  },
 };
+
+export type MessageExplanation = components["schemas"]["MessageExplanation"];
 
 function appendRecord(form: FormData, record: ViewRecord | undefined) {
   if (!record) return;
   form.append("case_id", record.caseId);
   form.append("file_id", record.fileId);
+}
+
+/** I4 grammar view (technical email only): LambdaG's token table for one pair, on the POSNoise
+ *  skeleton of the questioned account. Display only: never store or log the tokens. With
+ *  `record` (the QUESTIONED file of a saved case), the viewing is recorded in the case. */
+export type GrammarView = components["schemas"]["GrammarViewResponse"];
+
+export function grammarView(
+  pair: { known: File; knownSpeaker: string; questioned: File; questionedSpeaker: string },
+  record?: ViewRecord,
+): Promise<GrammarView> {
+  const form = new FormData();
+  form.append("file_a", pair.known);
+  form.append("file_b", pair.questioned);
+  form.append("speaker_a", pair.knownSpeaker);
+  form.append("speaker_b", pair.questionedSpeaker);
+  form.append("writing_register", "email_technical");
+  const ma = mappingOf(pair.known)?.mapping;
+  const mb = mappingOf(pair.questioned)?.mapping;
+  if (ma) form.append("mapping_a", JSON.stringify(ma));
+  if (mb) form.append("mapping_b", JSON.stringify(mb));
+  appendRecord(form, record);
+  return request<GrammarView>("POST", "/v1/explain/grammar", form);
 }
