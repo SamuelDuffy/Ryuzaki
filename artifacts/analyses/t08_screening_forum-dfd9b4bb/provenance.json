@@ -1,0 +1,153 @@
+{
+ "activates_product_screening": false,
+ "adapter_audit": {
+  "n_authors_read": 166000,
+  "n_bot_or_deleted_authors": 115,
+  "n_clean_messages_of_eligible_authors": 650876,
+  "n_eligible_authors": 4956,
+  "n_exact_duplicates": 51255,
+  "n_low_text_authors": 160929,
+  "n_messages_read": 1498104,
+  "n_near_duplicates": 9688,
+  "warnings": [
+   "dropped 6040092 utterances outside the configured date range",
+   "dropped 93698 empty/placeholder messages"
+  ]
+ },
+ "cells": {
+  "k25_q25": {
+   "authors_below_min_messages": 215,
+   "authors_excluded_prior_use": 4228,
+   "authors_in_input": 4956,
+   "authors_without_thread_disjoint_questioned": 29,
+   "eligible_authors": 484,
+   "eligible_authors_per_topic": {
+    "Coffee": 62,
+    "Fishing": 45,
+    "fountainpens": 142,
+    "gardening": 95,
+    "knitting": 49,
+    "woodworking": 91
+   },
+   "queries_short_of_impostors_k10": 0,
+   "queries_short_of_impostors_k100": 342,
+   "queries_short_of_impostors_k25": 0,
+   "queries_short_of_impostors_k5": 0,
+   "queries_short_of_impostors_k50": 94
+  },
+  "k25_q5": {
+   "authors_below_min_messages": 15,
+   "authors_excluded_prior_use": 4228,
+   "authors_in_input": 4956,
+   "authors_without_thread_disjoint_questioned": 19,
+   "eligible_authors": 694,
+   "eligible_authors_per_topic": {
+    "Coffee": 88,
+    "Fishing": 61,
+    "fountainpens": 207,
+    "gardening": 124,
+    "knitting": 74,
+    "woodworking": 140
+   },
+   "queries_short_of_impostors_k10": 0,
+   "queries_short_of_impostors_k100": 223,
+   "queries_short_of_impostors_k25": 0,
+   "queries_short_of_impostors_k5": 0,
+   "queries_short_of_impostors_k50": 0
+  }
+ },
+ "code_commit": "2df88b7d4a5b96ebcff71f1f6de0c6b74372076d",
+ "comparator": {
+  "id": "E2",
+  "kind": "luar",
+  "params": {
+   "min_window_fraction": 0.0,
+   "window_tokens": 1000000
+  }
+ },
+ "data": {
+  "date_range": {
+   "from": "2017-01-01",
+   "to": "2018-01-01"
+  },
+  "labels": [
+   "possible pretraining overlap (LUAR-MUD Reddit, 2015-2019)",
+   "accounts stand in for people; one person may run several accounts"
+  ],
+  "source": "data/raw/convokit",
+  "source_rights_decision_id": "convokit_subreddit-limited-2026-11-23",
+  "subreddits": [
+   "Coffee",
+   "Fishing",
+   "fountainpens",
+   "gardening",
+   "knitting",
+   "woodworking"
+  ]
+ },
+ "decision_check": "every pair decision equals fitted.policy.decide (gates off) and t08_screening.decide from the frozen profile JSON (checked in run())",
+ "driver": "scripts/t08_score.py",
+ "encoder": {
+  "collections_encoded": 1872,
+  "device": "cpu",
+  "model": "rrivera1849/LUAR-MUD",
+  "name": "luar-mud+split16-meannorm-v1",
+  "python": "3.11.16",
+  "remote_code_sha256_not_executed": {
+   "config.py": "3488d731d381aeef5b61e8590d67b9cfbcabd59413bfc8d8cb18b3480146ed84",
+   "model.py": "02a9778526e9119c4a083e0f440c419cf793f2cffa97b0041e556b9488a259fd",
+   "model.safetensors": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b"
+  },
+  "revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c",
+  "torch": "2.15.0",
+  "transformers": "5.24.0",
+  "weights_sha256": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b",
+  "windows_per_collection": [
+   1
+  ]
+ },
+ "gates": "register gate and AI gate off (plan section 6)",
+ "n_pairs_scored": 88378,
+ "n_pairs_without_score": 0,
+ "plan": "experiments/notes/T08-plan.md",
+ "pool_counts_before_audit": {
+  "accounts_excluded_prior_use": 291388,
+  "min_messages": 40,
+  "note": "before the adapter's token/duplicate audit and the thread-disjoint rule",
+  "upper_bound_accounts_per_subreddit": {
+   "Coffee": 96,
+   "Fishing": 84,
+   "fountainpens": 237,
+   "gardening": 168,
+   "knitting": 82,
+   "woodworking": 181
+  }
+ },
+ "profile_bundle": {
+  "path": "data/models/profile-luar-1668bbdc.pkl",
+  "sha256": "34abd6443bcc12bce60b07b566e639b5b31003dae63f8afd868949a488c1ce0a"
+ },
+ "research_only": true,
+ "runtime_seconds": {
+  "data_and_audit": 460.7,
+  "encode_and_score": 172.6,
+  "total_before_write": 637.3
+ },
+ "started_utc": "2026-12-13T19:16:51+00:00",
+ "thread_ids": {
+  "messages_thread_from_root_field": 650876,
+  "messages_with_adapter_conversation_id": 0,
+  "rule": "plan Amendment 1: ConvoKit `root` used as conversation_id when absent"
+ },
+ "thresholds": {
+  "bundle_sha256": "34abd6443bcc12bce60b07b566e639b5b31003dae63f8afd868949a488c1ce0a",
+  "inconsistent_log10_lr": -0.6609450174486697,
+  "min_questioned_messages": 5,
+  "population": "convokit_subreddit val calibration-half authors",
+  "profile_json": "artifacts/models/profile-luar-1668bbdc.json",
+  "profile_json_sha256": "7b5a02c1cc8b4ab7fea94e50175d91a923fdfb59bdfc44876b64d14e029bd64f",
+  "register": "forum",
+  "support_log10_lr": 0.5899083826717423
+ },
+ "writes_threshold": false
+}
