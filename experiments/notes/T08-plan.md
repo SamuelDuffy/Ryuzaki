@@ -227,3 +227,25 @@ distinct authors overall, and number of topics.
 - Only the forum genre is covered. No fresh pool exists locally for IRC, email, SMS or technical
   email (section 3).
 - The gates are off. Cross-compare in the product may abstain on some pairs that are scored here.
+
+## Amendment 1 (2026-12-13, written before any T08 pair was encoded or scored)
+**Deviation: where the thread ID comes from.** In stage 2, the first attempt stopped at the
+driver's own guard before any encoding. The local ConvoKit files use the older field names:
+the speaker is `user` (the adapter already falls back to it) and the thread is `root`. There is
+no `conversation_id` field. The adapter reads only `conversation_id`, so every 2017 message had
+none (650,876 audited messages). Section 4's thread rule ("whose thread (`conversation_id`)
+does not appear in the known window") and section 5's thread-disjoint impostor rule therefore
+cannot run as written. Without a thread ID, every message would count as one shared thread and
+no account would be eligible.
+
+**Change:** the stage-2 driver (`scripts/t08_score.py`) reads `id` and `root` from the same
+`utterances.jsonl` files (metadata only) and uses `root` as the message's `conversation_id`
+whenever the adapter left it empty. `root` is the ID of the submission that starts the thread,
+which is ConvoKit's definition of a conversation. Nothing else changes: same cohort rule, design,
+seed, thresholds, cells, K values, gates, bootstrap and minimum author count. The shared adapter
+is not edited, because other recorded builds depend on it. The count of messages that took their
+thread from `root` goes into provenance.
+
+**Side note, not acted on:** the deployed forum population (2018 Q1, same files) was built with
+the same adapter, so its messages also carry no thread ID. Same-thread structure was therefore
+never used there. This does not affect the frozen thresholds and is reported only.
