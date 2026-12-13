@@ -277,6 +277,32 @@ test("T02 bench: editing the pair needs a new spec, which keeps the screen and o
   expect(sent.some((s) => s.path.endsWith(`/specs/${SPEC_B}/comparisons`))).toBe(true);
 });
 
+test("T07 bench: the spec shows its pinned evidence checks; identical sides can't be confirmed", async ({ page }) => {
+  await mockSpecApi(page);
+  const evidence = (issues: unknown[]) => ({
+    checks_version: "evidence-checks-v1", checks_sha256: "e".repeat(64), params: {}, status: "review",
+    known: {}, questioned: {}, issues, limits: "They do not detect machine-generated text or deliberate imitation.",
+  });
+  const copied = { code: "copied_text", severity: "review", effect: "may_inflate_similarity", side: "across", counts: {},
+    message: "3 questioned messages of 6 or more words repeat a known message word for word.", effect_text: "Shared text." };
+  let issues: unknown[] = [copied];
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_A}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spec: { ...specOf(SPEC_A, "Cand B"), evidence_quality: evidence(issues) }, check: READY }) }),
+  );
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await expect(spec.getByTestId("spec-evidence")).toContainText("repeat a known message word for word");
+  await expect(spec.getByTestId("spec-evidence")).toContainText("deliberate imitation");
+  await spec.getByLabel("I have checked this specification and its evidence checks").check();
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeEnabled();
+
+  issues = [{ ...copied, code: "identical_evidence", effect: "not_comparable", message: "30 of 30 questioned messages of 3 or more words also appear on the known side." }];
+  await page.reload();
+  await expect(spec.getByTestId("spec-not-comparable")).toBeVisible();
+  await expect(page.getByLabel("I have checked this specification")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+});
+
 test("T02 bench: changed evidence blocks the rerun with its reason", async ({ page }) => {
   await mockSpecApi(page, {
     status: "blocked",
