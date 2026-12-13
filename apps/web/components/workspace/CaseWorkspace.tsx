@@ -26,7 +26,7 @@ import { refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
 import type { PooledRef } from "@/lib/pooling";
 import { CheckItem } from "./CheckItem";
 import { FileGrid } from "./FileGrid";
-import { EvidenceChecks, PairOptions, useEvidenceChecks, usePairOptions, type EvidenceChecksState } from "./PairOptions";
+import { EvidenceChecks, PairOptions, evidenceBlockText, useEvidenceChecks, usePairOptions } from "./PairOptions";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { useFileDescriptions } from "./FileDescription";
@@ -47,12 +47,6 @@ function blockText(bothChosen: boolean, problems: number): string {
   if (!bothChosen) return "Choose both sides to compare.";
   if (problems === 0) return "Fix the linked-accounts problem above, or untick it, to compare.";
   return `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
-}
-
-function evidenceBlockText(e: EvidenceChecksState): string {
-  if (e.state?.kind === "running") return "Checking the evidence…";
-  if (e.notComparable) return "The two sides are largely the same text.";
-  return "Review the evidence checks above to compare.";
 }
 
 const UNREACHABLE ="The Ryuzaki service could not be reached. Start it, then add the file again.";

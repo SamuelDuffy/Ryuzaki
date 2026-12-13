@@ -215,6 +215,13 @@ export function useEvidenceChecks(key: string | null, build: () => PairInput | n
 
 export type EvidenceChecksState = ReturnType<typeof useEvidenceChecks>;
 
+/** Why Compare is off while the checks hold it. */
+export function evidenceBlockText(e: EvidenceChecksState): string {
+  if (e.state?.kind === "running") return "Checking the evidence…";
+  if (e.notComparable) return "The two sides are largely the same text.";
+  return "Review the evidence checks above to compare.";
+}
+
 function IssueItem({ issue }: { issue: EvidenceIssue }) {
   const review = issue.severity === "review";
   return (

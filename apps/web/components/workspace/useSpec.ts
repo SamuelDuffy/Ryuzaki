@@ -19,18 +19,35 @@ export const specRefs = (s: ComparisonSpec): AccountRef[] =>
 
 const specUrl = (caseId: string, specId: string) => `/?case=${caseId}&spec=${specId}`;
 
-/** Load (or pin) the spec once, apply its sides to the bench when the case's files are in, and
- *  `replace` it with a new spec saved after an edit. */
+/** Load (or pin) the spec named by the case and reference, apply its sides to the bench when the
+ *  case's files are in, and `replace` it with a new spec saved after an edit. A different case or
+ *  reference (client or history navigation) drops the previous spec and its state, and loads the
+ *  one now named. */
 export function useSpec(caseId: string | null, specRef: SpecRef | null, poolReady: boolean, pick: (refs: AccountRef[]) => void) {
   const [state, setState] = useState<SpecState | null>(specRef && caseId ? { kind: "loading" } : null);
   const applied = useRef<string | null>(null);
+  let refId: string | null = null;
+  if (specRef) refId = "spec" in specRef ? `spec:${specRef.spec}` : `pair:${specRef.pair}`;
+  // The case and spec the loaded state belongs to; a `replace` moves it to the new spec.
+  const owner = useRef<string | null>(null);
   useEffect(() => {
-    if (!caseId || !specRef) return;
+    if (!caseId || !specRef) {
+      setState(null);
+      applied.current = null;
+      owner.current = null;
+      return;
+    }
+    // Already showing the spec now named (the URL was rewritten to it after pinning or saving).
+    if ("spec" in specRef && owner.current === `${caseId}|spec:${specRef.spec}`) return;
     let stop = false;
+    setState({ kind: "loading" });
+    applied.current = null;
+    owner.current = null;
     const got = "spec" in specRef ? api.getSpec(caseId, specRef.spec) : api.createSpec(caseId, { screening_pair: specRef.pair });
     got
       .then((value) => {
         if (stop) return;
+        owner.current = `${caseId}|spec:${value.spec.spec_id}`;
         setState({ kind: "loaded", value });
         // The URL names the pinned spec from now on (a reload shows the same spec).
         window.history.replaceState(null, "", specUrl(caseId, value.spec.spec_id));
@@ -39,8 +56,8 @@ export function useSpec(caseId: string | null, specRef: SpecRef | null, poolRead
     return () => {
       stop = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the reference applies once, on open
-  }, [caseId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `caseId` and `refId` name the reference
+  }, [caseId, refId]);
   const spec = state?.kind === "loaded" ? state.value.spec : null;
   useEffect(() => {
     if (!spec || !poolReady || applied.current === spec.spec_id) return;
@@ -49,6 +66,7 @@ export function useSpec(caseId: string | null, specRef: SpecRef | null, poolRead
   }, [spec, poolReady, pick]);
   const replace = (value: ComparisonSpecResponse) => {
     applied.current = value.spec.spec_id; // its sides are the bench's current ones
+    if (caseId) owner.current = `${caseId}|spec:${value.spec.spec_id}`;
     setState({ kind: "loaded", value });
     if (caseId) window.history.replaceState(null, "", specUrl(caseId, value.spec.spec_id));
   };
