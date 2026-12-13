@@ -34,6 +34,7 @@ from textstyle_eval.metrics.ranking import tpr_at_fpr
 from textstyle_eval.r4_gram2vec import (
     REG_GROUP,
     REG_NAMES,
+    Background,
     FeatureCache,
     cosine,
     fit_background,
@@ -194,9 +195,11 @@ class Side:
         return pool_registry(self.c.reg_num[r], self.c.reg_den[r])
 
 
-def backgrounds(side: Side, pools: dict[str, list[str]], ks: set[int], n_win: int, seed: int):
+def backgrounds(
+    side: Side, pools: dict[str, list[str]], ks: set[int], n_win: int, seed: int
+) -> dict[int, tuple[Background, Background]]:
     rng = np.random.default_rng(seed)
-    out = {}
+    out: dict[int, tuple[Background, Background]] = {}
     for k in sorted(ks):
         gv, rv, na = [], [], 0
         for _, ids in sorted(pools.items()):
@@ -294,15 +297,16 @@ def metrics(df: pd.DataFrame, primary_neg: str | None, cond: str) -> dict[str, A
 
 def _auc_cols(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """ROC-AUC of every column of x (higher = positive) vs labels y, ties averaged."""
-    from scipy.stats import rankdata
+    from scipy.stats import rankdata  # type: ignore[import-untyped]
 
     r = rankdata(x, axis=0)
     n1 = y.sum()
     n0 = len(y) - n1
-    return (r[y == 1].sum(axis=0) - n1 * (n1 + 1) / 2) / (n1 * n0)
+    auc: np.ndarray = (r[y == 1].sum(axis=0) - n1 * (n1 + 1) / 2) / (n1 * n0)
+    return auc
 
 
-def reliability(za: np.ndarray, zb: np.ndarray, df: pd.DataFrame, nb: int = 200) -> dict:
+def reliability(za: np.ndarray, zb: np.ndarray, df: pd.DataFrame, nb: int = 200) -> dict[str, Any]:
     agree = -np.abs(za - zb)
     y = df.label.to_numpy().astype(int)
     point = _auc_cols(agree, y)
@@ -337,7 +341,15 @@ def _boot_mean(v: np.ndarray, seed: int = 0) -> list[float]:
     return [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
 
 
-def stability(side: Side, pools: dict[str, list[str]], k: int, q: int, bgs, n_res: int, seed: int):
+def stability(
+    side: Side,
+    pools: dict[str, list[str]],
+    k: int,
+    q: int,
+    bgs: dict[int, tuple[Background, Background]],
+    n_res: int,
+    seed: int,
+) -> dict[str, Any]:
     """Top-5 shared-deviation sets for R resampled (known k, questioned q) windows per author.
     within = mean pairwise Jaccard across one author's resamples; across = Jaccard between
     resamples of different authors (what an unrelated pair shares)."""
@@ -360,8 +372,7 @@ def stability(side: Side, pools: dict[str, list[str]], k: int, q: int, bgs, n_re
         auths = sorted(d)
         within = []
         for a in auths:
-            js = [_jac(x, y) for x, y in itertools.combinations(d[a], 2)]
-            js = [j for j in js if j is not None]
+            js = [j for x, y in itertools.combinations(d[a], 2) if (j := _jac(x, y)) is not None]
             within.append(np.mean(js) if js else 0.0)
         across = []
         for a in auths:
@@ -406,14 +417,17 @@ def analyze(name: str, n_win: int, n_res: int) -> dict[str, Any]:
     bgs = backgrounds(side, idx["train_pools"], ks, n_win, seed=0)
     bg_s = time.perf_counter() - t
     t = time.perf_counter()
-    zg_a, zg_b, zr_a, zr_b = [], [], [], []
-    for r in pairs.itertuples():
-        ka, kb = len(r.ids_a), len(r.ids_b)
-        zg_a.append(bgs[ka][0].z(side.g2v(r.ids_a)))
-        zg_b.append(bgs[kb][0].z(side.g2v(r.ids_b)))
-        zr_a.append(bgs[ka][1].z(side.reg(r.ids_a)))
-        zr_b.append(bgs[kb][1].z(side.reg(r.ids_b)))
-    zg_a, zg_b, zr_a, zr_b = map(np.array, (zg_a, zg_b, zr_a, zr_b))
+    lg_a: list[np.ndarray] = []
+    lg_b: list[np.ndarray] = []
+    lr_a: list[np.ndarray] = []
+    lr_b: list[np.ndarray] = []
+    for ids_a, ids_b in zip(pairs.ids_a, pairs.ids_b, strict=True):
+        ka, kb = len(ids_a), len(ids_b)
+        lg_a.append(bgs[ka][0].z(side.g2v(ids_a)))
+        lg_b.append(bgs[kb][0].z(side.g2v(ids_b)))
+        lr_a.append(bgs[ka][1].z(side.reg(ids_a)))
+        lr_b.append(bgs[kb][1].z(side.reg(ids_b)))
+    zg_a, zg_b, zr_a, zr_b = map(np.array, (lg_a, lg_b, lr_a, lr_b))
     pairs["g2v_zcos"] = [cosine(a, b) for a, b in zip(zg_a, zg_b, strict=True)]
     pairs["reg_zcos"] = [cosine(a, b) for a, b in zip(zr_a, zr_b, strict=True)]
     score_ms = 1000 * (time.perf_counter() - t) / len(pairs)

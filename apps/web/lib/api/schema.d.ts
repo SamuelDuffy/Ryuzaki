@@ -158,6 +158,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/evidence-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evidence-quality checks for a pair before Compare (nothing is scored) */
+        post: operations["check_evidence_v1_evidence_checks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plan": {
         parameters: {
             query?: never;
@@ -890,6 +907,27 @@ export interface components {
              */
             mapping_proposal?: string | null;
         };
+        /** Body_check_evidence_v1_evidence_checks_post */
+        Body_check_evidence_v1_evidence_checks_post: {
+            /** File A */
+            file_a: string;
+            /** File B */
+            file_b: string;
+            /** Speaker A */
+            speaker_a: string;
+            /** Speaker B */
+            speaker_b: string;
+            /** Mapping A */
+            mapping_a?: string | null;
+            /** Mapping B */
+            mapping_b?: string | null;
+            /** Pool Files */
+            pool_files?: string[] | null;
+            /** Pool A */
+            pool_a?: string | null;
+            /** Pool B */
+            pool_b?: string | null;
+        };
         /** Body_create_comparison_v1_comparisons_post */
         Body_create_comparison_v1_comparisons_post: {
             /** File A */
@@ -980,6 +1018,16 @@ export interface components {
              * @description With case_id: the case exhibit holding speaker_b.
              */
             questioned_file_id?: string | null;
+            /**
+             * Confirm Declared Register
+             * @description T03: the examiner confirms writing_register after the automatic check challenged it (a report with abstention_reason genre_not_confirmed). Must equal writing_register (422 genre_not_declared). Recorded with the comparison.
+             */
+            confirm_declared_register?: string | null;
+            /**
+             * Evidence Review
+             * @description T07: JSON {checks_sha256, reviewed} naming the evidence checks (POST /v1/evidence-checks) the examiner reviewed for exactly these files and accounts. It must match the checks of what is sent (409 evidence_review_stale) and cover every issue that needs review (409 evidence_review_incomplete). Omitted = recorded as not reviewed.
+             */
+            evidence_review?: string | null;
         };
         /** Body_explain_messages_v1_explain_messages_post */
         Body_explain_messages_v1_explain_messages_post: {
@@ -1231,6 +1279,8 @@ export interface components {
             spec_id?: string | null;
             /** Screening Id */
             screening_id?: string | null;
+            /** Genre Confirmed */
+            genre_confirmed?: string | null;
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -1456,7 +1506,7 @@ export interface components {
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1.4
+             * @default 1.5
              */
             schema_version: string;
             /**
@@ -1487,6 +1537,7 @@ export interface components {
             log10_lr_bounds?: components["schemas"]["LrBounds"] | null;
             /** Mismatch Conditions */
             mismatch_conditions?: (components["schemas"]["ValidatedCell"] | components["schemas"]["NotValidatedCell"] | components["schemas"]["NoDataCell"])[] | null;
+            eligibility?: components["schemas"]["Eligibility"] | null;
         };
         /** ComparisonSpec */
         ComparisonSpec: {
@@ -1522,6 +1573,7 @@ export interface components {
             screening?: components["schemas"]["ScreeningOrigin"] | null;
             /** Supersedes */
             supersedes?: string | null;
+            evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
         };
         /**
          * ComparisonSpecCreateRequest
@@ -1588,6 +1640,32 @@ export interface components {
             n_windows: number;
             /** N Messages */
             n_messages?: number | null;
+        };
+        /**
+         * ConditionEligibility
+         * @description Whether one condition of this case is inside what validation covered (schema 1.5).
+         */
+        ConditionEligibility: {
+            /**
+             * Condition
+             * @enum {string}
+             */
+            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "validated" | "outside_validated_scope" | "insufficient_validation_data" | "unknown_case_conditions";
+            /** Reason */
+            reason: string;
+            /** Detail */
+            detail: string;
+            /** Source */
+            source?: string | null;
+            false_supports?: components["schemas"]["ErrorRate"] | null;
+            false_inconsistent?: components["schemas"]["ErrorRate"] | null;
+            /** Withholds */
+            withholds?: ("SUPPORTS" | "INCONSISTENT" | "LIKELIHOOD_RATIO")[];
         };
         /** CrossAccount */
         CrossAccount: {
@@ -1724,12 +1802,32 @@ export interface components {
              */
             rejected_because?: string[];
         };
+        /**
+         * Eligibility
+         * @description Validation eligibility of this case, condition by condition (schema 1.5, T03).
+         */
+        Eligibility: {
+            /** Coverage Metadata */
+            coverage_metadata: boolean;
+            /** Conditions */
+            conditions: components["schemas"]["ConditionEligibility"][];
+            genre_check?: components["schemas"]["GenreCheck"] | null;
+        };
         /** ErrorDetail */
         ErrorDetail: {
             /** Loc */
             loc: (string | number)[];
             /** Type */
             type: string;
+        };
+        /**
+         * ErrorRate
+         * @description One error type measured for a condition, with the distinct authors behind it (rule 7).
+         */
+        ErrorRate: {
+            rate: components["schemas"]["ValidatedRate"];
+            /** N Authors */
+            n_authors: number;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -1758,6 +1856,10 @@ export interface components {
             spec_sha256?: string | null;
             /** Screening Id */
             screening_id?: string | null;
+            /** Genre Confirmed */
+            genre_confirmed?: string | null;
+            evidence_quality?: components["schemas"]["EvidenceQuality"] | null;
+            evidence_review?: components["schemas"]["EvidenceReview"] | null;
         };
         /**
          * EvidenceFile
@@ -1786,6 +1888,100 @@ export interface components {
              * @default []
              */
             pooled_with: components["schemas"]["PooledAccount"][];
+        };
+        /** EvidenceIssue */
+        EvidenceIssue: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "identical_evidence" | "overlapping_exports" | "copied_text" | "duplicate_messages" | "sparse_input" | "unparseable_input" | "dates_missing" | "dates_partial" | "unbalanced_writing";
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "review" | "info";
+            /**
+             * Effect
+             * @enum {string}
+             */
+            effect: "not_comparable" | "may_inflate_similarity" | "distorts_sample" | "inconclusive_expected" | "conditions_unknown" | "outside_scope_possible";
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "known" | "questioned" | "both" | "across";
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Message */
+            message: string;
+            /** Effect Text */
+            effect_text: string;
+        };
+        /** EvidenceQuality */
+        EvidenceQuality: {
+            /**
+             * Checks Version
+             * @default evidence-checks-v1
+             * @constant
+             */
+            checks_version: "evidence-checks-v1";
+            /** Checks Sha256 */
+            checks_sha256: string;
+            /** Params */
+            params: {
+                [key: string]: number;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "clear" | "review" | "info";
+            known: components["schemas"]["EvidenceSideFacts"];
+            questioned: components["schemas"]["EvidenceSideFacts"];
+            /** Issues */
+            issues: components["schemas"]["EvidenceIssue"][];
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * EvidenceReview
+         * @description The examiner's review of the evidence checks for this comparison.
+         */
+        EvidenceReview: {
+            /** Checks Sha256 */
+            checks_sha256: string;
+            /** Reviewed */
+            reviewed: ("identical_evidence" | "overlapping_exports" | "copied_text" | "duplicate_messages" | "sparse_input" | "unparseable_input" | "dates_missing" | "dates_partial" | "unbalanced_writing")[];
+            /**
+             * Via
+             * @enum {string}
+             */
+            via: "workspace_review" | "spec_confirmation";
+        };
+        /**
+         * EvidenceSideFacts
+         * @description One side as it would be scored (the quality gate's selection).
+         */
+        EvidenceSideFacts: {
+            /** N Messages */
+            n_messages: number;
+            /** N Words */
+            n_words: number;
+            /** N Dated */
+            n_dated: number;
+            /** N Unparsed Lines */
+            n_unparsed_lines: number;
+            /** N Bad Timestamps */
+            n_bad_timestamps: number;
+            /** N Repeated */
+            n_repeated: number;
+            /** Quality Warnings */
+            quality_warnings: string[];
+            /** Sufficient */
+            sufficient: boolean;
         };
         /** FieldInfo */
         FieldInfo: {
@@ -1877,6 +2073,22 @@ export interface components {
              * @default No values from the file: every sample value is replaced by its kind and size. Field names are shown only when they look like column names.
              */
             redaction: string;
+        };
+        /**
+         * GenreCheck
+         * @description The declared kind of writing against the automatic check (schema 1.5).
+         */
+        GenreCheck: {
+            /** Declared */
+            declared: string | null;
+            /** Detected Known */
+            detected_known: string;
+            /** Detected Questioned */
+            detected_questioned: string;
+            /** Challenged */
+            challenged: boolean;
+            /** Confirmed */
+            confirmed: boolean;
         };
         /** GrammarReference */
         GrammarReference: {
@@ -2837,7 +3049,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "spec_altered" | "evidence_missing" | "evidence_inaccessible" | "evidence_changed" | "evidence_unreadable" | "mapping_changed" | "account_missing" | "parser_changed" | "profile_unavailable" | "profile_changed" | "selection_rules_changed";
+            code: "spec_altered" | "evidence_missing" | "evidence_inaccessible" | "evidence_changed" | "evidence_unreadable" | "mapping_changed" | "account_missing" | "parser_changed" | "profile_unavailable" | "profile_changed" | "selection_rules_changed" | "evidence_checks_changed";
             /** File Id */
             file_id?: string | null;
             /** Message */
@@ -2847,6 +3059,8 @@ export interface components {
         SpecRunRequest: {
             /** Confirmed Spec Sha256 */
             confirmed_spec_sha256: string;
+            /** Confirm Declared Register */
+            confirm_declared_register?: ("sms" | "email" | "email_technical" | "forum" | "irc" | "essay" | "wiki_article" | "wiki_talk") | null;
         };
         /**
          * SpecSelection
@@ -3409,6 +3623,66 @@ export interface operations {
                 };
                 content: {
                     "text/html": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_evidence_v1_evidence_checks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_check_evidence_v1_evidence_checks_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceQuality"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

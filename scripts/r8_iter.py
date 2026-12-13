@@ -64,7 +64,8 @@ def _support_thr() -> float:
 
 
 def _texts() -> dict[str, Any]:
-    return json.loads((WORK / "texts.json").read_text())
+    texts: dict[str, Any] = json.loads((WORK / "texts.json").read_text())
+    return texts
 
 
 def _msgs(dumps: list[dict[str, Any]]) -> list[Message]:

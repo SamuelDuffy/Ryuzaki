@@ -262,7 +262,9 @@ def main() -> None:
     def e23(known: list[Any], pid: str, q: list[Any], tag: str) -> tuple[Any, Any]:
         out = []
         for cid in ("E2", "E3"):
-            cs = scorers[cid].score(r8._corpus(known, f"i5/{pid}/known", "A"), r8._corpus(q, tag, "B"))
+            cs = scorers[cid].score(
+                r8._corpus(known, f"i5/{pid}/known", "A"), r8._corpus(q, tag, "B")
+            )
             raw = cs.raw_score
             out.append(None if raw is None else (-raw if "distance" in cs.score_semantics else raw))
         return out[0], out[1]

@@ -4,7 +4,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ApiError, errorText, type ViewRecord } from "@/lib/api/client";
-import type { FieldMapping, MappingProposalShown, MappingSource, ParsePreviewResponse } from "@/lib/api/types";
+import type { FieldMapping, MappingProposalShown, MappingSource, PairInput, ParsePreviewResponse } from "@/lib/api/types";
 import { mappingOf, setMapping } from "@/lib/fieldMapping";
 import { api } from "@/lib/api/client";
 import {
@@ -22,11 +22,11 @@ import {
   type SideRef,
   type WsRules,
 } from "@/lib/caseWorkspace";
-import type { AccountRef, AliasLink } from "@/lib/aliases";
+import { refKey, type AccountRef, type AliasLink } from "@/lib/aliases";
 import type { PooledRef } from "@/lib/pooling";
 import { CheckItem } from "./CheckItem";
 import { FileGrid } from "./FileGrid";
-import { PairOptions, usePairOptions } from "./PairOptions";
+import { EvidenceChecks, PairOptions, useEvidenceChecks, usePairOptions, type EvidenceChecksState } from "./PairOptions";
 import { AgentPanel } from "./AgentPanel";
 import { Alternatives } from "./Alternatives";
 import { useFileDescriptions } from "./FileDescription";
@@ -49,7 +49,13 @@ function blockText(bothChosen: boolean, problems: number): string {
   return `Fix ${problems === 1 ? "the problem" : `the ${problems} problems`} above to compare.`;
 }
 
-const UNREACHABLE = "The Ryuzaki service could not be reached. Start it, then add the file again.";
+function evidenceBlockText(e: EvidenceChecksState): string {
+  if (e.state?.kind === "running") return "Checking the evidence…";
+  if (e.notComparable) return "The two sides are largely the same text.";
+  return "Review the evidence checks above to compare.";
+}
+
+const UNREACHABLE ="The Ryuzaki service could not be reached. Start it, then add the file again.";
 
 /** Read one chosen file with the local API (counts only come back, never text). `store` says
  *  where the File is kept: ready to compare, waiting for a field mapping (F7b), or nowhere. */
@@ -158,13 +164,35 @@ export function CaseWorkspace() {
   const technical = o.technical;
   const checks = checkPair({ known, questioned }, { files, rules }, technical);
   const problems = checks.filter((c) => c.tone === "problem").length;
-  const ready = !!known && !!questioned && problems === 0 && !o.blocked;
-  const blockReason = blockText(!!known && !!questioned, problems);
   const poolEntries = (list: PooledRef[]) =>
     list.flatMap((p) => {
       const file = uploads.current.get(p.ref.fileId);
       return file ? [{ file, speaker: p.ref.account, file_id: p.ref.fileId, link_basis: p.basis }] : [];
     });
+  // T07: the evidence checks of exactly what Compare would send (uploaded files only).
+  const evidenceKey =
+    known && questioned && problems === 0 && !o.blocked
+      ? [known, questioned, ...o.pooled.known.map((p) => p.ref), "|", ...o.pooled.questioned.map((p) => p.ref)]
+          .map((r) => (typeof r === "string" ? r : refKey(r)))
+          .join("\u0002")
+      : null;
+  const evidence = useEvidenceChecks(evidenceKey, (): PairInput | null => {
+    const K = findAccount(known, files);
+    const Q = findAccount(questioned, files);
+    const fileK = K && uploads.current.get(K.file.id);
+    const fileQ = Q && uploads.current.get(Q.file.id);
+    if (!K || !Q || !fileK || !fileQ) return null;
+    return {
+      file_a: fileK,
+      speaker_a: K.account.name,
+      file_b: fileQ,
+      speaker_b: Q.account.name,
+      ...(o.pooled.known.length ? { pool_a: poolEntries(o.pooled.known) } : {}),
+      ...(o.pooled.questioned.length ? { pool_b: poolEntries(o.pooled.questioned) } : {}),
+    };
+  });
+  const ready = !!known && !!questioned && problems === 0 && !o.blocked && !evidence.blocked;
+  const blockReason = evidenceKey && evidence.blocked ? evidenceBlockText(evidence) : blockText(!!known && !!questioned, problems);
 
   const allTags = caseTags(tags, files.map((f) => f.id));
   const file = files.find((f) => f.id === selected) ?? files[0];
@@ -275,6 +303,8 @@ export function CaseWorkspace() {
         ...(reviewed.review
           ? { review_warning_ids: reviewed.review.warnings.map((w) => w.id), review_phrasing: reviewed.review.phrasing }
           : {}),
+        // T07: the evidence checks the examiner reviewed (recorded with the comparison).
+        ...(evidence.review() ? { evidence_review: evidence.review() } : {}),
         // F6b: only when the examiner ticked "Include linked accounts" for that side.
         ...(o.pooled.known.length ? { pool_a: poolEntries(o.pooled.known) } : {}),
         ...(o.pooled.questioned.length ? { pool_b: poolEntries(o.pooled.questioned) } : {}),
@@ -356,6 +386,7 @@ export function CaseWorkspace() {
             minTechnical={rules.technicalEmail?.minQuestioned}
             onStatus={setStatus}
           />
+          <EvidenceChecks e={evidence} onStatus={setStatus} />
           <div className={s.checksRow}>
             <ul className={s.checks} aria-live="polite">
               {checks

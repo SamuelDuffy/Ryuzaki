@@ -18,18 +18,18 @@ import pickle
 import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pandas as pd
 from textstyle_core.schemas import Message
 from textstyle_eval.artifacts.io import write_json
 from textstyle_eval.r7_cells import cell
-from textstyle_eval.runner.comparators import ComparatorConfig, build_comparator
+from textstyle_eval.runner.comparators import build_comparator
+from textstyle_eval.runner.config import ComparatorConfig
 from textstyle_eval.runner.run import _build_dataset
 
 sys.path.insert(0, str(Path(__file__).parent))
-import x21_time_gap as x  # noqa: E402
+import x21_time_gap as x
 
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
 REF = Path("artifacts/runs/w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16/predictions.parquet")
@@ -51,7 +51,8 @@ def main() -> None:
     assert len(recs) == len(ids), "reference pairs missing from the manifest"
     eval_authors = {r.author_a for r in recs} | {r.author_b for r in recs}
     msgs = [
-        m for m in built.messages
+        m
+        for m in built.messages
         if m.split == "val" and m.author_id in eval_authors and m.timestamp_utc is not None
     ]
     by: dict[str, list[Message]] = defaultdict(list)
@@ -64,33 +65,54 @@ def main() -> None:
     with PROFILE.open("rb") as f:
         fitted = pickle.load(f)["policies"]["irc"]["fitted"]
     sc = build_comparator(
-        ComparatorConfig(id="E2", kind="luar",
-                         params={"window_tokens": 1000000, "min_window_fraction": 0.0}),
-        [], "r7", SCRATCH_CACHE,
+        ComparatorConfig(
+            id="E2", kind="luar", params={"window_tokens": 1000000, "min_window_fraction": 0.0}
+        ),
+        [],
+        "r7",
+        SCRATCH_CACHE,
     )
     rows = []
     for n, p in enumerate(pairs):
-        raw = sc.scorer.score(x._corpus(p["known"], f"r7tg/{n}/k", "A"),
-                              x._corpus(p["q"], f"r7tg/{n}/q", "B")).raw_score
+        raw = sc.scorer.score(
+            x._corpus(p["known"], f"r7tg/{n}/k", "A"), x._corpus(p["q"], f"r7tg/{n}/q", "B")
+        ).raw_score
+        assert raw is not None
         llr = fitted.log10_lr({"E2": float(raw)}, x.K_KNOWN, x.K_Q)
-        rows.append({
-            "bin": p["bin"], "label": p["label"], "author_a": p["a"], "author_b": p["b"],
-            "llr": llr, "decision": fitted.policy.decide(llr, x.K_Q, x.K_KNOWN)[0],
-            "gap_days": (p["q"][0].timestamp_utc - p["known"][-1].timestamp_utc).total_seconds()
-            / 86400,
-        })
+        rows.append(
+            {
+                "bin": p["bin"],
+                "label": p["label"],
+                "author_a": p["a"],
+                "author_b": p["b"],
+                "llr": llr,
+                "decision": fitted.policy.decide(llr, x.K_Q, x.K_KNOWN)[0],
+                "gap_days": (p["q"][0].timestamp_utc - p["known"][-1].timestamp_utc).total_seconds()
+                / 86400,
+            }
+        )
         if n % 200 == 0:
             print(f"{n}/{len(pairs)}", flush=True)
     df = pd.DataFrame(rows)
     src = "new R7 X21-style gap pairs, IRC evaluation-half nicks, 25 known x 10 questioned"
-    cells = [cell(g, axis="time_gap", name=b, register="irc", source=src)
-             for b in [bb[0] for bb in x.BINS] for g in [df[df.bin == b]]]
-    med = {b: float(np.median(df[(df.bin == b) & (df.label == 1)].gap_days))
-           for b in df.bin.unique()}
-    body = {"profile": PROFILE.name, "plan": "docs/notes/R7-plan.md", "seed": x.SEED,
-            "known_messages": x.K_KNOWN, "questioned_messages": x.K_Q,
-            "n_eval_half_nicks_with_timestamps": len(by),
-            "median_gap_days_same_author": med, "cells": cells}
+    cells = [
+        cell(g, axis="time_gap", name=b, register="irc", source=src)
+        for b in [bb[0] for bb in x.BINS]
+        for g in [df[df.bin == b]]
+    ]
+    med = {
+        b: float(np.median(df[(df.bin == b) & (df.label == 1)].gap_days)) for b in df.bin.unique()
+    }
+    body = {
+        "profile": PROFILE.name,
+        "plan": "docs/notes/R7-plan.md",
+        "seed": x.SEED,
+        "known_messages": x.K_KNOWN,
+        "questioned_messages": x.K_Q,
+        "n_eval_half_nicks_with_timestamps": len(by),
+        "median_gap_days_same_author": med,
+        "cells": cells,
+    }
     h = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = Path("artifacts/analyses") / f"r7_time_gap_irc-{h}"
     dest.mkdir(parents=True, exist_ok=True)
@@ -98,8 +120,12 @@ def main() -> None:
     print(dest)
     for c in cells:
         s, d = c["same_author"], c["different_author"]
-        print(c["cell"], c["status"], s and (s["n_authors"], s["supports"]["value"],
-              s["inconsistent"]["value"]), d and (d["n_authors"], d["supports"]["value"]))
+        print(
+            c["cell"],
+            c["status"],
+            s and (s["n_authors"], s["supports"]["value"], s["inconsistent"]["value"]),
+            d and (d["n_authors"], d["supports"]["value"]),
+        )
 
 
 if __name__ == "__main__":

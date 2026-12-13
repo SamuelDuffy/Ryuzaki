@@ -16,6 +16,7 @@ import type {
   ComparisonSpecCreateRequest,
   ComparisonSpecResponse,
   ErrorResponse,
+  EvidenceQuality,
   JobState,
   JobStatus,
   ModelsResponse,
@@ -25,6 +26,7 @@ import type {
   PlanResponse,
   PlanReviewRequest,
   PlanReviewResponse,
+  PairInput,
   PoolEntry,
   DescribeRequest,
   DescribeResponse,
@@ -126,6 +128,38 @@ async function request<T>(method: string, path: string, body?: FormData | object
 
 let profile: Promise<string> | undefined;
 
+/** The pair's files, accounts, field mappings and pooled accounts as multipart fields (the
+ *  same for POST /v1/comparisons and POST /v1/evidence-checks). */
+function pairForm(input: PairInput): FormData {
+  const form = new FormData();
+  form.append("file_a", input.file_a);
+  form.append("file_b", input.file_b);
+  form.append("speaker_a", input.speaker_a);
+  form.append("speaker_b", input.speaker_b);
+  const ma = mappingOf(input.file_a);
+  const mb = mappingOf(input.file_b);
+  if (ma) form.append("mapping_a", JSON.stringify(ma.mapping));
+  if (mb) form.append("mapping_b", JSON.stringify(mb.mapping));
+  // F6b: each distinct file once in pool_files; the entries point at it by index.
+  const poolFiles: File[] = [];
+  const entries = (side: PoolEntry[] | undefined) =>
+    (side ?? []).map((e) => {
+      if (!poolFiles.includes(e.file)) poolFiles.push(e.file);
+      return {
+        file: poolFiles.indexOf(e.file),
+        speaker: e.speaker,
+        ...(e.file_id ? { file_id: e.file_id } : {}),
+        ...(e.link_basis ? { link_basis: e.link_basis } : {}),
+      };
+    });
+  const poolA = entries(input.pool_a);
+  const poolB = entries(input.pool_b);
+  for (const f of poolFiles) form.append("pool_files", f);
+  if (poolA.length) form.append("pool_a", JSON.stringify(poolA));
+  if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
+  return form;
+}
+
 /** The API routes (apps/api/openapi.json) the app uses. */
 export const api = {
   listModels(): Promise<ModelsResponse> {
@@ -170,12 +204,8 @@ export const api = {
 
   /** Synchronous on the API: answers 201 with the finished job's status. */
   async createComparison(input: ComparisonInput): Promise<JobStatus> {
-    const form = new FormData();
+    const form = pairForm(input);
     form.append("model_profile", input.model_profile ?? (await api.defaultProfile()));
-    form.append("file_a", input.file_a);
-    form.append("file_b", input.file_b);
-    form.append("speaker_a", input.speaker_a);
-    form.append("speaker_b", input.speaker_b);
     if (input.writing_register) form.append("writing_register", input.writing_register);
     if (input.case_reference) form.append("case_reference", input.case_reference);
     if (input.examiner) form.append("examiner", input.examiner);
@@ -184,36 +214,19 @@ export const api = {
     if (input.questioned_file_id) form.append("questioned_file_id", input.questioned_file_id);
     const ma = mappingOf(input.file_a);
     const mb = mappingOf(input.file_b);
-    if (ma) {
-      form.append("mapping_a", JSON.stringify(ma.mapping));
-      form.append("mapping_source_a", ma.source);
-    }
-    if (mb) {
-      form.append("mapping_b", JSON.stringify(mb.mapping));
-      form.append("mapping_source_b", mb.source);
-    }
+    if (ma) form.append("mapping_source_a", ma.source);
+    if (mb) form.append("mapping_source_b", mb.source);
     if (input.review_warning_ids) {
       form.append("review_warning_ids", JSON.stringify(input.review_warning_ids));
       if (input.review_phrasing) form.append("review_phrasing", input.review_phrasing);
     }
-    // F6b: each distinct file once in pool_files; the entries point at it by index.
-    const poolFiles: File[] = [];
-    const entries = (side: PoolEntry[] | undefined) =>
-      (side ?? []).map((e) => {
-        if (!poolFiles.includes(e.file)) poolFiles.push(e.file);
-        return {
-          file: poolFiles.indexOf(e.file),
-          speaker: e.speaker,
-          ...(e.file_id ? { file_id: e.file_id } : {}),
-          ...(e.link_basis ? { link_basis: e.link_basis } : {}),
-        };
-      });
-    const poolA = entries(input.pool_a);
-    const poolB = entries(input.pool_b);
-    for (const f of poolFiles) form.append("pool_files", f);
-    if (poolA.length) form.append("pool_a", JSON.stringify(poolA));
-    if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
+    if (input.evidence_review) form.append("evidence_review", JSON.stringify(input.evidence_review));
     return request("POST", "/v1/comparisons", form);
+  },
+
+  /** T07: the evidence-quality checks of a pair before Compare (nothing is scored). */
+  evidenceChecks(input: PairInput): Promise<EvidenceQuality> {
+    return request("POST", "/v1/evidence-checks", pairForm(input));
   },
 
   getStatus(jobId: string): Promise<JobStatus> {

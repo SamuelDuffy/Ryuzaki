@@ -85,7 +85,7 @@ def _fit_apply(
     return out
 
 
-def _cond(df: pd.DataFrame) -> np.ndarray:
+def _cond(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     k, q = _sizes(df)
     return np.array([str(a) if a == b else f"{a}vs{b}" for a, b in zip(k, q, strict=True)]), q
 
@@ -135,7 +135,7 @@ def _analyse(df: pd.DataFrame, lrs: dict[str, np.ndarray], tag: str) -> dict[str
             row["methods"][meth] = {
                 "cllr": cl,
                 "cllr_min": cm,
-                "cllr_cal": None if cl is None else cl - cm,
+                "cllr_cal": None if cl is None or cm is None else cl - cm,
                 "log10_lr_min": float(llr.min()),
                 "log10_lr_p01": float(np.quantile(llr, 0.01)),
                 "log10_lr_p99": float(np.quantile(llr, 0.99)),

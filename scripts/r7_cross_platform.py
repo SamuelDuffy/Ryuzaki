@@ -26,7 +26,8 @@ import pandas as pd
 from textstyle_eval.artifacts.io import write_json
 from textstyle_eval.pairs import materialize_pair
 from textstyle_eval.r7_cells import cell
-from textstyle_eval.runner.comparators import ComparatorConfig, build_comparator
+from textstyle_eval.runner.comparators import build_comparator
+from textstyle_eval.runner.config import ComparatorConfig
 from textstyle_eval.runner.run import _build_dataset
 
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
@@ -56,8 +57,14 @@ def sides(reg: str) -> dict[str, dict[str, Any]]:
     known: dict[str, list[Any]] = {}
     quest: dict[str, list[Any]] = {}
     for pid, k, q, aa, ab in sorted(
-        zip(ref.pair_id, ref.messages_per_side, ref.questioned_size, ref.author_a, ref.author_b,
-            strict=True)
+        zip(
+            ref.pair_id,
+            ref.messages_per_side,
+            ref.questioned_size,
+            ref.author_a,
+            ref.author_b,
+            strict=True,
+        )
     ):
         if int(k) != K:
             continue
@@ -80,9 +87,12 @@ def main() -> None:
         bundle = pickle.load(f)
     gate, thr = bundle["register_gate"], bundle["register_gate_threshold"]
     sc = build_comparator(
-        ComparatorConfig(id="E2", kind="luar",
-                         params={"window_tokens": 1000000, "min_window_fraction": 0.0}),
-        [], "r7", CACHE,
+        ComparatorConfig(
+            id="E2", kind="luar", params={"window_tokens": 1000000, "min_window_fraction": 0.0}
+        ),
+        [],
+        "r7",
+        CACHE,
     ).scorer
     S = {r: sides(r) for r in REGS}
     rng = random.Random(SEED)
@@ -100,25 +110,46 @@ def main() -> None:
                 ca, cb = S[rk]["known"][a], S[rq]["quest"][b]
                 chk = gate.check([m.text for m in ca.messages], [m.text for m in cb.messages])
                 raw = sc.score(ca, cb).raw_score
+                assert raw is not None
                 llr = fitted.log10_lr({"E2": float(raw)}, K, Q)
                 bypass = fitted.policy.decide(llr, Q, K)[0]
                 mismatch = chk.distance >= thr
-                rows.append({
-                    "combo": f"{rk}->{rq}", "label": 0, "author_a": a, "author_b": b,
-                    "gate_mismatch": bool(mismatch), "gate_distance": chk.distance,
-                    "llr_if_scored": llr,
-                    "decision": "INCONCLUSIVE" if mismatch else bypass,
-                    "llr": np.nan if mismatch else llr,
-                    "decision_if_gate_bypassed": bypass,
-                })
+                rows.append(
+                    {
+                        "combo": f"{rk}->{rq}",
+                        "label": 0,
+                        "author_a": a,
+                        "author_b": b,
+                        "gate_mismatch": bool(mismatch),
+                        "gate_distance": chk.distance,
+                        "llr_if_scored": llr,
+                        "decision": "INCONCLUSIVE" if mismatch else bypass,
+                        "llr": np.nan if mismatch else llr,
+                        "decision_if_gate_bypassed": bypass,
+                    }
+                )
             print(rk, "->", rq, flush=True)
     df = pd.DataFrame(rows)
     src = "new R7 cross-register pairs from evaluation-half sides (different authors only)"
-    cells = [cell(df, axis="cross_platform", name="all register pairs, deployed (gate on)",
-                  register="forum/irc/email/sms", source=src)]
+    cells = [
+        cell(
+            df,
+            axis="cross_platform",
+            name="all register pairs, deployed (gate on)",
+            register="forum/irc/email/sms",
+            source=src,
+        )
+    ]
     byp = df.assign(decision=df.decision_if_gate_bypassed, llr=df.llr_if_scored)
-    cells.append(cell(byp, axis="cross_platform", name="counterfactual: register gate bypassed",
-                      register="forum/irc/email/sms", source=src))
+    cells.append(
+        cell(
+            byp,
+            axis="cross_platform",
+            name="counterfactual: register gate bypassed",
+            register="forum/irc/email/sms",
+            source=src,
+        )
+    )
     combos = {}
     for cmb, g in df.groupby("combo"):
         combos[cmb] = {
@@ -126,12 +157,18 @@ def main() -> None:
             "gate_abstains": int(g.gate_mismatch.sum()),
             "false_supports_deployed": int((g.decision == "SUPPORTS").sum()),
             "false_supports_if_bypassed": int((g.decision_if_gate_bypassed == "SUPPORTS").sum()),
-            "inconsistent_if_bypassed": int(
-                (g.decision_if_gate_bypassed == "INCONSISTENT").sum()),
+            "inconsistent_if_bypassed": int((g.decision_if_gate_bypassed == "INCONSISTENT").sum()),
         }
-    body = {"profile": PROFILE.name, "plan": "docs/notes/R7-plan.md", "known_messages": K,
-            "questioned_messages": Q, "seed": SEED, "gate_threshold": thr,
-            "by_combo": combos, "cells": cells}
+    body = {
+        "profile": PROFILE.name,
+        "plan": "docs/notes/R7-plan.md",
+        "known_messages": K,
+        "questioned_messages": Q,
+        "seed": SEED,
+        "gate_threshold": thr,
+        "by_combo": combos,
+        "cells": cells,
+    }
     h = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:8]
     dest = Path("artifacts/analyses") / f"r7_cross_platform-{h}"
     dest.mkdir(parents=True, exist_ok=True)

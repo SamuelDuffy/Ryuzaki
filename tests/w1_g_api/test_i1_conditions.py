@@ -4,7 +4,7 @@ long time-gap rule and the language check. Synthetic numbers and text only."""
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -150,8 +150,9 @@ def test_cllr_split_parts_add_up_and_min_is_not_above_cllr() -> None:
     assert 0.0 <= cllr_min_exact(s, y) <= cllr(s, y) + 1e-12
     t = _tables()[0]
     assert t["cllr_min"] is not None and t["cllr_cal"] is not None
-    assert t["cllr_cal"] == pytest.approx(t["cllr"] - t["cllr_min"])
-    assert t["cllr_cal"] >= -1e-9
+    cal, tot, mn = cast(float, t["cllr_cal"]), cast(float, t["cllr"]), cast(float, t["cllr_min"])
+    assert cal == pytest.approx(tot - mn)
+    assert cal >= -1e-9
 
 
 def test_elub_grows_with_data_and_needs_both_classes() -> None:

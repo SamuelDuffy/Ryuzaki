@@ -564,6 +564,77 @@
         }
       }
     },
+    "/v1/evidence-checks": {
+      "post": {
+        "tags": [
+          "comparisons"
+        ],
+        "summary": "Evidence-quality checks for a pair before Compare (nothing is scored)",
+        "operationId": "check_evidence_v1_evidence_checks_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_check_evidence_v1_evidence_checks_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceQuality"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/plan": {
       "post": {
         "tags": [
@@ -3289,6 +3360,103 @@
         ],
         "title": "Body_add_case_file_v1_cases__case_id__files_post"
       },
+      "Body_check_evidence_v1_evidence_checks_post": {
+        "properties": {
+          "file_a": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File A"
+          },
+          "file_b": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File B"
+          },
+          "speaker_a": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker A"
+          },
+          "speaker_b": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Speaker B"
+          },
+          "mapping_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping A"
+          },
+          "mapping_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping B"
+          },
+          "pool_files": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Files"
+          },
+          "pool_a": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool A"
+          },
+          "pool_b": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool B"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_a",
+          "file_b",
+          "speaker_a",
+          "speaker_b"
+        ],
+        "title": "Body_check_evidence_v1_evidence_checks_post"
+      },
       "Body_create_comparison_v1_comparisons_post": {
         "properties": {
           "file_a": {
@@ -3536,6 +3704,32 @@
             ],
             "title": "Questioned File Id",
             "description": "With case_id: the case exhibit holding speaker_b."
+          },
+          "confirm_declared_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm Declared Register",
+            "description": "T03: the examiner confirms writing_register after the automatic check challenged it (a report with abstention_reason genre_not_confirmed). Must equal writing_register (422 genre_not_declared). Recorded with the comparison."
+          },
+          "evidence_review": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Review",
+            "description": "T07: JSON {checks_sha256, reviewed} naming the evidence checks (POST /v1/evidence-checks) the examiner reviewed for exactly these files and accounts. It must match the checks of what is sent (409 evidence_review_stale) and cover every issue that needs review (409 evidence_review_incomplete). Omitted = recorded as not reviewed."
           }
         },
         "type": "object",
@@ -4480,6 +4674,17 @@
               }
             ],
             "title": "Screening Id"
+          },
+          "genre_confirmed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre Confirmed"
           }
         },
         "additionalProperties": false,
@@ -5065,7 +5270,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.4"
+            "default": "1.5"
           },
           "decision": {
             "type": "string",
@@ -5210,6 +5415,16 @@
               }
             ],
             "title": "Mismatch Conditions"
+          },
+          "eligibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Eligibility"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -5315,6 +5530,16 @@
               }
             ],
             "title": "Supersedes"
+          },
+          "evidence_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -5583,6 +5808,95 @@
           "n_windows"
         ],
         "title": "ComponentScore"
+      },
+      "ConditionEligibility": {
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "language",
+              "writing_register",
+              "genre_declaration",
+              "calibration_population",
+              "message_counts",
+              "time_gap"
+            ],
+            "title": "Condition"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "validated",
+              "outside_validated_scope",
+              "insufficient_validation_data",
+              "unknown_case_conditions"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "detail": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Detail"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "false_supports": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "false_inconsistent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "withholds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "SUPPORTS",
+                "INCONSISTENT",
+                "LIKELIHOOD_RATIO"
+              ]
+            },
+            "type": "array",
+            "title": "Withholds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "condition",
+          "state",
+          "reason",
+          "detail"
+        ],
+        "title": "ConditionEligibility",
+        "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
       },
       "CrossAccount": {
         "properties": {
@@ -5978,6 +6292,39 @@
         ],
         "title": "DescribeResponse"
       },
+      "Eligibility": {
+        "properties": {
+          "coverage_metadata": {
+            "type": "boolean",
+            "title": "Coverage Metadata"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionEligibility"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "genre_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenreCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coverage_metadata",
+          "conditions"
+        ],
+        "title": "Eligibility",
+        "description": "Validation eligibility of this case, condition by condition (schema 1.5, T03)."
+      },
       "ErrorDetail": {
         "properties": {
           "loc": {
@@ -6005,6 +6352,26 @@
           "type"
         ],
         "title": "ErrorDetail"
+      },
+      "ErrorRate": {
+        "properties": {
+          "rate": {
+            "$ref": "#/components/schemas/ValidatedRate"
+          },
+          "n_authors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Authors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rate",
+          "n_authors"
+        ],
+        "title": "ErrorRate",
+        "description": "One error type measured for a condition, with the distinct authors behind it (rule 7)."
       },
       "ErrorResponse": {
         "properties": {
@@ -6137,6 +6504,37 @@
               }
             ],
             "title": "Screening Id"
+          },
+          "genre_confirmed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genre Confirmed"
+          },
+          "evidence_quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceQuality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceReview"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -6225,6 +6623,237 @@
         ],
         "title": "EvidenceFile",
         "description": "An uploaded evidence file, identified by content hash (the file itself is not kept\nbeyond the job)."
+      },
+      "EvidenceIssue": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "identical_evidence",
+              "overlapping_exports",
+              "copied_text",
+              "duplicate_messages",
+              "sparse_input",
+              "unparseable_input",
+              "dates_missing",
+              "dates_partial",
+              "unbalanced_writing"
+            ],
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "review",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "not_comparable",
+              "may_inflate_similarity",
+              "distorts_sample",
+              "inconclusive_expected",
+              "conditions_unknown",
+              "outside_scope_possible"
+            ],
+            "title": "Effect"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "known",
+              "questioned",
+              "both",
+              "across"
+            ],
+            "title": "Side"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "effect_text": {
+            "type": "string",
+            "title": "Effect Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "effect",
+          "side",
+          "counts",
+          "message",
+          "effect_text"
+        ],
+        "title": "EvidenceIssue"
+      },
+      "EvidenceQuality": {
+        "properties": {
+          "checks_version": {
+            "type": "string",
+            "const": "evidence-checks-v1",
+            "title": "Checks Version",
+            "default": "evidence-checks-v1"
+          },
+          "checks_sha256": {
+            "type": "string",
+            "title": "Checks Sha256"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Params"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "review",
+              "info"
+            ],
+            "title": "Status"
+          },
+          "known": {
+            "$ref": "#/components/schemas/EvidenceSideFacts"
+          },
+          "questioned": {
+            "$ref": "#/components/schemas/EvidenceSideFacts"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checks_sha256",
+          "params",
+          "status",
+          "known",
+          "questioned",
+          "issues",
+          "limits"
+        ],
+        "title": "EvidenceQuality"
+      },
+      "EvidenceReview": {
+        "properties": {
+          "checks_sha256": {
+            "type": "string",
+            "title": "Checks Sha256"
+          },
+          "reviewed": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "identical_evidence",
+                "overlapping_exports",
+                "copied_text",
+                "duplicate_messages",
+                "sparse_input",
+                "unparseable_input",
+                "dates_missing",
+                "dates_partial",
+                "unbalanced_writing"
+              ]
+            },
+            "type": "array",
+            "title": "Reviewed"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "workspace_review",
+              "spec_confirmation"
+            ],
+            "title": "Via"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "checks_sha256",
+          "reviewed",
+          "via"
+        ],
+        "title": "EvidenceReview",
+        "description": "The examiner's review of the evidence checks for this comparison."
+      },
+      "EvidenceSideFacts": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          },
+          "n_words": {
+            "type": "integer",
+            "title": "N Words"
+          },
+          "n_dated": {
+            "type": "integer",
+            "title": "N Dated"
+          },
+          "n_unparsed_lines": {
+            "type": "integer",
+            "title": "N Unparsed Lines"
+          },
+          "n_bad_timestamps": {
+            "type": "integer",
+            "title": "N Bad Timestamps"
+          },
+          "n_repeated": {
+            "type": "integer",
+            "title": "N Repeated"
+          },
+          "quality_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Quality Warnings"
+          },
+          "sufficient": {
+            "type": "boolean",
+            "title": "Sufficient"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "n_words",
+          "n_dated",
+          "n_unparsed_lines",
+          "n_bad_timestamps",
+          "n_repeated",
+          "quality_warnings",
+          "sufficient"
+        ],
+        "title": "EvidenceSideFacts",
+        "description": "One side as it would be scored (the quality gate's selection)."
       },
       "FieldInfo": {
         "properties": {
@@ -6500,6 +7129,48 @@
           "sample_rows"
         ],
         "title": "FileStructureResponse"
+      },
+      "GenreCheck": {
+        "properties": {
+          "declared": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared"
+          },
+          "detected_known": {
+            "type": "string",
+            "title": "Detected Known"
+          },
+          "detected_questioned": {
+            "type": "string",
+            "title": "Detected Questioned"
+          },
+          "challenged": {
+            "type": "boolean",
+            "title": "Challenged"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declared",
+          "detected_known",
+          "detected_questioned",
+          "challenged",
+          "confirmed"
+        ],
+        "title": "GenreCheck",
+        "description": "The declared kind of writing against the automatic check (schema 1.5)."
       },
       "GrammarReference": {
         "properties": {
@@ -9192,7 +9863,8 @@
               "parser_changed",
               "profile_unavailable",
               "profile_changed",
-              "selection_rules_changed"
+              "selection_rules_changed",
+              "evidence_checks_changed"
             ],
             "title": "Code"
           },
@@ -9226,6 +9898,27 @@
             "type": "string",
             "pattern": "^[0-9a-f]{64}$",
             "title": "Confirmed Spec Sha256"
+          },
+          "confirm_declared_register": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sms",
+                  "email",
+                  "email_technical",
+                  "forum",
+                  "irc",
+                  "essay",
+                  "wiki_article",
+                  "wiki_talk"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm Declared Register"
           }
         },
         "additionalProperties": false,

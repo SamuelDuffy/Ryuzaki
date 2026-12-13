@@ -24,7 +24,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 import numpy as np
 import pandas as pd
 import torch
-from scipy.stats import spearmanr
+from scipy.stats import spearmanr  # type: ignore[import-untyped]
 from textstyle_core.encoders import LuarEncoder
 from textstyle_core.scoring import EmbeddingCosineScorer
 from textstyle_core.windows import WindowConfig, build_windows
@@ -73,7 +73,9 @@ def ordered(corpus: Any, cfg: WindowConfig) -> list[str]:
     return [by[i] for i in wins[0].message_ids]
 
 
-def pairs_for(reg: str, built: Any, adapter: Any, run: str, cond: str, seed: int) -> list[dict]:
+def pairs_for(
+    reg: str, built: Any, adapter: Any, run: str, cond: str, seed: int
+) -> list[dict[str, Any]]:
     pred = pd.read_parquet(Path("artifacts/runs") / run / "predictions.parquet")
     by = {m.message_id: m for m in built.messages}
     recs = {r.pair_id: r for r in built.pair_manifest.pairs}
@@ -83,6 +85,7 @@ def pairs_for(reg: str, built: Any, adapter: Any, run: str, cond: str, seed: int
     else:
         sel = pred[(pred.messages_per_side == 25) & pred.questioned_size.isna()]
     out = []
+    r: Any
     for r in sel.itertuples():
         p = materialize_pair(recs[r.pair_id], by, adapter.dataset_id)
         ca, cb = p.corpus_a, p.corpus_b
@@ -90,8 +93,8 @@ def pairs_for(reg: str, built: Any, adapter: Any, run: str, cond: str, seed: int
         if cond == "25x10":
             # questioned = 10 of the 25 side-B messages, seeded per pair; a second draw
             # (different seed) gives the resample used for the stability check
-            def draw(s: int) -> Any:
-                h = int(hashlib.sha256(f"r3\x1f{s}\x1f{r.pair_id}".encode()).hexdigest(), 16)
+            def draw(s: int, cb: Any = cb, pair_id: Any = r.pair_id) -> Any:
+                h = int(hashlib.sha256(f"r3\x1f{s}\x1f{pair_id}".encode()).hexdigest(), 16)
                 rng = np.random.default_rng(h % 2**32)
                 idx = sorted(rng.choice(len(cb.messages), size=10, replace=False))
                 return cb.model_copy(update={"messages": tuple(cb.messages[i] for i in idx)})
@@ -113,7 +116,12 @@ def pairs_for(reg: str, built: Any, adapter: Any, run: str, cond: str, seed: int
 
 
 def analyse_pair(
-    model: LooLuar, f_llr: Any, thr: float, p: dict, cfg: WindowConfig, rng: np.random.Generator
+    model: LooLuar,
+    f_llr: Any,
+    thr: float,
+    p: dict[str, Any],
+    cfg: WindowConfig,
+    rng: np.random.Generator,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
     tk, tq = ordered(p["ca"], cfg), ordered(p["cb"], cfg)
@@ -176,7 +184,9 @@ def analyse_pair(
     for k in KS:
 
         def m(name: str, k: int = k) -> float:
-            return float(np.mean([v for v, t in zip(lr_after, tags) if t == (name, k)]))
+            return float(
+                np.mean([v for v, t in zip(lr_after, tags, strict=True) if t == (name, k)])
+            )
 
         faith[str(k)] = {
             "support_top": m("support_top"),
@@ -216,10 +226,11 @@ def analyse_pair(
     return rec
 
 
-def naive_latency(enc: LuarEncoder, p: dict, cfg: WindowConfig) -> float:
+def naive_latency(enc: LuarEncoder, p: dict[str, Any], cfg: WindowConfig) -> float:
     """Re-encode every leave-one-out window with the deployed encoder, batched (no cache)."""
     t0 = time.perf_counter()
-    wins, msgs = [], {}
+    wins: list[Any] = []
+    msgs: dict[str, Any] = {}
     for c in (p["ca"], p["cb"]):
         msgs.update({m.message_id: m for m in c.messages})
         base = build_windows(c.messages, corpus_id=c.corpus_id, config=cfg).windows
@@ -232,11 +243,12 @@ def naive_latency(enc: LuarEncoder, p: dict, cfg: WindowConfig) -> float:
 
 
 def check_equivalence(
-    model: LooLuar, scorer: EmbeddingCosineScorer, ps: list[dict], cfg: WindowConfig
+    model: LooLuar, scorer: EmbeddingCosineScorer, ps: list[dict[str, Any]], cfg: WindowConfig
 ) -> dict[str, Any]:
     diffs, loo_diffs = [], []
     for p in ps:
         ref = scorer.score(p["ca"], p["cb"]).raw_score
+        assert ref is not None
         dk = model.doc_vectors(ordered(p["ca"], cfg))
         dq = model.doc_vectors(ordered(p["cb"], cfg))
         full, ck, _ = loo_cosines(model, dk, dq)
@@ -245,7 +257,9 @@ def check_equivalence(
             sub = p["ca"].model_copy(
                 update={"messages": p["ca"].messages[:i] + p["ca"].messages[i + 1 :]}
             )
-            loo_diffs.append(abs(ck[i] - scorer.score(sub, p["cb"]).raw_score))
+            sub_raw = scorer.score(sub, p["cb"]).raw_score
+            assert sub_raw is not None
+            loo_diffs.append(abs(ck[i] - sub_raw))
     return {
         "n_pairs": len(ps),
         "max_abs_diff_full_cosine": float(max(diffs)),
@@ -255,7 +269,7 @@ def check_equivalence(
     }
 
 
-def summarise(recs: list[dict]) -> dict[str, Any]:
+def summarise(recs: list[dict[str, Any]]) -> dict[str, Any]:
     df = pd.DataFrame(recs)
     out: dict[str, Any] = {}
     for lab, name in ((1, "same_author"), (0, "different_author")):
@@ -295,11 +309,14 @@ def summarise(recs: list[dict]) -> dict[str, Any]:
                     (fa.map(lambda x: x["oppose_rand"]) - full).mean()
                 ),
             }
-        q = lambda s: {
-            "p25": float(s.quantile(0.25)),
-            "p50": float(s.quantile(0.5)),
-            "p75": float(s.quantile(0.75)),
-        }
+
+        def q(s: pd.Series) -> dict[str, float]:
+            return {
+                "p25": float(s.quantile(0.25)),
+                "p50": float(s.quantile(0.5)),
+                "p75": float(s.quantile(0.75)),
+            }
+
         res["stability"] = {
             "spearman_known_reorder": q(d.spearman_known_reorder),
             "top3_overlap_known_reorder_mean": float(d.top3_overlap_known_reorder.mean()),
@@ -365,7 +382,7 @@ def main() -> None:
         "cells": {},
     }
     rng = np.random.default_rng(a.seed)
-    per_pair: list[dict] = []
+    per_pair: list[dict[str, Any]] = []
     for reg in a.registers:
         cfg_path, run = acc.REGISTERS[reg]
         adapter, built = _build_dataset(Path(cfg_path), Path("."))

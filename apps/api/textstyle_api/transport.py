@@ -238,6 +238,100 @@ class PooledAccount(_Out):
     already in the pooled side, e.g. overlapping exports."""
 
 
+# --- Evidence-quality checks before scoring (T07) ----------------------------------------------
+# Facts about the two sides' messages that decide whether a style comparison can be read at all:
+# the same text on both sides, repeats, thin or unreadable input, missing dates, very unequal
+# amounts of writing. Counts and fixed codes only; never message text. These checks do not detect
+# machine-generated text or deliberate imitation.
+
+EVIDENCE_CHECKS_VERSION = "evidence-checks-v1"
+EvidenceIssueCode = Literal[
+    "identical_evidence",
+    "overlapping_exports",
+    "copied_text",
+    "duplicate_messages",
+    "sparse_input",
+    "unparseable_input",
+    "dates_missing",
+    "dates_partial",
+    "unbalanced_writing",
+]
+EvidenceEffect = Literal[
+    "not_comparable",
+    "may_inflate_similarity",
+    "distorts_sample",
+    "inconclusive_expected",
+    "conditions_unknown",
+    "outside_scope_possible",
+]
+"""How an issue bears on eligibility (for the validation-eligibility states):
+- `not_comparable`: the two sides are largely the same text, so a style comparison cannot test
+  the propositions.
+- `may_inflate_similarity`: material on both sides can make different writers look alike.
+- `distorts_sample`: repeated or unreadable material changes what the side's sample represents.
+- `inconclusive_expected`: the quality gate the service applies will answer INCONCLUSIVE.
+- `conditions_unknown`: a condition validation depends on (the time between the sides) cannot
+  be established.
+- `outside_scope_possible`: the sides' sizes may fall outside the validated conditions."""
+
+
+class EvidenceIssue(_Out):
+    code: EvidenceIssueCode
+    severity: Literal["review", "info"]
+    """`review`: the examiner must review it before Compare (the review is recorded);
+    `info`: shown and recorded."""
+    effect: EvidenceEffect
+    side: Literal["known", "questioned", "both", "across"]
+    """`across`: found by comparing the two sides."""
+    counts: dict[str, int]
+    message: str
+    """A fixed sentence with counts only."""
+    effect_text: str
+    """A fixed sentence: how this issue bears on the comparison."""
+
+
+class EvidenceSideFacts(_Out):
+    """One side as it would be scored (the quality gate's selection)."""
+
+    n_messages: int
+    """Usable messages."""
+    n_words: int
+    n_dated: int
+    """Usable messages with a readable timestamp."""
+    n_unparsed_lines: int
+    n_bad_timestamps: int
+    n_repeated: int
+    """Usable messages of 6+ words repeating an earlier one on this side (case and spacing
+    ignored)."""
+    quality_warnings: list[str]
+    sufficient: bool
+    """The quality gate the service applies would accept this side."""
+
+
+class EvidenceQuality(_Out):
+    checks_version: Literal["evidence-checks-v1"] = "evidence-checks-v1"
+    checks_sha256: str
+    """SHA-256 of the canonical content of every other field: the examiner's review names it."""
+    params: dict[str, float]
+    """The fixed review triggers these checks used (not model thresholds)."""
+    status: Literal["clear", "review", "info"]
+    """`review`: at least one issue needs the examiner's review."""
+    known: EvidenceSideFacts
+    questioned: EvidenceSideFacts
+    issues: list[EvidenceIssue]
+    limits: str
+    """What the checks cannot do (fixed sentence)."""
+
+
+class EvidenceReview(_Out):
+    """The examiner's review of the evidence checks for this comparison."""
+
+    checks_sha256: str
+    reviewed: list[EvidenceIssueCode]
+    via: Literal["workspace_review", "spec_confirmation"]
+    """`spec_confirmation`: the checks were pinned in the confirmed comparison specification."""
+
+
 class EvidenceFile(_Out):
     """An uploaded evidence file, identified by content hash (the file itself is not kept
     beyond the job)."""
@@ -278,6 +372,11 @@ class Evidence(_Out):
     genre_confirmed: str | None = None
     """T03: the declared genre the examiner confirmed for this comparison (sent with it, after
     the automatic check challenged the declaration); None = no confirmation was given."""
+    evidence_quality: EvidenceQuality | None = None
+    """T07: the evidence-quality checks of exactly the scored sides (None = older comparison)."""
+    evidence_review: EvidenceReview | None = None
+    """T07: the examiner's review of those checks; None = not reviewed (e.g. an API client that
+    sent no review)."""
 
 
 class ReportResponse(_Out):
@@ -309,6 +408,14 @@ CASE_FILE_ID_PATTERN = r"^E[1-9][0-9]{0,3}$"
 
 class _In(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class EvidenceReviewIn(_In):
+    """The examiner reviewed these checks (sent as JSON in the `evidence_review` form field)."""
+
+    checks_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    reviewed: list[EvidenceIssueCode] = Field(max_length=20)
+    """Codes of the issues the examiner reviewed: must cover every `review` issue."""
 
 
 class PooledAccountIn(_In):
@@ -890,6 +997,10 @@ class ComparisonSpec(_Out):
     screening: ScreeningOrigin | None = None
     supersedes: str | None = None
     """The spec this one replaces after the examiner edited the pair."""
+    evidence_quality: EvidenceQuality | None = None
+    """T07: the evidence-quality checks of the specified sides, pinned with the spec, so
+    confirming the spec's hash is the examiner's review of them. None = a spec made before T07
+    (left out of its hash)."""
 
 
 SpecProblemCode = Literal[
@@ -904,6 +1015,7 @@ SpecProblemCode = Literal[
     "profile_unavailable",
     "profile_changed",
     "selection_rules_changed",
+    "evidence_checks_changed",
 ]
 
 

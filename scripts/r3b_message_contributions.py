@@ -58,7 +58,7 @@ def q(xs: list[float]) -> dict[str, float | int]:
     }
 
 
-def latency(model: LooLuar, ps: list[dict], cfg: WindowConfig) -> dict[str, Any]:
+def latency(model: LooLuar, ps: list[dict[str, Any]], cfg: WindowConfig) -> dict[str, Any]:
     """Per pair: document pass (RoBERTa, both sides) and LOO head, timed apart; load sampled."""
     t_docs, t_head, loads = [], [], []
     for p in ps:
@@ -122,7 +122,7 @@ def main() -> None:
         "cells": {},
     }
     rng = np.random.default_rng(a.seed)
-    per_pair: list[dict] = []
+    per_pair: list[dict[str, Any]] = []
     for reg in a.registers:
         cfg_path, run = r3.acc.REGISTERS[reg]
         adapter, built = _build_dataset(Path(cfg_path), Path("."))

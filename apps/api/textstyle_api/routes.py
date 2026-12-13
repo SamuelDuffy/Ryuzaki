@@ -16,6 +16,7 @@ from textstyle_core.quality.register import REGISTER_GATE_VERSION
 from .audit import AuditLog, canonical, sha256_hex
 from .document import render_document
 from .errors import ApiError, error_responses, not_found
+from .evidence_quality import accept_review, evidence_checks
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
 from .log_redaction import SafeStr
 from .parsing import (
@@ -39,6 +40,9 @@ from .transport import (
     ChatFormat,
     Evidence,
     EvidenceFile,
+    EvidenceQuality,
+    EvidenceReview,
+    EvidenceReviewIn,
     FieldMapping,
     HealthResponse,
     JobStatusResponse,
@@ -244,6 +248,20 @@ def _review_ids(raw: str | None) -> list[ReviewWarningId] | None:
     except ValidationError:
         raise ApiError(
             400, "malformed_request", "review_warning_ids: expected a JSON array of warning ids."
+        ) from None
+
+
+def _evidence_review(raw: str | None) -> EvidenceReviewIn | None:
+    """T07: the examiner's review of the evidence checks shown before Compare (JSON)."""
+    if raw is None:
+        return None
+    try:
+        return EvidenceReviewIn.model_validate_json(raw)
+    except ValidationError:
+        raise ApiError(
+            400,
+            "malformed_request",
+            "evidence_review: expected {checks_sha256, reviewed: [issue codes]}.",
         ) from None
 
 
@@ -650,6 +668,17 @@ async def create_comparison(
             "writing_register (422 genre_not_declared). Recorded with the comparison.",
         ),
     ] = None,
+    evidence_review: Annotated[
+        str | None,
+        Form(
+            max_length=1000,
+            description="T07: JSON {checks_sha256, reviewed} naming the evidence checks (POST "
+            "/v1/evidence-checks) the examiner reviewed for exactly these files and accounts. "
+            "It must match the checks of what is sent (409 evidence_review_stale) and cover "
+            "every issue that needs review (409 evidence_review_incomplete). Omitted = recorded "
+            "as not reviewed.",
+        ),
+    ] = None,
 ) -> JobStatusResponse:
     cases = _case_store(request, case_id)
     check_genre_confirmation(confirm_declared_register, writing_register)
@@ -659,6 +688,7 @@ async def create_comparison(
     fm_a, fm_b = mapping_form(mapping_a, "mapping_a"), mapping_form(mapping_b, "mapping_b")
     shown_ids = _review_ids(review_warning_ids)
     phrasing = review_phrasing if shown_ids is not None else None
+    reviewed = _evidence_review(evidence_review)
     items_a, items_b = _pool_form(pool_a, "pool_a"), _pool_form(pool_b, "pool_b")
     uploads_pool = pool_files or []
     _check_pool_files(len(uploads_pool), items_a + items_b)
@@ -676,6 +706,11 @@ async def create_comparison(
         [(sha_a, speaker_a)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_a],
         [(sha_b, speaker_b)] + [(sha256_hex(p.data), p.item.speaker) for p in pooled_b],
         pooled=bool(pooled_a or pooled_b),
+    )
+    checks = evidence_checks(
+        [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
+        [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
+        svc.settings.quality,
     )
     job = run_comparison(
         svc,
@@ -697,6 +732,7 @@ async def create_comparison(
             shown_ids=shown_ids,
             phrasing=phrasing,
             genre_confirmed=confirm_declared_register,
+            evidence=(checks, accept_review(reviewed, checks)),
         ),
     )
     response.headers["Location"] = f"/v1/comparisons/{job.job_id}"
@@ -727,6 +763,8 @@ class RunOptions:
     phrasing: ReviewPhrasing | None = None
     spec: tuple[str, str, str | None] | None = None
     """T02: (spec_id, spec_sha256, screening_id) when run from a confirmed specification."""
+    evidence: tuple[EvidenceQuality, EvidenceReview | None] | None = None
+    """T07: the evidence checks of the scored sides and the examiner's review of them."""
     genre_confirmed: str | None = None
     """T03: the declared genre the examiner confirmed for this run (equals writing_register)."""
 
@@ -821,6 +859,8 @@ def run_comparison(
         spec_sha256=spec_sha,
         screening_id=screening_id,
         genre_confirmed=opts.genre_confirmed,
+        evidence_quality=opts.evidence[0] if opts.evidence else None,
+        evidence_review=opts.evidence[1] if opts.evidence else None,
     )
     try:
         entry = svc.audit.append(
@@ -982,6 +1022,14 @@ def _audit_fields(
         out["pool_link_source"] = "examiner_assumption"
     if ev.genre_confirmed is not None:
         out["genre_confirmed"] = ev.genre_confirmed
+    if ev.evidence_quality is not None:
+        r = ev.evidence_review
+        out["evidence_checks"] = {
+            "checks_sha256": ev.evidence_quality.checks_sha256,
+            "issues": [i.code for i in ev.evidence_quality.issues],
+            "reviewed": None if r is None else r.reviewed,
+            "review_via": None if r is None else r.via,
+        }
     if ev.spec_id is not None:
         out |= {
             "spec_id": ev.spec_id,

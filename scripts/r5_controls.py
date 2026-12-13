@@ -16,6 +16,7 @@ import argparse
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
@@ -24,8 +25,9 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge  # type: ignore[import-untyped]
 from sklearn.neural_network import MLPRegressor  # type: ignore[import-untyped]
 from sklearn.preprocessing import StandardScaler  # type: ignore[import-untyped]
+from textstyle_core.schemas.provenance import MetricRecord
 from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.metrics import paired_bootstrap, tpr_at_fpr
+from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
 from textstyle_eval.metrics.bootstrap import author_grouped_bootstrap
 from textstyle_eval.metrics.ranking import roc_auc
 
@@ -87,11 +89,14 @@ def main() -> int:
     prim = v[gate & ((v["label"] == 1) | (v["stratum"] == "negative_same_topic"))]
     prim = prim.sort_values("pair_id").reset_index(drop=True)
 
-    def tpr5(p):  # type: ignore[no-untyped-def]
+    def tpr5(p: PairSet) -> MetricRecord:
         return tpr_at_fpr(p, 0.05)
 
     controls = ["C_luar_mlp", "C_luar_ridge", "C_luar_size_lr", "C_fuse_lr"]
-    res: dict = {"scores_parquet_sha256": sha256_file(out / "scores.parquet"), "controls": {}}
+    res: dict[str, Any] = {
+        "scores_parquet_sha256": sha256_file(out / "scores.parquet"),
+        "controls": {},
+    }
     for c in controls:
         ps = pairset(prim, c, "primary")
         res["controls"][c] = {

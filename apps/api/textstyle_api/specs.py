@@ -30,6 +30,7 @@ from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, cases_router
 from .errors import ApiError, error_responses, not_found
+from .evidence_quality import evidence_checks
 from .parsing import has_speaker, refine_format
 from .routes import (
     _SUFFIXES,
@@ -55,6 +56,8 @@ from .transport import (
     ComparisonSpecResponse,
     CrossCompareRequest,
     CrossPair,
+    EvidenceQuality,
+    EvidenceReview,
     FieldMapping,
     JobStatusResponse,
     PooledAccountIn,
@@ -83,6 +86,9 @@ _MESSAGES: dict[SpecProblemCode, str] = {
     "profile_changed": "The loaded model profile's version differs from the specified one.",
     "selection_rules_changed": "The quality gate or the profile's size rules differ from "
     "the specified ones.",
+    "evidence_checks_changed": "The evidence checks of these sources differ from the ones "
+    "pinned in the specification (the checks were updated): pin a new specification and "
+    "review them again.",
 }
 
 
@@ -173,7 +179,30 @@ def with_pair_refs(screening: dict[str, Any], pairs: list[CrossPair]) -> list[Cr
 
 
 def _content_sha256(content: dict[str, Any]) -> str:
-    return sha256_hex(canonical({k: v for k, v in content.items() if k not in _HASH_EXCLUDED}))
+    # A spec made before T07 has no evidence checks: leaving the empty field out keeps its hash.
+    return sha256_hex(
+        canonical(
+            {
+                k: v
+                for k, v in content.items()
+                if k not in _HASH_EXCLUDED and not (k == "evidence_quality" and v is None)
+            }
+        )
+    )
+
+
+def _spec_checks(
+    svc: Services,
+    sources: tuple[SpecSource, list[SpecSource]],
+    parses: dict[str, ParseResult],
+) -> EvidenceQuality:
+    """T07: the evidence checks of the specified sides (known first account, then pooled)."""
+    q, known = sources
+    return evidence_checks(
+        [(parses[s.file_id], s.account) for s in known],
+        [(parses[q.file_id], q.account)],
+        svc.settings.quality,
+    )
 
 
 def _source(read: _Read, account: str) -> SpecSource:
@@ -237,6 +266,7 @@ def _build_spec(
         ).model_dump(mode="json"),
         "screening": None if screening is None else screening.model_dump(mode="json"),
         "supersedes": supersedes,
+        "evidence_quality": _spec_checks(svc, (q, k), parses).model_dump(mode="json"),
     }
     sha = _content_sha256(content)
     return ComparisonSpec.model_validate(
@@ -303,6 +333,11 @@ def check_spec(
     for src in sources:
         if src.file_id in ok and not has_speaker(ok[src.file_id][1], src.account):
             problem("account_missing", src.file_id)
+    if spec.evidence_quality is not None and not problems:
+        parses = {f: parsed for f, (_, parsed) in ok.items()}
+        live = _spec_checks(svc, (spec.questioned, spec.known), parses)
+        if live.checks_sha256 != spec.evidence_quality.checks_sha256:
+            problem("evidence_checks_changed")
     method = _check_method(svc, spec)
     if method is not None:
         problem(method)
@@ -486,6 +521,21 @@ def run_spec(
         codes = ", ".join(p.code + (f" ({p.file_id})" if p.file_id else "") for p in check.problems)
         raise ApiError(409, "spec_blocked", f"This specification cannot be scored: {codes}.")
     profile = svc.profiles[spec.model_profile]
+    # T07: the checks pinned in the spec (equal to the live ones, or the check above blocks) were
+    # shown with it, so confirming its hash is the examiner's review of them. A spec made before
+    # T07 is scored with its live checks recorded, as not reviewed.
+    checks = spec.evidence_quality
+    review = None
+    if checks is None:
+        checks = _spec_checks(
+            svc, (spec.questioned, spec.known), {f: p for f, (_, p) in read.items()}
+        )
+    else:
+        review = EvidenceReview(
+            checks_sha256=checks.checks_sha256,
+            reviewed=[i.code for i in checks.issues],
+            via="spec_confirmation",
+        )
 
     def side(src: SpecSource) -> SideIn:
         r, parsed = read[src.file_id]
@@ -519,6 +569,7 @@ def run_spec(
                 None if spec.screening is None else spec.screening.screening_id,
             ),
             genre_confirmed=body.confirm_declared_register,
+            evidence=(checks, review),
         ),
     )
     response.headers["Location"] = f"/v1/comparisons/{job.job_id}"

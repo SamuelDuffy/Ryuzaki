@@ -69,7 +69,7 @@ class LooLuar:
         for j, (_, d) in enumerate(subs):
             by_len[len(d)].append(j)
         with torch.inference_mode():
-            for e, js in by_len.items():
+            for js in by_len.values():
                 x = docs[torch.tensor([subs[j][1] for j in js])]  # (B, E, 768)
                 sc = torch.matmul(x, x.transpose(-2, -1)) / math.sqrt(x.size(-1))
                 att = torch.matmul(torch.softmax(sc, dim=-1), x)
@@ -146,5 +146,7 @@ def vertex_bootstrap_mean(
         "ci_upper": float(hi),
         "n_pairs": n,
         "n_authors": int(authors.size),
-        "estimation_method": f"author-grouped vertex bootstrap, {n_resamples} resamples, seed {seed}",
+        "estimation_method": (
+            f"author-grouped vertex bootstrap, {n_resamples} resamples, seed {seed}"
+        ),
     }

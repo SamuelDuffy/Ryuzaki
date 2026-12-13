@@ -47,7 +47,8 @@ class _DocEncoder:
 
     def set_embeddings(self, documents: np.ndarray, sets: Sequence[Sequence[int]]) -> np.ndarray:
         out = np.stack([documents[list(s)].mean(axis=0) for s in sets]).astype(np.float32)
-        return out / np.linalg.norm(out, axis=1, keepdims=True)
+        normed: np.ndarray = out / np.linalg.norm(out, axis=1, keepdims=True)
+        return normed
 
     def encode_with_documents(
         self, windows: Sequence[Window], messages: Mapping[str, Message]
@@ -90,7 +91,9 @@ def audit(clock: FakeClock) -> AuditLog:
 @pytest.fixture
 def ec(make_client: Callable[..., TestClient], tmp_path: Path, audit: AuditLog) -> TestClient:
     return make_client(
-        settings=Settings(cases_dir=tmp_path / "store"), audit=audit, profiles=_profile(_DocEncoder())
+        settings=Settings(cases_dir=tmp_path / "store"),
+        audit=audit,
+        profiles=_profile(_DocEncoder()),
     )
 
 
@@ -155,9 +158,7 @@ def test_no_likelihood_ratio_means_no_explanation(ec: TestClient) -> None:
     assert body["known"] == [] and body["rests_on_two"] is None
 
 
-def test_mock_profile_and_bad_case_fields_are_refused(
-    client: TestClient, ec: TestClient
-) -> None:
+def test_mock_profile_and_bad_case_fields_are_refused(client: TestClient, ec: TestClient) -> None:
     r = _post(client, model_profile="mock")
     assert r.status_code == 422 and r.json()["code"] == "explanation_unavailable"
     r = _post(ec, case_id="0" * 32)
