@@ -1650,7 +1650,7 @@ export interface components {
              * Condition
              * @enum {string}
              */
-            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap";
+            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap" | "evidence_quality";
             /**
              * State
              * @enum {string}

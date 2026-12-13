@@ -101,12 +101,12 @@ def coverage() -> tuple[dict[str, object], dict[str, object]]:
         (547.0, "6 to 18 months"),
         (None, "more than 18 months"),
     ]
-    mismatch = {
+    mismatch: dict[str, object] = {
         "register": validated_cell("register", "this kind of writing"),
         "time_gap": [{"max_days": d, "cell": validated_cell("time_gap", w)} for d, w in gaps],
         "short_questioned": validated_cell("short_questioned", "5 to 9 questioned messages"),
     }
-    conditions = {
+    conditions: dict[str, object] = {
         "source_analysis": COVERAGE_SRC,
         "language_cell": {
             "axis": "language",

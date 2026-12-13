@@ -313,3 +313,47 @@ test("T02 bench: changed evidence blocks the rerun with its reason", async ({ pa
   await expect(page.getByLabel("I have checked this specification")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
 });
+
+test("T03 bench: a challenged genre is confirmed by the examiner and the spec run again", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  let reports = 0;
+  await page.route("**/v1/comparisons/job-b/report", async (route) => {
+    if (reports++ > 0) return route.fallback(); // the confirmed run: mockApi's SUPPORTS report
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        job_id: "job-b",
+        status: "INCONCLUSIVE",
+        report: {
+          decision: "INCONCLUSIVE",
+          abstention_reason: "genre_not_confirmed",
+          log10_likelihood_ratio: null,
+          calibration_population: null,
+          case_validation: null,
+          eligibility: {
+            coverage_metadata: true,
+            genre_check: { declared: "email_technical", detected_known: "irc", detected_questioned: "irc", challenged: true, confirmed: false },
+            conditions: [],
+          },
+        },
+      }),
+    });
+  });
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  await spec.getByLabel(/I have checked this specification/).check();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  const box = page.getByTestId("genre-confirm");
+  await expect(box).toContainText("Declared as Technical email, but the automatic check reads both sides as Group chat.");
+  const again = box.getByRole("button", { name: "Compare again with the declaration confirmed" });
+  await expect(again).toBeDisabled();
+  await box.getByLabel("I confirm this is Technical email").check();
+  await again.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const runs = sent.filter((s) => s.path.endsWith(`/specs/${SPEC_A}/comparisons`)).map((s) => JSON.parse(s.body));
+  expect(runs).toEqual([
+    { confirmed_spec_sha256: SPEC_A + SPEC_A },
+    { confirmed_spec_sha256: SPEC_A + SPEC_A, confirm_declared_register: "email_technical" },
+  ]);
+});

@@ -23,6 +23,11 @@ const REASON: Record<string, string> = {
   not_validated_register: "not validated for this writing",
   time_gap_not_validated: "time gap over 18 months",
   language_not_validated: "not English",
+  time_gap_unknown: "time gap unknown",
+  message_counts_not_validated: "message counts not validated",
+  genre_not_confirmed: "declared genre not confirmed",
+  coverage_metadata_missing: "validation coverage not recorded",
+  evidence_not_comparable: "largely the same text",
 };
 /** Abstention reasons that only concern the (suppressed) categorical decision, not the ratio. */
 const DECISION_ONLY = new Set(["evidence_between_thresholds"]);

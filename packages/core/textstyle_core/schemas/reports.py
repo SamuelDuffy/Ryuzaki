@@ -24,6 +24,7 @@ NotValidatedReason = Literal[
     "message_counts_not_validated",
     "genre_not_confirmed",
     "coverage_metadata_missing",
+    "evidence_not_comparable",
 ]
 """Abstention reasons (schema 1.4, 1.5) for a case outside the validated conditions (rule 6)."""
 
@@ -214,6 +215,7 @@ EligibilityCondition = Literal[
     "calibration_population",
     "message_counts",
     "time_gap",
+    "evidence_quality",
 ]
 
 Withheld = Literal["SUPPORTS", "INCONSISTENT", "LIKELIHOOD_RATIO"]

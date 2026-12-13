@@ -29,7 +29,10 @@ from .test_scoring_wiring import _bundle
 MARKER = f"zqxexplain{uuid.uuid4().hex[:12]}"
 WORDS = f"Honestly I think point {MARKER} is overrated, but the thread makes a fair case"
 KNOWN = make_chat({"Other Synth": 3, "Alpha Synth": 24}, words=WORDS)
-QUESTIONED = make_chat({"Beta Synth": 22}, words=WORDS)
+# Different wording on the questioned side: identical sides are not comparable (T07/T03).
+QUESTIONED = make_chat(
+    {"Beta Synth": 22}, words=f"Frankly the {MARKER} argument looks weaker than people say, fair"
+)
 
 
 class _DocEncoder:

@@ -632,3 +632,94 @@ def test_direct_comparison_genre_confirmation_round_trip(
     assert body["evidence"]["genre_confirmed"] == "forum"
     r = run(confirm_declared_register="irc")
     assert r.status_code == 422 and r.json()["code"] == "genre_not_declared"
+
+
+# --- T03 x T07: evidence-quality checks as eligibility ----------------------------------------
+
+
+def _issue(code: str, effect: str, side: str = "across") -> dict[str, Any]:
+    return {
+        "code": code,
+        "severity": "review",
+        "effect": effect,
+        "side": side,
+        "counts": {},
+        "message": "synthetic",
+        "effect_text": f"Synthetic effect sentence for {code}.",
+    }
+
+
+def _apply(
+    rep: ComparisonReport, issues: list[dict[str, Any]], reviewed: set[str] | None = None
+) -> ComparisonReport:
+    from textstyle_api.eligibility import apply_evidence
+
+    return ComparisonReport.model_validate(apply_evidence(rep.model_dump(), issues, reviewed))
+
+
+def test_not_comparable_evidence_withholds_decision_and_lr() -> None:
+    rep = _apply(_dated(_pipe(value=0.95), 3), [_issue("identical_evidence", "not_comparable")])
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "evidence_not_comparable"
+    assert rep.log10_likelihood_ratio is None and rep.log10_lr_bounds is None
+    ev = _states(rep)["evidence_quality"]
+    assert ev.state == "outside_validated_scope" and ev.reason == "identical_evidence"
+    assert ev.withholds == ["SUPPORTS", "INCONSISTENT", "LIKELIHOOD_RATIO"]
+    assert ev.false_supports is None and ev.false_inconsistent is None  # no rates invented
+    assert any(
+        x.startswith("Not validated for this condition: The evidence") for x in rep.limitations
+    )
+
+
+def test_undated_evidence_makes_a_dated_subsample_gap_unknown() -> None:
+    base = _dated(_pipe(value=0.05), 3)
+    assert base.decision == "INCONSISTENT"
+    rep = _apply(base, [_issue("dates_partial", "conditions_unknown", "known")])
+    gap = _states(rep)["time_gap"]
+    assert gap.state == "unknown_case_conditions" and gap.reason == "dates_partial"
+    assert rep.decision == "INCONCLUSIVE" and rep.abstention_reason == "time_gap_unknown"
+    assert rep.log10_likelihood_ratio is not None
+    # A gap already bounded from partial dates keeps its state.
+    bounded = _dated(_pipe(value=0.05), 300, undated_known=5)
+    rep = _apply(bounded, [_issue("dates_partial", "conditions_unknown", "known")])
+    assert _states(rep)["time_gap"].reason == "dates_partial" and rep.decision == "INCONSISTENT"
+
+
+def test_unreviewed_similarity_and_sample_issues_add_caveats_only() -> None:
+    base = _dated(_pipe(value=0.95), 3)
+    issues = [
+        _issue("copied_text", "may_inflate_similarity"),
+        _issue("duplicate_messages", "distorts_sample", "known"),
+        _issue("unbalanced_writing", "outside_scope_possible"),
+    ]
+    rep = _apply(base, issues)
+    assert rep.decision == "SUPPORTS"
+    caveats = [x for x in rep.limitations if x.startswith("Evidence check (")]
+    assert len(caveats) == 3
+    assert any("copied_text, not reviewed" in x for x in caveats)
+    assert any("unbalanced_writing" in x and "within a validated condition" in x for x in caveats)
+    rep = _apply(base, issues, {"copied_text", "duplicate_messages"})
+    assert [x for x in rep.limitations if x.startswith("Evidence check (")] == [
+        c for c in caveats if "unbalanced" in c
+    ]
+
+
+def test_api_identical_evidence_is_not_comparable(make_client: Any) -> None:
+    from textstyle_api.scoring import MockScorer, ModelProfile
+
+    pipe = _pipe(value=0.95)
+    real = ModelProfile("real", "test-profile", False, "synthetic", MockScorer(), pipeline=pipe)
+    c = make_client(profiles={"real": real})
+    lines = [f"[2026-01-01 10:00:{i:02d}] Ana Synth: {_forum(i)}" for i in range(20)]
+    same = ("\n".join(lines) + "\n").encode()
+    other = same.replace(b"Ana Synth", b"Cy Synth")
+    r = c.post(
+        "/v1/comparisons",
+        files={"file_a": ("a.txt", same, "text/plain"), "file_b": ("b.txt", other, "text/plain")},
+        data={"speaker_a": "Ana Synth", "speaker_b": "Cy Synth", "model_profile": "real"},
+    )
+    assert r.status_code == 201, r.text
+    body = c.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()
+    assert body["report"]["abstention_reason"] == "evidence_not_comparable"
+    assert body["report"]["log10_likelihood_ratio"] is None
+    codes = {i["code"] for i in body["evidence"]["evidence_quality"]["issues"]}
+    assert "identical_evidence" in codes

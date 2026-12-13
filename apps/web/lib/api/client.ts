@@ -295,11 +295,14 @@ export const api = {
   },
 
   /** Score a confirmed specification from the case's own files (refused if anything changed). */
-  runSpec(caseId: string, specId: string, confirmedSha256: string): Promise<JobStatus> {
+  /** T03: confirmGenre names the spec's declared genre after the automatic check challenged it. */
+  runSpec(caseId: string, specId: string, confirmedSha256: string, confirmGenre?: string | null): Promise<JobStatus> {
     return request(
       "POST",
       `/v1/cases/${encodeURIComponent(caseId)}/specs/${encodeURIComponent(specId)}/comparisons`,
-      { confirmed_spec_sha256: confirmedSha256 },
+      confirmGenre
+        ? { confirmed_spec_sha256: confirmedSha256, confirm_declared_register: confirmGenre }
+        : { confirmed_spec_sha256: confirmedSha256 },
     );
   },
 

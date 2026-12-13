@@ -666,7 +666,7 @@ def test_spec_run_records_a_genre_confirmation(
         },
     )
     assert r.status_code == 201, r.text
-    assert calls[-1][2:] == ("email_technical", True)
+    assert list(calls[-1][2:]) == ["email_technical", True]
     ev = sc.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()["evidence"]
     assert ev["genre_confirmed"] == "email_technical" and ev["spec_id"] == spec["spec_id"]
     created = [e for e in audit.entries() if e["event"] == "comparison_created"][-1]

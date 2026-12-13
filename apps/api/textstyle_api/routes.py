@@ -12,9 +12,11 @@ from fastapi.responses import HTMLResponse
 from pydantic import Field, TypeAdapter, ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult
 from textstyle_core.quality.register import REGISTER_GATE_VERSION
+from textstyle_core.schemas import ComparisonReport
 
 from .audit import AuditLog, canonical, sha256_hex
 from .document import render_document
+from .eligibility import apply_evidence
 from .errors import ApiError, error_responses, not_found
 from .evidence_quality import accept_review, evidence_checks
 from .field_mapping import CHECK_CODES, NotMappable, check_mapping, file_structure
@@ -62,7 +64,7 @@ from .transport import (
 )
 
 if TYPE_CHECKING:
-    from textstyle_core.schemas import ComparisonReport, Corpus
+    from textstyle_core.schemas import Corpus
 
     from .cases import CaseStore
 
@@ -827,6 +829,15 @@ def run_comparison(
     pooled_out_a = [_pooled_out(p, x) for p, x in zip(pooled_a, parts_a, strict=True)]
     pooled_out_b = [_pooled_out(p, x) for p, x in zip(pooled_b, parts_b, strict=True)]
     report = _with_pool_notes(report, pooled_out_a, pooled_out_b)
+    if opts.evidence is not None:  # T03: the T07 checks of the scored sides, as eligibility
+        checks, review = opts.evidence
+        report = ComparisonReport.model_validate(
+            apply_evidence(
+                report.model_dump(),
+                [i.model_dump() for i in checks.issues],
+                None if review is None else set(review.reviewed),
+            )
+        )
 
     now = svc.store.now()
     job = Job(

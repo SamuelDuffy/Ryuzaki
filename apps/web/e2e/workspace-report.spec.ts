@@ -410,3 +410,143 @@ test("workspace report: a long time gap and non-English input explain themselves
     "Not validated for this condition: language: writing not in English (no data)",
   );
 });
+
+// --- T03: validation eligibility (schema 1.5). Synthetic states, rates and sources. ----------
+
+const errRate = (numerator: number, denominator: number, n_authors: number) => ({
+  rate: { value: numerator / denominator, ci_lower: 0.0, ci_upper: 0.07, numerator, denominator },
+  n_authors,
+});
+
+const cond = (condition: string, state: string, reason: string, detail: string, extra: Record<string, unknown> = {}) => ({
+  condition,
+  state,
+  reason,
+  detail,
+  source: null,
+  false_supports: null,
+  false_inconsistent: null,
+  withholds: [],
+  ...extra,
+});
+
+test("workspace report: eligibility shows each state with reason, source and both error rates", async ({ page }) => {
+  await stubJob(page, "job-elig", "INCONCLUSIVE", {
+    schema_version: "1.5",
+    decision: "INCONCLUSIVE",
+    abstention_reason: "time_gap_unknown",
+    log10_likelihood_ratio: -1.4,
+    calibration_population: "synthetic forum population",
+    limitations: ["Time gap: The time between the two sides is unknown."],
+    case_validation: null,
+    eligibility: {
+      coverage_metadata: true,
+      genre_check: null,
+      conditions: [
+        cond("writing_register", "validated", "validated", "Validated for forum writing.", {
+          source: "artifacts/analyses/synthetic-r7",
+          false_supports: errRate(3, 120, 41),
+          false_inconsistent: errRate(2, 90, 38),
+        }),
+        cond("message_counts", "outside_validated_scope", "error_rate_above_ceiling", "Measured for 8 questioned messages.", {
+          source: "artifacts/analyses/synthetic-r7",
+          false_supports: errRate(11, 100, 40),
+          false_inconsistent: errRate(1, 80, 40),
+          withholds: ["SUPPORTS"],
+        }),
+        cond("time_gap", "unknown_case_conditions", "dates_missing", "The time between the two sides is unknown.", {
+          withholds: ["INCONSISTENT"],
+        }),
+        cond("calibration_population", "insufficient_validation_data", "no_validation_pairs", "Synthetic shortfall."),
+      ],
+    },
+  });
+  await page.goto("/report/job-elig?known=E7&questioned=E8");
+
+  await expect(page.getByTestId("ws-reasons")).toContainText("messages without dates");
+  const card = page.getByTestId("ws-eligibility");
+  const reg = card.getByTestId("ws-elig-writing_register");
+  await expect(reg).toHaveAttribute("data-state", "validated");
+  await expect(reg).toContainText("Kind of writing: Validated");
+  await expect(reg).toContainText("False SUPPORTS (different writers): 3% (3 of 120; 0–7%), 41 authors");
+  await expect(reg).toContainText("False INCONSISTENT (same writer): 2% (2 of 90; 0–7%), 38 authors");
+  await expect(reg).toContainText("artifacts/analyses/synthetic-r7");
+  const counts = card.getByTestId("ws-elig-message_counts");
+  await expect(counts).toContainText("Message counts: Outside validated scope");
+  await expect(counts).toContainText("Not given: SUPPORTS.");
+  const gap = card.getByTestId("ws-elig-time_gap");
+  await expect(gap).toContainText("Time between the sides: Unknown case conditions");
+  await expect(gap).toContainText("Not given: INCONSISTENT.");
+  await expect(gap).not.toContainText("False SUPPORTS");
+  await expect(gap).toContainText("Source: none recorded");
+  await expect(card.getByTestId("ws-elig-calibration_population")).toContainText("Insufficient validation data");
+  // The LR's population still applies: it is shown.
+  await expect(page.getByTestId("ws-lr")).toContainText("1.40");
+});
+
+test("workspace report: a challenged genre withholds the LR and says why", async ({ page }) => {
+  await stubJob(page, "job-genre", "INCONCLUSIVE", {
+    schema_version: "1.5",
+    decision: "INCONCLUSIVE",
+    abstention_reason: "genre_not_confirmed",
+    log10_likelihood_ratio: null,
+    calibration_population: null,
+    limitations: ["GENRE CHECK DISAGREES: the examiner declared 'forum', the automatic check suggests 'irc' on both sides."],
+    case_validation: null,
+    eligibility: {
+      coverage_metadata: true,
+      genre_check: { declared: "forum", detected_known: "irc", detected_questioned: "irc", challenged: true, confirmed: false },
+      conditions: [
+        cond("genre_declaration", "unknown_case_conditions", "genre_challenged", "The automatic check suggests 'irc'.", {
+          withholds: ["SUPPORTS", "INCONSISTENT"],
+        }),
+        cond("calibration_population", "unknown_case_conditions", "genre_challenged", "The calibration population may not apply.", {
+          withholds: ["LIKELIHOOD_RATIO"],
+        }),
+      ],
+    },
+  });
+  await page.goto("/report/job-genre");
+  await expect(page.getByTestId("ws-reasons")).toContainText("reliably disagrees with the declared kind of writing");
+  await expect(page.getByTestId("ws-lr")).toContainText("The calibration population may not apply.");
+  await expect(page.getByTestId("ws-elig-calibration_population")).toContainText("Not given: the likelihood ratio.");
+  await expect(page.getByTestId("ws-elig-genre_declaration")).toContainText("Not given: SUPPORTS, INCONSISTENT.");
+});
+
+test("workspace report: legacy profiles and older reports show coverage as unknown", async ({ page }) => {
+  await stubJob(page, "job-legacy", "INCONCLUSIVE", {
+    schema_version: "1.5",
+    decision: "INCONCLUSIVE",
+    abstention_reason: "coverage_metadata_missing",
+    log10_likelihood_ratio: 1.2,
+    calibration_population: "synthetic forum population",
+    limitations: [],
+    case_validation: null,
+    eligibility: {
+      coverage_metadata: false,
+      genre_check: null,
+      conditions: [
+        cond("writing_register", "insufficient_validation_data", "coverage_metadata_missing", "No coverage recorded.", {
+          withholds: ["SUPPORTS", "INCONSISTENT"],
+        }),
+      ],
+    },
+  });
+  await page.goto("/report/job-legacy");
+  await expect(page.getByTestId("ws-eligibility-legacy")).toContainText("Coverage unknown.");
+  await expect(page.getByTestId("ws-reasons")).toContainText("does not record which conditions were validated");
+  await expect(page.getByTestId("ws-lr")).toContainText("1.20");
+});
+
+test("workspace report: a report from before eligibility says it is not recorded", async ({ page }) => {
+  await stubJob(page, "job-old", "COMPLETED", {
+    decision: "SUPPORTS",
+    abstention_reason: null,
+    log10_likelihood_ratio: 1.5,
+    calibration_population: "synthetic forum population",
+    limitations: [],
+    case_validation: null,
+  });
+  await page.goto("/report/job-old");
+  await expect(page.getByTestId("ws-eligibility-unrecorded")).toContainText("Not recorded: this report (format 1.3)");
+});

@@ -44,6 +44,12 @@ REASON_TEXT = {
     "possible_ai_assisted_text": "at least one side may be AI-assisted, for which the calibration is not valid",
     "no_score": "the model could not score this input",
     "evidence_between_thresholds": "the likelihood ratio does not reach the validated thresholds for a categorical conclusion. The likelihood ratio below still weighs the evidence; for genres with few validation authors (email, SMS) the thresholds are deliberately strict (ADR-thresholds-authors)",
+    # T03 (schema 1.5): validation eligibility; the condition's detail is in the limitations.
+    "time_gap_unknown": "the time between the two sides is not established, and long gaps produced false eliminations in validation",
+    "message_counts_not_validated": "the case's message counts are not validated for the result the method reached",
+    "genre_not_confirmed": "the automatic check reliably disagrees with the declared kind of writing and the declaration was not confirmed",
+    "coverage_metadata_missing": "the model profile does not record which conditions were validated",
+    "evidence_not_comparable": "the two sides are largely the same text, so a style comparison cannot test the propositions",
 }
 
 

@@ -6,6 +6,8 @@ import { REPORT_STATES, TERMINAL_STATES, apiBaseUrl, errorText } from "@/lib/api
 import type {
   CaseValidation,
   ComparisonReport,
+  ConditionEligibility,
+  ErrorRate,
   JobStatus,
   QualityReport,
   ReportResponse,
@@ -93,6 +95,16 @@ export const REASON_TEXT: Record<string, string> = {
   time_gap_not_validated:
     "The two sides were written more than 18 months apart. Over gaps that long the method wrongly separated the same person too often in validation, so an “inconsistent” result is not given.",
   language_not_validated: "The writing is not in English. The method has not been validated on other languages.",
+  time_gap_unknown:
+    "The time between the two sides is not established (messages without dates). Over long gaps the method wrongly separated the same person in validation, so an “inconsistent” result is not given.",
+  message_counts_not_validated:
+    "The number of messages in this case is not validated for the result the method reached, so no decision is made.",
+  genre_not_confirmed:
+    "The automatic check reliably disagrees with the declared kind of writing. No likelihood ratio or decision is given until the declaration is confirmed.",
+  coverage_metadata_missing:
+    "This model profile does not record which conditions were validated, so no decision is made. The likelihood ratio is shown.",
+  evidence_not_comparable:
+    "The two sides are largely the same text, so comparing their style cannot test whether one person wrote both.",
 };
 
 function reasonText(code: string): string {
@@ -101,7 +113,7 @@ function reasonText(code: string): string {
 
 /** Notes the pipeline adds about the checks it ran on this comparison (scoring_wiring.py). */
 const CHECK_NOTE =
-  /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap|Not validated for this condition|Time gap)/;
+  /^(Register gate|AI-text gate|Genre detected|GENRE CHECK|Declared genre|Calibration band|Subsampled|Topic overlap|Not validated for this condition|Time gap|Evidence check)/;
 
 function isMissing(v: number | null | undefined): v is null | undefined {
   return v === null || v === undefined;
@@ -359,7 +371,9 @@ function Strength({ r, pooled }: { r: ComparisonReport; pooled: string[] }) {
       </h2>
       {isMissing(r.log10_likelihood_ratio) ? (
         <p data-testid="ws-lr">
-          <strong>Likelihood ratio: unavailable.</strong> No calibrated likelihood ratio was produced for this comparison.
+          <strong>Likelihood ratio: unavailable.</strong>{" "}
+          {r.eligibility?.conditions.find((c) => c.withholds?.includes("LIKELIHOOD_RATIO"))?.detail ??
+            "No calibrated likelihood ratio was produced for this comparison."}
         </p>
       ) : (
         <LrStatement lr={r.log10_likelihood_ratio} bounds={r.log10_lr_bounds ?? null} population={population} />
@@ -505,6 +519,100 @@ function Conditions({ cells }: { cells: Cell[] }) {
       </ul>
       <p className={s.small}>Rates and intervals are this condition’s own, from {cells[0]?.source_analysis}.</p>
     </div>
+  );
+}
+
+/** T03 (schema 1.5): validation eligibility, one row per condition that applies to this case. */
+const CONDITION_LABEL: Record<string, string> = {
+  language: "Language",
+  writing_register: "Kind of writing",
+  genre_declaration: "Declared kind of writing",
+  calibration_population: "Calibration population",
+  message_counts: "Message counts",
+  time_gap: "Time between the sides",
+  evidence_quality: "Evidence",
+};
+export const STATE_LABEL: Record<string, string> = {
+  validated: "Validated",
+  outside_validated_scope: "Outside validated scope",
+  insufficient_validation_data: "Insufficient validation data",
+  unknown_case_conditions: "Unknown case conditions",
+};
+const WITHHELD_LABEL: Record<string, string> = {
+  SUPPORTS: "SUPPORTS",
+  INCONSISTENT: "INCONSISTENT",
+  LIKELIHOOD_RATIO: "the likelihood ratio",
+};
+
+function errorRate(e: ErrorRate | null | undefined): string {
+  if (!e) return "not measured";
+  return `${rate(e.rate)}, ${e.n_authors.toLocaleString("en-GB")} authors`;
+}
+
+function EligibilityRow({ c }: { c: ConditionEligibility }) {
+  const measured = c.false_supports || c.false_inconsistent;
+  const withheld = c.withholds ?? [];
+  return (
+    <li className={s.cellItem} data-testid={`ws-elig-${c.condition}`} data-state={c.state}>
+      <p className={s.cellTitle}>
+        {CONDITION_LABEL[c.condition] ?? c.condition}: {STATE_LABEL[c.state] ?? c.state}
+      </p>
+      <p className={s.small}>
+        {c.detail}
+        {withheld.length > 0 && (
+          <>
+            {" "}
+            <strong>Not given: {withheld.map((w) => WITHHELD_LABEL[w] ?? w).join(", ")}.</strong>
+          </>
+        )}
+      </p>
+      {measured && (
+        <p className={s.small}>
+          False SUPPORTS (different writers): {errorRate(c.false_supports)}. False INCONSISTENT (same writer):{" "}
+          {errorRate(c.false_inconsistent)}.
+        </p>
+      )}
+      <p className={s.small}>Source: {c.source ? <code>{c.source}</code> : "none recorded"}</p>
+    </li>
+  );
+}
+
+function EligibilityCard({ r }: { r: ComparisonReport }) {
+  const el = r.eligibility;
+  return (
+    <section className={s.card} aria-labelledby="elig-h" data-testid="ws-eligibility">
+      <h2 id="elig-h" className={s.cardLabel}>
+        Validation eligibility
+      </h2>
+      {!el ? (
+        <p className={s.small} data-testid="ws-eligibility-unrecorded">
+          Not recorded: this report (format {r.schema_version}) predates the per-condition eligibility record, so which
+          conditions of this case were validated is unknown.
+        </p>
+      ) : (
+        <>
+          {!el.coverage_metadata && (
+            <p className={s.small} data-testid="ws-eligibility-legacy">
+              <strong>Coverage unknown.</strong> The model profile was built before validation coverage by condition was
+              recorded.
+            </p>
+          )}
+          {el.conditions.length === 0 ? (
+            <p className={s.small}>No condition was assessed: the input did not pass the quality gate.</p>
+          ) : (
+            <ul className={s.cells}>
+              {el.conditions.map((c) => (
+                <EligibilityRow key={`${c.condition}-${c.reason}`} c={c} />
+              ))}
+            </ul>
+          )}
+          <p className={s.small}>
+            Rates are validation pairs with 95% intervals, counted by distinct authors. A condition that is not validated
+            withholds the result it does not support.
+          </p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -743,6 +851,8 @@ export function WorkspaceReport({
           <Strength r={r} pooled={pooledSides(ev)} />
           <ChecksAndWarnings r={r} status={status} />
         </div>
+
+        <EligibilityCard r={r} />
 
         <SampleSizes r={r} response={response} />
 

@@ -4,7 +4,14 @@
 // ordered sources (with their content hashes and field mappings), the declared kind of writing,
 // the model and the selection rules. The examiner confirms it; an edit needs a new one; a spec
 // whose evidence went missing or changed is blocked with the reason. Nothing here is a score.
-import type { ComparisonSpecResponse, EvidenceQuality, SpecProblem, SpecSource } from "@/lib/api/types";
+import { useState } from "react";
+import type {
+  ComparisonReport,
+  ComparisonSpecResponse,
+  EvidenceQuality,
+  SpecProblem,
+  SpecSource,
+} from "@/lib/api/types";
 import { EvidenceIssueList, NO_ISSUES } from "./PairOptions";
 import b from "./ComparisonBench.module.css";
 
@@ -179,5 +186,30 @@ function SpecAction(props: {
       <input type="checkbox" checked={props.confirmed} onChange={(e) => props.onConfirm(e.target.checked)} />
       I have checked this specification and its evidence checks
     </label>
+  );
+}
+
+type GenreCheck = NonNullable<NonNullable<ComparisonReport["eligibility"]>["genre_check"]>;
+
+/** T03: the automatic check reliably disagrees with the spec's declared kind of writing. The
+ *  examiner confirms the declaration to score it; the confirmation is recorded with the run. */
+export function GenreConfirm({ check, onConfirm }: { check: GenreCheck | null; onConfirm: (genre: string) => void }) {
+  const [ticked, setTicked] = useState(false);
+  const declared = check?.declared;
+  if (!declared) return null;
+  const kind = (g: string) => KIND[g] ?? g;
+  return (
+    <div className={b.specAction} data-testid="genre-confirm">
+      <p className={b.assume}>
+        Declared as {kind(declared)}, but the automatic check reads both sides as {kind(check.detected_questioned)}.
+      </p>
+      <label className={b.specConfirm}>
+        <input type="checkbox" checked={ticked} onChange={(e) => setTicked(e.target.checked)} />I confirm this is{" "}
+        {kind(declared)}
+      </label>
+      <button type="button" className={b.linkBtn} disabled={!ticked} onClick={() => onConfirm(declared)}>
+        Compare again with the declaration confirmed
+      </button>
+    </div>
   );
 }

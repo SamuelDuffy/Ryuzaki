@@ -43,6 +43,7 @@ _ABSTAIN = {
     "calibration_population": "genre_not_confirmed",
     "message_counts": "message_counts_not_validated",
     "time_gap": "time_gap_not_validated",
+    "evidence_quality": "evidence_not_comparable",
 }
 
 
@@ -289,3 +290,97 @@ def register_entry(cell: dict[str, Any], register: str) -> dict[str, Any]:
         false_inconsistent=fi,
         withholds=BOTH,
     )
+
+
+# --- evidence-quality checks (T07) -----------------------------------------------------------
+
+_SIDE = {"known": "the known side", "questioned": "the questioned side", "both": "both sides"}
+
+
+def _where(issue: dict[str, Any]) -> str:
+    return _SIDE.get(issue["side"], "across the two sides")
+
+
+def apply_evidence(
+    report: dict[str, Any], issues: list[dict[str, Any]], reviewed: set[str] | None
+) -> dict[str, Any]:
+    """Fold the T07 evidence checks of exactly the scored sides into a report dict (schema
+    1.5). Conservative, and no rates: the checks are review prompts, not validated measurements.
+
+    - not_comparable: an evidence_quality condition outside validated scope (validation pairs
+      never share their messages) that withholds both decisions and the LR.
+    - conditions_unknown: a time gap the scored subsample showed as fully dated becomes unknown
+      when the whole evidence is not (dates_missing / dates_partial). A gap already bounded from
+      partial dates keeps its state.
+    - outside_scope_possible: the message-count condition is the validated range; if it is not
+      validated it already withholds. Word balance itself was not validated: a caveat.
+    - may_inflate_similarity / distorts_sample not reviewed by the examiner: a caveat.
+    Reports without eligibility (the mock profile, older reports) get the caveats only."""
+    el = report.get("eligibility")
+    conds: list[dict[str, Any]] = el["conditions"] if el else []
+    notes: list[str] = []
+    by_effect: dict[str, list[dict[str, Any]]] = {}
+    for i in issues:
+        by_effect.setdefault(i["effect"], []).append(i)
+    if el and by_effect.get("not_comparable"):
+        codes = ", ".join(sorted({i["code"] for i in by_effect["not_comparable"]}))
+        conds.append(
+            entry(
+                "evidence_quality",
+                "outside_validated_scope",
+                by_effect["not_comparable"][0]["code"],
+                f"The evidence checks found the two sides largely the same text ({codes}). "
+                "Validation pairs never share their messages, so a style comparison of this "
+                "pair is outside what was validated: no likelihood ratio or decision is given.",
+                withholds=[*BOTH, "LIKELIHOOD_RATIO"],
+            )
+        )
+    gap = next((c for c in conds if c["condition"] == "time_gap"), None)
+    unknown = by_effect.get("conditions_unknown") or []
+    if gap is not None and unknown and gap["state"] == "validated" and gap["reason"] == "validated":
+        code = (
+            "dates_missing"
+            if any(i["code"] == "dates_missing" for i in unknown)
+            else ("dates_partial")
+        )
+        gap |= {
+            "state": "unknown_case_conditions",
+            "reason": code,
+            "withholds": ["INCONSISTENT"],
+            "detail": f"The scored messages are dated, but the evidence checks found messages "
+            f"without a date on {_where(unknown[0])} ({code}), so the time between the sides "
+            "is not established. An INCONSISTENT result is not given.",
+        }
+    for i in by_effect.get("outside_scope_possible") or []:
+        counts = next((c for c in conds if c["condition"] == "message_counts"), None)
+        within = counts is not None and counts["state"] == "validated"
+        notes.append(
+            f"Evidence check ({i['code']}): the two sides differ greatly in size. "
+            + (
+                "Their message counts are within a validated condition, but the balance of "
+                "words between the sides was not validated as such."
+                if within
+                else "Whether their sizes are within the validated conditions is shown under "
+                "message counts."
+            )
+        )
+    for effect in ("may_inflate_similarity", "distorts_sample"):
+        for i in by_effect.get(effect) or []:
+            if reviewed is not None and i["code"] in reviewed:
+                continue
+            notes.append(
+                f"Evidence check ({i['code']}, not reviewed by the examiner): {i['effect_text']}"
+            )
+    decision, reason, by = withhold(report["decision"], report.get("abstention_reason"), conds)
+    out = dict(report)
+    if any("LIKELIHOOD_RATIO" in c["withholds"] for c in conds):
+        out |= {"log10_likelihood_ratio": None, "log10_lr_bounds": None, "calibrated_score": None}
+    if by is not None or reason != report.get("abstention_reason"):
+        by = by or next(c for c in conds if all(d in c["withholds"] for d in BOTH))
+        notes.append(f"Not validated for this condition: {by['detail']}")
+    out |= {
+        "decision": decision,
+        "abstention_reason": reason,
+        "limitations": [*report["limitations"], *notes],
+    }
+    return out

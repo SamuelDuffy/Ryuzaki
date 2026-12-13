@@ -11,7 +11,7 @@ import { SiteNav } from "@/components/site/SiteNav";
 import type { JobStatus, ReportResponse } from "@/lib/api/types";
 import { AccountCard, AccountSearch, EvidencePool, refKey, type AccountRef, type PoolFile } from "./BenchParts";
 import { BenchResult } from "./BenchResult";
-import { SpecPanel } from "./SpecPanel";
+import { GenreConfirm, SpecPanel } from "./SpecPanel";
 import { specRefs, useSpec, type SpecRef } from "./useSpec";
 import { useReader, type OpenRequest } from "@/components/reader/Reader";
 import s from "./workspace.module.css";
@@ -309,7 +309,8 @@ export function ComparisonBench({
     }
   };
 
-  const compare = async () => {
+  // T03: confirmGenre re-runs the spec with its declared genre confirmed by the examiner.
+  const compare = async (confirmGenre?: string) => {
     const [q] = questioned ? withFile(questioned) : [];
     if (!q) return;
     const ranOn = selection;
@@ -317,7 +318,7 @@ export function ComparisonBench({
     try {
       const done =
         specMode && pinned && caseId
-          ? await waitForReport(await api.runSpec(caseId, pinned.spec_id, pinned.spec_sha256))
+          ? await waitForReport(await api.runSpec(caseId, pinned.spec_id, pinned.spec_sha256, confirmGenre))
           : await runComparison(caseId, q, known.flatMap(withFile));
       if (!done || current.current !== ranOn) return;
       setResult({ kind: "done", ...done });
@@ -403,6 +404,9 @@ export function ComparisonBench({
                 pooledKnown={known.length > 1}
                 others={runs.slice(1).filter((r) => r.questioned === qLabel)}
               />
+            )}
+            {result.kind === "done" && specMode && rep?.abstention_reason === "genre_not_confirmed" && (
+              <GenreConfirm check={rep.eligibility?.genre_check ?? null} onConfirm={(g) => void compare(g)} />
             )}
           </section>
         )}
