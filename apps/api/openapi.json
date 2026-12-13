@@ -6900,13 +6900,26 @@
         "properties": {
           "checks_version": {
             "type": "string",
-            "const": "evidence-checks-v1",
+            "enum": [
+              "evidence-checks-v1",
+              "evidence-checks-v2"
+            ],
             "title": "Checks Version",
-            "default": "evidence-checks-v1"
+            "default": "evidence-checks-v2"
           },
           "checks_sha256": {
             "type": "string",
             "title": "Checks Sha256"
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceSources"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "params": {
             "additionalProperties": {
@@ -7050,6 +7063,82 @@
         ],
         "title": "EvidenceSideFacts",
         "description": "One side as it would be scored (the quality gate's selection)."
+      },
+      "EvidenceSourceRef": {
+        "properties": {
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "account_sha256": {
+            "type": "string",
+            "title": "Account Sha256"
+          },
+          "mapping_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_sha256",
+          "account_sha256",
+          "mapping_sha256"
+        ],
+        "title": "EvidenceSourceRef",
+        "description": "One checked account, by hashes only (never its name or text)."
+      },
+      "EvidenceSources": {
+        "properties": {
+          "known": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceRef"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "questioned": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceRef"
+            },
+            "type": "array",
+            "title": "Questioned"
+          },
+          "known_side": {
+            "type": "string",
+            "enum": [
+              "single_account",
+              "pooled_union_dedup"
+            ],
+            "title": "Known Side"
+          },
+          "questioned_side": {
+            "type": "string",
+            "enum": [
+              "single_account",
+              "pooled_union_dedup"
+            ],
+            "title": "Questioned Side"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "known",
+          "questioned",
+          "known_side",
+          "questioned_side"
+        ],
+        "title": "EvidenceSources",
+        "description": "What the checks were run on: each side's account first, then its pooled accounts."
       },
       "FieldInfo": {
         "properties": {
@@ -7912,6 +8001,7 @@
                   "profile_unhashed",
                   "dependency_missing",
                   "dependencies_unpinned",
+                  "build_unpinned",
                   "dependencies_differ",
                   "selection_rules_differ",
                   "replay_not_run",

@@ -395,7 +395,10 @@ test("workspace report: a long time gap and non-English input explain themselves
     log10_lr_bounds: bounds(-2.05, 1.72),
   });
   await page.goto("/report/job-gap");
-  await expect(page.getByTestId("ws-reasons")).toContainText("more than 18 months apart");
+  await expect(page.getByTestId("ws-reasons")).toContainText(
+    "The time between the two sides is not validated for an “inconsistent” result",
+  );
+  await expect(page.getByTestId("ws-reasons")).not.toContainText("more than 18 months");
   await expect(page.getByTestId("ws-checks")).toContainText("Time gap: the known and questioned writing are 24 months apart");
   await expect(page.getByTestId("ws-lr")).toContainText(
     "The findings provide moderate support for the proposition that a different person from synthetic IRC population wrote the questioned side",

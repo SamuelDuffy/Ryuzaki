@@ -51,6 +51,17 @@ ROOT = Path(__file__).resolve().parents[2]
 BENCH = ROOT / "tests" / "fixtures" / "synthetic_only" / "bench_demo"
 TRUTH = json.loads((BENCH / "ground_truth.json").read_text())
 STUB_ARTIFACT = b"t10 synthetic coverage profile v1"
+BUILD_COMMIT = "0" * 39 + "2"  # a synthetic commit id: the build these runs are pinned to
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _pinned_build() -> Iterator[None]:
+    """Runs record a pinned build, as a deployment with TEXTSTYLE_BUILD_COMMIT does; without it
+    every replay ends `build_unpinned` (tests/w1_g_api/test_manifest.py). Module scope, so the
+    module-scoped smoke flow is built under it too."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("TEXTSTYLE_BUILD_COMMIT", BUILD_COMMIT)
+        yield
 
 
 # -- the steps ------------------------------------------------------------------------------

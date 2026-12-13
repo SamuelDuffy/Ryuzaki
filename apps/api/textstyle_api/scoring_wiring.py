@@ -259,24 +259,25 @@ def _counts_entry(
     rule: dict[str, Any],
 ) -> dict[str, Any]:
     """The message-count condition: R7's 5-to-9-questioned cell when it applies, else the
-    case-validation table of the case's size condition (schema 1.2)."""
+    case-validation table of the case's size condition (schema 1.2). Both go through the
+    same per-error rule (T03), so a table withholds the decision whose error rate fails."""
     if short is not None:
         return elig.cell_entry(
             "message_counts", short, rule, elig.BOTH, f"{len(questioned)} questioned messages"
         )
     if cv is not None:
-        fs, fi = elig.rates(cv)
-        return elig.entry(
-            "message_counts",
-            "validated",
-            "validated",
-            f"Measured on validation pairs with {cv['condition_known_messages']} known and "
-            f"{cv['condition_questioned_messages']} questioned messages, the largest validated "
-            "condition not above this case's.",
-            source=cv["validated_run"],
-            false_supports=fs,
-            false_inconsistent=fi,
+        size = (
+            f"{cv['condition_known_messages']} known and "
+            f"{cv['condition_questioned_messages']} questioned messages"
         )
+        e = elig.cell_entry("message_counts", cv, rule, elig.BOTH, size)
+        e["source"] = cv["validated_run"]
+        if e["state"] == "validated":
+            e["detail"] = (
+                f"Measured on validation pairs with {size}, the largest validated condition "
+                "not above this case's."
+            )
+        return e
     return elig.entry(
         "message_counts",
         "insufficient_validation_data",

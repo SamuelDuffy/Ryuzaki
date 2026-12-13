@@ -63,7 +63,11 @@ from .transport import (
 log = logging.getLogger("textstyle_api.cross")
 
 
-def _read_case_file(svc: Svc, store: CaseStore, case: dict[str, Any], file_id: str) -> ParseResult:
+def _read_case_file(
+    svc: Svc, store: CaseStore, case: dict[str, Any], file_id: str
+) -> tuple[ParseResult, dict[str, Any]]:
+    """The parsed file, and the screening facts (SHA-256 and mapping) of the exact bytes and
+    mapping parsed: the screen records these, never a later read of the file."""
     f = next((x for x in case["files"] if x["file_id"] == file_id), None)
     data = None if f is None else store.file_bytes(case["case_id"], file_id)
     if f is None or data is None:
@@ -78,7 +82,8 @@ def _read_case_file(svc: Svc, store: CaseStore, case: dict[str, Any], file_id: s
         if base is None:
             raise ApiError(415, "unsupported_media_type", f"{file_id}: unsupported file type.")
         fmt = refine_format(base, name, data)
-    return _parse(svc, data, fmt, file_id, mapping)
+    facts = {"file_id": file_id, "sha256": sha256_hex(data), "mapping": f.get("mapping")}
+    return _parse(svc, data, fmt, file_id, mapping), facts
 
 
 Side = tuple[str, Corpus, QualityReport]
@@ -148,6 +153,8 @@ class _Plan:
     candidates: list[_Account]
     n_pairs: int
     n_messages_to_read: int
+    files: tuple[dict[str, Any], dict[str, Any]]
+    """Screening facts of the questioned and candidates files, from the bytes parsed here."""
 
 
 def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRequest) -> _Plan:
@@ -155,9 +162,13 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
 
     CPU-bound; the route runs it in the threadpool.
     """
-    parsed_q = _read_case_file(svc, store, case, body.questioned_file_id)
+    parsed_q, facts_q = _read_case_file(svc, store, case, body.questioned_file_id)
     same_file = body.candidates_file_id == body.questioned_file_id
-    parsed_k = parsed_q if same_file else _read_case_file(svc, store, case, body.candidates_file_id)
+    parsed_k, facts_k = (
+        (parsed_q, facts_q)
+        if same_file
+        else _read_case_file(svc, store, case, body.candidates_file_id)
+    )
     groups_q = group_by_speaker(parsed_q)
     groups_k = groups_q if same_file else group_by_speaker(parsed_k)
     names_q = list(groups_q)  # order of first appearance
@@ -185,7 +196,7 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
     n_read = sum(a.n_messages for a in candidates if a.usable) + (
         0 if same_file else sum(a.n_messages for a in questioned if a.usable)
     )
-    return _Plan(same_file, questioned, candidates, n_pairs, n_read)
+    return _Plan(same_file, questioned, candidates, n_pairs, n_read, (facts_q, facts_k))
 
 
 def _ordered(pairs: list[CrossPair]) -> list[CrossPair]:
@@ -308,7 +319,7 @@ async def cross_compare(
     tally = Counter(p.decision for p in pairs)
     # T02: keep what was screened, so a pair can be specified from it (opaque pair_ref).
     names = ([s[0] for s in use_q], [s[0] for s in use_k])
-    screening = new_screening(store, case, body, profile, names, len(pairs))
+    screening = new_screening(svc, store, plan.files, body, profile, names, len(pairs))
     pairs = with_pair_refs(screening, pairs)
     try:
         store.record(

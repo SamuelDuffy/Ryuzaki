@@ -21,7 +21,7 @@ const REASON: Record<string, string> = {
   no_score: "no score",
   evidence_between_thresholds: "between the thresholds",
   not_validated_register: "not validated for this writing",
-  time_gap_not_validated: "time gap over 18 months",
+  time_gap_not_validated: "time gap not validated",
   language_not_validated: "not English",
   time_gap_unknown: "time gap unknown",
   message_counts_not_validated: "message counts not validated",

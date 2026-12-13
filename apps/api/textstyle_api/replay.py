@@ -29,6 +29,7 @@ from typing import Annotated, Any
 
 from fastapi import File, Form, Response, UploadFile
 from pydantic import TypeAdapter, ValidationError
+from starlette.concurrency import run_in_threadpool
 from textstyle_core.ingest import ParseResult
 
 from .audit import AuditLog, sha256_hex
@@ -64,6 +65,7 @@ from .settings import API_VERSION, Settings, default_code_version, utc_now
 from .specs import _content_sha256
 from .transport import (
     ComparisonSpec,
+    FieldMapping,
     ManifestCheck,
     ManifestInput,
     ManifestVerification,
@@ -271,12 +273,17 @@ def _replay(
             for n, role in enumerate(roles)
         ]
 
+    def files(side_name: str) -> list[tuple[str, FieldMapping | None]]:
+        roles = [side_name] + [i.role for i in m.inputs if i.role.startswith(f"{side_name}.pool")]
+        return [(sha256_hex(resolved[r].data), resolved[r].item.mapping) for r in roles]
+
     known, questioned = side("known"), side("questioned")
     pooled = (pool("known"), pool("questioned"))
     checks = evidence_checks(
         [(known.parsed, known.speaker)] + [(p.parsed, p.item.speaker) for p in pooled[0]],
         [(questioned.parsed, questioned.speaker)] + [(p.parsed, p.item.speaker) for p in pooled[1]],
         svc.settings.quality,
+        (files("known"), files("questioned")),
     )
     recorded = m.options.evidence_checks_sha256
     try:
@@ -557,12 +564,10 @@ async def verify_manifest_route(
         if entries is None:
             entries = [{"unreadable": True}]
     env = ReplayEnv(svc.profiles, svc.settings, svc.code_version) if replay else None
-    result = verify_manifest(
-        raw,
-        inputs=supplied,
-        report=_json_object(await _read_small(report, "report", 4 * limit), "report"),
-        audit=entries,
-        env=env,
+    report_obj = _json_object(await _read_small(report, "report", 4 * limit), "report")
+    # Parsing and the replay's scoring are CPU-bound: off the event loop, as cross.py does.
+    result = await run_in_threadpool(
+        verify_manifest, raw, inputs=supplied, report=report_obj, audit=entries, env=env
     )
     svc.audit.append(
         "manifest_verified",

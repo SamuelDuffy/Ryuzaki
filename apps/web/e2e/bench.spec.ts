@@ -397,3 +397,159 @@ test("T03 bench: a challenged genre is confirmed by the examiner and the spec ru
     { confirmed_spec_sha256: SPEC_A + SPEC_A, confirm_declared_register: "email_technical" },
   ]);
 });
+
+// ---- Review findings G4: every Bench submission path is gated; the LR keeps its population ----
+const EV_SHA = "e".repeat(64);
+const EV_LIMITS = "They do not detect machine-generated text or deliberate imitation.";
+const evIssue = (code: string, effect: string, message: string) => ({
+  code, severity: "review", effect, side: "across", counts: {}, message, effect_text: `Effect of ${code}.`,
+});
+const evChecks = (issues: unknown[]) => ({
+  checks_version: "evidence-checks-v1", checks_sha256: EV_SHA, params: {}, status: "review", known: {}, questioned: {}, issues, limits: EV_LIMITS,
+});
+
+async function mockEvidence(page: Page, body: unknown) {
+  const asked: string[] = [];
+  await page.route("**/v1/evidence-checks", (route) => {
+    asked.push(route.request().postData() ?? "");
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+  });
+  return asked;
+}
+
+test("G4 bench: a direct comparison waits for the evidence review of exactly what it sends, and sends it", async ({ page }) => {
+  const sent: string[] = [];
+  await mockApi(page, sent);
+  const asked = await mockEvidence(page, evChecks([evIssue("copied_text", "may_inflate_similarity", "3 questioned messages of 6 or more words repeat a known message word for word.")]));
+  await page.goto("/");
+  const { k } = await pickPair(page);
+  await k.getByRole("button", { name: "Add another account of the same person" }).click();
+  await k.getByRole("button", { name: "E2 · texts-bob25.txt" }).click();
+  await k.getByRole("button", { name: /^bob25 / }).click();
+  const box = page.getByTestId("evidence-checks");
+  await expect(box).toContainText("repeat a known message word for word");
+  await expect(box).toContainText("deliberate imitation");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+  await expect(compare).toBeDisabled();
+  await expect(page.getByText("Review the evidence checks above to compare.")).toBeVisible();
+  // The checks read the same sides Compare sends: Bob as side A with bob25 pooled, bobby_tides questioned.
+  const last = asked.at(-1)!;
+  expect(last).toContain('name="speaker_a"\r\n\r\nBob');
+  expect(last).toContain('name="speaker_b"\r\n\r\nbobby_tides');
+  expect(last).toContain('"speaker":"bob25"');
+  await box.getByLabel("I have reviewed these evidence issues").check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toContain(`name="evidence_review"\r\n\r\n${JSON.stringify({ checks_sha256: EV_SHA, reviewed: ["copied_text"] })}`);
+  expect(sent[0]).toContain('"speaker":"bob25"');
+});
+
+test("G4 bench: identical evidence turns direct Compare off", async ({ page }) => {
+  const sent: string[] = [];
+  await mockApi(page, sent);
+  await mockEvidence(page, evChecks([evIssue("identical_evidence", "not_comparable", "30 of 30 questioned messages of 3 or more words also appear on the known side.")]));
+  await page.goto("/");
+  await pickPair(page);
+  await expect(page.getByTestId("evidence-checks").getByRole("alert")).toHaveText(
+    "The two sides are largely the same text, so Compare is off for this pair.",
+  );
+  await expect(page.getByLabel("I have reviewed these evidence issues")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+  await expect(page.getByText("The two sides are largely the same text.", { exact: true })).toBeVisible();
+  expect(sent).toEqual([]);
+});
+
+test("G4 bench: withdrawing the spec confirmation also stops the genre rerun", async ({ page }) => {
+  const sent = await mockSpecApi(page);
+  await page.route("**/v1/comparisons/job-b/report", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        job_id: "job-b",
+        status: "INCONCLUSIVE",
+        report: {
+          decision: "INCONCLUSIVE", abstention_reason: "genre_not_confirmed", log10_likelihood_ratio: null,
+          calibration_population: null, case_validation: null,
+          eligibility: {
+            coverage_metadata: true, conditions: [],
+            genre_check: { declared: "email_technical", detected_known: "irc", detected_questioned: "irc", challenged: true, confirmed: false },
+          },
+        },
+      }),
+    }),
+  );
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  const confirmSpec = spec.getByLabel(/I have checked this specification/);
+  await confirmSpec.check();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  const box = page.getByTestId("genre-confirm");
+  await box.getByLabel("I confirm this is Technical email").check();
+  const again = box.getByRole("button", { name: "Compare again with the declaration confirmed" });
+  await expect(again).toBeEnabled();
+  // The examiner withdraws the spec confirmation: no submission path is left.
+  await confirmSpec.uncheck();
+  await expect(again).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeDisabled();
+  const runs = () => sent.filter((s) => s.path.endsWith(`/specs/${SPEC_A}/comparisons`));
+  expect(runs()).toHaveLength(1);
+  // Confirmed again, the rerun is available and carries the confirmation.
+  await confirmSpec.check();
+  await again.click();
+  await expect.poll(() => runs().length).toBe(2);
+  expect(JSON.parse(runs()[1]!.body)).toEqual({ confirmed_spec_sha256: SPEC_A + SPEC_A, confirm_declared_register: "email_technical" });
+});
+
+test("G4 bench: client navigation to another spec reference in the same case loads that spec", async ({ page }) => {
+  const SPEC_C = "f".repeat(32);
+  const sent = await mockSpecApi(page);
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_C}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spec: specOf(SPEC_C, "Cand A"), check: READY }) }),
+  );
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_C}/comparisons`, (route) => {
+    sent.push({ path: new URL(route.request().url()).pathname, body: route.request().postData() ?? "" });
+    return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ job_id: "job-b", status: "COMPLETED", stages_completed: [], model_profile: "luar", warnings: [] }) });
+  });
+  const push = (url: string) =>
+    page.evaluate((u) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(u), url);
+  const known = page.getByRole("region", { name: "Known writer" });
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+
+  // From the direct Bench of the case to a spec of the same case.
+  await page.goto(`/?case=${CASE_ID}`);
+  await expect(page.getByText("Synthetic inquiry")).toBeVisible();
+  await expect(spec).toHaveCount(0);
+  await push(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(known).toContainText("Cand B");
+  await spec.getByLabel(/I have checked this specification/).check();
+  await expect(compare).toBeEnabled();
+
+  // From spec A to spec C: C's sides, and C needs its own confirmation.
+  await push(`/?case=${CASE_ID}&spec=${SPEC_C}`);
+  await expect(known).toContainText("Cand A");
+  await expect(known).not.toContainText("Cand B");
+  await expect(spec.getByLabel(/I have checked this specification/)).not.toBeChecked();
+  await expect(compare).toBeDisabled();
+  await spec.getByLabel(/I have checked this specification/).check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const runs = sent.filter((s) => s.path.endsWith("/comparisons")).map((s) => s.path);
+  expect(runs).toEqual([`/v1/cases/${CASE_ID}/specs/${SPEC_C}/comparisons`]);
+});
+
+test("G4 bench: an LR names its reference population even when validation results are unavailable", async ({ page }) => {
+  await mockApi(page, [], "SUPPORTS", { case_validation: null, calibration_population: "synthetic forum writers" });
+  await page.goto("/");
+  await pickPair(page);
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.locator('[data-fact="lr"]')).toBeVisible();
+  const line = page.getByTestId("bench-population");
+  await expect(line).toHaveText(
+    "Calibrated on synthetic forum writers. Unavailable: no validation results match this comparison’s conditions.",
+  );
+  await expect(line.locator('[data-fact="population"]')).toHaveText("synthetic forum writers");
+  await expect(page.locator('[data-fact="population"]')).toHaveCount(1);
+});

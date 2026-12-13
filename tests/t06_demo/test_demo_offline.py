@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import shutil
 import socket
 import sys
 from pathlib import Path
@@ -82,9 +83,14 @@ def test_excerpt_is_too_short_for_the_profile() -> None:
 
 def test_offline_guard_refuses_connections_and_restores(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TEXTSTYLE_PROFILE_BUNDLE", "/nonexistent.pkl")
+    monkeypatch.setenv("TEXTSTYLE_BUILD_COMMIT", "caller-value")
     original = socket.socket.connect
     with DEMO.offline():
         assert "TEXTSTYLE_PROFILE_BUNDLE" not in __import__("os").environ
+        # the manifests record this checkout's commit, so the replay checks a pinned build
+        head = DEMO.git_head()
+        assert head is not None and len(head) == 40
+        assert __import__("os").environ["TEXTSTYLE_BUILD_COMMIT"] == head
         with pytest.raises(OSError, match="offline demo"):
             socket.create_connection(("127.0.0.1", 9))
         s = socket.socket()
@@ -95,6 +101,42 @@ def test_offline_guard_refuses_connections_and_restores(monkeypatch: pytest.Monk
             s.close()
     assert socket.socket.connect is original
     assert __import__("os").environ["TEXTSTYLE_PROFILE_BUNDLE"] == "/nonexistent.pkl"
+    assert __import__("os").environ["TEXTSTYLE_BUILD_COMMIT"] == "caller-value"
+
+
+def _published_copy(root: Path) -> Path:
+    """A scratch copy of one committed published result and its run, under `root` laid out
+    like the repository. Returns the copied run directory. The committed files are only read."""
+    report = sorted(ROOT.glob(DEMO.PUBLISHED))[0]
+    run: str = json.loads(report.read_text())["run"]
+    dst = root / report.relative_to(ROOT)
+    dst.parent.mkdir(parents=True)
+    shutil.copyfile(report, dst)
+    run_dir = root / "artifacts" / "runs" / run
+    shutil.copytree(ROOT / "artifacts" / "runs" / run, run_dir)
+    return run_dir
+
+
+def _committed_published_hashes() -> dict[str, str]:
+    files = list(ROOT.glob(DEMO.PUBLISHED))
+    for p in list(files):
+        run = ROOT / "artifacts" / "runs" / json.loads(p.read_text())["run"]
+        files += [f for f in run.rglob("*") if f.is_file()]
+    return {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+
+
+def test_published_checksum_failure_withholds_values(tmp_path: Path) -> None:
+    before = _committed_published_hashes()
+    run_dir = _published_copy(tmp_path)
+    (clean,) = DEMO.published_results(tmp_path)
+    assert clean["run_verification"] == "PARTIAL" and clean["value"] is not None
+    with (run_dir / "timings.json").open("ab") as f:  # breaks its checksums.sha256 line
+        f.write(b"\n")
+    (bad,) = DEMO.published_results(tmp_path)
+    assert bad["run_verification"] == "FAIL"
+    assert bad["value"] is None and bad["ci"] is None and bad["status"] == "unavailable"
+    assert bad["n_authors"] is None and bad["n_pairs"] is None
+    assert _committed_published_hashes() == before
 
 
 def test_tamper_line_and_markdown_without_a_tamper_run() -> None:
@@ -157,3 +199,30 @@ def test_full_demo_offline(tmp_path: Path) -> None:
     for line in (out / "checksums.sha256").read_text().splitlines():
         digest, name = line.split("  ", 1)
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
+
+
+@pytest.mark.slow
+def test_published_checksum_failure_fails_the_demo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A published run that fails its checksum check makes `make demo` exit non-zero, and its
+    values are not shown. Runs on a scratch copy: committed artifacts are never changed."""
+    before = _committed_published_hashes()
+    root = tmp_path / "published"
+    run_dir = _published_copy(root)
+    with (run_dir / "timings.json").open("ab") as f:
+        f.write(b"\n")
+    real = DEMO.published_results
+    monkeypatch.setattr(DEMO, "published_results", lambda: real(root))
+    out = tmp_path / "demo"
+    argv = ["demo_offline.py", "--out", str(out), "--artifacts", str(tmp_path / "artifacts")]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert DEMO.main() == 1
+    report = json.loads((out / "report.json").read_text())
+    assert report["overall"] == "FAIL"
+    (bad,) = report["published_results"]
+    assert bad["run_verification"] == "FAIL" and bad["value"] is None and bad["ci"] is None
+    # everything else passed: the published check alone failed the demo
+    assert report["manifest_replay"]["status"] == "verified"
+    assert all(c["matches_expected"] for c in report["cases"])
+    assert _committed_published_hashes() == before

@@ -17,10 +17,10 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api import evidence_quality as eq
-from textstyle_api.audit import AuditLog
+from textstyle_api.audit import AuditLog, sha256_hex
 from textstyle_api.parsing import parse_upload
 from textstyle_api.settings import Settings
-from textstyle_api.transport import EvidenceQuality
+from textstyle_api.transport import EvidenceQuality, FieldMapping
 
 from .conftest import FakeClock
 
@@ -89,7 +89,8 @@ def _check(known: str, questioned: str, kfmt: str = "txt", qfmt: str = "txt") ->
     pq = parse_upload(questioned.encode(), qfmt, source_id="b", max_bytes=10**7)  # type: ignore[arg-type]
     k_name = pk.messages[0].speaker
     q_name = pq.messages[0].speaker
-    return eq.evidence_checks([(pk, k_name)], [(pq, q_name)], cfg)
+    files = ([(sha256_hex(known), None)], [(sha256_hex(questioned), None)])
+    return eq.evidence_checks([(pk, k_name)], [(pq, q_name)], cfg, files)
 
 
 def _codes(q: EvidenceQuality) -> list[str]:
@@ -193,6 +194,51 @@ def test_checks_are_reproducible_and_text_free() -> None:
     assert "machine-generated" in q.limits and "imitation" in q.limits
 
 
+def test_checks_hash_binds_files_accounts_mappings_and_pooling() -> None:
+    """Inputs that leave every count and issue unchanged still give another checks_sha256:
+    renamed accounts, other file bytes, another mapping, a pooled side. The sources are hashes
+    only."""
+    cfg = Settings().quality
+    known, questioned = _txt("Kit Synth", KNOWN), _txt("Lou Synth", OTHER, day=3)
+
+    def run(k_text: str, k_name: str, k_mapping: Any = None, pool: str | None = None) -> Any:
+        pk = parse_upload(k_text.encode(), "txt", source_id="a", max_bytes=10**7)
+        pq = parse_upload(questioned.encode(), "txt", source_id="b", max_bytes=10**7)
+        k_parts = [(pk, k_name)]
+        k_files = [(sha256_hex(k_text), k_mapping)]
+        if pool is not None:
+            pp = parse_upload(pool.encode(), "txt", source_id="c", max_bytes=10**7)
+            k_parts.append((pp, pp.messages[0].speaker))
+            k_files.append((sha256_hex(pool), None))
+        files = (k_files, [(sha256_hex(questioned), None)])
+        return eq.evidence_checks(k_parts, [(pq, "Lou Synth")], cfg, files)
+
+    base = run(known, "Kit Synth")
+    variants = [
+        run(known.replace("Kit Synth", "Kim Synth"), "Kim Synth"),  # renamed account
+        run(_txt("Kit Synth", KNOWN, day=2), "Kit Synth"),  # other bytes, same counts
+        run(known, "Kit Synth", FieldMapping(speaker="speaker", text="text")),  # mapping
+        run(known, "Kit Synth", pool=known.replace("Kit Synth", "Kat Synth")),  # pooled, deduped
+    ]
+    for v in variants:
+        assert (v.known, v.questioned, v.issues, v.status) == (
+            base.known,
+            base.questioned,
+            base.issues,
+            base.status,
+        )
+        assert v.checks_sha256 != base.checks_sha256
+        assert eq.checks_sha256(v.model_dump(mode="json")) == v.checks_sha256
+    assert len({v.checks_sha256 for v in variants}) == len(variants)
+    assert base.sources is not None and base.sources.known_side == "single_account"
+    assert variants[3].sources is not None
+    assert variants[3].sources.known_side == "pooled_union_dedup"
+    assert base.sources.known[0].account_sha256 == sha256_hex("Kit Synth")
+    assert base.sources.known[0].file_sha256 == sha256_hex(known)
+    dumped = json.dumps([v.model_dump(mode="json") for v in [base, *variants]])
+    assert "Synth" not in dumped and MARK not in dumped
+
+
 # -- HTTP ----------------------------------------------------------------------------------------
 
 
@@ -224,7 +270,7 @@ def test_endpoint_returns_the_checks_without_text(ec: TestClient) -> None:
     assert r.status_code == 200, r.text
     body = r.json()
     assert [i["code"] for i in body["issues"]] == ["copied_text"]
-    assert body["status"] == "review" and body["checks_version"] == "evidence-checks-v1"
+    assert body["status"] == "review" and body["checks_version"] == "evidence-checks-v2"
     assert MARK not in r.text and "Synth" not in r.text
     r = ec.post(
         "/v1/evidence-checks",
@@ -278,6 +324,23 @@ def test_stale_or_incomplete_review_is_refused_before_scoring(
     r = _compare(ec, COPIED, evidence_review="not json")
     assert r.status_code == 400
     assert len(audit.entries()) == n  # nothing scored, nothing audited
+
+
+def test_review_of_other_accounts_is_stale(ec: TestClient, audit: AuditLog) -> None:
+    """A review of one pair can't be presented for another pair with the same counts and
+    issues (here the same writing under renamed accounts)."""
+    checks = ec.post("/v1/evidence-checks", **_pair(*COPIED)).json()
+    review = {"checks_sha256": checks["checks_sha256"], "reviewed": ["copied_text"]}
+    renamed = (COPIED[0].replace("Kit Synth", "Kim Synth"), COPIED[1])
+    n = len(audit.entries())
+    p = _pair(*renamed)
+    r = ec.post(
+        "/v1/comparisons",
+        files=p["files"],
+        data=p["data"] | {"speaker_a": "Kim Synth", "evidence_review": json.dumps(review)},
+    )
+    assert r.status_code == 409 and r.json()["code"] == "evidence_review_stale"
+    assert len(audit.entries()) == n
 
 
 def test_unreviewed_comparison_still_records_its_checks(ec: TestClient) -> None:

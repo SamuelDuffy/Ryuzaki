@@ -44,6 +44,14 @@ def _chat(speakers: dict[str, list[str]], day: int = 1) -> str:
 KNOWN = _chat({"Ana Synth": [f"{_forum(i)} {MARK}" for i in range(40)], "Bo Synth": ["hi"] * 5})
 ALIAS = _chat({"ana.synth": [_forum(i + 200) for i in range(20)]}, day=2)
 QUEST = _chat({"Cy Synth": [_forum(i + 500) for i in range(20)]}, day=3)
+BUILD_COMMIT = "0" * 39 + "1"  # a synthetic commit id: the build every test run is pinned to
+
+
+@pytest.fixture(autouse=True)
+def _pinned_build(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Runs record a pinned build, as a deployment with TEXTSTYLE_BUILD_COMMIT does (without it
+    a replay is `build_unpinned`: test_unpinned_build_is_incomplete)."""
+    monkeypatch.setenv("TEXTSTYLE_BUILD_COMMIT", BUILD_COMMIT)
 
 
 def _profile(
@@ -266,6 +274,48 @@ def test_malformed_manifest_fails(ref: Ref) -> None:
         assert res.status == "failed" and _codes(res) == {"manifest": "manifest_invalid"}
 
 
+def test_malformed_nested_manifest_is_invalid_not_an_error(ref: Ref) -> None:
+    """Schema-valid but unusable: roles missing or repeated, or a spec of the wrong shape. Each
+    is a structured manifest_invalid (re-hashed or not), in both modes, never an exception."""
+    known, pool, quest = ref.manifest["inputs"]
+    cases: list[dict[str, Any]] = [
+        {"spec": {"known": None}},
+        {"spec": {"known": [], "questioned": {}}},
+        {"spec": {"known": ["x"], "questioned": {}}},
+        {"spec": {"known": [{}], "questioned": None}},
+        {"inputs": []},
+        {"inputs": [known, pool]},
+        {"inputs": [pool, quest]},
+        {"inputs": [known, known, quest]},
+        {"inputs": [known, pool, pool, quest]},
+    ]
+    for change in cases:
+        for rehash in (False, True):
+            m = copy.deepcopy(ref.manifest) | copy.deepcopy(change)
+            m = _rehash(m) if rehash else m
+            for env in (ref.env(), None):
+                res = ref.verify(manifest=m, env=env)
+                assert res.status == "failed", change
+                assert [(c.name, c.code) for c in res.checks] == [
+                    ("manifest", "manifest_invalid")
+                ], change
+                assert res.manifest_sha256 is None
+
+
+def test_malformed_spec_run_manifest_is_invalid(ref: Ref) -> None:
+    job, _ = _spec_run(ref.client)
+    m = ref.client.get(f"/v1/comparisons/{job}/manifest").json()
+    for field, value in (("known", None), ("questioned", None), ("known", []), ("known", [1])):
+        edited = copy.deepcopy(m)
+        edited["spec"][field] = value
+        res = ref.verify(manifest=_rehash(edited))
+        assert res.status == "failed" and _codes(res) == {"manifest": "manifest_invalid"}
+    r = _verify_form(ref, ref.inputs, manifest=_rehash(m | {"spec": {"known": None}}))
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "failed"
+    assert [c["code"] for c in r.json()["checks"]] == ["manifest_invalid"]
+
+
 def test_changed_report_fails(ref: Ref) -> None:
     report = copy.deepcopy(ref.report)
     report["report"]["log10_likelihood_ratio"] += 0.5
@@ -412,8 +462,9 @@ def test_spec_run_manifest_redacts_names_and_replays(ref: Ref) -> None:
 # -- API route and CLI -----------------------------------------------------------------------
 
 
-def _verify_form(ref: Ref, inputs: dict[str, bytes]) -> Any:
-    files = [("manifest", ("m.json", json.dumps(ref.manifest).encode(), "application/json"))]
+def _verify_form(ref: Ref, inputs: dict[str, bytes], manifest: dict[str, Any] | None = None) -> Any:
+    body = json.dumps(ref.manifest if manifest is None else manifest).encode()
+    files = [("manifest", ("m.json", body, "application/json"))]
     files.append(("report", ("r.json", json.dumps(ref.report).encode(), "application/json")))
     files.append(("audit_log", ("a.jsonl", ref.audit_path.read_bytes(), "text/plain")))
     files += [("inputs", (f"{i}.txt", b, "text/plain")) for i, b in enumerate(inputs.values())]
@@ -436,6 +487,92 @@ def test_verify_route_replays_with_the_service_and_is_audited(ref: Ref) -> None:
         files=[("manifest", ("m.json", b"[1]", "application/json"))],
     )
     assert bad.status_code == 400
+
+
+def test_verify_route_runs_off_the_event_loop(ref: Ref, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verification and the replay's scoring run in a worker thread, not on the event loop."""
+    import asyncio
+
+    import textstyle_api.replay as replay_mod
+
+    seen: list[bool] = []
+    real = replay_mod.verify_manifest
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        try:
+            asyncio.get_running_loop()
+            seen.append(True)
+        except RuntimeError:
+            seen.append(False)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(replay_mod, "verify_manifest", spy)
+    r = _verify_form(ref, ref.inputs)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "verified" and r.json()["replay"]["matches"] is True
+    assert seen == [False]
+
+
+def test_unpinned_build_is_incomplete(
+    make_client: Callable[..., TestClient],
+    tmp_path: Path,
+    clock: FakeClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Without TEXTSTYLE_BUILD_COMMIT the build id is the API version, which any checkout
+    reports: the replay is not attempted and the result is never `verified`, even for the
+    code-defined mock whose identity rests on the build."""
+    monkeypatch.delenv("TEXTSTYLE_BUILD_COMMIT")
+    audit_path = tmp_path / "audit.jsonl"
+    c = make_client(settings=Settings(cases_dir=tmp_path / "s"), audit=AuditLog(clock, audit_path))
+    chat = make_chat({"Alpha Synth": 30, "Beta Synth": 30})
+    r = c.post(
+        "/v1/comparisons",
+        files={
+            "file_a": ("a.txt", chat.encode(), "text/plain"),
+            "file_b": ("b.txt", chat.encode(), "text/plain"),
+        },
+        data={"speaker_a": "Alpha Synth", "speaker_b": "Beta Synth"},
+    )
+    assert r.status_code == 201, r.text
+    job = r.json()["job_id"]
+    m = c.get(f"/v1/comparisons/{job}/manifest").json()
+    assert m["build"]["build_id"] == default_code_version()
+    assert m["model"]["is_mock"] is True
+    res = verify_manifest(
+        m,
+        inputs={"known": chat.encode(), "questioned": chat.encode()},
+        report=c.get(f"/v1/comparisons/{job}/report").json(),
+        audit=[json.loads(x) for x in audit_path.read_text().splitlines() if x],
+        env=ReplayEnv(default_profiles(), Settings(), default_code_version()),
+    )
+    assert res.status == "incomplete" and res.replay is None
+    assert _codes(res) == {"dependencies": "build_unpinned", "replay": "replay_not_run"}
+
+
+def test_cli_forces_the_model_hub_offline(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A caller's HF_HUB_OFFLINE=0 / TRANSFORMERS_OFFLINE=0 must not survive into profile
+    loading (where a missing model would otherwise be downloaded)."""
+    import os
+
+    spec = importlib.util.spec_from_file_location(
+        "verify_manifest", ROOT / "scripts/verify_manifest.py"
+    )
+    assert spec is not None and spec.loader is not None
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    monkeypatch.setenv("HF_HUB_OFFLINE", "0")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "0")
+    seen: list[tuple[str | None, str | None]] = []
+
+    def spy(bundle: Path | None = None) -> ReplayEnv:
+        seen.append((os.environ.get("HF_HUB_OFFLINE"), os.environ.get("TRANSFORMERS_OFFLINE")))
+        return ReplayEnv({}, Settings(), default_code_version())
+
+    monkeypatch.setattr(cli, "local_env", spy)
+    (tmp_path / "m.json").write_text("{}")
+    assert cli.main([str(tmp_path / "m.json")]) == 1  # not a manifest: failed
+    assert seen == [("1", "1")]
 
 
 def test_cli_exit_codes(

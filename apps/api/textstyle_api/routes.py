@@ -715,6 +715,10 @@ async def create_comparison(
         [(parsed_a, speaker_a)] + [(p.parsed, p.item.speaker) for p in pooled_a],
         [(parsed_b, speaker_b)] + [(p.parsed, p.item.speaker) for p in pooled_b],
         svc.settings.quality,
+        (
+            [(sha_a, fm_a)] + [(sha256_hex(p.data), None) for p in pooled_a],
+            [(sha_b, fm_b)] + [(sha256_hex(p.data), None) for p in pooled_b],
+        ),
     )
     job = run_comparison(
         svc,

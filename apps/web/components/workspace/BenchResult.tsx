@@ -298,13 +298,21 @@ export function BenchResult({
       <NotValidated rep={rep} fx={fx} />
       {cv && <Reliability cv={cv} decision={rep.decision} fx={fx} />}
       <Habits rep={rep} q={q} k={k} />
-      {cv && (
+      {cv ? (
         <p className={b.small}>
           Read as {KIND[cv.writing_register] ?? cv.writing_register.replaceAll("_", " ")}, calibrated on{" "}
           <F fx={fx} k="population" />. Test figures are for this amount of writing ({cv.condition_known_messages} known,{" "}
           {cv.condition_questioned_messages} questioned).
           {pooledKnown && " Known side pools the accounts you linked (your assumption)."}
         </p>
+      ) : (
+        // An LR is always read against its reference population, with or without validation results.
+        rep.log10_likelihood_ratio != null && (
+          <p className={b.small} data-testid="bench-population">
+            Calibrated on <F fx={fx} k="population" />. <F fx={fx} k="validation" />
+            {pooledKnown && " Known side pools the accounts you linked (your assumption)."}
+          </p>
+        )
       )}
       {others.length > 0 && (
         <p className={b.small}>

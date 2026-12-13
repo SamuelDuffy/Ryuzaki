@@ -1992,12 +1992,13 @@ export interface components {
         EvidenceQuality: {
             /**
              * Checks Version
-             * @default evidence-checks-v1
-             * @constant
+             * @default evidence-checks-v2
+             * @enum {string}
              */
-            checks_version: "evidence-checks-v1";
+            checks_version: "evidence-checks-v1" | "evidence-checks-v2";
             /** Checks Sha256 */
             checks_sha256: string;
+            sources?: components["schemas"]["EvidenceSources"] | null;
             /** Params */
             params: {
                 [key: string]: number;
@@ -2050,6 +2051,38 @@ export interface components {
             quality_warnings: string[];
             /** Sufficient */
             sufficient: boolean;
+        };
+        /**
+         * EvidenceSourceRef
+         * @description One checked account, by hashes only (never its name or text).
+         */
+        EvidenceSourceRef: {
+            /** File Sha256 */
+            file_sha256: string;
+            /** Account Sha256 */
+            account_sha256: string;
+            /** Mapping Sha256 */
+            mapping_sha256: string | null;
+        };
+        /**
+         * EvidenceSources
+         * @description What the checks were run on: each side's account first, then its pooled accounts.
+         */
+        EvidenceSources: {
+            /** Known */
+            known: components["schemas"]["EvidenceSourceRef"][];
+            /** Questioned */
+            questioned: components["schemas"]["EvidenceSourceRef"][];
+            /**
+             * Known Side
+             * @enum {string}
+             */
+            known_side: "single_account" | "pooled_union_dedup";
+            /**
+             * Questioned Side
+             * @enum {string}
+             */
+            questioned_side: "single_account" | "pooled_union_dedup";
         };
         /** FieldInfo */
         FieldInfo: {
@@ -2352,7 +2385,7 @@ export interface components {
              */
             status: "pass" | "fail" | "incomplete" | "not_applicable";
             /** Code */
-            code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run" | "replay_platform_differs") | null;
+            code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "build_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run" | "replay_platform_differs") | null;
             /** Detail */
             detail: string;
         };
