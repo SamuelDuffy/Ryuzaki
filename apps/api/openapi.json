@@ -7912,6 +7912,7 @@
                   "profile_unhashed",
                   "dependency_missing",
                   "dependencies_unpinned",
+                  "build_unpinned",
                   "dependencies_differ",
                   "selection_rules_differ",
                   "replay_not_run",

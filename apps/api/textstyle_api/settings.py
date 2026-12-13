@@ -23,9 +23,20 @@ def default_cases_dir() -> Path:
     return Path(env) if env else _REPO_ROOT / "data" / "cases"
 
 
+BUILD_COMMIT_ENV = "TEXTSTYLE_BUILD_COMMIT"
+UNPINNED_BUILD_PREFIX = "textstyle-api "
+"""The fallback build id (`textstyle-api <API version>`) names a release, not the code: any
+checkout with the same version constants reports it."""
+
+
 def default_code_version() -> str:
     """The build id recorded with every comparison (and compared by a manifest replay)."""
-    return os.environ.get("TEXTSTYLE_BUILD_COMMIT") or f"textstyle-api {API_VERSION}"
+    return os.environ.get(BUILD_COMMIT_ENV) or f"{UNPINNED_BUILD_PREFIX}{API_VERSION}"
+
+
+def build_is_pinned(build_id: str) -> bool:
+    """Whether a build id pins the code (TEXTSTYLE_BUILD_COMMIT was set), not just the version."""
+    return not build_id.startswith(UNPINNED_BUILD_PREFIX)
 
 
 def utc_now() -> datetime:

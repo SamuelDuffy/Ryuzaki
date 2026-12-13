@@ -29,6 +29,7 @@ from typing import Annotated, Any
 
 from fastapi import File, Form, Response, UploadFile
 from pydantic import TypeAdapter, ValidationError
+from starlette.concurrency import run_in_threadpool
 from textstyle_core.ingest import ParseResult
 
 from .audit import AuditLog, sha256_hex
@@ -557,12 +558,10 @@ async def verify_manifest_route(
         if entries is None:
             entries = [{"unreadable": True}]
     env = ReplayEnv(svc.profiles, svc.settings, svc.code_version) if replay else None
-    result = verify_manifest(
-        raw,
-        inputs=supplied,
-        report=_json_object(await _read_small(report, "report", 4 * limit), "report"),
-        audit=entries,
-        env=env,
+    report_obj = _json_object(await _read_small(report, "report", 4 * limit), "report")
+    # Parsing and the replay's scoring are CPU-bound: off the event loop, as cross.py does.
+    result = await run_in_threadpool(
+        verify_manifest, raw, inputs=supplied, report=report_obj, audit=entries, env=env
     )
     svc.audit.append(
         "manifest_verified",

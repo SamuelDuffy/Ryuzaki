@@ -53,8 +53,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--profile-file", type=Path, help="with --hashes-only: the profile artifact")
     ap.add_argument("--json", action="store_true", help="print the full result as JSON")
     a = ap.parse_args(argv)
-    os.environ.setdefault("HF_HUB_OFFLINE", "1")
-    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    # Forced, not defaulted: a caller's HF_HUB_OFFLINE=0 must not re-enable downloads.
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
     env = None if a.hashes_only else local_env(a.profile_bundle)
     result = verify_paths(
         a.manifest,

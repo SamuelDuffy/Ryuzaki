@@ -29,7 +29,7 @@ from textstyle_core.schemas import ComparisonReport
 from textstyle_core.schemas.reports import REPORT_SCHEMA_VERSION
 
 from .audit import AUDIT_VERSION, canonical, sha256_hex, verify_entries
-from .settings import _REPO_ROOT
+from .settings import _REPO_ROOT, build_is_pinned
 from .transport import (
     EVIDENCE_CHECKS_VERSION,
     SPEC_VERSION,
@@ -251,8 +251,11 @@ def load_manifest(raw: Mapping[str, Any]) -> tuple[ReplayManifest | None, Manife
             "Not a replay-manifest-v1 document (unknown version, missing or extra fields).",
             "manifest_invalid",
         )
+    problem = _structure_problem(m)
+    if problem is not None:
+        return None, check("manifest", "fail", problem, "manifest_invalid")
     leaked = m.spec is not None and any(
-        "account" in s for s in [m.spec.get("questioned", {}), *m.spec.get("known", [])]
+        "account" in s for s in [m.spec["questioned"], *m.spec["known"]]
     )
     if leaked:
         return None, check(
@@ -270,6 +273,31 @@ def load_manifest(raw: Mapping[str, Any]) -> tuple[ReplayManifest | None, Manife
             "manifest_altered",
         )
     return m, check("manifest", "pass", f"manifest_sha256 {m.manifest_sha256} matches.")
+
+
+def _structure_problem(m: ReplayManifest) -> str | None:
+    """What makes a schema-valid manifest unusable: the roles every check relies on (exactly one
+    `known` and one `questioned`, no role twice) and the redacted spec's shape (a `questioned`
+    source object and a non-empty list of `known` source objects)."""
+    roles = [i.role for i in m.inputs]
+    if len(set(roles)) != len(roles):
+        return "The manifest names an input role more than once."
+    if roles.count("known") != 1 or roles.count("questioned") != 1:
+        return "The manifest needs exactly one `known` and one `questioned` input."
+    if m.spec is None:
+        return None
+    known, questioned = m.spec.get("known"), m.spec.get("questioned")
+    if (
+        not isinstance(questioned, dict)
+        or not isinstance(known, list)
+        or not known
+        or not all(isinstance(s, dict) for s in known)
+    ):
+        return (
+            "The manifest's spec is not a redacted specification (a `questioned` source and a "
+            "non-empty list of `known` sources)."
+        )
+    return None
 
 
 def check_inputs(m: ReplayManifest, inputs: Mapping[str, bytes]) -> ManifestCheck:
@@ -492,6 +520,15 @@ def check_dependencies(
             "incomplete",
             "The manifest pins no uv.lock: the dependencies of the original run are unknown.",
             "dependencies_unpinned",
+        )
+    if not build_is_pinned(m.build.build_id):
+        return check(
+            "dependencies",
+            "incomplete",
+            f"The run's build id {m.build.build_id!r} is the API version, not a code pin "
+            "(TEXTSTYLE_BUILD_COMMIT was not set): the replayed code cannot be shown to be the "
+            "same.",
+            "build_unpinned",
         )
     rec, now = m.build.model_dump(), local.model_dump()
     differs = [k for k in rec if k != "platform" and rec[k] != now[k]]

@@ -7,9 +7,10 @@ Serves the product API (textstyle_api.create_app, the real routes) with the T06 
 profile (scripts/demo_offline.py: fitted at start-up, about 15 s, from generated synthetic
 personas only), and nothing else. Cases and the audit trail live in `--dir`, emptied at start
 (the test reads the audit trail there to verify a manifest offline). It runs inside the demo's
-offline guard: TEXTSTYLE_* variables are cleared (no profile bundle, no local agent), the model
-hub is offline, and outgoing connections raise. No private data, model download or network is
-used. Not for real casework.
+offline guard: TEXTSTYLE_* variables are cleared (no profile bundle, no local agent) except
+TEXTSTYLE_BUILD_COMMIT, set to this checkout's commit so the manifest replay checks a pinned
+build, the model hub is offline, and outgoing connections raise. No private data, model
+download or network is used. Not for real casework.
 """
 
 from __future__ import annotations
