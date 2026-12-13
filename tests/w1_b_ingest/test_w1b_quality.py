@@ -11,7 +11,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from textstyle_core.ingest import (
     PreparedCorpus,
+    SpeakerSelectionError,
     View,
+    below_message_floor,
+    group_by_speaker,
     list_speakers,
     parse_json_chat,
     parse_txt_chat,
@@ -247,3 +250,60 @@ def test_prepare_corpus_style_and_masked_share_windows() -> None:
     assert style.quality.n_windows == len(style.windowing.windows) > 0
     assert style.corpus.author_slot == "A"
     assert all(m.author_id == "anon1" for m in style.corpus.messages)
+
+
+# --- T09: grouped selection and the message floor --------------------------------------------
+
+
+def _interleaved_chat() -> str:
+    lines = []
+    for k in range(90):
+        name = ("Ana Synth", "Bo Synth", "Bo  Synth")[k % 3]
+        text = "> quoted line" if k % 7 == 0 else f"plain words number {k} here"
+        lines.append(f"[2026-01-01 10:{k // 60:02d}:{k % 60:02d}] {name}: {text}")
+    return "\n".join(lines) + "\n"
+
+
+def test_group_by_speaker_is_one_ordered_partition() -> None:
+    parsed = parse_txt_chat(_interleaved_chat(), source_id="g")
+    groups = group_by_speaker(parsed)
+    assert list(groups) == [s.name for s in list_speakers(parsed)]
+    assert sum(len(v) for v in groups.values()) == len(parsed.messages)
+    for name, msgs in groups.items():
+        assert all(m.speaker == name for m in msgs)
+        assert [m.index for m in msgs] == sorted(m.index for m in msgs)
+
+
+@pytest.mark.parametrize("speakers", ["Ana Synth", "Bo  Synth", ["Ana Synth", "Bo Synth"]])
+def test_grouped_selection_matches_full_scan(speakers: str | list[str]) -> None:
+    parsed = parse_txt_chat(_interleaved_chat(), source_id="g")
+    groups = group_by_speaker(parsed)
+    grouped = select_speaker(parsed, speakers, author_id="a", platform="p", groups=groups)
+    assert grouped == select_speaker(parsed, speakers, author_id="a", platform="p")
+    with_groups = prepare_corpus(
+        parsed, speakers, corpus_id="c", author_slot="A", author_id="a", platform="p", groups=groups
+    )
+    full_scan = prepare_corpus(
+        parsed, speakers, corpus_id="c", author_slot="A", author_id="a", platform="p"
+    )
+    assert with_groups == full_scan
+
+
+def test_grouped_selection_rejects_absent_speaker() -> None:
+    parsed = parse_txt_chat(_interleaved_chat(), source_id="g")
+    with pytest.raises(SpeakerSelectionError):
+        select_speaker(
+            parsed, "Nobody", author_id="a", platform="p", groups=group_by_speaker(parsed)
+        )
+
+
+@pytest.mark.parametrize("n", [0, 1, 19, 20, 21, 40])
+def test_message_floor_agrees_with_the_gate(n: int) -> None:
+    msgs = _varied(n)
+    for cfg in (QualityConfig(), QualityConfig(blocking_warnings=frozenset({"too_few_tokens"}))):
+        report = assess_quality(msgs, n_windows=5, config=cfg)
+        if below_message_floor(n, cfg):
+            assert not report.sufficient
+        assert below_message_floor(n, cfg) == (
+            n < cfg.min_messages and "very_few_messages" in cfg.blocking_warnings
+        )
