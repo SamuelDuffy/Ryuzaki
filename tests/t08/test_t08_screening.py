@@ -6,6 +6,7 @@ Synthetic data only: author IDs, topics, threads and scores are generated here. 
 from __future__ import annotations
 
 import json
+import shutil
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,7 @@ import pandas as pd
 import pytest
 import textstyle_eval.t08_screening as t8
 from textstyle_core.decision import DecisionPolicy
-from textstyle_eval.artifacts.io import check_checksums
+from textstyle_eval.artifacts.io import canonical_json, check_checksums, write_checksums
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "experiments/configs/t08_screening_forum.yaml"
@@ -296,7 +297,11 @@ def test_small_strata_are_insufficient_not_estimated(tmp_path: Path) -> None:
         assert s["status"] == "insufficient authors"
         assert all(r["value"] is None for r in s["metrics"].values())
         assert "independence_reference_any_false_supports" not in s
-    assert t8.verify_run(run_dir, profile_root=REPO) == []
+    # every recompute check passes; only the deliberate departures from the frozen config fail
+    assert t8.verify_run(run_dir, profile_root=REPO) == [
+        "config.json cells differs from the frozen config",
+        "config.json min_query_authors differs from the frozen config",
+    ]
 
 
 def test_verify_catches_tampering(tmp_path: Path) -> None:
@@ -357,6 +362,11 @@ def test_verify_rejects_recorded_thresholds_that_differ_from_the_config(tmp_path
     assert "stored decisions differ from the frozen thresholds" in problems
 
 
+# These fixtures keep one of the two frozen cells: every recompute check must pass and the only
+# problem verify_run may report is that departure from the frozen config.
+ONE_CELL_PROBLEM = "config.json cells differs from the frozen config"
+
+
 def _run_cohort(tmp: Path, meta: pd.DataFrame, cfg: dict[str, Any]) -> Path:
     cell = cfg["cells"][0]
     cohort, _ = t8.select_cohort(
@@ -411,7 +421,7 @@ def test_zero_query_cohort_reports_every_stratum_as_insufficient(tmp_path: Path)
     for s in cell["common_query_strata"]["strata"]:
         _assert_empty_stratum(s)
     assert cell["pair_level"] == {"impostor_pairs": None, "truth_pairs": None}
-    assert t8.verify_run(run_dir, profile_root=REPO) == []
+    assert t8.verify_run(run_dir, profile_root=REPO) == [ONE_CELL_PROBLEM]
 
 
 def test_cohort_that_cannot_field_k100_keeps_the_planned_strata(tmp_path: Path) -> None:
@@ -437,7 +447,7 @@ def test_cohort_that_cannot_field_k100_keeps_the_planned_strata(tmp_path: Path) 
     assert len(common["strata"]) == len(t8.K_VALUES) * len(t8.CONDITIONS)
     for s in common["strata"]:
         _assert_empty_stratum(s)
-    assert t8.verify_run(run_dir, profile_root=REPO) == []
+    assert t8.verify_run(run_dir, profile_root=REPO) == [ONE_CELL_PROBLEM]
 
 
 def test_run_refuses_decisions_that_disagree_with_frozen_thresholds(tmp_path: Path) -> None:
@@ -484,6 +494,148 @@ def test_prior_use_exclusions_from_synthetic_convokit_metadata(tmp_path: Path) -
     assert {"later_b", "chess_c", "split_d", "helper_bot"} <= excluded
     assert "fresh_a" not in excluded and "short_e" not in excluded
     assert set(counts["upper_bound_accounts_per_subreddit"].values()) == {1}
+
+
+def _rewrite_config(run_dir: Path, **changes: Any) -> None:
+    cfg = json.loads((run_dir / "config.json").read_text())
+    (run_dir / "config.json").write_text(canonical_json({**cfg, **changes}))
+    write_checksums(run_dir)
+
+
+def test_verify_binds_config_to_the_frozen_config(tmp_path: Path) -> None:
+    """Regression (review round 2): config.json with another category or bootstrap settings,
+    checksums rewritten and the report unchanged, used to verify."""
+    run_dir = _smoke(tmp_path)
+    _rewrite_config(
+        run_dir,
+        run_category="PRODUCT",
+        bootstrap={"n_resamples": 1, "seed": 123, "ci_level": 0.05},
+        design_seed=9,
+    )
+    assert check_checksums(run_dir) == []
+    assert t8.verify_run(run_dir, profile_root=REPO) == [
+        "config.json bootstrap differs from the frozen config",
+        "config.json design_seed differs from the frozen config",
+        "config.json run_category differs from the frozen config",
+    ]
+
+
+def test_verify_rejects_a_run_bound_to_another_profile(tmp_path: Path) -> None:
+    """Regression (review rounds 1 and 2): a run whose config.json names a different profile JSON,
+    with everything consistent with that profile (hash, thresholds, decisions), used to verify
+    because the profile was read from config.json. The profile now comes from the frozen config."""
+    root = tmp_path / "repo"
+    for rel in (t8.FROZEN_CONFIG, PROFILE):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / rel, root / rel)
+    meta = json.loads((REPO / PROFILE).read_text())
+    meta["registers"]["forum"]["support_log10_lr"] = 0.2
+    evil = "artifacts/models/profile-other.json"
+    (root / evil).write_text(json.dumps(meta))
+    other = t8.load_frozen_thresholds(root / evil, "forum")
+    other = t8.FrozenThresholds(**{**asdict(other), "profile_json": evil})
+    cfg = _cfg()
+    cfg["thresholds"] = {
+        **cfg["thresholds"],
+        "profile_json": evil,
+        "profile_json_sha256": other.profile_json_sha256,
+        "support_log10_lr": 0.2,
+    }
+    design = _design(cfg)
+    run_dir = t8.run(
+        tmp_path / "out",
+        config=cfg,
+        design=design,
+        pair_scores=_scores(design),
+        thresholds=other,
+        provenance={"synthetic": True},
+    )
+    problems = t8.verify_run(run_dir, profile_root=root)
+    assert "config.json thresholds differs from the frozen config" in problems
+    assert "provenance.json threshold profile_json is not the configured profile" in problems
+    assert "report.json threshold support_log10_lr differs from the frozen profile" in problems
+    assert "stored decisions differ from the frozen thresholds" in problems
+
+
+def test_design_rejects_duplicate_candidates(tmp_path: Path) -> None:
+    """Regression (review round 2): duplicate candidates are refused when the design is built
+    and when it is run."""
+    meta, excluded = _meta()
+    cohort, _ = t8.select_cohort(
+        meta, known_messages=25, questioned_messages=5, min_messages=40, excluded_authors=excluded
+    )
+    with pytest.raises(ValueError, match="duplicate authors"):
+        t8.build_design(pd.concat([cohort, cohort.iloc[:1]], ignore_index=True), seed=8)
+    cfg = _cfg()
+    design = _design(cfg)
+    row = design[(design.condition == "absent") & (design.k == 5)].iloc[:1]
+    with pytest.raises(ValueError, match="duplicate candidates"):
+        t8.run(
+            tmp_path,
+            config=cfg,
+            design=pd.concat([design, row], ignore_index=True),
+            pair_scores=_scores(design),
+            thresholds=_thresholds(),
+            provenance={"synthetic": True},
+        )
+
+
+def test_verify_rejects_duplicate_candidates_with_recomputed_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression (review round 2): one impostor duplicated in an absent K=5 set (6 candidates),
+    per-query table, report and checksums all recomputed, used to verify."""
+    run_dir = _smoke(tmp_path)
+    d = pd.read_parquet(run_dir / "design.parquet")
+    row = d[(d.condition == "absent") & (d.k == 5)].iloc[:1]
+    d = pd.concat([d, row], ignore_index=True)
+    d.to_parquet(run_dir / "design.parquet", index=False)
+    ps = pd.read_parquet(run_dir / "pair_scores.parquet")
+    cfg = json.loads((run_dir / "config.json").read_text())
+    monkeypatch.setattr(t8, "_design_problems", lambda _d: [])
+    outcomes, body = t8._compute(d, ps, cfg)
+    outcomes.to_parquet(run_dir / "per_query.parquet", index=False)
+    report = {**json.loads((run_dir / "report.json").read_text()), **body}
+    (run_dir / "report.json").write_text(canonical_json(report))
+    write_checksums(run_dir)
+    assert t8.verify_run(run_dir, profile_root=REPO) == []  # the hole, without the design check
+    monkeypatch.undo()
+    assert t8.verify_run(run_dir, profile_root=REPO) == [
+        "design.parquet: design has duplicate candidates in a candidate set",
+        "design.parquet: design has a candidate set whose size is not K",
+    ]
+
+
+def test_crashed_write_leaves_no_partial_run_and_retry_succeeds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression (review round 2): a write that fails after the run directory was created used
+    to leave it behind, so the identical retry allowed by plan section 11 hit FileExistsError."""
+    name = _smoke(tmp_path / "ref").name
+    out = tmp_path / "out"
+    stale = out / f".{name}.partial"  # leftover of an earlier hard crash
+    stale.mkdir(parents=True)
+    (stale / "design.parquet").write_bytes(b"partial")
+
+    def boom(_run_dir: Path) -> Path:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(t8, "write_checksums", boom)
+    with pytest.raises(OSError, match="disk full"):
+        _smoke(out)
+    assert list(out.iterdir()) == []
+    monkeypatch.undo()
+    stale.mkdir()
+    (stale / "design.parquet").write_bytes(b"partial")
+    run_dir = _smoke(out)
+    assert run_dir.name == name
+    assert [p.name for p in out.iterdir()] == [name]
+    assert t8.verify_run(run_dir, profile_root=REPO) == []
+    assert (run_dir / "checksums.sha256").read_text() == (
+        tmp_path / "ref" / name / "checksums.sha256"
+    ).read_text()
+    with pytest.raises(FileExistsError, match="completed run"):
+        _smoke(out)
 
 
 def test_cli_verify(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

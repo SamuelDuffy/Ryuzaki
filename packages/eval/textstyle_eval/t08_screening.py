@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import sys
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
@@ -76,6 +77,8 @@ OUTCOME_COLUMNS = (
     "top1",
     "top1_tie",
 )
+# The frozen config (relative to the repository root); verify_run binds every run to it.
+FROZEN_CONFIG = "experiments/configs/t08_screening_forum.yaml"
 RESEARCH_FLAGS = {
     "research_only": True,
     "activates_product_screening": False,
@@ -220,6 +223,8 @@ def build_design(
     authors in T whose known window shares no conversation with Q's questioned window, in
     sha256(seed, Q, C) order. Absent(K) = first K impostors; present(K) = Q + first K-1. A query
     enters K only if it has >= K impostors (so present and absent hold the same queries)."""
+    if cohort.author_id.duplicated().any():
+        raise ValueError("cohort has duplicate authors")
     rows: list[tuple[str, str, int, str, str, bool, int]] = []
     short = {f"queries_short_of_impostors_k{k}": 0 for k in k_values}
     records: list[dict[str, Any]] = [
@@ -258,7 +263,32 @@ def build_design(
             "order",
         ],
     )
+    problems = _design_problems(design)
+    if problems:
+        raise ValueError("; ".join(problems))
     return design, short
+
+
+def _design_problems(design: pd.DataFrame) -> list[str]:
+    """Each candidate set ((cell,) query, K, condition) holds K distinct candidates; a present
+    set holds exactly one truth (the query author), an absent set none."""
+    if design.empty:
+        return []
+    keys = [c for c in ("cell", "query_author", "k", "condition") if c in design.columns]
+    out = []
+    if design.duplicated([*keys, "candidate_author"]).any():
+        out.append("design has duplicate candidates in a candidate set")
+    size = design.groupby(keys, sort=False).size()
+    if (size.to_numpy() != size.index.get_level_values("k").to_numpy()).any():
+        out.append("design has a candidate set whose size is not K")
+    truth = design.is_truth.astype(bool)
+    n_truth = truth.groupby([design[c] for c in keys], sort=False).sum()
+    want = (n_truth.index.get_level_values("condition") == "present").astype(int)
+    if (n_truth.to_numpy() != want).any():
+        out.append("design has a candidate set with a wrong number of truth candidates")
+    if (design.candidate_author[truth] != design.query_author[truth]).any():
+        out.append("design has a truth candidate that is not the query author")
+    return out
 
 
 # ---------------------------------------------------------------- outcomes and summary
@@ -269,6 +299,9 @@ def query_outcomes(design: pd.DataFrame, pair_scores: pd.DataFrame) -> pd.DataFr
     ``cell`` column. pair_scores: cell, query_author, candidate_author, log10_lr (NaN = no
     score), decision. Ranking uses log10 LR; a missing score ranks below every
     scored candidate; the truth is top-1 only if STRICTLY above every impostor (ties fail)."""
+    problems = _design_problems(design)
+    if problems:
+        raise ValueError("; ".join(problems))
     keys = ["cell", "query_author", "candidate_author"]
     d = design.merge(pair_scores, on=keys, how="left", validate="m:1")
     if d.decision.isna().any():
@@ -580,29 +613,80 @@ def run(
         + pd.util.hash_pandas_object(ps, index=False).to_numpy().tobytes()
     ).hexdigest()[:8]
     run_dir = out_root / f"{config['run_name']}-{tag}"
-    run_dir.mkdir(parents=True, exist_ok=False)
-    (run_dir / "config.json").write_text(canonical_json(cfg), encoding="utf-8")
-    (run_dir / "provenance.json").write_text(
-        canonical_json({**RESEARCH_FLAGS, **provenance, "thresholds": asdict(thresholds)}),
-        encoding="utf-8",
-    )
-    d.to_parquet(run_dir / "design.parquet", index=False)
-    ps.to_parquet(run_dir / "pair_scores.parquet", index=False)
-    outcomes.to_parquet(run_dir / "per_query.parquet", index=False)
-    (run_dir / "report.json").write_text(canonical_json(report), encoding="utf-8")
-    write_checksums(run_dir)
+    if run_dir.exists():
+        raise FileExistsError(f"completed run {run_dir.name} already exists")
+    # Write into a sibling partial directory and publish it with one rename, so a crash never
+    # leaves a partial run at the final path. A retry (plan section 11) replaces the leftover
+    # partial directory of an earlier crashed attempt.
+    tmp = out_root / f".{run_dir.name}.partial"
+    if tmp.exists():
+        shutil.rmtree(tmp)
+    tmp.mkdir(parents=True)
+    try:
+        (tmp / "config.json").write_text(canonical_json(cfg), encoding="utf-8")
+        (tmp / "provenance.json").write_text(
+            canonical_json({**RESEARCH_FLAGS, **provenance, "thresholds": asdict(thresholds)}),
+            encoding="utf-8",
+        )
+        d.to_parquet(tmp / "design.parquet", index=False)
+        ps.to_parquet(tmp / "pair_scores.parquet", index=False)
+        outcomes.to_parquet(tmp / "per_query.parquet", index=False)
+        (tmp / "report.json").write_text(canonical_json(report), encoding="utf-8")
+        write_checksums(tmp)
+        tmp.rename(run_dir)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
     return run_dir
 
 
-def verify_run(run_dir: Path, *, profile_root: Path) -> list[str]:
-    """Problems (empty = verifies): checksums, research flags, no text columns, the frozen
-    thresholds bound to the profile JSON, decisions re-derived from those thresholds, and
-    per-query/report recomputed.
+def _config_problems(cfg: Mapping[str, Any], frozen: Mapping[str, Any]) -> list[str]:
+    """A run's config.json must equal the frozen config in every top-level field."""
+    return [
+        f"config.json {key} differs from the frozen config"
+        for key in sorted(set(cfg) | set(frozen))
+        if canonical_json(cfg.get(key)) != canonical_json(frozen.get(key))
+    ]
 
-    The thresholds are read from the profile JSON that config.json names (under
-    ``profile_root``) with load_frozen_thresholds and the config's frozen values, so a run whose
-    config, provenance or report records a different policy fails even if it is internally
-    consistent. Decisions are re-derived from the profile's values, never the recorded ones."""
+
+def _frozen_policy(
+    cfg: Mapping[str, Any], profile_root: Path
+) -> tuple[FrozenThresholds | None, list[str]]:
+    """The thresholds of the profile JSON that FROZEN_CONFIG names, plus the problems of a run
+    config that departs from the frozen config or whose thresholds differ from that profile.
+    None when the frozen config or the profile JSON is missing."""
+    frozen_path = profile_root / FROZEN_CONFIG
+    if not frozen_path.exists():
+        return None, [f"frozen config {FROZEN_CONFIG} not found"]
+    frozen = load_config(frozen_path)
+    problems = _config_problems(cfg, frozen)
+    tcfg = cfg["thresholds"]
+    tfrozen = frozen["thresholds"]
+    f = profile_root / str(tfrozen["profile_json"])
+    if not f.exists():
+        return None, [*problems, f"profile JSON {tfrozen['profile_json']} not found"]
+    th = load_frozen_thresholds(f, str(tfrozen["register"]))
+    th = FrozenThresholds(**{**asdict(th), "profile_json": str(tfrozen["profile_json"])})
+    try:
+        load_frozen_thresholds(
+            f, str(tcfg["register"]), {k: tcfg[k] for k in FROZEN_THRESHOLD_KEYS}
+        )
+    except ValueError as exc:
+        problems.append(f"config.json thresholds differ from the frozen profile: {exc}")
+    return th, problems
+
+
+def verify_run(run_dir: Path, *, profile_root: Path) -> list[str]:
+    """Problems (empty = verifies): checksums, research flags, config.json equal to the frozen
+    config, no text columns, a valid candidate design, the frozen thresholds bound to the profile
+    JSON, decisions re-derived from those thresholds, and per-query/report recomputed.
+
+    ``profile_root`` is the repository root. config.json must equal FROZEN_CONFIG (loaded and
+    checked by load_config) field by field: design, cells, K values, conditions, bootstrap,
+    category, thresholds and profile. The thresholds are read from the profile JSON that the
+    FROZEN config names (never the one config.json names) with load_frozen_thresholds, so a run
+    whose config, provenance or report records a different policy or profile fails even if it is
+    internally consistent. Decisions are re-derived from the profile's values."""
     problems = check_checksums(run_dir)
     cfg = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
     prov = json.loads((run_dir / "provenance.json").read_text(encoding="utf-8"))
@@ -610,18 +694,10 @@ def verify_run(run_dir: Path, *, profile_root: Path) -> list[str]:
     for key, want in RESEARCH_FLAGS.items():
         if stored.get(key) != want or prov.get(key) != want:
             problems.append(f"research flag {key} is not {want}")
-    tcfg = cfg["thresholds"]
-    f = profile_root / str(tcfg["profile_json"])
-    if not f.exists():
-        return [*problems, f"profile JSON {tcfg['profile_json']} not found"]
-    th = load_frozen_thresholds(f, str(tcfg["register"]))
-    th = FrozenThresholds(**{**asdict(th), "profile_json": str(tcfg["profile_json"])})
-    try:
-        load_frozen_thresholds(
-            f, str(tcfg["register"]), {k: tcfg[k] for k in FROZEN_THRESHOLD_KEYS}
-        )
-    except ValueError as exc:
-        problems.append(f"config.json thresholds differ from the frozen profile: {exc}")
+    th, frozen_problems = _frozen_policy(cfg, profile_root)
+    problems += frozen_problems
+    if th is None:
+        return problems
     problems += _threshold_problems("provenance.json", prov.get("thresholds", {}), th, profile_root)
     problems += _threshold_problems("report.json", stored.get("thresholds", {}), th, profile_root)
     if stored.get("score_semantics") != _score_semantics(th):
@@ -633,6 +709,9 @@ def verify_run(run_dir: Path, *, profile_root: Path) -> list[str]:
     for name, df in (("design", d), ("pair_scores", ps)):
         if any(c in df.columns for c in FORBIDDEN_COLUMNS):
             problems.append(f"{name} contains a text-like column")
+    design_problems = _design_problems(d)
+    if design_problems:
+        return [*problems, *(f"design.parquet: {p}" for p in design_problems)]
     n_q = {c["name"]: int(c["questioned_messages"]) for c in cfg["cells"]}
     if not (_decide_all(ps, n_q, th) == ps.decision).all():
         problems.append("stored decisions differ from the frozen thresholds")
