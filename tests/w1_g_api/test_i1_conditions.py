@@ -528,6 +528,32 @@ def test_insufficient_register_withholds_both_and_keeps_the_lr() -> None:
     assert rep.log10_likelihood_ratio is not None
 
 
+@pytest.mark.parametrize("value", [0.95, 0.05])
+def test_register_without_baseline_abstains_with_insufficient_data(value: float) -> None:
+    """A register whose R7 baseline cell is missing (mismatch_cells gives a reasonless no_data
+    cell) abstains with an explicit insufficient-data state; it must not crash scoring."""
+    m = _matrix()
+    m["cells"] = [
+        c for c in m["cells"] if not (c["axis"] == "baseline" and c["register"] == "forum")
+    ]
+    pipe = _pipe(value=value)
+    pipe.bundle["policies"]["forum"]["mismatch"]["register"] = mismatch_cells(m, SRC, "forum")[
+        "register"
+    ]
+    assert pipe.bundle["policies"]["forum"]["mismatch"]["register"]["status"] == "no_data"
+    rep = _dated(pipe, 3)
+    assert rep.decision == "INCONCLUSIVE"
+    assert rep.abstention_reason == "not_validated_register"
+    reg = _states(rep)["writing_register"]
+    assert reg.state == "insufficient_validation_data" and reg.reason == "no_validation_pairs"
+    assert reg.withholds == ["SUPPORTS", "INCONSISTENT"]
+    assert reg.false_supports is None and reg.false_inconsistent is None
+    assert rep.log10_likelihood_ratio is not None
+    assert (rep.mismatch_conditions or [])[0].status == "no_data"
+    note = next(x for x in rep.limitations if x.startswith("Not validated for this condition"))
+    assert "no validation pairs" in note and "insufficient validation data" in note
+
+
 def test_short_questioned_cell_withholds_only_the_decision_it_fails() -> None:
     pipe = _pipe(value=0.95)
     short = pipe.bundle["policies"]["forum"]["mismatch"]["short_questioned"]

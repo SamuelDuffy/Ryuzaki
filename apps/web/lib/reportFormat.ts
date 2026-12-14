@@ -121,8 +121,19 @@ export const num = (v: number | null | undefined) => (v == null ? UNAVAILABLE : 
 /** Two decimals with a true minus sign and no plus sign, e.g. "−1.47" and "1.14". */
 export const signed = (v: number) => `${v < 0 ? "−" : ""}${fixed(Math.abs(v), 2)}`;
 
+/** From a ratio of 10^15 on, the ratio is written as "m × 10^e" (computed from the log, so it
+ * never overflows); a float carries no more exact integer digits than that anyway. */
+export const SCIENTIFIC_FROM = 15;
+
 export function times(log10Lr: number): string {
-  const ratio = Math.pow(10, Math.abs(log10Lr));
+  const a = Math.abs(log10Lr);
+  if (a >= SCIENTIFIC_FROM) {
+    let e = Math.floor(a);
+    let m = fixed(Math.pow(10, a - e), 1);
+    if (m === "10.0") [e, m] = [e + 1, "1.0"];
+    return `${m} × 10^${grouped(e)}`;
+  }
+  const ratio = Math.pow(10, a);
   return ratio >= 100 ? grouped(Number(fixed(ratio, 0))) : fixed(ratio, 1);
 }
 
