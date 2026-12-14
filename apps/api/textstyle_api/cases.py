@@ -28,6 +28,7 @@ import re
 import secrets
 import shutil
 import threading
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -492,10 +493,14 @@ class CaseStore:
             case["screenings"] = [*case.get("screenings", []), entry][-SCREENINGS_KEPT:]
             self._write(case)
 
-    def add_spec(self, case_id: str, spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    def add_spec(
+        self, case_id: str, spec: dict[str, Any], audit: Callable[[], None] | None = None
+    ) -> tuple[dict[str, Any], bool]:
         """Keep a comparison specification with the case (T02). Specs are content-addressed:
         an identical spec returns the one already kept, never a changed copy. Returns the
-        kept spec and whether it is new."""
+        kept spec and whether it is new. A new spec's `audit` runs under the store lock after
+        the write; if it raises, the case is written back as it was (the new spec removed and
+        any spec evicted by the SPECS_KEPT limit restored) and the error is re-raised."""
         with self._lock:
             case = self._read(case_id)
             if case is None:
@@ -504,19 +509,20 @@ class CaseStore:
             kept = specs.get(spec["spec_id"])
             if kept is not None:
                 return kept, False
+            before = {"specs": dict(specs), "updated_at": case.get("updated_at")}
             specs[spec["spec_id"]] = spec
             if len(specs) > SPECS_KEPT:
                 case["specs"] = dict(list(specs.items())[-SPECS_KEPT:])
             case["updated_at"] = _iso(self._clock())
             self._write(case)
+            if audit is not None:
+                try:
+                    audit()
+                except BaseException:
+                    case.update(before)
+                    self._write(case)
+                    raise
             return spec, True
-
-    def remove_spec(self, case_id: str, spec_id: str) -> None:
-        """Undo `add_spec` when its audit entry could not be written."""
-        with self._lock:
-            case = self._read(case_id)
-            if case is not None and case.get("specs", {}).pop(spec_id, None) is not None:
-                self._write(case)
 
     def record(self, case_id: str, event: str, **fields: Any) -> dict[str, Any]:
         """Append a case event to the audit trail (raises OSError if it cannot be written)."""

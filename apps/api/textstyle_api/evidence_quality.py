@@ -121,15 +121,19 @@ def _passages(words: Sequence[str]) -> set[str]:
     }
 
 
-def _distinct_parses(parts: Iterable[Side]) -> list[ParseResult]:
-    seen: dict[int, ParseResult] = {}
-    for parsed, _ in parts:
-        seen.setdefault(id(parsed), parsed)
+def _distinct_parses(parts: Iterable[Side], side_files: Sequence[SourceFile]) -> list[ParseResult]:
+    """One parse per source (file hash and mapping), however the parts were packaged: the
+    same exhibit pooled twice counts its parser diagnostics once, whether the caller reused
+    one `ParseResult` (a spec) or parsed each repeated upload separately."""
+    seen: dict[tuple[str, str | None], ParseResult] = {}
+    for (parsed, _), (sha, mapping) in zip(parts, side_files, strict=True):
+        key = (sha, None if mapping is None else canonical(mapping.model_dump(mode="json")))
+        seen.setdefault(key, parsed)
     return list(seen.values())
 
 
 def _side(
-    parts: list[Side], slot: str, cfg: QualityConfig
+    parts: list[Side], slot: str, cfg: QualityConfig, side_files: Sequence[SourceFile]
 ) -> tuple[list[Message], EvidenceSideFacts]:
     corpus, quality, _ = prepare_pooled_side(
         parts,
@@ -149,7 +153,7 @@ def _side(
         key = _fold(m.text)
         repeated += key in seen
         seen.add(key)
-    parses = _distinct_parses(parts)
+    parses = _distinct_parses(parts, side_files)
     return msgs, EvidenceSideFacts(
         n_messages=len(msgs),
         n_words=n_words,
@@ -391,8 +395,8 @@ def evidence_checks(
     accounts, exactly as `run_comparison` receives them. `files` gives each part's file hash
     and mapping, in the same order: the checks' hash binds them (with the hashed account names
     and the pooling), so a review names exactly the evidence it reviewed."""
-    k_msgs, k = _side(known, "known", cfg)
-    q_msgs, q = _side(questioned, "questioned", cfg)
+    k_msgs, k = _side(known, "known", cfg, files[0])
+    q_msgs, q = _side(questioned, "questioned", cfg, files[1])
     issues = [
         *_shared(k_msgs, q_msgs),
         *_per_side("known", k),

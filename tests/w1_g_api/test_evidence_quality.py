@@ -426,3 +426,53 @@ def test_spec_made_before_t07_keeps_its_hash_and_still_runs(ec: TestClient) -> N
     assert r.status_code == 201, r.text
     ev = ec.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()["evidence"]
     assert ev["evidence_quality"]["status"] == "clear" and ev["evidence_review"] is None
+
+
+def test_checks_count_each_source_once_however_it_is_packaged(ec: TestClient) -> None:
+    """Two accounts pooled from one exhibit with unread lines: a spec (one shared parse) and
+    the upload route (the exhibit sent again as a pool file, parsed separately) count the
+    exhibit's parser diagnostics once and give the same checks_sha256."""
+    unread = "header line without a speaker\n" * 5
+    exhibit = unread + _txt("Kit Synth", KNOWN) + _txt("Kat Synth", _sentences(3, 30), day=2)
+    questioned = _txt("Lou Synth", OTHER, day=3)
+    cid: str = ec.post("/v1/cases", json={"name": "t07-pool"}).json()["case_id"]
+    for fid, text in (("E1", questioned), ("E2", exhibit)):
+        r = ec.post(
+            f"/v1/cases/{cid}/files",
+            files={"file": (f"{fid}.txt", text.encode(), "text/plain")},
+            data={"file_id": fid},
+        )
+        assert r.status_code == 201, r.text
+    r = ec.post(
+        f"/v1/cases/{cid}/specs",
+        json={
+            "questioned": {"file_id": "E1", "account": "Lou Synth"},
+            "known": [
+                {"file_id": "E2", "account": "Kit Synth"},
+                {"file_id": "E2", "account": "Kat Synth"},
+            ],
+            "model_profile": "mock",
+        },
+    )
+    assert r.status_code == 201, r.text
+    pinned = r.json()["spec"]["evidence_quality"]
+    assert pinned["known"]["n_unparsed_lines"] == 5
+
+    r = ec.post(
+        "/v1/evidence-checks",
+        files=[
+            ("file_a", ("k.txt", exhibit.encode(), "text/plain")),
+            ("file_b", ("q.txt", questioned.encode(), "text/plain")),
+            ("pool_files", ("p0.txt", exhibit.encode(), "text/plain")),
+        ],
+        data={
+            "speaker_a": "Kit Synth",
+            "speaker_b": "Lou Synth",
+            "pool_a": json.dumps([{"file": 0, "speaker": "Kat Synth"}]),
+        },
+    )
+    assert r.status_code == 200, r.text
+    uploaded = r.json()
+    assert uploaded["known"]["n_unparsed_lines"] == 5
+    assert uploaded["checks_sha256"] == pinned["checks_sha256"]
+    assert uploaded == pinned

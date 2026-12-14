@@ -765,3 +765,34 @@ def test_unreadable_evidence_blocks_rerun_instead_of_failing(
     assert r.status_code == 409 and r.json()["code"] == "spec_blocked"
     assert "evidence_inaccessible (E1)" in r.json()["message"]
     assert len(calls) == n
+
+
+def test_failed_spec_audit_at_the_retention_limit_keeps_the_evicted_spec(
+    sc: TestClient, audit: AuditLog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At SPECS_KEPT, a new spec evicts the oldest; if its audit entry can't be written the
+    request fails and the case is exactly as before: the oldest spec still resolves and the
+    new one was never kept."""
+    from textstyle_api import cases
+
+    monkeypatch.setattr(cases, "SPECS_KEPT", 1)
+    cid = _spec_case(sc)
+    out = _screen(sc, cid)
+    old = _specify(sc, cid, _near(out)["pair_ref"])
+    before = sc.get(f"/v1/cases/{cid}").json()
+
+    def failing(self: AuditLog, event: str, **fields: Any) -> Any:
+        raise OSError("audit unavailable")
+
+    far = next(p for p in out["pairs"] if p["candidate"] == "Far Synth")
+    with monkeypatch.context() as m:
+        m.setattr(AuditLog, "append", failing)
+        r = sc.post(f"/v1/cases/{cid}/specs", json={"screening_pair": far["pair_ref"]})
+    assert r.status_code == 500 and r.json()["code"] == "internal_error"
+
+    r = sc.get(f"/v1/cases/{cid}/specs/{old['spec_id']}")
+    assert r.status_code == 200 and r.json()["spec"] == old
+    assert sc.get(f"/v1/cases/{cid}").json() == before
+    assert [e["spec_id"] for e in audit.entries() if e["event"] == "comparison_specified"] == [
+        old["spec_id"]
+    ]

@@ -5,7 +5,8 @@
   case's own bytes on each request through the same parse path as the case file preview
   (`routes._parse`, with the approved mapping read from the saved exhibit), so nothing derived
   is stored. Order is UTC time (undated last), exhibit number, then source ordinal; the cursor
-  names the snapshot and the scope digest, so a changed case or query never continues a page.
+  names the snapshot, the scope digest and which sources were readable, so a changed case,
+  query or source availability never continues a page.
 - `POST /v1/cases/{case_id}/evidence/message-view`: the text of one message named by a
   `MessageRef`. The ref must belong to this case and to the exhibit's exact bytes and parse
   revision. The viewing is recorded (`content_viewed`, ids, hashes and the ref's row only)
@@ -128,14 +129,17 @@ def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _
         parsed = _parse(svc, data, cast(ChatFormat, importer), src.file_id, mapping)
     except (ApiError, ValidationError):
         return _Loaded(src, "source_unreadable")
-    events = project_events(
-        parsed,
-        case_id=case_id,
-        file_id=src.file_id,
-        file_sha256=src.file_sha256,
-        importer=importer,
-        revision=src.parse_revision,
-    )
+    try:
+        events = project_events(
+            parsed,
+            case_id=case_id,
+            file_id=src.file_id,
+            file_sha256=src.file_sha256,
+            importer=importer,
+            revision=src.parse_revision,
+        )
+    except ValidationError:  # metadata the importer accepts but the event contract refuses
+        return _Loaded(src, "source_unreadable")
     return _Loaded(src, None, data, parsed, events)
 
 
@@ -152,22 +156,40 @@ def _status(loaded: _Loaded) -> EvidenceSourceStatus:
 # -- cursor -----------------------------------------------------------------------------------
 
 
-def _encode_cursor(snapshot_id: str, scope_digest: str, position: int) -> str:
-    body = canonical({"v": _CURSOR_VERSION, "s": snapshot_id, "q": scope_digest, "p": position})
+def _availability(loaded: list[_Loaded]) -> str:
+    """Which selected sources were readable (and why not): the offsets of a cursor count only
+    the events of available sources, so a cursor is only valid while this is unchanged."""
+    return sha256_hex(canonical([[x.source.file_id, x.problem] for x in loaded]))[:32]
+
+
+def _encode_cursor(snapshot_id: str, scope_digest: str, availability: str, position: int) -> str:
+    body = canonical(
+        {
+            "v": _CURSOR_VERSION,
+            "s": snapshot_id,
+            "q": scope_digest,
+            "a": availability,
+            "p": position,
+        }
+    )
     return base64.urlsafe_b64encode(body.encode()).decode().rstrip("=")
 
 
-def _decode_cursor(cursor: str) -> tuple[str, str, int]:
+def _decode_cursor(cursor: str) -> tuple[str, str, str | None, int]:
+    """The cursor's snapshot, scope digest, source availability (None in a cursor made before
+    availability was bound: it never matches, so it gives 409) and offset."""
     try:
         body = json.loads(base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)))
         if not isinstance(body, dict) or body.get("v") != _CURSOR_VERSION:
             raise ValueError
-        s, q, p = body["s"], body["q"], body["p"]
+        s, q, a, p = body["s"], body["q"], body.get("a"), body["p"]
         if not (isinstance(s, str) and isinstance(q, str) and isinstance(p, int) and p >= 0):
+            raise ValueError
+        if a is not None and not isinstance(a, str):
             raise ValueError
     except (ValueError, KeyError, binascii.Error, UnicodeDecodeError):
         raise ApiError(400, "invalid_cursor", "The page cursor is not valid.") from None
-    return s, q, p
+    return s, q, a, p
 
 
 def _sort_key(e: EvidenceEvent) -> tuple[bool, datetime, int, int]:
@@ -247,8 +269,9 @@ def evidence_events(
     if any(f not in known for f in scope.file_ids):
         raise ApiError(422, "unknown_file", "A selected exhibit is not a file of this case.")
     position = 0
+    c_availability: str | None = None
     if cursor is not None:
-        c_snapshot, c_scope, position = _decode_cursor(cursor)
+        c_snapshot, c_scope, c_availability, position = _decode_cursor(cursor)
         if c_snapshot != snapshot.snapshot_id:
             raise _snapshot_changed()
         if c_scope != scope.digest():
@@ -270,6 +293,10 @@ def evidence_events(
             + ", ".join(sorted({str(x.problem) for x in loaded}))
             + ".",
         )
+    availability = _availability(loaded)
+    if cursor is not None and c_availability != availability:
+        # A source became unreadable or readable again: the offset would skip or repeat events.
+        raise _snapshot_changed()
     accounts = {e.account.account_ref for x in available for e in x.events}
     if len(available) == len(loaded) and any(a not in accounts for a in scope.account_refs):
         raise ApiError(422, "unknown_account_ref", "A selected account is not in these exhibits.")
@@ -308,7 +335,7 @@ def evidence_events(
         sources=[_status(x) for x in loaded],
         events=page,
         n_events_in_scope=len(in_scope),
-        next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), end_pos)
+        next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), availability, end_pos)
         if end_pos < len(in_scope)
         else None,
         coverage=coverage,
