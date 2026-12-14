@@ -519,6 +519,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed record counts per local calendar bucket (descriptive, no message text) */
+        get: operations["case_timeline_v1_cases__case_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records behind a timeline count, as metadata pages (never message text) */
+        get: operations["case_timeline_records_v1_cases__case_id__timeline_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1652,6 +1686,18 @@ export interface components {
              * @default 0
              */
             n_links: number;
+        };
+        /**
+         * CaseTimelineResponse
+         * @description Timeline counts for one scope of the case's current snapshot (Phase 02). `result` is a
+         *     `timeline_counts` AnalysisResult; `sources` lists every scoped exhibit, and an unreadable one
+         *     makes `result.status` `partial`.
+         */
+        CaseTimelineResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["TimelineResult"];
         };
         /**
          * CaseUpdateRequest
@@ -3833,6 +3879,223 @@ export interface components {
             exclusion_reason?: string | null;
         };
         /**
+         * TimelineBucket
+         * @description One local calendar bucket as a half-open UTC instant range.
+         */
+        TimelineBucket: {
+            /** Index */
+            index: number;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** Local Label */
+            local_label: string;
+            /** Utc Offset Start */
+            utc_offset_start: string;
+            /** Utc Offset End */
+            utc_offset_end: string;
+            /** Zone Abbrev Start */
+            zone_abbrev_start: string;
+            /** Zone Abbrev End */
+            zone_abbrev_end: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Clipped */
+            clipped: boolean;
+            /** Count */
+            count: number;
+            /** N Explicit */
+            n_explicit: number;
+            /** N Assumed */
+            n_assumed: number;
+        };
+        /**
+         * TimelinePayload
+         * @description The timeline feature's payload inside `AnalysisResult`.
+         */
+        TimelinePayload: {
+            /**
+             * Payload Version
+             * @default timeline-v1
+             * @constant
+             */
+            payload_version: "timeline-v1";
+            /** Timezone */
+            timezone: string;
+            /** Tz Database Version */
+            tz_database_version?: string | null;
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "hour" | "day" | "week" | "month";
+            /** Range Start Utc */
+            range_start_utc: string | null;
+            /** Range End Utc */
+            range_end_utc: string | null;
+            /**
+             * Range Source
+             * @enum {string}
+             */
+            range_source: "requested" | "data_extent" | "mixed" | "none";
+            time_policy: components["schemas"]["TimelineTimePolicy"];
+            /**
+             * Count Unit
+             * @default parsed_record
+             * @constant
+             */
+            count_unit: "parsed_record";
+            /**
+             * Duplicate Policy
+             * @default each_ref_counted
+             * @constant
+             */
+            duplicate_policy: "each_ref_counted";
+            /** Buckets */
+            buckets: components["schemas"]["TimelineBucket"][];
+            status_counts: components["schemas"]["TimelineStatusCounts"];
+            range_selection: components["schemas"]["TimelineSelection"] | null;
+            undated_selection: components["schemas"]["TimelineSelection"];
+        };
+        /**
+         * TimelineRecordsPage
+         * @description One page of the records behind a timeline count (metadata only, no text), in the
+         *     evidence order (UTC time, exhibit number, source ordinal). `n_records` is the whole
+         *     selection and equals the count it drills into when scope, policy and snapshot match.
+         */
+        TimelineRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            selection: components["schemas"]["TimelineSelection"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Records */
+            records: components["schemas"]["EvidenceEvent"][];
+            /** N Records */
+            n_records: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * TimelineResult
+         * @description `AnalysisResult` with the timeline payload typed (same JSON and `result_id`).
+         */
+        TimelineResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["TimelinePayload"];
+        };
+        /**
+         * TimelineSelection
+         * @description The records behind one count, inside the result's scope and snapshot. `dated`: records
+         *     whose time is in `[start_utc, end_utc)` (None = unbounded) and admitted by the time policy.
+         *     `undated`: records with an unknown time, whatever the range.
+         */
+        TimelineSelection: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "dated" | "undated";
+            /** Start Utc */
+            start_utc?: string | null;
+            /** End Utc */
+            end_utc?: string | null;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
+         * TimelineStatusCounts
+         * @description Every record in the source/account scope, by time status, once. The undated counts do
+         *     not depend on the date range.
+         */
+        TimelineStatusCounts: {
+            /** N Records */
+            n_records: number;
+            /** N Explicit In Range */
+            n_explicit_in_range: number;
+            /** N Assumed In Range */
+            n_assumed_in_range: number;
+            /** N Dated Outside Range */
+            n_dated_outside_range: number;
+            /** N Undated Missing */
+            n_undated_missing: number;
+            /** N Undated Invalid */
+            n_undated_invalid: number;
+            /** N Counted */
+            n_counted: number;
+        };
+        /**
+         * TimelineTimePolicy
+         * @description Which dated records are counted. Shown beside every histogram, table and export.
+         */
+        TimelineTimePolicy: {
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+            /**
+             * Label
+             * @default explicit_only
+             * @enum {string}
+             */
+            label: "explicit_only" | "explicit_and_assumed";
+        };
+        /**
          * Timestamp
          * @description A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.
          *     The viewer's timezone only changes formatting.
@@ -5652,6 +5915,153 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_timeline_v1_cases__case_id__timeline_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description IANA zone for the local calendar boundaries. */
+                tz?: string;
+                granularity?: "hour" | "day" | "week" | "month";
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseTimelineResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_timeline_records_v1_cases__case_id__timeline_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the timeline being drilled into (409 if it changed). */
+                snapshot_id: string;
+                kind?: "dated" | "undated";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
