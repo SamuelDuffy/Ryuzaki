@@ -543,9 +543,11 @@ class CaseStore:
         n_shown: int,
         account: str | None = None,
         reasons: builtins.list[str] | None = None,
+        ref: tuple[str, int] | None = None,
     ) -> None:
         """Record that message text from a case file was shown to the examiner: which file,
-        which account (hashed), which removal reasons and how many items. Never the text.
+        which account (hashed), which removal reasons or message ref, and how many items.
+        Never the text.
         Raises ApiError 404 when the case or the file is unknown, 500 when the trail can't be
         written (the text is then not returned)."""
         case = self.get(case_id)
@@ -561,6 +563,9 @@ class CaseStore:
             fields["account_sha256"] = sha256_hex(account)
         if reasons is not None:
             fields["reasons"] = reasons
+        if ref is not None:
+            # A resolved MessageRef (Phase 01): its parse revision and row, never the text.
+            fields["parse_revision"], fields["row_index"] = ref
         try:
             self.record(case_id, "content_viewed", **fields)
         except OSError:

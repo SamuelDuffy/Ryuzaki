@@ -1,0 +1,372 @@
+"""Case evidence events and the audited message view (roadmap Phase 01 foundation).
+
+- `GET /v1/cases/{case_id}/evidence/events`: bounded metadata pages (no message text) over a
+  normalized `EvidenceScope` of the case's current snapshot. The projection is rebuilt from the
+  case's own bytes on each request through the same parse path as the case file preview
+  (`routes._parse`, with the approved mapping read from the saved exhibit), so nothing derived
+  is stored. Order is UTC time (undated last), exhibit number, then source ordinal; the cursor
+  names the snapshot and the scope digest, so a changed case or query never continues a page.
+- `POST /v1/cases/{case_id}/evidence/message-view`: the text of one message named by a
+  `MessageRef`. The ref must belong to this case and to the exhibit's exact bytes and parse
+  revision. The viewing is recorded (`content_viewed`, ids, hashes and the ref's row only)
+  before any text is returned, and the response is `no-store`.
+
+Errors use the repository envelope with fixed codes; no label, text or query value is echoed.
+"""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import json
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Annotated, Any, cast, get_args
+
+from fastapi import Query, Response
+from pydantic import ValidationError
+from textstyle_core.ingest import PARSER_VERSION, ParseResult
+from textstyle_core.ingest.projection import (
+    PROJECTION_REVISION,
+    coverage_counts,
+    parse_revision,
+    project_events,
+)
+from textstyle_core.schemas import (
+    AnalysisResult,
+    CaseSnapshot,
+    EvidenceEvent,
+    EvidenceScope,
+    SnapshotSource,
+    UndatedPolicy,
+)
+from textstyle_core.schemas.evidence import (
+    DIGEST_ID_PATTERN,
+    SCOPE_ACCOUNTS_MAX,
+    SCOPE_FILES_MAX,
+    exhibit_number,
+)
+
+from .audit import canonical, sha256_hex
+from .cases import CaseIdPath, CaseStore, Store, _get, cases_router
+from .errors import ApiError, error_responses
+from .routes import Services, Svc, _parse
+from .transport import (
+    EVIDENCE_PAGE_MAX,
+    EVIDENCE_VIEW_MAX_CHARS,
+    ChatFormat,
+    EvidenceEventsPage,
+    EvidenceMessageView,
+    EvidenceMessageViewRequest,
+    EvidenceSourceProblem,
+    EvidenceSourceStatus,
+    FieldMapping,
+)
+
+COVERAGE_FEATURE = "import_coverage"
+_CURSOR_VERSION = 1
+_UNDATED_LAST = datetime.max.replace(tzinfo=UTC)
+
+
+# -- snapshot ---------------------------------------------------------------------------------
+
+
+def _importer(f: dict[str, Any]) -> str:
+    """The format the case reads the exhibit as: `mapped` with an approved mapping, else the
+    format its preview recorded when it was added."""
+    return "mapped" if f.get("mapping") is not None else str(f["preview"]["format"])
+
+
+def snapshot_source(f: dict[str, Any]) -> SnapshotSource:
+    importer = _importer(f)
+    raw = f.get("mapping")
+    mapping_sha256 = None if raw is None else sha256_hex(canonical(raw))
+    return SnapshotSource(
+        file_id=f["file_id"],
+        file_sha256=f["preview"]["sha256"],
+        importer=importer,
+        parse_revision=parse_revision(importer, mapping_sha256),
+        mapping_sha256=mapping_sha256,
+    )
+
+
+def case_snapshot(case: dict[str, Any]) -> CaseSnapshot:
+    """The base snapshot: the exhibits as the case recorded them. Notes, tags, names, links and
+    comparisons are not consumed, so editing them keeps the snapshot."""
+    return CaseSnapshot.build(case["case_id"], [snapshot_source(f) for f in case["files"]])
+
+
+# -- loading one exhibit ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Loaded:
+    source: SnapshotSource
+    problem: EvidenceSourceProblem | None = None
+    data: bytes = b""
+    parsed: ParseResult | None = None
+    events: tuple[EvidenceEvent, ...] = ()
+
+
+def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _Loaded:
+    """One exhibit's events from its kept bytes, or why they can't be read."""
+    src = snapshot_source(f)
+    try:
+        data = store.file_bytes(case_id, src.file_id)
+    except OSError:  # permissions or I/O: unavailable, never a server error
+        return _Loaded(src, "source_inaccessible")
+    if data is None:
+        return _Loaded(src, "source_missing")
+    if sha256_hex(data) != src.file_sha256:
+        return _Loaded(src, "source_changed")
+    importer = src.importer
+    if importer not in get_args(ChatFormat):
+        return _Loaded(src, "source_unreadable")
+    raw = f.get("mapping")
+    try:
+        mapping = None if raw is None else FieldMapping.model_validate(raw)
+        parsed = _parse(svc, data, cast(ChatFormat, importer), src.file_id, mapping)
+    except (ApiError, ValidationError):
+        return _Loaded(src, "source_unreadable")
+    events = project_events(
+        parsed,
+        case_id=case_id,
+        file_id=src.file_id,
+        file_sha256=src.file_sha256,
+        importer=importer,
+        revision=src.parse_revision,
+    )
+    return _Loaded(src, None, data, parsed, events)
+
+
+def _status(loaded: _Loaded) -> EvidenceSourceStatus:
+    if loaded.problem is not None:
+        return EvidenceSourceStatus(
+            file_id=loaded.source.file_id, status="unavailable", reason=loaded.problem
+        )
+    return EvidenceSourceStatus(
+        file_id=loaded.source.file_id, status="available", n_events=len(loaded.events)
+    )
+
+
+# -- cursor -----------------------------------------------------------------------------------
+
+
+def _encode_cursor(snapshot_id: str, scope_digest: str, position: int) -> str:
+    body = canonical({"v": _CURSOR_VERSION, "s": snapshot_id, "q": scope_digest, "p": position})
+    return base64.urlsafe_b64encode(body.encode()).decode().rstrip("=")
+
+
+def _decode_cursor(cursor: str) -> tuple[str, str, int]:
+    try:
+        body = json.loads(base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)))
+        if not isinstance(body, dict) or body.get("v") != _CURSOR_VERSION:
+            raise ValueError
+        s, q, p = body["s"], body["q"], body["p"]
+        if not (isinstance(s, str) and isinstance(q, str) and isinstance(p, int) and p >= 0):
+            raise ValueError
+    except (ValueError, KeyError, binascii.Error, UnicodeDecodeError):
+        raise ApiError(400, "invalid_cursor", "The page cursor is not valid.") from None
+    return s, q, p
+
+
+def _sort_key(e: EvidenceEvent) -> tuple[bool, datetime, int, int]:
+    utc = e.timestamp.utc
+    return (utc is None, utc or _UNDATED_LAST, exhibit_number(e.ref.file_id), e.ref.row_index)
+
+
+# -- routes -----------------------------------------------------------------------------------
+
+
+def _snapshot_changed() -> ApiError:
+    return ApiError(
+        409,
+        "snapshot_changed",
+        "The case's sources changed since this snapshot: open the evidence again.",
+    )
+
+
+@cases_router.get(
+    "/{case_id}/evidence/events",
+    response_model=EvidenceEventsPage,
+    responses=error_responses(400, 404, 409, 422),
+    summary="A bounded page of the case's evidence events (metadata only, never message text)",
+)
+def evidence_events(
+    case_id: CaseIdPath,
+    response: Response,
+    svc: Svc,
+    store: Store,
+    file_id: Annotated[
+        list[str] | None, Query(description="Exhibits to include (repeat); omit for all.")
+    ] = None,
+    account_ref: Annotated[
+        list[str] | None, Query(description="Account refs to include (repeat); omit for all.")
+    ] = None,
+    start: Annotated[
+        datetime | None, Query(description="Inclusive UTC start (needs an offset).")
+    ] = None,
+    end: Annotated[
+        datetime | None, Query(description="Exclusive UTC end (needs an offset).")
+    ] = None,
+    undated: Annotated[
+        UndatedPolicy, Query(description="Undated events: include, exclude, or only them.")
+    ] = "include",
+    limit: Annotated[int, Query(ge=1, le=EVIDENCE_PAGE_MAX)] = 50,
+    cursor: Annotated[str | None, Query(max_length=400)] = None,
+    snapshot_id: Annotated[
+        str | None,
+        Query(
+            pattern=DIGEST_ID_PATTERN,
+            description="The snapshot the caller is reading; 409 snapshot_changed if the case's "
+            "sources changed since.",
+        ),
+    ] = None,
+) -> EvidenceEventsPage:
+    response.headers["Cache-Control"] = "no-store"
+    case = _get(store, case_id)
+    snapshot = case_snapshot(case)
+    if snapshot_id is not None and snapshot_id != snapshot.snapshot_id:
+        raise _snapshot_changed()
+    if len(file_id or []) > SCOPE_FILES_MAX or len(account_ref or []) > SCOPE_ACCOUNTS_MAX:
+        raise ApiError(400, "scope_too_large", "Too many exhibits or accounts in one scope.")
+    try:
+        scope = EvidenceScope(
+            case_id=case_id,
+            snapshot_id=snapshot.snapshot_id,
+            file_ids=tuple(file_id or ()),
+            account_refs=tuple(account_ref or ()),
+            start=start,
+            end=end,
+            undated=undated,
+        )
+    except ValidationError as e:
+        loc = ".".join(str(p) for p in e.errors()[0]["loc"]) if e.errors() else "scope"
+        raise ApiError(400, "invalid_scope", f"The evidence scope is not valid ({loc}).") from None
+    known = {s.file_id for s in snapshot.sources}
+    if any(f not in known for f in scope.file_ids):
+        raise ApiError(422, "unknown_file", "A selected exhibit is not a file of this case.")
+    position = 0
+    if cursor is not None:
+        c_snapshot, c_scope, position = _decode_cursor(cursor)
+        if c_snapshot != snapshot.snapshot_id:
+            raise _snapshot_changed()
+        if c_scope != scope.digest():
+            raise ApiError(400, "cursor_mismatch", "The cursor belongs to another selection.")
+
+    scoped_files = [
+        f for f in case["files"] if not scope.file_ids or f["file_id"] in scope.file_ids
+    ]
+    loaded = sorted(
+        (_load(svc, store, case_id, f) for f in scoped_files),
+        key=lambda x: exhibit_number(x.source.file_id),
+    )
+    available = [x for x in loaded if x.problem is None]
+    if loaded and not available:
+        raise ApiError(
+            409,
+            "source_unavailable",
+            "No selected exhibit can be read: "
+            + ", ".join(sorted({str(x.problem) for x in loaded}))
+            + ".",
+        )
+    accounts = {e.account.account_ref for x in available for e in x.events}
+    if len(available) == len(loaded) and any(a not in accounts for a in scope.account_refs):
+        raise ApiError(422, "unknown_account_ref", "A selected account is not in these exhibits.")
+
+    in_scope = sorted(
+        (
+            e
+            for x in available
+            for e in x.events
+            if scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
+        ),
+        key=_sort_key,
+    )
+    page = in_scope[position : position + limit]
+    end_pos = position + len(page)
+    unavailable = len(loaded) - len(available)
+    coverage = AnalysisResult.seal(
+        feature=COVERAGE_FEATURE,
+        feature_revision=PROJECTION_REVISION,
+        case_id=case_id,
+        snapshot_id=snapshot.snapshot_id,
+        scope=scope,
+        config_sha256=sha256_hex(
+            canonical({"parser_version": PARSER_VERSION, "projection": PROJECTION_REVISION})
+        ),
+        status="partial" if unavailable else "ready",
+        reasons=("source_unavailable",) if unavailable else (),
+        observation_class="observed_fact",
+        coverage=coverage_counts(
+            in_scope, (x.parsed.n_unparsed_lines for x in available if x.parsed is not None)
+        ),
+    )
+    return EvidenceEventsPage(
+        snapshot=snapshot,
+        scope=scope,
+        sources=[_status(x) for x in loaded],
+        events=page,
+        n_events_in_scope=len(in_scope),
+        next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), end_pos)
+        if end_pos < len(in_scope)
+        else None,
+        coverage=coverage,
+    )
+
+
+@cases_router.post(
+    "/{case_id}/evidence/message-view",
+    response_model=EvidenceMessageView,
+    responses=error_responses(400, 404, 409, 422, 500),
+    summary="One message's text by its evidence ref (recorded as viewed before it is returned)",
+)
+def view_evidence_message(
+    case_id: CaseIdPath,
+    body: EvidenceMessageViewRequest,
+    response: Response,
+    svc: Svc,
+    store: Store,
+) -> EvidenceMessageView:
+    response.headers["Cache-Control"] = "no-store"
+    case = _get(store, case_id)
+    ref = body.ref
+    if ref.case_id != case_id:
+        raise ApiError(422, "ref_other_case", "The reference belongs to another case.")
+    f = next((x for x in case["files"] if x["file_id"] == ref.file_id), None)
+    if f is None:
+        raise ApiError(
+            409, "source_unavailable", "The referenced exhibit is no longer in the case."
+        )
+    src = snapshot_source(f)
+    if (ref.file_sha256, ref.parse_revision) != (src.file_sha256, src.parse_revision):
+        raise ApiError(
+            409,
+            "revision_incompatible",
+            "The reference names another revision of this exhibit (its bytes or parse differ).",
+        )
+    loaded = _load(svc, store, case_id, f)
+    if loaded.problem is not None or loaded.parsed is None:
+        raise ApiError(
+            409, "source_unavailable", f"The referenced exhibit can't be read ({loaded.problem})."
+        )
+    event = next((e for e in loaded.events if e.ref.row_index == ref.row_index), None)
+    raw = next((m for m in loaded.parsed.messages if m.index == ref.row_index), None)
+    if event is None or raw is None:
+        raise ApiError(404, "ref_not_found", "No message has that reference.")
+    # Recorded before the text is returned: no unrecorded viewing (500 and no text on failure).
+    store.record_view(
+        case_id,
+        ref.file_id,
+        loaded.data,
+        "evidence_message",
+        1,
+        account=raw.speaker,
+        ref=(ref.parse_revision, ref.row_index),
+    )
+    return EvidenceMessageView(
+        event=event,
+        view_sha256=sha256_hex(raw.text),
+        text=raw.text[:EVIDENCE_VIEW_MAX_CHARS],
+        truncated=len(raw.text) > EVIDENCE_VIEW_MAX_CHARS,
+    )

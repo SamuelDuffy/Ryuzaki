@@ -6,7 +6,15 @@ from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
-from textstyle_core.schemas import ComparisonReport, ScoreSemantics
+from textstyle_core.schemas import (
+    AnalysisResult,
+    CaseSnapshot,
+    ComparisonReport,
+    EvidenceEvent,
+    EvidenceScope,
+    MessageRef,
+    ScoreSemantics,
+)
 
 # Outline 12.5 job states.
 JobStatus = Literal[
@@ -663,9 +671,20 @@ class CaseEvent(_Out):
     review_phrasing: ReviewPhrasing | None = None
     """comparison_started: how the warnings shown were worded (deterministic or assistant)."""
     kind: (
-        Literal["removed_text", "account_messages", "chat_messages", "message_contributions"] | None
+        Literal[
+            "removed_text",
+            "account_messages",
+            "chat_messages",
+            "message_contributions",
+            "evidence_message",
+        ]
+        | None
     ) = None
     """content_viewed: what message text was shown to the examiner (never the text itself)."""
+    row_index: int | None = None
+    """content_viewed (evidence_message): the viewed message's ref row (Phase 01)."""
+    parse_revision: str | None = None
+    """content_viewed (evidence_message): the parse revision the ref resolved against."""
     reasons: list[str] | None = None
     """content_viewed (removed_text): the removal reasons whose examples were shown."""
     n_shown: int | None = None
@@ -1274,3 +1293,59 @@ class ManifestVerification(_Out):
     checks: list[ManifestCheck]
     replay: ReplayOutcome | None = None
     limits: str
+
+
+# -- Phase 01 case evidence (contracts in textstyle_core.schemas.evidence) -----------------------
+
+EVIDENCE_PAGE_MAX = 200
+"""Most events on one metadata page."""
+EVIDENCE_VIEW_MAX_CHARS = 4000
+"""Longest text the message view returns (cut, with `truncated`)."""
+
+EvidenceSourceProblem = Literal[
+    "source_missing", "source_inaccessible", "source_changed", "source_unreadable"
+]
+"""Why a source can't be read for this snapshot: its bytes are gone (deleted or expired), can't
+be read (permissions, I/O), differ from the hash the case recorded, or no longer parse."""
+
+
+class EvidenceSourceStatus(_Out):
+    file_id: str
+    status: Literal["available", "unavailable"]
+    reason: EvidenceSourceProblem | None = None
+    n_events: int | None = None
+    """Events this source contributes before scope filters (None when unavailable)."""
+
+
+class EvidenceEventsPage(_Out):
+    """One bounded page of metadata events (no text) for a normalized scope. Events sort by
+    UTC time (undated last), then exhibit number, then source ordinal (`row_index`).
+    `next_cursor` is bound to the snapshot and this exact scope. An unavailable source is
+    listed in `sources` and makes `coverage.status` `partial`; an empty page with every
+    source available is a real empty result."""
+
+    snapshot: CaseSnapshot
+    scope: EvidenceScope
+    sources: list[EvidenceSourceStatus]
+    events: list[EvidenceEvent]
+    n_events_in_scope: int
+    next_cursor: str | None = None
+    coverage: AnalysisResult
+    """`import_coverage` over the whole scope (not just this page): observed facts."""
+
+
+class EvidenceMessageViewRequest(_In):
+    ref: MessageRef
+
+
+class EvidenceMessageView(_Out):
+    """The text of one resolved message, shown to the examiner only after the viewing was
+    recorded (`content_viewed`, kind `evidence_message`). Never cached, logged or kept."""
+
+    event: EvidenceEvent
+    view: Literal["parsed"] = "parsed"
+    """The importer's style-preserving text (before scoring exclusions)."""
+    view_sha256: str
+    """SHA-256 of the full parsed text: span offsets are only valid against this view."""
+    text: str
+    truncated: bool
