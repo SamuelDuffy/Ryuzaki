@@ -15,7 +15,7 @@ the report is written as unavailable or not recorded.
 from __future__ import annotations
 
 import math
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import TYPE_CHECKING
 
 from textstyle_core.quality.report import WARNING_TEXT
@@ -146,8 +146,12 @@ LABEL_TABLES: dict[str, dict[str, str]] = {
 
 
 def fixed(v: float, digits: int) -> str:
-    """`v` to `digits` decimals, ties away from zero on the exact binary value (= JS toFixed)."""
-    return f"{Decimal(v).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP):f}"
+    """`v` to `digits` decimals, ties away from zero on the exact binary value (= JS toFixed).
+    The precision is widened to fit every integer digit, so a large value cannot overflow."""
+    d = Decimal(v)
+    with localcontext() as ctx:
+        ctx.prec = max(ctx.prec, d.adjusted() + digits + 2)
+        return f"{d.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP):f}"
 
 
 def grouped(n: int) -> str:
@@ -163,8 +167,20 @@ def signed(v: float) -> str:
     return f"{'−' if v < 0 else ''}{fixed(abs(v), 2)}"
 
 
+SCIENTIFIC_FROM = 15
+"""From a ratio of 10^15 on, the ratio is written as "m × 10^e" (computed from the log, so it
+never overflows); a float carries no more exact integer digits than that anyway."""
+
+
 def times(log10_lr: float) -> str:
-    ratio = 10 ** abs(log10_lr)
+    a = abs(log10_lr)
+    if a >= SCIENTIFIC_FROM:
+        e = math.floor(a)
+        m = fixed(10 ** (a - e), 1)
+        if m == "10.0":
+            e, m = e + 1, "1.0"
+        return f"{m} × 10^{grouped(e)}"
+    ratio = 10**a
     return grouped(int(fixed(ratio, 0))) if ratio >= 100 else fixed(ratio, 1)
 
 
