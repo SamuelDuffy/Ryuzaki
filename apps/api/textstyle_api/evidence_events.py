@@ -20,6 +20,7 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated, Any, cast, get_args
@@ -107,6 +108,8 @@ class _Loaded:
     data: bytes = b""
     parsed: ParseResult | None = None
     events: tuple[EvidenceEvent, ...] = ()
+    n_unparsed: int = 0
+    """Source rows the importer could not read or skipped (`ParseResult.n_unparsed_lines`)."""
 
 
 def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _Loaded:
@@ -140,7 +143,7 @@ def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _
         )
     except ValidationError:  # metadata the importer accepts but the event contract refuses
         return _Loaded(src, "source_unreadable")
-    return _Loaded(src, None, data, parsed, events)
+    return _Loaded(src, None, data, parsed, events, parsed.n_unparsed_lines)
 
 
 def _status(loaded: _Loaded) -> EvidenceSourceStatus:
@@ -197,15 +200,107 @@ def _sort_key(e: EvidenceEvent) -> tuple[bool, datetime, int, int]:
     return (utc is None, utc or _UNDATED_LAST, exhibit_number(e.ref.file_id), e.ref.row_index)
 
 
-# -- routes -----------------------------------------------------------------------------------
-
-
 def _snapshot_changed() -> ApiError:
     return ApiError(
         409,
         "snapshot_changed",
         "The case's sources changed since this snapshot: open the evidence again.",
     )
+
+
+def resolve_scope(
+    case: dict[str, Any],
+    snapshot_id: str | None,
+    file_id: list[str] | None,
+    account_ref: list[str] | None,
+    *,
+    start: datetime | None,
+    end: datetime | None,
+    undated: UndatedPolicy,
+) -> tuple[CaseSnapshot, EvidenceScope]:
+    """The case's current snapshot and the normalized scope of a query (400/409/422 errors)."""
+    snapshot = case_snapshot(case)
+    if snapshot_id is not None and snapshot_id != snapshot.snapshot_id:
+        raise _snapshot_changed()
+    if len(file_id or []) > SCOPE_FILES_MAX or len(account_ref or []) > SCOPE_ACCOUNTS_MAX:
+        raise ApiError(400, "scope_too_large", "Too many exhibits or accounts in one scope.")
+    try:
+        scope = EvidenceScope(
+            case_id=case["case_id"],
+            snapshot_id=snapshot.snapshot_id,
+            file_ids=tuple(file_id or ()),
+            account_refs=tuple(account_ref or ()),
+            start=start,
+            end=end,
+            undated=undated,
+        )
+    except ValidationError as e:
+        loc = ".".join(str(p) for p in e.errors()[0]["loc"]) if e.errors() else "scope"
+        raise ApiError(400, "invalid_scope", f"The evidence scope is not valid ({loc}).") from None
+    known = {s.file_id for s in snapshot.sources}
+    if any(f not in known for f in scope.file_ids):
+        raise ApiError(422, "unknown_file", "A selected exhibit is not a file of this case.")
+    return snapshot, scope
+
+
+def cursor_position(cursor: str, snapshot_id: str, query_digest: str) -> tuple[int, str | None]:
+    """The offset a cursor names, if it was issued for this snapshot and this exact query, and
+    the source availability it was issued under (checked by `check_availability`)."""
+    c_snapshot, c_scope, c_availability, position = _decode_cursor(cursor)
+    if c_snapshot != snapshot_id:
+        raise _snapshot_changed()
+    if c_scope != query_digest:
+        raise ApiError(400, "cursor_mismatch", "The cursor belongs to another selection.")
+    return position, c_availability
+
+
+def check_availability(
+    loaded: list[_Loaded], cursor: str | None, c_availability: str | None
+) -> str:
+    """The current source availability; 409 if a cursor was issued under a different one (a
+    source became unreadable or readable again: its offset would skip or repeat events)."""
+    availability = _availability(loaded)
+    if cursor is not None and c_availability != availability:
+        raise _snapshot_changed()
+    return availability
+
+
+Loader = Callable[[Services, CaseStore, str, dict[str, Any]], _Loaded]
+
+
+def load_scope(
+    svc: Services,
+    store: CaseStore,
+    case: dict[str, Any],
+    scope: EvidenceScope,
+    loader: Loader | None = None,
+) -> tuple[list[_Loaded], list[_Loaded]]:
+    """The scoped exhibits (all, then the readable ones), in exhibit order. 409 when none can
+    be read; 422 when a selected account is not in the (fully readable) exhibits."""
+    load = loader or _load
+    scoped_files = [
+        f for f in case["files"] if not scope.file_ids or f["file_id"] in scope.file_ids
+    ]
+    loaded = sorted(
+        (load(svc, store, case["case_id"], f) for f in scoped_files),
+        key=lambda x: exhibit_number(x.source.file_id),
+    )
+    available = [x for x in loaded if x.problem is None]
+    if loaded and not available:
+        raise ApiError(
+            409,
+            "source_unavailable",
+            "No selected exhibit can be read: "
+            + ", ".join(sorted({str(x.problem) for x in loaded}))
+            + ".",
+        )
+    accounts = {e.account.account_ref for x in available for e in x.events}
+    if len(available) == len(loaded) and any(a not in accounts for a in scope.account_refs):
+        raise ApiError(422, "unknown_account_ref", "A selected account is not in these exhibits.")
+    return loaded, available
+
+
+# -- routes -----------------------------------------------------------------------------------
 
 
 @cases_router.get(
@@ -247,59 +342,15 @@ def evidence_events(
 ) -> EvidenceEventsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
-    snapshot = case_snapshot(case)
-    if snapshot_id is not None and snapshot_id != snapshot.snapshot_id:
-        raise _snapshot_changed()
-    if len(file_id or []) > SCOPE_FILES_MAX or len(account_ref or []) > SCOPE_ACCOUNTS_MAX:
-        raise ApiError(400, "scope_too_large", "Too many exhibits or accounts in one scope.")
-    try:
-        scope = EvidenceScope(
-            case_id=case_id,
-            snapshot_id=snapshot.snapshot_id,
-            file_ids=tuple(file_id or ()),
-            account_refs=tuple(account_ref or ()),
-            start=start,
-            end=end,
-            undated=undated,
-        )
-    except ValidationError as e:
-        loc = ".".join(str(p) for p in e.errors()[0]["loc"]) if e.errors() else "scope"
-        raise ApiError(400, "invalid_scope", f"The evidence scope is not valid ({loc}).") from None
-    known = {s.file_id for s in snapshot.sources}
-    if any(f not in known for f in scope.file_ids):
-        raise ApiError(422, "unknown_file", "A selected exhibit is not a file of this case.")
+    snapshot, scope = resolve_scope(
+        case, snapshot_id, file_id, account_ref, start=start, end=end, undated=undated
+    )
     position = 0
     c_availability: str | None = None
     if cursor is not None:
-        c_snapshot, c_scope, c_availability, position = _decode_cursor(cursor)
-        if c_snapshot != snapshot.snapshot_id:
-            raise _snapshot_changed()
-        if c_scope != scope.digest():
-            raise ApiError(400, "cursor_mismatch", "The cursor belongs to another selection.")
-
-    scoped_files = [
-        f for f in case["files"] if not scope.file_ids or f["file_id"] in scope.file_ids
-    ]
-    loaded = sorted(
-        (_load(svc, store, case_id, f) for f in scoped_files),
-        key=lambda x: exhibit_number(x.source.file_id),
-    )
-    available = [x for x in loaded if x.problem is None]
-    if loaded and not available:
-        raise ApiError(
-            409,
-            "source_unavailable",
-            "No selected exhibit can be read: "
-            + ", ".join(sorted({str(x.problem) for x in loaded}))
-            + ".",
-        )
-    availability = _availability(loaded)
-    if cursor is not None and c_availability != availability:
-        # A source became unreadable or readable again: the offset would skip or repeat events.
-        raise _snapshot_changed()
-    accounts = {e.account.account_ref for x in available for e in x.events}
-    if len(available) == len(loaded) and any(a not in accounts for a in scope.account_refs):
-        raise ApiError(422, "unknown_account_ref", "A selected account is not in these exhibits.")
+        position, c_availability = cursor_position(cursor, snapshot.snapshot_id, scope.digest())
+    loaded, available = load_scope(svc, store, case, scope)
+    availability = check_availability(loaded, cursor, c_availability)
 
     in_scope = sorted(
         (
@@ -325,9 +376,7 @@ def evidence_events(
         status="partial" if unavailable else "ready",
         reasons=("source_unavailable",) if unavailable else (),
         observation_class="observed_fact",
-        coverage=coverage_counts(
-            in_scope, (x.parsed.n_unparsed_lines for x in available if x.parsed is not None)
-        ),
+        coverage=coverage_counts(in_scope, (x.n_unparsed for x in available)),
     )
     return EvidenceEventsPage(
         snapshot=snapshot,

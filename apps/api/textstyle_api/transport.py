@@ -15,6 +15,7 @@ from textstyle_core.schemas import (
     MessageRef,
     ScoreSemantics,
 )
+from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 
 # Outline 12.5 job states.
 JobStatus = Literal[
@@ -1349,3 +1350,27 @@ class EvidenceMessageView(_Out):
     """SHA-256 of the full parsed text: span offsets are only valid against this view."""
     text: str
     truncated: bool
+
+
+class CaseTimelineResponse(_Out):
+    """Timeline counts for one scope of the case's current snapshot (Phase 02). `result` is a
+    `timeline_counts` AnalysisResult; `sources` lists every scoped exhibit, and an unreadable one
+    makes `result.status` `partial`."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: TimelineResult
+
+
+class TimelineRecordsPage(_Out):
+    """One page of the records behind a timeline count (metadata only, no text), in the
+    evidence order (UTC time, exhibit number, source ordinal). `n_records` is the whole
+    selection and equals the count it drills into when scope, policy and snapshot match."""
+
+    snapshot_id: str
+    scope: EvidenceScope
+    selection: TimelineSelection
+    sources: list[EvidenceSourceStatus]
+    records: list[EvidenceEvent]
+    n_records: int
+    next_cursor: str | None = None
