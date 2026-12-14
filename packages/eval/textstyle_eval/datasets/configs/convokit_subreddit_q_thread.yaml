@@ -1,0 +1,23 @@
+# Forum re-check (experiments/notes/forum-recheck-plan.md): convokit_subreddit_q.yaml with thread
+# IDs. The local release names the thread `root` and has no `conversation_id`, so the original
+# config built every message without a thread ID (docs/notes/convokit-thread-ids.md). Same
+# authors, splits, audit and pair settings; only the thread IDs (and so the pairs) differ.
+dataset: convokit_subreddit
+source: data/raw/convokit   # holds subreddit-<Name>/utterances.jsonl
+source_rights_decision_id: convokit_subreddit-limited-2026-11-23
+dataset_version: convokit-local-2026-11-23+adapter-2-thread-root
+thread_ids: conversation_id_or_root
+subreddits: [Coffee, woodworking, chess, Fishing, camping, fountainpens, knitting, gardening]
+# "possible pretraining overlap" applies (dataset card).
+date_range: {from: 2018-01-01, to: 2018-04-01}
+seed: 13
+audit:
+  min_messages: 40
+  min_tokens: 400
+split_fractions: {train: 0.7, val: 0.15, test: 0.15}
+pairs:
+  messages_per_side: [10, 25]
+  positives_per_author: 1
+  negatives_per_author: 1
+  # Forensic-style asymmetric pairs: questioned side cut to 1/3/5 messages.
+  questioned_sizes: [1, 3, 5]
