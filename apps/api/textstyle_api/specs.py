@@ -476,18 +476,21 @@ def create_spec(
             (body.declared_register, body.model_profile),
             (screening, body.supersedes),
         )
+
+    def audit() -> None:
+        try:
+            _audit_spec(store, spec)
+        except OSError:
+            raise _audit_failed() from None
+
     try:
-        kept, new = store.add_spec(case_id, spec.model_dump(mode="json"))
+        # The audit entry is written under the store lock; if it fails, the case is restored
+        # as it was, including any spec evicted at the SPECS_KEPT limit.
+        kept, _ = store.add_spec(case_id, spec.model_dump(mode="json"), audit=audit)
     except FileNotFoundError:
         raise not_found() from None
     except OSError:
         raise _audit_failed() from None
-    if new:
-        try:
-            _audit_spec(store, spec)
-        except OSError:
-            store.remove_spec(case_id, spec.spec_id)
-            raise _audit_failed() from None
     spec = ComparisonSpec.model_validate(kept)
     return ComparisonSpecResponse(spec=spec, check=check_spec(svc, store, case, spec)[0])
 

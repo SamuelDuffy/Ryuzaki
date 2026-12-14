@@ -270,3 +270,75 @@ test("T02: a screened pair goes to the bench as an opaque reference, never by na
   expect(href).not.toContain("Cand");
 });
 
+// ---- Review round 2 (G4): a screen belongs to its case; a failed model lookup says so ----
+test("G4: a screen that finishes after the case changes is dropped; Bench links name the result's case", async ({ page }) => {
+  const CASE_2 = "fedcba9876543210fedcba9876543210";
+  const refA = `${"5".repeat(32)}.0.1`;
+  const refB = `${"6".repeat(32)}.0.1`;
+  await mockApi(page);
+  await page.route("**/v1/cases", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ cases: [{ case_id: CASE_ID, name: "Synthetic inquiry" }, { case_id: CASE_2, name: "Second inquiry" }] }),
+    }),
+  );
+  await page.route(`**/v1/cases/${CASE_2}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...CASE, case_id: CASE_2, name: "Second inquiry" }) }),
+  );
+  const screen = (ref: string) => ({ ...response(false, false), pairs: [{ ...pair("Anon Q", "Cand B", "SUPPORTS", 2.6, 0.95), pair_ref: ref }] });
+  await page.route(`**/v1/cases/${CASE_2}/cross-compare`, (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}");
+    const out = body.plan_only ? response(false, true) : screen(refB);
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) });
+  });
+  // Case 1's screen is held until the examiner has switched to case 2.
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(`**/v1/cases/${CASE_ID}/cross-compare`, async (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}");
+    if (body.plan_only) return route.fallback();
+    await held;
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(screen(refA)) });
+  });
+
+  await page.goto(`/search?case=${CASE_ID}`);
+  const run = page.getByRole("button", { name: "Run" });
+  await expect(page.getByText("1 × 2 accounts")).toBeVisible();
+  await run.click();
+  await expect(page.getByLabel("Comparing")).toBeVisible();
+  await page.getByLabel("Case", { exact: true }).selectOption(CASE_2);
+  await expect(page).toHaveURL(`/search?case=${CASE_2}`);
+  await expect(page.getByText("1 × 2 accounts")).toBeVisible();
+  const late = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/cross-compare`);
+  release();
+  await late;
+  // Let the late response land, then check nothing of case 1's screen is shown under case 2.
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await expect(page.getByRole("link", { name: "Bench" })).toHaveCount(0);
+  await expect(page.getByText("Exploratory screening, not a finding.")).toHaveCount(0);
+  await expect(run).toBeEnabled();
+  // Case 2's own screen links to case 2 with its own reference.
+  await run.click();
+  const href = await page.locator("ol li").first().getByRole("link", { name: "Bench" }).getAttribute("href");
+  expect(href).toBe(`/?case=${CASE_2}&pair=${encodeURIComponent(refB)}`);
+});
+
+test("G4: a failed model lookup is shown with a retry instead of counting forever", async ({ page }) => {
+  await mockApi(page);
+  let lookups = 0;
+  await page.route("**/v1/models", (route) => {
+    if (lookups++ === 0) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ code: "unavailable", message: "x" }) });
+    return route.fallback();
+  });
+  await page.goto(`/search?case=${CASE_ID}`);
+  const failed = page.getByRole("alert").filter({ hasText: "Could not load the comparison models." });
+  await expect(failed).toHaveText("Could not load the comparison models. Is the Ryuzaki service running?");
+  await expect(page.getByText("Counting…")).toHaveCount(0);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(failed).toHaveCount(0);
+  await expect(page.getByText("1 × 2 accounts")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Run" })).toBeEnabled();
+  expect(lookups).toBe(2);
+});
+

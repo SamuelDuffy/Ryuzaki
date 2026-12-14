@@ -102,6 +102,8 @@ def project_events(
         if m.source_message_id is not None:
             by_native.setdefault(m.source_message_id, []).append(m.index)
     kind = _EVIDENCE_KIND.get(importer, "chat_message")
+    accounts: dict[str, AccountRef] = {}
+    conversations: dict[str, ConversationRef] = {}
     events: list[EvidenceEvent] = []
     for m in parsed.messages:
         reply = None
@@ -123,11 +125,18 @@ def project_events(
                 ref=ref(m.index),
                 importer=importer,
                 evidence_kind=kind,
-                account=account_ref(case_id, file_id, file_sha256, m.speaker),
+                account=accounts.get(m.speaker)
+                or accounts.setdefault(
+                    m.speaker, account_ref(case_id, file_id, file_sha256, m.speaker)
+                ),
                 account_label=m.speaker,
                 conversation=None
                 if m.conversation_id is None
-                else conversation_ref(case_id, file_id, file_sha256, m.conversation_id),
+                else conversations.get(m.conversation_id)
+                or conversations.setdefault(
+                    m.conversation_id,
+                    conversation_ref(case_id, file_id, file_sha256, m.conversation_id),
+                ),
                 native_conversation_id=m.conversation_id,
                 native_message_id=m.source_message_id,
                 timestamp=timestamp_of(m),

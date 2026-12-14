@@ -49,4 +49,31 @@ contract, scoring or wording-table change.
 ## Known limits
 
 - Changing the *case* (not only the reference) during client navigation still keeps the earlier
-  case's pool until the new case loads. This is outside these findings.
+  case's pool until the new case loads. This is outside these findings. (Fixed in round 2 below.)
+
+## Round 2
+
+A second review found four more HIGH issues. All four are fixed, with no contract or wording-table
+change and no visual redesign.
+
+1. **Evidence checks stayed with the previous case.** (`ComparisonBench.tsx`, `PairOptions.tsx`)
+   - `useCasePool` now empties the pool and both sides when the case changes, and names each loaded
+     pool (`<case>#<load>`).
+   - The evidence-check key and the result key both include that name, so the same E1/E2 account
+     names in another case are checked again, and the old result and late runs are dropped.
+   - Compare waits until the current case's files have loaded.
+   - `useEvidenceChecks` clears the review whenever its key changes.
+   - Earlier comparisons ("others") are cleared when the case changes.
+2. **A late "Save as a new specification" replaced a spec the user had since opened.**
+   - Each save takes a token. Changing the case or reference invalidates it.
+   - A stale success, error or `saving` reset is dropped.
+3. **An old Cross-compare screen could make Bench links for the wrong case.** (`CrossCompare.tsx`)
+   - A result now stores the case it ran in, and its Bench links use that case.
+   - A run sequence number drops responses that arrive after another run starts or the case changes.
+   - Loading a case is also cancelled when the case changes.
+4. **A failed model lookup left Cross-compare stuck on "Counting…".**
+   - The plan line now shows "Could not load the comparison models. Is the Ryuzaki service
+     running?", using the existing error style, with a "Try again" button that asks again.
+
+Tests: 2 more in `e2e/bench.spec.ts` and 2 in `e2e/cross-compare.spec.ts` (`G4 …`). All four fail
+on the earlier code.

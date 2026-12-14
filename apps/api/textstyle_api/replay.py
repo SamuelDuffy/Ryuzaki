@@ -443,23 +443,62 @@ def verify_paths(
     profile_file: Path | None = None,
 ) -> ManifestVerification:
     """`verify_manifest` on local files (for scripts). A named file that does not exist counts
-    as not supplied."""
+    as not supplied. A supplied file that is corrupted (not UTF-8, not JSON, or not a JSON
+    object) gives a structured failure, never an exception: the manifest `manifest_invalid`,
+    the report `report_changed`, the audit trail `audit_chain_broken`."""
 
     def read(p: Path | None) -> bytes | None:
         return p.read_bytes() if p is not None and p.is_file() else None
 
+    def json_object(data: bytes) -> dict[str, Any] | None:
+        try:
+            obj = json.loads(data)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return None
+        return obj if isinstance(obj, dict) else None
+
+    scope = "hashes" if env is None else "hashes_and_replay"
+    raw_manifest = read(manifest)
+    doc = None if raw_manifest is None else json_object(raw_manifest)
+    if doc is None:
+        unreadable = "not found" if raw_manifest is None else "not a readable JSON object"
+        return ManifestVerification(
+            status="failed",
+            scope=scope,
+            manifest_sha256=None,
+            checks=[
+                check("manifest", "fail", f"The manifest file is {unreadable}.", "manifest_invalid")
+            ],
+            limits=LIMITS,
+        )
     raw_report, raw_audit = read(report), read(audit)
-    entries = None if raw_audit is None else read_audit_lines(raw_audit.decode("utf-8"))
+    report_doc = None if raw_report is None else json_object(raw_report)
+    try:
+        text = None if raw_audit is None else raw_audit.decode("utf-8")
+    except UnicodeDecodeError:
+        text = None
+    entries = None if text is None else read_audit_lines(text)
     if raw_audit is not None and entries is None:
         entries = [{"unreadable": True}]  # fails the chain check
-    return verify_manifest(
-        json.loads(manifest.read_text(encoding="utf-8")),
+    result = verify_manifest(
+        doc,
         inputs={k: b for k, p in inputs.items() if (b := read(p)) is not None},
-        report=None if raw_report is None else json.loads(raw_report),
+        report=report_doc,
         audit=entries,
         env=env,
         profile_bytes=read(profile_file),
     )
+    if raw_report is not None and report_doc is None:
+        bad = check(
+            "report",
+            "fail",
+            "The supplied report file is not a readable JSON object (truncated, not UTF-8, or "
+            "not a report).",
+            "report_changed",
+        )
+        checks = [bad if c.name == "report" else c for c in result.checks]
+        result = result.model_copy(update={"checks": checks, "status": overall(checks)})
+    return result
 
 
 # -- HTTP --------------------------------------------------------------------------------------

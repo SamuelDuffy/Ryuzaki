@@ -480,6 +480,61 @@ def test_unavailable_sources_are_not_empty_results(
     assert _coverage(empty)["events"] == 0
 
 
+def test_metadata_the_event_contract_refuses_makes_only_that_source_unreadable(
+    cc: TestClient,
+) -> None:
+    """An upload the importer accepts (a conversation id longer than the event contract allows)
+    is one unreadable source, not a failed listing: the other exhibits are still listed."""
+    case_id = _case(cc, HARBOUR)
+    rows = [{"speaker": "Synth Long", "content": "synthetic row", "conversation_id": "c" * 301}]
+    r = cc.post(
+        f"/v1/cases/{case_id}/files",
+        files={"file": ("long.json", json.dumps(rows).encode(), "application/json")},
+        data={"file_id": "E3"},
+    )
+    assert r.status_code == 201, r.text
+    page = _ok(cc, case_id)
+    assert {s["file_id"]: s["reason"] for s in page["sources"]} == {
+        "E1": None,
+        "E2": None,
+        "E3": "source_unreadable",
+    }
+    assert page["coverage"]["status"] == "partial"
+    assert {e["ref"]["file_id"] for e in page["events"]} == {"E1", "E2"}
+    r = _events(cc, case_id, file_id="E3")
+    assert r.status_code == 409 and r.json()["code"] == "source_unavailable"
+
+
+def test_cursor_is_refused_when_source_availability_changes(
+    cc: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Offsets count only the events of readable sources: a cursor made before a source became
+    unreadable (or readable again) gives 409 instead of skipping or repeating events."""
+    case_id = _case(cc, HARBOUR)
+    real = CaseStore.file_bytes
+
+    def locked(self: CaseStore, cid: str, fid: str) -> bytes | None:
+        if fid == "E1":
+            raise PermissionError("synthetic")
+        return real(self, cid, fid)
+
+    # Loss: a cursor from the full case, continued after E1 became inaccessible.
+    cursor = _ok(cc, case_id, limit=5)["next_cursor"]
+    assert cursor is not None
+    with monkeypatch.context() as m:
+        m.setattr(CaseStore, "file_bytes", locked)
+        r = _events(cc, case_id, limit=5, cursor=cursor)
+        assert r.status_code == 409 and r.json()["code"] == "snapshot_changed"
+        # Recovery: a cursor made while E1 was inaccessible, continued after it is back.
+        partial_cursor = _ok(cc, case_id, limit=5)["next_cursor"]
+        assert partial_cursor is not None
+        assert _events(cc, case_id, limit=5, cursor=partial_cursor).status_code == 200
+    r = _events(cc, case_id, limit=5, cursor=partial_cursor)
+    assert r.status_code == 409 and r.json()["code"] == "snapshot_changed"
+    # Unchanged availability still continues.
+    assert _events(cc, case_id, limit=5, cursor=cursor).status_code == 200
+
+
 def test_deleted_and_expired_cases(cc: TestClient, clock: FakeClock) -> None:
     case_id = _case(cc, HARBOUR)
     ref = _ok(cc, case_id)["events"][0]["ref"]

@@ -29,16 +29,35 @@ const DEMO = ["harbour-crew-discord.json", "texts-bob25.txt", "harbour-tips-tele
 const UNREADABLE = "Couldn’t read this file. Is the Ryuzaki service running?";
 const FAILED = "The comparison could not be run. Is the Ryuzaki service running?";
 
-/** Case mode: the pool is the case's files, and the preset sides apply once, on open. */
+/** Case mode: the pool is the case's files, and the preset sides apply once, on open. Another case
+ *  (client or history navigation) empties the pool and the chosen sides until its files are in.
+ *  `loaded` names the pool now shown: the case and the load it came from ("" without a case). */
 function useCasePool(
   caseId: string | null,
   preset: Preset,
-  pick: { setPool: (p: PoolFile[]) => void; setQuestioned: (p: AccountRef) => void; setKnown: (p: AccountRef[]) => void },
+  pick: {
+    setPool: (p: PoolFile[]) => void;
+    setQuestioned: (p: AccountRef | null) => void;
+    setKnown: (p: AccountRef[]) => void;
+  },
 ) {
   const [caseName, setCaseName] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(caseId ? null : "");
   const next = useRef(1);
+  const loads = useRef(0);
+  const first = useRef(true);
   useEffect(() => {
+    if (!first.current) {
+      pick.setPool([]);
+      pick.setQuestioned(null);
+      pick.setKnown([]);
+      setCaseName(null);
+      next.current = 1;
+    }
+    first.current = false;
+    setLoaded(caseId ? null : "");
     if (!caseId) return;
+    const load = `${caseId}#${++loads.current}`;
     const ac = new AbortController();
     const stopped = () => ac.signal.aborted;
     void (async () => {
@@ -61,11 +80,12 @@ function useCasePool(
         !!p && files.some((f) => f.id === p.fileId && f.preview.speakers.some((x) => x.speaker === p.speaker));
       if (has(preset?.questioned)) pick.setQuestioned(preset.questioned);
       if (has(preset?.known)) pick.setKnown([preset.known]);
+      setLoaded(load);
     })().catch(() => !stopped() && setCaseName("(could not open the case)"));
     return () => ac.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the preset applies once, on open
   }, [caseId]);
-  return { caseName, next };
+  return { caseName, next, loaded };
 }
 
 /** Wait (up to 90 s) for a comparison's report. */
@@ -234,17 +254,28 @@ export function ComparisonBench({
   const [result, setResult] = useState<Result | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [status, setStatus] = useState("");
-  const { caseName, next } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+  const { caseName, next, loaded } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+  // Earlier comparisons belong to the case they ran in.
+  useEffect(() => setRuns([]), [caseId]);
   const pickSides = useCallback(([q, ...k]: AccountRef[]) => {
     setQuestioned(q ?? null);
     setKnown(k);
   }, []);
   const specMode = !!(caseId && specRef);
-  const spec = useSpec(caseId, specMode ? specRef : null, pool.length > 0, pickSides);
+  const spec = useSpec(caseId, specMode ? specRef : null, loaded !== null && pool.length > 0, pickSides);
   const [confirmed, setConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const specId = spec.spec?.spec_id;
   useEffect(() => setConfirmed(false), [specId]);
+  // The reference the bench was opened on. A save still pending when it changes (client or history
+  // navigation) belongs to the earlier one and is dropped: it must not replace the spec now shown.
+  let refId = "";
+  if (specMode) refId = "spec" in specRef ? `spec:${specRef.spec}` : `pair:${specRef.pair}`;
+  const saves = useRef(0);
+  useEffect(() => {
+    saves.current++;
+    setSaving(false);
+  }, [caseId, refId]);
   const reader = useReader();
   /** Open the chosen sides in the reader (questioned first), with `focus` in front. */
   const read = (focus: AccountRef) => {
@@ -287,11 +318,11 @@ export function ComparisonBench({
   const sides = (id: string) => ({ q: questioned?.fileId === id, k: known.some((k) => k.fileId === id) });
   const qLabel = questioned ? nick.questioned.trim() || questioned.speaker : "";
   const kLabel = nick.known.trim() || known[0]?.speaker || "";
-  // A result belongs to the accounts (and, in spec mode, the specification) it was run on:
-  // changing either clears it, so an old verdict is never shown under the new pair's names or
-  // another spec, and a run that finishes late is dropped.
+  // A result belongs to the case and loaded files, the accounts and, in spec mode, the
+  // specification it was run on: changing any clears it, so an old verdict is never shown under
+  // another case, the new pair's names or another spec, and a run that finishes late is dropped.
   const selection = [questioned ? refKey(questioned) : "", ...known.map(refKey)].join("|");
-  const runKey = `${selection}#${specMode ? (specId ?? "") : ""}`;
+  const runKey = `${loaded ?? ""}|${selection}#${specMode ? (specId ?? "") : ""}`;
   const current = useRef(runKey);
   useEffect(() => {
     current.current = runKey;
@@ -305,7 +336,9 @@ export function ComparisonBench({
     const k = known.flatMap(withFile);
     return q && k.length === known.length ? pairInput(q, k) : null;
   };
-  const evidenceKey = !specMode && questioned && known.length ? selection : null;
+  // Keyed to the case's loaded files as well as the accounts: the same exhibit and account names
+  // in another case are other evidence, checked afresh.
+  const evidenceKey = !specMode && loaded !== null && questioned && known.length ? `${loaded}|${selection}` : null;
   const evidence = useEvidenceChecks(evidenceKey, directPair);
 
   // T02, spec mode: Compare scores the confirmed specification, and only while the bench shows
@@ -317,26 +350,27 @@ export function ComparisonBench({
   // Every submission path (Compare and the genre rerun) needs this: a confirmed, unedited, ready
   // spec in spec mode, and the evidence checks' review otherwise.
   const allowed = specMode ? specReady : !evidence.blocked;
-  const ready = !!questioned && known.length > 0 && result?.kind !== "running" && allowed;
+  // Compare also waits until the current case's files are in.
+  const ready = loaded !== null && !!questioned && known.length > 0 && result?.kind !== "running" && allowed;
 
   const saveNewSpec = async () => {
     if (!caseId || !pinned || !questioned) return;
+    const token = ++saves.current;
     setSaving(true);
     try {
       const choice = (r: AccountRef) => ({ file_id: r.fileId, account: r.speaker });
-      spec.replace(
-        await api.createSpec(caseId, {
-          questioned: choice(questioned),
-          known: known.map(choice),
-          declared_register: pinned.declared_register,
-          model_profile: pinned.model_profile,
-          supersedes: pinned.spec_id,
-        }),
-      );
+      const saved = await api.createSpec(caseId, {
+        questioned: choice(questioned),
+        known: known.map(choice),
+        declared_register: pinned.declared_register,
+        model_profile: pinned.model_profile,
+        supersedes: pinned.spec_id,
+      });
+      if (token === saves.current) spec.replace(saved);
     } catch (e) {
-      setResult({ kind: "error", text: e instanceof ApiError ? e.message : spec.failed });
+      if (token === saves.current) setResult({ kind: "error", text: e instanceof ApiError ? e.message : spec.failed });
     } finally {
-      setSaving(false);
+      if (token === saves.current) setSaving(false);
     }
   };
 

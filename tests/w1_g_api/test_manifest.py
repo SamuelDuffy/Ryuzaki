@@ -18,7 +18,7 @@ import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
 from textstyle_api.manifest import manifest_sha256
-from textstyle_api.replay import ReplayEnv, verify_manifest
+from textstyle_api.replay import ReplayEnv, verify_manifest, verify_paths
 from textstyle_api.scoring import MockScorer, ModelProfile, default_profiles
 from textstyle_api.scoring_wiring import LuarPipeline
 from textstyle_api.settings import Settings, default_code_version
@@ -242,7 +242,10 @@ def test_edited_manifest_fails(ref: Ref) -> None:
     m = _rehash(copy.deepcopy(ref.manifest))
     m["result"]["log10_likelihood_ratio"] = 3.0
     res = ref.verify(manifest=_rehash(m))
-    assert res.status == "failed" and _codes(res) == {"audit": "audit_entry_mismatch"}
+    assert res.status == "failed" and _codes(res) == {
+        "audit": "audit_entry_mismatch",
+        "report": "report_mismatch",
+    }
 
     m = copy.deepcopy(ref.manifest)
     m["result"]["report_sha256"] = "1" * 64
@@ -325,6 +328,65 @@ def test_changed_report_fails(ref: Ref) -> None:
     assert _codes(ref.verify(report=report)) == {"report": "report_mismatch"}
     # The report object alone is accepted too.
     assert ref.verify(report=ref.report["report"]).status == "verified"
+
+
+def test_manifest_claims_must_match_the_report(ref: Ref) -> None:
+    """The manifest's copies of the report's material facts (decision, reason, LR, calibration
+    population, component versions) are cross-checked against the hash-matching report. With an
+    audit snapshot taken before the export (so no manifest_exported entry binds the manifest
+    hash) and a re-hashed manifest, the report check alone must catch each edit."""
+    entries = ref.audit()
+    created = next(
+        i
+        for i, e in enumerate(entries)
+        if e["event"] == "comparison_created" and e.get("job_id") == ref.job_id
+    )
+    snapshot = entries[: created + 1]
+    assert ref.verify(audit=snapshot).status == "verified"
+    other = "INCONSISTENT" if ref.manifest["result"]["decision"] == "SUPPORTS" else "SUPPORTS"
+    edits: list[tuple[str, str, Any]] = [
+        ("result", "abstention_reason", "not_validated_register"),
+        ("model", "calibration_population", "another synthetic population"),
+        ("model", "component_versions", {"luar": "another-version"}),
+        ("result", "decision", other),
+        ("result", "log10_likelihood_ratio", 3.0),
+    ]
+    for section, field, value in edits:
+        m = copy.deepcopy(ref.manifest)
+        m[section][field] = value
+        for env in (ref.env(), None):
+            res = ref.verify(manifest=_rehash(m), audit=snapshot, env=env, profile_bytes=None)
+            assert res.status == "failed", field
+            assert _codes(res)["report"] == "report_mismatch", field
+            report = next(c for c in res.checks if c.name == "report")
+            assert f"{section}.{field}" in report.detail
+        if section == "model" or field == "abstention_reason":
+            # Not bound by the audit entry or the replay: only the report check catches it.
+            codes = _codes(ref.verify(manifest=_rehash(m), audit=snapshot))
+            assert codes == {"report": "report_mismatch"}, field
+
+
+def test_malformed_report_evidence_is_a_structured_failure(ref: Ref) -> None:
+    """Evidence sits outside the report hash, so a malformed evidence block must give
+    report_mismatch, through the function and through POST /v1/manifests/verify, not a 500."""
+    bad: list[Any] = [["x"], "abc", 1]
+    for value in bad:
+        for side in ("file_a", "file_b"):
+            report = copy.deepcopy(ref.report)
+            report["evidence"][side] = value
+            res = ref.verify(report=report)
+            assert res.status == "failed" and _codes(res) == {"report": "report_mismatch"}
+            r = _verify_form(ref, ref.inputs, report=report)
+            assert r.status_code == 200, r.text
+            body = r.json()
+            assert body["status"] == "failed"
+            assert {c["name"]: c["code"] for c in body["checks"] if c["status"] == "fail"} == {
+                "report": "report_mismatch"
+            }
+        report = copy.deepcopy(ref.report)
+        report["evidence"] = value
+        assert _codes(ref.verify(report=report)) == {"report": "report_mismatch"}
+        assert _verify_form(ref, ref.inputs, report=report).json()["status"] == "failed"
 
 
 def test_changed_audit_trail_fails(ref: Ref) -> None:
@@ -462,10 +524,16 @@ def test_spec_run_manifest_redacts_names_and_replays(ref: Ref) -> None:
 # -- API route and CLI -----------------------------------------------------------------------
 
 
-def _verify_form(ref: Ref, inputs: dict[str, bytes], manifest: dict[str, Any] | None = None) -> Any:
+def _verify_form(
+    ref: Ref,
+    inputs: dict[str, bytes],
+    manifest: dict[str, Any] | None = None,
+    report: dict[str, Any] | None = None,
+) -> Any:
     body = json.dumps(ref.manifest if manifest is None else manifest).encode()
+    rep = json.dumps(ref.report if report is None else report).encode()
     files = [("manifest", ("m.json", body, "application/json"))]
-    files.append(("report", ("r.json", json.dumps(ref.report).encode(), "application/json")))
+    files.append(("report", ("r.json", rep, "application/json")))
     files.append(("audit_log", ("a.jsonl", ref.audit_path.read_bytes(), "text/plain")))
     files += [("inputs", (f"{i}.txt", b, "text/plain")) for i, b in enumerate(inputs.values())]
     data = {"input_roles": json.dumps(list(inputs))}
@@ -618,3 +686,67 @@ def test_cli_exit_codes(
     assert cli.main([*args, both[0], both[1]]) == 2  # questioned not supplied
     (tmp_path / "chat.txt").write_text(chat + "\n")
     assert cli.main([*args, *both]) == 1
+
+
+def test_corrupted_local_files_give_structured_results(
+    ref: Ref, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """verify_paths and the script on corrupted local files: a non-UTF-8 audit trail, a
+    truncated, non-UTF-8 or non-object report, and a corrupted manifest each give a failed
+    result with a specific code, never an exception (and --json still prints the result)."""
+    d = tmp_path / "local"
+    d.mkdir()
+    manifest, report, audit = d / "m.json", d / "r.json", d / "a.jsonl"
+    manifest.write_text(json.dumps(ref.manifest))
+    good_report = json.dumps(ref.report)
+    report.write_text(good_report)
+    audit.write_bytes(ref.audit_path.read_bytes())
+    (d / "profile.bin").write_bytes(PROFILE_ARTIFACT)
+    inputs = {}
+    for role, data in ref.inputs.items():
+        (d / f"{role}.txt").write_bytes(data)
+        inputs[role] = d / f"{role}.txt"
+
+    def run() -> Any:
+        return verify_paths(
+            manifest, inputs=inputs, report=report, audit=audit, profile_file=d / "profile.bin"
+        )
+
+    assert run().status == "verified"
+
+    audit.write_bytes(b"\xff\xfe not utf-8\n")
+    res = run()
+    assert res.status == "failed" and _codes(res) == {"audit": "audit_chain_broken"}
+    audit.write_bytes(ref.audit_path.read_bytes())
+
+    for corrupt in (good_report[: len(good_report) // 2].encode(), b"[]", b"\xff\xfe{}"):
+        report.write_bytes(corrupt)
+        res = run()
+        assert res.status == "failed" and _codes(res) == {"report": "report_changed"}, corrupt
+    report.write_text(good_report)
+
+    for corrupt in (b'{"manifest_version": ', b"[1]", b"\xff\xfe"):
+        manifest.write_bytes(corrupt)
+        res = run()
+        assert res.status == "failed" and res.manifest_sha256 is None
+        assert [(c.name, c.code) for c in res.checks] == [("manifest", "manifest_invalid")]
+    manifest.write_text(json.dumps(ref.manifest))
+
+    # The script prints the structured result (exit 1, JSON on stdout) for a corrupted report.
+    spec = importlib.util.spec_from_file_location(
+        "verify_manifest", ROOT / "scripts/verify_manifest.py"
+    )
+    assert spec is not None and spec.loader is not None
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    report.write_bytes(b"[]")
+    args = [str(manifest), "--report", str(report), "--audit", str(audit), "--json"]
+    args += [f"--input={role}={path}" for role, path in inputs.items()]
+    args += ["--hashes-only", "--profile-file", str(d / "profile.bin")]
+    capsys.readouterr()
+    assert cli.main(args) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"] == "failed"
+    assert {c["name"]: c["code"] for c in out["checks"] if c["status"] == "fail"} == {
+        "report": "report_changed"
+    }

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page, type Route } from "@playwright/test";
 import type { ReportResponse } from "../lib/api/types";
-import { LABEL_TABLES, materialFacts, type Fact } from "../lib/reportFormat";
+import { LABEL_TABLES, materialFacts, times, type Fact } from "../lib/reportFormat";
 import { STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "../lib/semantics";
 
 /** CORS for the page's own origin (the app and the API run on different ports). */
@@ -581,6 +581,10 @@ test("report parity: the web wording tables and formatter equal the printable re
   for (const name of ["t04", "old"]) {
     expect(materialFacts(parity<ReportResponse>(`${name}_report.json`)), name).toEqual(parity(`${name}_facts.json`));
   }
+});
+
+test("report parity: large finite LRs are written the same, without overflow", () => {
+  for (const [v, text] of parity<[number, string][]>("times.json")) expect(times(v), String(v)).toBe(text);
 });
 
 for (const [name, terminal] of [

@@ -318,6 +318,12 @@ def not_validated_note(
     register: str, cell: dict[str, Any], support: float, upper: float | None
 ) -> str:
     """Plain statement of why a register's route answers INCONCLUSIVE, from its R7 cell."""
+    if cell["status"] == "no_data":
+        return (
+            f"Not validated for this condition: {register} writing has no validation pairs "
+            f"({cell['source_analysis']}), so there is insufficient validation data. The "
+            "likelihood ratio is shown with its bound, but no decision is made."
+        )
     parts = []
     if "too_few_validation_authors" in cell["reasons"]:
         s, d = cell.get("same_author"), cell.get("different_author")

@@ -92,13 +92,16 @@ escaping). An id is the first 32 hex characters of its SHA-256, the same convent
   - 400 `scope_too_large`.
   - 400 `invalid_cursor`.
   - 400 `cursor_mismatch`: the cursor belongs to another scope.
-  - 409 `snapshot_changed`: a cursor or `snapshot_id` from an older snapshot.
+  - 409 `snapshot_changed`: a cursor or `snapshot_id` from an older snapshot, or a cursor
+    made while other sources were readable.
   - 422 `unknown_file`.
   - 422 `unknown_account_ref`: includes refs from another case.
   - 409 `source_unavailable`: every selected source is unreadable.
 - Source states. A single unreadable source is listed in `sources` with `source_missing`,
   `source_inaccessible`, `source_changed` or `source_unreadable`, and `coverage.status` is then
-  `partial` with reason `source_unavailable`. An empty page with every source available is a
+  `partial` with reason `source_unavailable`. Metadata the importer accepts but the event
+  contract refuses (for example a `json` conversation id over 300 characters) makes that
+  source `source_unreadable`, never a failed listing. An empty page with every source available is a
   real empty result with `ready` status.
 - Message view:
   - 422 `ref_other_case`.
@@ -131,8 +134,11 @@ exposed by any importer, so `source_locator` is always None.
 2. **The snapshot is built from the case metadata** (the recorded hash, format and mapping),
    and each read checks the bytes against it. Bytes that changed on disk without the case
    recording it are `source_changed` and are never re-read silently.
-3. **A cursor is an offset into the deterministic order**, bound to the snapshot id and the
-   scope digest. It is not signed, which is acceptable for a trusted local operator. A
+3. **A cursor is an offset into the deterministic order**, bound to the snapshot id, the
+   scope digest and the availability of the selected sources (which were readable, and why
+   not). A source that becomes unreadable or readable again between pages gives 409
+   `snapshot_changed`, never skipped or repeated events; a cursor made before availability was
+   bound gives 409 too. It is not signed, which is acceptable for a trusted local operator. A
    forged offset only pages the same authorized scope.
 4. **Every account and conversation ref is exhibit-scoped** (see the table). Promoting a
    namespace to `platform` needs adapter support that doesn't exist yet.

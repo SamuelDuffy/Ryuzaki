@@ -408,3 +408,32 @@ def test_number_formatting_matches_javascript_tofixed() -> None:
     assert fixed(2.675, 2) == "2.67"  # 2.675 is just below the tie in binary, as in JS
     assert signed(-1.0) == "−1.00" and signed(0.004) == "0.00"
     assert times(2.07) == "117" and times(1.6) == "39.8" and times(4) == "10,000"
+
+
+LARGE_LRS = [2.07, -1.6, 14.9, 15.0, -15.3, 28.0, -28.0, 28.5, 309.2, -399.99999, 1234.5]
+
+
+def test_large_finite_lrs_format_without_overflow() -> None:
+    """A large finite LR (the unclipped Platt branch allows one) is written in scientific form
+    from the log, never by forming the ratio, and the printable report still renders. The TS
+    formatter is checked against the same golden file (workspace-report.spec.ts)."""
+    import dataclasses
+
+    from textstyle_api.report_format import fixed, material_facts, times
+
+    shown = [[v, times(v)] for v in LARGE_LRS]
+    assert shown == _golden("times.json", shown)
+    assert times(28.0) == "1.0 × 10^28" and times(-399.99999) == "1.0 × 10^400"
+    assert times(1234.5) == "3.2 × 10^1,234"
+    assert fixed(1e30, 2) == f"{int(1e30)}.00"  # wide enough precision, no InvalidOperation
+    job = _parity_job("t04")
+    for v in (28.0, -28.0, 400.0):
+        assert job.report is not None
+        rep = job.report.model_copy(update={"log10_likelihood_ratio": v})
+        big = dataclasses.replace(job, report=rep)
+        facts = dict(material_facts(rep, big.evidence))
+        assert facts["lr"] == f"log10 likelihood ratio {'−' if v < 0 else ''}{fixed(abs(v), 2)}"
+        assert "× 10^" in facts["lr.sentence"]
+        assert sorted(list(f) for f in _printed_facts(big)) == sorted(
+            list(f) for f in material_facts(rep, big.evidence)
+        )

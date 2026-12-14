@@ -324,7 +324,7 @@ def check_report(m: ReplayManifest, supplied: Mapping[str, Any] | None) -> Manif
     """An exported report (GET /v1/comparisons/{job}/report, or its `report` object alone)."""
     if supplied is None:
         return check("report", "incomplete", "No exported report was supplied.", "report_missing")
-    body = supplied.get("report", supplied)
+    body = supplied.get("report", supplied) if isinstance(supplied, Mapping) else None
     if not isinstance(body, Mapping) or report_sha256(body) != m.result.report_sha256:
         return check(
             "report",
@@ -338,11 +338,31 @@ def check_report(m: ReplayManifest, supplied: Mapping[str, Any] | None) -> Manif
         "audit_entry_sha256": m.result.audit_entry_sha256,
     }
     wrong = [k for k, v in envelope.items() if k in supplied and supplied[k] != v]
+    # The manifest's copies of the report's material facts must be the report's own.
+    claims: dict[str, tuple[Any, Any]] = {
+        "result.decision": (m.result.decision, body.get("decision")),
+        "result.abstention_reason": (m.result.abstention_reason, body.get("abstention_reason")),
+        "result.log10_likelihood_ratio": (
+            m.result.log10_likelihood_ratio,
+            body.get("log10_likelihood_ratio"),
+        ),
+        "model.calibration_population": (
+            m.model.calibration_population,
+            body.get("calibration_population"),
+        ),
+        "model.component_versions": (m.model.component_versions, body.get("model_versions") or {}),
+    }
+    wrong += [k for k, (claimed, actual) in claims.items() if claimed != actual]
     ev = supplied.get("evidence")
+    if ev is not None and not isinstance(ev, Mapping):
+        wrong.append("evidence")
     if isinstance(ev, Mapping):
         by_role = {i.role: i.sha256 for i in m.inputs}
         for side, role in (("file_a", "known"), ("file_b", "questioned")):
             f = ev.get(side) or {}
+            if not isinstance(f, Mapping):
+                wrong.append(f"evidence.{side}")
+                continue
             if f.get("sha256") != by_role[role]:
                 wrong.append(f"evidence.{side}.sha256")
             if sha256_hex(str(f.get("speaker", ""))) != _account(m, role):
