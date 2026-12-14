@@ -1,0 +1,18 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "forum_recheck_fresh2016-4d8ed4fa-9a7b367b",
+ "timings": {
+  "E2": {
+   "cache": [
+    {
+     "hits": 12562,
+     "misses": 20366
+    }
+   ],
+   "n_pairs": 16464,
+   "p50_ms": 15.460686990991235,
+   "p95_ms": 125.1533268019557,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}
