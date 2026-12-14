@@ -117,6 +117,12 @@ export type ComparisonInput = {
   /** T07: the evidence checks the examiner reviewed for exactly these files and accounts. */
   evidence_review?: EvidenceReviewIn;
 };
+/** Phase 01: case evidence events (metadata only, never text) and the audited message view. */
+export type EvidenceEventsPage = Schemas["EvidenceEventsPage"];
+export type EvidenceEvent = Schemas["EvidenceEvent"];
+export type EvidenceSourceStatus = Schemas["EvidenceSourceStatus"];
+export type EvidenceMessageView = Schemas["EvidenceMessageView"];
+export type MessageRef = Schemas["MessageRef"];
 /** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
 export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];

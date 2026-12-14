@@ -1,4 +1,4 @@
-# 01 Foundation: case evidence contracts, import projection and evidence routes (steps 1–3)
+# 01 Foundation: case evidence contracts, import projection and evidence routes (steps 1–4)
 
 Roadmap: [docs/roadmap/01-foundation.md](../roadmap/01-foundation.md), implementation order steps
 1–3. Built on `28e54fe` (main plus the T01–T10 review fixes). Steps 4 (Case View UI) and 5
@@ -209,16 +209,7 @@ The existing case history, report and comparison tests pass unchanged.
 
 ## Remaining prerequisites
 
-- **Step 4 (Case View UI)**: wire `CaseView` to the events page, one timeline-ready panel and
-  the message-view drill-down, using the generated types (`EvidenceEventsPage`,
-  `EvidenceMessageView`). It must:
-  - handle the loading, empty (`ready` with no events), partial (`coverage.status`), stale
-    (`snapshot_changed`) and unavailable (`source_unavailable`, `revision_incompatible`)
-    states;
-  - keep selected refs on reload while their revision resolves;
-  - add a mapped synthetic upload through Case View to the e2e suite (the Harbour Dispatch E2
-    CSV is ready for it);
-  - add the history label for `content_viewed` with kind `evidence_message`.
+- **Step 4 (Case View UI)**: done, see the section below.
 - **Step 5 (export)**:
   - serialize selected `AnalysisResult`s with their `CaseSnapshot`, scope, refs and audit
     event reference, using `canonical_json`;
@@ -234,3 +225,103 @@ The existing case history, report and comparison tests pass unchanged.
     snapshot if it consumes reviewed links.
   - Shared contract changes go through the foundation owner
     (`packages/core/textstyle_core/schemas/evidence.py`).
+
+## Step 4: Case View evidence tab
+
+Built on `eb7cffe` (main with steps 1–3). No API, schema or contract change.
+
+### What was built
+
+- **One entry point.** The saved Case View (`/case/[id]`, `apps/web/components/cases/CaseView.tsx`)
+  now has two tabs, Overview (the existing map, questions, people and files) and Evidence. The
+  tabs are a WAI-ARIA tablist: arrow keys, Home and End move between them. The overview's old
+  "Evidence" files list was renamed "Files" so it doesn't clash with the tab name.
+- **Evidence panel** (`components/cases/EvidencePanel.tsx`, with `EvidenceFilters.tsx`,
+  `EvidenceDetail.tsx`, `AddExhibit.tsx`, `evidenceText.ts`, `evidence.module.css`). It reads
+  `GET /v1/cases/{id}/evidence/events` through `api.evidenceEvents` in `lib/api/client.ts`,
+  typed with the generated `EvidenceEventsPage`, `EvidenceEvent` and `MessageRef`.
+  - The selections are always visible: exhibit chips, UTC day inputs (From / To, inclusive,
+    sent as half-open UTC bounds) and account chips (label plus exhibit). The chips are
+    toggle buttons with `aria-pressed`, and each row's "All" clears that filter.
+  - Coverage tiles: dated, undated, time assumed, rows not read.
+  - Dated rows come in the API order, grouped by UTC day. Undated rows come from a separate
+    `undated=only` request and are listed apart under "Undated". The date range doesn't
+    apply to them because they can't be placed in it.
+  - Each row shows the time, exhibit, account label and flags (time assumed, no time or time
+    unreadable, reply state, and the reason when it isn't scored). Rows never show text.
+  - Keyboard: rows use a roving tabindex. ArrowUp and ArrowDown, Home and End move the
+    selection, and Enter opens the message.
+- **Drill-down.** Selecting a row shows its metadata only. Text is fetched when the examiner
+  presses "Open message" or Enter. The request goes to `POST .../evidence/message-view` through
+  `api.evidenceMessage`, and the API audits it before it answers. The text is kept only in
+  React state for that selection and is dropped on the next selection or refresh. It is never
+  written to storage or the URL. The panel says that opening a message is recorded.
+- **Selection in the hash.** The selection is written with `history.replaceState` in the form
+  `#evidence?f=E1,E2&a=<account_ref>&from=YYYY-MM-DD&to=YYYY-MM-DD&m=<file_id>.<parse_revision>.<row_index>`
+  (`lib/evidenceView.ts`, which drops any value that fails its pattern). The hash holds ids,
+  opaque refs and days only, never labels or text.
+  - On reload the selected row is restored, but its text is not fetched again until the
+    examiner asks.
+  - If the stored `parse_revision` is no longer in the snapshot, the ref is dropped with a
+    note.
+  - An exhibit or account ref the case no longer has (422) clears that filter.
+- **States:**
+  - loading;
+  - empty (no exhibits, or nothing in the selection);
+  - partial (an unavailable source in `sources`, with its reason, and the other exhibits
+    still listed);
+  - stale (409 `snapshot_changed`: the list is cleared and "Read the current exhibits" reloads
+    the case and the events);
+  - unavailable (409 `source_unavailable`);
+  - expired (404).
+  - Drill-down failures (`revision_incompatible`, `source_unavailable`, `ref_not_found`) are
+    shown in the detail pane.
+  - Opening a deleted or expired case now says so instead of the generic error.
+- **Adding exhibits from the Case View** ("+ Add exhibit"). A recognised file is added
+  directly. A records file that answers `needs_mapping` gets the existing
+  `FieldMappingPanel`, and the approved mapping is sent with the file as the workspace does.
+- **Case history label:** `content_viewed` with kind `evidence_message` reads "Opened one
+  message from the evidence list in E2, row 1" (`lib/caseHistory.ts`).
+
+### Decisions
+
+1. **Snapshot pinning.** The first read is unpinned. Every later request, for filters, more
+   pages or the account list, sends `snapshot_id`, so a list never mixes two versions of the
+   case. Adding an exhibit from the panel, or pressing "Read the current exhibits", clears the
+   pin.
+2. **Selecting is not viewing.** Arrow keys would otherwise record a view for every row passed
+   over, so the text is fetched only on an explicit open.
+3. **Account chooser source.** The API has no account listing, and the client can't derive
+   refs from labels. So the chooser pages the events of the selected exhibits (up to 5 × 200)
+   and collects distinct `account_ref`/label pairs. Past that cap it says "from the first
+   1,000 messages". A dedicated listing can replace this if large cases need it.
+4. **UTC throughout.** Day filters and displayed times are UTC, so they match the API's
+   bounds. The time basis (explicit, assumed or unknown) is shown with each time.
+
+### Commands and outcomes
+
+- `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy` passed.
+- `uv run pytest -m "not slow"`: 1290 passed, 1 skipped.
+- `(cd apps/web && npm run lint)` gave 0 errors; the warnings are complexity and length
+  warnings, as before. `npm run build` succeeded.
+- `(cd apps/web && E2E_PORT=4001 npx playwright test)`: 136 passed, including the new
+  `e2e/case-evidence.spec.ts`. That spec runs against the live API with synthetic data only:
+  - adds E1 and then E2 (CSV with the mapping from `expected.json`) through the Case View;
+  - checks the row order against `expected.order` and the undated group;
+  - opens E2 row 1 and checks the audit event (`content_viewed` / `evidence_message`,
+    `row_index` 1, no text in the history);
+  - checks that only refs are in the URL and nothing is in storage;
+  - checks that the selection is restored on reload without a refetch;
+  - checks keyboard navigation and Enter;
+  - checks the date and account filters;
+  - covers a stale snapshot (an exhibit added outside the page gives 409, then the refresh);
+  - covers a partial state (E1's kept bytes overwritten gives `source_changed`);
+  - checks the history label in the workspace.
+
+### Known limits
+
+- The undated group shows the first 50 undated events, with a count of any more. There is
+  no paging for it yet.
+- The account chooser is bounded as described in decision 3.
+- The panel has no timeline bins. Phase 02 owns those and can render them inside this tab
+  over the same scope.
