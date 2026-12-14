@@ -1,0 +1,32 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "forum_recheck_reddit_val-570047f0-bc2a2920",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 6600,
+   "p50_ms": 3.7041460163891315,
+   "p95_ms": 9.123090293724085,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 6600,
+   "p50_ms": 2.3318753810599446,
+   "p95_ms": 4.882035776972769,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 11763,
+     "misses": 1437
+    }
+   ],
+   "n_pairs": 6600,
+   "p50_ms": 0.1432080753147602,
+   "p95_ms": 25.519463187083602,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}

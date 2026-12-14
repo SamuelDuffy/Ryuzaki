@@ -1,0 +1,13 @@
+# Forum re-check (experiments/notes/forum-recheck-plan.md): w3a_reddit_train.yaml on the
+# thread-aware dataset config. Everything else identical. "possible pretraining overlap" applies.
+run_name: forum_recheck_reddit_train
+run_category: VALIDATE
+hypothesis_id: FORUM_RECHECK
+dataset_config: packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q_thread.yaml
+eval_split: train
+comparators:
+  - {id: E0, kind: char_ngram, params: {analyzer: char, ngram_range: [2, 5], min_df: 2}}
+  - {id: E1, kind: stylometry}
+  - {id: E2, kind: luar, params: {window_tokens: 1000000, min_window_fraction: 0.0}}
+max_fprs: [0.05, 0.01]
+bootstrap: {n_resamples: 200, seed: 0}

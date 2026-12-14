@@ -1,0 +1,14 @@
+{
+ "artifact_schema_version": "1",
+ "n_distinct_authors": 509,
+ "n_pairs": 16464,
+ "pair_manifest_shortfalls": {
+  "test:k10:negative_same_conversation": 376,
+  "test:k10:positive_cross_topic": 489,
+  "test:k25:negative_same_conversation": 479,
+  "test:k25:positive_cross_topic": 501,
+  "test:k25:positive_same_topic": 147
+ },
+ "run_id": "forum_recheck_fresh2016-4d8ed4fa-9a7b367b",
+ "split": "test"
+}
