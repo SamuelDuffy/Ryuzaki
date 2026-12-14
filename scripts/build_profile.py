@@ -105,10 +105,10 @@ REGISTERS = {
 # default build ignores it. R7's cells and the X18 topic table were measured on the deployed
 # forum route, so the candidate carries them labelled as stale inputs.
 FORUM_RECHECK = (
-    "TRAIN_RUN_ID",
-    "VAL_RUN_ID",
+    "forum_recheck_reddit_train-d188beaa-bc2a2920",
+    "forum_recheck_reddit_val-570047f0-bc2a2920",
     "convokit_subreddit val calibration-half authors (thread IDs from root)",
-    "REFERENCE_RUN_ID",
+    "forum_recheck_luar_q5_slicemax_auth-15ef04f4",
 )
 FORUM_RECHECK_STALE = ["mismatch", "topic_warning"]
 

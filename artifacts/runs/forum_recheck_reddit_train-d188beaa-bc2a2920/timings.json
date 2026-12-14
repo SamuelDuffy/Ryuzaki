@@ -1,0 +1,32 @@
+{
+ "artifact_schema_version": "1",
+ "run_id": "forum_recheck_reddit_train-d188beaa-bc2a2920",
+ "timings": {
+  "E0": {
+   "cache": [],
+   "n_pairs": 32128,
+   "p50_ms": 3.921645460650325,
+   "p95_ms": 10.108887543901798,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E1": {
+   "cache": [],
+   "n_pairs": 32128,
+   "p50_ms": 2.3252085084095597,
+   "p95_ms": 5.076312506571409,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  },
+  "E2": {
+   "cache": [
+    {
+     "hits": 55944,
+     "misses": 8312
+    }
+   ],
+   "n_pairs": 32128,
+   "p50_ms": 0.15820888802409172,
+   "p95_ms": 32.37671927781775,
+   "procedure": "wall-clock per pair score() call on this host; includes windowing"
+  }
+ }
+}
