@@ -553,3 +553,111 @@ test("G4 bench: an LR names its reference population even when validation result
   await expect(line.locator('[data-fact="population"]')).toHaveText("synthetic forum writers");
   await expect(page.locator('[data-fact="population"]')).toHaveCount(1);
 });
+
+// ---- Review round 2 (G4): Bench state follows client navigation between cases and specs ----
+const pushUrl = (page: Page, url: string) =>
+  page.evaluate((u) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(u), url);
+
+test("G4 bench: evidence checks and results follow the case, not only the exhibit and account names", async ({ page }) => {
+  const CASE_2 = "fedcba9876543210fedcba9876543210";
+  const SHA_1 = "1".repeat(64);
+  const SHA_2 = "2".repeat(64);
+  const sent: string[] = [];
+  await mockApi(page, sent);
+  // Two cases with the same exhibits and account names, but different file contents.
+  await page.route(/\/v1\/cases\/[0-9a-f]{32}(\/.*)?$/, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const id = path.split("/")[3] ?? "";
+    if (path.endsWith("/content"))
+      return route.fulfill({ status: 200, contentType: "application/octet-stream", body: `synthetic-${id === CASE_ID ? "one" : "two"}` });
+    if (path === `/v1/cases/${id}`)
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ ...SPEC_CASE, case_id: id, name: id === CASE_ID ? "Synthetic one" : "Synthetic two" }),
+      });
+    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+  });
+  const asked: string[] = [];
+  await page.route("**/v1/evidence-checks", (route) => {
+    const two = (route.request().postData() ?? "").includes("synthetic-two");
+    asked.push(two ? "two" : "one");
+    const checks = evChecks([evIssue("copied_text", "may_inflate_similarity", "3 questioned messages of 6 or more words repeat a known message word for word.")]);
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...checks, checks_sha256: two ? SHA_2 : SHA_1 }) });
+  });
+  const preset = `&q=${encodeURIComponent("E1:Anon Q")}&k=${encodeURIComponent("E2:Cand B")}`;
+  const reviewed = page.getByTestId("evidence-checks").getByLabel("I have reviewed these evidence issues");
+  const compare = page.getByRole("button", { name: "Compare", exact: true });
+
+  await page.goto(`/?case=${CASE_ID}${preset}`);
+  await expect(page.getByText("Synthetic one")).toBeVisible();
+  await reviewed.check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  expect(sent[0]).toContain(`name="evidence_review"\r\n\r\n${JSON.stringify({ checks_sha256: SHA_1, reviewed: ["copied_text"] })}`);
+  expect(sent[0]).toContain(`name="case_id"\r\n\r\n${CASE_ID}`);
+
+  // The same E1/E2 names in another case: its own files are checked afresh, the earlier review and
+  // result are gone, and Compare waits for the new review.
+  await pushUrl(page, `/?case=${CASE_2}${preset}`);
+  await expect(page.getByText("Synthetic two")).toBeVisible();
+  await expect.poll(() => asked).toEqual(["one", "two"]);
+  await expect(page.getByText("Supports", { exact: true })).toHaveCount(0);
+  await expect(reviewed).not.toBeChecked();
+  await expect(compare).toBeDisabled();
+  await reviewed.check();
+  await compare.click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  expect(sent).toHaveLength(2);
+  expect(sent[1]).toContain(`name="evidence_review"\r\n\r\n${JSON.stringify({ checks_sha256: SHA_2, reviewed: ["copied_text"] })}`);
+  expect(sent[1]).toContain(`name="case_id"\r\n\r\n${CASE_2}`);
+});
+
+test("G4 bench: a save still pending when the examiner opens another spec does not replace it", async ({ page }) => {
+  const SPEC_C = "f".repeat(32);
+  const sent = await mockSpecApi(page);
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_C}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ spec: specOf(SPEC_C, "Cand B"), check: READY }) }),
+  );
+  await page.route(`**/v1/cases/${CASE_ID}/specs/${SPEC_C}/comparisons`, (route) => {
+    sent.push({ path: new URL(route.request().url()).pathname, body: route.request().postData() ?? "" });
+    return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ job_id: "job-b", status: "COMPLETED", stages_completed: [], model_profile: "luar", warnings: [] }) });
+  });
+  // Hold the new-spec save until the examiner has moved on.
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(`**/v1/cases/${CASE_ID}/specs`, async (route) => {
+    await held;
+    return route.fallback();
+  });
+  const spec = page.getByRole("region", { name: "Comparison specification" });
+  const known = page.getByRole("region", { name: "Known writer" });
+
+  await page.goto(`/?case=${CASE_ID}&spec=${SPEC_A}`);
+  await expect(known).toContainText("Cand B");
+  await known.getByRole("button", { name: "Remove Cand B" }).click();
+  await known.getByRole("searchbox").fill("Cand");
+  await known.getByRole("button", { name: /^Cand A / }).click();
+  await spec.getByRole("button", { name: "Save as a new specification" }).click();
+  await expect(spec.getByRole("button", { name: "Saving…" })).toBeVisible();
+
+  await pushUrl(page, `/?case=${CASE_ID}&spec=${SPEC_C}`);
+  await expect(spec).toContainText(SPEC_C.slice(0, 8));
+  await expect(known).toContainText("Cand B");
+  const saved = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/specs` && r.request().method() === "POST");
+  release();
+  await saved;
+  // Let the late response land, then check it changed nothing.
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await expect(page).toHaveURL(`/?case=${CASE_ID}&spec=${SPEC_C}`);
+  await expect(spec).toContainText(SPEC_C.slice(0, 8));
+  await expect(spec).not.toContainText(SPEC_B.slice(0, 8));
+  await expect(known).toContainText("Cand B");
+  await expect(known).not.toContainText("Cand A");
+  await expect(spec.getByRole("button", { name: "Saving…" })).toHaveCount(0);
+  await spec.getByLabel(/I have checked this specification/).check();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Supports", { exact: true }).first()).toBeVisible();
+  const runs = sent.filter((s) => s.path.endsWith("/comparisons")).map((s) => s.path);
+  expect(runs).toEqual([`/v1/cases/${CASE_ID}/specs/${SPEC_C}/comparisons`]);
+});

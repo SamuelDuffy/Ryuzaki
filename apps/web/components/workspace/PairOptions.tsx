@@ -176,6 +176,8 @@ export function useEvidenceChecks(key: string | null, build: () => PairInput | n
   const [state, setState] = useState<EvidenceState | null>(null);
   const [reviewedSha, setReviewedSha] = useState<string | null>(null);
   useEffect(() => {
+    // Other inputs: the earlier checks and their review no longer apply.
+    setReviewedSha(null);
     const input = key ? build() : null;
     if (!input) {
       setState(null);

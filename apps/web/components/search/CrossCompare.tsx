@@ -7,7 +7,7 @@
 //
 // The time estimate uses end-to-end timings measured on this computer (lib/crossCost.json, which
 // names its artifacts/runs source); nothing else here is a number the service did not return.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ApiError, api } from "@/lib/api/client";
@@ -49,11 +49,28 @@ export function CrossCompare() {
   const [profile, setProfile] = useState<{ id: string; mock: boolean } | null>(null);
   const [register, setRegister] = useState<Register | null>(null); // null = detect automatically
   const [plan, setPlan] = useState<CrossCompareResponse | null>(null);
-  // A result keeps the files it was run on: the pickers may change afterwards.
-  const [result, setResult] = useState<(CrossCompareResponse & { q: string; k: string }) | null>(null);
+  // A result keeps the case and files it was run on: the pickers may change afterwards.
+  const [result, setResult] = useState<(CrossCompareResponse & { caseId: string; q: string; k: string }) | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Model discovery: null while asking, false when it failed (shown, with a retry).
+  const [modelsOk, setModelsOk] = useState<boolean | null>(null);
   const planSeq = useRef(0);
+  // The run a response may still land in: a new run or another case supersedes it.
+  const runSeq = useRef(0);
+
+  const loadModels = useCallback(() => {
+    setModelsOk(null);
+    api
+      .listModels()
+      .then((m) => {
+        const real = m.models.find((p) => !p.is_mock);
+        const pick = real ?? m.models[0];
+        if (pick) setProfile({ id: pick.model_profile, mock: pick.is_mock });
+        setModelsOk(!!pick);
+      })
+      .catch(() => setModelsOk(false));
+  }, []);
 
   useEffect(() => {
     api
@@ -63,30 +80,31 @@ export function CrossCompare() {
         setCaseId((cur) => cur ?? cs[0]?.case_id ?? null);
       })
       .catch(() => setError("Cross-compare needs the Ryuzaki service running on this computer."));
-    api
-      .listModels()
-      .then((m) => {
-        const real = m.models.find((p) => !p.is_mock);
-        const pick = real ?? m.models[0];
-        if (pick) setProfile({ id: pick.model_profile, mock: pick.is_mock });
-      })
-      .catch(() => undefined);
-  }, []);
+    loadModels();
+  }, [loadModels]);
 
   useEffect(() => {
     if (!caseId) return;
+    // Another case: the earlier case's result, and any run still pending for it, no longer apply.
+    runSeq.current++;
+    setRunning(false);
     setKase(null);
     setResult(null);
+    let stop = false;
     api
       .getCase(caseId)
       .then((k) => {
+        if (stop) return;
         setKase(k);
         const [a, b] = k.files;
         setQFile(a?.file_id ?? "");
         setKFile((b ?? a)?.file_id ?? "");
         setAccount(a?.preview.speakers[0]?.speaker ?? "");
       })
-      .catch(() => setError("Could not open that case."));
+      .catch(() => !stop && setError("Could not open that case."));
+    return () => {
+      stop = true;
+    };
   }, [caseId]);
 
   const fileOf = (id: string) => kase?.files.find((f) => f.file_id === id);
@@ -117,24 +135,28 @@ export function CrossCompare() {
 
   const run = async () => {
     if (!body || !caseId) return;
+    const seq = ++runSeq.current;
+    const ranIn = caseId;
     setRunning(true);
     setError(null);
     setResult(null);
     try {
-      const r = await api.crossCompare(caseId, { ...body, plan_only: false });
-      setResult({ ...r, q: body.questioned_file_id, k: body.candidates_file_id });
+      const r = await api.crossCompare(ranIn, { ...body, plan_only: false });
+      if (seq === runSeq.current) setResult({ ...r, caseId: ranIn, q: body.questioned_file_id, k: body.candidates_file_id });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "The cross-compare failed.");
+      if (seq === runSeq.current) setError(e instanceof ApiError ? e.message : "The cross-compare failed.");
     } finally {
-      setRunning(false);
+      if (seq === runSeq.current) setRunning(false);
     }
   };
 
   // T02: the bench gets an opaque reference to the screened pair and pins a specification from
   // what the service actually screened (files, mappings, genre, model). Without one (an older
-  // service), the legacy preselection by exhibit and account.
-  const bench = (p: CrossPair) =>
-    p.pair_ref ? `/?case=${caseId}&pair=${encodeURIComponent(p.pair_ref)}` : `/?case=${caseId}&q=${encodeURIComponent(`${result?.q}:${p.questioned}`)}&k=${encodeURIComponent(`${result?.k}:${p.candidate}`)}`;
+  // service), the legacy preselection by exhibit and account. A link names the result's own case.
+  const benchFor = (r: NonNullable<typeof result>) => (p: CrossPair) =>
+    p.pair_ref
+      ? `/?case=${r.caseId}&pair=${encodeURIComponent(p.pair_ref)}`
+      : `/?case=${r.caseId}&q=${encodeURIComponent(`${r.q}:${p.questioned}`)}&k=${encodeURIComponent(`${r.k}:${p.candidate}`)}`;
 
   return (
     <div className={s.root}>
@@ -214,15 +236,15 @@ export function CrossCompare() {
               </select>
               {!register && <em>Declaring it picks the right calibration; detection can be wrong on short chat.</em>}
             </label>
-            <PlanLine plan={plan} running={running} onRun={() => void run()} />
+            <PlanLine plan={plan} running={running} onRun={() => void run()} modelsFailed={modelsOk === false} onRetry={loadModels} />
             {profile?.mock && <p className={x.mock}>Mock model only: no decisions, similarity for wiring checks.</p>}
           </section>
         )}
 
         {running && <div className={x.panel}><div className={x.progress} aria-label="Comparing" /></div>}
 
-        {result && result.mode === "one_vs_all" && <Ranked result={result} bench={bench} />}
-        {result && result.mode === "all_vs_all" && <Matrix key={`${result.q}-${result.k}-${result.elapsed_ms}`} result={result} sameFile={result.q === result.k} bench={bench} />}
+        {result && result.mode === "one_vs_all" && <Ranked result={result} bench={benchFor(result)} />}
+        {result && result.mode === "all_vs_all" && <Matrix key={`${result.caseId}-${result.q}-${result.k}-${result.elapsed_ms}`} result={result} sameFile={result.q === result.k} bench={benchFor(result)} />}
         {result && (
           <p className={x.note}>
             Exploratory screening, not a finding. Each pair shows how strongly its writing favours the same writer or a
@@ -256,8 +278,26 @@ function FileStep(props: { n: number; label: string; files: CaseFileOut[]; value
 }
 
 
-/** What the chosen run would do (counted, nothing run), and the Run button. */
-function PlanLine({ plan, running, onRun }: { plan: CrossCompareResponse | null; running: boolean; onRun: () => void }) {
+/** What the chosen run would do (counted, nothing run), and the Run button. Without a model
+ *  (discovery failed) nothing can be counted: it says so, with a retry. */
+function PlanLine({ plan, running, onRun, modelsFailed, onRetry }: {
+  plan: CrossCompareResponse | null;
+  running: boolean;
+  onRun: () => void;
+  modelsFailed: boolean;
+  onRetry: () => void;
+}) {
+  if (modelsFailed)
+    return (
+      <div className={x.planRow}>
+        <p className={x.plan} role="alert">
+          <span className={x.err}>Could not load the comparison models. Is the Ryuzaki service running?</span>
+        </p>
+        <button type="button" className={x.run} onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    );
   if (!plan)
     return (
       <div className={x.planRow}>
