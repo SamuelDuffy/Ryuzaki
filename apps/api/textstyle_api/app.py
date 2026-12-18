@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .account_sample import account_sample_router
+from .activity import case_heatmap as _case_heatmap  # noqa: F401  (on cases_router)
 from .agent_alternatives import (
     AlternativesPhraser,
     alternatives_phraser_from_env,

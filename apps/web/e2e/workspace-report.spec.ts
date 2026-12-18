@@ -492,6 +492,69 @@ test("workspace report: eligibility shows each state with reason, source and bot
   await expect(page.getByTestId("ws-lr")).toContainText("1.40");
 });
 
+test("workspace report: a shared forum conversation withholds SUPPORTS, keeps the LR and cites its source", async ({
+  page,
+}) => {
+  await stubJob(page, "job-conv", "INCONCLUSIVE", {
+    schema_version: "1.6",
+    decision: "INCONCLUSIVE",
+    abstention_reason: "same_conversation_not_validated",
+    log10_likelihood_ratio: 1.3,
+    calibration_population: "synthetic forum population",
+    limitations: ["Not validated for this condition: The sides share 1 conversation (synthetic)."],
+    case_validation: null,
+    eligibility: {
+      coverage_metadata: true,
+      genre_check: null,
+      conditions: [
+        cond("writing_register", "validated", "validated", "Validated for forum writing."),
+        cond("conversation", "outside_validated_scope", "same_conversation", "The sides share 1 conversation (synthetic).", {
+          source: "artifacts/analyses/synthetic-forum-recheck/report.json",
+          false_supports: errRate(9, 130, 130),
+          withholds: ["SUPPORTS"],
+        }),
+      ],
+    },
+  });
+  await page.goto("/report/job-conv?known=E7&questioned=E8");
+
+  await expect(page.getByTestId("ws-reasons")).toContainText("come from the same conversation");
+  const conv = page.getByTestId("ws-eligibility").getByTestId("ws-elig-conversation");
+  await expect(conv).toHaveAttribute("data-state", "outside_validated_scope");
+  await expect(conv).toContainText("Conversation: Outside validated scope");
+  await expect(conv).toContainText("Not given: SUPPORTS.");
+  await expect(conv).toContainText("False SUPPORTS (different writers): 7% (9 of 130; 95% CI 0–7%), 130 distinct authors");
+  await expect(conv).toContainText("artifacts/analyses/synthetic-forum-recheck/report.json");
+  await expect(page.getByTestId("ws-lr")).toContainText("1.30");
+});
+
+test("workspace report: unknown conversation separation says it could not be checked", async ({ page }) => {
+  await stubJob(page, "job-conv-unknown", "INCONCLUSIVE", {
+    schema_version: "1.6",
+    decision: "INCONCLUSIVE",
+    abstention_reason: "conversation_separation_unknown",
+    log10_likelihood_ratio: 1.3,
+    calibration_population: "synthetic forum population",
+    limitations: [],
+    case_validation: null,
+    eligibility: {
+      coverage_metadata: true,
+      genre_check: null,
+      conditions: [
+        cond("conversation", "unknown_case_conditions", "conversation_ids_missing", "Conversation separation could not be checked (synthetic).", {
+          withholds: ["SUPPORTS"],
+        }),
+      ],
+    },
+  });
+  await page.goto("/report/job-conv-unknown?known=E7&questioned=E8");
+  await expect(page.getByTestId("ws-reasons")).toContainText("separate conversations could not be checked");
+  const conv = page.getByTestId("ws-elig-conversation");
+  await expect(conv).toContainText("Conversation: Unknown case conditions");
+  await expect(conv).toContainText("Not given: SUPPORTS.");
+  await expect(page.getByTestId("ws-lr")).toContainText("1.30");
+});
+
 test("workspace report: a challenged genre withholds the LR and says why", async ({ page }) => {
   await stubJob(page, "job-genre", "INCONCLUSIVE", {
     schema_version: "1.5",

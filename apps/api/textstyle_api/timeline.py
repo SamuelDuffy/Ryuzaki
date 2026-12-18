@@ -30,6 +30,7 @@ from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 from textstyle_core.schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
     TIMELINE_FEATURE,
+    LocalCell,
     TimelineGranularity,
     TimelineResult,
     TimelineSelection,
@@ -41,6 +42,7 @@ from textstyle_core.timeline import (
     TooManyBuckets,
     aggregate,
     select,
+    zone,
 )
 
 from .audit import canonical, sha256_hex
@@ -286,6 +288,12 @@ def case_timeline_records(
     start: Start = None,
     end: End = None,
     include_assumed: IncludeAssumed = False,
+    tz: Annotated[
+        str | None,
+        Query(max_length=64, description="IANA zone of a heatmap cell (with weekday and hour)."),
+    ] = None,
+    local_weekday: Annotated[int | None, Query(ge=0, le=6, description="Monday = 0.")] = None,
+    local_hour: Annotated[int | None, Query(ge=0, le=23)] = None,
     limit: Annotated[int, Query(ge=1, le=EVIDENCE_PAGE_MAX)] = 50,
     cursor: Annotated[str | None, Query(max_length=400)] = None,
 ) -> TimelineRecordsPage:
@@ -300,15 +308,34 @@ def case_timeline_records(
         end=end,
         undated="only" if kind == "undated" else "exclude",
     )
+    cell_parts = (tz, local_weekday, local_hour)
+    if any(p is not None for p in cell_parts) and any(p is None for p in cell_parts):
+        raise ApiError(
+            400, "invalid_selection", "A heatmap cell needs its zone, weekday and hour together."
+        )
+    if tz is not None:
+        try:
+            zone(tz)
+        except TimezoneError:
+            raise ApiError(
+                400, "invalid_timezone", "The display zone is not an IANA zone."
+            ) from None
     try:
         selection = TimelineSelection(
-            kind=kind, start_utc=start, end_utc=end, include_assumed=include_assumed
+            kind=kind,
+            start_utc=start,
+            end_utc=end,
+            include_assumed=include_assumed,
+            local_cell=None
+            if tz is None
+            else LocalCell(timezone=tz, weekday=local_weekday, hour=local_hour),
         )
     except ValidationError:
         raise ApiError(
             400,
             "invalid_selection",
-            "The undated list takes no range or time policy; a dated range needs start < end.",
+            "The undated list takes no range, time policy or cell; a dated range needs "
+            "start < end.",
         ) from None
     query = digest_id({"scope": scope.digest(), "selection": selection.model_dump(mode="json")})
     position, c_availability = (

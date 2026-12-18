@@ -3,11 +3,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
+from textstyle_api.conversations import ConversationFacts, SideConversations
 from textstyle_api.scoring_wiring import LuarPipeline
 from textstyle_core.decision import DecisionPolicy
 from textstyle_core.quality.register import RegisterGate
 from textstyle_core.schemas import ComponentScore, Corpus, Message, QualityReport
+
+SEPARATE = ConversationFacts(
+    SideConversations(frozenset({("e1", "t1")}), 20, 0),
+    SideConversations(frozenset({("e2", "t2")}), 8, 0),
+)
+
+
+class Pipeline(LuarPipeline):
+    """LuarPipeline whose callers established separate conversations.
+
+    These tests are not about the forum same-conversation condition
+    (test_forum_same_conversation.py); without facts the forum route withholds SUPPORTS."""
+
+    def __call__(self, *args: Any, **kw: Any) -> Any:
+        kw.setdefault("conversation", SEPARATE)
+        return super().__call__(*args, **kw)
 
 
 def _forum(i: int) -> str:
@@ -193,7 +211,7 @@ def _side(texts: list[str], slot: str) -> tuple[Corpus, QualityReport]:
 
 def _run(known: list[str], questioned: list[str], value: float = 0.9) -> tuple[object, _StubScorer]:
     scorer = _StubScorer(value)
-    pipe = LuarPipeline(_bundle(), scorer, "test-profile")
+    pipe = Pipeline(_bundle(), scorer, "test-profile")
     a, qa = _side(known, "A")
     b, qb = _side(questioned, "B")
     return pipe(a, qa, b, qb), scorer
@@ -226,7 +244,7 @@ def test_oversized_sides_are_subsampled_not_extrapolated() -> None:
 
 
 def test_declared_genre_chooses_calibration_and_disagreement_is_reported() -> None:
-    pipe = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    pipe = Pipeline(_bundle(), _StubScorer(0.9), "test-profile")
     # forum text declared as forum: used, agreement noted
     a, qa = _side([_forum(i) for i in range(20)], "A")
     b, qb = _side([_forum(i + 100) for i in range(8)], "B")
@@ -262,7 +280,7 @@ def test_size_band_used_only_with_enough_text_on_both_sides() -> None:
         scorer = _StubScorer(0.9)
         a, qa = _side([_forum(i) for i in range(n_known)], "A")
         b, qb = _side([_forum(i + 1000) for i in range(n_q)], "B")
-        return LuarPipeline(bundle, scorer, "test-profile")(a, qa, b, qb), scorer
+        return Pipeline(bundle, scorer, "test-profile")(a, qa, b, qb), scorer
 
     rep, scorer = run(150, 12)
     assert rep.calibration_population == "synthetic band population"  # type: ignore[attr-defined]
@@ -281,7 +299,7 @@ def test_profile_with_malformed_ai_thresholds_is_refused_at_load() -> None:
     bundle = _bundle()
     bundle["ai_gate_thresholds"] = {"forum": 0.5}  # old flat format
     with pytest.raises(ValueError, match="AI-gate thresholds"):
-        LuarPipeline(bundle, _StubScorer(0.9), "test-profile")
+        Pipeline(bundle, _StubScorer(0.9), "test-profile")
 
 
 def test_build_profile_checks_ai_threshold_shape() -> None:
@@ -311,7 +329,7 @@ def test_rules_are_read_from_the_bundle() -> None:
             "fitted": _Fitted(band_policy),
         }
     ]
-    rules = LuarPipeline(bundle, _StubScorer(0.5), "test-profile").rules()
+    rules = Pipeline(bundle, _StubScorer(0.5), "test-profile").rules()
     assert rules == {
         "forum": {
             "calibration_population": "synthetic forum population",
@@ -356,7 +374,7 @@ def _forum_case(n_q: int = 8) -> tuple[Corpus, QualityReport, Corpus, QualityRep
 
 def test_declared_variant_routes_to_its_calibration_with_labels() -> None:
     # a variant without its own AI-gate thresholds loads (it uses its parent's)
-    pipe = LuarPipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
+    pipe = Pipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
     rep = pipe(*_forum_case(), declared_register="forum_technical")
     assert rep.decision == "SUPPORTS"
     assert rep.calibration_population == "synthetic technical forum"
@@ -367,8 +385,8 @@ def test_declared_variant_routes_to_its_calibration_with_labels() -> None:
 
 
 def test_variant_is_never_chosen_automatically_and_default_route_is_unchanged() -> None:
-    plain = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
-    with_variant = LuarPipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
+    plain = Pipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    with_variant = Pipeline(_variant_bundle(), _StubScorer(0.9), "test-profile")
     for declared in (None, "forum"):
         a = plain(*_forum_case(), declared_register=declared)
         b = with_variant(*_forum_case(), declared_register=declared)
@@ -377,13 +395,13 @@ def test_variant_is_never_chosen_automatically_and_default_route_is_unchanged() 
 
 
 def test_variant_on_a_profile_without_it_abstains() -> None:
-    pipe = LuarPipeline(_bundle(), _StubScorer(0.9), "test-profile")
+    pipe = Pipeline(_bundle(), _StubScorer(0.9), "test-profile")
     rep = pipe(*_forum_case(), declared_register="forum_technical")
     assert rep.abstention_reason == "no_calibration_population"
 
 
 def test_variant_min_questioned_setting_abstains_below_it() -> None:
-    pipe = LuarPipeline(_variant_bundle(min_questioned=10), _StubScorer(0.9), "test-profile")
+    pipe = Pipeline(_variant_bundle(min_questioned=10), _StubScorer(0.9), "test-profile")
     rep = pipe(*_forum_case(8), declared_register="forum_technical")
     assert rep.abstention_reason == "insufficient_questioned_text"
     assert "Possible pretraining overlap: synthetic label." in rep.limitations

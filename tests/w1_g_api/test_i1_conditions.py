@@ -27,7 +27,7 @@ from textstyle_eval.case_validation import (
 )
 
 from .test_case_validation import _powered_tables, _tables
-from .test_scoring_wiring import _bundle, _forum, _StubScorer
+from .test_scoring_wiring import Pipeline, _bundle, _forum, _StubScorer
 
 SRC = "artifacts/analyses/synthetic"
 
@@ -283,7 +283,7 @@ def _pipe(*, validated: bool = True, value: float = 0.9) -> LuarPipeline:
         "long_gap_days": 547.0,
         "long_gap_evidence": long_gap_evidence(m),
     }
-    return LuarPipeline(b, _StubScorer(value), "test-profile")
+    return Pipeline(b, _StubScorer(value), "test-profile")
 
 
 T0 = datetime(2020, 1, 1, tzinfo=UTC)
@@ -424,6 +424,7 @@ def test_validated_conditions_carry_both_error_rates_with_source() -> None:
         "writing_register": "validated",
         "message_counts": "validated",
         "time_gap": "validated",
+        "conversation": "validated",
     }
     reg = st["writing_register"]
     assert reg.source == SRC and reg.withholds == []
@@ -614,7 +615,7 @@ def test_unreliable_genre_disagreement_does_not_challenge() -> None:
 def test_legacy_profile_records_missing_coverage_and_decides_nothing() -> None:
     from .test_scoring_wiring import _bundle as synthetic_bundle
 
-    pipe = LuarPipeline(synthetic_bundle(covered=False), _StubScorer(0.95), "test-profile")
+    pipe = Pipeline(synthetic_bundle(covered=False), _StubScorer(0.95), "test-profile")
     rep = _case(pipe, 30)
     assert rep.decision == "INCONCLUSIVE"
     assert rep.abstention_reason == "coverage_metadata_missing"
