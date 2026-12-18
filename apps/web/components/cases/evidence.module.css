@@ -55,11 +55,18 @@
 .text { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--rule-soft); }
 .text p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
 
-.addWrap { display: inline-flex; }
+.addWrap { position: relative; display: inline-flex; }
 .addChip { min-height: 32px; padding: 3px 12px; border: 1px dashed var(--control); border-radius: 999px; background: transparent; color: var(--muted) !important; font-size: 13.5px; }
 .addChip:hover:not(:disabled) { border-color: var(--ink); color: var(--ink) !important; }
-.hiddenInput { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.hiddenInput { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 .mapping { flex-basis: 100%; display: grid; gap: 10px; }
+
+/* Export selected (Phase 01 step 5): a quiet action, then a small white panel of ticks. */
+.exportRow { position: relative; display: flex; justify-content: flex-end; margin-top: -6px; }
+.exportBox { position: absolute; top: calc(100% + 6px); right: 0; z-index: 5; margin: 0; display: grid; gap: 8px; width: min(100%, 22rem); padding: 12px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); box-shadow: 0 6px 20px rgb(15 23 42 / 0.08); }
+.exportLegend { padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.exportPick { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.exportActions { display: flex; align-items: center; gap: 14px; }
 
 @media (max-width: 860px) {
   .body { grid-template-columns: minmax(0, 1fr); }

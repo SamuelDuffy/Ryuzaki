@@ -25,7 +25,7 @@ from fastapi import Query, Response
 from pydantic import ValidationError
 from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.ingest.projection import PROJECTION_REVISION, coverage_counts
-from textstyle_core.schemas import EvidenceEvent, EvidenceScope
+from textstyle_core.schemas import CaseSnapshot, EvidenceEvent, EvidenceScope
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 from textstyle_core.schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
@@ -196,6 +196,21 @@ def case_timeline(
     snapshot, scope = resolve_scope(
         case, snapshot_id, file_id, account_ref, start=start, end=end, undated="include"
     )
+    return timeline_response(svc, store, case, snapshot, scope, tz, granularity, include_assumed)
+
+
+def timeline_response(
+    svc: Services,
+    store: CaseStore,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    scope: EvidenceScope,
+    tz: str,
+    granularity: TimelineGranularity,
+    include_assumed: bool,
+) -> CaseTimelineResponse:
+    """The timeline result of a resolved scope (400 for a bad zone or too many buckets)."""
+    case_id = snapshot.case_id
     loaded, available = load_scope(svc, store, case, scope, _cached_load)
     events = _in_scope(available, scope)
     try:

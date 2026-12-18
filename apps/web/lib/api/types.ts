@@ -123,6 +123,9 @@ export type EvidenceEvent = Schemas["EvidenceEvent"];
 export type EvidenceSourceStatus = Schemas["EvidenceSourceStatus"];
 export type EvidenceMessageView = Schemas["EvidenceMessageView"];
 export type MessageRef = Schemas["MessageRef"];
+/** Phase 01 step 5: export only the selected results (canonical JSON, never message text). */
+export type CaseExportRequest = Schemas["CaseExportRequest"];
+export type CaseExportResponse = Schemas["CaseExportResponse"];
 /** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
 export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];

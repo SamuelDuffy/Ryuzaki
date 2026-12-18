@@ -16,6 +16,7 @@ import e from "./evidence.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { EvidenceDetail, type Opened } from "./EvidenceDetail";
 import { EvidenceFilters, type Account } from "./EvidenceFilters";
+import { ExportSelected, type ExportChoice } from "./ExportSelected";
 import { EXCLUDED, REPLY, dayFmt, timeFmt } from "./evidenceText";
 
 const PAGE = 50;
@@ -70,6 +71,31 @@ function viewFailure(err: unknown): string {
   if (err.code === "source_unavailable") return "This message’s exhibit can’t be read now.";
   if (err.code === "ref_not_found") return "No message has this reference.";
   return errorText(err, "The message could not be opened.");
+}
+
+/** What can be exported from the panel: the coverage result shown in the tiles (its exact scope
+ *  and id, so a changed case reads unavailable rather than recomputed) and the selected message. */
+function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: EvidenceEvent | null): ExportChoice[] {
+  const sc = coverage.scope;
+  const out: ExportChoice[] = [
+    {
+      key: `coverage:${coverage.result_id}`,
+      label: "Coverage of this selection",
+      item: {
+        kind: "coverage",
+        scope: { file_ids: sc.file_ids, account_refs: sc.account_refs, start: sc.start, end: sc.end },
+        undated: sc.undated,
+        result_id: coverage.result_id,
+      },
+    },
+  ];
+  if (selected)
+    out.push({
+      key: `message:${refKey(selected.ref)}`,
+      label: `Selected message, ${selected.ref.file_id} row ${selected.ref.row_index}`,
+      item: { kind: "message", ref: selected.ref },
+    });
+  return out;
 }
 
 function EventRow({
@@ -438,6 +464,13 @@ export function EvidencePanel({
               </li>
             ))}
           </ol>
+
+          <ExportSelected
+            caseId={caseId}
+            snapshotId={data.snapshot.snapshot_id}
+            choices={exportChoices(data.coverage, selected)}
+            onDone={setNote}
+          />
 
           {unavailable.length > 0 && (
             <p className={e.partial} data-state="partial" role="alert">

@@ -97,6 +97,7 @@ _CASE_EVENTS = frozenset(
         "file_tagged",
         "file_untagged",
         "comparison_specified",
+        "case_exported",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

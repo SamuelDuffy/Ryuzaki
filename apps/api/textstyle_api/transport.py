@@ -14,6 +14,7 @@ from textstyle_core.schemas import (
     EvidenceScope,
     MessageRef,
     ScoreSemantics,
+    SnapshotSource,
 )
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 
@@ -635,6 +636,7 @@ CaseEventName = Literal[
     "report_exported",
     "comparison_deleted",
     "comparison_specified",
+    "case_exported",
 ]
 
 
@@ -715,6 +717,10 @@ class CaseEvent(_Out):
     """comparison_specified (T02): the exploratory screen the pair was picked from, if any."""
     genre_confirmed: str | None = None
     """comparison_started (T03): the declared genre the examiner confirmed for that run."""
+    export_sha256: str | None = None
+    """case_exported (Phase 01): SHA-256 of the exported document's canonical JSON."""
+    n_items: int | None = None
+    """case_exported: how many selected results the export holds."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1374,3 +1380,153 @@ class TimelineRecordsPage(_Out):
     records: list[EvidenceEvent]
     n_records: int
     next_cursor: str | None = None
+
+
+# -- Phase 01 step 5: case export (selected results, canonical JSON, no message text) -----------
+
+CASE_EXPORT_VERSION: Literal["case-export-v1"] = "case-export-v1"
+CASE_EXPORT_ITEMS_MAX = 50
+"""Most results one export carries."""
+
+ExportItemReason = Literal[
+    "snapshot_changed",
+    "result_changed",
+    "source_deleted",
+    "source_missing",
+    "source_inaccessible",
+    "source_changed",
+    "source_unreadable",
+    "revision_incompatible",
+    "ref_not_found",
+    "ref_other_case",
+]
+"""Why a selected result is exported as unavailable: the case's sources changed since it was
+selected (or it would compute to another result), its exhibit was deleted (recorded in the
+trail) or its bytes are gone, unreadable or changed, or a message ref names another revision,
+row or case. A case that was deleted or expired as a whole is a 404, not an export."""
+
+
+class ExportScopeIn(_In):
+    """The selection a scoped result was computed over (as in the evidence routes)."""
+
+    file_ids: list[str] = Field(default_factory=list, max_length=100)
+    account_refs: list[str] = Field(default_factory=list, max_length=100)
+    start: datetime | None = None
+    """Inclusive UTC start (needs an offset)."""
+    end: datetime | None = None
+    """Exclusive UTC end (needs an offset)."""
+
+
+class ExportCoverageIn(_In):
+    kind: Literal["coverage"]
+    scope: ExportScopeIn = Field(default_factory=ExportScopeIn)
+    undated: Literal["include", "exclude", "only"] = "include"
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    """The result the examiner saw: exported only if it still computes to this id."""
+
+
+class ExportTimelineIn(_In):
+    kind: Literal["timeline"]
+    scope: ExportScopeIn = Field(default_factory=ExportScopeIn)
+    timezone: str = Field(default="UTC", max_length=64)
+    granularity: Literal["hour", "day", "week", "month"] = "day"
+    include_assumed: bool = False
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
+class ExportMessageIn(_In):
+    kind: Literal["message"]
+    ref: MessageRef
+
+
+ExportItemIn = Annotated[
+    ExportCoverageIn | ExportTimelineIn | ExportMessageIn, Field(discriminator="kind")
+]
+
+
+class CaseExportRequest(_In):
+    """Exactly the results to export, in this order. Nothing else from the case is included."""
+
+    snapshot_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    """The snapshot the selection was made on. When it is not the current one, every scoped
+    result reads unavailable (`snapshot_changed`); message refs still resolve if their exact
+    exhibit revision is in the case."""
+    items: list[ExportItemIn] = Field(min_length=1, max_length=CASE_EXPORT_ITEMS_MAX)
+
+
+class ExportAuditRef(_Out):
+    """One audit-trail entry (its position and hash; the entry itself stays in the trail)."""
+
+    event: str
+    seq: int
+    entry_sha256: str
+
+
+class ExportSource(_Out):
+    """Provenance of one exhibit named by the export: its revision in the current snapshot (None
+    when it is no longer in the case) and the trail entries that added or deleted it."""
+
+    file_id: str
+    in_snapshot: SnapshotSource | None
+    added: list[ExportAuditRef]
+    deleted: list[ExportAuditRef]
+
+
+class ExportItem(_Out):
+    index: int
+    """Position in the request's selection."""
+    kind: Literal["coverage", "timeline", "message"]
+    selection: dict[str, Any]
+    """The selection as requested (ids, refs, UTC bounds and settings only)."""
+    status: Literal["available", "unavailable"]
+    reason: ExportItemReason | None = None
+    observation_class: Literal["observed_fact", "derived_measurement"]
+    """coverage and message: source facts; timeline: a measurement. No hypotheses or
+    calibrated authorship results are exported here."""
+    result: AnalysisResult | None = None
+    """coverage / timeline: the sealed result (None when unavailable)."""
+    sources: list[EvidenceSourceStatus] | None = None
+    """coverage / timeline: the scoped exhibits' readability when it was computed."""
+    event: dict[str, Any] | None = None
+    """message: the event's metadata without its display labels (no account label, no
+    conversation name, never text). None when unavailable."""
+    views: list[ExportAuditRef] = Field(default_factory=list)
+    """message: the trail entries recording that its text was shown to the examiner."""
+
+
+class ExportMethod(_Out):
+    """What produced the export's content (all fixed per build)."""
+
+    export_version: Literal["case-export-v1"] = CASE_EXPORT_VERSION
+    parser_version: str
+    projection_revision: str
+    timeline_revision: str
+    build_id: str
+    api_version: str
+    canonicalization: Literal["json-sorted-keys-compact-utf8"] = "json-sorted-keys-compact-utf8"
+    """Keys sorted, no whitespace, UTF-8 without ASCII escaping (the audit trail's form)."""
+
+
+class CaseExportDocument(_Out):
+    """The exported content: a fixed function of the case state and the selection (no export
+    time, no examiner), so the same selection on the same snapshot gives the same bytes."""
+
+    export_version: Literal["case-export-v1"] = CASE_EXPORT_VERSION
+    case_id: str
+    snapshot: CaseSnapshot
+    """The case's current snapshot when exported."""
+    selected_snapshot_id: str | None
+    method: ExportMethod
+    sources: list[ExportSource]
+    items: list[ExportItem]
+    contains_message_text: Literal[False] = False
+    limits: str
+
+
+class CaseExportResponse(_Out):
+    """The document, its SHA-256 over its canonical JSON, and the `case_exported` trail entry
+    that recorded it (written before this response)."""
+
+    document: CaseExportDocument
+    document_sha256: str
+    audit: ExportAuditRef

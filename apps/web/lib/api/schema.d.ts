@@ -553,6 +553,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export the selected results (canonical JSON, recorded; never message text) */
+        post: operations["export_case_v1_cases__case_id__exports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1423,7 +1440,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -1495,6 +1512,62 @@ export interface components {
             screening_id?: string | null;
             /** Genre Confirmed */
             genre_confirmed?: string | null;
+            /** Export Sha256 */
+            export_sha256?: string | null;
+            /** N Items */
+            n_items?: number | null;
+        };
+        /**
+         * CaseExportDocument
+         * @description The exported content: a fixed function of the case state and the selection (no export
+         *     time, no examiner), so the same selection on the same snapshot gives the same bytes.
+         */
+        CaseExportDocument: {
+            /**
+             * Export Version
+             * @default case-export-v1
+             * @constant
+             */
+            export_version: "case-export-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Selected Snapshot Id */
+            selected_snapshot_id: string | null;
+            method: components["schemas"]["ExportMethod"];
+            /** Sources */
+            sources: components["schemas"]["ExportSource"][];
+            /** Items */
+            items: components["schemas"]["ExportItem"][];
+            /**
+             * Contains Message Text
+             * @default false
+             * @constant
+             */
+            contains_message_text: false;
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * CaseExportRequest
+         * @description Exactly the results to export, in this order. Nothing else from the case is included.
+         */
+        CaseExportRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Items */
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"])[];
+        };
+        /**
+         * CaseExportResponse
+         * @description The document, its SHA-256 over its canonical JSON, and the `case_exported` trail entry
+         *     that recorded it (written before this response).
+         */
+        CaseExportResponse: {
+            document: components["schemas"]["CaseExportDocument"];
+            /** Document Sha256 */
+            document_sha256: string;
+            audit: components["schemas"]["ExportAuditRef"];
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -2414,6 +2487,162 @@ export interface components {
              * @enum {string}
              */
             questioned_side: "single_account" | "pooled_union_dedup";
+        };
+        /**
+         * ExportAuditRef
+         * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
+         */
+        ExportAuditRef: {
+            /** Event */
+            event: string;
+            /** Seq */
+            seq: number;
+            /** Entry Sha256 */
+            entry_sha256: string;
+        };
+        /** ExportCoverageIn */
+        ExportCoverageIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "coverage";
+            scope?: components["schemas"]["ExportScopeIn"];
+            /**
+             * Undated
+             * @default include
+             * @enum {string}
+             */
+            undated: "include" | "exclude" | "only";
+            /** Result Id */
+            result_id?: string | null;
+        };
+        /** ExportItem */
+        ExportItem: {
+            /** Index */
+            index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "coverage" | "timeline" | "message";
+            /** Selection */
+            selection: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("snapshot_changed" | "result_changed" | "source_deleted" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable" | "revision_incompatible" | "ref_not_found" | "ref_other_case") | null;
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement";
+            result?: components["schemas"]["AnalysisResult"] | null;
+            /** Sources */
+            sources?: components["schemas"]["EvidenceSourceStatus"][] | null;
+            /** Event */
+            event?: {
+                [key: string]: unknown;
+            } | null;
+            /** Views */
+            views?: components["schemas"]["ExportAuditRef"][];
+        };
+        /** ExportMessageIn */
+        ExportMessageIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "message";
+            ref: components["schemas"]["MessageRef"];
+        };
+        /**
+         * ExportMethod
+         * @description What produced the export's content (all fixed per build).
+         */
+        ExportMethod: {
+            /**
+             * Export Version
+             * @default case-export-v1
+             * @constant
+             */
+            export_version: "case-export-v1";
+            /** Parser Version */
+            parser_version: string;
+            /** Projection Revision */
+            projection_revision: string;
+            /** Timeline Revision */
+            timeline_revision: string;
+            /** Build Id */
+            build_id: string;
+            /** Api Version */
+            api_version: string;
+            /**
+             * Canonicalization
+             * @default json-sorted-keys-compact-utf8
+             * @constant
+             */
+            canonicalization: "json-sorted-keys-compact-utf8";
+        };
+        /**
+         * ExportScopeIn
+         * @description The selection a scoped result was computed over (as in the evidence routes).
+         */
+        ExportScopeIn: {
+            /** File Ids */
+            file_ids?: string[];
+            /** Account Refs */
+            account_refs?: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+        };
+        /**
+         * ExportSource
+         * @description Provenance of one exhibit named by the export: its revision in the current snapshot (None
+         *     when it is no longer in the case) and the trail entries that added or deleted it.
+         */
+        ExportSource: {
+            /** File Id */
+            file_id: string;
+            in_snapshot: components["schemas"]["SnapshotSource"] | null;
+            /** Added */
+            added: components["schemas"]["ExportAuditRef"][];
+            /** Deleted */
+            deleted: components["schemas"]["ExportAuditRef"][];
+        };
+        /** ExportTimelineIn */
+        ExportTimelineIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timeline";
+            scope?: components["schemas"]["ExportScopeIn"];
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+            /**
+             * Granularity
+             * @default day
+             * @enum {string}
+             */
+            granularity: "hour" | "day" | "week" | "month";
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+            /** Result Id */
+            result_id?: string | null;
         };
         /** FieldInfo */
         FieldInfo: {
@@ -6062,6 +6291,68 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_case_v1_cases__case_id__exports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseExportResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

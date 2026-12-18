@@ -5,6 +5,7 @@ import type {
   AlternativesPhrasingResponse,
   CaseCreateRequest,
   CaseEvent,
+  CaseExportRequest,
   CaseFileOut,
   CaseHistory,
   CaseResponse,
@@ -379,6 +380,12 @@ export const api = {
    *  answers. Display only: keep the text in component state; never store, cache or log it. */
   evidenceMessage(caseId: string, ref: MessageRef): Promise<EvidenceMessageView> {
     return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/evidence/message-view`, { ref });
+  },
+
+  /** Export exactly the selected results. The bytes are the API's canonical JSON (kept as a
+   *  blob so the download matches `document_sha256`); the export is in the case history. */
+  exportCase(caseId: string, body: CaseExportRequest): Promise<Blob> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/exports`, body, true);
   },
 
   getCaseHistory(caseId: string): Promise<CaseHistory> {

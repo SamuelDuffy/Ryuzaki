@@ -300,6 +300,45 @@ def load_scope(
     return loaded, available
 
 
+def scoped_events(available: list[_Loaded], scope: EvidenceScope) -> list[EvidenceEvent]:
+    """The readable exhibits' events the scope admits, in the evidence order."""
+    return sorted(
+        (
+            e
+            for x in available
+            for e in x.events
+            if scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
+        ),
+        key=_sort_key,
+    )
+
+
+def coverage_result(
+    snapshot: CaseSnapshot,
+    scope: EvidenceScope,
+    loaded: list[_Loaded],
+    available: list[_Loaded],
+    in_scope: list[EvidenceEvent],
+) -> AnalysisResult:
+    """`import_coverage` over a whole scope: observed facts, `partial` when a source is
+    unreadable."""
+    unavailable = len(loaded) - len(available)
+    return AnalysisResult.seal(
+        feature=COVERAGE_FEATURE,
+        feature_revision=PROJECTION_REVISION,
+        case_id=snapshot.case_id,
+        snapshot_id=snapshot.snapshot_id,
+        scope=scope,
+        config_sha256=sha256_hex(
+            canonical({"parser_version": PARSER_VERSION, "projection": PROJECTION_REVISION})
+        ),
+        status="partial" if unavailable else "ready",
+        reasons=("source_unavailable",) if unavailable else (),
+        observation_class="observed_fact",
+        coverage=coverage_counts(in_scope, (x.n_unparsed for x in available)),
+    )
+
+
 # -- routes -----------------------------------------------------------------------------------
 
 
@@ -352,32 +391,9 @@ def evidence_events(
     loaded, available = load_scope(svc, store, case, scope)
     availability = check_availability(loaded, cursor, c_availability)
 
-    in_scope = sorted(
-        (
-            e
-            for x in available
-            for e in x.events
-            if scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
-        ),
-        key=_sort_key,
-    )
+    in_scope = scoped_events(available, scope)
     page = in_scope[position : position + limit]
     end_pos = position + len(page)
-    unavailable = len(loaded) - len(available)
-    coverage = AnalysisResult.seal(
-        feature=COVERAGE_FEATURE,
-        feature_revision=PROJECTION_REVISION,
-        case_id=case_id,
-        snapshot_id=snapshot.snapshot_id,
-        scope=scope,
-        config_sha256=sha256_hex(
-            canonical({"parser_version": PARSER_VERSION, "projection": PROJECTION_REVISION})
-        ),
-        status="partial" if unavailable else "ready",
-        reasons=("source_unavailable",) if unavailable else (),
-        observation_class="observed_fact",
-        coverage=coverage_counts(in_scope, (x.n_unparsed for x in available)),
-    )
     return EvidenceEventsPage(
         snapshot=snapshot,
         scope=scope,
@@ -387,7 +403,7 @@ def evidence_events(
         next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), availability, end_pos)
         if end_pos < len(in_scope)
         else None,
-        coverage=coverage,
+        coverage=coverage_result(snapshot, scope, loaded, available, in_scope),
     )
 
 

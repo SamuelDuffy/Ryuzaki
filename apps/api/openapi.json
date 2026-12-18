@@ -2884,6 +2884,89 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exports": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export the selected results (canonical JSON, recorded; never message text)",
+        "operationId": "export_case_v1_cases__case_id__exports_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseExportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -5369,7 +5452,8 @@
               "file_untagged",
               "report_exported",
               "comparison_deleted",
-              "comparison_specified"
+              "comparison_specified",
+              "case_exported"
             ],
             "title": "Event"
           },
@@ -5793,6 +5877,28 @@
               }
             ],
             "title": "Genre Confirmed"
+          },
+          "export_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Sha256"
+          },
+          "n_items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Items"
           }
         },
         "additionalProperties": false,
@@ -5804,6 +5910,147 @@
           "entry_sha256"
         ],
         "title": "CaseEvent"
+      },
+      "CaseExportDocument": {
+        "properties": {
+          "export_version": {
+            "type": "string",
+            "const": "case-export-v1",
+            "title": "Export Version",
+            "default": "case-export-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "selected_snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Snapshot Id"
+          },
+          "method": {
+            "$ref": "#/components/schemas/ExportMethod"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ExportSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExportItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "const": false,
+            "title": "Contains Message Text",
+            "default": false
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot",
+          "selected_snapshot_id",
+          "method",
+          "sources",
+          "items",
+          "limits"
+        ],
+        "title": "CaseExportDocument",
+        "description": "The exported content: a fixed function of the case state and the selection (no export\ntime, no examiner), so the same selection on the same snapshot gives the same bytes."
+      },
+      "CaseExportRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExportCoverageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportTimelineIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportMessageIn"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "coverage": "#/components/schemas/ExportCoverageIn",
+                  "message": "#/components/schemas/ExportMessageIn",
+                  "timeline": "#/components/schemas/ExportTimelineIn"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "CaseExportRequest",
+        "description": "Exactly the results to export, in this order. Nothing else from the case is included."
+      },
+      "CaseExportResponse": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/CaseExportDocument"
+          },
+          "document_sha256": {
+            "type": "string",
+            "title": "Document Sha256"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document",
+          "document_sha256",
+          "audit"
+        ],
+        "title": "CaseExportResponse",
+        "description": "The document, its SHA-256 over its canonical JSON, and the `case_exported` trail entry\nthat recorded it (written before this response)."
       },
       "CaseFileOut": {
         "properties": {
@@ -8544,6 +8791,393 @@
         ],
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
+      },
+      "ExportAuditRef": {
+        "properties": {
+          "event": {
+            "type": "string",
+            "title": "Event"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "entry_sha256": {
+            "type": "string",
+            "title": "Entry Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event",
+          "seq",
+          "entry_sha256"
+        ],
+        "title": "ExportAuditRef",
+        "description": "One audit-trail entry (its position and hash; the entry itself stays in the trail)."
+      },
+      "ExportCoverageIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "coverage",
+            "title": "Kind"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ExportScopeIn"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ExportCoverageIn"
+      },
+      "ExportItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "coverage",
+              "timeline",
+              "message"
+            ],
+            "title": "Kind"
+          },
+          "selection": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Selection"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "snapshot_changed",
+                  "result_changed",
+                  "source_deleted",
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable",
+                  "revision_incompatible",
+                  "ref_not_found",
+                  "ref_other_case"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement"
+            ],
+            "title": "Observation Class"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EvidenceSourceStatus"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Views"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "kind",
+          "selection",
+          "status",
+          "observation_class"
+        ],
+        "title": "ExportItem"
+      },
+      "ExportMessageIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "message",
+            "title": "Kind"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "ref"
+        ],
+        "title": "ExportMessageIn"
+      },
+      "ExportMethod": {
+        "properties": {
+          "export_version": {
+            "type": "string",
+            "const": "case-export-v1",
+            "title": "Export Version",
+            "default": "case-export-v1"
+          },
+          "parser_version": {
+            "type": "string",
+            "title": "Parser Version"
+          },
+          "projection_revision": {
+            "type": "string",
+            "title": "Projection Revision"
+          },
+          "timeline_revision": {
+            "type": "string",
+            "title": "Timeline Revision"
+          },
+          "build_id": {
+            "type": "string",
+            "title": "Build Id"
+          },
+          "api_version": {
+            "type": "string",
+            "title": "Api Version"
+          },
+          "canonicalization": {
+            "type": "string",
+            "const": "json-sorted-keys-compact-utf8",
+            "title": "Canonicalization",
+            "default": "json-sorted-keys-compact-utf8"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parser_version",
+          "projection_revision",
+          "timeline_revision",
+          "build_id",
+          "api_version"
+        ],
+        "title": "ExportMethod",
+        "description": "What produced the export's content (all fixed per build)."
+      },
+      "ExportScopeIn": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids"
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ExportScopeIn",
+        "description": "The selection a scoped result was computed over (as in the evidence routes)."
+      },
+      "ExportSource": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "in_snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "added": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Added"
+          },
+          "deleted": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Deleted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "in_snapshot",
+          "added",
+          "deleted"
+        ],
+        "title": "ExportSource",
+        "description": "Provenance of one exhibit named by the export: its revision in the current snapshot (None\nwhen it is no longer in the case) and the trail entries that added or deleted it."
+      },
+      "ExportTimelineIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "timeline",
+            "title": "Kind"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ExportScopeIn"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Timezone",
+            "default": "UTC"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Granularity",
+            "default": "day"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ExportTimelineIn"
       },
       "FieldInfo": {
         "properties": {
