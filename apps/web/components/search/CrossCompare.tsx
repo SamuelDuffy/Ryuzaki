@@ -41,7 +41,13 @@ export function CrossCompare() {
   const router = useRouter();
   const params = useSearchParams();
   const [cases, setCases] = useState<CaseSummary[] | null>(null);
-  const [caseId, setCaseId] = useState<string | null>(params.get("case"));
+  const urlCase = params.get("case");
+  const [caseId, setCaseId] = useState<string | null>(urlCase);
+  // The case follows the URL (client and history navigation keep this component mounted); without
+  // a case in the URL the current one, or the first case, stays.
+  useEffect(() => {
+    if (urlCase) setCaseId(urlCase);
+  }, [urlCase]);
   const [kase, setKase] = useState<CaseResponse | null>(null);
   const [qFile, setQFile] = useState("");
   const [account, setAccount] = useState(""); // "" = every account

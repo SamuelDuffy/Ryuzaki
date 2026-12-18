@@ -77,3 +77,29 @@ change and no visual redesign.
 
 Tests: 2 more in `e2e/bench.spec.ts` and 2 in `e2e/cross-compare.spec.ts` (`G4 …`). All four fail
 on the earlier code.
+
+## Round 3
+
+A third review found three more HIGH web issues. All three are fixed, with no contract,
+wording-table or visual change.
+
+1. **A pending upload could overwrite another case's evidence pool.** (`ComparisonBench.tsx`)
+   - `useCasePool` keeps a pool generation, bumped whenever the case changes.
+   - `addFiles` (and `loadDemo`) capture it when they start. If the case has changed by the time an
+     upload or preview finishes, the result is dropped, and the remaining files are not sent. The
+     exhibit ID is no longer enough to place a completion, because the same ID (for example E3) in
+     another case is other evidence.
+2. **Client URL navigation left Cross-compare on the previous case.** (`CrossCompare.tsx`)
+   - The case now follows the `case` search parameter, through router navigation and browser
+     history as well as the picker. Without a case in the URL, the current case (or the first
+     one) stays, as before. The existing case-switch effect then cancels the old run and loads the
+     new case.
+3. **UI ratio formatters turned finite LRs into Infinity.** (`BenchResult.tsx`, `CrossResults.tsx`)
+   - The Bench evidence scale and the Cross-compare pair detail now use `times()` from
+     `lib/reportFormat.ts`. Above 10^15 it writes "m × 10^e" from the log, so log10 LR ±400 shows
+     "1.0 × 10^400" instead of "Infinity". Below that, the output is unchanged. No other ratio
+     formatter in `apps/web` raises 10 to an LR (searched for `Math.pow`, `10 **`).
+
+Tests: 2 more in `e2e/bench.spec.ts` (a held upload in case A finishing after navigation to
+case B, which has its own E3; the evidence scale at ±400) and 2 in `e2e/cross-compare.spec.ts`
+(router push and browser back between two `?case=` URLs; matrix pair detail at ±400).

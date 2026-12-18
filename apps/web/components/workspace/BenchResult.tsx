@@ -7,7 +7,7 @@
 import Link from "next/link";
 import type { ReportResponse } from "@/lib/api/types";
 import { STRENGTH_BANDS, VERBAL_SCALE_SOURCE } from "@/lib/semantics";
-import { benchFacts } from "@/lib/reportFormat";
+import { benchFacts, times as timesOf } from "@/lib/reportFormat";
 import { F, factMap, type FactMap } from "./Fact";
 import { strength } from "./WorkspaceReport";
 import b from "./ComparisonBench.module.css";
@@ -39,8 +39,8 @@ const pct = (v: number | null | undefined) => (v == null ? "unavailable" : `${Ma
 /** Evidence scale: where this case's likelihood ratio sits, with the verbal strength bands. */
 function EvidenceScale({ lr }: { lr: number }) {
   const pos = (v: number) => `${((Math.max(-SPAN, Math.min(SPAN, v)) + SPAN) / (2 * SPAN)) * 100}%`;
-  const ratio = Math.pow(10, Math.abs(lr));
-  const times = ratio >= 100 ? Math.round(ratio).toLocaleString("en-GB") : ratio.toFixed(1);
+  // Overflow-safe: a finite LR is never written as infinite.
+  const times = timesOf(lr);
   return (
     <figure className={b.fig}>
       <figcaption className={b.figTitle}>Strength of the evidence</figcaption>

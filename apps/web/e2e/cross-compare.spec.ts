@@ -342,3 +342,65 @@ test("G4: a failed model lookup is shown with a retry instead of counting foreve
   expect(lookups).toBe(2);
 });
 
+// ---- Review round 3 (G4) ----
+const pushUrl = (page: Page, url: string) =>
+  page.evaluate((u) => (window as unknown as { next: { router: { push: (h: string) => void } } }).next.router.push(u), url);
+
+test("G4: client and history navigation between two case URLs moves Cross-compare to that case", async ({ page }) => {
+  const CASE_2 = "fedcba9876543210fedcba9876543210";
+  await mockApi(page);
+  await page.route("**/v1/cases", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ cases: [{ case_id: CASE_ID, name: "Synthetic inquiry" }, { case_id: CASE_2, name: "Second inquiry" }] }),
+    }),
+  );
+  const files2 = [{ ...FILES[0]!, preview: preview("telegram", [sp("Second Q", 40)]) }, FILES[1]!];
+  await page.route(`**/v1/cases/${CASE_2}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...CASE, case_id: CASE_2, name: "Second inquiry", files: files2 }) }),
+  );
+  const planned: string[] = [];
+  await page.route(/\/v1\/cases\/[0-9a-f]{32}\/cross-compare$/, (route) => {
+    const id = new URL(route.request().url()).pathname.split("/")[3] ?? "";
+    planned.push(id);
+    if (id === CASE_ID) return route.fallback();
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(response(false, true)) });
+  });
+  const pick = page.getByLabel("Case", { exact: true });
+  const questioned = page.getByRole("option", { name: /^Second Q/ });
+
+  await page.goto(`/search?case=${CASE_ID}`);
+  await expect(page.getByText("1 × 2 accounts")).toBeVisible();
+  await expect(pick).toHaveValue(CASE_ID);
+
+  await pushUrl(page, `/search?case=${CASE_2}`);
+  await expect(page).toHaveURL(`/search?case=${CASE_2}`);
+  await expect(pick).toHaveValue(CASE_2);
+  await expect(questioned.first()).toBeAttached();
+  await expect.poll(() => planned.at(-1)).toBe(CASE_2);
+
+  await page.goBack();
+  await expect(page).toHaveURL(`/search?case=${CASE_ID}`);
+  await expect(pick).toHaveValue(CASE_ID);
+  await expect(questioned).toHaveCount(0);
+  await expect.poll(() => planned.at(-1)).toBe(CASE_ID);
+});
+
+test("G4: a finite likelihood ratio beyond float range is never shown as infinite in the matrix", async ({ page }) => {
+  await mockApi(page, {
+    pairs: [pair("Anon Q", "Cand A", "SUPPORTS", 400, 0.9), pair("Quiet Q", "Cand B", "INCONSISTENT", -400, 0.4)],
+  });
+  await page.goto(`/search?case=${CASE_ID}`);
+  await page.getByLabel("Account", { exact: true }).selectOption({ label: "Every account (all against all)" });
+  await page.getByRole("button", { name: "Run" }).click();
+  const detail = page.locator("aside");
+  await page.getByRole("button", { name: /^Anon Q against Cand A/ }).click();
+  await expect(detail).toContainText("1.0 × 10^400 : 1");
+  await expect(detail).toContainText("for the same writer");
+  await page.getByRole("button", { name: /^Quiet Q against Cand B/ }).click();
+  await expect(detail).toContainText("1.0 × 10^400 : 1");
+  await expect(detail).toContainText("for a different writer");
+  await expect(page.getByText(/Infinity/)).toHaveCount(0);
+});
+
