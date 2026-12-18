@@ -62,6 +62,15 @@ class TimelineTimePolicy(_Frozen):
         )
 
 
+class LocalCell(_Frozen):
+    """A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST
+    fall-back) holds the records of both of its instances; a skipped hour holds none."""
+
+    timezone: str = Field(min_length=1, max_length=64)
+    weekday: int = Field(ge=0, le=6)
+    hour: int = Field(ge=0, le=23)
+
+
 class TimelineSelection(_Frozen):
     """The records behind one count, inside the result's scope and snapshot. `dated`: records
     whose time is in `[start_utc, end_utc)` (None = unbounded) and admitted by the time policy.
@@ -71,15 +80,20 @@ class TimelineSelection(_Frozen):
     start_utc: datetime | None = None
     end_utc: datetime | None = None
     include_assumed: bool = False
+    local_cell: LocalCell | None = None
+    """Handoff 3: a dated selection narrowed to one weekday x local hour heatmap cell."""
 
     _utc = field_validator("start_utc", "end_utc")(_aware_utc)
 
     @model_validator(mode="after")
     def _check(self) -> TimelineSelection:
         if self.kind == "undated" and (
-            self.start_utc is not None or self.end_utc is not None or self.include_assumed
+            self.start_utc is not None
+            or self.end_utc is not None
+            or self.include_assumed
+            or self.local_cell is not None
         ):
-            raise ValueError("the undated list has no range or time policy")
+            raise ValueError("the undated list has no range, time policy or local cell")
         if (
             self.start_utc is not None
             and self.end_utc is not None
