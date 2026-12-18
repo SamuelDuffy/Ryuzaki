@@ -1,0 +1,212 @@
+{
+ "artifact_schema_version": "1",
+ "kind": "style_change_smoke",
+ "run_id": "style_change_smoke-ed4f9092",
+ "synthetic_only": true,
+ "generated_at_utc": "2026-12-18T23:41:58+00:00",
+ "command": "uv run python scripts/style_change_smoke.py --seed 4 --writers 100 --bootstrap 1000",
+ "rights": "synthetic deterministic profiles (scripts/make_harbour_stream.py); no dataset or case material",
+ "protocol": {
+  "splits": "writers split dev/calibration/evaluation before any history is built; dev reserved (family weights and coverage minimums set a priori, not fitted)",
+  "stable_histories": "one per writer, one profile; strata topic_change (40%), schedule_change (20%), none",
+  "switch_histories": "calibration/evaluation A-profile writer paired with a B-profile writer of the same split; switch at a seeded boundary in [10, 20]; length- and topic-matched by construction",
+  "null": "nearest-rank 95th percentile of stable calibration whole-series maxima per length band",
+  "margin": "smallest margin holding >= 90% of localized calibration switches",
+  "messages_per_history": 192,
+  "reference_messages": 64
+ },
+ "versions": {
+  "style_change_revision": "1",
+  "config_sha256": "f38f545b812ce0225c0f5246901aeefb52cc5f888b3d51664b92cf4d700526c8",
+  "feature_registry": "1",
+  "tokenizer": "regex-v1",
+  "generator_sha256": "115966a5020267f842e58826527790e33355e20f5f045c361d8cf65cd3d37c41",
+  "git_sha": "ad0d850b0d9c474fcac2ab8d1419e7422188f69b",
+  "dirty_tree": false,
+  "python": "3.11.16"
+ },
+ "seed": 4,
+ "split_hashes": {
+  "dev": "91ec2a8a9d5041e4f1db71cbe2cab2eca988428aa055f7e081c0f5f8ef17977e",
+  "calibration": "dde43118379dcc0b3177c037314ff4ece46730c4a78bab9beda8e4488572aa77",
+  "evaluation": "afe86fb694b7d2695cf52c245c8d9c294bb963625c1d46bc4c395f2b7e878f56"
+ },
+ "counts": {
+  "n_writers": {
+   "dev": 20,
+   "calibration": 40,
+   "evaluation": 40
+  },
+  "calibration": {
+   "n_stable_histories": 40,
+   "n_switch_histories": 16,
+   "n_authors": 40
+  },
+  "evaluation": {
+   "n_stable_histories": 40,
+   "n_switch_histories": 18,
+   "n_authors": 40
+  }
+ },
+ "calibration": {
+  "strata": [
+   {
+    "length_band": "medium",
+    "n_histories": 40,
+    "n_authors": 40,
+    "cutoff": 0.526675644,
+    "eligible_boundaries": [
+     13,
+     13
+    ]
+   }
+  ],
+  "localization_margin_windows": 0
+ },
+ "evaluation_metrics": {
+  "false_flag_rate": {
+   "value": 0.08823529411764706,
+   "k": 3,
+   "n_histories": 34,
+   "n_authors": 34,
+   "exact_upper95_one_sided": 0.2125338712343408,
+   "bootstrap": {
+    "lower95": 0.0,
+    "upper95": 0.17647058823529413,
+    "upper95_one_sided": 0.16216216216216217,
+    "n_clusters": 21
+   }
+  },
+  "false_flags_by_stratum": {
+   "none": {
+    "n": 15,
+    "false_flags": 1
+   },
+   "schedule_change": {
+    "n": 8,
+    "false_flags": 0
+   },
+   "topic_change": {
+    "n": 11,
+    "false_flags": 2
+   }
+  },
+  "sensitivity": {
+   "value": 1.0,
+   "k": 18,
+   "n_histories": 18,
+   "n_authors": 36,
+   "exact_upper95_one_sided": 1.0,
+   "bootstrap": {
+    "lower95": 1.0,
+    "upper95": 1.0,
+    "upper95_one_sided": 1.0,
+    "n_clusters": 18
+   }
+  },
+  "correct_localization_per_all_switches": {
+   "k": 18,
+   "n_histories": 18,
+   "value": 1.0
+  },
+  "localized_within_2_windows_per_localized_true_switch": {
+   "k": 18,
+   "n_histories": 18,
+   "value": 1.0
+  },
+  "localization_error_windows_median": 0.0,
+  "localization_error_seconds_median": 0.0,
+  "range_coverage": {
+   "k": 18,
+   "n_histories": 18,
+   "value": 1.0
+  },
+  "median_range_width_windows": 3.0,
+  "abstention": {
+   "n_abstained": 6,
+   "n_histories": 58,
+   "value": 0.10344827586206896,
+   "by_cause": {
+    "ambiguous_peaks": 6
+   },
+   "by_stratum": {
+    "none": {
+     "n": 19,
+     "abstained": 4
+    },
+    "schedule_change": {
+     "n": 9,
+     "abstained": 1
+    },
+    "topic_change": {
+     "n": 12,
+     "abstained": 1
+    },
+    "length_matched": {
+     "n": 18,
+     "abstained": 0
+    },
+    "topic_matched": {
+     "n": 18,
+     "abstained": 0
+    }
+   }
+  },
+  "n_authors": 40,
+  "n_clusters": 22,
+  "gates": {
+   "thresholds": {
+    "false_flag_upper95_max": 0.1,
+    "sensitivity_min": 0.7,
+    "localized_within_2_windows_min": 0.8,
+    "median_range_width_max": 4.0,
+    "abstention_max": 0.25
+   },
+   "checks": {
+    "false_flag_upper95": {
+     "value": 0.2125338712343408,
+     "met": false
+    },
+    "sensitivity": {
+     "value": 1.0,
+     "met": true
+    },
+    "localized_within_2_windows": {
+     "value": 1.0,
+     "met": true
+    },
+    "median_range_width": {
+     "value": 3.0,
+     "met": true
+    },
+    "abstention": {
+     "value": 0.10344827586206896,
+     "met": true
+    }
+   },
+   "all_met": false
+  }
+ },
+ "mechanics": {
+  "n_histories": 58,
+  "replay_identical": 58,
+  "reference_fit_unchanged_by_scan_controls": 58,
+  "text_scores_unchanged_by_order_preserving_times": 58,
+  "all_passed": true,
+  "api_replay_same_result_id": true,
+  "api_stale_snapshot_blocked": true,
+  "fixture_shift_boundary": 15,
+  "fixture_peak_boundary": 14,
+  "fixture_region": [
+   14,
+   16
+  ],
+  "fixture_claim_enabled": false,
+  "fixture_outcome": "abstain",
+  "fixture_abstentions": [
+   "null_not_calibrated"
+  ]
+ },
+ "case_facing_claim": false,
+ "case_facing_claim_reason": "synthetic recoverability only: positives are synthetic profile switches between two shared profiles, with no independently sourced case-like positives; the release gate cannot be met by this run"
+}

@@ -604,6 +604,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/style-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exploratory within-account style-change scan (no claim, no message text) */
+        get: operations["case_style_change_v1_cases__case_id__style_change_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exports": {
         parameters: {
             query?: never;
@@ -1790,6 +1807,18 @@ export interface components {
             sources: components["schemas"]["SnapshotSource"][];
             /** Links Sha256 */
             links_sha256?: string | null;
+        };
+        /**
+         * CaseStyleChangeResponse
+         * @description An exploratory within-account style-change scan (Phase 04) on the case's current
+         *     snapshot. `result` is a `style_change_scan` AnalysisResult whose payload says
+         *     `claim_enabled: false`; it never enters a comparison verdict or report.
+         */
+        CaseStyleChangeResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["StyleChangeResult"];
         };
         /** CaseSummary */
         CaseSummary: {
@@ -4507,6 +4536,454 @@ export interface components {
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /**
+         * StyleChangeBoundary
+         * @description The boundary before window `index`, with `side_windows` windows on each side.
+         */
+        StyleChangeBoundary: {
+            /** Index */
+            index: number;
+            /** Statistic */
+            statistic: number | null;
+            /** Family Statistics */
+            family_statistics: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number | null
+            ][];
+            /** Eligible */
+            eligible: boolean;
+            /** Ineligible Reason */
+            ineligible_reason?: ("sparse_window" | "coverage" | "gap") | null;
+            /** Tied Timestamp */
+            tied_timestamp: boolean;
+        };
+        /**
+         * StyleChangeConfig
+         * @description Frozen scan parameters (pinned in the result's config digest). The defaults are the
+         *     roadmap's starting values; family weights and coverage minimums are set a priori (equal
+         *     weights), not fitted, until a development cohort freezes them.
+         */
+        StyleChangeConfig: {
+            /**
+             * Target Tokens
+             * @default 128
+             */
+            target_tokens: number;
+            /**
+             * Max Message Tokens
+             * @default 512
+             */
+            max_message_tokens: number;
+            /**
+             * Min Window Fraction
+             * @default 0.5
+             */
+            min_window_fraction: number;
+            /**
+             * Min Messages Per Window
+             * @default 5
+             */
+            min_messages_per_window: number;
+            /**
+             * Min Reference Windows
+             * @default 8
+             */
+            min_reference_windows: number;
+            /**
+             * Side Windows
+             * @default 4
+             */
+            side_windows: number;
+            /**
+             * Clip
+             * @default 5
+             */
+            clip: number;
+            /**
+             * Family Weights
+             * @default [
+             *       [
+             *         "length",
+             *         1
+             *       ],
+             *       [
+             *         "casing",
+             *         1
+             *       ],
+             *       [
+             *         "punctuation",
+             *         1
+             *       ],
+             *       [
+             *         "emoji",
+             *         1
+             *       ],
+             *       [
+             *         "function_word",
+             *         1
+             *       ]
+             *     ]
+             */
+            family_weights: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number
+            ][];
+            /**
+             * Min Valid Windows Per Side
+             * @default 3
+             */
+            min_valid_windows_per_side: number;
+            /**
+             * Min Family Feature Fraction
+             * @default 0.5
+             */
+            min_family_feature_fraction: number;
+            /**
+             * Min Families
+             * @default 3
+             */
+            min_families: number;
+            /**
+             * Near Peak Fraction
+             * @default 0.9
+             */
+            near_peak_fraction: number;
+            /**
+             * Max Gap Days
+             * @default 90
+             */
+            max_gap_days: number;
+            /**
+             * Repeat Min Chars
+             * @default 20
+             */
+            repeat_min_chars: number;
+            /**
+             * Length Bands
+             * @default [
+             *       8,
+             *       24
+             *     ]
+             */
+            length_bands: [
+                number,
+                number
+            ];
+        };
+        /**
+         * StyleChangeConfound
+         * @description A factor other than the writer that can move the statistic, reference vs. scan.
+         */
+        StyleChangeConfound: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "platform" | "length" | "conversations" | "topic" | "register" | "device";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "not_measured";
+            /** Reference Value */
+            reference_value?: string | null;
+            /** Scan Value */
+            scan_value?: string | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * StyleChangeCounts
+         * @description Every message of the account in the source scope, once, by what happened to it.
+         */
+        StyleChangeCounts: {
+            /** N Account Messages */
+            n_account_messages: number;
+            /** N Outside Range */
+            n_outside_range: number;
+            /**
+             * N Excluded
+             * @default []
+             */
+            n_excluded: [
+                "system" | "bot" | "quote" | "forward" | "empty" | "media" | "repeated" | "undated" | "assumed_time",
+                number
+            ][];
+            /** N Reference Used */
+            n_reference_used: number;
+            /** N Scan Used */
+            n_scan_used: number;
+            /** N Reference Dropped Tail */
+            n_reference_dropped_tail: number;
+            /** N Scan Dropped Tail */
+            n_scan_dropped_tail: number;
+            /** N Capped */
+            n_capped: number;
+            /** N Reference Windows */
+            n_reference_windows: number;
+            /** N Reference Windows Usable */
+            n_reference_windows_usable: number;
+            /** N Scan Windows */
+            n_scan_windows: number;
+            /** N Boundaries */
+            n_boundaries: number;
+            /** N Boundaries Eligible */
+            n_boundaries_eligible: number;
+            /**
+             * N Boundaries Ineligible
+             * @default []
+             */
+            n_boundaries_ineligible: [
+                "sparse_window" | "coverage" | "gap",
+                number
+            ][];
+        };
+        /**
+         * StyleChangeLocalization
+         * @description Where the peak sits: the contiguous near-peak region, widened by the calibrated margin.
+         */
+        StyleChangeLocalization: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "localized" | "ambiguous_peaks" | "unresolved_chronology";
+            /** Peak Boundary */
+            peak_boundary: number;
+            /** Region First */
+            region_first: number;
+            /** Region Last */
+            region_last: number;
+            /** Margin Windows */
+            margin_windows?: number | null;
+            /** Range First */
+            range_first: number;
+            /** Range Last */
+            range_last: number;
+            /** Width Windows */
+            width_windows: number;
+            /**
+             * Coverage Claim
+             * @default false
+             * @constant
+             */
+            coverage_claim: false;
+            /**
+             * Peak Before Utc
+             * Format: date-time
+             */
+            peak_before_utc: string;
+            /**
+             * Peak After Utc
+             * Format: date-time
+             */
+            peak_after_utc: string;
+        };
+        /**
+         * StyleChangePayload
+         * @description The style-change feature's payload inside `AnalysisResult` (exploratory).
+         */
+        StyleChangePayload: {
+            /**
+             * Payload Version
+             * @default style-change-v1
+             * @constant
+             */
+            payload_version: "style-change-v1";
+            /**
+             * Exploratory
+             * @default true
+             * @constant
+             */
+            exploratory: true;
+            /**
+             * Claim Enabled
+             * @default false
+             * @constant
+             */
+            claim_enabled: false;
+            /**
+             * Excluded From
+             * @default [
+             *       "comparison_verdict",
+             *       "comparison_report"
+             *     ]
+             */
+            excluded_from: ("comparison_verdict" | "comparison_report")[];
+            selection: components["schemas"]["StyleChangeSelection"];
+            config: components["schemas"]["StyleChangeConfig"];
+            /** Tokenizer */
+            tokenizer: string;
+            /** Feature Registry Version */
+            feature_registry_version: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /**
+             * Order
+             * @default utc_then_source_ordinal
+             * @constant
+             */
+            order: "utc_then_source_ordinal";
+            counts: components["schemas"]["StyleChangeCounts"];
+            /** Length Band */
+            length_band: ("short" | "medium" | "long") | null;
+            /** Windows */
+            windows: components["schemas"]["StyleChangeWindow"][];
+            /** Boundaries */
+            boundaries: components["schemas"]["StyleChangeBoundary"][];
+            /** Scan Value */
+            scan_value: number | null;
+            localization: components["schemas"]["StyleChangeLocalization"] | null;
+            /** Null Run Id */
+            null_run_id?: string | null;
+            /** Null Population */
+            null_population?: string | null;
+            /** Null Score */
+            null_score?: number | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "possible_style_change" | "no_supported_change" | "abstain";
+            /**
+             * Abstentions
+             * @default []
+             */
+            abstentions: ("insufficient_reference" | "insufficient_scan" | "gap_across_candidate" | "unresolved_chronology" | "unsupported_length_band" | "ambiguous_peaks" | "null_not_calibrated" | "source_unavailable")[];
+            /** Confounds */
+            confounds: components["schemas"]["StyleChangeConfound"][];
+            /**
+             * Topic Overlay
+             * @default not_measured
+             * @constant
+             */
+            topic_overlay: "not_measured";
+        };
+        /**
+         * StyleChangeResult
+         * @description `AnalysisResult` with the style-change payload typed (same JSON and `result_id`).
+         */
+        StyleChangeResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["StyleChangePayload"];
+        };
+        /**
+         * StyleChangeSelection
+         * @description The pinned selection: one account, its range and the reference split.
+         */
+        StyleChangeSelection: {
+            /** Account Ref */
+            account_ref: string;
+            /** File Id */
+            file_id: string;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * Reference End Utc
+             * Format: date-time
+             */
+            reference_end_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
+         * StyleChangeWindow
+         * @description One window: its source rows in order and descriptive summaries (no text).
+         */
+        StyleChangeWindow: {
+            /** Index */
+            index: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "reference" | "scan";
+            /** Usable */
+            usable: boolean;
+            /** N Messages */
+            n_messages: number;
+            /** N Tokens */
+            n_tokens: number;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** Row Indices */
+            row_indices: number[];
+            first_ref: components["schemas"]["MessageRef"];
+            last_ref: components["schemas"]["MessageRef"];
+            /** Median Tokens Per Message */
+            median_tokens_per_message: number;
+            /** Family Deviation */
+            family_deviation: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number | null
+            ][];
+            /** N Conversations */
+            n_conversations: number;
+        };
+        /**
          * StyleFeature
          * @description One readable style habit, compared between the two sides. Illustration for the examiner,
          *     not an input to the likelihood ratio.
@@ -7091,6 +7568,76 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_style_change_v1_cases__case_id__style_change_get: {
+        parameters: {
+            query: {
+                /** @description The one account to scan. */
+                account_ref: string;
+                /** @description Reference start, inclusive (UTC offset). */
+                start: string;
+                /** @description End of the reference interval; the scan starts here. */
+                reference_end: string;
+                /** @description Scan end, exclusive (UTC offset). */
+                end: string;
+                /** @description Also use times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

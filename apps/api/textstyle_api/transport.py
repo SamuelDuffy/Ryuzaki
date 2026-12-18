@@ -17,6 +17,8 @@ from textstyle_core.schemas import (
     SnapshotSource,
 )
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
+
+from textstyle_core.schemas.style_change import StyleChangeResult
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 
 # Outline 12.5 job states.
@@ -1367,6 +1369,16 @@ class CaseTimelineResponse(_Out):
     snapshot: CaseSnapshot
     sources: list[EvidenceSourceStatus]
     result: TimelineResult
+
+
+class CaseStyleChangeResponse(_Out):
+    """An exploratory within-account style-change scan (Phase 04) on the case's current
+    snapshot. `result` is a `style_change_scan` AnalysisResult whose payload says
+    `claim_enabled: false`; it never enters a comparison verdict or report."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: StyleChangeResult
 
 
 class TimelineRecordsPage(_Out):
