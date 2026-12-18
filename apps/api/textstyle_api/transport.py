@@ -15,6 +15,7 @@ from textstyle_core.schemas import (
     MessageRef,
     ScoreSemantics,
 )
+from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 
 # Outline 12.5 job states.
@@ -1374,3 +1375,28 @@ class TimelineRecordsPage(_Out):
     records: list[EvidenceEvent]
     n_records: int
     next_cursor: str | None = None
+
+
+class CaseHeatmapResponse(_Out):
+    """Weekday x local-hour counts for one scope (Phase 02, handoff 3). Each cell's
+    `selection` drills into its records through `/timeline/records`."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: HeatmapResult
+
+
+class CaseEventWindowsResponse(_Out):
+    """Counts before and after an examiner-annotated event time (Phase 02, handoff 3)."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: EventWindowsResult
+
+
+class CaseTurnLatencyResponse(_Out):
+    """Within-conversation change-of-speaker latency (Phase 02, handoff 3)."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: TurnLatencyResult

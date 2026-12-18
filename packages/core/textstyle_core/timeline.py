@@ -379,6 +379,15 @@ def select(events: Sequence[EvidenceEvent], selection: TimelineSelection) -> lis
         return [e for e in events if e.timestamp.status == "unknown"]
     lo, hi = selection.start_utc, selection.end_utc
     statuses = ("explicit", "assumed") if selection.include_assumed else ("explicit",)
+    cell = selection.local_cell
+    tz = None if cell is None else zone(cell.timezone)
+
+    def in_cell(t: datetime) -> bool:
+        if cell is None or tz is None:
+            return True
+        local = t.astimezone(tz)
+        return (local.weekday(), local.hour) == (cell.weekday, cell.hour)
+
     return [
         e
         for e in events
@@ -386,4 +395,5 @@ def select(events: Sequence[EvidenceEvent], selection: TimelineSelection) -> lis
         and e.timestamp.utc is not None
         and (lo is None or e.timestamp.utc >= lo)
         and (hi is None or e.timestamp.utc < hi)
+        and in_cell(e.timestamp.utc)
     ]
