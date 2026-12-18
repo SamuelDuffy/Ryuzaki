@@ -2453,6 +2453,156 @@
         }
       }
     },
+    "/v1/cases/{case_id}/style-change": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Exploratory within-account style-change scan (no claim, no message text)",
+        "operationId": "case_style_change_v1_cases__case_id__style_change_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The one account to scan.",
+              "title": "Account Ref"
+            },
+            "description": "The one account to scan."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Reference start, inclusive (UTC offset).",
+              "title": "Start"
+            },
+            "description": "Reference start, inclusive (UTC offset)."
+          },
+          {
+            "name": "reference_end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "End of the reference interval; the scan starts here.",
+              "title": "Reference End"
+            },
+            "description": "End of the reference interval; the scan starts here."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Scan end, exclusive (UTC offset).",
+              "title": "End"
+            },
+            "description": "Scan end, exclusive (UTC offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also use times read as UTC from a zoneless source.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also use times read as UTC from a zoneless source."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStyleChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/timeline": {
       "get": {
         "tags": [
@@ -6154,6 +6304,32 @@
         ],
         "title": "CaseSnapshot",
         "description": "The sources (and any consumed metadata version) a result or page was computed on.\n`snapshot_id` is the digest of every other field, so a relevant source change gives a new\nsnapshot while notes, tags and names leave it unchanged."
+      },
+      "CaseStyleChangeResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/StyleChangeResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseStyleChangeResponse",
+        "description": "An exploratory within-account style-change scan (Phase 04) on the case's current\nsnapshot. `result` is a `style_change_scan` AnalysisResult whose payload says\n`claim_enabled: false`; it never enters a comparison verdict or report."
       },
       "CaseSummary": {
         "properties": {
@@ -12578,6 +12754,1016 @@
         ],
         "title": "SpecSource",
         "description": "One account of one case file, pinned to the file's exact bytes."
+      },
+      "StyleChangeBoundary": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Index"
+          },
+          "statistic": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statistic"
+          },
+          "family_statistics": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "length",
+                    "casing",
+                    "punctuation",
+                    "emoji",
+                    "function_word"
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Family Statistics"
+          },
+          "eligible": {
+            "type": "boolean",
+            "title": "Eligible"
+          },
+          "ineligible_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sparse_window",
+                  "coverage",
+                  "gap"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ineligible Reason"
+          },
+          "tied_timestamp": {
+            "type": "boolean",
+            "title": "Tied Timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "statistic",
+          "family_statistics",
+          "eligible",
+          "tied_timestamp"
+        ],
+        "title": "StyleChangeBoundary",
+        "description": "The boundary before window `index`, with `side_windows` windows on each side."
+      },
+      "StyleChangeConfig": {
+        "properties": {
+          "target_tokens": {
+            "type": "integer",
+            "maximum": 2048.0,
+            "minimum": 16.0,
+            "title": "Target Tokens",
+            "default": 128
+          },
+          "max_message_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Message Tokens",
+            "default": 512
+          },
+          "min_window_fraction": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Window Fraction",
+            "default": 0.5
+          },
+          "min_messages_per_window": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Messages Per Window",
+            "default": 5
+          },
+          "min_reference_windows": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Min Reference Windows",
+            "default": 8
+          },
+          "side_windows": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Side Windows",
+            "default": 4
+          },
+          "clip": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Clip",
+            "default": 5.0
+          },
+          "family_weights": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "length",
+                    "casing",
+                    "punctuation",
+                    "emoji",
+                    "function_word"
+                  ]
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Family Weights",
+            "default": [
+              [
+                "length",
+                1.0
+              ],
+              [
+                "casing",
+                1.0
+              ],
+              [
+                "punctuation",
+                1.0
+              ],
+              [
+                "emoji",
+                1.0
+              ],
+              [
+                "function_word",
+                1.0
+              ]
+            ]
+          },
+          "min_valid_windows_per_side": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Valid Windows Per Side",
+            "default": 3
+          },
+          "min_family_feature_fraction": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Min Family Feature Fraction",
+            "default": 0.5
+          },
+          "min_families": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Min Families",
+            "default": 3
+          },
+          "near_peak_fraction": {
+            "type": "number",
+            "maximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Near Peak Fraction",
+            "default": 0.9
+          },
+          "max_gap_days": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Max Gap Days",
+            "default": 90.0
+          },
+          "repeat_min_chars": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Repeat Min Chars",
+            "default": 20
+          },
+          "length_bands": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Length Bands",
+            "default": [
+              8.0,
+              24.0
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StyleChangeConfig",
+        "description": "Frozen scan parameters (pinned in the result's config digest). The defaults are the\nroadmap's starting values; family weights and coverage minimums are set a priori (equal\nweights), not fitted, until a development cohort freezes them."
+      },
+      "StyleChangeConfound": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "platform",
+              "length",
+              "conversations",
+              "topic",
+              "register",
+              "device"
+            ],
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "not_measured"
+            ],
+            "title": "Status"
+          },
+          "reference_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Value"
+          },
+          "scan_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Value"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "StyleChangeConfound",
+        "description": "A factor other than the writer that can move the statistic, reference vs. scan."
+      },
+      "StyleChangeCounts": {
+        "properties": {
+          "n_account_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Account Messages"
+          },
+          "n_outside_range": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Outside Range"
+          },
+          "n_excluded": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "system",
+                    "bot",
+                    "quote",
+                    "forward",
+                    "empty",
+                    "media",
+                    "repeated",
+                    "undated",
+                    "assumed_time"
+                  ]
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "N Excluded",
+            "default": []
+          },
+          "n_reference_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Reference Used"
+          },
+          "n_scan_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Scan Used"
+          },
+          "n_reference_dropped_tail": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Reference Dropped Tail"
+          },
+          "n_scan_dropped_tail": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Scan Dropped Tail"
+          },
+          "n_capped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Capped"
+          },
+          "n_reference_windows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Reference Windows"
+          },
+          "n_reference_windows_usable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Reference Windows Usable"
+          },
+          "n_scan_windows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Scan Windows"
+          },
+          "n_boundaries": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Boundaries"
+          },
+          "n_boundaries_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Boundaries Eligible"
+          },
+          "n_boundaries_ineligible": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "sparse_window",
+                    "coverage",
+                    "gap"
+                  ]
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "N Boundaries Ineligible",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_account_messages",
+          "n_outside_range",
+          "n_reference_used",
+          "n_scan_used",
+          "n_reference_dropped_tail",
+          "n_scan_dropped_tail",
+          "n_capped",
+          "n_reference_windows",
+          "n_reference_windows_usable",
+          "n_scan_windows",
+          "n_boundaries",
+          "n_boundaries_eligible"
+        ],
+        "title": "StyleChangeCounts",
+        "description": "Every message of the account in the source scope, once, by what happened to it."
+      },
+      "StyleChangeLocalization": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "localized",
+              "ambiguous_peaks",
+              "unresolved_chronology"
+            ],
+            "title": "Status"
+          },
+          "peak_boundary": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Peak Boundary"
+          },
+          "region_first": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Region First"
+          },
+          "region_last": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Region Last"
+          },
+          "margin_windows": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Windows"
+          },
+          "range_first": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Range First"
+          },
+          "range_last": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Range Last"
+          },
+          "width_windows": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Width Windows"
+          },
+          "coverage_claim": {
+            "type": "boolean",
+            "const": false,
+            "title": "Coverage Claim",
+            "default": false
+          },
+          "peak_before_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Peak Before Utc"
+          },
+          "peak_after_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Peak After Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "peak_boundary",
+          "region_first",
+          "region_last",
+          "range_first",
+          "range_last",
+          "width_windows",
+          "peak_before_utc",
+          "peak_after_utc"
+        ],
+        "title": "StyleChangeLocalization",
+        "description": "Where the peak sits: the contiguous near-peak region, widened by the calibrated margin."
+      },
+      "StyleChangePayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "style-change-v1",
+            "title": "Payload Version",
+            "default": "style-change-v1"
+          },
+          "exploratory": {
+            "type": "boolean",
+            "const": true,
+            "title": "Exploratory",
+            "default": true
+          },
+          "claim_enabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Claim Enabled",
+            "default": false
+          },
+          "excluded_from": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "comparison_verdict",
+                "comparison_report"
+              ]
+            },
+            "type": "array",
+            "title": "Excluded From",
+            "default": [
+              "comparison_verdict",
+              "comparison_report"
+            ]
+          },
+          "selection": {
+            "$ref": "#/components/schemas/StyleChangeSelection"
+          },
+          "config": {
+            "$ref": "#/components/schemas/StyleChangeConfig"
+          },
+          "tokenizer": {
+            "type": "string",
+            "title": "Tokenizer"
+          },
+          "feature_registry_version": {
+            "type": "string",
+            "title": "Feature Registry Version"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "order": {
+            "type": "string",
+            "const": "utc_then_source_ordinal",
+            "title": "Order",
+            "default": "utc_then_source_ordinal"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StyleChangeCounts"
+          },
+          "length_band": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "short",
+                  "medium",
+                  "long"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Band"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/StyleChangeWindow"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Windows"
+          },
+          "boundaries": {
+            "items": {
+              "$ref": "#/components/schemas/StyleChangeBoundary"
+            },
+            "type": "array",
+            "title": "Boundaries"
+          },
+          "scan_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Value"
+          },
+          "localization": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleChangeLocalization"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "null_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Null Run Id"
+          },
+          "null_population": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Null Population"
+          },
+          "null_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Null Score"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "possible_style_change",
+              "no_supported_change",
+              "abstain"
+            ],
+            "title": "Outcome"
+          },
+          "abstentions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "insufficient_reference",
+                "insufficient_scan",
+                "gap_across_candidate",
+                "unresolved_chronology",
+                "unsupported_length_band",
+                "ambiguous_peaks",
+                "null_not_calibrated",
+                "source_unavailable"
+              ]
+            },
+            "type": "array",
+            "title": "Abstentions",
+            "default": []
+          },
+          "confounds": {
+            "items": {
+              "$ref": "#/components/schemas/StyleChangeConfound"
+            },
+            "type": "array",
+            "title": "Confounds"
+          },
+          "topic_overlay": {
+            "type": "string",
+            "const": "not_measured",
+            "title": "Topic Overlay",
+            "default": "not_measured"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "selection",
+          "config",
+          "tokenizer",
+          "feature_registry_version",
+          "file_sha256",
+          "parse_revision",
+          "counts",
+          "length_band",
+          "windows",
+          "boundaries",
+          "scan_value",
+          "localization",
+          "outcome",
+          "confounds"
+        ],
+        "title": "StyleChangePayload",
+        "description": "The style-change feature's payload inside `AnalysisResult` (exploratory)."
+      },
+      "StyleChangeResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/StyleChangePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "StyleChangeResult",
+        "description": "`AnalysisResult` with the style-change payload typed (same JSON and `result_id`)."
+      },
+      "StyleChangeSelection": {
+        "properties": {
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "reference_end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reference End Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account_ref",
+          "file_id",
+          "start_utc",
+          "reference_end_utc",
+          "end_utc"
+        ],
+        "title": "StyleChangeSelection",
+        "description": "The pinned selection: one account, its range and the reference split."
+      },
+      "StyleChangeWindow": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "scan"
+            ],
+            "title": "Role"
+          },
+          "usable": {
+            "type": "boolean",
+            "title": "Usable"
+          },
+          "n_messages": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Messages"
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Tokens"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "row_indices": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Row Indices"
+          },
+          "first_ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "last_ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "median_tokens_per_message": {
+            "type": "number",
+            "title": "Median Tokens Per Message"
+          },
+          "family_deviation": {
+            "items": {
+              "prefixItems": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "length",
+                    "casing",
+                    "punctuation",
+                    "emoji",
+                    "function_word"
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "type": "array",
+              "maxItems": 2,
+              "minItems": 2
+            },
+            "type": "array",
+            "title": "Family Deviation"
+          },
+          "n_conversations": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Conversations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "role",
+          "usable",
+          "n_messages",
+          "n_tokens",
+          "start_utc",
+          "end_utc",
+          "row_indices",
+          "first_ref",
+          "last_ref",
+          "median_tokens_per_message",
+          "family_deviation",
+          "n_conversations"
+        ],
+        "title": "StyleChangeWindow",
+        "description": "One window: its source rows in order and descriptive summaries (no text)."
       },
       "StyleFeature": {
         "properties": {
