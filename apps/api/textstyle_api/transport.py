@@ -15,6 +15,16 @@ from textstyle_core.schemas import (
     MessageRef,
     ScoreSemantics,
 )
+from textstyle_core.schemas.relationships import (
+    CommunicationAccount,
+    CommunicationAccountSummary,
+    CommunicationEdge,
+    CommunicationRecord,
+    CommunicationsResult,
+    CoPostConversation,
+    EdgeSort,
+    EdgeType,
+)
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 
 # Outline 12.5 job states.
@@ -1373,4 +1383,59 @@ class TimelineRecordsPage(_Out):
     sources: list[EvidenceSourceStatus]
     records: list[EvidenceEvent]
     n_records: int
+    next_cursor: str | None = None
+
+
+class CaseCommunicationsResponse(_Out):
+    """The one-hop communications view of one focus account (Phase 05). `result` is a
+    `communication_edges` AnalysisResult: counts, edge availability and the capped graph; the
+    complete edge table and each edge's records are separate paged routes in the same
+    snapshot. Metadata only, never message text."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: CommunicationsResult
+
+
+class CommunicationEdgesPage(_Out):
+    """One page of the complete edge table for a focus account, in the requested order.
+    `n_edges` is every edge matching the query (before paging)."""
+
+    snapshot_id: str
+    scope: EvidenceScope
+    focus: CommunicationAccount
+    edge_types_requested: list[EdgeType]
+    sort: EdgeSort
+    sources: list[EvidenceSourceStatus]
+    edges: list[CommunicationEdge]
+    n_edges: int
+    next_cursor: str | None = None
+
+
+class CommunicationEdgeRecordsPage(_Out):
+    """One page of the records behind one edge (metadata only, no text). `n_records` equals
+    the edge's `n_records` in the same snapshot and scope. `conversations` lists the shared
+    group conversations of a co-posting edge (at most 200; `n_conversations` is the total)."""
+
+    snapshot_id: str
+    scope: EvidenceScope
+    focus: CommunicationAccount
+    edge: CommunicationEdge
+    sources: list[EvidenceSourceStatus]
+    records: list[CommunicationRecord]
+    n_records: int
+    conversations: list[CoPostConversation] = []
+    n_conversations: int = 0
+    next_cursor: str | None = None
+
+
+class CommunicationAccountsPage(_Out):
+    """One page of the scoped accounts a communications view can focus on, ordered by exhibit
+    number, label and ref. The same label in two exhibits is two accounts."""
+
+    snapshot_id: str
+    scope: EvidenceScope
+    sources: list[EvidenceSourceStatus]
+    accounts: list[CommunicationAccountSummary]
+    n_accounts: int
     next_cursor: str | None = None

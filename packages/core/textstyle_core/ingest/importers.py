@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from textstyle_core.normalize import style_view
+from textstyle_core.schemas.relationships import ConversationKind
 
 from .parsers import (
     ParseConfig,
@@ -180,6 +181,18 @@ def import_slack(root: Path, *, source_id: str, config: ParseConfig | None = Non
     return ParseResult(source_id, "json_chat", tuple(msgs), skipped, bad_ts)
 
 
+# DiscordChatExporter `channel.type` values that state the conversation kind. Announcement
+# (news) channels, categories and unknown values state none: no edge is derived from them.
+_DISCORD_KINDS: dict[str, ConversationKind] = {
+    "DirectTextChat": "direct",
+    "DirectGroupTextChat": "group",
+    "GuildTextChat": "group",
+    "GuildVoiceChat": "group",
+    "GuildPublicThread": "group",
+    "GuildPrivateThread": "group",
+}
+
+
 def import_discord(data: str, *, source_id: str, config: ParseConfig | None = None) -> ParseResult:
     cfg = config or ParseConfig()
     payload = _json(data)
@@ -187,6 +200,7 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
         raise ParseError("expected a DiscordChatExporter object with a 'messages' array")
     chan = payload.get("channel") if isinstance(payload.get("channel"), dict) else {}
     conv = str((chan or {}).get("id") or source_id)
+    kind = _DISCORD_KINDS.get(str((chan or {}).get("type")))
     msgs: list[RawMessage] = []
     skipped = bad_ts = 0
     for i, it in enumerate(payload["messages"]):
@@ -211,6 +225,7 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
                 source_message_id=str(it["id"]) if it.get("id") is not None else None,
                 reply_to=str(ref["messageId"]) if (ref or {}).get("messageId") else None,
                 time_basis=basis,
+                conversation_kind=kind,
             )
         )
     _check_count(len(msgs), cfg)
@@ -229,12 +244,23 @@ def _telegram_text(value: object) -> str:
     return ""
 
 
+# Telegram Desktop export top-level `type` values that state the conversation kind. Channels
+# (broadcast), saved messages and bot chats state none.
+_TELEGRAM_KINDS: dict[str, ConversationKind] = {
+    "personal_chat": "direct",
+    "private_group": "group",
+    "private_supergroup": "group",
+    "public_supergroup": "group",
+}
+
+
 def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = None) -> ParseResult:
     cfg = config or ParseConfig()
     payload = _json(data)
     if not isinstance(payload, dict) or not isinstance(payload.get("messages"), list):
         raise ParseError("expected a Telegram export object with a 'messages' array")
     conv = str(payload.get("id") or source_id)
+    kind = _TELEGRAM_KINDS.get(str(payload.get("type")))
     msgs: list[RawMessage] = []
     skipped = bad_ts = 0
     for it in payload["messages"]:
@@ -257,6 +283,7 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
                 source_message_id=str(it["id"]) if it.get("id") is not None else None,
                 reply_to=str(it["reply_to_message_id"]) if it.get("reply_to_message_id") else None,
                 time_basis=basis,
+                conversation_kind=kind,
             )
         )
     _check_count(len(msgs), cfg)

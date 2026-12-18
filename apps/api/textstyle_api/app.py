@@ -43,6 +43,10 @@ from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
 
+# isort: split
+# Last, so the earlier routes keep their registration (and OpenAPI) order.
+from .communications import case_communications as _comms  # noqa: F401  (on cases_router)
+
 log = logging.getLogger("textstyle_api.access")
 
 

@@ -27,6 +27,7 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from textstyle_core.normalize import style_view
+from textstyle_core.schemas.relationships import ConversationKind
 
 ChatFormat = Literal["txt_chat", "txt_single", "json_chat"]
 TimeBasis = Literal["offset", "epoch", "zoneless", "unreadable"]
@@ -66,6 +67,11 @@ class RawMessage:
     """How `timestamp_utc` was read (see TimeBasis). None: the source had no time value.
     Descriptive metadata only: it never changes `timestamp_utc`, so it is left out of
     equality."""
+    conversation_kind: ConversationKind | None = field(default=None, compare=False)
+    """The conversation kind the export states explicitly (`direct`: a two-party direct
+    conversation, `group`: a multi-party one). None: the export states none the importer
+    recognises. Descriptive metadata for relationship edges; left out of equality, and it never
+    changes a parsed value (no parser version bump)."""
 
 
 @dataclass(frozen=True)
