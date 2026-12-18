@@ -661,3 +661,60 @@ test("G4 bench: a save still pending when the examiner opens another spec does n
   const runs = sent.filter((s) => s.path.endsWith("/comparisons")).map((s) => s.path);
   expect(runs).toEqual([`/v1/cases/${CASE_ID}/specs/${SPEC_C}/comparisons`]);
 });
+
+// ---- Review round 3 (G4) ----
+test("G4 bench: an upload still pending when the case changes does not land in the new case's pool", async ({ page }) => {
+  const CASE_2 = "fedcba9876543210fedcba9876543210";
+  await mockApi(page, []);
+  const e3 = { file_id: "E3", filename: "case-two-e3.txt", added_at: "2026-12-01T00:00:00Z", tags: [], preview: casePreview("txt", [["Other C", 30]]) };
+  const case2 = { ...SPEC_CASE, case_id: CASE_2, name: "Synthetic two", n_files: 3, files: [...SPEC_CASE.files, e3] };
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  const uploads: string[] = [];
+  await page.route(/\/v1\/cases\/[0-9a-f]{32}(\/.*)?$/, async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const id = path.split("/")[3] ?? "";
+    if (path.endsWith("/content")) return route.fulfill({ status: 200, contentType: "application/octet-stream", body: "synthetic" });
+    if (path === `/v1/cases/${id}/files` && route.request().method() === "POST") {
+      uploads.push(id);
+      await held; // the upload into the first case answers only after the examiner has moved on
+      return route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify(e3) });
+    }
+    if (path === `/v1/cases/${id}`)
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(id === CASE_ID ? SPEC_CASE : case2) });
+    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
+  });
+  const pool = page.getByRole("region", { name: "Evidence pool" });
+
+  await page.goto(`/?case=${CASE_ID}`);
+  await expect(page.getByText("Synthetic inquiry")).toBeVisible();
+  await page.locator('input[type="file"]').setInputFiles({ name: "texts-bob25.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(pool.getByText("texts-bob25.txt")).toBeVisible();
+  await expect.poll(() => uploads).toEqual([CASE_ID]);
+
+  await pushUrl(page, `/?case=${CASE_2}`);
+  await expect(page.getByText("Synthetic two")).toBeVisible();
+  await expect(pool.getByText("case-two-e3.txt")).toBeVisible();
+  const upload = page.waitForResponse((r) => new URL(r.url()).pathname === `/v1/cases/${CASE_ID}/files`);
+  release();
+  // The first case's upload (also E3) finishes: the second case's E3 stays its own.
+  await upload;
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+  await expect(pool.getByText("case-two-e3.txt")).toBeVisible();
+  await expect(pool.getByText("texts-bob25.txt")).toHaveCount(0);
+  expect(uploads).toEqual([CASE_ID]);
+});
+
+test("G4 bench: a finite likelihood ratio beyond float range is never shown as infinite", async ({ page }) => {
+  for (const [lr, side] of [[400, "for the same writer"], [-400, "for different writers"]] as const) {
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await mockApi(page, [], "SUPPORTS", { log10_likelihood_ratio: lr });
+    await page.goto("/");
+    await pickPair(page);
+    await page.getByRole("button", { name: "Compare", exact: true }).click();
+    const scale = page.getByRole("img", { name: /^Likelihood ratio about/ });
+    await expect(scale).toHaveAttribute("aria-label", `Likelihood ratio about 1.0 × 10^400 to 1 ${side}`);
+    await expect(scale).toContainText("1.0 × 10^400×");
+    await expect(page.getByText(/Infinity/)).toHaveCount(0);
+  }
+});

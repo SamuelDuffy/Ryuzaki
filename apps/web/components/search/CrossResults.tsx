@@ -8,6 +8,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { CrossCompareResponse, CrossPair } from "@/lib/api/types";
+import { times } from "@/lib/reportFormat";
 import { enfsiSentence, strengthOf, type Strength } from "@/lib/semantics";
 import x from "./crossCompare.module.css";
 
@@ -67,8 +68,7 @@ export function lrLine(st: LrState): string {
 
 /** A log10 likelihood ratio as "N : 1" plus the proposition it favours. */
 function ratio(st: Exclude<LrState, { kind: "unavailable" }>) {
-  const r = 10 ** Math.abs(st.log10);
-  const n = r >= 100 ? Math.round(r).toLocaleString("en-GB") : r.toFixed(1);
+  const n = times(st.log10); // overflow-safe: a finite LR is never written as infinite
   const side = { neutral: "too close to 1 to favour either", same: "for the same writer", different: "for a different writer" }[st.kind];
   return (
     <>

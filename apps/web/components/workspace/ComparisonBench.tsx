@@ -45,8 +45,12 @@ function useCasePool(
   const [loaded, setLoaded] = useState<string | null>(caseId ? null : "");
   const next = useRef(1);
   const loads = useRef(0);
+  // The pool's generation: bumped whenever the case changes, so work started on an earlier pool
+  // (an upload still in flight) can tell it no longer applies.
+  const gen = useRef(0);
   const first = useRef(true);
   useEffect(() => {
+    gen.current++;
     if (!first.current) {
       pick.setPool([]);
       pick.setQuestioned(null);
@@ -85,7 +89,7 @@ function useCasePool(
     return () => ac.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the preset applies once, on open
   }, [caseId]);
-  return { caseName, next, loaded };
+  return { caseName, next, loaded, gen };
 }
 
 /** Wait (up to 90 s) for a comparison's report. */
@@ -254,7 +258,7 @@ export function ComparisonBench({
   const [result, setResult] = useState<Result | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [status, setStatus] = useState("");
-  const { caseName, next, loaded } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
+  const { caseName, next, loaded, gen } = useCasePool(caseId, preset, { setPool, setQuestioned, setKnown });
   // Earlier comparisons belong to the case they ran in.
   useEffect(() => setRuns([]), [caseId]);
   const pickSides = useCallback(([q, ...k]: AccountRef[]) => {
@@ -290,7 +294,10 @@ export function ComparisonBench({
     reader.open(reqs, Math.max(0, reqs.findIndex((q) => q.fileId === focus.fileId && q.speaker === focus.speaker)));
   };
 
-  const addFiles = async (files: File[]) => {
+  // Uploads belong to the pool they were added to: once the case changes, their completions are
+  // dropped (the same exhibit ID in another case is other evidence) and the rest are not sent.
+  const addFiles = async (files: File[], g = gen.current) => {
+    if (g !== gen.current) return;
     const added = files.map((file): PoolFile => ({ id: `E${next.current++}`, file, state: "reading" }));
     setPool((p) => [...p, ...added]);
     for (const { id, file } of added) {
@@ -301,13 +308,15 @@ export function ComparisonBench({
       } catch {
         read = { id, file, state: "error", error: UNREADABLE };
       }
+      if (g !== gen.current) return;
       setPool((p) => p.map((x) => (x.id === id ? read : x)));
     }
   };
 
   const loadDemo = async () => {
+    const g = gen.current;
     const files = await Promise.all(DEMO.map(async (n) => new File([await (await fetch(`/bench-demo/${n}`)).blob()], n)));
-    await addFiles(files);
+    await addFiles(files, g);
   };
 
   const withFile = (ref: AccountRef) => {
