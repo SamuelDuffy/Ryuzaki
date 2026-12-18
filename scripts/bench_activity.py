@@ -5,13 +5,15 @@ from __future__ import annotations
 
 import random
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from textstyle_core.activity import event_windows, heatmap, turn_latency
 from textstyle_core.schemas import EvidenceEvent
 
 
-def ev(i, t, acct, conv):
+def ev(i: int, t: datetime, acct: str, conv: str) -> EvidenceEvent:
     return EvidenceEvent.model_validate(
         {
             "ref": {
@@ -51,7 +53,7 @@ evs = [
     )
     for i in range(100_000)
 ]
-for name, f in [
+cases: list[tuple[str, Callable[[], Any]]] = [
     (
         "heatmap 3y NY",
         lambda: heatmap(evs, timezone="America/New_York", include_assumed=False, source_ids=["E1"]),
@@ -68,8 +70,9 @@ for name, f in [
         ),
     ),
     ("latency", lambda: turn_latency(evs, include_assumed=False)),
-]:
-    ts = []
+]
+for name, f in cases:
+    ts: list[float] = []
     for _ in range(3):
         a = time.perf_counter()
         f()
