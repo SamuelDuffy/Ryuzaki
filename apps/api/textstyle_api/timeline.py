@@ -27,6 +27,7 @@ from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.ingest.projection import PROJECTION_REVISION, coverage_counts
 from textstyle_core.schemas import CaseSnapshot, EvidenceEvent, EvidenceScope
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
+from textstyle_core.schemas.relationships import ConversationKind
 from textstyle_core.schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
     TIMELINE_FEATURE,
@@ -83,6 +84,9 @@ PROJECTION_CACHE_MAX_EVENTS = 300_000
 """Most metadata events kept in memory across exhibits (least recently used dropped first)."""
 
 _CacheKey = tuple[str, str, str, str]
+_Kinds = tuple[tuple[str, ConversationKind], ...]
+_Cached = tuple[tuple[EvidenceEvent, ...], int, _Kinds]
+"""Events, unparsed source rows and the stated conversation kinds of one exhibit revision."""
 
 
 class _ProjectionCache:
@@ -93,23 +97,29 @@ class _ProjectionCache:
 
     def __init__(self, max_events: int) -> None:
         self.max_events = max_events
-        self._items: OrderedDict[_CacheKey, tuple[tuple[EvidenceEvent, ...], int]] = OrderedDict()
+        self._items: OrderedDict[_CacheKey, _Cached] = OrderedDict()
         self._size = 0
         self._lock = threading.Lock()
 
-    def get(self, key: _CacheKey) -> tuple[tuple[EvidenceEvent, ...], int] | None:
+    def get(self, key: _CacheKey) -> _Cached | None:
         with self._lock:
             hit = self._items.get(key)
             if hit is not None:
                 self._items.move_to_end(key)
             return hit
 
-    def put(self, key: _CacheKey, events: tuple[EvidenceEvent, ...], n_unparsed: int) -> None:
+    def put(
+        self,
+        key: _CacheKey,
+        events: tuple[EvidenceEvent, ...],
+        n_unparsed: int,
+        kinds: _Kinds = (),
+    ) -> None:
         if len(events) > self.max_events:
             return
         with self._lock:
             self._drop(key)
-            self._items[key] = (events, n_unparsed)
+            self._items[key] = (events, n_unparsed, kinds)
             self._size += len(events)
             while self._size > self.max_events:
                 self._drop(next(iter(self._items)))
@@ -146,9 +156,13 @@ def _cached_load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any
     if hit is None:
         loaded = _load(svc, store, case_id, f)
         if loaded.problem is None:
-            cache.put(key, loaded.events, loaded.n_unparsed)
+            cache.put(key, loaded.events, loaded.n_unparsed, loaded.conversation_kinds)
         return _Loaded(
-            loaded.source, loaded.problem, events=loaded.events, n_unparsed=loaded.n_unparsed
+            loaded.source,
+            loaded.problem,
+            events=loaded.events,
+            n_unparsed=loaded.n_unparsed,
+            conversation_kinds=loaded.conversation_kinds,
         )
     try:
         data = store.file_bytes(case_id, src.file_id)
@@ -158,7 +172,7 @@ def _cached_load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any
     if data is None or sha256_hex(data) != src.file_sha256:
         cache.discard(key)
         return _Loaded(src, "source_missing" if data is None else "source_changed")
-    return _Loaded(src, None, events=hit[0], n_unparsed=hit[1])
+    return _Loaded(src, None, events=hit[0], n_unparsed=hit[1], conversation_kinds=hit[2])
 
 
 def _in_scope(available: Sequence[_Loaded], scope: EvidenceScope) -> list[EvidenceEvent]:

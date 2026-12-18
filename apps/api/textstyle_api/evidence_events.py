@@ -48,6 +48,7 @@ from textstyle_core.schemas.evidence import (
     SCOPE_FILES_MAX,
     exhibit_number,
 )
+from textstyle_core.schemas.relationships import ConversationKind
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _get, cases_router
@@ -110,6 +111,24 @@ class _Loaded:
     events: tuple[EvidenceEvent, ...] = ()
     n_unparsed: int = 0
     """Source rows the importer could not read or skipped (`ParseResult.n_unparsed_lines`)."""
+    conversation_kinds: tuple[tuple[str, ConversationKind], ...] = ()
+    """(native conversation id, kind) the export states explicitly, sorted (Phase 05)."""
+
+
+def conversation_kinds(parsed: ParseResult) -> tuple[tuple[str, ConversationKind], ...]:
+    """The kind each conversation's export states; a conversation whose messages disagree (or
+    state none) has no kind."""
+    seen: dict[str, set[ConversationKind | None]] = {}
+    for m in parsed.messages:
+        if m.conversation_id is not None:
+            seen.setdefault(m.conversation_id, set()).add(m.conversation_kind)
+    return tuple(
+        sorted(
+            (conv, kind)
+            for conv, kinds in seen.items()
+            if len(kinds) == 1 and (kind := next(iter(kinds))) is not None
+        )
+    )
 
 
 def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _Loaded:
@@ -143,7 +162,9 @@ def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _
         )
     except ValidationError:  # metadata the importer accepts but the event contract refuses
         return _Loaded(src, "source_unreadable")
-    return _Loaded(src, None, data, parsed, events, parsed.n_unparsed_lines)
+    return _Loaded(
+        src, None, data, parsed, events, parsed.n_unparsed_lines, conversation_kinds(parsed)
+    )
 
 
 def _status(loaded: _Loaded) -> EvidenceSourceStatus:

@@ -3796,6 +3796,839 @@
         }
       }
     },
+    "/v1/cases/{case_id}/communications": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Observed direct, reply and group co-posting edges of one account (no text)",
+        "operationId": "case_communications_v1_cases__case_id__communications_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The focus account's ref (exhibit-scoped).",
+              "title": "Focus"
+            },
+            "description": "The focus account's ref (exhibit-scoped)."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "edge_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "direct",
+                      "reply",
+                      "co_post"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Edge types to include (repeat); omit for direct and reply.",
+              "title": "Edge Type"
+            },
+            "description": "Edge types to include (repeat); omit for direct and reply."
+          },
+          {
+            "name": "graph_limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 50,
+              "title": "Graph Limit"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseCommunicationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/communications/edges": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The complete, paged edge table of one account's communications view (no text)",
+        "operationId": "case_communication_edges_v1_cases__case_id__communications_edges_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The focus account's ref (exhibit-scoped).",
+              "title": "Focus"
+            },
+            "description": "The focus account's ref (exhibit-scoped)."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the communications view being read (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the communications view being read (409 if it changed)."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "edge_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "direct",
+                      "reply",
+                      "co_post"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Edge types to include (repeat); omit for direct and reply.",
+              "title": "Edge Type"
+            },
+            "description": "Edge types to include (repeat); omit for direct and reply."
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "evidence",
+                "count",
+                "recent"
+              ],
+              "type": "string",
+              "default": "evidence",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive label substring.",
+              "title": "Q"
+            },
+            "description": "Case-insensitive label substring."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationEdgesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/communications/edges/{edge_id}/records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The records behind one communications edge, as metadata pages (never text)",
+        "operationId": "case_communication_edge_records_v1_cases__case_id__communications_edges__edge_id__records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "edge_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Edge Id"
+            }
+          },
+          {
+            "name": "focus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The focus account's ref (exhibit-scoped).",
+              "title": "Focus"
+            },
+            "description": "The focus account's ref (exhibit-scoped)."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the communications view being read (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the communications view being read (409 if it changed)."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationEdgeRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/communications/accounts": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The scoped accounts a communications view can focus on (exhibit-scoped, no text)",
+        "operationId": "case_communication_accounts_v1_cases__case_id__communications_accounts_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the communications view being read (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the communications view being read (409 if it changed)."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive label substring.",
+              "title": "Q"
+            },
+            "description": "Case-insensitive label substring."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationAccountsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -6146,6 +6979,32 @@
         "type": "object",
         "title": "CaseChoices"
       },
+      "CaseCommunicationsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CommunicationsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseCommunicationsResponse",
+        "description": "The one-hop communications view of one focus account (Phase 05). `result` is a\n`communication_edges` AnalysisResult: counts, edge availability and the capped graph; the\ncomplete edge table and each edge's records are separate paged routes in the same\nsnapshot. Metadata only, never message text."
+      },
       "CaseComparison": {
         "properties": {
           "job_id": {
@@ -7627,6 +8486,699 @@
         "title": "CaseValidation",
         "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
       },
+      "CoPostConversation": {
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationRef"
+          },
+          "n_focus_posts": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Focus Posts"
+          },
+          "n_neighbor_posts": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Neighbor Posts"
+          },
+          "first_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Utc"
+          },
+          "last_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conversation",
+          "n_focus_posts",
+          "n_neighbor_posts",
+          "first_utc",
+          "last_utc"
+        ],
+        "title": "CoPostConversation",
+        "description": "One group conversation shared by the focus and a neighbour under the active filters."
+      },
+      "CommunicationAccount": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Label"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account",
+          "label",
+          "file_id",
+          "importer"
+        ],
+        "title": "CommunicationAccount",
+        "description": "An exhibit-scoped account with its display label (case data, never logged)."
+      },
+      "CommunicationAccountSummary": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account",
+          "n_records"
+        ],
+        "title": "CommunicationAccountSummary",
+        "description": "One account for the focus picker: exhibit-scoped, with its records under the scope.\nAccounts with the same label in different exhibits are separate rows."
+      },
+      "CommunicationAccountsPage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationAccountSummary"
+            },
+            "type": "array",
+            "title": "Accounts"
+          },
+          "n_accounts": {
+            "type": "integer",
+            "title": "N Accounts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "scope",
+          "sources",
+          "accounts",
+          "n_accounts"
+        ],
+        "title": "CommunicationAccountsPage",
+        "description": "One page of the scoped accounts a communications view can focus on, ordered by exhibit\nnumber, label and ref. The same label in two exhibits is two accounts."
+      },
+      "CommunicationEdge": {
+        "properties": {
+          "edge_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Edge Id"
+          },
+          "edge_type": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "reply",
+              "co_post"
+            ],
+            "title": "Edge Type"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "outgoing",
+              "incoming",
+              "undirected"
+            ],
+            "title": "Direction"
+          },
+          "neighbor": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Count"
+          },
+          "count_unit": {
+            "type": "string",
+            "enum": [
+              "message",
+              "reply_event",
+              "shared_conversation"
+            ],
+            "title": "Count Unit"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Records"
+          },
+          "n_focus_posts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Focus Posts"
+          },
+          "n_neighbor_posts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Neighbor Posts"
+          },
+          "n_parents_outside_scope": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Parents Outside Scope",
+            "default": 0
+          },
+          "first_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Utc"
+          },
+          "last_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Utc"
+          },
+          "n_time_assumed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Assumed"
+          },
+          "n_time_unknown": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "edge_id",
+          "edge_type",
+          "direction",
+          "neighbor",
+          "count",
+          "count_unit",
+          "n_records",
+          "first_utc",
+          "last_utc",
+          "n_time_assumed",
+          "n_time_unknown"
+        ],
+        "title": "CommunicationEdge",
+        "description": "One edge of the ego view with its counts. `edge_id` is the digest of the edge type and\nits scoped endpoints (direction preserved; a co-posting pair is unordered), so it is the\nsame from either end and stable across filter changes."
+      },
+      "CommunicationEdgeRecordsPage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "edge": {
+            "$ref": "#/components/schemas/CommunicationEdge"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/CoPostConversation"
+            },
+            "type": "array",
+            "title": "Conversations",
+            "default": []
+          },
+          "n_conversations": {
+            "type": "integer",
+            "title": "N Conversations",
+            "default": 0
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "scope",
+          "focus",
+          "edge",
+          "sources",
+          "records",
+          "n_records"
+        ],
+        "title": "CommunicationEdgeRecordsPage",
+        "description": "One page of the records behind one edge (metadata only, no text). `n_records` equals\nthe edge's `n_records` in the same snapshot and scope. `conversations` lists the shared\ngroup conversations of a co-posting edge (at most 200; `n_conversations` is the total)."
+      },
+      "CommunicationEdgesPage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "edge_types_requested": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "reply",
+                "co_post"
+              ]
+            },
+            "type": "array",
+            "title": "Edge Types Requested"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "evidence",
+              "count",
+              "recent"
+            ],
+            "title": "Sort"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          },
+          "n_edges": {
+            "type": "integer",
+            "title": "N Edges"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "scope",
+          "focus",
+          "edge_types_requested",
+          "sort",
+          "sources",
+          "edges",
+          "n_edges"
+        ],
+        "title": "CommunicationEdgesPage",
+        "description": "One page of the complete edge table for a focus account, in the requested order.\n`n_edges` is every edge matching the query (before paging)."
+      },
+      "CommunicationRecord": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "received",
+              "reply_child",
+              "reply_parent",
+              "focus_post",
+              "neighbor_post"
+            ],
+            "title": "Role"
+          },
+          "event": {
+            "$ref": "#/components/schemas/EvidenceEvent"
+          },
+          "outside_scope": {
+            "type": "boolean",
+            "title": "Outside Scope",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "event"
+        ],
+        "title": "CommunicationRecord",
+        "description": "One record behind an edge (metadata only, no text) and the part it plays. A reply child\nnames its parent through `event.reply.target`."
+      },
+      "CommunicationsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "communications-v1",
+            "title": "Payload Version",
+            "default": "communications-v1"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "time_scope": {
+            "type": "string",
+            "enum": [
+              "dated_range",
+              "all_observations"
+            ],
+            "title": "Time Scope"
+          },
+          "edge_types_requested": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "reply",
+                "co_post"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Edge Types Requested"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCapability"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "edge_types": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeTypeStatus"
+            },
+            "type": "array",
+            "title": "Edge Types"
+          },
+          "count_policy": {
+            "type": "string",
+            "const": "each_ref_counted",
+            "title": "Count Policy",
+            "default": "each_ref_counted"
+          },
+          "n_neighbors": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Neighbors"
+          },
+          "n_edges": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Edges"
+          },
+          "n_distinct_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Distinct Records"
+          },
+          "graph_limit": {
+            "type": "integer",
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Graph Limit"
+          },
+          "graph": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNeighbor"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Graph"
+          },
+          "n_neighbors_omitted": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Neighbors Omitted"
+          },
+          "focus_counts": {
+            "$ref": "#/components/schemas/FocusCounts"
+          },
+          "replies": {
+            "$ref": "#/components/schemas/ReplyCounts"
+          },
+          "direct": {
+            "$ref": "#/components/schemas/DirectCounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "focus",
+          "time_scope",
+          "edge_types_requested",
+          "sources",
+          "edge_types",
+          "n_neighbors",
+          "n_edges",
+          "n_distinct_records",
+          "graph_limit",
+          "graph",
+          "n_neighbors_omitted",
+          "focus_counts",
+          "replies",
+          "direct"
+        ],
+        "title": "CommunicationsPayload",
+        "description": "The communications feature's payload inside `AnalysisResult`."
+      },
+      "CommunicationsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CommunicationsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "CommunicationsResult",
+        "description": "`AnalysisResult` with the communications payload typed (same JSON and `result_id`)."
+      },
       "ComparisonReport": {
         "properties": {
           "schema_version": {
@@ -8881,6 +10433,140 @@
           "source"
         ],
         "title": "DescribeResponse"
+      },
+      "DirectCounts": {
+        "properties": {
+          "n_focus_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Focus Messages"
+          },
+          "n_recipient_unobserved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Recipient Unobserved"
+          },
+          "n_conflicting_conversations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Conflicting Conversations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_focus_messages",
+          "n_recipient_unobserved",
+          "n_conflicting_conversations"
+        ],
+        "title": "DirectCounts",
+        "description": "The focus account's messages in conversations its export marks as direct."
+      },
+      "EdgeSupport": {
+        "properties": {
+          "edge_type": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "reply",
+              "co_post"
+            ],
+            "title": "Edge Type"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "importer_has_no_reply_ids",
+                  "importer_has_no_conversation_kind",
+                  "conversation_kind_unknown",
+                  "not_a_direct_conversation",
+                  "not_a_group_conversation",
+                  "source_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "edge_type",
+          "status"
+        ],
+        "title": "EdgeSupport"
+      },
+      "EdgeTypeStatus": {
+        "properties": {
+          "edge_type": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "reply",
+              "co_post"
+            ],
+            "title": "Edge Type"
+          },
+          "requested": {
+            "type": "boolean",
+            "title": "Requested"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "importer_has_no_reply_ids",
+                  "importer_has_no_conversation_kind",
+                  "conversation_kind_unknown",
+                  "not_a_direct_conversation",
+                  "not_a_group_conversation",
+                  "source_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_edges": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Edges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "edge_type",
+          "requested",
+          "status",
+          "n_edges"
+        ],
+        "title": "EdgeTypeStatus",
+        "description": "Whether the focus account's exhibit can produce an edge type, and how many edges of it\nthe view holds. An unavailable type has no edges: its empty table is not an observation\nof no communication."
       },
       "Eligibility": {
         "properties": {
@@ -10908,6 +12594,33 @@
         ],
         "title": "FileStructureResponse"
       },
+      "FocusCounts": {
+        "properties": {
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "n_time_assumed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Assumed"
+          },
+          "n_time_unknown": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Unknown"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_records",
+          "n_time_assumed",
+          "n_time_unknown"
+        ],
+        "title": "FocusCounts"
+      },
       "GenreCheck": {
         "properties": {
           "declared": {
@@ -11145,6 +12858,36 @@
           "sentences"
         ],
         "title": "GrammarViewResponse"
+      },
+      "GraphNeighbor": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          },
+          "neighbor": {
+            "$ref": "#/components/schemas/CommunicationAccount"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationEdge"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Edges"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "neighbor",
+          "edges"
+        ],
+        "title": "GraphNeighbor",
+        "description": "One neighbour shown in the capped ego graph, with every edge it has to the focus."
       },
       "HealthResponse": {
         "properties": {
@@ -11511,6 +13254,74 @@
           "n_unscored"
         ],
         "title": "HistogramGroup"
+      },
+      "ImporterCapability": {
+        "properties": {
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "reply_ids": {
+            "type": "boolean",
+            "title": "Reply Ids"
+          },
+          "reply_field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Field"
+          },
+          "explicit_recipient": {
+            "type": "boolean",
+            "title": "Explicit Recipient"
+          },
+          "recipient_field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipient Field"
+          },
+          "conversation_kind": {
+            "type": "boolean",
+            "title": "Conversation Kind"
+          },
+          "conversation_kind_field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Kind Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "importer",
+          "reply_ids",
+          "explicit_recipient",
+          "conversation_kind"
+        ],
+        "title": "ImporterCapability",
+        "description": "What one importer reads that relationship edges need. A field the importer does not read\ndisables the edge types that depend on it (reported, never guessed)."
       },
       "JobStatusResponse": {
         "properties": {
@@ -13904,6 +15715,52 @@
         "title": "ReplayOutcome",
         "description": "The re-run's own result (from the pipeline just run, nothing copied)."
       },
+      "ReplyCounts": {
+        "properties": {
+          "n_reply_events": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Reply Events"
+          },
+          "n_resolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Resolved"
+          },
+          "n_ambiguous": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Ambiguous"
+          },
+          "n_target_missing": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Target Missing"
+          },
+          "n_self_replies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Self Replies"
+          },
+          "n_focus_unresolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Focus Unresolved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_reply_events",
+          "n_resolved",
+          "n_ambiguous",
+          "n_target_missing",
+          "n_self_replies",
+          "n_focus_unresolved"
+        ],
+        "title": "ReplyCounts",
+        "description": "Native replies recorded by the selected exhibits in the selected period (every author:\nan unresolved target could belong to any account, so these are not focus-specific except\n`n_focus_unresolved`). Only exhibits whose importer reads reply ids contribute."
+      },
       "ReplyLink": {
         "properties": {
           "status": {
@@ -14777,6 +16634,60 @@
         ],
         "title": "SnapshotSource",
         "description": "One case exhibit as a snapshot reads it."
+      },
+      "SourceCapability": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImporterCapability"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conversation_kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "group"
+              ]
+            },
+            "type": "array",
+            "title": "Conversation Kinds",
+            "default": []
+          },
+          "support": {
+            "items": {
+              "$ref": "#/components/schemas/EdgeSupport"
+            },
+            "type": "array",
+            "title": "Support"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "importer",
+          "capability",
+          "support"
+        ],
+        "title": "SourceCapability",
+        "description": "One scoped exhibit: its importer's capability and what the exhibit can produce."
       },
       "SpeakerSummary": {
         "properties": {
