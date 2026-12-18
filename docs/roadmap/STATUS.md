@@ -12,16 +12,16 @@ evaluate. Do not deploy.
 | 01 | Steps 1–3: evidence contracts, import projection, evidence events API | #10 | CI green |
 | 02 | Handoff 1: timeline buckets, drilldown API | #12 | CI green |
 | — | Round-3 web fixes (stale pool, URL case, huge LR) | #14 | CI green; 32 bench/cross e2e |
+| 02 | Handoff 3 API: heatmap, event windows, turn latency | #15 | CI green; 1,342 fast tests |
+| — | Forum same-conversation SUPPORTS withhold (no-ids case withheld too) | #13 | CI green; 142 e2e |
 
 ## In progress
 | Phase | Work | PR / lane |
 | --- | --- | --- |
 | 01 | Step 4 Evidence tab (landing on main) + step 5 export boundary | agent lane `phase-01-evidence-export` |
-| 02 | Handoff 3 API: heatmap, event windows, turn latency | #15 |
 | 03 | Handoffs 1–2: reuse retrieval, benchmark, API | agent lane `phase-03-reuse` |
 | 04 | Contracts, computation, route; synthetic smoke only | agent lane `phase-04-style-change` |
 | 05 | Handoff 1 + scale: edges, ego query, API | agent lane `phase-05-relationships` |
-| — | Forum same-conversation SUPPORTS withhold | #13 |
 
 ## Outstanding (this sprint)
 1. Case workspace UI: Timeline (02 h2 + h3 views), Reuse (03 h3), Communications (05 h2–3),
