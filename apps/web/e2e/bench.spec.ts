@@ -196,6 +196,8 @@ test("bench: the summary words its facts exactly as the full and printable repor
       "elig.0.state",
       "elig.0.withheld",
       "elig.2.state",
+      "elig.3.state",
+      "elig.3.withheld",
       "cell.0.title",
       "cell.1.title",
       "validation.same_author.supports",
