@@ -19,7 +19,10 @@ Pipeline for file A = KNOWN writing, file B = QUESTIONED writing:
       answers INCONCLUSIVE not_validated_register;
     - a time gap over 18 months turns INCONSISTENT into INCONCLUSIVE time_gap_not_validated
       (R7: false eliminations); SUPPORTS is unaffected;
-    - the R7 cells the case falls in, and the ELUB bound of its condition, go on the report.
+    - the R7 cells the case falls in, and the ELUB bound of its condition, go on the report;
+    - forum route only (owner decision 2026-12-14): known and questioned writing from the same
+      conversation, or sides whose conversation separation cannot be established, withhold
+      SUPPORTS (conversations.py; docs/notes/forum-same-conversation.md).
 Non-English input (either side) is INCONCLUSIVE language_not_validated before scoring (rule 6).
 The report carries the log10 LR, its calibration population, component scores and versions.
 
@@ -36,6 +39,7 @@ register's AI-gate thresholds and add their own labels to the report.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import pickle
 from collections import Counter
@@ -60,6 +64,7 @@ from textstyle_core.schemas import (
 from textstyle_core.schemas.reports import NotValidatedReason
 
 from . import eligibility as elig
+from .conversations import FORUM_ROUTE, ConversationFacts, cell_for, forum_evidence
 from .explain import compare_style, topic_note, topic_overlap
 
 PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
@@ -198,13 +203,15 @@ def assess_conditions(
     known: Sequence[Message],
     questioned: Sequence[Message],
     cv: dict[str, Any] | None,
+    extra: Sequence[dict[str, Any]] = (),
 ) -> tuple[Decision, str | None, list[dict[str, Any]], list[str], list[dict[str, Any]]]:
     """Step 7: the R7 cells this scored case falls in (schema 1.4), one eligibility state per
     condition (schema 1.5, T03: kind of writing, message counts, time gap) and the decision
     they allow. A condition that is not validated withholds the decision(s) it governs: a
     not-validated register both (an abstention for too little text keeps its own reason), the
     time gap INCONSISTENT only. A profile without coverage metadata (built before I1) records
-    that and gives no decision; its LR is still shown."""
+    that and gives no decision; its LR is still shown. `extra`: further conditions of the
+    route (the forum conversation condition), applied with the others."""
     mcells = route.get("mismatch")
     rule = (conditions or {}).get("decision_rule") or elig.R7_RULE
     cells: list[dict[str, Any]] = []
@@ -240,6 +247,7 @@ def assess_conditions(
             cells.append(short)
         entries.append(_counts_entry(short, cv, questioned, rule))
         entries.append(elig.time_gap_entry(days, known, questioned, mcells["time_gap"], rule))
+    entries.extend(extra)
     out, why, by = elig.withhold(decision, reason, entries)
     if by is not None:
         long_gap = days is not None and conditions and days > conditions["long_gap_days"]
@@ -376,7 +384,15 @@ def _even_sample(msgs: Sequence[Message], n: int) -> tuple[Message, ...]:
 class LuarPipeline:
     """Callable comparison pipeline (see module docstring). `scorer` is injectable for tests."""
 
-    def __init__(self, bundle: dict[str, Any], scorer: Scorer, model_version: str) -> None:
+    def __init__(
+        self,
+        bundle: dict[str, Any],
+        scorer: Scorer,
+        model_version: str,
+        bundle_sha256: str | None = None,
+    ) -> None:
+        """`bundle_sha256`: the bundle file's SHA-256, which selects the forum re-check results
+        measured on this exact profile (conversations.forum_evidence); None = not measured."""
         # Fail at startup, not per case: every calibrated genre needs an AI-gate threshold per
         # window size (a mis-built profile once carried one float per genre; 2026-11-29).
         # A declared-only variant (W6) uses its parent register's thresholds.
@@ -388,11 +404,13 @@ class LuarPipeline:
         self.bundle = bundle
         self.scorer = scorer
         self.model_version = model_version
+        self.bundle_sha256 = bundle_sha256
+        self.forum_conversation = forum_evidence(bundle_sha256)
 
     @classmethod
     def from_bundle(cls, path: Path) -> LuarPipeline:
-        with path.open("rb") as f:
-            bundle = pickle.load(f)  # our own artifact; the path is set by the operator
+        raw = path.read_bytes()
+        bundle = pickle.loads(raw)  # our own artifact; the path is set by the operator
         from textstyle_core.encoders import LuarEncoder
         from textstyle_core.scoring import EmbeddingCosineScorer
         from textstyle_core.windows import WindowConfig, build_windows
@@ -411,7 +429,12 @@ class LuarPipeline:
             return build_windows(corpus.messages, corpus_id=corpus.corpus_id, config=cfg).windows
 
         scorer = EmbeddingCosineScorer(enc, windower, pooling="mean")
-        return cls(bundle, scorer, f"profile-luar:{path.stem}:{enc.name}@{enc.revision}")
+        return cls(
+            bundle,
+            scorer,
+            f"profile-luar:{path.stem}:{enc.name}@{enc.revision}",
+            hashlib.sha256(raw).hexdigest(),
+        )
 
     def rules(self) -> dict[str, Any]:
         """What each calibrated kind of writing needs and uses, read from the bundle (no text,
@@ -500,9 +523,12 @@ class LuarPipeline:
         *,
         declared_register: str | None = None,
         genre_confirmed: bool = False,
+        conversation: ConversationFacts | None = None,
     ) -> ComparisonReport:
         """`genre_confirmed`: the examiner confirmed `declared_register` for this comparison
-        after the automatic check challenged it (T03); the caller records the confirmation."""
+        after the automatic check challenged it (T03); the caller records the confirmation.
+        `conversation`: whether the sides share a conversation, from the parsed exhibits
+        (conversations.facts_for). None = not established (forum: SUPPORTS withheld)."""
         conditions = self.bundle.get("conditions")
         el: dict[str, Any] = {"coverage_metadata": bool(conditions), "conditions": []}
         entries: list[dict[str, Any]] = el["conditions"]
@@ -638,7 +664,9 @@ class LuarPipeline:
             decision, _ = fitted.policy.decide(None, len(questioned), len(known), ai_assisted=True)
             entries.append(_population_entry(pol, fitted.policy.population))
             return self._report(decision, reason, quality_a, quality_b, extra=notes, eligibility=el)
-        return self._scored((corpus_a, quality_a), (corpus_b, quality_b), pol, register, notes, el)
+        return self._scored(
+            (corpus_a, quality_a), (corpus_b, quality_b), pol, register, notes, el, conversation
+        )
 
     def _scored(
         self,
@@ -648,6 +676,7 @@ class LuarPipeline:
         register: str,
         notes: list[str],
         el: dict[str, Any],
+        conversation: ConversationFacts | None = None,
     ) -> ComparisonReport:
         """Steps 5-7 for a case that passed the gates: route, sizes, score, LR, decision and
         the validated conditions."""
@@ -701,6 +730,11 @@ class LuarPipeline:
         cv = lookup(cv_tables, len(ca.messages), len(cb.messages))
         # Schema 1.4 (I1): the data-supported LR range and the validated conditions.
         bound = bound_for(route_src.get("lr_bounds"), cv)
+        extra = (
+            [self._conversation_entry(conversation, len(ca.messages), len(cb.messages))]
+            if register == FORUM_ROUTE
+            else []
+        )
         decision, why, cells, cnotes, centries = assess_conditions(
             decision,
             reason,
@@ -711,6 +745,7 @@ class LuarPipeline:
             known=ca.messages,
             questioned=cb.messages,
             cv=cv,
+            extra=extra,
         )
         entries.extend(centries)
         notes.extend(cnotes)
@@ -737,6 +772,22 @@ class LuarPipeline:
             bounds=bound,
             cells=cells,
             eligibility=el,
+        )
+
+    def _conversation_entry(
+        self, facts: ConversationFacts | None, n_known: int, n_questioned: int
+    ) -> dict[str, Any]:
+        """The forum route's conversation condition (owner decision 2026-12-14). The rate cited
+        is the re-check's for this profile at the case's scored size condition."""
+        ev = self.forum_conversation
+        cell = None if ev is None else cell_for(ev, n_known, n_questioned)
+        if facts is None:
+            return elig.conversation_entry("ids_missing", 0, None, ev, None)
+        status, n_shared = facts.status()
+        k, q = facts.known, facts.questioned
+        counts = ((k.n_messages, k.n_without), (q.n_messages, q.n_without))
+        return elig.conversation_entry(
+            status, n_shared, counts, ev, cell if status == "shared" else None
         )
 
 

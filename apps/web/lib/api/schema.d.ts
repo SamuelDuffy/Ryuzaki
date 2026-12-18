@@ -1754,7 +1754,7 @@ export interface components {
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1.5
+             * @default 1.6
              */
             schema_version: string;
             /**
@@ -1898,7 +1898,7 @@ export interface components {
              * Condition
              * @enum {string}
              */
-            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap" | "evidence_quality";
+            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap" | "evidence_quality" | "conversation";
             /**
              * State
              * @enum {string}

@@ -28,6 +28,8 @@ const REASON: Record<string, string> = {
   genre_not_confirmed: "declared genre not confirmed",
   coverage_metadata_missing: "validation coverage not recorded",
   evidence_not_comparable: "largely the same text",
+  same_conversation_not_validated: "same conversation, not validated",
+  conversation_separation_unknown: "conversation separation unknown",
 };
 /** Abstention reasons that only concern the (suppressed) categorical decision, not the ratio. */
 const DECISION_ONLY = new Set(["evidence_between_thresholds"]);

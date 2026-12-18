@@ -15,6 +15,7 @@ from textstyle_core.quality.register import REGISTER_GATE_VERSION
 from textstyle_core.schemas import ComparisonReport
 
 from .audit import AuditLog, canonical, sha256_hex
+from .conversations import facts_for
 from .document import render_document
 from .eligibility import apply_evidence
 from .errors import ApiError, error_responses, not_found
@@ -827,6 +828,12 @@ def run_comparison(
             quality_b,
             declared_register=opts.writing_register,
             genre_confirmed=opts.genre_confirmed is not None,
+            conversation=facts_for(
+                [(a.parsed, a.speaker, a.data)]
+                + [(p.parsed, p.item.speaker, p.data) for p in pooled_a],
+                [(b.parsed, b.speaker, b.data)]
+                + [(p.parsed, p.item.speaker, p.data) for p in pooled_b],
+            ),
         )
     except Exception as e:
         log.error("scoring failed job=%s type=%s", SafeStr(job_id), SafeStr(type(e).__name__))
