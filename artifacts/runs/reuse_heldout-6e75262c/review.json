@@ -1,0 +1,31 @@
+{
+ "chronological_pairs_total": 23526,
+ "per_fixture": [
+  {
+   "chronological_pairs": 5897,
+   "fixture": "heldout-s201",
+   "target_true_pairs": 57,
+   "tool_pairs": 64
+  },
+  {
+   "chronological_pairs": 6009,
+   "fixture": "heldout-s202",
+   "target_true_pairs": 58,
+   "tool_pairs": 70
+  },
+  {
+   "chronological_pairs": 5490,
+   "fixture": "heldout-s203",
+   "target_true_pairs": 49,
+   "tool_pairs": 62
+  },
+  {
+   "chronological_pairs": 6130,
+   "fixture": "heldout-s204",
+   "target_true_pairs": 51,
+   "tool_pairs": 64
+  }
+ ],
+ "reduction_factor": 90.48461538461538,
+ "tool_pairs_total": 260
+}

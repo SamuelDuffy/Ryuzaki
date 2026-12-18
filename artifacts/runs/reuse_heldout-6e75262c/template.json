@@ -1,0 +1,32 @@
+{
+ "default_cap": {
+  "largest_template_basis": "high_frequency_shingles",
+  "largest_template_messages_recovered": 200,
+  "largest_template_occurrences": 200,
+  "n_postings_skipped": 2000,
+  "non_template_hits": 0,
+  "partial_reasons": [
+   "high_frequency_postings_skipped"
+  ],
+  "partial_recall": true,
+  "posting_cap": 64,
+  "template_groups": 2,
+  "template_pairs_total": 19900,
+  "verified_template_pairs": 42
+ },
+ "n_messages": 240,
+ "n_template_messages": 200,
+ "uncapped": {
+  "largest_template_basis": "repeated_passage",
+  "largest_template_messages_recovered": 200,
+  "largest_template_occurrences": 200,
+  "n_postings_skipped": 0,
+  "non_template_hits": 0,
+  "partial_reasons": [],
+  "partial_recall": false,
+  "posting_cap": 10000,
+  "template_groups": 2,
+  "template_pairs_total": 19900,
+  "verified_template_pairs": 19900
+ }
+}

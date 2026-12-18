@@ -519,6 +519,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verified repeated or lightly edited passages in the case (refs and spans, no text) */
+        get: operations["case_reuse_v1_cases__case_id__reuse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/timeline": {
         parameters: {
             query?: never;
@@ -1623,6 +1640,18 @@ export interface components {
              * @default []
              */
             comparisons: components["schemas"]["CaseComparison"][];
+        };
+        /**
+         * CaseReuseResponse
+         * @description Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a
+         *     `text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists
+         *     every scoped exhibit, and an unreadable one makes `result.status` `partial`.
+         */
+        CaseReuseResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["ReuseResult"];
         };
         /**
          * CaseSnapshot
@@ -3547,6 +3576,302 @@ export interface components {
             root: string;
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
+        };
+        /**
+         * ReuseConfig
+         * @description Every setting that changes the result, versioned together (its digest is the
+         *     envelope's `config_sha256` input with the source revisions).
+         */
+        ReuseConfig: {
+            /** Reuse Revision */
+            reuse_revision: string;
+            /** Normalization */
+            normalization: string;
+            /** Tokenizer */
+            tokenizer: string;
+            /** Min Index Tokens */
+            min_index_tokens: number;
+            /** Shingle Tokens */
+            shingle_tokens: number;
+            /** Near Min Tokens */
+            near_min_tokens: number;
+            /** Near Max Edit Ratio */
+            near_max_edit_ratio: number;
+            /** Mismatch Penalty */
+            mismatch_penalty: number;
+            /** Band */
+            band: number;
+            /** Margin */
+            margin: number;
+            /** Posting Cap */
+            posting_cap: number;
+            /** Seed Pair Budget */
+            seed_pair_budget: number;
+            /** Template Min Occurrences */
+            template_min_occurrences: number;
+            /** Near Copy Enabled */
+            near_copy_enabled: boolean;
+        };
+        /** ReuseFilters */
+        ReuseFilters: {
+            /** Match Classes */
+            match_classes: ("exact" | "normalized" | "near_copy")[];
+            /**
+             * Templates
+             * @enum {string}
+             */
+            templates: "include" | "exclude" | "only";
+            anchor?: components["schemas"]["MessageRef"] | null;
+        };
+        /**
+         * ReuseFirstObserved
+         * @description The earliest explicit source time among the occurrences (within the scope only).
+         */
+        ReuseFirstObserved: {
+            /**
+             * Basis
+             * @default explicit_times_only
+             * @constant
+             */
+            basis: "explicit_times_only";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "single" | "tied" | "none";
+            /** Utc */
+            utc: string | null;
+            /** Refs */
+            refs: components["schemas"]["MessageRef"][];
+            /** N Explicit */
+            n_explicit: number;
+            /** N Assumed */
+            n_assumed: number;
+            /** N Undated */
+            n_undated: number;
+        };
+        /**
+         * ReuseGroup
+         * @description Occurrences of one canonical (normalized) passage or whole message.
+         */
+        ReuseGroup: {
+            /** Group Id */
+            group_id: string;
+            /**
+             * Match Class
+             * @enum {string}
+             */
+            match_class: "exact" | "normalized";
+            /**
+             * Extent
+             * @enum {string}
+             */
+            extent: "whole_message" | "passage";
+            /** N Tokens */
+            n_tokens: number;
+            /** Template */
+            template: boolean;
+            /** Template Basis */
+            template_basis: ("high_frequency_shingles" | "repeated_passage") | null;
+            /** Pairs Enumerated */
+            pairs_enumerated: boolean;
+            /** Occurrences */
+            occurrences: components["schemas"]["ReuseOccurrence"][];
+            /** N Occurrences */
+            n_occurrences: number;
+            /** Occurrences Truncated */
+            occurrences_truncated: boolean;
+            /** N Sources */
+            n_sources: number;
+            /** N Accounts */
+            n_accounts: number;
+            first_observed: components["schemas"]["ReuseFirstObserved"];
+        };
+        /**
+         * ReuseOccurrence
+         * @description One message's side of a match.
+         */
+        ReuseOccurrence: {
+            ref: components["schemas"]["MessageRef"];
+            /** Account Ref */
+            account_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            span: components["schemas"]["ReuseSpan"];
+        };
+        /**
+         * ReusePair
+         * @description One verified match edge between two messages (left before right in source order).
+         */
+        ReusePair: {
+            /** Pair Id */
+            pair_id: string;
+            /**
+             * Match Class
+             * @enum {string}
+             */
+            match_class: "exact" | "normalized" | "near_copy";
+            /**
+             * Extent
+             * @enum {string}
+             */
+            extent: "whole_message" | "passage";
+            left: components["schemas"]["ReuseOccurrence"];
+            right: components["schemas"]["ReuseOccurrence"];
+            /** N Tokens Left */
+            n_tokens_left: number;
+            /** N Tokens Right */
+            n_tokens_right: number;
+            /** N Token Edits */
+            n_token_edits: number;
+            /** Longest Exact Run */
+            longest_exact_run: number;
+            /** Template */
+            template: boolean;
+            /** Group Id */
+            group_id?: string | null;
+            first_observed: components["schemas"]["ReuseFirstObserved"];
+        };
+        /**
+         * ReusePayload
+         * @description The reuse feature's payload inside `AnalysisResult`.
+         */
+        ReusePayload: {
+            /**
+             * Payload Version
+             * @default reuse-v1
+             * @constant
+             */
+            payload_version: "reuse-v1";
+            /**
+             * Text View
+             * @default parsed
+             * @constant
+             */
+            text_view: "parsed";
+            /**
+             * View Notes
+             * @default []
+             */
+            view_notes: string[];
+            config: components["schemas"]["ReuseConfig"];
+            filters: components["schemas"]["ReuseFilters"];
+            work: components["schemas"]["ReuseWork"];
+            /** Groups */
+            groups: components["schemas"]["ReuseGroup"][];
+            /** N Groups */
+            n_groups: number;
+            /** Pairs */
+            pairs: components["schemas"]["ReusePair"][];
+            /** N Pairs */
+            n_pairs: number;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /**
+         * ReuseResult
+         * @description `AnalysisResult` with the reuse payload typed (same JSON and `result_id`).
+         */
+        ReuseResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ReusePayload"];
+        };
+        /**
+         * ReuseSpan
+         * @description A token-aligned half-open interval of one message's parsed view.
+         */
+        ReuseSpan: {
+            /** Token Start */
+            token_start: number;
+            /** Token End */
+            token_end: number;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Start Utf16 */
+            start_utf16: number;
+            /** End Utf16 */
+            end_utf16: number;
+        };
+        /**
+         * ReuseWork
+         * @description What the search looked at and what it skipped (no text).
+         */
+        ReuseWork: {
+            /** N Messages */
+            n_messages: number;
+            /** N Below Floor */
+            n_below_floor: number;
+            /** N Indexed */
+            n_indexed: number;
+            /** N Distinct Shingles */
+            n_distinct_shingles: number;
+            /** Max Shingle Df */
+            max_shingle_df: number;
+            /** N High Frequency Shingles */
+            n_high_frequency_shingles: number;
+            /** N Postings Skipped */
+            n_postings_skipped: number;
+            /** N Seed Pairs */
+            n_seed_pairs: number;
+            /** N Candidate Pairs */
+            n_candidate_pairs: number;
+            /** N Candidate Regions */
+            n_candidate_regions: number;
+            /** N Verified Hits */
+            n_verified_hits: number;
+            /** Seed Budget Exhausted */
+            seed_budget_exhausted: boolean;
+            /** Partial Recall */
+            partial_recall: boolean;
+            /**
+             * Partial Reasons
+             * @default []
+             */
+            partial_reasons: string[];
         };
         /** ReviewLink */
         ReviewLink: {
@@ -5915,6 +6240,84 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_reuse_v1_cases__case_id__reuse_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Undated messages: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                /** @description Match classes to list (repeat); omit for all. */
+                match_class?: ("exact" | "normalized" | "near_copy")[] | null;
+                /** @description Recurring templates: include, exclude, or only them. */
+                templates?: "include" | "exclude" | "only";
+                /** @description Find matches for this message: exhibit. */
+                anchor_file_id?: string | null;
+                /** @description ... and its row index. */
+                anchor_row_index?: number | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseReuseResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

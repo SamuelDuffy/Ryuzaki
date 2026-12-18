@@ -1,0 +1,133 @@
+{
+ "alignment_cells": 83512,
+ "candidate_recall": {
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "denominator": 237,
+  "numerator": 237,
+  "value": 1.0
+ },
+ "exact_oracle_equal_all": true,
+ "exact_oracle_symmetric_difference": 0,
+ "n_bootstrap": 2000,
+ "n_false_positive_pairs": 0,
+ "n_families": 108,
+ "n_messages": 460,
+ "n_predicted_pairs": 290,
+ "n_units": 90,
+ "pair_precision": {
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "denominator": 290,
+  "numerator": 290,
+  "value": 1.0
+ },
+ "pair_recall": {
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "denominator": 237,
+  "numerator": 237,
+  "value": 1.0
+ },
+ "span_iou_share": {
+  "ci95": [
+   0.9779411764705882,
+   1.0
+  ],
+  "denominator": 237,
+  "numerator": 235,
+  "value": 0.9915611814345991
+ },
+ "strata": {
+  "kind:delete1": {
+   "found": 44,
+   "in_envelope": 38,
+   "in_envelope_found": 38,
+   "truth_pairs": 55
+  },
+  "kind:exact": {
+   "found": 30,
+   "in_envelope": 30,
+   "in_envelope_found": 30,
+   "truth_pairs": 30
+  },
+  "kind:format": {
+   "found": 30,
+   "in_envelope": 30,
+   "in_envelope_found": 30,
+   "truth_pairs": 30
+  },
+  "kind:heavy": {
+   "found": 9,
+   "in_envelope": 0,
+   "in_envelope_found": 0,
+   "truth_pairs": 54
+  },
+  "kind:insert2": {
+   "found": 37,
+   "in_envelope": 32,
+   "in_envelope_found": 32,
+   "truth_pairs": 51
+  },
+  "kind:mixed3": {
+   "found": 29,
+   "in_envelope": 25,
+   "in_envelope_found": 25,
+   "truth_pairs": 48
+  },
+  "kind:reorder": {
+   "found": 22,
+   "in_envelope": 0,
+   "in_envelope_found": 0,
+   "truth_pairs": 32
+  },
+  "kind:replace1": {
+   "found": 44,
+   "in_envelope": 37,
+   "in_envelope_found": 37,
+   "truth_pairs": 58
+  },
+  "kind:unicode": {
+   "found": 45,
+   "in_envelope": 45,
+   "in_envelope_found": 45,
+   "truth_pairs": 45
+  },
+  "length:long": {
+   "found": 143,
+   "in_envelope": 121,
+   "in_envelope_found": 121,
+   "truth_pairs": 153
+  },
+  "length:medium": {
+   "found": 83,
+   "in_envelope": 72,
+   "in_envelope_found": 72,
+   "truth_pairs": 106
+  },
+  "length:short": {
+   "found": 64,
+   "in_envelope": 44,
+   "in_envelope_found": 44,
+   "truth_pairs": 144
+  },
+  "multilingual:False": {
+   "found": 239,
+   "in_envelope": 188,
+   "in_envelope_found": 188,
+   "truth_pairs": 338
+  },
+  "multilingual:True": {
+   "found": 51,
+   "in_envelope": 49,
+   "in_envelope_found": 49,
+   "truth_pairs": 65
+  }
+ }
+}

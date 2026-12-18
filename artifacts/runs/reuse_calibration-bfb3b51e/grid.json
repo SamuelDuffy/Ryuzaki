@@ -1,0 +1,974 @@
+[
+ {
+  "params": {
+   "band": 2,
+   "margin": 4,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 52860,
+   "candidate_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 283,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 283,
+    "numerator": 283,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9343065693430657,
+     0.9846938775510204
+    ],
+    "denominator": 235,
+    "numerator": 226,
+    "value": 0.9617021276595744
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 2,
+   "margin": 8,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 65207,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 289,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 289,
+    "numerator": 289,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9640287769784173,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 2,
+   "margin": 16,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 83512,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 290,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 290,
+    "numerator": 290,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9779411764705882,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 4,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 93112,
+   "candidate_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 283,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 283,
+    "numerator": 283,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9343065693430657,
+     0.9846938775510204
+    ],
+    "denominator": 235,
+    "numerator": 226,
+    "value": 0.9617021276595744
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 8,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 115019,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 289,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 289,
+    "numerator": 289,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9640287769784173,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 16,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 147520,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 290,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 290,
+    "numerator": 290,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9779411764705882,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 4,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 173576,
+   "candidate_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 283,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 283,
+    "numerator": 283,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9781659388646288,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9343065693430657,
+     0.9846938775510204
+    ],
+    "denominator": 235,
+    "numerator": 226,
+    "value": 0.9617021276595744
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 8,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 214567,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 289,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 289,
+    "numerator": 289,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9640287769784173,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 16,
+   "mismatch_penalty": 1
+  },
+  "summary": {
+   "alignment_cells": 275388,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 290,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 290,
+    "numerator": 290,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 237,
+    "value": 1.0
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9779411764705882,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 235,
+    "value": 0.9915611814345991
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 2,
+   "margin": 4,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 52860,
+   "candidate_recall": {
+    "ci95": [
+     0.9773755656108597,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 232,
+    "value": 0.9914529914529915
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 279,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 279,
+    "numerator": 279,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9551569506726457,
+     0.9961240310077519
+    ],
+    "denominator": 237,
+    "numerator": 232,
+    "value": 0.9789029535864979
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9013452914798207,
+     0.973404255319149
+    ],
+    "denominator": 232,
+    "numerator": 218,
+    "value": 0.9396551724137931
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 2,
+   "margin": 8,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 65207,
+   "candidate_recall": {
+    "ci95": [
+     0.9852941176470589,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 233,
+    "value": 0.9957264957264957
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 281,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 281,
+    "numerator": 281,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.959349593495935,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 233,
+    "value": 0.9831223628691983
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9052132701421801,
+     0.9773584905660377
+    ],
+    "denominator": 233,
+    "numerator": 220,
+    "value": 0.944206008583691
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 2,
+   "margin": 16,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 83512,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 234,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 282,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 282,
+    "numerator": 282,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9649122807017544,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.916030534351145,
+     0.9824561403508771
+    ],
+    "denominator": 234,
+    "numerator": 223,
+    "value": 0.9529914529914529
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 4,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 93112,
+   "candidate_recall": {
+    "ci95": [
+     0.9773755656108597,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 232,
+    "value": 0.9914529914529915
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 279,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 279,
+    "numerator": 279,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9551569506726457,
+     0.9961240310077519
+    ],
+    "denominator": 237,
+    "numerator": 232,
+    "value": 0.9789029535864979
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9013452914798207,
+     0.973404255319149
+    ],
+    "denominator": 232,
+    "numerator": 218,
+    "value": 0.9396551724137931
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 8,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 115019,
+   "candidate_recall": {
+    "ci95": [
+     0.9852941176470589,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 233,
+    "value": 0.9957264957264957
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 281,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 281,
+    "numerator": 281,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.959349593495935,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 233,
+    "value": 0.9831223628691983
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9052132701421801,
+     0.9773584905660377
+    ],
+    "denominator": 233,
+    "numerator": 220,
+    "value": 0.944206008583691
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 4,
+   "margin": 16,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 147520,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 234,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 282,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 282,
+    "numerator": 282,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9649122807017544,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.916030534351145,
+     0.9824561403508771
+    ],
+    "denominator": 234,
+    "numerator": 223,
+    "value": 0.9529914529914529
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 4,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 173576,
+   "candidate_recall": {
+    "ci95": [
+     0.9773755656108597,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 232,
+    "value": 0.9914529914529915
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 279,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 279,
+    "numerator": 279,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9551569506726457,
+     0.9961240310077519
+    ],
+    "denominator": 237,
+    "numerator": 232,
+    "value": 0.9789029535864979
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9013452914798207,
+     0.973404255319149
+    ],
+    "denominator": 232,
+    "numerator": 218,
+    "value": 0.9396551724137931
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 8,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 214567,
+   "candidate_recall": {
+    "ci95": [
+     0.9852941176470589,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 233,
+    "value": 0.9957264957264957
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 281,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 281,
+    "numerator": 281,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.959349593495935,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 233,
+    "value": 0.9831223628691983
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.9052132701421801,
+     0.9773584905660377
+    ],
+    "denominator": 233,
+    "numerator": 220,
+    "value": 0.944206008583691
+   }
+  }
+ },
+ {
+  "params": {
+   "band": 8,
+   "margin": 16,
+   "mismatch_penalty": 2
+  },
+  "summary": {
+   "alignment_cells": 275388,
+   "candidate_recall": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 234,
+    "numerator": 234,
+    "value": 1.0
+   },
+   "exact_oracle_equal_all": true,
+   "exact_oracle_symmetric_difference": 0,
+   "n_bootstrap": 2000,
+   "n_false_positive_pairs": 0,
+   "n_families": 108,
+   "n_messages": 460,
+   "n_predicted_pairs": 282,
+   "n_units": 90,
+   "pair_precision": {
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "denominator": 282,
+    "numerator": 282,
+    "value": 1.0
+   },
+   "pair_recall": {
+    "ci95": [
+     0.9649122807017544,
+     1.0
+    ],
+    "denominator": 237,
+    "numerator": 234,
+    "value": 0.9873417721518988
+   },
+   "span_iou_share": {
+    "ci95": [
+     0.916030534351145,
+     0.9824561403508771
+    ],
+    "denominator": 234,
+    "numerator": 223,
+    "value": 0.9529914529914529
+   }
+  }
+ }
+]

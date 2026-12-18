@@ -1,0 +1,48 @@
+{
+ "bench_version": "reuse-bench-v1",
+ "fixed": {
+  "min_index_tokens": 8,
+  "near_copy": true,
+  "near_max_edit_ratio": 0.2,
+  "near_min_tokens": 12,
+  "normalization": "nfc-casefold-nfc-wscollapse-v1",
+  "posting_cap": 64,
+  "seed_pair_budget": 2000000,
+  "shingle_tokens": 4,
+  "template_min_occurrences": 10,
+  "tokenizer": "unicode-nonspace-runs-v1"
+ },
+ "git_commit": "1c844b0e31f00baa846681c6b99478a8d39e4a31",
+ "grid": {
+  "band": [
+   2,
+   4,
+   8
+  ],
+  "margin": [
+   4,
+   8,
+   16
+  ],
+  "mismatch_penalty": [
+   1,
+   2
+  ]
+ },
+ "host": {
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.11.16",
+  "system": "Darwin 25.6.0"
+ },
+ "n_bootstrap": 2000,
+ "seeds": [
+  101,
+  102,
+  103,
+  104
+ ],
+ "selection_rule": "precision>=0.95 and candidate_recall>=0.95; max pair_recall; max span_iou_share; min alignment_cells; min band, margin, mismatch_penalty",
+ "split": "calibration",
+ "template_seed": 105
+}

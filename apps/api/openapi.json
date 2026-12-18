@@ -2453,6 +2453,275 @@
         }
       }
     },
+    "/v1/cases/{case_id}/reuse": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Verified repeated or lightly edited passages in the case (refs and spans, no text)",
+        "operationId": "case_reuse_v1_cases__case_id__reuse_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "undated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "include",
+                "exclude",
+                "only"
+              ],
+              "type": "string",
+              "description": "Undated messages: include, exclude, or only them.",
+              "default": "include",
+              "title": "Undated"
+            },
+            "description": "Undated messages: include, exclude, or only them."
+          },
+          {
+            "name": "match_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "exact",
+                      "normalized",
+                      "near_copy"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Match classes to list (repeat); omit for all.",
+              "title": "Match Class"
+            },
+            "description": "Match classes to list (repeat); omit for all."
+          },
+          {
+            "name": "templates",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "include",
+                "exclude",
+                "only"
+              ],
+              "type": "string",
+              "description": "Recurring templates: include, exclude, or only them.",
+              "default": "include",
+              "title": "Templates"
+            },
+            "description": "Recurring templates: include, exclude, or only them."
+          },
+          {
+            "name": "anchor_file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 8
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Find matches for this message: exhibit.",
+              "title": "Anchor File Id"
+            },
+            "description": "Find matches for this message: exhibit."
+          },
+          {
+            "name": "anchor_row_index",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 10000000,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "... and its row index.",
+              "title": "Anchor Row Index"
+            },
+            "description": "... and its row index."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseReuseResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/timeline": {
       "get": {
         "tags": [
@@ -6106,6 +6375,32 @@
           "links"
         ],
         "title": "CaseResponse"
+      },
+      "CaseReuseResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ReuseResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseReuseResponse",
+        "description": "Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a\n`text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists\nevery scoped exhibit, and an unreadable one makes `result.status` `partial`."
       },
       "CaseSnapshot": {
         "properties": {
@@ -11849,6 +12144,753 @@
           "runs"
         ],
         "title": "ResearchRunsResponse"
+      },
+      "ReuseConfig": {
+        "properties": {
+          "reuse_revision": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Reuse Revision"
+          },
+          "normalization": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Normalization"
+          },
+          "tokenizer": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Tokenizer"
+          },
+          "min_index_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Min Index Tokens"
+          },
+          "shingle_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Shingle Tokens"
+          },
+          "near_min_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Near Min Tokens"
+          },
+          "near_max_edit_ratio": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "minimum": 0.0,
+            "title": "Near Max Edit Ratio"
+          },
+          "mismatch_penalty": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Mismatch Penalty"
+          },
+          "band": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Band"
+          },
+          "margin": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Margin"
+          },
+          "posting_cap": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Posting Cap"
+          },
+          "seed_pair_budget": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Seed Pair Budget"
+          },
+          "template_min_occurrences": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Template Min Occurrences"
+          },
+          "near_copy_enabled": {
+            "type": "boolean",
+            "title": "Near Copy Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reuse_revision",
+          "normalization",
+          "tokenizer",
+          "min_index_tokens",
+          "shingle_tokens",
+          "near_min_tokens",
+          "near_max_edit_ratio",
+          "mismatch_penalty",
+          "band",
+          "margin",
+          "posting_cap",
+          "seed_pair_budget",
+          "template_min_occurrences",
+          "near_copy_enabled"
+        ],
+        "title": "ReuseConfig",
+        "description": "Every setting that changes the result, versioned together (its digest is the\nenvelope's `config_sha256` input with the source revisions)."
+      },
+      "ReuseFilters": {
+        "properties": {
+          "match_classes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "exact",
+                "normalized",
+                "near_copy"
+              ]
+            },
+            "type": "array",
+            "title": "Match Classes"
+          },
+          "templates": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Templates"
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match_classes",
+          "templates"
+        ],
+        "title": "ReuseFilters"
+      },
+      "ReuseFirstObserved": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "const": "explicit_times_only",
+            "title": "Basis",
+            "default": "explicit_times_only"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "single",
+              "tied",
+              "none"
+            ],
+            "title": "State"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Refs"
+          },
+          "n_explicit": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit"
+          },
+          "n_assumed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Assumed"
+          },
+          "n_undated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Undated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "utc",
+          "refs",
+          "n_explicit",
+          "n_assumed",
+          "n_undated"
+        ],
+        "title": "ReuseFirstObserved",
+        "description": "The earliest explicit source time among the occurrences (within the scope only)."
+      },
+      "ReuseGroup": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Group Id"
+          },
+          "match_class": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "normalized"
+            ],
+            "title": "Match Class"
+          },
+          "extent": {
+            "type": "string",
+            "enum": [
+              "whole_message",
+              "passage"
+            ],
+            "title": "Extent"
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Tokens"
+          },
+          "template": {
+            "type": "boolean",
+            "title": "Template"
+          },
+          "template_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "high_frequency_shingles",
+                  "repeated_passage"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Basis"
+          },
+          "pairs_enumerated": {
+            "type": "boolean",
+            "title": "Pairs Enumerated"
+          },
+          "occurrences": {
+            "items": {
+              "$ref": "#/components/schemas/ReuseOccurrence"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Occurrences"
+          },
+          "n_occurrences": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "N Occurrences"
+          },
+          "occurrences_truncated": {
+            "type": "boolean",
+            "title": "Occurrences Truncated"
+          },
+          "n_sources": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Sources"
+          },
+          "n_accounts": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Accounts"
+          },
+          "first_observed": {
+            "$ref": "#/components/schemas/ReuseFirstObserved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_id",
+          "match_class",
+          "extent",
+          "n_tokens",
+          "template",
+          "template_basis",
+          "pairs_enumerated",
+          "occurrences",
+          "n_occurrences",
+          "occurrences_truncated",
+          "n_sources",
+          "n_accounts",
+          "first_observed"
+        ],
+        "title": "ReuseGroup",
+        "description": "Occurrences of one canonical (normalized) passage or whole message."
+      },
+      "ReuseOccurrence": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "span": {
+            "$ref": "#/components/schemas/ReuseSpan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "account_ref",
+          "timestamp",
+          "span"
+        ],
+        "title": "ReuseOccurrence",
+        "description": "One message's side of a match."
+      },
+      "ReusePair": {
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Pair Id"
+          },
+          "match_class": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "normalized",
+              "near_copy"
+            ],
+            "title": "Match Class"
+          },
+          "extent": {
+            "type": "string",
+            "enum": [
+              "whole_message",
+              "passage"
+            ],
+            "title": "Extent"
+          },
+          "left": {
+            "$ref": "#/components/schemas/ReuseOccurrence"
+          },
+          "right": {
+            "$ref": "#/components/schemas/ReuseOccurrence"
+          },
+          "n_tokens_left": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Tokens Left"
+          },
+          "n_tokens_right": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Tokens Right"
+          },
+          "n_token_edits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Token Edits"
+          },
+          "longest_exact_run": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Longest Exact Run"
+          },
+          "template": {
+            "type": "boolean",
+            "title": "Template"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "first_observed": {
+            "$ref": "#/components/schemas/ReuseFirstObserved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pair_id",
+          "match_class",
+          "extent",
+          "left",
+          "right",
+          "n_tokens_left",
+          "n_tokens_right",
+          "n_token_edits",
+          "longest_exact_run",
+          "template",
+          "first_observed"
+        ],
+        "title": "ReusePair",
+        "description": "One verified match edge between two messages (left before right in source order)."
+      },
+      "ReusePayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "reuse-v1",
+            "title": "Payload Version",
+            "default": "reuse-v1"
+          },
+          "text_view": {
+            "type": "string",
+            "const": "parsed",
+            "title": "Text View",
+            "default": "parsed"
+          },
+          "view_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "View Notes",
+            "default": []
+          },
+          "config": {
+            "$ref": "#/components/schemas/ReuseConfig"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/ReuseFilters"
+          },
+          "work": {
+            "$ref": "#/components/schemas/ReuseWork"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/ReuseGroup"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Groups"
+          },
+          "n_groups": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Groups"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/ReusePair"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Pairs"
+          },
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Pairs"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "config",
+          "filters",
+          "work",
+          "groups",
+          "n_groups",
+          "pairs",
+          "n_pairs",
+          "truncated"
+        ],
+        "title": "ReusePayload",
+        "description": "The reuse feature's payload inside `AnalysisResult`."
+      },
+      "ReuseResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ReusePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ReuseResult",
+        "description": "`AnalysisResult` with the reuse payload typed (same JSON and `result_id`)."
+      },
+      "ReuseSpan": {
+        "properties": {
+          "token_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Token Start"
+          },
+          "token_end": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Token End"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "End"
+          },
+          "start_utf16": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Utf16"
+          },
+          "end_utf16": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "End Utf16"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token_start",
+          "token_end",
+          "start",
+          "end",
+          "start_utf16",
+          "end_utf16"
+        ],
+        "title": "ReuseSpan",
+        "description": "A token-aligned half-open interval of one message's parsed view."
+      },
+      "ReuseWork": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "n_below_floor": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Below Floor"
+          },
+          "n_indexed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Indexed"
+          },
+          "n_distinct_shingles": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Distinct Shingles"
+          },
+          "max_shingle_df": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Max Shingle Df"
+          },
+          "n_high_frequency_shingles": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N High Frequency Shingles"
+          },
+          "n_postings_skipped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Postings Skipped"
+          },
+          "n_seed_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Seed Pairs"
+          },
+          "n_candidate_pairs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Candidate Pairs"
+          },
+          "n_candidate_regions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Candidate Regions"
+          },
+          "n_verified_hits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Verified Hits"
+          },
+          "seed_budget_exhausted": {
+            "type": "boolean",
+            "title": "Seed Budget Exhausted"
+          },
+          "partial_recall": {
+            "type": "boolean",
+            "title": "Partial Recall"
+          },
+          "partial_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Partial Reasons",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages",
+          "n_below_floor",
+          "n_indexed",
+          "n_distinct_shingles",
+          "max_shingle_df",
+          "n_high_frequency_shingles",
+          "n_postings_skipped",
+          "n_seed_pairs",
+          "n_candidate_pairs",
+          "n_candidate_regions",
+          "n_verified_hits",
+          "seed_budget_exhausted",
+          "partial_recall"
+        ],
+        "title": "ReuseWork",
+        "description": "What the search looked at and what it skipped (no text)."
       },
       "ReviewLink": {
         "properties": {

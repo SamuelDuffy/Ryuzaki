@@ -1,0 +1,121 @@
+{
+ "bench_version": "reuse-bench-v1",
+ "core": [
+  {
+   "candidate_pairs_per_indexed_pair": 0.0001089230384621758,
+   "hits_by_class": {
+    "exact": 1432,
+    "near_copy": 35
+   },
+   "messages": 10000,
+   "peak_traced_mib": 66.2,
+   "template_groups": 1,
+   "verified_hits_per_candidate_region": 0.35137724550898203,
+   "wall_seconds": 0.36,
+   "work": {
+    "max_shingle_df": 54,
+    "n_alignment_cells": 522051,
+    "n_below_floor": 1245,
+    "n_candidate_pairs": 4174,
+    "n_candidate_regions": 4175,
+    "n_distinct_shingles": 183482,
+    "n_high_frequency_shingles": 0,
+    "n_indexed": 8755,
+    "n_messages": 10000,
+    "n_postings_skipped": 0,
+    "n_seed_pairs": 17703,
+    "n_shingle_postings": 185631,
+    "n_verified_hits": 1467,
+    "partial_reasons": [],
+    "seed_budget_exhausted": false
+   }
+  },
+  {
+   "candidate_pairs_per_indexed_pair": 4.299730618664668e-05,
+   "hits_by_class": {
+    "exact": 2990,
+    "near_copy": 2707
+   },
+   "messages": 100000,
+   "peak_traced_mib": 662.2,
+   "template_groups": 8,
+   "verified_hits_per_candidate_region": 0.035059971814170456,
+   "wall_seconds": 8.94,
+   "work": {
+    "max_shingle_df": 542,
+    "n_alignment_cells": 19743512,
+    "n_below_floor": 13075,
+    "n_candidate_pairs": 162441,
+    "n_candidate_regions": 162493,
+    "n_distinct_shingles": 1792282,
+    "n_high_frequency_shingles": 23,
+    "n_indexed": 86925,
+    "n_messages": 100000,
+    "n_postings_skipped": 6888,
+    "n_seed_pairs": 200952,
+    "n_shingle_postings": 1853172,
+    "n_verified_hits": 5697,
+    "partial_reasons": [
+     "high_frequency_postings_skipped"
+    ],
+    "seed_budget_exhausted": false
+   }
+  }
+ ],
+ "git_commit": "1c844b0e31f00baa846681c6b99478a8d39e4a31",
+ "host": {
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.11.16",
+  "system": "Darwin 25.6.0"
+ },
+ "notes": "core: find_reuse in process (wall without tracing; peak from a second, traced run). route: GET /v1/cases/{id}/reuse through the FastAPI TestClient, including parsing every exhibit (nothing is cached).",
+ "params": {
+  "band": 2,
+  "margin": 16,
+  "min_index_tokens": 8,
+  "mismatch_penalty": 1,
+  "near_copy": true,
+  "near_max_edit_ratio": 0.2,
+  "near_min_tokens": 12,
+  "normalization": "nfc-casefold-nfc-wscollapse-v1",
+  "posting_cap": 64,
+  "seed_pair_budget": 2000000,
+  "shingle_tokens": 4,
+  "template_min_occurrences": 10,
+  "tokenizer": "unicode-nonspace-runs-v1"
+ },
+ "route": [
+  {
+   "max_ms": 985.3,
+   "messages": 10000,
+   "n_groups": 9,
+   "n_pairs": 1467,
+   "p50_ms": 909.2,
+   "reasons": [],
+   "response_bytes": 902100,
+   "samples": 3,
+   "status": "ready",
+   "truncated": true
+  },
+  {
+   "max_ms": 12799.6,
+   "messages": 100000,
+   "n_groups": 220,
+   "n_pairs": 5697,
+   "p50_ms": 11408.7,
+   "reasons": [
+    "high_frequency_postings_skipped"
+   ],
+   "response_bytes": 1699660,
+   "samples": 3,
+   "status": "partial",
+   "truncated": true
+  }
+ ],
+ "route_samples": 3,
+ "sizes": [
+  10000,
+  100000
+ ]
+}
