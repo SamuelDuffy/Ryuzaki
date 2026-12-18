@@ -6452,7 +6452,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.5"
+            "default": "1.6"
           },
           "decision": {
             "type": "string",
@@ -7002,7 +7002,8 @@
               "calibration_population",
               "message_counts",
               "time_gap",
-              "evidence_quality"
+              "evidence_quality",
+              "conversation"
             ],
             "title": "Condition"
           },

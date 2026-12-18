@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.schemas import (
@@ -23,6 +24,9 @@ from textstyle_core.schemas import (
     QualityReport,
     Scorer,
 )
+
+if TYPE_CHECKING:
+    from .conversations import ConversationFacts
 
 MOCK_PROFILE = "mock"
 MOCK_VERSION = "mock-word-jaccard-0"
@@ -118,11 +122,18 @@ def compare(
     *,
     declared_register: str | None = None,
     genre_confirmed: bool = False,
+    conversation: ConversationFacts | None = None,
 ) -> ComparisonReport:
     """`genre_confirmed` (T03): the examiner confirmed `declared_register` after the automatic
-    check challenged it. Passed on only when set, so pipelines without it keep working."""
+    check challenged it. Passed on only when set, so pipelines without it keep working.
+    `conversation`: whether the sides share a conversation (conversations.facts_for); only the
+    LUAR pipeline reads it (its forum route), so it is passed only there."""
     if profile.pipeline is not None:
-        extra = {"genre_confirmed": True} if genre_confirmed else {}
+        from .scoring_wiring import LuarPipeline
+
+        extra: dict[str, Any] = {"genre_confirmed": True} if genre_confirmed else {}
+        if conversation is not None and isinstance(profile.pipeline, LuarPipeline):
+            extra["conversation"] = conversation
         return profile.pipeline(
             corpus_a, quality_a, corpus_b, quality_b, declared_register=declared_register, **extra
         )

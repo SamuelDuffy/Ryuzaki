@@ -104,6 +104,22 @@
   "Source: none recorded"
  ],
  [
+  "elig.3.state",
+  "Conversation: Unknown case conditions"
+ ],
+ [
+  "elig.3.detail",
+  "Conversation separation could not be checked: 12 of 12 known and 12 of 12 questioned messages carry no conversation id (synthetic)."
+ ],
+ [
+  "elig.3.withheld",
+  "Not given: SUPPORTS."
+ ],
+ [
+  "elig.3.source",
+  "Source: artifacts/analyses/synthetic-forum-recheck/report.json"
+ ],
+ [
   "genre_check",
   "Declared: email. Automatic check: email (known), forum (questioned). Challenged: no. Confirmed by the examiner: no."
  ],

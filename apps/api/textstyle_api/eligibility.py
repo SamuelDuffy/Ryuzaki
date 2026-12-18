@@ -44,6 +44,7 @@ _ABSTAIN = {
     "message_counts": "message_counts_not_validated",
     "time_gap": "time_gap_not_validated",
     "evidence_quality": "evidence_not_comparable",
+    "conversation": "same_conversation_not_validated",
 }
 
 
@@ -238,7 +239,103 @@ def abstention_code(c: dict[str, Any]) -> str:
         return "coverage_metadata_missing"
     if c["condition"] == "time_gap" and c["reason"] in ("dates_missing", "dates_partial"):
         return "time_gap_unknown"
+    if c["condition"] == "conversation" and c["state"] == "unknown_case_conditions":
+        return "conversation_separation_unknown"
     return _ABSTAIN[c["condition"]]
+
+
+# --- conversation separation (forum route; owner decision 2026-12-14) ------------------------
+
+
+def conversation_entry(
+    status: str,
+    n_shared: int,
+    counts: tuple[tuple[int, int], tuple[int, int]] | None,
+    evidence: dict[str, Any] | None,
+    cell: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Whether the known and questioned writing come from the same conversation (forum route
+    only). Same conversation is NOT validated for SUPPORTS: the forum re-check measured it and
+    its false-SUPPORTS upper bound fails the predeclared rule. A shared conversation is outside
+    validated scope, and a case that cannot show separation is unknown; both withhold SUPPORTS
+    only (the LR and INCONSISTENT stay). The measured rate is copied from the re-check artifact
+    (`evidence`, `cell`: conversations.forum_evidence / cell_for); None where not measured.
+
+    `status`: conversations.ConversationFacts.status(); `counts`: ((known messages, without an
+    id), (questioned messages, without an id)), None when the caller supplied no conversation
+    metadata at all."""
+    source = None if evidence is None else evidence["source"]
+    if evidence is None:
+        measured = (
+            "The forum re-check did not measure this model profile; it found this condition "
+            "outside validated scope for the forum routes it did measure."
+        )
+    else:
+        n_fail = sum(not c["passes"] for c in evidence["cells"])
+        measured = (
+            "In the forum re-check of this profile, different writers whose messages come from "
+            "one conversation were answered SUPPORTS too often: the upper 95% bound of that "
+            f"rate is above {100 * evidence['max_upper_ci']:.0f}% in {n_fail} of "
+            f"{len(evidence['cells'])} size conditions."
+        )
+        if cell is not None:
+            measured += (
+                f" The rate shown is for {cell['known']} known and {cell['questioned']} "
+                "questioned messages."
+            )
+    rate = (
+        None
+        if cell is None
+        else {"rate": dict(cell["false_supports"]), "n_authors": int(cell["n_authors"])}
+    )
+    tail = " A SUPPORTS result is not given; the likelihood ratio is shown."
+    if status == "shared":
+        return entry(
+            "conversation",
+            "outside_validated_scope",
+            "same_conversation",
+            f"The known and questioned writing share {n_shared} conversation"
+            f"{'' if n_shared == 1 else 's'} in the same exhibit. {measured}{tail}",
+            source=source,
+            false_supports=rate,
+            withholds=["SUPPORTS"],
+        )
+    if status == "ids_missing":
+        if counts is None:
+            why = "no conversation metadata was supplied for this comparison"
+        else:
+            (nk, wk), (nq, wq) = counts
+            why = (
+                f"{wk} of {nk} known and {wq} of {nq} questioned messages carry no conversation id"
+            )
+        return entry(
+            "conversation",
+            "unknown_case_conditions",
+            "conversation_ids_missing",
+            f"Conversation separation could not be checked: {why}, so the two sides may come "
+            f"from the same conversation. {measured}{tail}",
+            source=source,
+            withholds=["SUPPORTS"],
+        )
+    if status == "ids_repeat_across_exhibits":
+        return entry(
+            "conversation",
+            "unknown_case_conditions",
+            "conversation_ids_repeat_across_exhibits",
+            "Conversation separation could not be checked: the sides come from different "
+            "exhibits that use the same conversation id. Ids are not matched across exhibits, "
+            f"so whether this is one conversation is not established. {measured}{tail}",
+            source=source,
+            withholds=["SUPPORTS"],
+        )
+    return entry(
+        "conversation",
+        "validated",
+        "separate_conversations",
+        "Every message carries a conversation id, and the known and questioned writing share "
+        "no conversation.",
+        source=source,
+    )
 
 
 def withhold(
