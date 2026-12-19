@@ -700,6 +700,8 @@ CaseEventName = Literal[
     "dependency_withdrawn",
     "acquisitions_saved",
     "acquisitions_deleted",
+    "objections_reviewed",
+    "objection_decided",
 ]
 
 
@@ -845,6 +847,17 @@ class CaseEvent(_Out):
     n_authorized: int | None = None
     """acquisitions_saved / acquisitions_deleted (ER06): the matrix, the plan's revision and its
     hypothesis, candidate and authorized-candidate counts (its SHA-256 stays in the trail)."""
+    objection_id: str | None = None
+    objection_rule: str | None = None
+    objection_state: str | None = None
+    objection_revision: int | None = None
+    """objection_decided (ER02): the objection, its rule, the examiner's decision and the
+    revision it made (the reason's SHA-256 stays in the trail; never its text)."""
+    n_objections: int | None = None
+    n_new: int | None = None
+    n_not_current: int | None = None
+    """objections_reviewed (ER02): objections the review proposed, how many are new, and how
+    many earlier ones it no longer proposes."""
 
 
 class CaseHistoryResponse(_Out):

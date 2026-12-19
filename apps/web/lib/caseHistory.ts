@@ -191,6 +191,11 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared acquisition inputs (save ${e.plan_revision ?? 1}: ${plural(e.n_candidates ?? 0, "candidate")}, ${(e.n_authorized ?? 0).toLocaleString("en-GB")} authorized)`;
     case "acquisitions_deleted":
       return "You deleted a set of acquisition inputs";
+    // ER02: counts, rule and decision only; reasons and edits stay with the case.
+    case "objections_reviewed":
+      return `You ran the objection review (${plural(e.n_objections ?? 0, "objection")} proposed, ${(e.n_new ?? 0).toLocaleString("en-GB")} new)`;
+    case "objection_decided":
+      return `You ${e.objection_state ?? "decided"} an objection (${(e.objection_rule ?? "rule").replace(/_/g, " ")})`;
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);

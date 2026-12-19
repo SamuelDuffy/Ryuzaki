@@ -132,6 +132,9 @@ _CASE_EVENTS = frozenset(
         # ER06: the examiner's declared acquisition inputs (ids, counts and a hash only).
         "acquisitions_saved",
         "acquisitions_deleted",
+        # ER02: objection reviews and the examiner's decisions (ids, codes and hashes only).
+        "objections_reviewed",
+        "objection_decided",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -869,7 +872,10 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
         notes_saved_at=case.get("notes_saved_at"),
         links=[CaseLink.model_validate(k) for k in case.get("links", [])],
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
-        comparisons=[CaseComparison.model_validate(c) for c in case.get("comparisons", [])],
+        comparisons=[  # ER02 keeps `review` facts with each comparison; they are not listed here
+            CaseComparison.model_validate({k: v for k, v in c.items() if k != "review"})
+            for c in case.get("comparisons", [])
+        ],
     )
 
 
