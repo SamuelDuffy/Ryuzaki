@@ -1,0 +1,765 @@
+{
+ "host": {
+  "machine": "arm64",
+  "system": "Darwin 25.6.0",
+  "python": "3.11.16",
+  "processor": "arm"
+ },
+ "results": [
+  {
+   "n_artifacts_requested": 10000,
+   "expected": {
+    "seed": 12,
+    "n_requested": 10000,
+    "n_rows": 10000,
+    "n_exhibits": 5,
+    "by_kind": {
+     "message": 7000,
+     "record": 2997,
+     "image": 2,
+     "unsupported": 1
+    },
+    "n_malformed_rejected_expected": 1,
+    "planted_phrase": "skerrin berth maintenance dispatch",
+    "planted_phrase_rows": {
+     "message": 8,
+     "record": 4
+    },
+    "secret_value_rows": 2,
+    "record_time_missing": 45,
+    "record_time_unreadable": 46
+   },
+   "import_seconds": 0.22,
+   "intake": [
+    {
+     "file_id": "E1",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E2",
+     "kind": "record",
+     "status": 201
+    },
+    {
+     "file_id": "E3",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E4",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E5",
+     "kind": "unsupported",
+     "status": 201
+    },
+    {
+     "file_id": null,
+     "kind": "malformed",
+     "status": 422
+    }
+   ],
+   "checks": {
+    "n_rows_matches_generator": true,
+    "rows_by_kind_match_generator": true,
+    "malformed_item_rejected": true,
+    "all_other_exhibits_imported": true,
+    "search_hits_match_generator": true
+   },
+   "evidence_coverage": {
+    "n_exhibits": 5,
+    "n_rows": 10000,
+    "provided": {
+     "time": 9771,
+     "account": 7000,
+     "conversation": 7000,
+     "native_id": 2997,
+     "reply": 0,
+     "text": 7000,
+     "dimensions": 2,
+     "location": 0,
+     "pages": 0,
+     "streams": 0
+    },
+    "missing": {
+     "time": 226,
+     "account": 0,
+     "conversation": 0,
+     "native_id": 7000,
+     "reply": 7000,
+     "text": 0,
+     "dimensions": 0,
+     "location": 0,
+     "pages": 0,
+     "streams": 0
+    },
+    "unsupported": {
+     "time": 3,
+     "account": 3000,
+     "conversation": 3000,
+     "native_id": 3,
+     "reply": 3000,
+     "text": 3000,
+     "dimensions": 9998,
+     "location": 10000,
+     "pages": 10000,
+     "streams": 10000
+    },
+    "time_status": [
+     {
+      "status": "absent",
+      "n_rows": 180
+     },
+     {
+      "status": "assumed",
+      "n_rows": 903
+     },
+     {
+      "status": "explicit",
+      "n_rows": 5962
+     },
+     {
+      "status": "native_only",
+      "n_rows": 2906
+     },
+     {
+      "status": "not_read",
+      "n_rows": 3
+     },
+     {
+      "status": "unreadable",
+      "n_rows": 46
+     }
+    ]
+   },
+   "routes": {
+    "review_state": {
+     "status": "unavailable",
+     "reason": "/v1/cases/{case_id}/review is not in this commit's OpenAPI",
+     "cold": null,
+     "warm": null
+    },
+    "manifest": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 286.24,
+      "p95_ms": 298.82,
+      "response_bytes": [
+       6362
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 218.62,
+      "p95_ms": 245.39,
+      "response_bytes": [
+       6362
+      ]
+     },
+     "tracemalloc_peak_bytes": 27307705,
+     "process_peak_rss_bytes_after": 398344192
+    },
+    "artifacts_first_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 564.16,
+      "p95_ms": 579.1,
+      "response_bytes": [
+       170702
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 240.94,
+      "p95_ms": 265.39,
+      "response_bytes": [
+       170702
+      ]
+     },
+     "tracemalloc_peak_bytes": 32047950,
+     "process_peak_rss_bytes_after": 424935424
+    },
+    "artifacts_kind_record_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 464.48,
+      "p95_ms": 533.26,
+      "response_bytes": [
+       92747
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 236.7,
+      "p95_ms": 247.98,
+      "response_bytes": [
+       92747
+      ]
+     },
+     "tracemalloc_peak_bytes": 32024863,
+     "process_peak_rss_bytes_after": 425000960
+    },
+    "timeline_day": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 311.01,
+      "p95_ms": 316.61,
+      "response_bytes": [
+       4414
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 8.47,
+      "p95_ms": 11.05,
+      "response_bytes": [
+       4414
+      ]
+     },
+     "tracemalloc_peak_bytes": 778188,
+     "process_peak_rss_bytes_after": 425852928
+    },
+    "timeline_records_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 299.69,
+      "p95_ms": 329.05,
+      "response_bytes": [
+       75611
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 6.48,
+      "p95_ms": 7.52,
+      "response_bytes": [
+       75611
+      ]
+     },
+     "tracemalloc_peak_bytes": 778390,
+     "process_peak_rss_bytes_after": 425869312
+    },
+    "search_phrase": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 814.11,
+      "p95_ms": 854.78,
+      "response_bytes": [
+       9167
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 550.61,
+      "p95_ms": 639.01,
+      "response_bytes": [
+       9167
+      ]
+     },
+     "tracemalloc_peak_bytes": 61578414,
+     "process_peak_rss_bytes_after": 471482368
+    },
+    "artifacts_second_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 587.62,
+      "p95_ms": 592.22,
+      "response_bytes": [
+       171125
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 243.88,
+      "p95_ms": 274.35,
+      "response_bytes": [
+       171125
+      ]
+     },
+     "tracemalloc_peak_bytes": 32005063,
+     "process_peak_rss_bytes_after": 471482368
+    }
+   },
+   "proposed_budgets": {
+    "search_phrase": {
+     "proposed_limit_p95_ms": 750.0,
+     "basis": "warm",
+     "p95_ms": 639.01,
+     "status": "within"
+    },
+    "artifacts_first_page": {
+     "proposed_limit_p95_ms": 500.0,
+     "basis": "warm",
+     "p95_ms": 265.39,
+     "status": "within"
+    }
+   },
+   "not_measured_here": {
+    "task_completion": "unavailable: needs a human or scripted-UI run",
+    "mistakes": "unavailable: needs a human or scripted-UI run",
+    "click_count": "unavailable: needs a human or scripted-UI run",
+    "task_timing": "unavailable: needs a human or scripted-UI run"
+   }
+  },
+  {
+   "n_artifacts_requested": 100000,
+   "expected": {
+    "seed": 12,
+    "n_requested": 100000,
+    "n_rows": 100000,
+    "n_exhibits": 34,
+    "by_kind": {
+     "message": 70000,
+     "record": 29976,
+     "image": 20,
+     "unsupported": 4
+    },
+    "n_malformed_rejected_expected": 1,
+    "planted_phrase": "skerrin berth maintenance dispatch",
+    "planted_phrase_rows": {
+     "message": 71,
+     "record": 31
+    },
+    "secret_value_rows": 15,
+    "record_time_missing": 463,
+    "record_time_unreadable": 467
+   },
+   "import_seconds": 1.87,
+   "intake": [
+    {
+     "file_id": "E1",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E2",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E3",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E4",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E5",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E6",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E7",
+     "kind": "message",
+     "status": 201
+    },
+    {
+     "file_id": "E8",
+     "kind": "record",
+     "status": 201
+    },
+    {
+     "file_id": "E9",
+     "kind": "record",
+     "status": 201
+    },
+    {
+     "file_id": "E10",
+     "kind": "record",
+     "status": 201
+    },
+    {
+     "file_id": "E11",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E12",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E13",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E14",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E15",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E16",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E17",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E18",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E19",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E20",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E21",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E22",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E23",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E24",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E25",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E26",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E27",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E28",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E29",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E30",
+     "kind": "image",
+     "status": 201
+    },
+    {
+     "file_id": "E31",
+     "kind": "unsupported",
+     "status": 201
+    },
+    {
+     "file_id": "E32",
+     "kind": "unsupported",
+     "status": 201
+    },
+    {
+     "file_id": "E33",
+     "kind": "unsupported",
+     "status": 201
+    },
+    {
+     "file_id": "E34",
+     "kind": "unsupported",
+     "status": 201
+    },
+    {
+     "file_id": null,
+     "kind": "malformed",
+     "status": 422
+    }
+   ],
+   "checks": {
+    "n_rows_matches_generator": true,
+    "rows_by_kind_match_generator": true,
+    "malformed_item_rejected": true,
+    "all_other_exhibits_imported": true,
+    "search_hits_match_generator": true
+   },
+   "evidence_coverage": {
+    "n_exhibits": 34,
+    "n_rows": 100000,
+    "provided": {
+     "time": 97673,
+     "account": 70000,
+     "conversation": 70000,
+     "native_id": 29976,
+     "reply": 0,
+     "text": 70000,
+     "dimensions": 20,
+     "location": 0,
+     "pages": 0,
+     "streams": 0
+    },
+    "missing": {
+     "time": 2303,
+     "account": 0,
+     "conversation": 0,
+     "native_id": 70000,
+     "reply": 70000,
+     "text": 0,
+     "dimensions": 0,
+     "location": 0,
+     "pages": 0,
+     "streams": 0
+    },
+    "unsupported": {
+     "time": 24,
+     "account": 30000,
+     "conversation": 30000,
+     "native_id": 24,
+     "reply": 30000,
+     "text": 30000,
+     "dimensions": 99980,
+     "location": 100000,
+     "pages": 100000,
+     "streams": 100000
+    },
+    "time_status": [
+     {
+      "status": "absent",
+      "n_rows": 1836
+     },
+     {
+      "status": "assumed",
+      "n_rows": 9085
+     },
+     {
+      "status": "explicit",
+      "n_rows": 59542
+     },
+     {
+      "status": "native_only",
+      "n_rows": 29046
+     },
+     {
+      "status": "not_read",
+      "n_rows": 24
+     },
+     {
+      "status": "unreadable",
+      "n_rows": 467
+     }
+    ]
+   },
+   "routes": {
+    "review_state": {
+     "status": "unavailable",
+     "reason": "/v1/cases/{case_id}/review is not in this commit's OpenAPI",
+     "cold": null,
+     "warm": null
+    },
+    "manifest": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 3029.33,
+      "p95_ms": 3066.28,
+      "response_bytes": [
+       41464
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 2379.26,
+      "p95_ms": 2807.56,
+      "response_bytes": [
+       41464
+      ]
+     },
+     "tracemalloc_peak_bytes": 43634265,
+     "process_peak_rss_bytes_after": 1088471040
+    },
+    "artifacts_first_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 5196.81,
+      "p95_ms": 6172.8,
+      "response_bytes": [
+       181431
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 3678.94,
+      "p95_ms": 6046.2,
+      "response_bytes": [
+       181431
+      ]
+     },
+     "tracemalloc_peak_bytes": 319308690,
+     "process_peak_rss_bytes_after": 1344749568
+    },
+    "artifacts_kind_record_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 5144.1,
+      "p95_ms": 5779.74,
+      "response_bytes": [
+       102233
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 2779.11,
+      "p95_ms": 3355.1,
+      "response_bytes": [
+       102233
+      ]
+     },
+     "tracemalloc_peak_bytes": 319307878,
+     "process_peak_rss_bytes_after": 1344749568
+    },
+    "timeline_day": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 2476.38,
+      "p95_ms": 2749.67,
+      "response_bytes": [
+       11023
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 104.42,
+      "p95_ms": 112.23,
+      "response_bytes": [
+       11023
+      ]
+     },
+     "tracemalloc_peak_bytes": 1892758,
+     "process_peak_rss_bytes_after": 1344749568
+    },
+    "timeline_records_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 2466.48,
+      "p95_ms": 2510.64,
+      "response_bytes": [
+       76030
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 65.36,
+      "p95_ms": 69.19,
+      "response_bytes": [
+       76030
+      ]
+     },
+     "tracemalloc_peak_bytes": 6312170,
+     "process_peak_rss_bytes_after": 1344749568
+    },
+    "search_phrase": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 9884.18,
+      "p95_ms": 10195.8,
+      "response_bytes": [
+       68277
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 5648.26,
+      "p95_ms": 7116.53,
+      "response_bytes": [
+       68277
+      ]
+     },
+     "tracemalloc_peak_bytes": 441273427,
+     "process_peak_rss_bytes_after": 1626243072
+    },
+    "artifacts_second_page": {
+     "status": "measured",
+     "cold": {
+      "n": 5,
+      "p50_ms": 4791.54,
+      "p95_ms": 5098.84,
+      "response_bytes": [
+       181756
+      ]
+     },
+     "warm": {
+      "n": 20,
+      "p50_ms": 2975.26,
+      "p95_ms": 3859.74,
+      "response_bytes": [
+       181756
+      ]
+     },
+     "tracemalloc_peak_bytes": 319311706,
+     "process_peak_rss_bytes_after": 1626243072
+    }
+   },
+   "proposed_budgets": {
+    "search_phrase": {
+     "proposed_limit_p95_ms": 750.0,
+     "basis": "warm",
+     "p95_ms": 7116.53,
+     "status": "missed"
+    },
+    "artifacts_first_page": {
+     "proposed_limit_p95_ms": 500.0,
+     "basis": "warm",
+     "p95_ms": 6046.2,
+     "status": "missed"
+    }
+   },
+   "not_measured_here": {
+    "task_completion": "unavailable: needs a human or scripted-UI run",
+    "mistakes": "unavailable: needs a human or scripted-UI run",
+    "click_count": "unavailable: needs a human or scripted-UI run",
+    "task_timing": "unavailable: needs a human or scripted-UI run"
+   }
+  }
+ ]
+}
