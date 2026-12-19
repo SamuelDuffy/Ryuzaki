@@ -837,6 +837,7 @@ class CaseEvent(_Out):
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
     n_originals: int | None = None
     n_previews: int | None = None
+    n_redacted: int | None = None
     package_includes: list[str] | None = None
     contains_message_text: bool | None = None
     """exhibit_package_created (RP09): how many original exhibits and previews the package
@@ -859,6 +860,9 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    holds, how many redacted copies (RP10) it holds, which examiner text the examiner opted in
+    to (note_text, tag_labels, query_text), and whether an included original holds message
+    text. `export_sha256` is the manifest's SHA-256 and `n_items` its item count."""
 
 
 class CaseHistoryResponse(_Out):

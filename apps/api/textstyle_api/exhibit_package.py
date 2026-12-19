@@ -46,6 +46,7 @@ from textstyle_core.schemas.evidence import exhibit_number
 from textstyle_core.timeline import TIMELINE_REVISION
 
 from . import derivatives as derivative_store
+from . import redaction
 from .artifacts_routes import _kept_bytes
 from .audit import canonical, sha256_hex
 from .case_export import build_export
@@ -89,9 +90,11 @@ from .transport_exhibit import (
     PackageNote,
     PackageOriginal,
     PackagePolicy,
+    PackageRedaction,
     PackageReview,
     PackageSelection,
     PackageTag,
+    PlanRedactedCopy,
 )
 
 PACKAGE_MAX_BYTES = 48 << 20
@@ -104,6 +107,9 @@ _EXT = {
     "text/csv": ".csv",
     "text/plain": ".txt",
 }
+_REDACTED_EXT = {"message": ".txt", "record": ".json", "image": ".png"}
+REDACTED_LABEL = "Redacted copy — not the original"
+SIDECAR_SCHEMA = "redacted-copy-sidecar-v1"
 _ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 
 LIMITS = (
@@ -120,7 +126,8 @@ LIMITS = (
 
 _RULES: dict[ExclusionWhat, str] = {
     "message_text": "Message text is never copied into the manifest or viewer; it is present "
-    "only inside an original message exhibit ticked for inclusion.",
+    "only inside an original message exhibit ticked for inclusion, or as an approved redacted "
+    "copy.",
     "original_bytes": "Original bytes are included only when ticked per item; otherwise the "
     "item is a reference by exhibit, SHA-256 and locator.",
     "previews": "Image previews are derivatives, included only when ticked per item.",
@@ -281,7 +288,31 @@ def _review(store: CaseStore, case_id: str, ids: list[str]) -> _Review:
 # -- the plan ---------------------------------------------------------------------------------
 
 
-def _plan_item(it: _Item, rv: _Review) -> ExhibitPlanItem:
+def _approved_copies(store: CaseStore, case_id: str) -> dict[str, list[PlanRedactedCopy]]:
+    """Approved redacted copies (RP10) whose bytes are still kept, by the artifact they were
+    made from. Metadata only."""
+    out: defaultdict[str, list[PlanRedactedCopy]] = defaultdict(list)
+    for rec in derivative_store.records(store, case_id):
+        if rec.kind != "redacted" or rec.status != "approved":
+            continue
+        meta = redaction._read_meta(store, case_id, rec.derivative_id)
+        if meta is None or redaction._kept(store, case_id, rec) is None:
+            continue
+        out[meta.source.artifact_id()].append(
+            PlanRedactedCopy(
+                derivative_id=rec.derivative_id,
+                target=meta.target,
+                media_type=redaction._MEDIA[meta.target],
+                n_bytes=meta.n_bytes,
+                approved_seq=rec.approved_seq,
+            )
+        )
+    return out
+
+
+def _plan_item(
+    it: _Item, rv: _Review, copies: dict[str, list[PlanRedactedCopy]]
+) -> ExhibitPlanItem:
     state = rv.states.get(it.artifact_id)
     ex = it.read.exhibit if it.read is not None else None
     return ExhibitPlanItem(
@@ -300,6 +331,7 @@ def _plan_item(it: _Item, rv: _Review) -> ExhibitPlanItem:
         has_breadcrumb=it.artifact_id in rv.crumbs,
         n_notes=len(rv.notes.get(it.artifact_id, [])),
         n_tags=len(state.tags) if state else 0,
+        redacted_copies=copies.get(it.artifact_id, []),
     )
 
 
@@ -316,7 +348,8 @@ def plan_exhibit(
     case = _get(store, case_id)
     sel = _select(svc, store, case, body)
     rv = _review(store, case_id, sel.ids)
-    items = [_plan_item(it, rv) for it in sel.items]
+    copies = _approved_copies(store, case_id)
+    items = [_plan_item(it, rv, copies) for it in sel.items]
     n_ok = sum(1 for x in items if x.status == "available")
     return ExhibitPlan(
         snapshot_id=case_snapshot(case).snapshot_id,
@@ -518,6 +551,129 @@ def _derivatives(
     return out
 
 
+def _blocked(store: CaseStore, case_id: str, derivative_id: str, e: ApiError) -> ApiError:
+    """The reason a redacted copy was not included: the checks that failed, by name."""
+    meta = redaction._read_meta(store, case_id, derivative_id)
+    failed = (
+        [c.check_id for c in meta.report.checks if c.status == "fail"]
+        if meta is not None and meta.report is not None
+        else []
+    )
+    if e.code != "leakage_check_failed":
+        return ApiError(409, "redacted_not_included", f"Redacted copy not included: {e.message}")
+    names = ", ".join(failed) or "a check"
+    return ApiError(
+        409,
+        "redacted_check_failed",
+        f"Redacted copy {derivative_id[:12]} was not included: leakage checks failed ({names}).",
+    )
+
+
+def _redacted(
+    svc: Services,
+    store: CaseStore,
+    case: dict[str, Any],
+    ids: list[str],
+    selected: set[str],
+    trail: _Trail,
+    payload: _Payload,
+) -> dict[str, list[PackageDerivative]]:
+    """The approved redacted copies to include, by artifact. Each one's checks run again here;
+    a failure blocks the whole build (the examiner fixes or unticks it), never a silent skip."""
+    case_id: str = case["case_id"]
+    out: defaultdict[str, list[PackageDerivative]] = defaultdict(list)
+    for did in sorted(set(ids)):
+        try:
+            rec, pkg = redaction.approved_package(svc, store, case, did)
+        except ApiError as e:
+            raise _blocked(store, case_id, did, e) from None
+        meta = redaction._read_meta(store, case_id, did)
+        kept = redaction._kept(store, case_id, rec)
+        if meta is None or meta.report is None or kept is None:
+            raise ApiError(409, "redacted_not_included", "Redacted copy not included: not kept.")
+        aid = meta.source.artifact_id()
+        if aid not in selected:
+            raise ApiError(
+                422, "include_not_selected", "An included item is not part of the selection."
+            )
+        if sha256_hex(kept) != rec.derivative_sha256:
+            raise ApiError(409, "derivative_changed", "This redacted copy's bytes changed.")
+        stem = f"derivatives/{rec.file_id}-redacted-{did[:12]}"
+        path, sidecar_path = stem + _REDACTED_EXT[meta.target], stem + ".redaction.json"
+        approval = [r for r in trail.get("derivative", did) if r.event == "derivative_approved"]
+        label = f"Derivative of {rec.file_id}: {REDACTED_LABEL}"
+        sidecar = canonical(
+            {
+                "schema": SIDECAR_SCHEMA,
+                "label": REDACTED_LABEL,
+                "original": {
+                    "file_id": rec.file_id,
+                    "file_sha256": rec.file_sha256,
+                    "parse_revision": rec.parse_revision,
+                },
+                "approval_audit": approval[-1].model_dump(mode="json") if approval else None,
+                **{k: v for k, v in pkg.items() if k != "content"},
+            }
+        ).encode("utf-8")
+        payload.add(
+            PackageFile(
+                path=path,
+                sha256=rec.derivative_sha256,
+                n_bytes=len(kept),
+                role="derivative",
+                label=label,
+                file_id=rec.file_id,
+                derivative_id=did,
+            ),
+            kept,
+        )
+        payload.add(
+            PackageFile(
+                path=sidecar_path,
+                sha256=sha256_hex(sidecar),
+                n_bytes=len(sidecar),
+                role="derivative",
+                label=f"Redaction instructions, leakage report and approval of {did[:12]}",
+                file_id=rec.file_id,
+                derivative_id=did,
+            ),
+            sidecar,
+        )
+        out[aid].append(
+            PackageDerivative(
+                derivative_id=did,
+                kind="redacted",
+                derivative_sha256=rec.derivative_sha256,
+                status="approved",
+                included=True,
+                path=path,
+                label=label,
+                method=rec.method,
+                engine=None,
+                engine_version=rec.engine_version,
+                audit=trail.get("derivative", did),
+                redaction=PackageRedaction(
+                    label=REDACTED_LABEL,
+                    target=meta.target,
+                    original_file_id=rec.file_id,
+                    original_file_sha256=rec.file_sha256,
+                    n_instructions=len(meta.instructions.spans)
+                    + len(meta.instructions.fields)
+                    + len(meta.instructions.regions),
+                    report_sha256=meta.report.report_sha256,
+                    check_revision=meta.report.check_revision,
+                    n_checks=len(meta.report.checks),
+                    passed=meta.report.passed,
+                    sidecar_path=sidecar_path,
+                    sidecar_sha256=sha256_hex(sidecar),
+                    approved_seq=rec.approved_seq,
+                    approval_audit=approval[-1] if approval else None,
+                ),
+            )
+        )
+    return out
+
+
 def _exclusions(items: list[PackageItem], inc: set[ExhibitInclude]) -> list[PackageExclusion]:
     def n(pred: Any) -> int:
         return sum(1 for x in items if pred(x))
@@ -590,6 +746,7 @@ def build_package(
         for it in sel.items
     }
     trail = _Trail(svc.audit.entries(), case_id)
+    redacted = _redacted(svc, store, case, body.include_redacted, selected, trail, payload)
     rv = _review(store, case_id, sel.ids)
     snapshot = case_snapshot(case)
     current = {s.file_id: (s.file_sha256, s.parse_revision) for s in snapshot.sources}
@@ -620,6 +777,7 @@ def build_package(
         ex = it.read.exhibit if it.read is not None else None
         ds = derived[it.artifact_id]
         ds = [d.model_copy(update={"audit": trail.get("derivative", d.derivative_id)}) for d in ds]
+        ds += redacted.get(it.artifact_id, [])
         items.append(
             PackageItem(
                 index=it.index,
@@ -676,7 +834,10 @@ def build_package(
             contains_message_text=any(f.contains_message_text for f in listed),
             included=sorted(inc),
             n_originals=sum(1 for x in items if x.original.status == "included"),
-            n_previews=sum(1 for x in items for d in x.derivatives if d.included),
+            n_previews=sum(
+                1 for x in items for d in x.derivatives if d.included and d.kind == "preview"
+            ),
+            n_redacted=sum(1 for x in items for d in x.derivatives if d.kind == "redacted"),
             excluded=_exclusions(items, inc),
         ),
         items=items,
@@ -738,6 +899,7 @@ def create_exhibit_package(
             n_items=len(built.manifest.items),
             n_originals=pol.n_originals,
             n_previews=pol.n_previews,
+            n_redacted=pol.n_redacted,
             package_includes=sorted(includes),
             contains_message_text=pol.contains_message_text,
         )
