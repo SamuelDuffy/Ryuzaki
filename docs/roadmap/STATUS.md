@@ -35,22 +35,23 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | --- | --- |
 | Integration/UX review with Playwright, and the final screenshot gallery | `integration-review` |
 
-## Next (owner priority after this sprint)
-**BT01: cross-device clock reconciliation**, experimental, in the case workspace and timeline.
-- Build on Codex's proof (`experiments/forensic_research/clocks/`). Port its feasibility method
-  into product code with a parity test against `results.json`; do not fork the research.
-- First slice, from `beyond-text.md`, "First Opus assignment":
-  - the three-stream synthetic fixture (CCTV, alarm, door);
-  - read-only ingestion with original locators;
-  - an offset-only fit;
-  - an independent held-out event;
-  - one ambiguous-order case.
-- UI: an experimental "Clocks" lane in the Timeline. The examiner declares anchors. Results show
-  intervals, anchor provenance and ambiguous order.
-- Not yet implemented, kept as stated limits:
-  - decoding of the original CCTV or audio;
-  - automatic anchor association;
-  - automatic reset detection.
+## Next (owner priority, 2026-12-18)
+1. Finish active lanes: integration review and gallery, BT01 first slice, coverage-declaration UI,
+   reuse anchored search, writing-features sensitivity, worktree cache investigation.
+2. **Review platform RP01–RP05** (review-platform.md), as complete vertical slices. Reuse the
+   existing modules: no duplicate Evidence, Timeline, Communications or Reuse views; shared
+   components, one navigation and synchronized evidence selection.
+
+   | Task | Depends on | Lane |
+   | --- | --- | --- |
+   | RP01 Mixed-source manifest and typed artifact references | Phase 01; absorbs BT01's device-record ref | first |
+   | RP02 Durable intake queue | RP01 | parallel with RP03 |
+   | RP03 Universal artifact table and native detail | RP01 | parallel with RP02 |
+   | RP04 Indexed case search with discovery breadcrumbs | RP01, RP03 | parallel with RP05 |
+   | RP05 Record tags, bookmarks, notes and review states | RP03 | parallel with RP04 |
+
+   Then demonstrate the integrated workflow before RP06+.
+3. BT01 experimental clock lane in the Timeline (first slice in progress).
 
 ## Backlog (not started)
 | Item | Brief | Depends on |
@@ -74,6 +75,8 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | ER08 Linguistic accommodation (P2, research) | examination-review.md | Phases 02, 04, 05 |
 | ER09 Evidence dependency graph (P1) | examination-review.md | Phase 03 reuse annotations |
 | ER10 Ground-truth simulator (P1) | examination-review.md | Phase 01 import contracts |
+| RP06–RP12 (context views, media gallery, locations, exhibit builder, redaction, combined timeline, workflow CI) | review-platform.md | RP01–RP05 |
+| Lab operations and advanced examination | lab-and-examination.md | lab access model |
 
 ## Known product gaps
 - There is no UI to declare export coverage; the API accepts declarations.

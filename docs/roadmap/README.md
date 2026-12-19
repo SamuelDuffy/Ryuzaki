@@ -2,6 +2,14 @@
 
 Build a local case workspace where an examiner can organize evidence, reconstruct activity, investigate changes, and trace each observation back to a source. Keep authorship verification as a separate, pre-specified known-versus-questioned comparison. The phases describe proposed work. Read each phase against the current checkout before implementing it.
 
+## Case platform and examiner roadmap
+
+- [Competitive landscape](competitive-landscape.md) covers vendor workflows and a hands-on comparison rubric.
+- [Review platform](review-platform.md) defines the recommended next work, RP01–RP05, for the case and reviewer workflows.
+- [Lab and examination](lab-and-examination.md) covers lab operations, deeper artifact examination, and forensic handoff.
+
+## Evidence and analysis phases
+
 | Phase | First deliverable | Dependency |
 | --- | --- | --- |
 | [01 Foundation](01-foundation.md) | Case-scoped evidence references, import coverage, versioned result envelope, shared workspace navigation | Existing saved cases and importers |
