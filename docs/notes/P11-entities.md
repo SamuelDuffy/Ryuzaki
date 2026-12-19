@@ -164,6 +164,10 @@ fixed against the dev set. The intervals are Wilson 95%; the sample is small.
 - The existing RP09 exhibit package and the Phase 01 case export do not carry mentions. The
   entity export is its own route.
 - There is no entity rename or delete in this slice. An entity with no links stays listed.
+- While an ER07 review session is active, the entity routes are refused (409
+  `review_session_active`), like other examiner-record routes. The Mentions section then shows
+  the error, and the sidebar section is empty. They are classified in
+  `test_review_sessions.py`.
 
 ## Tests
 

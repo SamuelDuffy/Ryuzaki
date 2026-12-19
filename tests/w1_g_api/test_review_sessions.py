@@ -477,6 +477,12 @@ def _probes(
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # Optional 11 entity mentions: the examiner's records in their own storage.
+                ("POST", "/entities/mentions", {"json": {}}),
+                ("POST", "/entities/mentions/review", {"json": {}}),
+                ("GET", "/entities", snap),
+                ("POST", "/entities", {"json": {}}),
+                ("POST", "/entities/export", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

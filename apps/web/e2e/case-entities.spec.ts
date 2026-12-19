@@ -56,7 +56,7 @@ async function openRow(page: Page, ref: string) {
 
 async function selectText(page: Page, needle: string) {
   await page.getByTestId("evidence-text").locator("p").evaluate((el, n) => {
-    const full = el.textContent ?? "";
+    const full = el.textContent;
     const at = full.indexOf(n);
     // Walk the text nodes (marks split the text) to the needle's start and end.
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
