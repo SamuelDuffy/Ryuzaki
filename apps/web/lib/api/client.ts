@@ -1,6 +1,14 @@
 import type {
   CaseClocksResponse,
+  CaseClockFitResponse,
+  CaseDeclaredClocksResponse,
+  ClockDeclarationBody,
+  ClockDeclarationList,
+  ClockDeclarationSaved,
+  ClockFitRequest,
   ClockReconcileRequest,
+  DeviceLogDeclaration,
+  DeviceLogOut,
   DeviceRecordsPage,
   AccountMessages,
   AccountSample,
@@ -475,6 +483,36 @@ export const api = {
   /** BT01 (experimental): place records on one reference clock from declared anchors. */
   reconcileClocks(caseId: string, body: ClockReconcileRequest): Promise<CaseClocksResponse> {
     return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/reconcile`, body);
+  },
+
+  /** BT01 (experimental): fit clocks under a declared model (offset, or linear drift). */
+  fitClocks(caseId: string, body: ClockFitRequest): Promise<CaseClockFitResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/fit`, body);
+  },
+
+  /** BT01 (experimental): add a device-log CSV with the examiner's declared reading. */
+  addDeviceLog(caseId: string, file: File, declaration: DeviceLogDeclaration, fileId?: string): Promise<DeviceLogOut> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("declaration", JSON.stringify(declaration));
+    if (fileId) form.append("file_id", fileId);
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/device-logs`, form);
+  },
+
+  /** BT01 (experimental): save the next version of a device's clock declaration. */
+  saveClockDeclaration(caseId: string, declaration: ClockDeclarationBody, snapshotId?: string): Promise<ClockDeclarationSaved> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clock-declarations`, { snapshot_id: snapshotId ?? null, declaration });
+  },
+
+  clockDeclarations(caseId: string): Promise<ClockDeclarationList> {
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/clock-declarations`);
+  },
+
+  /** BT01 (experimental): saved declarations fitted under an explicit policy. */
+  declaredClocks(caseId: string, snapshotId?: string): Promise<CaseDeclaredClocksResponse> {
+    const p = new URLSearchParams({ policy: "latest_saved" });
+    if (snapshotId) p.set("snapshot_id", snapshotId);
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/clocks/declared?${p}`);
   },
 
   turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {

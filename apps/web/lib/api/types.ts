@@ -164,6 +164,17 @@ export type DeviceRecord = Schemas["DeviceRecord"];
 export type DeviceRecordRef = Schemas["DeviceRecordRef"];
 export type ClockReconcileRequest = Schemas["ClockReconcileRequest"];
 export type CaseClocksResponse = Schemas["CaseClocksResponse"];
+export type DeviceLogOut = Schemas["DeviceLogOut"];
+export type DeviceLogDeclaration = Schemas["DeviceLogDeclaration"];
+export type ClockFitRequest = Schemas["ClockFitRequest"];
+export type CaseClockFitResponse = Schemas["CaseClockFitResponse"];
+export type ClockPlacement = Schemas["ClockPlacement"];
+export type DriftEstimate = Schemas["DriftEstimate"];
+export type ClockDeclarationBody = Schemas["ClockDeclarationBody"];
+export type SavedClockDeclaration = Schemas["SavedClockDeclaration"];
+export type ClockDeclarationSaved = Schemas["ClockDeclarationSaved"];
+export type ClockDeclarationList = Schemas["ClockDeclarationList"];
+export type CaseDeclaredClocksResponse = Schemas["CaseDeclaredClocksResponse"];
 /** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
 export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];

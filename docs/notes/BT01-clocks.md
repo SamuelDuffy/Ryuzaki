@@ -142,3 +142,5 @@ No media decoding (CCTV and audio are stood in for by event logs); no automatic 
 association; no automatic reset detection; the reference clock is not verified to UTC; no UI to
 upload device logs (API only in this slice); the declarations are not saved with the case, so
 the panel starts empty on each visit.
+
+Follow-ups (drift, saved declarations, device-log upload in the UI): `docs/notes/BT01-followups.md`.

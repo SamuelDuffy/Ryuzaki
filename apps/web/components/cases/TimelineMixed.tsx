@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { artifactParam, type ArtifactKind, type ArtifactRow } from "@/lib/api/artifacts";
 import { errorText } from "@/lib/api/client";
-import type { CaseClocksResponse, TimelineBucket } from "@/lib/api/types";
+import type { ClockPlacement, TimelineBucket } from "@/lib/api/types";
 import { timelineMixedApi, type MixedStatusCounts, type MixedTimelineLocate, type TimelineKindLane } from "@/lib/api/timelineMixed";
 import { fmtDateTime, zoneName, type CaseParams } from "@/lib/caseScope";
 import { refParam } from "@/lib/evidenceView";
@@ -186,8 +186,17 @@ export function ByKindTable({ lanes, total, includeAssumed }: { lanes: TimelineK
 // ---- BT01 reconciled intervals (experimental) ---------------------------------------------------
 
 const NATIVE_EPOCH_MS = Date.UTC(2000, 0, 1);
+/** What the Timeline draws in its experimental reconciled lane: the fits of one snapshot, from
+ *  this visit's fit (`visit`) or from saved declarations (`latest_saved`, the explicit policy).
+ *  `source` names where each fit came from (shown in the table). */
+export type ClockLane = {
+  snapshotId: string;
+  policy: "visit" | "latest_saved";
+  fits: { source: string; referenceFormat: string; placements: ClockPlacement[] }[];
+};
 export type Reconciled = {
   key: string;
+  source: string;
   item: string;
   fileId: string;
   sourceRow: number;
@@ -197,19 +206,20 @@ export type Reconciled = {
   hiText: string;
 };
 
-/** The placed records of a reconciliation as UTC-axis intervals: the reference clock's written
+/** The placed records of the lane's fits as UTC-axis intervals: each reference clock's written
  *  wall time read as UTC (assumed), exactly as a device-local time is. A counter reference clock
- *  has no calendar basis: nothing is returned. */
-export function reconciledIntervals(r: CaseClocksResponse | null): Reconciled[] | null {
-  if (!r) return null;
-  const p = r.result.payload;
-  if (p.reference.time_format === "seconds") return null;
-  return p.placements.flatMap((x) => {
+ *  has no calendar basis: its fit is left out (null when every fit has one). */
+export function reconciledIntervals(lane: ClockLane | null): Reconciled[] | null {
+  if (!lane) return null;
+  const fits = lane.fits.filter((f) => f.referenceFormat !== "seconds");
+  if (lane.fits.length && !fits.length) return null;
+  return fits.flatMap((f) => f.placements.flatMap((x) => {
     const iv = x.interval;
     if (!iv) return [];
     return [
       {
-        key: `${x.ref.file_id}.${x.ref.source_row}.${x.role}`,
+        key: `${f.source}.${x.ref.file_id}.${x.ref.source_row}.${x.role}`,
+        source: f.source,
         item: `${x.ref.file_id}.${x.ref.parse_revision}.r${x.ref.record_index}`,
         fileId: x.ref.file_id,
         sourceRow: x.ref.source_row,
@@ -219,7 +229,7 @@ export function reconciledIntervals(r: CaseClocksResponse | null): Reconciled[] 
         hiText: iv.upper_text,
       },
     ];
-  });
+  }));
 }
 
 /** Fractional bucket position (0..n) of an instant, clamped to the plot. */
@@ -301,6 +311,7 @@ export function ReconciledTable({
       <thead>
         <tr>
           <th scope="col">Record</th>
+          <th scope="col">From</th>
           <th scope="col">Earliest – latest on the reference clock</th>
           <th scope="col">Read as UTC, shown in {zoneName(tz)}</th>
           <th scope="col">In the range</th>
@@ -316,6 +327,7 @@ export function ReconciledTable({
                   {x.fileId} row {x.sourceRow}
                 </button>
               </td>
+              <td>{x.source}</td>
               <td>
                 {x.loText} – {x.hiText}
               </td>
