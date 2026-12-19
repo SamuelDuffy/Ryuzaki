@@ -604,6 +604,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/style-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exploratory within-account style-change scan (no claim, no message text) */
+        get: operations["case_style_change_v1_cases__case_id__style_change_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export the selected results (canonical JSON, recorded; never message text) */
+        post: operations["export_case_v1_cases__case_id__exports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/communications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed direct, reply and group co-posting edges of one account (no text) */
+        get: operations["case_communications_v1_cases__case_id__communications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/communications/edges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The complete, paged edge table of one account's communications view (no text) */
+        get: operations["case_communication_edges_v1_cases__case_id__communications_edges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/communications/edges/{edge_id}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records behind one communications edge, as metadata pages (never text) */
+        get: operations["case_communication_edge_records_v1_cases__case_id__communications_edges__edge_id__records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/communications/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The scoped accounts a communications view can focus on (exhibit-scoped, no text) */
+        get: operations["case_communication_accounts_v1_cases__case_id__communications_accounts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1427,6 +1529,19 @@ export interface components {
             questioned?: components["schemas"]["CaseChoice"] | null;
         };
         /**
+         * CaseCommunicationsResponse
+         * @description The one-hop communications view of one focus account (Phase 05). `result` is a
+         *     `communication_edges` AnalysisResult: counts, edge availability and the capped graph; the
+         *     complete edge table and each edge's records are separate paged routes in the same
+         *     snapshot. Metadata only, never message text.
+         */
+        CaseCommunicationsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["CommunicationsResult"];
+        };
+        /**
          * CaseComparison
          * @description A comparison run from the case, kept with the case (not in the audit trail, which holds
          *     account hashes only): which accounts were compared and the answer.
@@ -1474,7 +1589,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -1546,6 +1661,10 @@ export interface components {
             screening_id?: string | null;
             /** Genre Confirmed */
             genre_confirmed?: string | null;
+            /** Export Sha256 */
+            export_sha256?: string | null;
+            /** N Items */
+            n_items?: number | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -1556,6 +1675,58 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["EventWindowsResult"];
+        };
+        /**
+         * CaseExportDocument
+         * @description The exported content: a fixed function of the case state and the selection (no export
+         *     time, no examiner), so the same selection on the same snapshot gives the same bytes.
+         */
+        CaseExportDocument: {
+            /**
+             * Export Version
+             * @default case-export-v1
+             * @constant
+             */
+            export_version: "case-export-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Selected Snapshot Id */
+            selected_snapshot_id: string | null;
+            method: components["schemas"]["ExportMethod"];
+            /** Sources */
+            sources: components["schemas"]["ExportSource"][];
+            /** Items */
+            items: components["schemas"]["ExportItem"][];
+            /**
+             * Contains Message Text
+             * @default false
+             * @constant
+             */
+            contains_message_text: false;
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * CaseExportRequest
+         * @description Exactly the results to export, in this order. Nothing else from the case is included.
+         */
+        CaseExportRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Items */
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"])[];
+        };
+        /**
+         * CaseExportResponse
+         * @description The document, its SHA-256 over its canonical JSON, and the `case_exported` trail entry
+         *     that recorded it (written before this response).
+         */
+        CaseExportResponse: {
+            document: components["schemas"]["CaseExportDocument"];
+            /** Document Sha256 */
+            document_sha256: string;
+            audit: components["schemas"]["ExportAuditRef"];
         };
         /** CaseFileOut */
         CaseFileOut: {
@@ -1718,6 +1889,18 @@ export interface components {
             /** Links Sha256 */
             links_sha256?: string | null;
         };
+        /**
+         * CaseStyleChangeResponse
+         * @description An exploratory within-account style-change scan (Phase 04) on the case's current
+         *     snapshot. `result` is a `style_change_scan` AnalysisResult whose payload says
+         *     `claim_enabled: false`; it never enters a comparison verdict or report.
+         */
+        CaseStyleChangeResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["StyleChangeResult"];
+        };
         /** CaseSummary */
         CaseSummary: {
             /** Case Id */
@@ -1831,6 +2014,280 @@ export interface components {
             cllr_cal?: number | null;
             /** Note */
             note: string;
+        };
+        /**
+         * CoPostConversation
+         * @description One group conversation shared by the focus and a neighbour under the active filters.
+         */
+        CoPostConversation: {
+            conversation: components["schemas"]["ConversationRef"];
+            /** N Focus Posts */
+            n_focus_posts: number;
+            /** N Neighbor Posts */
+            n_neighbor_posts: number;
+            /** First Utc */
+            first_utc: string | null;
+            /** Last Utc */
+            last_utc: string | null;
+        };
+        /**
+         * CommunicationAccount
+         * @description An exhibit-scoped account with its display label (case data, never logged).
+         */
+        CommunicationAccount: {
+            account: components["schemas"]["AccountRef"];
+            /** Label */
+            label: string;
+            /** File Id */
+            file_id: string;
+            /** Importer */
+            importer: string;
+        };
+        /**
+         * CommunicationAccountSummary
+         * @description One account for the focus picker: exhibit-scoped, with its records under the scope.
+         *     Accounts with the same label in different exhibits are separate rows.
+         */
+        CommunicationAccountSummary: {
+            account: components["schemas"]["CommunicationAccount"];
+            /** N Records */
+            n_records: number;
+        };
+        /**
+         * CommunicationAccountsPage
+         * @description One page of the scoped accounts a communications view can focus on, ordered by exhibit
+         *     number, label and ref. The same label in two exhibits is two accounts.
+         */
+        CommunicationAccountsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Accounts */
+            accounts: components["schemas"]["CommunicationAccountSummary"][];
+            /** N Accounts */
+            n_accounts: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * CommunicationEdge
+         * @description One edge of the ego view with its counts. `edge_id` is the digest of the edge type and
+         *     its scoped endpoints (direction preserved; a co-posting pair is unordered), so it is the
+         *     same from either end and stable across filter changes.
+         */
+        CommunicationEdge: {
+            /** Edge Id */
+            edge_id: string;
+            /**
+             * Edge Type
+             * @enum {string}
+             */
+            edge_type: "direct" | "reply" | "co_post";
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "outgoing" | "incoming" | "undirected";
+            neighbor: components["schemas"]["CommunicationAccount"];
+            /** Count */
+            count: number;
+            /**
+             * Count Unit
+             * @enum {string}
+             */
+            count_unit: "message" | "reply_event" | "shared_conversation";
+            /** N Records */
+            n_records: number;
+            /** N Focus Posts */
+            n_focus_posts?: number | null;
+            /** N Neighbor Posts */
+            n_neighbor_posts?: number | null;
+            /**
+             * N Parents Outside Scope
+             * @default 0
+             */
+            n_parents_outside_scope: number;
+            /** First Utc */
+            first_utc: string | null;
+            /** Last Utc */
+            last_utc: string | null;
+            /** N Time Assumed */
+            n_time_assumed: number;
+            /** N Time Unknown */
+            n_time_unknown: number;
+        };
+        /**
+         * CommunicationEdgeRecordsPage
+         * @description One page of the records behind one edge (metadata only, no text). `n_records` equals
+         *     the edge's `n_records` in the same snapshot and scope. `conversations` lists the shared
+         *     group conversations of a co-posting edge (at most 200; `n_conversations` is the total).
+         */
+        CommunicationEdgeRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            focus: components["schemas"]["CommunicationAccount"];
+            edge: components["schemas"]["CommunicationEdge"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Records */
+            records: components["schemas"]["CommunicationRecord"][];
+            /** N Records */
+            n_records: number;
+            /**
+             * Conversations
+             * @default []
+             */
+            conversations: components["schemas"]["CoPostConversation"][];
+            /**
+             * N Conversations
+             * @default 0
+             */
+            n_conversations: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * CommunicationEdgesPage
+         * @description One page of the complete edge table for a focus account, in the requested order.
+         *     `n_edges` is every edge matching the query (before paging).
+         */
+        CommunicationEdgesPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            focus: components["schemas"]["CommunicationAccount"];
+            /** Edge Types Requested */
+            edge_types_requested: ("direct" | "reply" | "co_post")[];
+            /**
+             * Sort
+             * @enum {string}
+             */
+            sort: "evidence" | "count" | "recent";
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Edges */
+            edges: components["schemas"]["CommunicationEdge"][];
+            /** N Edges */
+            n_edges: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * CommunicationRecord
+         * @description One record behind an edge (metadata only, no text) and the part it plays. A reply child
+         *     names its parent through `event.reply.target`.
+         */
+        CommunicationRecord: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "sent" | "received" | "reply_child" | "reply_parent" | "focus_post" | "neighbor_post";
+            event: components["schemas"]["EvidenceEvent"];
+            /**
+             * Outside Scope
+             * @default false
+             */
+            outside_scope: boolean;
+        };
+        /**
+         * CommunicationsPayload
+         * @description The communications feature's payload inside `AnalysisResult`.
+         */
+        CommunicationsPayload: {
+            /**
+             * Payload Version
+             * @default communications-v1
+             * @constant
+             */
+            payload_version: "communications-v1";
+            focus: components["schemas"]["CommunicationAccount"];
+            /**
+             * Time Scope
+             * @enum {string}
+             */
+            time_scope: "dated_range" | "all_observations";
+            /** Edge Types Requested */
+            edge_types_requested: ("direct" | "reply" | "co_post")[];
+            /** Sources */
+            sources: components["schemas"]["SourceCapability"][];
+            /** Edge Types */
+            edge_types: components["schemas"]["EdgeTypeStatus"][];
+            /**
+             * Count Policy
+             * @default each_ref_counted
+             * @constant
+             */
+            count_policy: "each_ref_counted";
+            /** N Neighbors */
+            n_neighbors: number;
+            /** N Edges */
+            n_edges: number;
+            /** N Distinct Records */
+            n_distinct_records: number;
+            /** Graph Limit */
+            graph_limit: number;
+            /** Graph */
+            graph: components["schemas"]["GraphNeighbor"][];
+            /** N Neighbors Omitted */
+            n_neighbors_omitted: number;
+            focus_counts: components["schemas"]["FocusCounts"];
+            replies: components["schemas"]["ReplyCounts"];
+            direct: components["schemas"]["DirectCounts"];
+        };
+        /**
+         * CommunicationsResult
+         * @description `AnalysisResult` with the communications payload typed (same JSON and `result_id`).
+         */
+        CommunicationsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["CommunicationsPayload"];
         };
         /** ComparisonReport */
         ComparisonReport: {
@@ -2219,6 +2676,57 @@ export interface components {
              * @description Which checks the model's sentence failed (codes).
              */
             rejected_because?: string[];
+        };
+        /**
+         * DirectCounts
+         * @description The focus account's messages in conversations its export marks as direct.
+         */
+        DirectCounts: {
+            /** N Focus Messages */
+            n_focus_messages: number;
+            /** N Recipient Unobserved */
+            n_recipient_unobserved: number;
+            /** N Conflicting Conversations */
+            n_conflicting_conversations: number;
+        };
+        /** EdgeSupport */
+        EdgeSupport: {
+            /**
+             * Edge Type
+             * @enum {string}
+             */
+            edge_type: "direct" | "reply" | "co_post";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
+        };
+        /**
+         * EdgeTypeStatus
+         * @description Whether the focus account's exhibit can produce an edge type, and how many edges of it
+         *     the view holds. An unavailable type has no edges: its empty table is not an observation
+         *     of no communication.
+         */
+        EdgeTypeStatus: {
+            /**
+             * Edge Type
+             * @enum {string}
+             */
+            edge_type: "direct" | "reply" | "co_post";
+            /** Requested */
+            requested: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
+            /** N Edges */
+            n_edges: number;
         };
         /**
          * Eligibility
@@ -2716,6 +3224,162 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /**
+         * ExportAuditRef
+         * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
+         */
+        ExportAuditRef: {
+            /** Event */
+            event: string;
+            /** Seq */
+            seq: number;
+            /** Entry Sha256 */
+            entry_sha256: string;
+        };
+        /** ExportCoverageIn */
+        ExportCoverageIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "coverage";
+            scope?: components["schemas"]["ExportScopeIn"];
+            /**
+             * Undated
+             * @default include
+             * @enum {string}
+             */
+            undated: "include" | "exclude" | "only";
+            /** Result Id */
+            result_id?: string | null;
+        };
+        /** ExportItem */
+        ExportItem: {
+            /** Index */
+            index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "coverage" | "timeline" | "message";
+            /** Selection */
+            selection: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("snapshot_changed" | "result_changed" | "source_deleted" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable" | "revision_incompatible" | "ref_not_found" | "ref_other_case") | null;
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement";
+            result?: components["schemas"]["AnalysisResult"] | null;
+            /** Sources */
+            sources?: components["schemas"]["EvidenceSourceStatus"][] | null;
+            /** Event */
+            event?: {
+                [key: string]: unknown;
+            } | null;
+            /** Views */
+            views?: components["schemas"]["ExportAuditRef"][];
+        };
+        /** ExportMessageIn */
+        ExportMessageIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "message";
+            ref: components["schemas"]["MessageRef"];
+        };
+        /**
+         * ExportMethod
+         * @description What produced the export's content (all fixed per build).
+         */
+        ExportMethod: {
+            /**
+             * Export Version
+             * @default case-export-v1
+             * @constant
+             */
+            export_version: "case-export-v1";
+            /** Parser Version */
+            parser_version: string;
+            /** Projection Revision */
+            projection_revision: string;
+            /** Timeline Revision */
+            timeline_revision: string;
+            /** Build Id */
+            build_id: string;
+            /** Api Version */
+            api_version: string;
+            /**
+             * Canonicalization
+             * @default json-sorted-keys-compact-utf8
+             * @constant
+             */
+            canonicalization: "json-sorted-keys-compact-utf8";
+        };
+        /**
+         * ExportScopeIn
+         * @description The selection a scoped result was computed over (as in the evidence routes).
+         */
+        ExportScopeIn: {
+            /** File Ids */
+            file_ids?: string[];
+            /** Account Refs */
+            account_refs?: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+        };
+        /**
+         * ExportSource
+         * @description Provenance of one exhibit named by the export: its revision in the current snapshot (None
+         *     when it is no longer in the case) and the trail entries that added or deleted it.
+         */
+        ExportSource: {
+            /** File Id */
+            file_id: string;
+            in_snapshot: components["schemas"]["SnapshotSource"] | null;
+            /** Added */
+            added: components["schemas"]["ExportAuditRef"][];
+            /** Deleted */
+            deleted: components["schemas"]["ExportAuditRef"][];
+        };
+        /** ExportTimelineIn */
+        ExportTimelineIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timeline";
+            scope?: components["schemas"]["ExportScopeIn"];
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+            /**
+             * Granularity
+             * @default day
+             * @enum {string}
+             */
+            granularity: "hour" | "day" | "week" | "month";
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+            /** Result Id */
+            result_id?: string | null;
+        };
         /** FieldInfo */
         FieldInfo: {
             /** Path */
@@ -2807,6 +3471,15 @@ export interface components {
              */
             redaction: string;
         };
+        /** FocusCounts */
+        FocusCounts: {
+            /** N Records */
+            n_records: number;
+            /** N Time Assumed */
+            n_time_assumed: number;
+            /** N Time Unknown */
+            n_time_unknown: number;
+        };
         /**
          * GenreCheck
          * @description The declared kind of writing against the automatic check (schema 1.5).
@@ -2892,6 +3565,17 @@ export interface components {
             reference: components["schemas"]["GrammarReference"];
             /** Sentences */
             sentences: components["schemas"]["GrammarSentence"][];
+        };
+        /**
+         * GraphNeighbor
+         * @description One neighbour shown in the capped ego graph, with every edge it has to the focus.
+         */
+        GraphNeighbor: {
+            /** Rank */
+            rank: number;
+            neighbor: components["schemas"]["CommunicationAccount"];
+            /** Edges */
+            edges: components["schemas"]["CommunicationEdge"][];
         };
         /** HealthResponse */
         HealthResponse: {
@@ -3041,6 +3725,27 @@ export interface components {
             n_authors: number;
             /** N Unscored */
             n_unscored: number;
+        };
+        /**
+         * ImporterCapability
+         * @description What one importer reads that relationship edges need. A field the importer does not read
+         *     disables the edge types that depend on it (reported, never guessed).
+         */
+        ImporterCapability: {
+            /** Importer */
+            importer: string;
+            /** Reply Ids */
+            reply_ids: boolean;
+            /** Reply Field */
+            reply_field?: string | null;
+            /** Explicit Recipient */
+            explicit_recipient: boolean;
+            /** Recipient Field */
+            recipient_field?: string | null;
+            /** Conversation Kind */
+            conversation_kind: boolean;
+            /** Conversation Kind Field */
+            conversation_kind_field?: string | null;
         };
         /**
          * JobStatusResponse
@@ -3881,6 +4586,26 @@ export interface components {
             matches: boolean;
         };
         /**
+         * ReplyCounts
+         * @description Native replies recorded by the selected exhibits in the selected period (every author:
+         *     an unresolved target could belong to any account, so these are not focus-specific except
+         *     `n_focus_unresolved`). Only exhibits whose importer reads reply ids contribute.
+         */
+        ReplyCounts: {
+            /** N Reply Events */
+            n_reply_events: number;
+            /** N Resolved */
+            n_resolved: number;
+            /** N Ambiguous */
+            n_ambiguous: number;
+            /** N Target Missing */
+            n_target_missing: number;
+            /** N Self Replies */
+            n_self_replies: number;
+            /** N Focus Unresolved */
+            n_focus_unresolved: number;
+        };
+        /**
          * ReplyLink
          * @description A reply the source records natively. Resolved only inside the same exhibit (the one
          *     namespace the importer confirms) and only when exactly one message there has the target
@@ -4186,6 +4911,24 @@ export interface components {
             /** Mapping Sha256 */
             mapping_sha256?: string | null;
         };
+        /**
+         * SourceCapability
+         * @description One scoped exhibit: its importer's capability and what the exhibit can produce.
+         */
+        SourceCapability: {
+            /** File Id */
+            file_id: string;
+            /** Importer */
+            importer: string;
+            capability: components["schemas"]["ImporterCapability"] | null;
+            /**
+             * Conversation Kinds
+             * @default []
+             */
+            conversation_kinds: ("direct" | "group")[];
+            /** Support */
+            support: components["schemas"]["EdgeSupport"][];
+        };
         /** SpeakerSummary */
         SpeakerSummary: {
             /** Speaker */
@@ -4276,6 +5019,454 @@ export interface components {
             mapping?: components["schemas"]["FieldMapping"] | null;
             /** Mapping Source */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+        };
+        /**
+         * StyleChangeBoundary
+         * @description The boundary before window `index`, with `side_windows` windows on each side.
+         */
+        StyleChangeBoundary: {
+            /** Index */
+            index: number;
+            /** Statistic */
+            statistic: number | null;
+            /** Family Statistics */
+            family_statistics: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number | null
+            ][];
+            /** Eligible */
+            eligible: boolean;
+            /** Ineligible Reason */
+            ineligible_reason?: ("sparse_window" | "coverage" | "gap") | null;
+            /** Tied Timestamp */
+            tied_timestamp: boolean;
+        };
+        /**
+         * StyleChangeConfig
+         * @description Frozen scan parameters (pinned in the result's config digest). The defaults are the
+         *     roadmap's starting values; family weights and coverage minimums are set a priori (equal
+         *     weights), not fitted, until a development cohort freezes them.
+         */
+        StyleChangeConfig: {
+            /**
+             * Target Tokens
+             * @default 128
+             */
+            target_tokens: number;
+            /**
+             * Max Message Tokens
+             * @default 512
+             */
+            max_message_tokens: number;
+            /**
+             * Min Window Fraction
+             * @default 0.5
+             */
+            min_window_fraction: number;
+            /**
+             * Min Messages Per Window
+             * @default 5
+             */
+            min_messages_per_window: number;
+            /**
+             * Min Reference Windows
+             * @default 8
+             */
+            min_reference_windows: number;
+            /**
+             * Side Windows
+             * @default 4
+             */
+            side_windows: number;
+            /**
+             * Clip
+             * @default 5
+             */
+            clip: number;
+            /**
+             * Family Weights
+             * @default [
+             *       [
+             *         "length",
+             *         1
+             *       ],
+             *       [
+             *         "casing",
+             *         1
+             *       ],
+             *       [
+             *         "punctuation",
+             *         1
+             *       ],
+             *       [
+             *         "emoji",
+             *         1
+             *       ],
+             *       [
+             *         "function_word",
+             *         1
+             *       ]
+             *     ]
+             */
+            family_weights: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number
+            ][];
+            /**
+             * Min Valid Windows Per Side
+             * @default 3
+             */
+            min_valid_windows_per_side: number;
+            /**
+             * Min Family Feature Fraction
+             * @default 0.5
+             */
+            min_family_feature_fraction: number;
+            /**
+             * Min Families
+             * @default 3
+             */
+            min_families: number;
+            /**
+             * Near Peak Fraction
+             * @default 0.9
+             */
+            near_peak_fraction: number;
+            /**
+             * Max Gap Days
+             * @default 90
+             */
+            max_gap_days: number;
+            /**
+             * Repeat Min Chars
+             * @default 20
+             */
+            repeat_min_chars: number;
+            /**
+             * Length Bands
+             * @default [
+             *       8,
+             *       24
+             *     ]
+             */
+            length_bands: [
+                number,
+                number
+            ];
+        };
+        /**
+         * StyleChangeConfound
+         * @description A factor other than the writer that can move the statistic, reference vs. scan.
+         */
+        StyleChangeConfound: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "platform" | "length" | "conversations" | "topic" | "register" | "device";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "not_measured";
+            /** Reference Value */
+            reference_value?: string | null;
+            /** Scan Value */
+            scan_value?: string | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /**
+         * StyleChangeCounts
+         * @description Every message of the account in the source scope, once, by what happened to it.
+         */
+        StyleChangeCounts: {
+            /** N Account Messages */
+            n_account_messages: number;
+            /** N Outside Range */
+            n_outside_range: number;
+            /**
+             * N Excluded
+             * @default []
+             */
+            n_excluded: [
+                "system" | "bot" | "quote" | "forward" | "empty" | "media" | "repeated" | "undated" | "assumed_time",
+                number
+            ][];
+            /** N Reference Used */
+            n_reference_used: number;
+            /** N Scan Used */
+            n_scan_used: number;
+            /** N Reference Dropped Tail */
+            n_reference_dropped_tail: number;
+            /** N Scan Dropped Tail */
+            n_scan_dropped_tail: number;
+            /** N Capped */
+            n_capped: number;
+            /** N Reference Windows */
+            n_reference_windows: number;
+            /** N Reference Windows Usable */
+            n_reference_windows_usable: number;
+            /** N Scan Windows */
+            n_scan_windows: number;
+            /** N Boundaries */
+            n_boundaries: number;
+            /** N Boundaries Eligible */
+            n_boundaries_eligible: number;
+            /**
+             * N Boundaries Ineligible
+             * @default []
+             */
+            n_boundaries_ineligible: [
+                "sparse_window" | "coverage" | "gap",
+                number
+            ][];
+        };
+        /**
+         * StyleChangeLocalization
+         * @description Where the peak sits: the contiguous near-peak region, widened by the calibrated margin.
+         */
+        StyleChangeLocalization: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "localized" | "ambiguous_peaks" | "unresolved_chronology";
+            /** Peak Boundary */
+            peak_boundary: number;
+            /** Region First */
+            region_first: number;
+            /** Region Last */
+            region_last: number;
+            /** Margin Windows */
+            margin_windows?: number | null;
+            /** Range First */
+            range_first: number;
+            /** Range Last */
+            range_last: number;
+            /** Width Windows */
+            width_windows: number;
+            /**
+             * Coverage Claim
+             * @default false
+             * @constant
+             */
+            coverage_claim: false;
+            /**
+             * Peak Before Utc
+             * Format: date-time
+             */
+            peak_before_utc: string;
+            /**
+             * Peak After Utc
+             * Format: date-time
+             */
+            peak_after_utc: string;
+        };
+        /**
+         * StyleChangePayload
+         * @description The style-change feature's payload inside `AnalysisResult` (exploratory).
+         */
+        StyleChangePayload: {
+            /**
+             * Payload Version
+             * @default style-change-v1
+             * @constant
+             */
+            payload_version: "style-change-v1";
+            /**
+             * Exploratory
+             * @default true
+             * @constant
+             */
+            exploratory: true;
+            /**
+             * Claim Enabled
+             * @default false
+             * @constant
+             */
+            claim_enabled: false;
+            /**
+             * Excluded From
+             * @default [
+             *       "comparison_verdict",
+             *       "comparison_report"
+             *     ]
+             */
+            excluded_from: ("comparison_verdict" | "comparison_report")[];
+            selection: components["schemas"]["StyleChangeSelection"];
+            config: components["schemas"]["StyleChangeConfig"];
+            /** Tokenizer */
+            tokenizer: string;
+            /** Feature Registry Version */
+            feature_registry_version: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /**
+             * Order
+             * @default utc_then_source_ordinal
+             * @constant
+             */
+            order: "utc_then_source_ordinal";
+            counts: components["schemas"]["StyleChangeCounts"];
+            /** Length Band */
+            length_band: ("short" | "medium" | "long") | null;
+            /** Windows */
+            windows: components["schemas"]["StyleChangeWindow"][];
+            /** Boundaries */
+            boundaries: components["schemas"]["StyleChangeBoundary"][];
+            /** Scan Value */
+            scan_value: number | null;
+            localization: components["schemas"]["StyleChangeLocalization"] | null;
+            /** Null Run Id */
+            null_run_id?: string | null;
+            /** Null Population */
+            null_population?: string | null;
+            /** Null Score */
+            null_score?: number | null;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "possible_style_change" | "no_supported_change" | "abstain";
+            /**
+             * Abstentions
+             * @default []
+             */
+            abstentions: ("insufficient_reference" | "insufficient_scan" | "gap_across_candidate" | "unresolved_chronology" | "unsupported_length_band" | "ambiguous_peaks" | "null_not_calibrated" | "source_unavailable")[];
+            /** Confounds */
+            confounds: components["schemas"]["StyleChangeConfound"][];
+            /**
+             * Topic Overlay
+             * @default not_measured
+             * @constant
+             */
+            topic_overlay: "not_measured";
+        };
+        /**
+         * StyleChangeResult
+         * @description `AnalysisResult` with the style-change payload typed (same JSON and `result_id`).
+         */
+        StyleChangeResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["StyleChangePayload"];
+        };
+        /**
+         * StyleChangeSelection
+         * @description The pinned selection: one account, its range and the reference split.
+         */
+        StyleChangeSelection: {
+            /** Account Ref */
+            account_ref: string;
+            /** File Id */
+            file_id: string;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * Reference End Utc
+             * Format: date-time
+             */
+            reference_end_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
+         * StyleChangeWindow
+         * @description One window: its source rows in order and descriptive summaries (no text).
+         */
+        StyleChangeWindow: {
+            /** Index */
+            index: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "reference" | "scan";
+            /** Usable */
+            usable: boolean;
+            /** N Messages */
+            n_messages: number;
+            /** N Tokens */
+            n_tokens: number;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** Row Indices */
+            row_indices: number[];
+            first_ref: components["schemas"]["MessageRef"];
+            last_ref: components["schemas"]["MessageRef"];
+            /** Median Tokens Per Message */
+            median_tokens_per_message: number;
+            /** Family Deviation */
+            family_deviation: [
+                "length" | "casing" | "punctuation" | "emoji" | "function_word",
+                number | null
+            ][];
+            /** N Conversations */
+            n_conversations: number;
         };
         /**
          * StyleFeature
@@ -6862,6 +8053,428 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_style_change_v1_cases__case_id__style_change_get: {
+        parameters: {
+            query: {
+                /** @description The one account to scan. */
+                account_ref: string;
+                /** @description Reference start, inclusive (UTC offset). */
+                start: string;
+                /** @description End of the reference interval; the scan starts here. */
+                reference_end: string;
+                /** @description Scan end, exclusive (UTC offset). */
+                end: string;
+                /** @description Also use times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_case_v1_cases__case_id__exports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseExportResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_communications_v1_cases__case_id__communications_get: {
+        parameters: {
+            query: {
+                /** @description The focus account's ref (exhibit-scoped). */
+                focus: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Edge types to include (repeat); omit for direct and reply. */
+                edge_type?: ("direct" | "reply" | "co_post")[] | null;
+                graph_limit?: number;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseCommunicationsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_communication_edges_v1_cases__case_id__communications_edges_get: {
+        parameters: {
+            query: {
+                /** @description The focus account's ref (exhibit-scoped). */
+                focus: string;
+                /** @description The snapshot of the communications view being read (409 if it changed). */
+                snapshot_id: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Edge types to include (repeat); omit for direct and reply. */
+                edge_type?: ("direct" | "reply" | "co_post")[] | null;
+                sort?: "evidence" | "count" | "recent";
+                /** @description Case-insensitive label substring. */
+                q?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationEdgesPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_communication_edge_records_v1_cases__case_id__communications_edges__edge_id__records_get: {
+        parameters: {
+            query: {
+                /** @description The focus account's ref (exhibit-scoped). */
+                focus: string;
+                /** @description The snapshot of the communications view being read (409 if it changed). */
+                snapshot_id: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                edge_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationEdgeRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_communication_accounts_v1_cases__case_id__communications_accounts_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the communications view being read (409 if it changed). */
+                snapshot_id: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Case-insensitive label substring. */
+                q?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommunicationAccountsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

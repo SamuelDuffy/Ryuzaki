@@ -4,15 +4,25 @@
 // they were compared with, and the lists behind it. Lines only ever join a questioned account to a
 // person it was compared with, labelled with the actual answer: results are never chained, and
 // people are never joined to each other by a result.
-import { useEffect, useMemo, useState } from "react";
+// Two tabs: Overview (the above) and Evidence (the case's messages as metadata, with an audited
+// drill-down). The open tab and the evidence selection live in the URL hash, refs only.
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api/client";
+import { ApiError, api } from "@/lib/api/client";
 import type { CaseComparison, CaseResponse } from "@/lib/api/types";
 import { SiteNav } from "@/components/site/SiteNav";
 import { strength } from "@/components/workspace/WorkspaceReport";
+import { EMPTY_SELECTION, parseHash, selectionHash, type EvidenceSelection } from "@/lib/evidenceView";
 import s from "@/components/workspace/workspace.module.css";
 import c from "./cases.module.css";
 import v from "./caseView.module.css";
+import { EvidencePanel } from "./EvidencePanel";
+
+type Tab = "overview" | "evidence";
+const TABS: [Tab, string][] = [
+  ["overview", "Overview"],
+  ["evidence", "Evidence"],
+];
 
 type Acc = { file_id: string; account: string };
 type Person = { id: string; accounts: Acc[]; basis: string[] };
@@ -360,17 +370,53 @@ export function CaseView({ caseId }: { caseId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name: "", description: "" });
+  const [tab, setTab] = useState<Tab>("overview");
+  const [sel, setSel] = useState<EvidenceSelection>(EMPTY_SELECTION);
+  const tabRefs = useRef(new Map<Tab, HTMLButtonElement>());
+
+  // The tab and evidence selection from the hash (a reload keeps them).
+  useEffect(() => {
+    const h = parseHash(window.location.hash);
+    setTab(h.tab);
+    setSel(h.sel);
+  }, []);
+
+  // ...and back into it, without adding history entries.
+  useEffect(() => {
+    if (!k) return;
+    const hash = tab === "evidence" ? selectionHash(sel) : "";
+    if (window.location.hash !== hash)
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
+  }, [k, tab, sel]);
+
+  const load = useCallback(
+    () =>
+      api
+        .getCase(caseId)
+        .then(setK)
+        .catch((e: unknown) =>
+          setError(
+            e instanceof ApiError && e.status === 404
+              ? "This case is no longer available: it was deleted or its retention period ended."
+              : "This case could not be opened. Is the Ryuzaki service running?",
+          ),
+        ),
+    [caseId],
+  );
 
   useEffect(() => {
-    api
-      .getCase(caseId)
-      .then(setK)
-      .catch(() =>
-        setError(
-          "This case could not be opened. Is the Ryuzaki service running?",
-        ),
-      );
-  }, [caseId]);
+    void load();
+  }, [load]);
+
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const i = TABS.findIndex(([t]) => t === tab);
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    const next = to === undefined ? undefined : TABS[(to + TABS.length) % TABS.length]?.[0];
+    if (!next) return;
+    e.preventDefault();
+    setTab(next);
+    tabRefs.current.get(next)?.focus();
+  };
 
   const people = useMemo(() => (k ? buildPeople(k) : []), [k]);
   const comps = useMemo(() => k?.comparisons ?? [], [k]);
@@ -502,6 +548,34 @@ export function CaseView({ caseId }: { caseId: string }) {
           ))}
         </ol>
 
+        <div className={v.tabs} role="tablist" aria-label="Case views">
+          {TABS.map(([t, name]) => (
+            <button
+              key={t}
+              ref={(el) => {
+                if (el) tabRefs.current.set(t, el);
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${t}`}
+              aria-selected={tab === t}
+              aria-controls={`tabpanel-${t}`}
+              tabIndex={tab === t ? 0 : -1}
+              className={v.tab}
+              onClick={() => setTab(t)}
+              onKeyDown={onTabKey}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+
+        {tab === "evidence" ? (
+          <div role="tabpanel" id="tabpanel-evidence" aria-labelledby="tab-evidence" className={v.tabPanel}>
+            <EvidencePanel caseData={k} sel={sel} onSelect={setSel} onCaseChanged={load} />
+          </div>
+        ) : (
+        <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview" className={v.tabPanel}>
         <section className={v.panel} aria-labelledby="map-h">
           <div className={v.panelHead}>
             <h2 id="map-h">Map</h2>
@@ -580,7 +654,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         </div>
 
         <section className={v.panel} aria-labelledby="e-h">
-          <h2 id="e-h">Evidence</h2>
+          <h2 id="e-h">Files</h2>
           <ul className={v.files}>
             {k.files.map((f) => (
               <li key={f.file_id}>
@@ -594,11 +668,14 @@ export function CaseView({ caseId }: { caseId: string }) {
             ))}
             {!k.files.length && (
               <li className={v.none}>
-                No files yet. Add them from “Compare in this case”.
+                No files yet. Add them from “Compare in this case” or the
+                Evidence tab.
               </li>
             )}
           </ul>
         </section>
+        </div>
+        )}
         <p className={v.panelNote}>
           Kept on this computer until{" "}
           {new Date(k.delete_after).toLocaleDateString("en-GB", {

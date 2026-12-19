@@ -159,6 +159,8 @@ export function describeEvent(e: CaseEvent): string {
       const n = e.n_shown ?? 0;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
+      if (e.kind === "evidence_message")
+        return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
     }
@@ -183,6 +185,8 @@ export function describeEvent(e: CaseEvent): string {
       return `Comparison report deleted${job(e)}`;
     case "comparison_specified":
       return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
+    case "case_exported":
+      return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }

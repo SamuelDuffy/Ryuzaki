@@ -70,3 +70,10 @@
 .gSelf { border-radius: 8px; height: 46px; background: repeating-linear-gradient(45deg, var(--off), var(--off) 3px, var(--surface) 3px, var(--surface) 6px); }
 .gFoot { margin: 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
 .gridCap { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* Overview / Evidence: a segmented control, the selected view raised on white */
+.tabs { justify-self: start; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--rule); border-radius: 10px; background: var(--off); }
+.tab { min-height: 34px; padding: 0 18px; border: 1px solid transparent; border-radius: 8px; background: none; font-size: 14.5px; font-weight: 600; color: var(--muted) !important; }
+.tab:hover { color: var(--ink) !important; }
+.tab[aria-selected="true"] { background: var(--surface); border-color: var(--rule); color: var(--ink) !important; }
+.tabPanel { display: grid; gap: 20px; min-width: 0; }

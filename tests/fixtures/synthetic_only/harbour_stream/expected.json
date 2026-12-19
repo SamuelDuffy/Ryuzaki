@@ -1,0 +1,24 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_harbour_stream.py",
+ "exhibit": {
+  "filename": "E3-harbour-desk-stream.json",
+  "media_type": "application/json",
+  "importer": "discord",
+  "sha256": "e517a55919d816c791ee966a5a6ee97b2558df429e3856ee191b74525ce8dd17"
+ },
+ "account_label": "harbour-desk",
+ "start": "2026-03-03T06:00:00+00:00",
+ "reference_end": "2026-03-05T08:08:00+00:00",
+ "end": "2026-03-09T13:24:00+00:00",
+ "n_account_messages": 194,
+ "excluded": {
+  "media": 1,
+  "repeated": 1
+ },
+ "n_reference_windows": 8,
+ "n_windows": 24,
+ "shift_boundary": 15,
+ "shift_last_row_before": 127,
+ "shift_first_row_after": 128
+}

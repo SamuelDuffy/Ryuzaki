@@ -42,7 +42,15 @@ from .sessions import SessionStore
 from .settings import API_VERSION as API_VERSION  # re-exported (scripts import it from here)
 from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
+from .style_change import case_style_change as _case_style_change  # noqa: F401  (on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
+
+# isort: split
+# Registered last so the earlier routes keep their order on cases_router (and in openapi.json).
+from .case_export import export_case as _export_case  # noqa: F401
+
+# Last, so the earlier routes keep their registration (and OpenAPI) order.
+from .communications import case_communications as _comms  # noqa: F401  (on cases_router)
 
 log = logging.getLogger("textstyle_api.access")
 

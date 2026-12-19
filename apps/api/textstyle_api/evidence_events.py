@@ -48,6 +48,7 @@ from textstyle_core.schemas.evidence import (
     SCOPE_FILES_MAX,
     exhibit_number,
 )
+from textstyle_core.schemas.relationships import ConversationKind
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _get, cases_router
@@ -110,6 +111,24 @@ class _Loaded:
     events: tuple[EvidenceEvent, ...] = ()
     n_unparsed: int = 0
     """Source rows the importer could not read or skipped (`ParseResult.n_unparsed_lines`)."""
+    conversation_kinds: tuple[tuple[str, ConversationKind], ...] = ()
+    """(native conversation id, kind) the export states explicitly, sorted (Phase 05)."""
+
+
+def conversation_kinds(parsed: ParseResult) -> tuple[tuple[str, ConversationKind], ...]:
+    """The kind each conversation's export states; a conversation whose messages disagree (or
+    state none) has no kind."""
+    seen: dict[str, set[ConversationKind | None]] = {}
+    for m in parsed.messages:
+        if m.conversation_id is not None:
+            seen.setdefault(m.conversation_id, set()).add(m.conversation_kind)
+    return tuple(
+        sorted(
+            (conv, kind)
+            for conv, kinds in seen.items()
+            if len(kinds) == 1 and (kind := next(iter(kinds))) is not None
+        )
+    )
 
 
 def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _Loaded:
@@ -143,7 +162,9 @@ def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _
         )
     except ValidationError:  # metadata the importer accepts but the event contract refuses
         return _Loaded(src, "source_unreadable")
-    return _Loaded(src, None, data, parsed, events, parsed.n_unparsed_lines)
+    return _Loaded(
+        src, None, data, parsed, events, parsed.n_unparsed_lines, conversation_kinds(parsed)
+    )
 
 
 def _status(loaded: _Loaded) -> EvidenceSourceStatus:
@@ -300,6 +321,45 @@ def load_scope(
     return loaded, available
 
 
+def scoped_events(available: list[_Loaded], scope: EvidenceScope) -> list[EvidenceEvent]:
+    """The readable exhibits' events the scope admits, in the evidence order."""
+    return sorted(
+        (
+            e
+            for x in available
+            for e in x.events
+            if scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
+        ),
+        key=_sort_key,
+    )
+
+
+def coverage_result(
+    snapshot: CaseSnapshot,
+    scope: EvidenceScope,
+    loaded: list[_Loaded],
+    available: list[_Loaded],
+    in_scope: list[EvidenceEvent],
+) -> AnalysisResult:
+    """`import_coverage` over a whole scope: observed facts, `partial` when a source is
+    unreadable."""
+    unavailable = len(loaded) - len(available)
+    return AnalysisResult.seal(
+        feature=COVERAGE_FEATURE,
+        feature_revision=PROJECTION_REVISION,
+        case_id=snapshot.case_id,
+        snapshot_id=snapshot.snapshot_id,
+        scope=scope,
+        config_sha256=sha256_hex(
+            canonical({"parser_version": PARSER_VERSION, "projection": PROJECTION_REVISION})
+        ),
+        status="partial" if unavailable else "ready",
+        reasons=("source_unavailable",) if unavailable else (),
+        observation_class="observed_fact",
+        coverage=coverage_counts(in_scope, (x.n_unparsed for x in available)),
+    )
+
+
 # -- routes -----------------------------------------------------------------------------------
 
 
@@ -352,32 +412,9 @@ def evidence_events(
     loaded, available = load_scope(svc, store, case, scope)
     availability = check_availability(loaded, cursor, c_availability)
 
-    in_scope = sorted(
-        (
-            e
-            for x in available
-            for e in x.events
-            if scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
-        ),
-        key=_sort_key,
-    )
+    in_scope = scoped_events(available, scope)
     page = in_scope[position : position + limit]
     end_pos = position + len(page)
-    unavailable = len(loaded) - len(available)
-    coverage = AnalysisResult.seal(
-        feature=COVERAGE_FEATURE,
-        feature_revision=PROJECTION_REVISION,
-        case_id=case_id,
-        snapshot_id=snapshot.snapshot_id,
-        scope=scope,
-        config_sha256=sha256_hex(
-            canonical({"parser_version": PARSER_VERSION, "projection": PROJECTION_REVISION})
-        ),
-        status="partial" if unavailable else "ready",
-        reasons=("source_unavailable",) if unavailable else (),
-        observation_class="observed_fact",
-        coverage=coverage_counts(in_scope, (x.n_unparsed for x in available)),
-    )
     return EvidenceEventsPage(
         snapshot=snapshot,
         scope=scope,
@@ -387,7 +424,7 @@ def evidence_events(
         next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), availability, end_pos)
         if end_pos < len(in_scope)
         else None,
-        coverage=coverage,
+        coverage=coverage_result(snapshot, scope, loaded, available, in_scope),
     )
 
 

@@ -1,4 +1,4 @@
-# 01 Foundation: case evidence contracts, import projection and evidence routes (steps 1–3)
+# 01 Foundation: case evidence contracts, import projection, evidence routes, Case View and export (steps 1–5)
 
 Roadmap: [docs/roadmap/01-foundation.md](../roadmap/01-foundation.md), implementation order steps
 1–3. Built on `28e54fe` (main plus the T01–T10 review fixes). Steps 4 (Case View UI) and 5
@@ -209,22 +209,8 @@ The existing case history, report and comparison tests pass unchanged.
 
 ## Remaining prerequisites
 
-- **Step 4 (Case View UI)**: wire `CaseView` to the events page, one timeline-ready panel and
-  the message-view drill-down, using the generated types (`EvidenceEventsPage`,
-  `EvidenceMessageView`). It must:
-  - handle the loading, empty (`ready` with no events), partial (`coverage.status`), stale
-    (`snapshot_changed`) and unavailable (`source_unavailable`, `revision_incompatible`)
-    states;
-  - keep selected refs on reload while their revision resolves;
-  - add a mapped synthetic upload through Case View to the e2e suite (the Harbour Dispatch E2
-    CSV is ready for it);
-  - add the history label for `content_viewed` with kind `evidence_message`.
-- **Step 5 (export)**:
-  - serialize selected `AnalysisResult`s with their `CaseSnapshot`, scope, refs and audit
-    event reference, using `canonical_json`;
-  - copy no text by default;
-  - reuse T05 for portable verification;
-  - treat a missing exhibit after deletion or expiry as `unavailable`.
+- **Step 4 (Case View UI)**: done, see the section below.
+- **Step 5 (export)**: done, see the last section.
 - **Next phases**:
   - Phase 02 (timeline) can bin `EvidenceEvent.timestamp` over an `EvidenceScope` now, with
     `undated=only` as the separate undated path. Its results should be an
@@ -234,3 +220,231 @@ The existing case history, report and comparison tests pass unchanged.
     snapshot if it consumes reviewed links.
   - Shared contract changes go through the foundation owner
     (`packages/core/textstyle_core/schemas/evidence.py`).
+
+## Step 4: Case View evidence tab
+
+Built on `eb7cffe` (main with steps 1–3). No API, schema or contract change.
+
+### What was built
+
+- **One entry point.** The saved Case View (`/case/[id]`, `apps/web/components/cases/CaseView.tsx`)
+  now has two tabs, Overview (the existing map, questions, people and files) and Evidence. The
+  tabs are a WAI-ARIA tablist: arrow keys, Home and End move between them. The overview's old
+  "Evidence" files list was renamed "Files" so it doesn't clash with the tab name.
+- **Evidence panel** (`components/cases/EvidencePanel.tsx`, with `EvidenceFilters.tsx`,
+  `EvidenceDetail.tsx`, `AddExhibit.tsx`, `evidenceText.ts`, `evidence.module.css`). It reads
+  `GET /v1/cases/{id}/evidence/events` through `api.evidenceEvents` in `lib/api/client.ts`,
+  typed with the generated `EvidenceEventsPage`, `EvidenceEvent` and `MessageRef`.
+  - The selections are always visible: exhibit chips, UTC day inputs (From / To, inclusive,
+    sent as half-open UTC bounds) and account chips (label plus exhibit). The chips are
+    toggle buttons with `aria-pressed`, and each row's "All" clears that filter.
+  - Coverage tiles: dated, undated, time assumed, rows not read.
+  - Dated rows come in the API order, grouped by UTC day. Undated rows come from a separate
+    `undated=only` request and are listed apart under "Undated". The date range doesn't
+    apply to them because they can't be placed in it.
+  - Each row shows the time, exhibit, account label and flags (time assumed, no time or time
+    unreadable, reply state, and the reason when it isn't scored). Rows never show text.
+  - Keyboard: rows use a roving tabindex. ArrowUp and ArrowDown, Home and End move the
+    selection, and Enter opens the message.
+- **Drill-down.** Selecting a row shows its metadata only. Text is fetched when the examiner
+  presses "Open message" or Enter. The request goes to `POST .../evidence/message-view` through
+  `api.evidenceMessage`, and the API audits it before it answers. The text is kept only in
+  React state for that selection and is dropped on the next selection or refresh. It is never
+  written to storage or the URL. The panel says that opening a message is recorded.
+- **Selection in the hash.** The selection is written with `history.replaceState` in the form
+  `#evidence?f=E1,E2&a=<account_ref>&from=YYYY-MM-DD&to=YYYY-MM-DD&m=<file_id>.<parse_revision>.<row_index>`
+  (`lib/evidenceView.ts`, which drops any value that fails its pattern). The hash holds ids,
+  opaque refs and days only, never labels or text.
+  - On reload the selected row is restored, but its text is not fetched again until the
+    examiner asks.
+  - If the stored `parse_revision` is no longer in the snapshot, the ref is dropped with a
+    note.
+  - An exhibit or account ref the case no longer has (422) clears that filter.
+- **States:**
+  - loading;
+  - empty (no exhibits, or nothing in the selection);
+  - partial (an unavailable source in `sources`, with its reason, and the other exhibits
+    still listed);
+  - stale (409 `snapshot_changed`: the list is cleared and "Read the current exhibits" reloads
+    the case and the events);
+  - unavailable (409 `source_unavailable`);
+  - expired (404).
+  - Drill-down failures (`revision_incompatible`, `source_unavailable`, `ref_not_found`) are
+    shown in the detail pane.
+  - Opening a deleted or expired case now says so instead of the generic error.
+- **Adding exhibits from the Case View** ("+ Add exhibit"). A recognised file is added
+  directly. A records file that answers `needs_mapping` gets the existing
+  `FieldMappingPanel`, and the approved mapping is sent with the file as the workspace does.
+- **Case history label:** `content_viewed` with kind `evidence_message` reads "Opened one
+  message from the evidence list in E2, row 1" (`lib/caseHistory.ts`).
+
+### Decisions
+
+1. **Snapshot pinning.** The first read is unpinned. Every later request, for filters, more
+   pages or the account list, sends `snapshot_id`, so a list never mixes two versions of the
+   case. Adding an exhibit from the panel, or pressing "Read the current exhibits", clears the
+   pin.
+2. **Selecting is not viewing.** Arrow keys would otherwise record a view for every row passed
+   over, so the text is fetched only on an explicit open.
+3. **Account chooser source.** The API has no account listing, and the client can't derive
+   refs from labels. So the chooser pages the events of the selected exhibits (up to 5 × 200)
+   and collects distinct `account_ref`/label pairs. Past that cap it says "from the first
+   1,000 messages". A dedicated listing can replace this if large cases need it.
+4. **UTC throughout.** Day filters and displayed times are UTC, so they match the API's
+   bounds. The time basis (explicit, assumed or unknown) is shown with each time.
+
+### Commands and outcomes
+
+- `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy` passed.
+- `uv run pytest -m "not slow"`: 1290 passed, 1 skipped.
+- `(cd apps/web && npm run lint)` gave 0 errors; the warnings are complexity and length
+  warnings, as before. `npm run build` succeeded.
+- `(cd apps/web && E2E_PORT=4001 npx playwright test)`: 136 passed, including the new
+  `e2e/case-evidence.spec.ts`. That spec runs against the live API with synthetic data only:
+  - adds E1 and then E2 (CSV with the mapping from `expected.json`) through the Case View;
+  - checks the row order against `expected.order` and the undated group;
+  - opens E2 row 1 and checks the audit event (`content_viewed` / `evidence_message`,
+    `row_index` 1, no text in the history);
+  - checks that only refs are in the URL and nothing is in storage;
+  - checks that the selection is restored on reload without a refetch;
+  - checks keyboard navigation and Enter;
+  - checks the date and account filters;
+  - covers a stale snapshot (an exhibit added outside the page gives 409, then the refresh);
+  - covers a partial state (E1's kept bytes overwritten gives `source_changed`);
+  - checks the history label in the workspace.
+
+### Known limits
+
+- The undated group shows the first 50 undated events, with a count of any more. There is
+  no paging for it yet.
+- The account chooser is bounded as described in decision 3.
+- The panel has no timeline bins. Phase 02 owns those and can render them inside this tab
+  over the same scope.
+
+## Step 4 integration on current main
+
+Step 4 was built on an older main (`eb7cffe`) and cherry-picked onto `1c844b0` (main with
+the Phase 02 timeline API and the round-2/3 fixes) without conflicts. The generated API files
+were unchanged by it. One functional fix: the hidden "Add exhibit" file input was positioned
+against the page and widened it (a horizontal scroll at 1280 px); it is now clipped inside its
+chip.
+
+## Step 5: export boundary
+
+Built on `1c844b0`. Adds a route, wire types in `transport.py`, one audit event name, and a
+small UI control. No change to the shared contracts in `textstyle_core.schemas`.
+
+### What was built
+
+- **`POST /v1/cases/{case_id}/exports`** (`apps/api/textstyle_api/case_export.py`). The body is
+  `CaseExportRequest`: an optional `snapshot_id` (the snapshot the selection was made on) and
+  1–50 `items`, each one of:
+  - `coverage`: an `import_coverage` result over a scope (`file_ids`, `account_refs`,
+    `start`/`end`, `undated`), with an optional `result_id`;
+  - `timeline`: a `timeline_counts` result over a scope (`timezone`, `granularity`,
+    `include_assumed`), with an optional `result_id`;
+  - `message`: one `MessageRef`.
+- **The document** (`CaseExportDocument`) holds only what was selected, in the order selected:
+  - `snapshot` (the current `CaseSnapshot`) and `selected_snapshot_id`;
+  - `method`: export version, parser, projection and timeline revisions, build id, API
+    version and the canonicalization rule;
+  - `sources` (provenance): for every exhibit in the snapshot or named by an item, its
+    `SnapshotSource` (None if it is no longer in the case) and the audit entries
+    (`seq`, `entry_sha256`) that added and deleted it;
+  - `items`: per item, the normalized selection, `status` (`available` / `unavailable`),
+    `reason`, `observation_class` (`observed_fact` for coverage and messages,
+    `derived_measurement` for a timeline), and either the sealed `AnalysisResult` with the
+    scoped exhibits' readability, or the message's metadata;
+  - for a message, the `content_viewed` audit entries of that exact ref (if its text was
+    opened);
+  - `contains_message_text: false` and a fixed `limits` statement.
+- **Results are recomputed with the same builders** as the evidence and timeline routes
+  (`coverage_result` and `scoped_events` were extracted from `evidence_events.py`, and
+  `timeline_response` from `timeline.py`), so an exported result is byte-identical to the one
+  the examiner saw. A test checks this.
+- **Response:** `CaseExportResponse` = `{document, document_sha256, audit}`, written as
+  canonical JSON (the audit trail's `canonical`: sorted keys, compact, UTF-8). The body bytes
+  are exactly `canonical(response)`, and `document_sha256 = sha256(canonical(document))`.
+  `Cache-Control: no-store`.
+- **Audit:** the export is recorded as `case_exported` (`snapshot_id`, `export_sha256`,
+  `n_items`) before the response is returned. If the trail can't be written the route
+  answers 500 with no document. `CaseEvent` gained `export_sha256` and `n_items`, and the
+  case history reads "Exported 2 selected results, no message text (document 1a2b…)".
+- **UI** (`components/cases/ExportSelected.tsx`). An "Export selected" button under the
+  coverage tiles opens a small popover with ticks: "Coverage of this selection" (the exact
+  scope and `result_id` of the tiles) and "Selected message, E2 row 1" when a row is
+  selected. Nothing is ticked by default, and Download stays disabled until something is.
+  - The file is saved byte for byte as the API sent it, named
+    `ryuzaki-export-<case8>-<sha12>.json`. The live note confirms the document hash.
+  - Escape or Cancel closes the popover and returns focus to the button.
+
+### Decisions (owner to confirm)
+
+1. **Unavailable instead of recomputed.** If `snapshot_id` is given and isn't the current
+   snapshot, every scoped result is `unavailable` / `snapshot_changed`, so a result is never
+   silently recomputed on other evidence. A given `result_id` that no longer matches gives
+   `result_changed`. Message refs don't depend on the snapshot: they export while their exact
+   exhibit revision is in the case.
+2. **Deleted exhibit.** An exhibit removed from the case (with a `case_file_deleted` entry in
+   the trail) gives `source_deleted`, and its audit entries stay in `sources`. Bytes that are
+   gone, unreadable or changed use the evidence routes' reasons (`source_missing`,
+   `source_inaccessible`, `source_unreadable`, `source_changed`), and a ref to other bytes
+   gives `revision_incompatible`. **A case that was deleted or expired as a whole is a 404**,
+   like every other case route: nothing of it remains to export.
+3. **No text and no labels.** The message entry is the `EvidenceEvent` without
+   `account_label` and `native_conversation_id` (a conversation id can be a channel name).
+   Account and conversation refs are opaque ids, so a reader with the case can resolve them.
+   There is no opt-in for text. "No copied text by default" is met by never copying it; an
+   opt-in can be added with its own audit kind if the owner wants one.
+4. **Deterministic means: same case state, same selection, same build → same bytes.** The
+   document has no export time and no examiner; the time is in the `case_exported` entry.
+   A new viewing of an exported message adds a `views` entry and so changes the document,
+   because the trail changed.
+5. **Comparison reports are not exportable here.** Their calibrated LR content stays on the
+   T04 report and T05 manifest path, per the readiness table ("a descriptive export stays
+   separate"). Only descriptive results (coverage, timeline) and source facts (message refs)
+   are exported, and no hypotheses yet.
+6. **T05 reuse.** The export reuses the audit `canonical`/`sha256_hex`, the digest-id
+   convention and the build id. It doesn't claim replayability. There is no verify route
+   yet: `document_sha256` can be checked by recomputing the canonical JSON, and a portable
+   verifier/replay belongs with T05.
+
+### Commands and outcomes
+
+- `uv run ruff check .`, `uv run ruff format --check .` and `uv run mypy` (repo-wide) passed.
+- `uv run pytest -m "not slow"`: 1330 passed, 1 skipped (torch).
+- `uv run python -m textstyle_api.openapi_export` and `npm run gen:api`: additive changes
+  only. The export route is imported last in `app.py` (after an `isort: split`) so the
+  existing routes keep their order in `openapi.json`.
+- `(cd apps/web && npm run lint)`: 0 errors (the 74 warnings are the existing complexity and
+  length warnings).
+- `(cd apps/web && E2E_PORT=3471 npx playwright test)`: 146 passed, including `case-evidence.spec.ts` and the new `case-export.spec.ts`.
+
+New tests:
+- `tests/w1_g_api/test_case_export.py` (6):
+  - canonical bytes, the same document from a fresh app, and the recorded `case_exported`
+    entry with the same hash in the history;
+  - exported results equal the events and timeline routes' results, and a stale
+    `result_id` gives `result_changed`;
+  - no fixture text and no labels in the export or logs, and a viewed message still has no
+    text;
+  - a deleted exhibit gives `source_deleted` (with its trail entries), and an old snapshot
+    gives `snapshot_changed`;
+  - changed bytes, a foreign ref and a missing row are unavailable with their reasons, and an
+    all-exhibit coverage is `partial`;
+  - invalid scopes, unknown files and zones give 400/422, an audit failure gives 500 with no
+    document, and deleted or expired cases give 404.
+- `apps/web/e2e/case-export.spec.ts`, live API:
+  - nothing is exported until ticked;
+  - Escape returns focus to the button;
+  - the downloaded file is compact canonical JSON with no fixture text or author names;
+  - both items are available;
+  - the history has `case_exported` with the same hash.
+
+### Known limits
+
+- The panel offers the dated list's coverage and the selected message only. Timeline export
+  is available in the API; Phase 02's UI can offer it beside its histogram.
+- At most 50 items per export, and one message per tick (no multi-row selection yet).
+- The download is not signed. The hash shows the document is unchanged, and the
+  `case_exported` entry (hash-chained) shows when and what was exported.

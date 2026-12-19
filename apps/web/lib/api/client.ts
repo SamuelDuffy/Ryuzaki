@@ -5,6 +5,7 @@ import type {
   AlternativesPhrasingResponse,
   CaseCreateRequest,
   CaseEvent,
+  CaseExportRequest,
   CaseFileOut,
   CaseHistory,
   CaseResponse,
@@ -16,8 +17,11 @@ import type {
   ComparisonSpecCreateRequest,
   ComparisonSpecResponse,
   ErrorResponse,
+  EvidenceEventsPage,
+  EvidenceMessageView,
   EvidenceQuality,
   JobState,
+  MessageRef,
   JobStatus,
   ModelsResponse,
   ParsePreviewResponse,
@@ -159,6 +163,18 @@ function pairForm(input: PairInput): FormData {
   if (poolB.length) form.append("pool_b", JSON.stringify(poolB));
   return form;
 }
+
+/** Filters of GET /v1/cases/{id}/evidence/events (`start`/`end`: UTC ISO with an offset). */
+export type EvidenceQuery = {
+  fileIds?: string[];
+  accountRefs?: string[];
+  start?: string;
+  end?: string;
+  undated?: "include" | "exclude" | "only";
+  limit?: number;
+  cursor?: string;
+  snapshotId?: string;
+};
 
 /** The API routes (apps/api/openapi.json) the app uses. */
 export const api = {
@@ -342,6 +358,34 @@ export const api = {
       `/v1/cases/${encodeURIComponent(caseId)}/files/${encodeURIComponent(fileId)}/tags`,
       { tags },
     );
+  },
+
+  /** Phase 01: one bounded page of the case's evidence events (ids, labels, times; never text).
+   *  The query holds exhibit ids, account refs, UTC bounds, a cursor and a snapshot id only. */
+  evidenceEvents(caseId: string, q: EvidenceQuery): Promise<EvidenceEventsPage> {
+    const p = new URLSearchParams();
+    for (const f of q.fileIds ?? []) p.append("file_id", f);
+    for (const a of q.accountRefs ?? []) p.append("account_ref", a);
+    if (q.start) p.set("start", q.start);
+    if (q.end) p.set("end", q.end);
+    if (q.undated) p.set("undated", q.undated);
+    if (q.limit) p.set("limit", String(q.limit));
+    if (q.cursor) p.set("cursor", q.cursor);
+    if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
+    const qs = p.toString();
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/evidence/events${qs ? `?${qs}` : ""}`);
+  },
+
+  /** One message's text by its ref. The API records the view in the case history before it
+   *  answers. Display only: keep the text in component state; never store, cache or log it. */
+  evidenceMessage(caseId: string, ref: MessageRef): Promise<EvidenceMessageView> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/evidence/message-view`, { ref });
+  },
+
+  /** Export exactly the selected results. The bytes are the API's canonical JSON (kept as a
+   *  blob so the download matches `document_sha256`); the export is in the case history. */
+  exportCase(caseId: string, body: CaseExportRequest): Promise<Blob> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/exports`, body, true);
   },
 
   getCaseHistory(caseId: string): Promise<CaseHistory> {
