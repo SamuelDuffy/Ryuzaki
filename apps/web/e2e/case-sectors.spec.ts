@@ -19,7 +19,8 @@ const DECL = JSON.parse(readFileSync(join(SEC, "declarations.json"), "utf8")) as
 };
 const TRUTH = JSON.parse(readFileSync(join(SEC, "truth.json"), "utf8")) as { rows: Record<string, { verdict: string }> };
 const IDS = Object.keys(TRUTH.rows);
-const GALLERY = process.env.WAVE3_GALLERY ?? "/private/tmp/claude-501/-Users-samduffy-Ryuzaki/a7f3b07b-e237-4a08-a99a-1ff3d163578b/scratchpad/wave3-gallery";
+// Screenshots only when a gallery directory is given (never a machine-specific default).
+const GALLERY = process.env.WAVE3_GALLERY;
 const SHORT: Record<string, string> = { agrees: "agrees", disagrees: "disagrees", ambiguous: "ambiguous", abstained: "not decided" };
 
 async function seed(request: APIRequestContext): Promise<string> {
@@ -43,6 +44,7 @@ async function seed(request: APIRequestContext): Promise<string> {
 }
 
 async function snap(page: Page, name: string) {
+  if (!GALLERY) return;
   mkdirSync(GALLERY, { recursive: true });
   await page.screenshot({ path: join(GALLERY, `BT05-${name}.png`) });
 }
