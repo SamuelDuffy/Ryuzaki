@@ -175,7 +175,8 @@ def test_identical_exhibit_matches_only_inside_the_pool(cc: TestClient) -> None:
     # Any exhibit kind correlates by its bytes: the unsupported file in B, from a copy in A.
     a2 = _case(cc, [("E9", blob, "bin")], pool="harbour")
     res2 = _query(cc, a2, _ref(cc, a2, "E9", None))
-    hits = {(h["case_id"], h["exhibit"]["file_id"]) for h in _by_kind(res2, "file_sha256")[0]["hits"]}
+    (sha2,) = _by_kind(res2, "file_sha256")
+    hits = {(h["case_id"], h["exhibit"]["file_id"]) for h in sha2["hits"]}
     assert hits == {(b, "E4")}
     # A whole-exhibit query carries no account identifier.
     kinds = {k["kind"]: k["status"] for k in res["kinds"]}

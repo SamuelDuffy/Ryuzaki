@@ -448,6 +448,11 @@ def _probes(
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # XCASE: pool membership and cross-case correlation.
+                ("GET", "/correlation-pool", snap),
+                ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),
+                ("DELETE", "/correlation-pool", snap),
+                ("POST", "/correlations", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
