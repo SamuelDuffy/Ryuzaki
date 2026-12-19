@@ -3,7 +3,8 @@
 // The case workspace's one scope, as a left sidebar shared by every module: dates and display
 // zone and time policy at the top, then the exhibits (one per row: tag, file, format, messages,
 // date span) and the accounts (one per row, grouped by exhibit: the same label in two exhibits
-// is two accounts). Checkboxes select; with none ticked a list means "all". The scope lives in
+// is two accounts), then the declared export coverage (CoverageDeclarations). Checkboxes select;
+// with none ticked a list means "all". The scope lives in
 // the URL (lib/caseScope.ts), so moving between modules keeps it.
 import { useMemo, useState, type ReactNode } from "react";
 import type { CaseFileOut } from "@/lib/api/types";
@@ -11,6 +12,7 @@ import { fmtDay, validZone, zoneList, zoneName } from "@/lib/caseScope";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
+import { CoverageDeclarations } from "./CoverageDeclarations";
 import { useWorkspace } from "./workspace";
 
 /** One list's ticks. Nothing narrowed (an empty selection) means every row is included and
@@ -257,6 +259,8 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         {!accounts && caseData.files.length > 0 && <p className={m.muted}>Reading the accounts…</p>}
         {accounts?.capped && <p className={m.foot}>First 1,000 accounts listed.</p>}
       </section>
+
+      <CoverageDeclarations />
     </aside>
   );
 }

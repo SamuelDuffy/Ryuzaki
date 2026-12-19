@@ -199,8 +199,10 @@ export type ModuleQuery = {
   tz?: string;
   includeAssumed?: boolean;
   snapshotId?: string;
+  /** Declared export coverage, `E1/<start>/<end>` (heatmap, event and latency routes only). */
+  coverage?: string[];
 };
-export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "includeAssumed"> & {
+export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "includeAssumed" | "coverage"> & {
   focus: string;
   edgeTypes?: string[];
 };
@@ -445,7 +447,7 @@ export const api = {
   },
 
   heatmap(caseId: string, q: ModuleQuery): Promise<CaseHeatmapResponse> {
-    return get(caseId, "timeline/heatmap", q, { tz: q.tz, include_assumed: q.includeAssumed });
+    return get(caseId, "timeline/heatmap", q, { tz: q.tz, include_assumed: q.includeAssumed, coverage: q.coverage });
   },
 
   /** `event`: an instant with an explicit offset; `durationSeconds`: each window's length. */
@@ -455,11 +457,12 @@ export const api = {
       duration_seconds: q.durationSeconds,
       tz: q.tz,
       include_assumed: q.includeAssumed,
+      coverage: q.coverage,
     });
   },
 
   turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {
-    return get(caseId, "timeline/latency", q, { include_assumed: q.includeAssumed });
+    return get(caseId, "timeline/latency", q, { include_assumed: q.includeAssumed, coverage: q.coverage });
   },
 
   /** Phase 05: the focus account's observed edges and the capped one-hop view. */

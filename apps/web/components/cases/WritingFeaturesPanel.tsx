@@ -14,7 +14,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { LoadNote, ModuleHead, PartialNote, PolicyTag } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const UNAVAILABLE: Record<string, string> = {
   no_applicable_messages: "no message it applies to",
@@ -42,7 +42,7 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
   const [page, setPage] = useState<{ key: string; data: Page } | null>(null);
   const [err, setErr] = useState("");
   const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
-  const key = JSON.stringify([row.name, applicability, loc.scope, loc.params.we, loc.params.wl, w.epoch]);
+  const key = JSON.stringify([row.name, applicability, scopeSansCoverage(loc.scope), loc.params.we, loc.params.wl, w.epoch]);
   const load = useCallback(
     async (cursor: string | null): Promise<Page> => {
       const r = await api.writingFeatureRecords(caseData.case_id, {
@@ -181,7 +181,7 @@ export function WritingFeaturesPanel() {
   const eligibility = loc.params.we ? "all_messages" : "scoring_eligible";
   const language = loc.params.wl;
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
-  const key = caseData.files.length && !badDates ? JSON.stringify([caseData.case_id, scope, eligibility, language ?? ""]) : null;
+  const key = caseData.files.length && !badDates ? JSON.stringify([caseData.case_id, scopeSansCoverage(scope), eligibility, language ?? ""]) : null;
   const [state, retry] = useLoad<CaseWritingFeaturesResponse>(
     key,
     () => api.writingFeatures(caseData.case_id, { ...moduleQuery(scope, w.pin), eligibility, language }),

@@ -12,18 +12,22 @@ import { durText, fmtDateTime, isoZ, offsetAt, offsetText, wallOffsets, zoneName
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { LoadNote, ModuleHead, PartialNote, PolicyTag } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, sentCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const UNITS: [string, number][] = [
   ["minutes", 60],
   ["hours", 3600],
   ["days", 86400],
 ];
+/** Each exhibit's coverage status in words. */
 const RATE: Record<string, string> = {
-  compared: "compared",
-  coverage_not_declared: "coverage not declared: no rates",
-  incomplete_coverage: "coverage incomplete: no rates",
+  compared: "declared, fully covered",
+  coverage_not_declared: "not declared",
+  incomplete_coverage: "incomplete coverage",
 };
+const rate = (x: number | null | undefined) => (x == null ? "" : x.toFixed(2));
+const SIGN: Record<string, string> = { "1": "+", "-1": "−" };
+const signed = (x: number | null | undefined) => (x == null ? "" : `${SIGN[String(Math.sign(x))] ?? ""}${Math.abs(x).toFixed(2)}`);
 
 /** The largest unit that divides a window length (hours when none is set). */
 const unitOf = (dur: number) => (dur ? ([86400, 3600].find((u) => dur % u === 0) ?? 60) : 3600);
@@ -78,11 +82,12 @@ export function EventCompare({ onWindow }: { onWindow: (startUtc: string, endUtc
     go({ merge: { ev: `${wall}:00${offset}`, dur: String(Math.round(n * unit)) } });
   };
 
-  const key = ev && dur ? JSON.stringify([caseData.case_id, loc.scope, ev, dur]) : null;
+  const key = ev && dur ? JSON.stringify([caseData.case_id, scopeSansCoverage(loc.scope), sentCoverage(loc.scope), ev, dur]) : null;
   const [state, retry] = useLoad<CaseEventWindowsResponse>(
     key,
     () => api.eventWindows(caseData.case_id, { ...moduleQuery(loc.scope, w.pin), event: ev ?? "", durationSeconds: dur }),
     "The event comparison could not be read.",
+    { coverage: true },
   );
   const data = shown(state);
   const p = data?.result.payload;
@@ -187,38 +192,45 @@ export function EventCompare({ onWindow }: { onWindow: (startUtc: string, endUtc
               Event {fmtDateTime(p.event_utc, "UTC")} UTC ({offsetText(offsetAt(p.timezone, Date.parse(p.event_utc)))} in {zoneName(p.timezone)})
             </span>
           </p>
-          <details className={m.fold}>
+          <details className={m.fold} open={p.coverage_basis === "request_declared" || undefined}>
             <summary>Per exhibit and rates</summary>
             <div className={m.tableWrap}>
-              <table className={m.table} aria-label="Per exhibit">
+              <table className={`${m.table} ${m.wrapHead}`} aria-label="Per exhibit">
                 <thead>
                   <tr>
-                    <th scope="col">Exhibit</th>
+                    <th scope="col">Exhibit and coverage</th>
                     <th scope="col" className={m.right}>
-                      Before
+                      Before / after
                     </th>
                     <th scope="col" className={m.right}>
-                      After
+                      Covered
                     </th>
-                    <th scope="col">Covered</th>
-                    <th scope="col">Rates per covered hour</th>
+                    <th scope="col" className={m.right}>
+                      Per covered hour
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {p.sources.map((s) => (
                     <tr key={s.file_id}>
-                      <td>{s.file_id}</td>
-                      <td className={m.num}>{s.before_count}</td>
-                      <td className={m.num}>{s.after_count}</td>
-                      <td>
+                      <th scope="row">
+                        {s.file_id}
+                        <span className={m.rowSub} data-testid={`coverage-${s.file_id}`}>
+                          {RATE[s.rate_status] ?? s.rate_status}
+                        </span>
+                      </th>
+                      <td className={m.num}>
+                        {s.before_count} / {s.after_count}
+                      </td>
+                      <td className={m.num} title={s.before_covered_seconds == null ? undefined : `${s.before_covered_seconds} s / ${s.after_covered_seconds ?? 0} s`}>
                         {s.before_covered_seconds == null
-                          ? "not declared"
+                          ? "—"
                           : `${durText(s.before_covered_seconds)} / ${durText(s.after_covered_seconds ?? 0)}`}
                       </td>
-                      <td>
+                      <td className={m.num}>
                         {s.rate_status === "compared"
-                          ? `${s.before_per_covered_hour?.toFixed(2)} → ${s.after_per_covered_hour?.toFixed(2)}`
-                          : RATE[s.rate_status]}
+                          ? `${rate(s.before_per_covered_hour)} → ${rate(s.after_per_covered_hour)} (${signed(s.rate_difference_per_covered_hour)})`
+                          : "no rates"}
                       </td>
                     </tr>
                   ))}
@@ -228,7 +240,9 @@ export function EventCompare({ onWindow }: { onWindow: (startUtc: string, endUtc
           </details>
           <p className={m.foot}>
             The event is an annotation you entered. A difference in counts does not show that the event caused it.
-            {p.coverage_basis === "none_declared" ? " No export coverage is declared, so no rates are given." : ""}
+            {p.coverage_basis === "none_declared"
+              ? " No export coverage is declared in the scope, so no rates are given."
+              : " Coverage is your declaration in the scope, not something the export establishes. Rates are given only where it covers both windows completely."}
           </p>
         </>
       )}

@@ -391,6 +391,7 @@ export function CaseView({ caseId }: { caseId: string }) {
   const [loc, setLoc] = useState<CaseLocation>({ tab: "overview", scope: EMPTY_SCOPE, params: {} });
   const [epoch, setEpoch] = useState(0);
   const [note, setNote] = useState("");
+  const [coverageProblem, setCoverageProblem] = useState<Workspace["coverageProblem"]>(null);
   const pin = useRef<string | null>(null);
   const locRef = useRef(loc);
   locRef.current = loc;
@@ -472,8 +473,8 @@ export function CaseView({ caseId }: { caseId: string }) {
   };
 
   const workspace = useMemo<Workspace | null>(
-    () => (k ? { caseData: k, loc, go, pin, epoch, refresh, accounts, setNote } : null),
-    [k, loc, go, epoch, refresh, accounts],
+    () => (k ? { caseData: k, loc, go, pin, epoch, refresh, accounts, setNote, coverageProblem, setCoverageProblem } : null),
+    [k, loc, go, epoch, refresh, accounts, coverageProblem],
   );
   const tab = loc.tab;
 

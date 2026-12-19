@@ -10,12 +10,14 @@ import { durText, zoneName } from "@/lib/caseScope";
 import m from "./modules.module.css";
 
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const hours = (s: number) => `${(s / 3600).toFixed(s % 3600 ? 2 : 0)} h`;
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
-const COVERAGE: Record<string, string> = {
-  not_declared: "Coverage not declared: covered hours unknown, no rates.",
-  declared_common: "Coverage declared for every selected exhibit.",
-  differs_across_sources: "Coverage differs across exhibits: covered hours not pooled.",
+/** The payload's coverage status in words, and what follows from it. */
+export const HEAT_COVERAGE: Record<string, [string, string]> = {
+  not_declared: ["not declared", "covered hours unknown"],
+  declared_common: ["declared, common to every selected exhibit", "covered hours per cell given"],
+  differs_across_sources: ["differs across sources", "covered hours not pooled across exhibits"],
 };
 
 export function Heatmap({
@@ -35,6 +37,10 @@ export function Heatmap({
   const max = Math.max(1, ...p.cells.map((c) => c.count));
   const isSel = (c: HeatmapCell) => !!selected && selected.weekday === c.weekday && selected.hour === c.hour;
   const pick = (c: HeatmapCell) => onSelect(isSel(c) ? null : c);
+  // Totals over the 168 cells: elapsed always, covered only under a common declaration.
+  const elapsed = p.cells.reduce((n, c) => n + c.elapsed_seconds, 0);
+  const uncovered = p.coverage_status === "differs_across_sources" ? "not pooled" : "not declared";
+  const covered = p.coverage_status === "declared_common" ? p.cells.reduce((n, c) => n + (c.covered_seconds ?? 0), 0) : null;
 
   const key = (ev: KeyboardEvent<HTMLButtonElement>, w: number, h: number) => {
     const d = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[ev.key];
@@ -92,7 +98,9 @@ export function Heatmap({
                     <td>{hh(c.hour)}</td>
                     <td className={m.num}>{c.count}</td>
                     <td className={m.num}>{durText(c.elapsed_seconds)}</td>
-                    <td className={m.num}>{c.covered_seconds == null ? "not declared" : durText(c.covered_seconds)}</td>
+                    <td className={m.num}>
+                      {c.covered_seconds == null ? uncovered : durText(c.covered_seconds)}
+                    </td>
                     <td className={m.right}>
                       <button type="button" className={m.link} onClick={() => pick(c)} aria-pressed={isSel(c)}>
                         {isSel(c) ? "Selected" : "Records"}
@@ -155,7 +163,17 @@ export function Heatmap({
           </table>
         </div>
       )}
-      <p className={m.foot}>{COVERAGE[p.coverage_status] ?? p.coverage_status}</p>
+      <div className={m.heatFoot} data-testid="heatmap-coverage">
+        <p>
+          Coverage: <b>{HEAT_COVERAGE[p.coverage_status]?.[0] ?? p.coverage_status}</b> ({HEAT_COVERAGE[p.coverage_status]?.[1]}).
+        </p>
+        {covered !== null && (
+          <p>
+            Covered <b>{hours(covered)}</b> ({covered.toLocaleString("en-GB")} s) of {hours(elapsed)} elapsed in the range.
+          </p>
+        )}
+        {p.coverage_basis === "request_declared" && <p>Coverage is your declaration in the scope, not something the export establishes.</p>}
+      </div>
     </div>
   );
 }

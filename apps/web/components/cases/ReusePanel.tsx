@@ -15,7 +15,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { LoadNote, ModuleHead, PartialNote } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const CLASSES = ["exact", "normalized", "near_copy"] as const;
 const CLASS: Record<string, string> = { exact: "Exact", normalized: "Normalized", near_copy: "Near copy" };
@@ -137,7 +137,7 @@ export function ReusePanel() {
   const classes = (loc.params.rc ?? CLASSES.join(",")).split(",");
   const templates = loc.params.rt ?? "include";
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
-  const key = run && !badDates ? JSON.stringify([caseData.case_id, scope, classes, templates]) : null;
+  const key = run && !badDates ? JSON.stringify([caseData.case_id, scopeSansCoverage(scope), classes, templates]) : null;
   const [state, retry] = useLoad<CaseReuseResponse>(
     key,
     () => api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates }),
