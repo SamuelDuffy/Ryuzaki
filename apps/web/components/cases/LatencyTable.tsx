@@ -12,7 +12,7 @@ import { messageParam } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
 import m from "./modules.module.css";
 import { LoadNote, ModuleHead, PartialNote, PolicyTag } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, sentCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const WITHHELD: Record<string, string> = {
   undated_row: "withheld: a record has no usable time",
@@ -28,11 +28,12 @@ export function LatencyTable() {
   const w = useWorkspace();
   const { loc, caseData, go, accounts } = w;
   const [open, setOpen] = useState<string | null>(null);
-  const key = JSON.stringify([caseData.case_id, loc.scope]);
+  const key = JSON.stringify([caseData.case_id, scopeSansCoverage(loc.scope), sentCoverage(loc.scope)]);
   const [state, retry] = useLoad<CaseTurnLatencyResponse>(
     caseData.files.length && !(loc.scope.from && loc.scope.to && loc.scope.from > loc.scope.to) ? key : null,
     () => api.turnLatency(caseData.case_id, moduleQuery(loc.scope, w.pin)),
     "The turn latency could not be read.",
+    { coverage: true },
   );
   const data = shown(state);
   const p = data?.result.payload;
