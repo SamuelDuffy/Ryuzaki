@@ -6,6 +6,7 @@
 // then each perturbation with its result, its change against the declared tolerance, and the
 // exhibit (and input) that drove the change, which opens in the Evidence tab. Descriptive
 // derived measurements only: a change beyond tolerance is never a conclusion.
+import { expectKeys } from "@/lib/api/shape";
 import { useCallback, useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
 import {
@@ -296,7 +297,7 @@ export function FragilityPanel({ caseId, messageFiles, go }: { caseId: string; m
     () =>
       fragilityApi
         .list(caseId)
-        .then((r) => setRuns(r.runs))
+        .then((r) => setRuns(expectKeys(r, "runs").runs))
         .catch((x: unknown) => setError(errorText(x, "The fragility runs could not be read."))),
     [caseId],
   );

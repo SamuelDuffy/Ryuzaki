@@ -8,6 +8,7 @@
 // exhibits, each opening in the Evidence tab), the test that could resolve it, the examiner's
 // decision and reason. A decision carries the revision decided on, so another tab's decision is
 // not overwritten. Nothing here is a finding about the evidence.
+import { expectKeys } from "@/lib/api/shape";
 import { useCallback, useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
 import type { ArtifactRef } from "@/lib/api/artifacts";
@@ -191,7 +192,7 @@ export function ObjectionsPanel({ caseId, loc, go }: { caseId: string; loc: Case
     () =>
       objectionsApi
         .list(caseId)
-        .then(setData)
+        .then((x) => setData(expectKeys(x, "objections")))
         .catch((err: unknown) => setError(errorText(err, "The objections could not be read."))),
     [caseId],
   );

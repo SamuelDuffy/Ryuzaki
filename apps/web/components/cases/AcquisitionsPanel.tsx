@@ -8,6 +8,7 @@
 // a candidate whose rank changes anywhere in the sweep is marked unstable. Every number comes
 // from the declared probabilities, not from evidence, and nothing is requested or acted on:
 // which acquisition to make is the examiner's decision.
+import { expectKeys } from "@/lib/api/shape";
 import { useCallback, useEffect, useState } from "react";
 import { errorText } from "@/lib/api/client";
 import {
@@ -524,8 +525,8 @@ export function AcquisitionsPanel({ caseId }: { caseId: string }) {
     () =>
       Promise.all([hypothesesApi.list(caseId), acquisitionsApi.list(caseId)])
         .then(([hs, aq]) => {
-          setMatrices(hs.matrices);
-          setPlans(aq.plans);
+          setMatrices(expectKeys(hs, "matrices").matrices);
+          setPlans(expectKeys(aq, "plans").plans);
           setNotes({ basis: aq.basis_note, decision: aq.decision_note });
         })
         .catch((err: unknown) => setError(errorText(err, "The acquisition inputs could not be read."))),

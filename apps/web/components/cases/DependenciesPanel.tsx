@@ -6,6 +6,7 @@
 // exhibit (Evidence tab) or its comparison report. Each relation states its basis: computed (with
 // its method and version) or declared by the examiner. Copied passages are listed but never merge
 // sources. The examiner can declare that one exhibit was derived from another, and withdraw it.
+import { expectKeys } from "@/lib/api/shape";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
 import { dependenciesApi, type CaseDependencies, type DependencyPayload } from "@/lib/api/dependencies";
@@ -85,7 +86,7 @@ export function DependenciesPanel({ caseId, reloadKey, go }: { caseId: string; r
       .get(caseId)
       .then((x) => {
         if (!live) return;
-        setData(x);
+        setData(expectKeys(x, "result"));
         setError("");
       })
       .catch((e: unknown) => live && setError(errorText(e, "The sources and derivatives could not be read.")));

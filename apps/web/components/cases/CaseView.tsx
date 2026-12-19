@@ -488,7 +488,8 @@ export function CaseView({ caseId }: { caseId: string }) {
     let live = true;
     artifactsApi
       .manifest(caseId)
-      .then((x) => live && setManifest(x))
+      // A body without a snapshot is not a manifest (an older or failing API): treat as none.
+      .then((x) => live && setManifest((x as Partial<CaseManifest> | null)?.snapshot ? x : null))
       .catch(() => live && setManifest(null));
     return () => {
       live = false;
