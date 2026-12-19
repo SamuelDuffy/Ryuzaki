@@ -15,7 +15,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { api } from "@/lib/api/client";
 import type {
-  CaseClocksResponse,
   CaseHeatmapResponse,
   CaseTimelineResponse,
   EvidenceSourceStatus,
@@ -38,6 +37,7 @@ import {
   ByKindTable,
   KindLanes,
   MixedRecords,
+  type ClockLane,
   ReconciledStrip,
   ReconciledTable,
   SelectedItem,
@@ -122,15 +122,17 @@ export function TimelinePanel() {
     return bucketAt(p.buckets, Date.parse(utc));
   }, [located, p]);
 
-  // BT01: the examiner's latest reconciliation (this visit only), for the same snapshot.
-  const [clocks, setClocks] = useState<CaseClocksResponse | null>(null);
+  // BT01: what the Clocks panel's lane policy gives (this visit's fit, or saved declarations
+  // only when the examiner picks them), for the same snapshot.
+  const [clocks, setClocks] = useState<ClockLane | null>(null);
   const reconciled = useMemo(() => {
-    if (!clocks || clocks.snapshot.snapshot_id !== snapshot0) return null;
+    if (!clocks || clocks.snapshotId !== snapshot0) return null;
     if (scope.kinds.length && !scope.kinds.includes("record")) return null;
     const all = reconciledIntervals(clocks);
     return all && (scope.fileIds.length ? all.filter((x) => scope.fileIds.includes(x.fileId)) : all);
   }, [clocks, snapshot0, scope.kinds, scope.fileIds]);
-  const counterReference = !!clocks && clocks.snapshot.snapshot_id === snapshot0 && clocks.result.payload.reference.time_format === "seconds";
+  const counterReference =
+    !!clocks && clocks.snapshotId === snapshot0 && clocks.fits.length > 0 && clocks.fits.every((f) => f.referenceFormat === "seconds");
   const pickItem = (it: string) =>
     go({
       merge: it === item ? { x: undefined, m: undefined } : { x: it, m: undefined },
@@ -435,7 +437,10 @@ export function TimelinePanel() {
         <section className={m.card} aria-labelledby="rc-h" data-testid="reconciled">
           <ModuleHead id="rc-h" title="Reconciled device times" meta={<span className={t2.exp}>Experimental</span>} />
           <p className={m.muted}>
-            From the clock reconciliation below, this visit only. Each record is an interval on the reference clock; its written wall time is read as
+            {clocks?.policy === "latest_saved"
+              ? "From the saved clock declarations (latest version of each device), as chosen in Clocks below."
+              : "From the clock reconciliation below, this visit only."}{" "}
+            Each record is an interval on the reference clock; its written wall time is read as
             UTC, as a device-local time is (assumed). Intervals are never counted in the buckets.
           </p>
           {counterReference ? (

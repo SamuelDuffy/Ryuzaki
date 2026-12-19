@@ -375,6 +375,35 @@ def _probes(
             ],
             [],
         ),
+        ("POST", "/v1/cases/{case_id}/clocks/fit"): (
+            [
+                (
+                    "POST",
+                    f"{c}/clocks/fit",
+                    {
+                        "json": {
+                            "reference_file_id": "E8",
+                            "anchors": [],
+                            "targets": [prior.artifact_refs["E8"]],
+                        }
+                    },
+                )
+            ],
+            [],
+        ),
+        # Saved clock declarations live in the case record outside the session view: refused.
+        ("GET", "/v1/cases/{case_id}/clock-declarations"): (
+            [("GET", f"{c}/clock-declarations", snap)],
+            [],
+        ),
+        ("POST", "/v1/cases/{case_id}/clock-declarations"): (
+            [("POST", f"{c}/clock-declarations", {"json": {"declaration": {}}})],
+            [],
+        ),
+        ("GET", "/v1/cases/{case_id}/clocks/declared"): (
+            [("GET", f"{c}/clocks/declared?policy=latest_saved", snap)],
+            [],
+        ),
         # Routes that read their own storage (RP02 intake, RP04 search and derivatives): the
         # session view does not reach it, so they are refused whole while a session is active.
         **{

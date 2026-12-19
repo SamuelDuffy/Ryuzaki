@@ -153,6 +153,8 @@ _CASE_EVENTS = frozenset(
         # Phase 08: reconstruction decisions (ids and codes only).
         "reconstruction_decided",
         "reconstruction_withdrawn",
+        # BT01: a saved version of a device's clock declaration (device, version, hash).
+        "case_clock_declaration_saved",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -569,6 +571,47 @@ class CaseStore:
                 SafeStr(file_id),
             )
             return entry
+
+    def add_clock_declaration(
+        self, case_id: str, body: dict[str, Any], sha256: str, limit: int
+    ) -> tuple[dict[str, Any], bool]:
+        """Save the next version of a device's clock declaration (BT01, experimental). A body
+        equal to the device's latest version returns that version unchanged. Versions are never
+        edited. The audit records the device, version and hash only. Raises OverflowError when
+        the case already keeps `limit` versions."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                raise FileNotFoundError(case_id)
+            saved: list[dict[str, Any]] = case.setdefault("clock_declarations", [])
+            device = body["device_file_id"]
+            mine = [d for d in saved if d["device_file_id"] == device]
+            if mine and mine[-1]["declaration_sha256"] == sha256:
+                return mine[-1], False
+            if len(saved) >= limit:
+                raise OverflowError(limit)
+            entry = {
+                "device_file_id": device,
+                "version": len(mine) + 1,
+                "declaration_sha256": sha256,
+                "saved_at": _iso(self._clock()),
+                "body": body,
+            }
+            saved.append(entry)
+            self._write(case)
+            try:
+                self._audit.append(
+                    "case_clock_declaration_saved",
+                    case_id=case_id,
+                    file_id=device,
+                    declaration_version=entry["version"],
+                    declaration_sha256=sha256,
+                )
+            except OSError:
+                saved.pop()
+                self._write(case)
+                raise
+            return entry, True
 
     def file_bytes(self, case_id: str, file_id: str) -> bytes | None:
         with self._lock:

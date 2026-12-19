@@ -18,7 +18,11 @@ Relations and their basis:
   (`text_reuse` at its revision, algorithmic candidate); it never merges sources;
 - comparison inputs: the exhibits recorded with each comparison run from the case
   (`comparison_inputs`, observed fact);
-- examiner links: `examiner_declared`, examiner assertion.
+- examiner links: `examiner_declared`, examiner assertion. These are the links declared here,
+  and the `transcode_of` declaration made when a video exhibit was added (BT02): a
+  `derived_from` link of kind `copy` with basis code `other`. It belongs to the video's
+  revision, so it is withdrawn only by replacing that exhibit, and it is not listed under
+  `declarations`. A transcode whose original is not a video exhibit of the case is left out.
 
 Declarations live in `<case_id>/dependencies.json` next to `case.json` (deleted with the case).
 Message text is read only inside the request for the reuse search and dropped; no text, file
@@ -356,6 +360,25 @@ class _Graph:
             )
             self.declared_edges.append((a, b))
 
+    def add_transcodes(self, links: Sequence[tuple[str, str]]) -> None:
+        """Intake `transcode_of` declarations (derived video, its original)."""
+        for a, b in links:
+            declaration_id = digest_id(
+                {
+                    "intake_declaration": "transcode_of",
+                    "derived": self.refs[a].model_dump(mode="json"),
+                    "source": self.refs[b].model_dump(mode="json"),
+                }
+            )
+            basis = RelationBasis(
+                kind="examiner_declared",
+                observation_class="examiner_assertion",
+                declaration_id=declaration_id,
+                declared_basis="other",
+            )
+            self.relations.append(_relation("derived_from", a, b, basis, derived_kind="copy"))
+            self.declared_edges.append((a, b))
+
     def add_reuse(self, reuse: _Reuse) -> None:
         """Copied content (Phase 03 reuse) between exhibits: never merges sources."""
         basis = _basis("text_reuse", "algorithmic_candidate")
@@ -423,6 +446,21 @@ class _Graph:
 
 
 _DERIVATIVE_KINDS = ("text_ocr", "text_transcript", "preview", "redacted")
+_VIDEO_READER = "mp4_timing"
+
+
+def intake_transcodes(
+    case: dict[str, Any], current: dict[str, SnapshotSource]
+) -> list[tuple[str, str]]:
+    """(transcode, original) for every video exhibit declared at intake as a transcode of
+    another video exhibit still in the case, in exhibit order."""
+    videos = {a["file_id"]: a for a in artifact_entries(case) if a.get("reader") == _VIDEO_READER}
+    out: list[tuple[str, str]] = []
+    for fid, a in videos.items():
+        original = (a.get("declaration") or {}).get("transcode_of")
+        if fid in current and original in videos and original in current and original != fid:
+            out.append((fid, original))
+    return sorted(out, key=lambda t: _node_key(t[0]))
 
 
 def _config_sha256() -> str:
@@ -453,12 +491,15 @@ def build_dependencies(
     shown = [x for x in declarations if x.state != "withdrawn"]
     active = [x for x in shown if x.state == "active"]
     g.add_declarations(active)
+    transcodes = intake_transcodes(case, g.current)
+    g.add_transcodes(transcodes)
     reuse = _reuse(svc, store, case)
     g.add_reuse(reuse)
     nodes, sources, n_computed = g.nodes()
     analysis_nodes, analyses = g.add_analyses(case.get("comparisons", []), sources)
     n_exhibits = len(snapshot.sources)
-    declared_kinds: set[RelationKind] = {"derived_from"} if active else set()
+    n_declared = len(active) + len(transcodes)
+    declared_kinds: set[RelationKind] = {"derived_from"} if n_declared else set()
     payload = DependencyPayload(
         nodes=(*nodes.values(), *analysis_nodes),
         relations=tuple(g.relations),
@@ -475,7 +516,7 @@ def build_dependencies(
                 n_exhibits=n_exhibits,
                 n_distinct_sources=len({r for fid in g.current for r in sources[fid]}),
                 relations_used=tuple(sorted(g.computed_kinds | declared_kinds)),
-                n_declarations_used=len(active),
+                n_declarations_used=n_declared,
             ),
         ),
         analyses=tuple(analyses),
@@ -587,14 +628,13 @@ def declare_dependency(
         entries = read_declarations(store, case_id)
         live = [_declaration(e, current) for e in entries]
         active = [x for x in live if x.state == "active"]
-        if any(
-            {x.derived.file_id, x.source.file_id} == {body.derived.file_id, body.source.file_id}
-            for x in active
-        ):
+        links = [(x.derived.file_id, x.source.file_id) for x in active]
+        links += intake_transcodes(case, current)
+        if any({a, b} == {body.derived.file_id, body.source.file_id} for a, b in links):
             raise ApiError(409, "already_declared", "These exhibits are already linked.")
         if len(entries) >= DECLARATIONS_MAX:
             raise ApiError(409, "declarations_full", "This case holds no more declarations.")
-        edges = [(x.derived.file_id, x.source.file_id) for x in active]
+        edges = list(links)
         by_sha: dict[str, list[str]] = defaultdict(list)
         for s in snapshot.sources:
             by_sha[s.file_sha256].append(s.file_id)

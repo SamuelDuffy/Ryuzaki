@@ -70,11 +70,12 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | --- | --- |
 | Full-site Playwright review: 16 fixes, owner-delegated visual decisions, Export-selected, one location-time rule | #68 |
 | Rename internal "ryuzaki" identifiers to "ryuzaki" (re-runnable script, compat shims, artifacts untouched) | rename lane |
+| BT01 follow-ups: linear drift with a feasible rate range (withheld when anchors are insufficient), saved versioned per-device clock declarations used by the Timeline lane only under an explicit policy, device-log upload in the Clocks card (experimental) | bt01-followups |
 
 ## Remaining roadmap
 - Research-gated (Codex first): 06 multiple authors, 07 multimodal, 10 cross-platform, BT03 audio, BT06 footwear, ER08 accommodation.
 - Optional briefs not started: 08 reconstruction, 11 entities. Lab and examination brief (lab access model) not started.
-- BT01 follow-ups: drift, saved declarations, device-log upload in UI.
+- BT01 follow-ups: drift, saved declarations, device-log upload in UI (in progress, see above).
 
 ## Known product gaps
 - Full-site review (#68):
