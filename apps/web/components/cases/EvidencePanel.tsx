@@ -40,6 +40,8 @@ import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { boundingRegion, SearchHitDetail, searchColumns, SearchUnavailable, withRegion } from "./searchColumns";
 import type { RowHits } from "@/lib/api/search";
 import sr from "./search.module.css";
+import { onHashSetsChanged } from "@/lib/api/fileChecks";
+import { FileCheckDetail, fileCheckColumn, fileCheckFilters, useHasFileFindings, useRowChecks } from "./FileChecks";
 
 const PAGE = 50;
 
@@ -97,7 +99,7 @@ type Loaded = {
   hits: Map<string, RowHits> | null;
 };
 /** RP05: the table's review filters (URL keys rv, bm, tg). */
-type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string };
+type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string; fileChecks: string[] };
 type State =
   | { kind: "loading" }
   | { kind: "ready"; data: Loaded }
@@ -492,13 +494,18 @@ export function EvidencePanel() {
       reviewStates: (loc.params.rv ?? "").split(",").filter(Boolean) as ReviewStateFilter[],
       bookmarked: loc.params.bm === "1",
       tagId: loc.params.tg,
+      fileChecks: fileCheckFilters(loc.params.fc),
     }),
-    [loc.params.rv, loc.params.bm, loc.params.tg],
+    [loc.params.rv, loc.params.bm, loc.params.tg, loc.params.fc],
   );
   const searchId = loc.params.s ?? null;
   const pages = useEvidencePages(caseId, sel, onSelect, { epoch, rq });
   const [ocrPick, setOcrPick] = useState({ key: "", i: 0 });
   const { state, setNote } = pages;
+  // file-triage: a hash set imported or removed changes what the `fc` filter admits.
+  const resetPages = useRef(pages.reset);
+  resetPages.current = pages.reset;
+  useEffect(() => onHashSetsChanged(() => (loc.params.fc ? resetPages.current() : undefined)), [loc.params.fc]);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [openReq, setOpenReq] = useState<{ key: string; n: number } | null>(null);
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
@@ -621,6 +628,7 @@ export function EvidencePanel() {
     bookmarked: rq.bookmarked,
     tag_id: rq.tagId,
     search_id: searchId,
+    file_checks: rq.fileChecks as ReviewRangeScope["file_checks"],
   };
   const review = useReview({
     caseId,
@@ -742,10 +750,17 @@ export function EvidencePanel() {
   // RP07 gallery and RP08 map share one view toggle (the `vw` key; absent = Table).
   const gallery = view === "gallery";
   const hasExhibits = caseData.files.length + others.length > 0;
+  // file-triage: a "File checks" column once the case has a type mismatch or a hash-set match.
+  const rowChecks = useRowChecks();
+  const fileFindings = useHasFileFindings();
+  const baseColumns = (undated: boolean) => {
+    const cols = columns(sel.tz, mixed, undated);
+    return rowChecks && fileFindings ? [...cols, fileCheckColumn(rowChecks)] : cols;
+  };
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
       labelledBy={labelledBy}
-      columns={review.columns(data?.hits ? [...columns(sel.tz, mixed, undated), ...searchColumns(data.hits)] : columns(sel.tz, mixed, undated))}
+      columns={review.columns(data?.hits ? [...baseColumns(undated), ...searchColumns(data.hits)] : baseColumns(undated))}
       groups={gs}
       isCurrent={isCurrent}
       tabIndexAt={tabRow}
@@ -969,6 +984,7 @@ export function EvidencePanel() {
                         viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
                       />
                       <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
+                      <FileCheckDetail row={selected} />
                     </>
                   )
                 }

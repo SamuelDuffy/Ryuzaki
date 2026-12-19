@@ -448,6 +448,11 @@ def _probes(
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # file-triage: file checks read every exhibit's bytes; hash sets their storage.
+                ("GET", "/file-checks", snap),
+                ("GET", "/hash-sets", snap),
+                ("POST", "/hash-sets", {"json": {}}),
+                ("DELETE", "/hash-sets/{set_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

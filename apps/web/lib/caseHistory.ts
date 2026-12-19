@@ -210,6 +210,11 @@ export function describeEvent(e: CaseEvent): string {
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "fragility_run_saved":
       return "Fragility run saved";
+    // file-triage: hash sets (id, use and count; never the set's name).
+    case "hash_set_imported":
+      return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
+    case "hash_set_removed":
+      return `Removed a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

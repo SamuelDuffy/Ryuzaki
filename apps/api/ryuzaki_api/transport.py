@@ -32,6 +32,7 @@ from ryuzaki_core.schemas.clocks import (
     DeviceRecordRef,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN as _DIGEST
+from ryuzaki_core.schemas.file_checks import FileCheckFilter
 from ryuzaki_core.schemas.hypotheses import HypothesisMatrix
 from ryuzaki_core.schemas.relationships import (
     CommunicationAccount,
@@ -710,6 +711,8 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    "hash_set_imported",
+    "hash_set_removed",
 ]
 
 
@@ -884,6 +887,11 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    hash_set_id: str | None = None
+    hash_set_disposition: Literal["known_good", "flag"] | None = None
+    n_hashes: int | None = None
+    """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
+    hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1659,6 +1667,8 @@ class ReviewRangeScope(_In):
     tag_id: str | None = Field(default=None, pattern=_DIGEST)
     search_id: str | None = Field(default=None, pattern=_DIGEST)
     """RP04: the table lists one search run's hits only."""
+    file_checks: tuple[FileCheckFilter, ...] = ()
+    """file-triage: the table's file-check filters (GET /artifacts `file_check`)."""
 
 
 class ReviewRangeIn(_In):

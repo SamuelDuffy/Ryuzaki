@@ -38,6 +38,8 @@ export type ArtifactQuery = {
   snapshotId?: string;
   /** Only the hits of this search run (RP04). */
   searchId?: string;
+  /** file-triage filters (URL key fc). */
+  fileChecks?: string[];
 };
 
 const path = (caseId: string, rest: string) => `/v1/cases/${encodeURIComponent(caseId)}${rest}`;
@@ -60,6 +62,7 @@ export const artifactsApi = {
     if (q.cursor) p.set("cursor", q.cursor);
     if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
     if (q.searchId) p.set("search_id", q.searchId);
+    for (const f of q.fileChecks ?? []) p.append("file_check", f);
     const qs = p.toString();
     return request("GET", path(caseId, `/artifacts${qs ? `?${qs}` : ""}`));
   },

@@ -150,6 +150,9 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # file-triage: imported known-file hash sets (ids, counts and a hash only).
+        "hash_set_imported",
+        "hash_set_removed",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

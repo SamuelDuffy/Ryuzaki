@@ -3414,6 +3414,556 @@
         }
       }
     },
+    "/v1/cases/{case_id}/device-logs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Add a device-log CSV with its declared reading (experimental; bytes kept unchanged)",
+        "operationId": "add_device_log_v1_cases__case_id__device_logs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_device_log_v1_cases__case_id__device_logs_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceLogOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/device-records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Device records with their source locators (experimental; metadata only)",
+        "operationId": "device_records_v1_cases__case_id__device_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Device logs to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Device logs to include (repeat); omit for all."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/file-checks": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Every exhibit and attachment: content type vs claimed type, and hash-set matches",
+        "operationId": "case_file_checks_v1_cases__case_id__file_checks_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since.",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileChecksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/hash-sets": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's imported known-file hash sets (metadata only)",
+        "operationId": "list_hash_sets_v1_cases__case_id__hash_sets_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HashSetsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Import a known-file hash set (CSV of SHA-256; kept on this machine only)",
+        "operationId": "import_hash_set_v1_cases__case_id__hash_sets_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_import_hash_set_v1_cases__case_id__hash_sets_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HashSetInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/hash-sets/{set_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Remove an imported hash set",
+        "operationId": "delete_hash_set_v1_cases__case_id__hash_sets__set_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Set Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts": {
       "get": {
         "tags": [
@@ -3749,6 +4299,32 @@
               "title": "Search Id"
             },
             "description": "Only the hits of this search run (RP04)."
+          },
+          {
+            "name": "file_check",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "type_mismatch",
+                      "hash_flagged",
+                      "hide_known_good"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "file-triage: type mismatches, flag-set matches, hide known good.",
+              "title": "File Check"
+            },
+            "description": "file-triage: type mismatches, flag-set matches, hide known good."
           }
         ],
         "responses": {
@@ -9944,254 +10520,6 @@
           },
           "500": {
             "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/device-logs": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Add a device-log CSV with its declared reading (experimental; bytes kept unchanged)",
-        "operationId": "add_device_log_v1_cases__case_id__device_logs_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_add_device_log_v1_cases__case_id__device_logs_post"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeviceLogOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "payload_too_large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "415": {
-            "description": "unsupported_media_type",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/device-records": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Device records with their source locators (experimental; metadata only)",
-        "operationId": "device_records_v1_cases__case_id__device_records_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Device logs to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Device logs to include (repeat); omit for all."
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Snapshot Id"
-            }
-          },
-          {
-            "name": "offset",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 10000000,
-              "minimum": 0,
-              "default": 0,
-              "title": "Offset"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 500,
-              "minimum": 1,
-              "default": 200,
-              "title": "Limit"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DeviceRecordsPage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -16650,6 +16978,44 @@
         ],
         "title": "Body_grammar_view_v1_explain_grammar_post"
       },
+      "Body_import_hash_set_v1_cases__case_id__hash_sets_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "CSV with a sha256 (or SHA-256) column."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "known_good",
+              "flag"
+            ],
+            "title": "Disposition"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "name",
+          "version",
+          "disposition"
+        ],
+        "title": "Body_import_hash_set_v1_cases__case_id__hash_sets_post"
+      },
       "Body_mapping_proposal_v1_mapping_proposal_post": {
         "properties": {
           "file": {
@@ -17479,7 +17845,9 @@
               "acquisitions_deleted",
               "objections_reviewed",
               "objection_decided",
-              "fragility_run_saved"
+              "fragility_run_saved",
+              "hash_set_imported",
+              "hash_set_removed"
             ],
             "title": "Event"
           },
@@ -18514,6 +18882,43 @@
               }
             ],
             "title": "N Not Current"
+          },
+          "hash_set_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hash Set Id"
+          },
+          "hash_set_disposition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "known_good",
+                  "flag"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hash Set Disposition"
+          },
+          "n_hashes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Hashes"
           }
         },
         "additionalProperties": false,
@@ -27677,6 +28082,345 @@
         "title": "FieldView",
         "description": "One parser's reading of one field of one row. Free text and identifiers are shown as a\ndigest and a length only; numbers (time in epoch ms, direction code, read flag) as written."
       },
+      "FileCheckAttachment": {
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Attachment Id"
+          },
+          "source_item": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Item"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ordinal"
+          },
+          "link": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "parent_ambiguous",
+              "parent_not_imported",
+              "parent_id_absent"
+            ],
+            "title": "Link"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content": {
+            "type": "string",
+            "enum": [
+              "in_source",
+              "referenced",
+              "not_included"
+            ],
+            "title": "Content"
+          },
+          "declared_media_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Media Type"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attachment_id",
+          "source_item",
+          "ordinal",
+          "link",
+          "content"
+        ],
+        "title": "FileCheckAttachment",
+        "description": "Where an attachment sits: its RP06 id, parent record and link to an imported message."
+      },
+      "FileCheckItem": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Item Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "exhibit",
+              "attachment"
+            ],
+            "title": "Target"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "attachment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileCheckAttachment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_type": {
+            "$ref": "#/components/schemas/FileTypeCheck"
+          },
+          "hash_matches": {
+            "items": {
+              "$ref": "#/components/schemas/HashSetMatch"
+            },
+            "type": "array",
+            "title": "Hash Matches",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "item_id",
+          "target",
+          "file_id",
+          "file_type"
+        ],
+        "title": "FileCheckItem"
+      },
+      "FileChecksPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "file-checks-v1",
+            "title": "Payload Version",
+            "default": "file-checks-v1"
+          },
+          "detector": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Detector"
+          },
+          "detector_version": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Detector Version"
+          },
+          "hash_sets": {
+            "items": {
+              "$ref": "#/components/schemas/HashSetInfo"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Hash Sets",
+            "default": []
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FileCheckItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "context_unreadable": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Context Unreadable",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detector",
+          "detector_version",
+          "items"
+        ],
+        "title": "FileChecksPayload"
+      },
+      "FileChecksResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FileChecksResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "FileChecksResponse",
+        "description": "Every exhibit and listed attachment of the case with its type check and hash matches."
+      },
+      "FileChecksResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/FileChecksPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "FileChecksResult",
+        "description": "`AnalysisResult` with the file-check payload typed (same JSON and `result_id`)."
+      },
       "FileFacts": {
         "properties": {
           "format": {
@@ -27819,6 +28563,101 @@
           "sample_rows"
         ],
         "title": "FileStructureResponse"
+      },
+      "FileTypeCheck": {
+        "properties": {
+          "detector": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Detector"
+          },
+          "detector_version": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Detector Version"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "signature",
+                  "utf8_text",
+                  "none"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "signature": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature"
+          },
+          "detected_media_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Media Type"
+          },
+          "detected_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Label"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/TypeClaim"
+            },
+            "type": "array",
+            "title": "Claims",
+            "default": []
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "mismatch",
+              "undetermined",
+              "no_claim",
+              "not_read"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "detector",
+          "detector_version",
+          "status"
+        ],
+        "title": "FileTypeCheck"
       },
       "Finding": {
         "properties": {
@@ -28830,6 +29669,136 @@
           "n_messages"
         ],
         "title": "HalfSpan"
+      },
+      "HashSetInfo": {
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Set Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "known_good",
+              "flag"
+            ],
+            "title": "Disposition"
+          },
+          "format": {
+            "type": "string",
+            "const": "ryuzaki-hashset-csv-v1",
+            "title": "Format"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_hashes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Hashes"
+          },
+          "imported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Imported At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "set_id",
+          "name",
+          "version",
+          "disposition",
+          "format",
+          "file_sha256",
+          "n_hashes",
+          "imported_at"
+        ],
+        "title": "HashSetInfo"
+      },
+      "HashSetMatch": {
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Set Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "disposition": {
+            "type": "string",
+            "enum": [
+              "known_good",
+              "flag"
+            ],
+            "title": "Disposition"
+          },
+          "entry_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entry Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "set_id",
+          "name",
+          "version",
+          "disposition"
+        ],
+        "title": "HashSetMatch"
+      },
+      "HashSetsResponse": {
+        "properties": {
+          "hash_sets": {
+            "items": {
+              "$ref": "#/components/schemas/HashSetInfo"
+            },
+            "type": "array",
+            "title": "Hash Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hash_sets"
+        ],
+        "title": "HashSetsResponse",
+        "description": "The case's imported hash sets (metadata only: the hashes stay on this machine)."
       },
       "HealthResponse": {
         "properties": {
@@ -39005,6 +39974,19 @@
               }
             ],
             "title": "Search Id"
+          },
+          "file_checks": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "type_mismatch",
+                "hash_flagged",
+                "hide_known_good"
+              ]
+            },
+            "type": "array",
+            "title": "File Checks",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -44911,6 +45893,47 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
+      },
+      "TypeClaim": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "extension",
+              "declared_media_type"
+            ],
+            "title": "Source"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "recognised": {
+            "type": "boolean",
+            "title": "Recognised"
+          },
+          "consistent": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "value",
+          "recognised"
+        ],
+        "title": "TypeClaim"
       },
       "Uncertainty": {
         "properties": {

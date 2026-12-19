@@ -587,6 +587,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/device-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a device-log CSV with its declared reading (experimental; bytes kept unchanged) */
+        post: operations["add_device_log_v1_cases__case_id__device_logs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/device-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Device records with their source locators (experimental; metadata only) */
+        get: operations["device_records_v1_cases__case_id__device_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/file-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every exhibit and attachment: content type vs claimed type, and hash-set matches */
+        get: operations["case_file_checks_v1_cases__case_id__file_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/hash-sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's imported known-file hash sets (metadata only) */
+        get: operations["list_hash_sets_v1_cases__case_id__hash_sets_get"];
+        put?: never;
+        /** Import a known-file hash set (CSV of SHA-256; kept on this machine only) */
+        post: operations["import_hash_set_v1_cases__case_id__hash_sets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/hash-sets/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an imported hash set */
+        delete: operations["delete_hash_set_v1_cases__case_id__hash_sets__set_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts": {
         parameters: {
             query?: never;
@@ -1438,40 +1524,6 @@ export interface paths {
         post?: never;
         /** Delete a hypothesis matrix's acquisition inputs (refused if saved elsewhere since) */
         delete: operations["delete_acquisitions_v1_cases__case_id__acquisitions__matrix_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/device-logs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add a device-log CSV with its declared reading (experimental; bytes kept unchanged) */
-        post: operations["add_device_log_v1_cases__case_id__device_logs_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/device-records": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Device records with their source locators (experimental; metadata only) */
-        get: operations["device_records_v1_cases__case_id__device_records_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3369,6 +3421,23 @@ export interface components {
              */
             file_id?: string | null;
         };
+        /** Body_import_hash_set_v1_cases__case_id__hash_sets_post */
+        Body_import_hash_set_v1_cases__case_id__hash_sets_post: {
+            /**
+             * File
+             * @description CSV with a sha256 (or SHA-256) column.
+             */
+            file: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "known_good" | "flag";
+        };
         /** Body_mapping_proposal_v1_mapping_proposal_post */
         Body_mapping_proposal_v1_mapping_proposal_post: {
             /** File */
@@ -3638,7 +3707,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "hash_set_imported" | "hash_set_removed";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3818,6 +3887,12 @@ export interface components {
             n_new?: number | null;
             /** N Not Current */
             n_not_current?: number | null;
+            /** Hash Set Id */
+            hash_set_id?: string | null;
+            /** Hash Set Disposition */
+            hash_set_disposition?: ("known_good" | "flag") | null;
+            /** N Hashes */
+            n_hashes?: number | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -7213,6 +7288,140 @@ export interface components {
             length?: number | null;
         };
         /**
+         * FileCheckAttachment
+         * @description Where an attachment sits: its RP06 id, parent record and link to an imported message.
+         */
+        FileCheckAttachment: {
+            /** Attachment Id */
+            attachment_id: string;
+            /** Source Item */
+            source_item: number;
+            /** Ordinal */
+            ordinal: number;
+            /**
+             * Link
+             * @enum {string}
+             */
+            link: "linked" | "parent_ambiguous" | "parent_not_imported" | "parent_id_absent";
+            parent?: components["schemas"]["MessageRef"] | null;
+            /**
+             * Content
+             * @enum {string}
+             */
+            content: "in_source" | "referenced" | "not_included";
+            /** Declared Media Type */
+            declared_media_type?: string | null;
+        };
+        /** FileCheckItem */
+        FileCheckItem: {
+            /** Item Id */
+            item_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "exhibit" | "attachment";
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Sha256 */
+            sha256?: string | null;
+            attachment?: components["schemas"]["FileCheckAttachment"] | null;
+            file_type: components["schemas"]["FileTypeCheck"];
+            /**
+             * Hash Matches
+             * @default []
+             */
+            hash_matches: components["schemas"]["HashSetMatch"][];
+        };
+        /** FileChecksPayload */
+        FileChecksPayload: {
+            /**
+             * Payload Version
+             * @default file-checks-v1
+             * @constant
+             */
+            payload_version: "file-checks-v1";
+            /** Detector */
+            detector: string;
+            /** Detector Version */
+            detector_version: string;
+            /**
+             * Hash Sets
+             * @default []
+             */
+            hash_sets: components["schemas"]["HashSetInfo"][];
+            /** Items */
+            items: components["schemas"]["FileCheckItem"][];
+            /**
+             * Context Unreadable
+             * @default []
+             */
+            context_unreadable: string[];
+        };
+        /**
+         * FileChecksResponse
+         * @description Every exhibit and listed attachment of the case with its type check and hash matches.
+         */
+        FileChecksResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["FileChecksResult"];
+        };
+        /**
+         * FileChecksResult
+         * @description `AnalysisResult` with the file-check payload typed (same JSON and `result_id`).
+         */
+        FileChecksResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["FileChecksPayload"];
+        };
+        /**
          * FileFacts
          * @description What the workspace already shows about a file. Counts only: no names, no text.
          */
@@ -7267,6 +7476,31 @@ export interface components {
              * @default No values from the file: every sample value is replaced by its kind and size. Field names are shown only when they look like column names.
              */
             redaction: string;
+        };
+        /** FileTypeCheck */
+        FileTypeCheck: {
+            /** Detector */
+            detector: string;
+            /** Detector Version */
+            detector_version: string;
+            /** Method */
+            method?: ("signature" | "utf8_text" | "none") | null;
+            /** Signature */
+            signature?: string | null;
+            /** Detected Media Type */
+            detected_media_type?: string | null;
+            /** Detected Label */
+            detected_label?: string | null;
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["TypeClaim"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "consistent" | "mismatch" | "undetermined" | "no_claim" | "not_read";
         };
         /** Finding */
         Finding: {
@@ -7588,6 +7822,58 @@ export interface components {
             start_utc?: string | null;
             /** End Utc */
             end_utc?: string | null;
+        };
+        /** HashSetInfo */
+        HashSetInfo: {
+            /** Set Id */
+            set_id: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "known_good" | "flag";
+            /**
+             * Format
+             * @constant
+             */
+            format: "ryuzaki-hashset-csv-v1";
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Hashes */
+            n_hashes: number;
+            /**
+             * Imported At
+             * Format: date-time
+             */
+            imported_at: string;
+        };
+        /** HashSetMatch */
+        HashSetMatch: {
+            /** Set Id */
+            set_id: string;
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /**
+             * Disposition
+             * @enum {string}
+             */
+            disposition: "known_good" | "flag";
+            /** Entry Name */
+            entry_name?: string | null;
+        };
+        /**
+         * HashSetsResponse
+         * @description The case's imported hash sets (metadata only: the hashes stay on this machine).
+         */
+        HashSetsResponse: {
+            /** Hash Sets */
+            hash_sets: components["schemas"]["HashSetInfo"][];
         };
         /** HealthResponse */
         HealthResponse: {
@@ -11326,6 +11612,11 @@ export interface components {
             tag_id?: string | null;
             /** Search Id */
             search_id?: string | null;
+            /**
+             * File Checks
+             * @default []
+             */
+            file_checks: ("type_mismatch" | "hash_flagged" | "hide_known_good")[];
         };
         /** ReviewRef */
         ReviewRef: {
@@ -13655,6 +13946,20 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["TurnLatencyPayload"];
+        };
+        /** TypeClaim */
+        TypeClaim: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "extension" | "declared_media_type";
+            /** Value */
+            value: string;
+            /** Recognised */
+            recognised: boolean;
+            /** Consistent */
+            consistent?: boolean | null;
         };
         /** Uncertainty */
         Uncertainty: {
@@ -16129,6 +16434,379 @@ export interface operations {
             };
         };
     };
+    add_device_log_v1_cases__case_id__device_logs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_device_log_v1_cases__case_id__device_logs_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceLogOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    device_records_v1_cases__case_id__device_records_get: {
+        parameters: {
+            query?: {
+                /** @description Device logs to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                snapshot_id?: string | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_file_checks_v1_cases__case_id__file_checks_get: {
+        parameters: {
+            query?: {
+                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileChecksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_hash_sets_v1_cases__case_id__hash_sets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HashSetsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    import_hash_set_v1_cases__case_id__hash_sets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_hash_set_v1_cases__case_id__hash_sets_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HashSetInfo"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_hash_set_v1_cases__case_id__hash_sets__set_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     case_artifacts_v1_cases__case_id__artifacts_get: {
         parameters: {
             query?: {
@@ -16160,6 +16838,8 @@ export interface operations {
                 snapshot_id?: string | null;
                 /** @description Only the hits of this search run (RP04). */
                 search_id?: string | null;
+                /** @description file-triage: type mismatches, flag-set matches, hide known good. */
+                file_check?: ("type_mismatch" | "hash_flagged" | "hide_known_good")[] | null;
             };
             header?: never;
             path: {
@@ -19691,159 +20371,6 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    add_device_log_v1_cases__case_id__device_logs_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_add_device_log_v1_cases__case_id__device_logs_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceLogOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description payload_too_large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unsupported_media_type */
-            415: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    device_records_v1_cases__case_id__device_records_get: {
-        parameters: {
-            query?: {
-                /** @description Device logs to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                snapshot_id?: string | null;
-                offset?: number;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceRecordsPage"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };

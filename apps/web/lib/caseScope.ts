@@ -93,6 +93,8 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
+  // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.
+  ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
