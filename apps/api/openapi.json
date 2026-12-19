@@ -9219,6 +9219,182 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibit-packages/plan": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The exhibit builder's items: resolved selection and review records (metadata only)",
+        "operationId": "plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitSelectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibit-packages": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Build an offline exhibit package of the selected items (verified, recorded)",
+        "operationId": "create_exhibit_package_v1_cases__case_id__exhibit_packages_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitPackageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPackageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -13467,7 +13643,8 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "exhibit_package_created"
             ],
             "title": "Event"
           },
@@ -14148,6 +14325,53 @@
               }
             ],
             "title": "Note Id"
+          },
+          "n_originals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Originals"
+          },
+          "n_previews": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Previews"
+          },
+          "package_includes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Includes"
+          },
+          "contains_message_text": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contains Message Text"
           }
         },
         "additionalProperties": false,
@@ -20439,6 +20663,373 @@
         "title": "ExhibitContextSupport",
         "description": "What the exhibit's context reader can state (never inferred from absence)."
       },
+      "ExhibitPackageRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include_originals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Originals"
+          },
+          "include_previews": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Previews"
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "note_text",
+                "tag_labels",
+                "query_text"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Include"
+          },
+          "results": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExportCoverageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportTimelineIn"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "coverage": "#/components/schemas/ExportCoverageIn",
+                  "timeline": "#/components/schemas/ExportTimelineIn"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitPackageRequest",
+        "description": "What goes into the package. Nothing beyond metadata is included unless named here."
+      },
+      "ExhibitPackageResponse": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PackageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          },
+          "package_base64": {
+            "type": "string",
+            "title": "Package Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_name",
+          "manifest_sha256",
+          "package_sha256",
+          "n_bytes",
+          "n_items",
+          "contains_message_text",
+          "checks",
+          "audit",
+          "package_base64"
+        ],
+        "title": "ExhibitPackageResponse",
+        "description": "The package ZIP (base64) with its hashes, the offline check run on it before it was\nreturned, and the `exhibit_package_created` trail entry that recorded it."
+      },
+      "ExhibitPlan": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "selection_sha256": {
+            "type": "string",
+            "title": "Selection Sha256"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitPlanItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "n_available": {
+            "type": "integer",
+            "title": "N Available"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "selection_sha256",
+          "items",
+          "n_available",
+          "n_unavailable"
+        ],
+        "title": "ExhibitPlan"
+      },
+      "ExhibitPlanItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "ref_not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "original_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Bytes"
+          },
+          "original_has_message_text": {
+            "type": "boolean",
+            "title": "Original Has Message Text",
+            "default": false
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "preview_possible": {
+            "type": "boolean",
+            "title": "Preview Possible",
+            "default": false
+          },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_follow_up",
+                  "not_relevant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
+          },
+          "bookmarked": {
+            "type": "boolean",
+            "title": "Bookmarked",
+            "default": false
+          },
+          "has_breadcrumb": {
+            "type": "boolean",
+            "title": "Has Breadcrumb",
+            "default": false
+          },
+          "n_notes": {
+            "type": "integer",
+            "title": "N Notes",
+            "default": 0
+          },
+          "n_tags": {
+            "type": "integer",
+            "title": "N Tags",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "kind",
+          "status"
+        ],
+        "title": "ExhibitPlanItem"
+      },
+      "ExhibitSelectionIn": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitSelectionIn",
+        "description": "The artifacts of an exhibit: listed refs (as the Evidence table lists them) or a\nShift-range resolved on the server exactly as RP05 resolves it."
+      },
       "ExifCaptureTime": {
         "properties": {
           "tag": {
@@ -25353,6 +25944,30 @@
         ],
         "title": "OutcomeRates",
         "description": "How often each decision was given for one kind of validation pair."
+      },
+      "PackageCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "PackageCheck"
       },
       "PageLocator": {
         "properties": {
