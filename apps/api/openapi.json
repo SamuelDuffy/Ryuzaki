@@ -3180,7 +3180,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Every exhibit of the case (message or not) in one snapshot (metadata only)",
+        "summary": "Every exhibit of the case (message or not) in one snapshot, with its file name",
         "operationId": "case_manifest_v1_cases__case_id__manifest_get",
         "parameters": [
           {
@@ -3200,7 +3200,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseManifest"
+                  "$ref": "#/components/schemas/NamedCaseManifest"
                 }
               }
             }
@@ -8970,6 +8970,18 @@
             "description": "Exclusive UTC end (needs an offset)."
           },
           {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
             "name": "edge_type",
             "in": "query",
             "required": false,
@@ -9180,6 +9192,18 @@
               "title": "End"
             },
             "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
           },
           {
             "name": "edge_type",
@@ -9439,6 +9463,18 @@
             "description": "Exclusive UTC end (needs an offset)."
           },
           {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -9610,6 +9646,18 @@
               "title": "End"
             },
             "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
           },
           {
             "name": "q",
@@ -17614,6 +17662,9 @@
           },
           "result": {
             "$ref": "#/components/schemas/CommunicationsResult"
+          },
+          "time_policy": {
+            "$ref": "#/components/schemas/TimelineTimePolicy"
           }
         },
         "additionalProperties": false,
@@ -17621,7 +17672,8 @@
         "required": [
           "snapshot",
           "sources",
-          "result"
+          "result",
+          "time_policy"
         ],
         "title": "CaseCommunicationsResponse",
         "description": "The one-hop communications view of one focus account (Phase 05). `result` is a\n`communication_edges` AnalysisResult: counts, edge availability and the capped graph; the\ncomplete edge table and each edge's records are separate paged routes in the same\nsnapshot. Metadata only, never message text."
@@ -19427,40 +19479,6 @@
           "result"
         ],
         "title": "CaseLocationsResponse"
-      },
-      "CaseManifest": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "manifest-v1",
-            "title": "Schema Version",
-            "default": "manifest-v1"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "snapshot": {
-            "$ref": "#/components/schemas/CaseSnapshot"
-          },
-          "exhibits": {
-            "items": {
-              "$ref": "#/components/schemas/ManifestExhibit"
-            },
-            "type": "array",
-            "title": "Exhibits"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "snapshot",
-          "exhibits"
-        ],
-        "title": "CaseManifest",
-        "description": "Every exhibit of one case, message or not, in one snapshot."
       },
       "CaseMixedTimelineResponse": {
         "properties": {
@@ -26985,6 +27003,50 @@
         "title": "ExhibitContextSupport",
         "description": "What the exhibit's context reader can state (never inferred from absence)."
       },
+      "ExhibitFile": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Filename"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename"
+        ],
+        "title": "ExhibitFile"
+      },
+      "ExhibitFiles": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "exhibit-files-v1",
+            "title": "Schema Version",
+            "default": "exhibit-files-v1"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitFile"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "ExhibitFiles"
+      },
       "ExhibitPackageRequest": {
         "properties": {
           "snapshot_id": {
@@ -33822,6 +33884,50 @@
           "models"
         ],
         "title": "ModelsResponse"
+      },
+      "NamedCaseManifest": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "manifest-v1",
+            "title": "Schema Version",
+            "default": "manifest-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "exhibit_files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExhibitFiles"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot",
+          "exhibits"
+        ],
+        "title": "NamedCaseManifest",
+        "description": "`manifest-v1` plus `exhibit_files` (additive, versioned on its own)."
       },
       "NoDataCell": {
         "properties": {

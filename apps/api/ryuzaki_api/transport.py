@@ -45,7 +45,7 @@ from ryuzaki_core.schemas.relationships import (
 )
 from ryuzaki_core.schemas.reuse import ReuseResult
 from ryuzaki_core.schemas.style_change import StyleChangeResult
-from ryuzaki_core.schemas.timeline import TimelineResult, TimelineSelection
+from ryuzaki_core.schemas.timeline import TimelineResult, TimelineSelection, TimelineTimePolicy
 from ryuzaki_core.schemas.writing_features import (
     Applicability,
     EligibilityPolicy,
@@ -1878,6 +1878,9 @@ class CaseCommunicationsResponse(_Out):
     snapshot: CaseSnapshot
     sources: list[EvidenceSourceStatus]
     result: CommunicationsResult
+    time_policy: TimelineTimePolicy
+    """The case time policy the view was read under: in a dated range, assumed times count
+    only under `explicit_and_assumed`."""
 
 
 class CommunicationEdgesPage(_Out):

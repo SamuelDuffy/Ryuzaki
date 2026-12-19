@@ -543,7 +543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every exhibit of the case (message or not) in one snapshot (metadata only) */
+        /** Every exhibit of the case (message or not) in one snapshot, with its file name */
         get: operations["case_manifest_v1_cases__case_id__manifest_get"];
         put?: never;
         post?: never;
@@ -3637,6 +3637,7 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["CommunicationsResult"];
+            time_policy: components["schemas"]["TimelineTimePolicy"];
         };
         /**
          * CaseComparison
@@ -4070,23 +4071,6 @@ export interface components {
         CaseLocationsResponse: {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["LocationsResult"];
-        };
-        /**
-         * CaseManifest
-         * @description Every exhibit of one case, message or not, in one snapshot.
-         */
-        CaseManifest: {
-            /**
-             * Schema Version
-             * @default manifest-v1
-             * @constant
-             */
-            schema_version: "manifest-v1";
-            /** Case Id */
-            case_id: string;
-            snapshot: components["schemas"]["CaseSnapshot"];
-            /** Exhibits */
-            exhibits: components["schemas"]["ManifestExhibit"][];
         };
         /**
          * CaseMixedTimelineResponse
@@ -6945,6 +6929,24 @@ export interface components {
              */
             recipients: "available" | "unsupported_by_reader";
         };
+        /** ExhibitFile */
+        ExhibitFile: {
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+        };
+        /** ExhibitFiles */
+        ExhibitFiles: {
+            /**
+             * Schema Version
+             * @default exhibit-files-v1
+             * @constant
+             */
+            schema_version: "exhibit-files-v1";
+            /** Files */
+            files: components["schemas"]["ExhibitFile"][];
+        };
         /**
          * ExhibitPackageRequest
          * @description What goes into the package. Nothing beyond metadata is included unless named here.
@@ -9395,6 +9397,24 @@ export interface components {
         ModelsResponse: {
             /** Models */
             models: components["schemas"]["ModelProfileOut"][];
+        };
+        /**
+         * NamedCaseManifest
+         * @description `manifest-v1` plus `exhibit_files` (additive, versioned on its own).
+         */
+        NamedCaseManifest: {
+            /**
+             * Schema Version
+             * @default manifest-v1
+             * @constant
+             */
+            schema_version: "manifest-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Exhibits */
+            exhibits: components["schemas"]["ManifestExhibit"][];
+            exhibit_files?: components["schemas"]["ExhibitFiles"] | null;
         };
         /**
          * NoDataCell
@@ -16307,7 +16327,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseManifest"];
+                    "application/json": components["schemas"]["NamedCaseManifest"];
                 };
             };
             /** @description malformed_request */
@@ -19593,6 +19613,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
                 edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 graph_limit?: number;
@@ -19666,6 +19688,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
                 edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 sort?: "evidence" | "count" | "recent";
@@ -19742,6 +19766,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 limit?: number;
                 cursor?: string | null;
             };
@@ -19812,6 +19838,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Case-insensitive label substring. */
                 q?: string | null;
                 limit?: number;

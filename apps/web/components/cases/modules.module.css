@@ -298,4 +298,10 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (min-width: 1101px) and (max-width: 1360px) {
   .cWho { max-width: 6rem; }
   .cConv { max-width: 4.5rem; }
+  /* Review leftovers: Notes took what the other columns left (87 px) and wrapped each note over
+     four lines. The item may now go under its exhibit tag (kept whole), and Notes keeps a
+     readable width. */
+  .evTable td.cItem { white-space: normal; }
+  .evTable td.cItem > span { white-space: nowrap; }
+  .evTable td.cNotes { min-width: 7.5rem; }
 }
