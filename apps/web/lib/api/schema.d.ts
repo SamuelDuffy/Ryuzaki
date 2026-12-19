@@ -757,6 +757,281 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/artifacts/derivatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's text derivatives (metadata and status only, never the words) */
+        get: operations["list_derivatives_v1_cases__case_id__artifacts_derivatives_get"];
+        put?: never;
+        /** Upload an OCR sidecar for an image (kept pending until approved; never echoed) */
+        post: operations["add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending derivative: its words become searchable, with provenance */
+        post: operations["approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a derivative: its words leave the search index at once */
+        post: operations["revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search the case (POST only; results are spans, never snippets; audited as a hash) */
+        post: operations["search_case_v1_cases__case_id__search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/runs/{search_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A stored search run and its breadcrumb (for a reload; not run again) */
+        get: operations["get_search_run_v1_cases__case_id__search_runs__search_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/runs/{search_id}/breadcrumb": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How one hit was found: the run's breadcrumb with the artifact's rank */
+        get: operations["get_search_breadcrumb_v1_cases__case_id__search_runs__search_id__breadcrumb_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/runs/{search_id}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a stored search again on the case as it is now (optionally another scope) */
+        post: operations["rerun_search_v1_cases__case_id__search_runs__search_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A hit's searched text with its spans (recorded as viewed before it is returned) */
+        post: operations["search_context_v1_cases__case_id__search_context_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/saved": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's saved queries, newest first (the examiner's own text) */
+        get: operations["list_saved_v1_cases__case_id__search_saved_get"];
+        put?: never;
+        /** Save a run's query and filters in the case (audited as a hash) */
+        post: operations["save_search_v1_cases__case_id__search_saved_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/search/saved/{saved_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One saved query (for a reload with `sq=`) */
+        get: operations["get_saved_query_v1_cases__case_id__search_saved__saved_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply one review action to listed items or a server-resolved range (one transaction) */
+        post: operations["review_bulk_v1_cases__case_id__review_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/ops/{op_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A review operation's exact selection (to reopen it) and its items as they are now */
+        get: operations["review_op_v1_cases__case_id__review_ops__op_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Review operations and note events, newest first (ids and counts only) */
+        get: operations["review_history_v1_cases__case_id__review_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/items/{artifact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One item's review state, tags, bookmark and notes */
+        get: operations["review_item_v1_cases__case_id__review_items__artifact_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a note anchored to an artifact, a region or page of it, or a span of its text */
+        post: operations["create_review_note_v1_cases__case_id__review_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a note's text (409 note_conflict when it changed since it was read) */
+        put: operations["update_review_note_v1_cases__case_id__review_notes__note_id__put"];
+        post?: never;
+        /** Delete a note (its text is erased; the trail keeps that it existed) */
+        delete: operations["delete_review_note_v1_cases__case_id__review_notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/style-change": {
         parameters: {
             query?: never;
@@ -944,84 +1219,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/artifacts/derivatives": {
+    "/v1/cases/{case_id}/intake/batches": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** The case's text derivatives (metadata and status only, never the words) */
-        get: operations["list_derivatives_v1_cases__case_id__artifacts_derivatives_get"];
+        /** The case's intake batches, oldest first */
+        get: operations["list_intake_batches_v1_cases__case_id__intake_batches_get"];
         put?: never;
-        /** Upload an OCR sidecar for an image (kept pending until approved; never echoed) */
-        post: operations["add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+        /** Open an intake batch: one entry per file, then send each file's bytes */
+        post: operations["open_intake_batch_v1_cases__case_id__intake_batches_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/approve": {
+    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** Approve a pending derivative: its words become searchable, with provenance */
-        post: operations["approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke a derivative: its words leave the search index at once */
-        post: operations["revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Search the case (POST only; results are spans, never snippets; audited as a hash) */
-        post: operations["search_case_v1_cases__case_id__search_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/search/runs/{search_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A stored search run and its breadcrumb (for a reload; not run again) */
-        get: operations["get_search_run_v1_cases__case_id__search_runs__search_id__get"];
+        /** One intake batch: every item's state (shows which files still need sending) */
+        get: operations["get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1030,16 +1254,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/search/runs/{search_id}/breadcrumb": {
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** How one hit was found: the run's breadcrumb with the artifact's rank */
-        get: operations["get_search_breadcrumb_v1_cases__case_id__search_runs__search_id__breadcrumb_get"];
-        put?: never;
+        get?: never;
+        /** Send one item's bytes (streamed; SHA-256 checked against the declared digest) */
+        put: operations["upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1047,7 +1271,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/search/runs/{search_id}/rerun": {
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
         parameters: {
             query?: never;
             header?: never;
@@ -1056,15 +1280,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Run a stored search again on the case as it is now (optionally another scope) */
-        post: operations["rerun_search_v1_cases__case_id__search_runs__search_id__rerun_post"];
+        /** Read an item again (with a mapping, a declaration, unread, or a new label) */
+        post: operations["retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/search/context": {
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -1073,43 +1297,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A hit's searched text with its spans (recorded as viewed before it is returned) */
-        post: operations["search_context_v1_cases__case_id__search_context_post"];
+        /** Cancel one item before it is committed (its staged bytes are removed) */
+        post: operations["cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/search/saved": {
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** The case's saved queries, newest first (the examiner's own text) */
-        get: operations["list_saved_v1_cases__case_id__search_saved_get"];
+        get?: never;
         put?: never;
-        /** Save a run's query and filters in the case (audited as a hash) */
-        post: operations["save_search_v1_cases__case_id__search_saved_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/search/saved/{saved_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One saved query (for a reload with `sq=`) */
-        get: operations["get_saved_query_v1_cases__case_id__search_saved__saved_id__get"];
-        put?: never;
-        post?: never;
+        /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
+        post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1356,6 +1562,60 @@ export interface paths {
          * @description One allowlisted JSON file of an analysis, unchanged. 404 for anything else.
          */
         get: operations["get_analysis_file_v1_research_analyses__analysis_id___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/corpus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Corpus Info */
+        get: operations["corpus_info_v1_research_failures_corpus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_v1_research_failures_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Record
+         * @description One record with its source and passages: where a search result resolves to.
+         */
+        get: operations["get_record_v1_research_failures_records__record_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1837,10 +2097,7 @@ export interface components {
             coverage: components["schemas"]["AnalysisResult"];
             message_coverage: components["schemas"]["AnalysisResult"];
             search?: components["schemas"]["ArtifactSearchInfo"] | null;
-            /** Review */
-            review?: {
-                [key: string]: unknown;
-            } | null;
+            review?: components["schemas"]["ReviewFacets"] | null;
         };
         /** AttachmentEntry */
         AttachmentEntry: {
@@ -3657,6 +3914,13 @@ export interface components {
             /** N Messages */
             n_messages?: number | null;
         };
+        /** Condition */
+        Condition: {
+            /** Factor */
+            factor: string;
+            /** Value */
+            value: string;
+        };
         /**
          * ConditionEligibility
          * @description Whether one condition of this case is inside what validation covered (schema 1.5).
@@ -4003,6 +4267,15 @@ export interface components {
             n_candidate: number;
             /** Pair Ref */
             pair_ref?: string | null;
+        };
+        /** DatasetProvenance */
+        DatasetProvenance: {
+            /** Name */
+            name: string;
+            /** Provenance */
+            provenance: string;
+            /** N Authors */
+            n_authors?: number | null;
         };
         /**
          * DecisionRates
@@ -5038,6 +5311,81 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /** FailureCorpusInfo */
+        FailureCorpusInfo: {
+            /** Status */
+            status: string;
+            /** Reason */
+            reason?: string | null;
+            /** Corpus Id */
+            corpus_id?: string | null;
+            /** Corpus Version */
+            corpus_version?: string | null;
+            /**
+             * Synthetic
+             * @default false
+             */
+            synthetic: boolean;
+            /**
+             * N Records
+             * @default 0
+             */
+            n_records: number;
+            /**
+             * N Rejected
+             * @default 0
+             */
+            n_rejected: number;
+            /**
+             * Conditions
+             * @default {}
+             */
+            conditions: {
+                [key: string]: string[];
+            };
+            /**
+             * Independence Labels
+             * @default []
+             */
+            independence_labels: string[];
+        };
+        /** FailureSearchResponse */
+        FailureSearchResponse: {
+            /** Corpus Id */
+            corpus_id: string | null;
+            /** Corpus Version */
+            corpus_version: string | null;
+            /** Synthetic */
+            synthetic: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /** Searched */
+            searched: number;
+            /** Excluded Condition Mismatch */
+            excluded_condition_mismatch: number;
+            /** Excluded Condition Unstated */
+            excluded_condition_unstated: number;
+            /** Results */
+            results: components["schemas"]["FailureSearchResult"][];
+        };
+        /** FailureSearchResult */
+        FailureSearchResult: {
+            record: components["schemas"]["MethodFailure"];
+            /** Source Title */
+            source_title: string;
+            /** Source Citation */
+            source_citation: string;
+            /**
+             * Rights Stored Form
+             * @enum {string}
+             */
+            rights_stored_form: "metadata_only" | "excerpt" | "full_text";
+        };
         /**
          * FeatureRow
          * @description One registry feature over the eligible messages.
@@ -5543,6 +5891,22 @@ export interface components {
             /** Conversation Kind Field */
             conversation_kind_field?: string | null;
         };
+        /** Independence */
+        Independence: {
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "original_study" | "independent_replication" | "reused_data" | "same_investigators" | "reused_data_and_investigators" | "unknown";
+            /** Original Study Id */
+            original_study_id?: string | null;
+            /** Shares Data */
+            shares_data?: boolean | null;
+            /** Shares Investigators */
+            shares_investigators?: boolean | null;
+            /** Basis */
+            basis: string;
+        };
         /**
          * IndexSourceStatus
          * @description One indexed source as this query found it: up to date (`indexed`), read again because
@@ -5560,6 +5924,160 @@ export interface components {
             status: "indexed" | "reindexed" | "unavailable";
             /** N Units */
             n_units?: number | null;
+        };
+        /** IntakeBatchCreate */
+        IntakeBatchCreate: {
+            /** Items */
+            items: components["schemas"]["IntakeItemIn"][];
+        };
+        /** IntakeBatchListResponse */
+        IntakeBatchListResponse: {
+            /** Batches */
+            batches: components["schemas"]["IntakeBatchOut"][];
+        };
+        /** IntakeBatchOut */
+        IntakeBatchOut: {
+            /** Batch Id */
+            batch_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "processing" | "complete" | "complete_with_errors" | "cancelled" | "abandoned";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Items */
+            items: components["schemas"]["IntakeItemOut"][];
+        };
+        /** IntakeItemIn */
+        IntakeItemIn: {
+            /** Client Name */
+            client_name: string;
+            /**
+             * Size
+             * @description The file's size in bytes, as the browser reads it.
+             */
+            size: number;
+            /**
+             * Sha256
+             * @description SHA-256 of the file computed by the browser (WebCrypto). The upload is refused as digest_mismatch if the received bytes differ.
+             */
+            sha256?: string | null;
+            /**
+             * Reader Hint
+             * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
+             */
+            reader_hint?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            /**
+             * File Id
+             * @description Requested exhibit label. Omitted = the next free label at commit.
+             */
+            file_id?: string | null;
+        };
+        /** IntakeItemOut */
+        IntakeItemOut: {
+            /** Item Id */
+            item_id: string;
+            /** Client Name */
+            client_name: string;
+            /** Size */
+            size: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            /** Failure Code */
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            /**
+             * Sha256
+             * @description SHA-256 of the received bytes.
+             */
+            sha256?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /**
+             * Detected Type
+             * @description The type read from the magic bytes (trusted over the name).
+             */
+            detected_type?: ("png" | "jpeg" | "pdf" | "text" | "binary") | null;
+            /**
+             * Type Mismatch
+             * @description The file name's extension disagrees with the magic bytes.
+             * @default false
+             */
+            type_mismatch: boolean;
+            /**
+             * Reader
+             * @description How it will be (or was) read: a chat format, or an artifact reader.
+             */
+            reader?: string | null;
+            /**
+             * Duplicate Of
+             * @description Exhibit label or item id with the same SHA-256.
+             */
+            duplicate_of?: string | null;
+            /**
+             * Name Collision
+             * @description Exhibits and items with the same name but different bytes. Both are kept.
+             */
+            name_collision?: string[];
+            /** Requested File Id */
+            requested_file_id?: string | null;
+            /**
+             * File Id
+             * @description The exhibit label, once committed.
+             */
+            file_id?: string | null;
+            /**
+             * Upload Needed
+             * @description The server has no bytes for this item: send the file.
+             * @default false
+             */
+            upload_needed: boolean;
+        };
+        /**
+         * IntakeRetryRequest
+         * @description What the examiner changes before an item is read again. Every field is optional.
+         */
+        IntakeRetryRequest: {
+            /** @description Records file: the approved field mapping. */
+            mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Reader
+             * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
+             */
+            reader?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            /**
+             * Declaration
+             * @description device_log_csv: the examiner's declaration.
+             */
+            declaration?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * File Id
+             * @description A different requested label (needs_label); null = the next free label.
+             */
+            file_id?: string | null;
+            /**
+             * Add Separate
+             * @description Duplicate: add it as a separate exhibit anyway (audited with duplicate_of).
+             * @default false
+             */
+            add_separate: boolean;
         };
         /**
          * JobStatusResponse
@@ -5987,6 +6505,30 @@ export interface components {
             /** Row Index */
             row_index: number;
         };
+        /** MethodFailure */
+        MethodFailure: {
+            /** Record Id */
+            record_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "failure" | "null_result";
+            /** Method */
+            method: string;
+            /** Claim */
+            claim: string;
+            /** Outcome */
+            outcome: string;
+            /** Conditions */
+            conditions: components["schemas"]["Condition"][];
+            dataset: components["schemas"]["DatasetProvenance"];
+            independence: components["schemas"]["Independence"];
+            /** Source Id */
+            source_id: string;
+            /** Passages */
+            passages: components["schemas"]["Passage"][];
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -6109,6 +6651,15 @@ export interface components {
             /** Warnings */
             warnings: string[];
             mapping?: components["schemas"]["FieldMapping"] | null;
+        };
+        /** Passage */
+        Passage: {
+            /** Passage Id */
+            passage_id: string;
+            /** Locator */
+            locator: string;
+            /** Text */
+            text: string;
         };
         /** PhrasedLine */
         PhrasedLine: {
@@ -6976,6 +7527,165 @@ export interface components {
              */
             partial_reasons: string[];
         };
+        /**
+         * ReviewAnchor
+         * @description Where an examiner note or bookmark points: an artifact (a region or page through its
+         *     locator) and, for a message, optionally a span of its viewed text.
+         */
+        ReviewAnchor: {
+            ref: components["schemas"]["ArtifactRef"];
+            span?: components["schemas"]["TextSpan"] | null;
+        };
+        /** ReviewBulkRequest */
+        ReviewBulkRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark";
+            /** Tag */
+            tag?: string | null;
+            /** Tag Id */
+            tag_id?: string | null;
+            /** Search Id */
+            search_id?: string | null;
+            /** Items */
+            items?: components["schemas"]["ReviewItemIn"][] | null;
+            range?: components["schemas"]["ReviewRangeIn"] | null;
+        };
+        /** ReviewBulkResponse */
+        ReviewBulkResponse: {
+            /** Op Id */
+            op_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark";
+            /** Selection Sha256 */
+            selection_sha256: string;
+            /** N Requested */
+            n_requested: number;
+            /** N Applied */
+            n_applied: number;
+            /** N Conflict */
+            n_conflict: number;
+            /** N Revision Incompatible */
+            n_revision_incompatible: number;
+            /** N Not Found */
+            n_not_found: number;
+            /** Results */
+            results: components["schemas"]["ReviewItemResult"][];
+        };
+        /**
+         * ReviewFacets
+         * @description Review counts over the artifact table's scope with the review filters removed (so every
+         *     state stays visible while one is ticked), and the review records of the page's rows.
+         */
+        ReviewFacets: {
+            /** N Rows */
+            n_rows: number;
+            /** States */
+            states: {
+                [key: string]: number;
+            };
+            /** N Bookmarked */
+            n_bookmarked: number;
+            /** N With Notes */
+            n_with_notes: number;
+            /** Tags */
+            tags: components["schemas"]["ReviewTagCount"][];
+            /** Items */
+            items: components["schemas"]["ReviewItemState"][];
+        };
+        /**
+         * ReviewHistory
+         * @description Review operations and note events, newest first (ids and counts only).
+         */
+        ReviewHistory: {
+            /** Entries */
+            entries: components["schemas"]["ReviewHistoryEntry"][];
+        };
+        /** ReviewHistoryEntry */
+        ReviewHistoryEntry: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
+            /** Op Id */
+            op_id?: string | null;
+            /** Action */
+            action?: ("reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark") | null;
+            /** N Requested */
+            n_requested?: number | null;
+            /** N Applied */
+            n_applied?: number | null;
+            /** N Conflict */
+            n_conflict?: number | null;
+            /** Note Id */
+            note_id?: string | null;
+            /** Artifact Id */
+            artifact_id?: string | null;
+        };
+        /** ReviewItemDetail */
+        ReviewItemDetail: {
+            item: components["schemas"]["ReviewItemState"];
+            breadcrumb?: components["schemas"]["DiscoveryBreadcrumb"] | null;
+            /** Notes */
+            notes: components["schemas"]["ReviewNote"][];
+        };
+        /** ReviewItemIn */
+        ReviewItemIn: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Expected Rev */
+            expected_rev: number;
+        };
+        /** ReviewItemResult */
+        ReviewItemResult: {
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "conflict" | "revision_incompatible" | "not_found";
+            /** Rev */
+            rev?: number | null;
+            item?: components["schemas"]["ReviewItemState"] | null;
+        };
+        /**
+         * ReviewItemState
+         * @description One artifact's review record (a missing record is `unreviewed`, rev 0).
+         */
+        ReviewItemState: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** State */
+            state?: ("reviewed" | "needs_follow_up" | "not_relevant") | null;
+            /** Rev */
+            rev: number;
+            /**
+             * Tags
+             * @default []
+             */
+            tags: components["schemas"]["ReviewTag"][];
+            /**
+             * Bookmarked
+             * @default false
+             */
+            bookmarked: boolean;
+            /**
+             * N Notes
+             * @default 0
+             */
+            n_notes: number;
+        };
         /** ReviewLink */
         ReviewLink: {
             a: components["schemas"]["ReviewRef"];
@@ -6985,6 +7695,157 @@ export interface components {
              * @description The basis code the examiner recorded (None = not recorded).
              */
             basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
+        };
+        /** ReviewNote */
+        ReviewNote: {
+            /** Note Id */
+            note_id: string;
+            /** Artifact Id */
+            artifact_id: string;
+            anchor: components["schemas"]["ReviewAnchor"];
+            /** Body */
+            body: string;
+            /** Rev */
+            rev: number;
+            /**
+             * Created
+             * Format: date-time
+             */
+            created: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+        };
+        /** ReviewNoteCreate */
+        ReviewNoteCreate: {
+            anchor: components["schemas"]["ReviewAnchor"];
+            /** Body */
+            body: string;
+        };
+        /** ReviewNoteUpdate */
+        ReviewNoteUpdate: {
+            /** Body */
+            body: string;
+            /** Expected Rev */
+            expected_rev: number;
+        };
+        /** ReviewOp */
+        ReviewOp: {
+            /** Op Id */
+            op_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "reviewed" | "needs_follow_up" | "not_relevant" | "unreviewed" | "tag" | "untag" | "bookmark" | "unbookmark";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Selection Sha256 */
+            selection_sha256: string;
+            /** N Requested */
+            n_requested: number;
+            /** N Applied */
+            n_applied: number;
+            /** N Conflict */
+            n_conflict: number;
+            /** Items */
+            items: components["schemas"]["ReviewOpItem"][];
+        };
+        /** ReviewOpItem */
+        ReviewOpItem: {
+            /** Artifact Id */
+            artifact_id: string;
+            ref?: components["schemas"]["ArtifactRef"] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "conflict" | "revision_incompatible" | "not_found";
+            current: components["schemas"]["ReviewItemState"];
+        };
+        /**
+         * ReviewRangeIn
+         * @description A Shift-range, resolved on the server by position in the pinned snapshot and the
+         *     ArtifactScope order (rows not yet loaded by the caller are included).
+         */
+        ReviewRangeIn: {
+            /** Anchor Id */
+            anchor_id: string;
+            /** Focus Id */
+            focus_id: string;
+            scope: components["schemas"]["ReviewRangeScope"];
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Expected Revs */
+            expected_revs?: {
+                [key: string]: number;
+            };
+        };
+        /**
+         * ReviewRangeScope
+         * @description The artifact table's query (the same filters as GET /artifacts), so the server orders the
+         *     rows exactly as the table does.
+         */
+        ReviewRangeScope: {
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+            /**
+             * Account Refs
+             * @default []
+             */
+            account_refs: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Undated
+             * @default include
+             * @enum {string}
+             */
+            undated: "include" | "exclude" | "only";
+            /**
+             * Kinds
+             * @default []
+             */
+            kinds: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[];
+            /**
+             * Has
+             * @default []
+             */
+            has: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+            /**
+             * Lacks
+             * @default []
+             */
+            lacks: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+            /**
+             * Review States
+             * @default []
+             */
+            review_states: ("unreviewed" | "reviewed" | "needs_follow_up" | "not_relevant")[];
+            /**
+             * Bookmarked
+             * @default false
+             */
+            bookmarked: boolean;
+            /** Tag Id */
+            tag_id?: string | null;
+            /** Search Id */
+            search_id?: string | null;
         };
         /** ReviewRef */
         ReviewRef: {
@@ -7037,6 +7898,22 @@ export interface components {
              * @description Every account name in the file.
              */
             file_accounts?: string[];
+        };
+        /** ReviewTag */
+        ReviewTag: {
+            /** Tag Id */
+            tag_id: string;
+            /** Tag */
+            tag: string;
+        };
+        /** ReviewTagCount */
+        ReviewTagCount: {
+            /** Tag Id */
+            tag_id: string;
+            /** Tag */
+            tag: string;
+            /** N Rows */
+            n_rows: number;
         };
         /** ReviewWarning */
         ReviewWarning: {
@@ -8182,6 +9059,18 @@ export interface components {
             eligible: boolean;
             /** Exclusion Reason */
             exclusion_reason?: string | null;
+        };
+        /**
+         * TextSpan
+         * @description A half-open UTF-16 range of one audited message view, bound to that view's hash.
+         */
+        TextSpan: {
+            /** View Sha256 */
+            view_sha256: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
         };
         /** ThreadItem */
         ThreadItem: {
@@ -11046,6 +11935,12 @@ export interface operations {
                 has?: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[] | null;
                 /** @description Only rows that provide none of these. */
                 lacks?: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[] | null;
+                /** @description RP05: review states to include. */
+                review_state?: ("unreviewed" | "reviewed" | "needs_follow_up" | "not_relevant")[] | null;
+                /** @description RP05: bookmarked rows only. */
+                bookmarked?: boolean;
+                /** @description RP05: rows with this tag. */
+                tag_id?: string | null;
                 limit?: number;
                 cursor?: string | null;
                 /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
@@ -11720,6 +12615,1100 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_derivatives_v1_cases__case_id__artifacts_derivatives_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_derivative_v1_cases__case_id__artifacts_derivatives_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_case_v1_cases__case_id__search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_search_run_v1_cases__case_id__search_runs__search_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchRun"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_search_breadcrumb_v1_cases__case_id__search_runs__search_id__breadcrumb_get: {
+        parameters: {
+            query: {
+                artifact_id: string;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryBreadcrumb"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rerun_search_v1_cases__case_id__search_runs__search_id__rerun_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRerunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_context_v1_cases__case_id__search_context_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchContextRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchContext"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_saved_v1_cases__case_id__search_saved_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedQueryList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_search_v1_cases__case_id__search_saved_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedQuery"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_saved_query_v1_cases__case_id__search_saved__saved_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                saved_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedQuery"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_bulk_v1_cases__case_id__review_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBulkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewBulkResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_op_v1_cases__case_id__review_ops__op_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                op_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOp"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_history_v1_cases__case_id__review_history_get: {
+        parameters: {
+            query?: {
+                artifact_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewHistory"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_item_v1_cases__case_id__review_items__artifact_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                artifact_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewItemDetail"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_review_note_v1_cases__case_id__review_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewNote"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_review_note_v1_cases__case_id__review_notes__note_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewNote"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_review_note_v1_cases__case_id__review_notes__note_id__delete: {
+        parameters: {
+            query: {
+                expected_rev: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12520,7 +14509,7 @@ export interface operations {
             };
         };
     };
-    list_derivatives_v1_cases__case_id__artifacts_derivatives_get: {
+    list_intake_batches_v1_cases__case_id__intake_batches_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -12537,7 +14526,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DerivativeList"];
+                    "application/json": components["schemas"]["IntakeBatchListResponse"];
                 };
             };
             /** @description malformed_request */
@@ -12560,7 +14549,7 @@ export interface operations {
             };
         };
     };
-    add_derivative_v1_cases__case_id__artifacts_derivatives_post: {
+    open_intake_batch_v1_cases__case_id__intake_batches_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -12571,7 +14560,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+                "application/json": components["schemas"]["IntakeBatchCreate"];
             };
         };
         responses: {
@@ -12581,7 +14570,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
+                    "application/json": components["schemas"]["IntakeBatchOut"];
                 };
             };
             /** @description malformed_request */
@@ -12640,13 +14629,13 @@ export interface operations {
             };
         };
     };
-    approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post: {
+    get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
-                derivative_id: string;
+                batch_id: string;
             };
             cookie?: never;
         };
@@ -12658,7 +14647,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
+                    "application/json": components["schemas"]["IntakeBatchOut"];
                 };
             };
             /** @description malformed_request */
@@ -12679,97 +14668,22 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
-    revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post: {
+    upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
-                derivative_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    search_case_v1_cases__case_id__search_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
+                batch_id: string;
+                item_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SearchRequest"];
+                "application/octet-stream": string;
             };
         };
         responses: {
@@ -12779,7 +14693,80 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchResponse"];
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeRetryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
                 };
             };
             /** @description malformed_request */
@@ -12818,24 +14805,16 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
-    get_search_run_v1_cases__case_id__search_runs__search_id__get: {
+    cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
-                search_id: string;
+                batch_id: string;
+                item_id: string;
             };
             cookie?: never;
         };
@@ -12847,113 +14826,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchRun"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_search_breadcrumb_v1_cases__case_id__search_runs__search_id__breadcrumb_get: {
-        parameters: {
-            query: {
-                artifact_id: string;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-                search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DiscoveryBreadcrumb"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    rerun_search_v1_cases__case_id__search_runs__search_id__rerun_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                search_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SearchRerunRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SearchResponse"];
+                    "application/json": components["schemas"]["IntakeBatchOut"];
                 };
             };
             /** @description malformed_request */
@@ -12983,40 +14856,19 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
         };
     };
-    search_context_v1_cases__case_id__search_context_post: {
+    cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
+                batch_id: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SearchContextRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -13024,7 +14876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SearchContext"];
+                    "application/json": components["schemas"]["IntakeBatchOut"];
                 };
             };
             /** @description malformed_request */
@@ -13047,167 +14899,6 @@ export interface operations {
             };
             /** @description conflict */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_saved_v1_cases__case_id__search_saved_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedQueryList"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    save_search_v1_cases__case_id__search_saved_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavedQueryRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedQuery"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_saved_query_v1_cases__case_id__search_saved__saved_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                saved_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SavedQuery"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -13777,6 +15468,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    corpus_info_v1_research_failures_corpus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureCorpusInfo"];
+                };
+            };
+        };
+    };
+    search_v1_research_failures_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                method?: string;
+                condition?: string[] | null;
+                independence?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureSearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_record_v1_research_failures_records__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureSearchResult"];
                 };
             };
             /** @description not_found */
