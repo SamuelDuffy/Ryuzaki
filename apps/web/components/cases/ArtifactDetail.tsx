@@ -16,6 +16,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import { EvidenceDetail, type Opened } from "./EvidenceDetail";
 import { ImageView } from "./ImageView";
+import { LinkToHypothesis } from "./LinkToHypothesis";
 import { ParserCompare } from "./ParserCompare";
 import { RecordView } from "./RecordView";
 import { ThreadSection } from "./ThreadSection";
@@ -120,6 +121,7 @@ export function ArtifactDetail({
             <Pivots row={row} onPivot={onPivot} />
             <ThreadSection caseId={caseId} message={message} tz={tz} />
             {review}
+            {row && <LinkToHypothesis key={`link-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />}
           </>
         }
       />
@@ -163,6 +165,7 @@ export function ArtifactDetail({
       {outside && <Outside onClear={onClear} />}
       <Pivots row={row} onPivot={onPivot} />
       {review}
+      <LinkToHypothesis key={`link-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />
     </Frame>
   );
 }

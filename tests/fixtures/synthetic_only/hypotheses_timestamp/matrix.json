@@ -1,0 +1,58 @@
+{
+  "synthetic_only": true,
+  "about": "ER04 acceptance fixture: two competing hypotheses for a timestamp discrepancy in the Harbour Dispatch mixed case (harbour_demo E1-E6 + harbour_mixed E7-E10). The E7 camera frame reads 21:40:12 -04:00 and the E8 door-controller badge scan DC-0003 reads 21:41:50 local. Sources name an exhibit and a locator; the test fills in the case id, exhibit hash and parse revision from the case manifest.",
+  "matrix": {
+    "question": "Why do the gate camera (E7) and the door controller (E8) disagree about when the dispatch badge reached gate C?",
+    "hypotheses": [
+      {"hypothesis_id": "H1", "statement": "Clock offset: the door controller's clock differs from the camera's by about 98 s; the frame and the badge scan were the same moment."},
+      {"hypothesis_id": "H2", "statement": "Event delay: the badge scan really happened about 98 s after the camera frame."}
+    ],
+    "observations": [
+      {
+        "observation_id": "O1",
+        "statement": "Both exhibits record activity at gate C within two minutes of each other.",
+        "status": "observed",
+        "role": "shared",
+        "expectations": [
+          {"hypothesis_id": "H1", "expectation": "expected"},
+          {"hypothesis_id": "H2", "expectation": "expected"}
+        ],
+        "sources": [
+          {"file_id": "E7", "locator": {"kind": "image"}},
+          {"file_id": "E8", "locator": {"kind": "record", "record_index": 2}}
+        ]
+      },
+      {
+        "observation_id": "O2",
+        "statement": "The camera frame shows a person already at the gate C reader.",
+        "status": "observed",
+        "role": "discriminating",
+        "expectations": [
+          {"hypothesis_id": "H1", "expectation": "expected"},
+          {"hypothesis_id": "H2", "expectation": "not_expected"}
+        ],
+        "sources": [
+          {"file_id": "E7", "locator": {"kind": "image", "region": {"points": [{"x": 120, "y": 70}, {"x": 200, "y": 70}, {"x": 200, "y": 190}, {"x": 120, "y": 190}]}}}
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "test_id": "T1",
+        "statement": "Synchronization check: compare the door controller's clock against a reference time source (a timed test scan in front of the camera).",
+        "status": "pending",
+        "hypothesis_ids": ["H1", "H2"],
+        "expected_outcomes": [
+          {"hypothesis_id": "H1", "outcome": "The controller's clock is off by about 98 s."},
+          {"hypothesis_id": "H2", "outcome": "The controller's clock agrees with the reference."}
+        ],
+        "sources": [
+          {"file_id": "E8", "locator": {"kind": "whole"}}
+        ]
+      }
+    ],
+    "uncertainties": [
+      {"uncertainty_id": "U1", "statement": "The camera's own clock has not been checked; it is assumed correct here.", "applies_to": ["O1", "T1"]}
+    ]
+  }
+}
