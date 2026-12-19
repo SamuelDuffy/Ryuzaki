@@ -1,0 +1,164 @@
+{
+ "synthetic_only": true,
+ "source": {
+  "file_id": "E7",
+  "filename": "E7-gate-camera.png",
+  "file_sha256": "a0059f58a2fcfef037cc8a92df318554a312b289dda461f92beec18addf196d0",
+  "locator_kind": "image",
+  "width": 320,
+  "height": 240
+ },
+ "method": "ocr",
+ "engine": "synthetic-fixture-ocr",
+ "engine_version": "1",
+ "text_join": "single space between words",
+ "words": [
+  {
+   "text": "SKERRIN",
+   "polygon": [
+    {
+     "x": 20,
+     "y": 20
+    },
+    {
+     "x": 110,
+     "y": 20
+    },
+    {
+     "x": 110,
+     "y": 44
+    },
+    {
+     "x": 20,
+     "y": 44
+    }
+   ]
+  },
+  {
+   "text": "BERTH",
+   "polygon": [
+    {
+     "x": 120,
+     "y": 20
+    },
+    {
+     "x": 190,
+     "y": 20
+    },
+    {
+     "x": 190,
+     "y": 44
+    },
+    {
+     "x": 120,
+     "y": 44
+    }
+   ]
+  },
+  {
+   "text": "MAINTENANCE",
+   "polygon": [
+    {
+     "x": 20,
+     "y": 70
+    },
+    {
+     "x": 170,
+     "y": 70
+    },
+    {
+     "x": 170,
+     "y": 94
+    },
+    {
+     "x": 20,
+     "y": 94
+    }
+   ]
+  },
+  {
+   "text": "DISPATCH",
+   "polygon": [
+    {
+     "x": 180,
+     "y": 70
+    },
+    {
+     "x": 290,
+     "y": 70
+    },
+    {
+     "x": 290,
+     "y": 94
+    },
+    {
+     "x": 180,
+     "y": 94
+    }
+   ]
+  },
+  {
+   "text": "LANTERN",
+   "polygon": [
+    {
+     "x": 20,
+     "y": 120
+    },
+    {
+     "x": 110,
+     "y": 120
+    },
+    {
+     "x": 110,
+     "y": 144
+    },
+    {
+     "x": 20,
+     "y": 144
+    }
+   ]
+  },
+  {
+   "text": "PIER",
+   "polygon": [
+    {
+     "x": 120,
+     "y": 120
+    },
+    {
+     "x": 170,
+     "y": 120
+    },
+    {
+     "x": 170,
+     "y": 144
+    },
+    {
+     "x": 120,
+     "y": 144
+    }
+   ]
+  },
+  {
+   "text": "GATE",
+   "polygon": [
+    {
+     "x": 180,
+     "y": 120
+    },
+    {
+     "x": 240,
+     "y": 120
+    },
+    {
+     "x": 240,
+     "y": 144
+    },
+    {
+     "x": 180,
+     "y": 144
+    }
+   ]
+  }
+ ]
+}

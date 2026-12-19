@@ -1,0 +1,1 @@
+Handover note B (synthetic): gate C keys moved to the supervisor locker.
