@@ -205,6 +205,7 @@ def test_filters_and_anchor(cc: TestClient) -> None:
                 ("a", "2026-03-01T10:00:00+00:00", DISPATCH),
                 ("b", "2026-03-01T10:01:00+00:00", DISPATCH),
                 ("c", "2026-03-01T10:02:00+00:00", DISPATCH.replace("dawn", "dusk")),
+                ("d", "2026-03-01T10:03:00+00:00", "Pilot boat leaves at dawn."),
             ]
         ],
     )
@@ -216,6 +217,13 @@ def test_filters_and_anchor(cc: TestClient) -> None:
     anchored = _reuse(cc, case_id, anchor_file_id="E1", anchor_row_index=2)
     assert {_ids(p)[1] for p in _pairs(anchored)} == {("E1", 2)}
     assert anchored["result"]["payload"]["filters"]["anchor"]["row_index"] == 2
+    assert anchored["result"]["status"] == "ready"
+    # Anchored pairs are the full search's pairs that involve the anchor, unchanged.
+    assert _pairs(anchored) == [p for p in all_pairs if ("E1", 2) in _ids(p)]
+    # An anchor under the token floor is not searched: inconclusive, not "no matches".
+    short = _reuse(cc, case_id, anchor_file_id="E1", anchor_row_index=3)["result"]
+    assert (short["status"], short["reasons"]) == ("insufficient", ["anchor_below_index_floor"])
+    assert short["payload"]["pairs"] == []
     r = cc.get(f"/v1/cases/{case_id}/reuse", params={"anchor_file_id": "E1"})
     assert (r.status_code, r.json()["code"]) == (400, "invalid_anchor")
     r = cc.get(f"/v1/cases/{case_id}/reuse", params={"anchor_file_id": "E1", "anchor_row_index": 9})
