@@ -13,6 +13,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { CoverageDeclarations } from "./CoverageDeclarations";
+import { recordsByFile } from "./useScopeAccounts";
 import { useWorkspace } from "./workspace";
 
 /** One list's ticks. Nothing narrowed (an empty selection) means every row is included and
@@ -91,6 +92,7 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
     const z = zoneList();
     return z.includes(sel.tz) ? z : [sel.tz, ...z];
   }, [sel.tz]);
+  const records = recordsByFile(accounts);
   const active = sel.fileIds.length + sel.accountRefs.length + (sel.from || sel.to ? 1 : 0);
 
   const shownFiles = sel.fileIds.length ? caseData.files.filter((f) => sel.fileIds.includes(f.file_id)) : caseData.files;
@@ -156,7 +158,7 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         )}
         <label className={m.field}>
           <span>Display time zone</span>
-          <select value={sel.tz} onChange={(x) => validZone(x.target.value) && go({ scope: { tz: x.target.value } })}>
+          <select aria-label="Display time zone" value={sel.tz} onChange={(x) => validZone(x.target.value) && go({ scope: { tz: x.target.value } })}>
             {zones.map((z) => (
               <option key={z} value={z}>
                 {zoneName(z)}
@@ -182,7 +184,7 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
           </span>
         </span>
         {(sel.from || sel.to) && (
-          <button type="button" className={m.link} onClick={() => go({ scope: { from: "", to: "" } })}>
+          <button type="button" className={`${m.link} ${m.start}`} onClick={() => go({ scope: { from: "", to: "" } })}>
             Clear dates
           </button>
         )}
@@ -204,11 +206,11 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
                   onChange={() => files.flip(f.file_id)}
                   aria-label={`${f.file_id} ${f.filename}`}
                 />
-                <span className={v.ex}>{f.file_id}</span>
+                <span className={`${v.ex} ${m.noShrink}`}>{f.file_id}</span>
                 <span className={m.rowMain}>
                   <span className={m.rowName}>{f.filename}</span>
                   <span className={m.rowSub}>
-                    {FORMAT[f.preview.format] ?? f.preview.format} · {f.preview.n_messages} messages
+                    {FORMAT[f.preview.format] ?? f.preview.format} · {records?.get(f.file_id) ?? f.preview.n_messages} messages
                   </span>
                   <span className={m.rowSub}>{spanText(f, sel.tz)}</span>
                 </span>
@@ -235,7 +237,7 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         {groups.map(({ f, rows }) => (
           <div key={f.file_id} className={m.group}>
             <p className={m.groupHead}>
-              <span className={v.ex}>{f.file_id}</span> <span className={m.rowName}>{f.filename}</span>
+              <span className={`${v.ex} ${m.noShrink}`}>{f.file_id}</span> <span className={m.rowName}>{f.filename}</span>
             </p>
             <ul className={m.rows}>
               {rows.map((a) => (
@@ -257,6 +259,7 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         ))}
         {accounts && !filtered.length && <p className={m.muted}>{needle ? "No account matches." : "No accounts."}</p>}
         {!accounts && caseData.files.length > 0 && <p className={m.muted}>Reading the accounts…</p>}
+        {!caseData.files.length && <p className={m.muted}>No accounts yet.</p>}
         {accounts?.capped && <p className={m.foot}>First 1,000 accounts listed.</p>}
       </section>
 

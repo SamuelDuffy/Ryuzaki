@@ -1,11 +1,11 @@
 "use client";
 
-// The Communications module: observed edges of one focus account (direct messages, replies and,
-// when asked for, group co-posting), as the capped one-hop view, the complete paged table and an
+// The Communications module: observed edges of one focus account (direct messages, explicit email recipients, replies
+// and, when asked for, group co-posting), as the capped one-hop view, the complete paged table and an
 // evidence drawer for the selected edge. Edge types an exhibit cannot produce are reported as
 // unavailable with the reason, never guessed. Observations only: no association, relationship
 // or identity conclusion. Records open in the Evidence tab (the audited message view).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
 import type { CaseCommunicationsResponse, CommunicationEdge, CommunicationEdgeRecordsPage, CommunicationEdgesPage } from "@/lib/api/types";
 import { fmtDateTime, fmtDay, scopeBounds, zoneName } from "@/lib/caseScope";
@@ -16,9 +16,12 @@ import { DASH, DIR, EgoView, TYPE } from "./EgoView";
 import { LoadNote, ModuleHead, PartialNote, RecordsTable, type RecordsPage } from "./ModuleParts";
 import { shown, useLoad, useWorkspace } from "./workspace";
 
-const EDGE_TYPES = ["direct", "reply", "co_post"] as const;
+const EDGE_TYPES = ["direct", "recipient", "reply", "co_post"] as const;
+const DEFAULT_TYPES = "direct,recipient,reply";
 const REASON: Record<string, string> = {
   importer_has_no_reply_ids: "the export format has no reply ids",
+  importer_has_no_recipient_field: "the export format doesn’t record recipients",
+  recipients_not_stated: "no message in these exhibits lists a readable recipient",
   importer_has_no_conversation_kind: "the export format doesn’t say whether a conversation is direct or a group",
   conversation_kind_unknown: "the export doesn’t say whether this conversation is direct or a group",
   not_a_direct_conversation: "no direct conversation in these exhibits",
@@ -39,6 +42,10 @@ const UNIT: Record<string, [string, string]> = {
   shared_conversation: ["shared conversation", "shared conversations"],
 };
 const PLATFORM: Record<string, string> = { discord: "Discord", telegram: "Telegram", whatsapp: "WhatsApp", email: "Email", mapped: "Mapped records" };
+function recordNote(x: { outside_scope: boolean; header_fields: string[] }): string | undefined {
+  if (x.outside_scope) return "outside the scope";
+  return x.header_fields.length ? `listed in ${x.header_fields.join(", ")}` : undefined;
+}
 const unit = (x: CommunicationEdge) => (UNIT[x.count_unit] ?? [x.count_unit, x.count_unit])[x.count === 1 ? 0 : 1];
 
 /** The focus account: one of the scope's accounts (exhibit-scoped: the same label in two
@@ -49,7 +56,7 @@ function FocusSelect({ focus, onFocus }: { focus: string | null; onFocus: (ref: 
   return (
     <label className={m.inline}>
       <span className={m.muted}>Focus account</span>
-      <select value={focus ?? ""} onChange={(x) => x.target.value && onFocus(x.target.value)}>
+      <select aria-label="Focus account" value={focus ?? ""} onChange={(x) => x.target.value && onFocus(x.target.value)}>
         <option value="">choose</option>
         {files.map((f) => (
           <optgroup key={f.file_id} label={`${f.file_id} ${f.filename}`}>
@@ -67,8 +74,28 @@ function FocusSelect({ focus, onFocus }: { focus: string | null; onFocus: (ref: 
   );
 }
 
-function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdge; focus: string; snapshot: string; onClose: () => void }) {
+function EdgeDrawer({
+  edge,
+  focus,
+  snapshot,
+  reveal,
+  onClose,
+}: {
+  edge: CommunicationEdge;
+  focus: string;
+  snapshot: string;
+  reveal: boolean;
+  onClose: () => void;
+}) {
   const w = useWorkspace();
+  const box = useRef<HTMLElement>(null);
+  // Opened from the table below: bring the drawer into view (the table keeps the focus).
+  useEffect(() => {
+    const el = box.current;
+    if (!reveal || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight - 120) el.scrollIntoView({ block: "start" });
+  }, [reveal]);
   const { caseData, loc, go } = w;
   const tz = loc.scope.tz;
   const [info, setInfo] = useState<CommunicationEdgeRecordsPage | null>(null);
@@ -84,7 +111,7 @@ function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdg
       });
       if (!cursor) setInfo(r);
       return {
-        rows: r.records.map((x) => ({ ev: x.event, role: ROLE[x.role] ?? x.role, note: x.outside_scope ? "outside the scope" : undefined })),
+        rows: r.records.map((x) => ({ ev: x.event, role: ROLE[x.role] ?? x.role, note: recordNote(x) })),
         total: r.n_records,
         next: r.next_cursor ?? null,
       };
@@ -93,7 +120,7 @@ function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdg
   );
   const x = info?.edge ?? edge;
   return (
-    <section className={`${m.card} ${m.drawer}`} aria-labelledby="edge-h" data-testid="edge-drawer">
+    <section ref={box} className={`${m.card} ${m.drawer}`} aria-labelledby="edge-h" data-testid="edge-drawer">
       <ModuleHead id="edge-h" title="Edge evidence">
         <button type="button" className={m.link} onClick={onClose}>
           Close
@@ -122,6 +149,12 @@ function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdg
             </span>
           )}
         </dd>
+        {x.header_fields.length > 0 && (
+          <>
+            <dt>Header field</dt>
+            <dd>{x.header_fields.join(", ")}</dd>
+          </>
+        )}
         <dt>Observed</dt>
         <dd>
           {x.first_utc ? `${fmtDateTime(x.first_utc, tz)} – ${fmtDateTime(x.last_utc ?? x.first_utc, tz)}` : "no dated record"}
@@ -222,7 +255,7 @@ function EdgeTable({
         </label>
         <label className={m.inline}>
           <span className={m.muted}>Sort</span>
-          <select value={sort} onChange={(x) => go({ merge: { sort: x.target.value === "evidence" ? undefined : x.target.value } })}>
+          <select aria-label="Sort" value={sort} onChange={(x) => go({ merge: { sort: x.target.value === "evidence" ? undefined : x.target.value } })}>
             <option value="evidence">Evidence type</option>
             <option value="count">Count</option>
             <option value="recent">Most recent</option>
@@ -266,8 +299,15 @@ function EdgeTable({
                       {x.count} <span className={m.small}>{unit(x)}</span>
                     </td>
                     <td className={m.num}>{x.n_records}</td>
-                    <td className={m.nowrap}>
-                      {x.first_utc ? `${fmtDateTime(x.first_utc, tz)} – ${fmtDateTime(x.last_utc ?? x.first_utc, tz)}` : "–"}
+                    <td>
+                      {x.first_utc ? (
+                        <>
+                          <span className={m.nowrap}>{fmtDateTime(x.first_utc, tz)}</span> –{" "}
+                          <span className={m.nowrap}>{fmtDateTime(x.last_utc ?? x.first_utc, tz)}</span>
+                        </>
+                      ) : (
+                        "–"
+                      )}
                     </td>
                     <td className={m.small}>
                       {[x.n_time_assumed ? `${x.n_time_assumed} assumed` : "", x.n_time_unknown ? `${x.n_time_unknown} no time` : ""].filter(Boolean).join(" · ") || "–"}
@@ -277,6 +317,7 @@ function EdgeTable({
                         type="button"
                         className={m.link}
                         aria-pressed={x.edge_id === selected}
+                        data-edge-button={x.edge_id}
                         aria-label={`Evidence for ${TYPE[x.edge_type]} ${DIR[x.direction]} with ${x.neighbor.label}`}
                         onClick={() => onSelect(x)}
                       >
@@ -312,7 +353,7 @@ export function CommunicationsPanel() {
   const { caseData, loc, go } = w;
   const scope = loc.scope;
   const focus = loc.params.focus ?? (scope.accountRefs.length === 1 ? scope.accountRefs[0] : null) ?? null;
-  const edgeTypes = (loc.params.et ?? "direct,reply").split(",");
+  const edgeTypes = (loc.params.et ?? DEFAULT_TYPES).split(",");
   const selected = loc.params.edge ?? null;
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
   const key =
@@ -347,10 +388,12 @@ export function CommunicationsPanel() {
     const next = edgeTypes.includes(t) ? edgeTypes.filter((x) => x !== t) : [...edgeTypes, t];
     const ordered = EDGE_TYPES.filter((x) => next.includes(x));
     if (!ordered.length) return;
-    go({ merge: { et: ordered.join() === "direct,reply" ? undefined : ordered.join(), edge: undefined } });
+    go({ merge: { et: ordered.join() === DEFAULT_TYPES ? undefined : ordered.join(), edge: undefined } });
   };
-  const choose = (x: CommunicationEdge) => {
+  const [reveal, setReveal] = useState(false);
+  const choose = (x: CommunicationEdge, fromTable = false) => {
     setPicked(x);
+    setReveal(fromTable);
     go({ merge: { edge: x.edge_id === selected ? undefined : x.edge_id } });
   };
 
@@ -420,6 +463,19 @@ export function CommunicationsPanel() {
                       {p.replies.n_ambiguous} ambiguous, {p.replies.n_target_missing} target not in export, {p.replies.n_self_replies} to self
                     </span>
                   </dd>
+                  <dt>Recipients</dt>
+                  <dd data-state={p.recipients ? undefined : "recipients-unavailable"}>
+                    {p.recipients ? (
+                      <>
+                        {p.recipients.n_with_recipients} of {p.recipients.n_focus_messages} focus messages list a readable recipient
+                        <span className={e.sub}>
+                          {p.recipients.n_unreadable_entries} unreadable entries (groups, malformed), {p.recipients.n_duplicate_entries} repeated, {p.recipients.n_self_addressed} to self
+                        </span>
+                      </>
+                    ) : (
+                      "unavailable: the focus exhibit’s format doesn’t record recipients"
+                    )}
+                  </dd>
                   <dt>Direct</dt>
                   <dd>
                     {p.direct.n_focus_messages} focus messages
@@ -455,15 +511,27 @@ export function CommunicationsPanel() {
                 </table>
               </details>
               <p className={m.foot}>
-                Observed messages and replies only. An edge is not an association, a relationship or an identity finding.
+                Observed messages, listed recipients and replies only. An edge is not an association, a relationship or an identity finding.
               </p>
             </>
           )}
         </section>
         {focus && data && edge && (
-          <EdgeDrawer key={edge.edge_id} edge={edge} focus={focus} snapshot={data.snapshot.snapshot_id} onClose={() => go({ merge: { edge: undefined } })} />
+          <EdgeDrawer
+            key={edge.edge_id}
+            edge={edge}
+            focus={focus}
+            snapshot={data.snapshot.snapshot_id}
+            reveal={reveal}
+            onClose={() => {
+              // Focus goes back to the edge's Evidence button, not to the page.
+              const id = edge.edge_id;
+              go({ merge: { edge: undefined } });
+              requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-edge-button="${id}"]`)?.focus());
+            }}
+          />
         )}
-        {focus && data && <EdgeTable focus={focus} snapshot={data.snapshot.snapshot_id} edgeTypes={edgeTypes} selected={selected} onSelect={choose} />}
+        {focus && data && <EdgeTable focus={focus} snapshot={data.snapshot.snapshot_id} edgeTypes={edgeTypes} selected={selected} onSelect={(x) => choose(x, true)} />}
       </div>
     </div>
   );

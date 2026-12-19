@@ -1,4 +1,7 @@
 import type {
+  CaseClocksResponse,
+  ClockReconcileRequest,
+  DeviceRecordsPage,
   AccountMessages,
   AccountSample,
   AlternativesPhrasingRequest,
@@ -18,6 +21,7 @@ import type {
   TimelineSelection,
   CaseReuseResponse,
   CaseWritingFeaturesResponse,
+  WritingSensitivity,
   WritingFeatureRecordsPage,
   CaseExportRequest,
   CaseFileOut,
@@ -461,6 +465,18 @@ export const api = {
     });
   },
 
+  /** BT01 (experimental): the case's device-log records with their source locators. */
+  deviceRecords(caseId: string, snapshotId?: string): Promise<DeviceRecordsPage> {
+    const p = new URLSearchParams({ limit: "500" });
+    if (snapshotId) p.set("snapshot_id", snapshotId);
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/device-records?${p}`);
+  },
+
+  /** BT01 (experimental): place records on one reference clock from declared anchors. */
+  reconcileClocks(caseId: string, body: ClockReconcileRequest): Promise<CaseClocksResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/reconcile`, body);
+  },
+
   turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {
     return get(caseId, "timeline/latency", q, { include_assumed: q.includeAssumed, coverage: q.coverage });
   },
@@ -506,13 +522,29 @@ export const api = {
 
   /** Phase 03 (algorithmic candidate): verified exact, normalized and near-copy reuse in the
    *  scope, as refs and spans only (snippets come through the audited message view). */
-  reuse(caseId: string, q: ModuleQuery & { matchClasses?: string[]; templates?: string }): Promise<CaseReuseResponse> {
-    return get(caseId, "reuse", q, { match_class: q.matchClasses, templates: q.templates });
+  reuse(
+    caseId: string,
+    q: ModuleQuery & { matchClasses?: string[]; templates?: string; anchor?: { fileId: string; rowIndex: number } },
+  ): Promise<CaseReuseResponse> {
+    return get(caseId, "reuse", q, {
+      match_class: q.matchClasses,
+      templates: q.templates,
+      anchor_file_id: q.anchor?.fileId,
+      anchor_row_index: q.anchor?.rowIndex,
+    });
   },
 
   /** Phase 09 (descriptive only): the scope's writing-feature rows and stability halves. */
-  writingFeatures(caseId: string, q: ModuleQuery & { eligibility?: string; language?: string }): Promise<CaseWritingFeaturesResponse> {
-    return get(caseId, "writing-features", q, { eligibility: q.eligibility, language: q.language, include_assumed: q.includeAssumed });
+  writingFeatures(
+    caseId: string,
+    q: ModuleQuery & { eligibility?: string; language?: string; sensitivity?: "exclude_verified_reuse" },
+  ): Promise<CaseWritingFeaturesResponse & { sensitivity?: WritingSensitivity }> {
+    return get(caseId, "writing-features", q, {
+      eligibility: q.eligibility,
+      language: q.language,
+      include_assumed: q.includeAssumed,
+      sensitivity: q.sensitivity,
+    });
   },
 
   writingFeatureRecords(

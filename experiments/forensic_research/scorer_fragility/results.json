@@ -1,0 +1,375 @@
+{
+  "synthetic_only": true,
+  "profile_bundle": "data/models/profile-luar-1668bbdc.pkl",
+  "profile_sha256": "34abd6443bcc12bce60b07b566e639b5b31003dae63f8afd868949a488c1ce0a",
+  "encoder_revision": "f1db50251805ed69b43cf4f72ea2f0e231f36a1c",
+  "expected_weights_sha256": "443939bb2df7a31f73890e6013ae20021e1fffed47f6142fe813257e6501e63b",
+  "fixture_sha256": {
+    "harbour-crew-discord.json": "3d39d541c80060b857037e8876165723f0fd03d33d6d8d08643af04d8e5e4460",
+    "harbour-tips-telegram.json": "a6b2c41eed7e29b3b7afdab268406c4e33939250be493cb982364389cb634449"
+  },
+  "known_messages": 70,
+  "assumed_register": "forum",
+  "runs": [
+    {
+      "truth": "same_writer",
+      "selection": "full",
+      "messages": 40,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": 3.104544245799589,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.9690041542053223
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "same_writer",
+      "selection": "prefix",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "suffix",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "even",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "prefix",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "suffix",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "even",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "prefix",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "suffix",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "even",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "prefix",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "suffix",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "even",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "prefix",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "suffix",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "same_writer",
+      "selection": "even",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "full",
+      "messages": 40,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -6.899191654349798,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5149111747741699
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "prefix",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -6.348758856109321,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5398966073989868
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "suffix",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -5.838837794165657,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5630431175231934
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "even",
+      "messages": 25,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -6.451293519679686,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5352423191070557
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "prefix",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -5.60678802692791,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5545809268951416
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "suffix",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -5.532874396779836,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5580857396125793
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "even",
+      "messages": 20,
+      "decision": "INCONCLUSIVE",
+      "reason": "coverage_metadata_missing",
+      "log10_lr": -5.2641400697769605,
+      "components": [
+        {
+          "name": "style_cosine_luar-mud+split16-meannorm-v1_mean",
+          "score": 0.5708284974098206
+        }
+      ],
+      "population": "convokit_subreddit val calibration-half authors"
+    },
+    {
+      "truth": "different_writer",
+      "selection": "prefix",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "suffix",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "even",
+      "messages": 10,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "prefix",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "suffix",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "even",
+      "messages": 5,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "prefix",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "suffix",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    },
+    {
+      "truth": "different_writer",
+      "selection": "even",
+      "messages": 4,
+      "decision": "INCONCLUSIVE",
+      "reason": "insufficient_input",
+      "log10_lr": null,
+      "components": [],
+      "population": null
+    }
+  ]
+}

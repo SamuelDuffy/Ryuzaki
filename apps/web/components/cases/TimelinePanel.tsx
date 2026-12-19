@@ -11,6 +11,7 @@ import type { CaseHeatmapResponse, CaseTimelineResponse, HeatmapCell, TimelineSe
 import { fmtDateTime, isoZ, localDay, zoneName } from "@/lib/caseScope";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
+import { ClocksPanel } from "./ClocksPanel";
 import { EventCompare } from "./EventCompare";
 import { Heatmap, WEEKDAYS } from "./Heatmap";
 import { Histogram, type Span } from "./Histogram";
@@ -123,11 +124,14 @@ export function TimelinePanel() {
 
   if (!caseData.files.length)
     return (
-      <section className={m.card}>
-        <p className={e.state} data-state="empty">
-          No exhibits yet. Add one to see its timeline.
-        </p>
-      </section>
+      <>
+        <section className={m.card}>
+          <p className={e.state} data-state="empty">
+            No exhibits yet. Add one to see its timeline.
+          </p>
+        </section>
+        <ClocksPanel />
+      </>
     );
 
   return (
@@ -253,6 +257,7 @@ export function TimelinePanel() {
       </div>
 
       <LatencyTable />
+      <ClocksPanel />
     </>
   );
 }

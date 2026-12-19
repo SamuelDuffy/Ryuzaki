@@ -19,7 +19,7 @@ main.wide { max-width: 1640px; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--off-ink); background: var(--off); border-radius: 5px; padding: 1px 7px; }
 .warnNote { font-size: 13px; color: var(--orange); }
-.colsHeat { display: grid; grid-template-columns: auto minmax(22rem, 1fr); gap: 16px; align-items: start; }
+.colsHeat { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; }
 .recScroll { max-height: 26rem; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 
@@ -158,6 +158,9 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pairSide { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--rule-soft); border-radius: 10px; min-width: 0; }
 .pairSide > p { margin: 0; }
 .pairSide > button { justify-self: start; }
+.sideLinks { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.anchorRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0; padding: 8px 12px; border: 1px solid var(--rule-soft); border-radius: 8px; font-size: 14px; }
+.computed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; font-size: 13px; color: var(--muted); }
 .reuseText { margin: 6px 0 2px !important; padding-top: 8px; border-top: 1px solid var(--rule-soft); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
 .reuseText mark { background: var(--blue-tint); color: var(--ink); box-shadow: 0 0 0 1px var(--blue); border-radius: 2px; }
 @media (max-width: 900px) { .pairCols { grid-template-columns: minmax(0, 1fr); } }
@@ -223,6 +226,31 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .evBody { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* The workspace shell sets `.root button { font: inherit }` (specificity 0,1,1), which beat the
+   one-class button rules above, so the controls took the size of whatever held them (16 px in a
+   module head, 12.5 px in the sidebar). Restate their type at a higher specificity. */
+.seg.seg { font-size: 13px; font-weight: 600; }
+.link.link { font-size: 13.5px; }
+.win.win { font-size: 11.5px; }
+.sideToggle.sideToggle { font-size: 13px; font-weight: 600; }
+.muted.muted { font-size: 13.5px; }
+.warnNote.warnNote { font-size: 13px; }
+.table .link { font-size: inherit; }
+.noShrink { flex: none; font-variant-numeric: tabular-nums; }
+.evTable td.wrap { white-space: normal; }
+.classCell { white-space: nowrap; }
+@media (max-width: 1400px) { .evTable td.classCell { white-space: normal; } }
+.start { justify-self: start; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.num.wrapNum { white-space: normal; }
+/* At 1280-1360 px the message table and the detail pane share about 800 px: narrow both so the
+   Notes column stays in view without a sideways scroll. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .evBody { grid-template-columns: minmax(0, 1fr) 16rem; }
+  .cWho { max-width: 8rem; }
+  .cConv { max-width: 6rem; }
+}
+
 /* Declared coverage (scope sidebar): one row per declared interval, the add form below */
 .covTable { width: 100%; border-collapse: collapse; font-size: 13px; }
 .covTable td { padding: 5px 6px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
@@ -233,7 +261,7 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .covBound { display: grid; gap: 6px; }
 .sideSec .covOffset input { width: 6.5rem; }
 .covSpan { grid-column: 1 / -1; }
-.heatFoot { display: grid; gap: 2px; max-width: 95ch; }
+.heatFoot { display: grid; gap: 2px; max-width: 70ch; }
 .heatFoot p { margin: 0; font-size: 12.5px; color: var(--muted); }
 .heatFoot b { color: var(--ink); }
 .colsHeat > * { min-width: 0; }

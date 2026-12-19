@@ -1,0 +1,1603 @@
+{
+ "guild": {
+  "id": "guild-harbour-demo",
+  "name": "Harbour Ops demo (synthetic)"
+ },
+ "channel": {
+  "id": "chan-ops-room",
+  "type": "GuildTextChat",
+  "name": "ops-room"
+ },
+ "messages": [
+  {
+   "id": "2001",
+   "type": "Default",
+   "timestamp": "2026-03-02T11:45:00-05:00",
+   "content": "Still waiting on the crane report, the berth side has not replied (ref 856).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2002",
+   "type": "Reply",
+   "timestamp": "2026-03-02T11:49:00-05:00",
+   "content": "Understood, I will pass the tug update to the pilot crew shortly (ref 825).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2001"
+   }
+  },
+  {
+   "id": "2003",
+   "type": "Default",
+   "timestamp": "2026-03-02T12:30:00-05:00",
+   "content": "Agreed, leave the gate as it is until the pilot is cleared (ref 655).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2999",
+   "type": "Default",
+   "timestamp": "2026-03-02T12:00:00+00:00",
+   "content": "Automated notice: berth schedule refreshed.",
+   "author": {
+    "id": "user-dock-bot",
+    "name": "dock-bot",
+    "isBot": true
+   }
+  },
+  {
+   "id": "2004",
+   "type": "Default",
+   "timestamp": "2026-03-02T11:27:00-05:00",
+   "content": "Quick note about the dredger and the berth paperwork for tomorrow (ref 202).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2005",
+   "type": "Reply",
+   "timestamp": "2026-03-02T11:44:00-05:00",
+   "content": "Thanks, the crane numbers match what we have for the dredger (ref 704).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2004"
+   }
+  },
+  {
+   "id": "2006",
+   "type": "Default",
+   "timestamp": "2026-03-03T10:23:00-05:00",
+   "content": "Can someone confirm the crane schedule before the tug crew arrives (ref 642).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2007",
+   "type": "Reply",
+   "timestamp": "2026-03-03T10:43:00-05:00",
+   "content": "Noted, will recheck the pilot after the berth handover (ref 425).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2006"
+   }
+  },
+  {
+   "id": "2008",
+   "type": "Default",
+   "timestamp": "2026-03-03T10:52:00-05:00",
+   "content": "Understood, I will pass the pilot update to the dredger crew shortly (ref 417).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2009",
+   "type": "Default",
+   "timestamp": "2026-03-03T12:39:00-05:00",
+   "content": "Checked the ferry again this morning and the crane looks fine (ref 679).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2010",
+   "type": "Reply",
+   "timestamp": "2026-03-03T12:43:00-05:00",
+   "content": "Understood, I will pass the buoy update to the dredger crew shortly (ref 770).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2009"
+   }
+  },
+  {
+   "id": "2011",
+   "type": "Default",
+   "timestamp": "2026-03-03T13:06:00-05:00",
+   "content": "Thanks, the berth numbers match what we have for the tug (ref 269).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2012",
+   "type": "Default",
+   "timestamp": "2026-03-04T07:52:00-05:00",
+   "content": "Heads up on the pilot, the gate team asked for another look (ref 272).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2013",
+   "type": "Reply",
+   "timestamp": "2026-03-04T07:54:00-05:00",
+   "content": "Agreed, leave the tug as it is until the dredger is cleared (ref 874).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2012"
+   }
+  },
+  {
+   "id": "2014",
+   "type": "Default",
+   "timestamp": "2026-03-04T08:33:00-05:00",
+   "content": "Thanks, the ferry numbers match what we have for the anchorage (ref 706).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2015",
+   "type": "Default",
+   "timestamp": "2026-03-04T10:54:00-05:00",
+   "content": "Heads up on the crane, the pilot team asked for another look (ref 714).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2016",
+   "type": "Reply",
+   "timestamp": "2026-03-04T11:03:00-05:00",
+   "content": "Noted, will recheck the dredger after the berth handover (ref 236).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2015"
+   }
+  },
+  {
+   "id": "2017",
+   "type": "Default",
+   "timestamp": "2026-03-04T11:26:00-05:00",
+   "content": "Thanks, the gate numbers match what we have for the dredger (ref 348).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2018",
+   "type": "Default",
+   "timestamp": "2026-03-05T14:49:00-05:00",
+   "content": "Logging the pilot readings now, the berth figures are slightly off (ref 306).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2019",
+   "type": "Reply",
+   "timestamp": "2026-03-05T14:51:00-05:00",
+   "content": "Understood, I will pass the anchorage update to the ferry crew shortly (ref 227).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2018"
+   }
+  },
+  {
+   "id": "2020",
+   "type": "Default",
+   "timestamp": "2026-03-05T15:27:00-05:00",
+   "content": "Thanks, the anchorage numbers match what we have for the ferry (ref 961).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2021",
+   "type": "Default",
+   "timestamp": "2026-03-05T14:47:00-05:00",
+   "content": "Checked the buoy again this morning and the tide looks fine (ref 141).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2022",
+   "type": "Reply",
+   "timestamp": "2026-03-05T14:53:00-05:00",
+   "content": "Understood, I will pass the berth update to the pilot crew shortly (ref 897).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2021"
+   }
+  },
+  {
+   "id": "2023",
+   "type": "Default",
+   "timestamp": "2026-03-05T15:21:00-05:00",
+   "content": "Thanks, the tide numbers match what we have for the berth (ref 165).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2024",
+   "type": "Default",
+   "timestamp": "2026-03-06T09:15:00-05:00",
+   "content": "Heads up on the berth, the ferry team asked for another look (ref 343).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2025",
+   "type": "Reply",
+   "timestamp": "2026-03-06T09:26:00-05:00",
+   "content": "Agreed, leave the crane as it is until the gate is cleared (ref 224).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2024"
+   }
+  },
+  {
+   "id": "2026",
+   "type": "Default",
+   "timestamp": "2026-03-06T09:50:00-05:00",
+   "content": "Agreed, leave the berth as it is until the crane is cleared (ref 932).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2027",
+   "type": "Default",
+   "timestamp": "2026-03-06T11:16:00-05:00",
+   "content": "Heads up on the tug, the ferry team asked for another look (ref 361).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2028",
+   "type": "Reply",
+   "timestamp": "2026-03-06T11:34:00-05:00",
+   "content": "Noted, will recheck the tide after the anchorage handover (ref 723).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2027"
+   }
+  },
+  {
+   "id": "2029",
+   "type": "Default",
+   "timestamp": "2026-03-06T12:04:00-05:00",
+   "content": "Agreed, leave the dredger as it is until the crane is cleared (ref 904).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2030",
+   "type": "Default",
+   "timestamp": "2026-03-09T07:34:00-04:00",
+   "content": "Quick note about the crane and the berth paperwork for tomorrow (ref 502).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2031",
+   "type": "Reply",
+   "timestamp": "2026-03-09T07:43:00-04:00",
+   "content": "Agreed, leave the dredger as it is until the tug is cleared (ref 139).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2030"
+   }
+  },
+  {
+   "id": "2032",
+   "type": "Default",
+   "timestamp": "2026-03-09T08:14:00-04:00",
+   "content": "Noted, will recheck the ferry after the tide handover (ref 949).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2033",
+   "type": "Default",
+   "timestamp": "2026-03-09T08:59:00-04:00",
+   "content": "Logging the crane readings now, the gate figures are slightly off (ref 644).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2034",
+   "type": "Reply",
+   "timestamp": "2026-03-09T09:23:00-04:00",
+   "content": "Understood, I will pass the berth update to the buoy crew shortly (ref 920).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2033"
+   }
+  },
+  {
+   "id": "2035",
+   "type": "Default",
+   "timestamp": "2026-03-09T09:47:00-04:00",
+   "content": "Understood, I will pass the tug update to the gate crew shortly (ref 174).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2036",
+   "type": "Default",
+   "timestamp": "2026-03-10T08:20:00-04:00",
+   "content": "Can someone confirm the anchorage schedule before the gate crew arrives (ref 550).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2037",
+   "type": "Reply",
+   "timestamp": "2026-03-10T08:34:00-04:00",
+   "content": "Noted, will recheck the crane after the tug handover (ref 869).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2036"
+   }
+  },
+  {
+   "id": "2038",
+   "type": "Default",
+   "timestamp": "2026-03-10T18:46:00-04:00",
+   "content": "Quick note about the tide and the crane paperwork for tomorrow (ref 203).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2039",
+   "type": "Reply",
+   "timestamp": "2026-03-10T18:57:00-04:00",
+   "content": "Thanks, the tug numbers match what we have for the dredger (ref 962).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2038"
+   }
+  },
+  {
+   "id": "2040",
+   "type": "Default",
+   "timestamp": "2026-03-10T19:13:00-04:00",
+   "content": "Agreed, leave the dredger as it is until the ferry is cleared (ref 161).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2041",
+   "type": "Default",
+   "timestamp": "2026-03-11T07:32:00-04:00",
+   "content": "Still waiting on the ferry report, the dredger side has not replied (ref 723).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2042",
+   "type": "Reply",
+   "timestamp": "2026-03-11T07:55:00-04:00",
+   "content": "Noted, will recheck the gate after the tug handover (ref 725).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2041"
+   }
+  },
+  {
+   "id": "2043",
+   "type": "Default",
+   "timestamp": "2026-03-11T08:21:00-04:00",
+   "content": "Thanks, the ferry numbers match what we have for the crane (ref 707).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2044",
+   "type": "Default",
+   "timestamp": "2026-03-11T06:13:00-04:00",
+   "content": "Quick note about the tide and the ferry paperwork for tomorrow (ref 191).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2045",
+   "type": "Reply",
+   "timestamp": "2026-03-11T06:25:00-04:00",
+   "content": "Agreed, leave the berth as it is until the ferry is cleared (ref 907).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2044"
+   }
+  },
+  {
+   "id": "2046",
+   "type": "Default",
+   "timestamp": "2026-03-11T06:56:00-04:00",
+   "content": "Understood, I will pass the tug update to the buoy crew shortly (ref 964).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2047",
+   "type": "Default",
+   "timestamp": "2026-03-12T08:51:00-04:00",
+   "content": "Heads up on the ferry, the anchorage team asked for another look (ref 323).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2048",
+   "type": "Reply",
+   "timestamp": "2026-03-12T09:02:00-04:00",
+   "content": "Agreed, leave the ferry as it is until the tide is cleared (ref 420).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2047"
+   }
+  },
+  {
+   "id": "2049",
+   "type": "Default",
+   "timestamp": "2026-03-12T09:29:00-04:00",
+   "content": "Thanks, the buoy numbers match what we have for the pilot (ref 431).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2050",
+   "type": "Default",
+   "timestamp": "2026-03-12T22:02:00-04:00",
+   "content": "Can someone confirm the anchorage schedule before the berth crew arrives (ref 830).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2051",
+   "type": "Reply",
+   "timestamp": "2026-03-12T22:26:00-04:00",
+   "content": "Thanks, the pilot numbers match what we have for the berth (ref 553).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2050"
+   }
+  },
+  {
+   "id": "2052",
+   "type": "Default",
+   "timestamp": "2026-03-13T08:58:00-04:00",
+   "content": "Checked the dredger again this morning and the anchorage looks fine (ref 617).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2053",
+   "type": "Reply",
+   "timestamp": "2026-03-13T09:10:00-04:00",
+   "content": "Thanks, the pilot numbers match what we have for the gate (ref 870).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2052"
+   }
+  },
+  {
+   "id": "2054",
+   "type": "Default",
+   "timestamp": "2026-03-13T09:45:00-04:00",
+   "content": "Noted, will recheck the ferry after the gate handover (ref 810).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2055",
+   "type": "Default",
+   "timestamp": "2026-03-13T06:57:00-04:00",
+   "content": "Logging the ferry readings now, the crane figures are slightly off (ref 600).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2056",
+   "type": "Reply",
+   "timestamp": "2026-03-13T07:02:00-04:00",
+   "content": "Understood, I will pass the dredger update to the tide crew shortly (ref 822).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2055"
+   }
+  },
+  {
+   "id": "2057",
+   "type": "Default",
+   "timestamp": "2026-03-16T07:55:00-04:00",
+   "content": "Quick note about the dredger and the berth paperwork for tomorrow (ref 648).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2058",
+   "type": "Reply",
+   "timestamp": "2026-03-16T07:56:00-04:00",
+   "content": "Noted, will recheck the gate after the tug handover (ref 984).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2057"
+   }
+  },
+  {
+   "id": "2059",
+   "type": "Default",
+   "timestamp": "2026-03-16T08:29:00-04:00",
+   "content": "Noted, will recheck the anchorage after the crane handover (ref 852).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2060",
+   "type": "Default",
+   "timestamp": "2026-03-16T11:12:00-04:00",
+   "content": "Logging the pilot readings now, the tide figures are slightly off (ref 462).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2061",
+   "type": "Reply",
+   "timestamp": "2026-03-16T11:34:00-04:00",
+   "content": "Understood, I will pass the berth update to the tug crew shortly (ref 810).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2060"
+   }
+  },
+  {
+   "id": "2062",
+   "type": "Default",
+   "timestamp": "2026-03-17T10:02:00-04:00",
+   "content": "Logging the pilot readings now, the tug figures are slightly off (ref 240).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2063",
+   "type": "Reply",
+   "timestamp": "2026-03-17T10:19:00-04:00",
+   "content": "Noted, will recheck the anchorage after the pilot handover (ref 638).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2062"
+   }
+  },
+  {
+   "id": "2064",
+   "type": "Default",
+   "timestamp": "2026-03-17T10:26:00-04:00",
+   "content": "Quick note about the gate and the buoy paperwork for tomorrow (ref 795).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2065",
+   "type": "Reply",
+   "timestamp": "2026-03-17T10:42:00-04:00",
+   "content": "Thanks, the buoy numbers match what we have for the dredger (ref 444).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2064"
+   }
+  },
+  {
+   "id": "2066",
+   "type": "Default",
+   "timestamp": "2026-03-17T11:13:00-04:00",
+   "content": "Thanks, the gate numbers match what we have for the berth (ref 220).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2067",
+   "type": "Default",
+   "timestamp": "2026-03-18T21:03:00-04:00",
+   "content": "Checked the tide again this morning and the pilot looks fine (ref 380).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2068",
+   "type": "Reply",
+   "timestamp": "2026-03-18T21:20:00-04:00",
+   "content": "Noted, will recheck the gate after the buoy handover (ref 102).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2067"
+   }
+  },
+  {
+   "id": "2069",
+   "type": "Default",
+   "timestamp": "2026-03-18T15:49:00-04:00",
+   "content": "Still waiting on the dredger report, the tide side has not replied (ref 500).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2070",
+   "type": "Reply",
+   "timestamp": "2026-03-18T15:56:00-04:00",
+   "content": "Understood, I will pass the tide update to the pilot crew shortly (ref 845).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2069"
+   }
+  },
+  {
+   "id": "2071",
+   "type": "Default",
+   "timestamp": "2026-03-19T10:37:00-04:00",
+   "content": "Can someone confirm the gate schedule before the crane crew arrives (ref 905).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2072",
+   "type": "Reply",
+   "timestamp": "2026-03-19T10:47:00-04:00",
+   "content": "Agreed, leave the dredger as it is until the tide is cleared (ref 211).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2071"
+   }
+  },
+  {
+   "id": "2073",
+   "type": "Default",
+   "timestamp": "2026-03-19T11:22:00-04:00",
+   "content": "Noted, will recheck the tug after the pilot handover (ref 497).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2074",
+   "type": "Default",
+   "timestamp": "2026-03-19T15:50:00-04:00",
+   "content": "Still waiting on the tide report, the berth side has not replied (ref 379).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2075",
+   "type": "Reply",
+   "timestamp": "2026-03-19T16:13:00-04:00",
+   "content": "Thanks, the tug numbers match what we have for the pilot (ref 461).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2074"
+   }
+  },
+  {
+   "id": "2076",
+   "type": "Default",
+   "timestamp": "2026-03-20T06:19:00-04:00",
+   "content": "Checked the pilot again this morning and the tide looks fine (ref 186).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2077",
+   "type": "Reply",
+   "timestamp": "2026-03-20T06:43:00-04:00",
+   "content": "Noted, will recheck the ferry after the buoy handover (ref 267).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2076"
+   }
+  },
+  {
+   "id": "2078",
+   "type": "Default",
+   "timestamp": "2026-03-20T11:59:00-04:00",
+   "content": "Quick note about the tug and the dredger paperwork for tomorrow (ref 517).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2079",
+   "type": "Reply",
+   "timestamp": "2026-03-20T12:22:00-04:00",
+   "content": "Noted, will recheck the buoy after the tug handover (ref 207).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2078"
+   }
+  },
+  {
+   "id": "2080",
+   "type": "Default",
+   "timestamp": "2026-03-20T12:27:00-04:00",
+   "content": "Noted, will recheck the dredger after the pilot handover (ref 839).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2081",
+   "type": "Default",
+   "timestamp": "2026-03-23T08:53:00-04:00",
+   "content": "Can someone confirm the buoy schedule before the ferry crew arrives (ref 410).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2082",
+   "type": "Reply",
+   "timestamp": "2026-03-23T09:02:00-04:00",
+   "content": "Agreed, leave the crane as it is until the ferry is cleared (ref 407).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2081"
+   }
+  },
+  {
+   "id": "2083",
+   "type": "Default",
+   "timestamp": "2026-03-23T06:23:00-04:00",
+   "content": "Logging the ferry readings now, the gate figures are slightly off (ref 424).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2084",
+   "type": "Reply",
+   "timestamp": "2026-03-23T06:41:00-04:00",
+   "content": "Noted, will recheck the pilot after the berth handover (ref 153).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2083"
+   }
+  },
+  {
+   "id": "2085",
+   "type": "Default",
+   "timestamp": "2026-03-23T07:03:00-04:00",
+   "content": "Noted, will recheck the buoy after the pilot handover (ref 347).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2086",
+   "type": "Default",
+   "timestamp": "2026-03-24T08:38:00-04:00",
+   "content": "Heads up on the pilot, the berth team asked for another look (ref 385).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2087",
+   "type": "Reply",
+   "timestamp": "2026-03-24T08:48:00-04:00",
+   "content": "Thanks, the gate numbers match what we have for the crane (ref 723).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2086"
+   }
+  },
+  {
+   "id": "2088",
+   "type": "Default",
+   "timestamp": "2026-03-24T09:21:00-04:00",
+   "content": "Understood, I will pass the ferry update to the tide crew shortly (ref 547).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2089",
+   "type": "Default",
+   "timestamp": "2026-03-24T22:14:00-04:00",
+   "content": "Logging the dredger readings now, the berth figures are slightly off (ref 142).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2090",
+   "type": "Reply",
+   "timestamp": "2026-03-24T22:33:00-04:00",
+   "content": "Agreed, leave the tide as it is until the berth is cleared (ref 640).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2089"
+   }
+  },
+  {
+   "id": "2091",
+   "type": "Default",
+   "timestamp": "2026-03-24T22:46:00-04:00",
+   "content": "Noted, will recheck the gate after the pilot handover (ref 993).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2092",
+   "type": "Default",
+   "timestamp": "2026-03-25T22:46:00-04:00",
+   "content": "Can someone confirm the crane schedule before the gate crew arrives (ref 116).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2093",
+   "type": "Reply",
+   "timestamp": "2026-03-25T23:02:00-04:00",
+   "content": "Agreed, leave the gate as it is until the tug is cleared (ref 480).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2092"
+   }
+  },
+  {
+   "id": "2094",
+   "type": "Default",
+   "timestamp": "2026-03-25T23:26:00-04:00",
+   "content": "Noted, will recheck the ferry after the berth handover (ref 557).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2095",
+   "type": "Default",
+   "timestamp": "2026-03-25T22:18:00-04:00",
+   "content": "Can someone confirm the ferry schedule before the anchorage crew arrives (ref 225).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2096",
+   "type": "Reply",
+   "timestamp": "2026-03-25T22:32:00-04:00",
+   "content": "Agreed, leave the tide as it is until the gate is cleared (ref 414).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2095"
+   }
+  },
+  {
+   "id": "2097",
+   "type": "Default",
+   "timestamp": "2026-03-26T13:09:00-04:00",
+   "content": "Quick note about the pilot and the crane paperwork for tomorrow (ref 386).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2098",
+   "type": "Reply",
+   "timestamp": "2026-03-26T13:30:00-04:00",
+   "content": "Noted, will recheck the tug after the tide handover (ref 454).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2097"
+   }
+  },
+  {
+   "id": "2099",
+   "type": "Default",
+   "timestamp": "2026-03-26T13:57:00-04:00",
+   "content": "Agreed, leave the ferry as it is until the pilot is cleared (ref 953).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2100",
+   "type": "Default",
+   "timestamp": "2026-03-26T09:50:00-04:00",
+   "content": "Logging the tide readings now, the dredger figures are slightly off (ref 186).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2101",
+   "type": "Reply",
+   "timestamp": "2026-03-26T10:06:00-04:00",
+   "content": "Understood, I will pass the anchorage update to the tug crew shortly (ref 909).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2100"
+   }
+  },
+  {
+   "id": "2102",
+   "type": "Default",
+   "timestamp": "2026-03-27T08:05:00-04:00",
+   "content": "Still waiting on the tide report, the crane side has not replied (ref 619).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2103",
+   "type": "Reply",
+   "timestamp": "2026-03-27T08:20:00-04:00",
+   "content": "Agreed, leave the pilot as it is until the buoy is cleared (ref 427).",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2102"
+   }
+  },
+  {
+   "id": "2104",
+   "type": "Default",
+   "timestamp": "2026-03-27T08:42:00-04:00",
+   "content": "Thanks, the gate numbers match what we have for the crane (ref 145).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2105",
+   "type": "Default",
+   "timestamp": "2026-03-27T09:08:00-04:00",
+   "content": "Can someone confirm the crane schedule before the berth crew arrives (ref 499).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2106",
+   "type": "Reply",
+   "timestamp": "2026-03-27T09:22:00-04:00",
+   "content": "Agreed, leave the anchorage as it is until the crane is cleared (ref 274).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2105"
+   }
+  },
+  {
+   "id": "2107",
+   "type": "Default",
+   "timestamp": "2026-03-27T09:54:00-04:00",
+   "content": "Understood, I will pass the ferry update to the anchorage crew shortly (ref 485).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2108",
+   "type": "Default",
+   "timestamp": "2026-03-30T12:40:00-04:00",
+   "content": "Checked the dredger again this morning and the crane looks fine (ref 788).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2109",
+   "type": "Reply",
+   "timestamp": "2026-03-30T12:55:00-04:00",
+   "content": "Understood, I will pass the pilot update to the tide crew shortly (ref 584).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2108"
+   }
+  },
+  {
+   "id": "2110",
+   "type": "Default",
+   "timestamp": "2026-03-30T11:28:00-04:00",
+   "content": "Still waiting on the anchorage report, the tug side has not replied (ref 612).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2111",
+   "type": "Reply",
+   "timestamp": "2026-03-30T11:37:00-04:00",
+   "content": "Noted, will recheck the buoy after the pilot handover (ref 517).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2110"
+   }
+  },
+  {
+   "id": "2112",
+   "type": "Default",
+   "timestamp": "2026-03-30T12:00:00-04:00",
+   "content": "Thanks, the crane numbers match what we have for the ferry (ref 214).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2113",
+   "type": "Default",
+   "timestamp": "2026-03-31T15:50:00-04:00",
+   "content": "Heads up on the buoy, the tide team asked for another look (ref 142).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2114",
+   "type": "Reply",
+   "timestamp": "2026-03-31T16:03:00-04:00",
+   "content": "Noted, will recheck the anchorage after the pilot handover (ref 860).",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2113"
+   }
+  },
+  {
+   "id": "2115",
+   "type": "Default",
+   "timestamp": "2026-03-31T16:33:00-04:00",
+   "content": "Noted, will recheck the tug after the dredger handover (ref 647).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2116",
+   "type": "Default",
+   "timestamp": "2026-03-31T11:34:00-04:00",
+   "content": "Still waiting on the crane report, the tug side has not replied (ref 202).",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2117",
+   "type": "Reply",
+   "timestamp": "2026-03-31T11:35:00-04:00",
+   "content": "Understood, I will pass the tug update to the ferry crew shortly (ref 319).",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2116"
+   }
+  },
+  {
+   "id": "2118",
+   "type": "Default",
+   "timestamp": "2026-03-08T01:50:00-05:00",
+   "content": "Night round done at the gate, everything quiet so far.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2119",
+   "type": "Default",
+   "timestamp": "2026-03-08T03:05:00-04:00",
+   "content": "Clocks went forward, logging the tide gauge again now.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2120",
+   "type": "Default",
+   "timestamp": "2026-03-12T07:10:00-04:00",
+   "content": "Dispatch 31: all vessels draft over nine metres hold at the outer anchorage until the morning tide, fog bank expected by midnight.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2121",
+   "type": "Default",
+   "timestamp": "2026-03-13T19:20:00-04:00",
+   "content": "Reminder to every watch: the north quay crane is out of service, route all loading through gate C and log each pallet by hand.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2122",
+   "type": "Default",
+   "timestamp": "2026-03-17T13:05:00-04:00",
+   "content": "pilot boat Marlow has reported the channel buoy at mark four has slipped its mooring and is drifting toward the breakwater.",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2123",
+   "type": "Reply",
+   "timestamp": "2026-03-18T10:05:00-04:00",
+   "content": "Following up on last week's swell report, no change.",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "1999"
+   }
+  },
+  {
+   "id": "2124",
+   "type": "Default",
+   "timestamp": "2026-03-19T12:30:00-04:00",
+   "content": "Posting the afternoon channel depths for the log.",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2124",
+   "type": "Default",
+   "timestamp": "2026-03-19T20:00:00-04:00",
+   "content": "Evening depth check posted as well.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2125",
+   "type": "Reply",
+   "timestamp": "2026-03-20T08:00:00-04:00",
+   "content": "Which depth sheet did you mean here, the day or evening one?",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "2124"
+   }
+  },
+  {
+   "id": "2126",
+   "type": "Default",
+   "timestamp": "2026-03-23T08:15:00",
+   "content": "Local-time entry from the desk terminal, no zone recorded.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2127",
+   "type": "Default",
+   "timestamp": "2026-03-23T10:40:00",
+   "content": "Second terminal entry, again with no zone on the stamp.",
+   "author": {
+    "id": "user-tide-replies",
+    "name": "tide-replies",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2128",
+   "type": "Default",
+   "timestamp": null,
+   "content": "Entry copied from the paper log, no time was written down.",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2129",
+   "type": "Default",
+   "timestamp": null,
+   "content": "Another paper log entry, the time column was left empty.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "2130",
+   "type": "Default",
+   "timestamp": "late tuesday evening",
+   "content": "Entry with a handwritten time that cannot be read.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  }
+ ]
+}

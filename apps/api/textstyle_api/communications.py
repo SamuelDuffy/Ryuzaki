@@ -1,4 +1,4 @@
-"""Case communications: observed direct, reply and co-posting edges (roadmap Phase 05).
+"""Case communications: observed direct, recipient, reply and co-posting edges (roadmap Phase 05).
 
 - `GET /v1/cases/{case_id}/communications`: the one-hop view of one focus account as an
   `AnalysisResult` (`communication_edges`, `observed_fact`) whose payload is a
@@ -78,7 +78,12 @@ Focus = Annotated[
 ]
 EdgeTypes = Annotated[
     list[EdgeType] | None,
-    Query(description="Edge types to include (repeat); omit for direct and reply."),
+    Query(
+        description=(
+            "Edge types to include (repeat); omit for direct and reply "
+            "(recipient and co_post are opt-in)."
+        )
+    ),
 ]
 SnapshotRequired = Annotated[
     str,
@@ -122,6 +127,7 @@ def _sources(available: Sequence[_Loaded]) -> list[SourceEvents]:
             importer=x.source.importer,
             events=x.events,
             conversation_kinds=dict(x.conversation_kinds),
+            recipients=dict(x.recipients),
         )
         for x in available
     ]
@@ -205,6 +211,7 @@ def case_communications(
         focus_counts=view.focus_counts,
         replies=view.replies,
         direct=view.direct,
+        recipients=view.recipients,
     )
     reasons: list[str] = []
     if len(available) < len(loaded):

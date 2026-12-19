@@ -28,7 +28,7 @@ import { ReusePanel } from "./ReusePanel";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { StyleChangePanel } from "./StyleChangePanel";
 import { TimelinePanel } from "./TimelinePanel";
-import { useScopeAccounts } from "./useScopeAccounts";
+import { recordsByFile, useScopeAccounts } from "./useScopeAccounts";
 import { WritingFeaturesPanel } from "./WritingFeaturesPanel";
 import { WorkspaceContext, type Workspace } from "./workspace";
 
@@ -419,7 +419,7 @@ export function CaseView({ caseId }: { caseId: string }) {
       (scope.from !== cur.scope.from || scope.to !== cur.scope.to || scope.tz !== cur.scope.tz || scope.assumed !== cur.scope.assumed);
     // A selection made inside the old scope (a message, an edge, a window, a bucket or cell) is
     // dropped when the scope moves, unless the same change names it again.
-    const drop = [...(scopeMoved ? ["m", "edge", "sw", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
+    const drop = [...(scopeMoved ? ["m", "edge", "sw", "ra", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
     const params: CaseParams =
       to.params ?? { ...Object.fromEntries(Object.entries(cur.params).filter(([key]) => !drop.includes(key))), ...to.merge };
     const next: CaseLocation = { tab, scope, params };
@@ -460,6 +460,7 @@ export function CaseView({ caseId }: { caseId: string }) {
 
   const adder = useAddExhibit(caseId, refresh);
   const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
+  const records = useMemo(() => recordsByFile(accounts), [accounts]);
   const [sideOpen, setSideOpen] = useState(true);
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -619,7 +620,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               role="tab"
               id={`tab-${t}`}
               aria-selected={tab === t}
-              aria-controls={`tabpanel-${t}`}
+              aria-controls={tab === t ? `tabpanel-${t}` : undefined}
               tabIndex={tab === t ? 0 : -1}
               className={v.tab}
               onClick={() => go({ tab: t }, true)}
@@ -736,7 +737,7 @@ export function CaseView({ caseId }: { caseId: string }) {
                 <span className={v.ex}>{f.file_id}</span>
                 <b>{f.filename}</b>
                 <span className={v.panelNote}>
-                  {f.preview.speakers.length} accounts · {f.preview.n_messages}{" "}
+                  {f.preview.speakers.length} accounts · {records?.get(f.file_id) ?? f.preview.n_messages}{" "}
                   messages
                 </span>
               </li>

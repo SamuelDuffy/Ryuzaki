@@ -51,19 +51,21 @@ const PARAMS: [string, RegExp][] = [
   ["dur", /^[1-9][0-9]{0,8}$/],
   // Communications: focus account, edge types, sort, selected edge.
   ["focus", DIGEST],
-  ["et", /^(direct|reply|co_post)(,(direct|reply|co_post)){0,2}$/],
+  ["et", /^(direct|recipient|reply|co_post)(,(direct|recipient|reply|co_post)){0,3}$/],
   ["sort", /^(evidence|count|recent)$/],
   ["edge", DIGEST],
-  // Reuse: search run, match classes, template filter, selected pair.
+  // Reuse: search run, match classes, template filter, anchor message (exhibit.row), selected pair.
   ["rr", /^1$/],
   ["rc", /^(exact|normalized|near_copy)(,(exact|normalized|near_copy)){0,2}$/],
   ["rt", /^(exclude|only)$/],
+  ["ra", /^E[1-9][0-9]{0,3}\.\d{1,7}$/],
   ["rp", DIGEST],
   // Writing features: eligibility (all messages), declared language, feature, applicability.
   ["we", /^all$/],
   ["wl", /^[a-z]{2,3}$/],
   ["wf", /^[a-z0-9_]{1,60}$/],
   ["wa", /^(not_applicable|all)$/],
+  ["ws", /^1$/],
   // Style change: account, scan start, reference end, scan end (UTC), selected window.
   ["sa", DIGEST],
   ["ss", UTC_INSTANT],

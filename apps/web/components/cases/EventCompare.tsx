@@ -102,7 +102,7 @@ export function EventCompare({ onWindow }: { onWindow: (startUtc: string, endUtc
         </label>
         <label className={m.field}>
           <span>UTC offset</span>
-          <select value={offset} onChange={(x) => setOffset(x.target.value)} disabled={!offsets.length}>
+          <select aria-label="UTC offset" value={offset} onChange={(x) => setOffset(x.target.value)} disabled={!offsets.length}>
             {(ambiguous || !offsets.length) && <option value="">{skipped ? "no such time" : "choose"}</option>}
             {offsets.map((o) => (
               <option key={o} value={o}>

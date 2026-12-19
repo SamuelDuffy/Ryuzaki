@@ -9,6 +9,13 @@ Edge rules (descriptive observations, never relationship, membership or identity
   two-party direct conversation, when exactly two accounts are observed posting in it. Counted
   per direction as distinct supporting message refs. Two observed posters alone never make a
   conversation direct; an export with no recognised conversation kind gives no direct edge.
+- `recipient`: sender -> an address the message itself lists in To, Cc or Bcc (email only: the
+  importer must read recipient headers). Counted per direction as distinct messages; the record
+  names the header field. A recipient's account ref is exhibit-scoped, built from the lowercased
+  address exactly like a sender's, so a recipient who also writes in the exhibit is the same
+  account. Groups, malformed headers and addresses without a domain are counted as unreadable,
+  never guessed; a repeated address in one message counts once. No merge with another exhibit or
+  a chat account.
 - `reply`: reply author -> author of the referenced message, when the native reply id resolves
   to exactly one message inside the same exhibit (the foundation's `ReplyLink`). Counted as
   reply events, filtered by the reply's time; the parent is labelled context even when it is
@@ -51,15 +58,20 @@ CO_POST_CONVERSATIONS_MAX = 200
 ConversationKind = Literal["direct", "group"]
 """A conversation kind the export states explicitly (importer `RawMessage.conversation_kind`):
 `direct` a two-party direct conversation, `group` a multi-party one."""
-EdgeType = Literal["direct", "reply", "co_post"]
-EDGE_TYPES: tuple[EdgeType, ...] = ("direct", "reply", "co_post")
+EdgeType = Literal["direct", "recipient", "reply", "co_post"]
+EDGE_TYPES: tuple[EdgeType, ...] = ("direct", "recipient", "reply", "co_post")
 DEFAULT_EDGE_TYPES: tuple[EdgeType, ...] = ("direct", "reply")
-"""Directed evidence first; group co-posting is selected separately."""
+"""The API default when a request names no edge types. Group co-posting and explicit recipients
+are selected separately (a default that included them would make every non-email exhibit
+`partial`); the case view asks for recipients itself."""
+RecipientField = Literal["To", "Cc", "Bcc"]
+"""The message header an explicit recipient was read from."""
 EdgeDirection = Literal["outgoing", "incoming", "undirected"]
 """Relative to the focus account."""
 CountUnit = Literal["message", "reply_event", "shared_conversation"]
 _UNIT: dict[str, str] = {
     "direct": "message",
+    "recipient": "message",
     "reply": "reply_event",
     "co_post": "shared_conversation",
 }
@@ -74,6 +86,8 @@ SupportStatus = Literal["available", "unavailable"]
 UnavailableReason = Literal[
     "importer_has_no_reply_ids",
     "importer_has_no_conversation_kind",
+    "importer_has_no_recipient_field",
+    "recipients_not_stated",
     "conversation_kind_unknown",
     "not_a_direct_conversation",
     "not_a_group_conversation",
@@ -81,7 +95,8 @@ UnavailableReason = Literal[
 ]
 """Why an exhibit cannot produce an edge type: its importer never reads the field, the export
 did not state a recognised conversation kind, the stated kind is the other one, or the exhibit
-could not be read."""
+could not be read. `recipients_not_stated`: the importer reads recipient headers but no
+message of the exhibit has a readable recipient."""
 RecordRole = Literal[
     "sent", "received", "reply_child", "reply_parent", "focus_post", "neighbor_post"
 ]
@@ -194,6 +209,8 @@ class CommunicationEdge(_Frozen):
     """Co-posting only: each account's counted posts across the shared conversations."""
     n_parents_outside_scope: int = Field(default=0, ge=0)
     """Replies only: parents shown as context although the scope excludes them."""
+    header_fields: tuple[RecipientField, ...] = ()
+    """Recipient edges only: the header fields the recipient was read from (To, Cc, Bcc)."""
     first_utc: datetime | None
     last_utc: datetime | None
     """Bounds of the counted dated records (reply children, not parents). None when every
@@ -217,6 +234,8 @@ class CommunicationEdge(_Frozen):
             raise ValueError("post counts belong to co-posting edges")
         if self.n_parents_outside_scope and self.edge_type != "reply":
             raise ValueError("only replies have parents")
+        if self.header_fields and self.edge_type != "recipient":
+            raise ValueError("only recipient edges have header fields")
         if (self.first_utc is None) != (self.last_utc is None):
             raise ValueError("time bounds come in pairs")
         if (
@@ -282,6 +301,28 @@ class DirectCounts(_Frozen):
         return self
 
 
+class RecipientCounts(_Frozen):
+    """The focus account's own messages (under the scope) in an exhibit whose importer reads
+    recipient headers. Absent from the payload when the focus exhibit cannot state recipients."""
+
+    n_focus_messages: int = Field(ge=0)
+    n_with_recipients: int = Field(ge=0)
+    """Of those, messages with at least one readable recipient."""
+    n_unreadable_entries: int = Field(ge=0)
+    """Group addresses, malformed headers and addresses without a domain in those messages
+    (counted, never read as recipients)."""
+    n_duplicate_entries: int = Field(ge=0)
+    """Repeated addresses within one message (counted once)."""
+    n_self_addressed: int = Field(ge=0)
+    """Messages that list the sender's own address (no edge)."""
+
+    @model_validator(mode="after")
+    def _check(self) -> RecipientCounts:
+        if self.n_with_recipients > self.n_focus_messages:
+            raise ValueError("messages with recipients exceed the focus messages")
+        return self
+
+
 class FocusCounts(_Frozen):
     n_records: int = Field(ge=0)
     """The focus account's records admitted by the scope."""
@@ -316,6 +357,8 @@ class CommunicationsPayload(_Frozen):
     focus_counts: FocusCounts
     replies: ReplyCounts
     direct: DirectCounts
+    recipients: RecipientCounts | None = None
+    """None (unavailable, not zero) when the focus exhibit's importer reads no recipients."""
 
     @model_validator(mode="after")
     def _check(self) -> CommunicationsPayload:
@@ -352,6 +395,8 @@ class CommunicationRecord(_Frozen):
     outside_scope: bool = False
     """A reply parent shown as context although the scope (range or undated policy) excludes
     it."""
+    header_fields: tuple[RecipientField, ...] = ()
+    """Recipient edges: the header fields that list the recipient in this message."""
 
     @model_validator(mode="after")
     def _check(self) -> CommunicationRecord:

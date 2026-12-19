@@ -1,0 +1,9 @@
+event_id,device_time,door,badge,event,note
+DC-0001,2026-03-12 21:30:04,gate-c,B-0417,granted,shift start
+DC-0002,2026-03-12 21:38:11,gate-c,B-0000,alarm,door held open
+DC-0003,2026-03-12 21:41:50,gate-c,B-0233,granted,dispatch badge at lantern pier gate
+DC-0004,,gate-b,B-0233,granted,Skerrin berth dispatch badge scan
+DC-0005,clock-fault,gate-b,B-0102,granted,Skerrick side door
+DC-0006,2026-03-12 21:59:40,gate-c,B-0417,granted,relocked
+DC-0007,2026-03-12 22:02:09,gate-c,B-0233,denied,badge expired
+DC-0007,2026-03-12 22:02:41,gate-c,B-0233,granted,retry accepted

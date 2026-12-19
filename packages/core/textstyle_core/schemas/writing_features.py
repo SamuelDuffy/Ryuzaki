@@ -258,6 +258,89 @@ class WritingFeaturesPayload(_Frozen):
         return self
 
 
+SENSITIVITY_VERSION: Literal["reuse-sensitivity-v1"] = "reuse-sensitivity-v1"
+"""Versions the exclusion policy below, separately from the profile payload and the reuse engine."""
+SensitivityMode = Literal["exclude_verified_reuse"]
+ReuseExclusionClass = Literal["exact", "normalized", "near_copy", "template"]
+SENSITIVITY_STATEMENT = (
+    "Sensitivity view: the same descriptive profile recomputed without complete messages that "
+    "carry verified reused passages. It shows how much recurring text drives each rate. It is "
+    "not a correction and not a comparison reference."
+)
+
+
+class SensitivityPolicy(_Frozen):
+    """The declared exclusion policy. A message is excluded whole when it carries at least one
+    verified reused passage, whatever the passage's length or share of the message."""
+
+    mode: SensitivityMode = "exclude_verified_reuse"
+    version: Literal["reuse-sensitivity-v1"] = SENSITIVITY_VERSION
+    unit: Literal["complete_message"] = "complete_message"
+    classes: tuple[Literal["exact", "normalized", "near_copy"], ...] = (
+        "exact",
+        "normalized",
+        "near_copy",
+    )
+    templates: Literal["excluded"] = "excluded"
+    """Messages whose only reuse is a recurring template are excluded too (class `template`)."""
+    precedence: tuple[ReuseExclusionClass, ...] = ("exact", "normalized", "near_copy", "template")
+    """A message is counted once, under the first class in this order that applies to it."""
+    reuse_revision: str = Field(min_length=1, max_length=10)
+    near_copy_enabled: bool
+    reuse_partial: bool
+    """True when the reuse search was bounded, so some reused messages may not be excluded."""
+    reuse_partial_reasons: tuple[str, ...] = ()
+
+
+class SensitivityExclusion(_Frozen):
+    reuse_class: ReuseExclusionClass
+    count: int = Field(ge=0)
+
+
+class SensitivitySlice(_Frozen):
+    """Exclusion and denominators for one slice: the whole scope, or one account."""
+
+    account_ref: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    """None for the whole scope."""
+    n_baseline_eligible: int = Field(ge=0)
+    n_excluded: int = Field(ge=0)
+    n_retained: int = Field(ge=0)
+    exclusions: tuple[SensitivityExclusion, ...] = ()
+
+    @model_validator(mode="after")
+    def _check(self) -> SensitivitySlice:
+        if self.n_baseline_eligible != self.n_excluded + self.n_retained:
+            raise ValueError("retained plus excluded equals the baseline eligible messages")
+        if sum(e.count for e in self.exclusions) != self.n_excluded:
+            raise ValueError("exclusions by class add up to the excluded messages")
+        return self
+
+
+class WritingSensitivity(_Frozen):
+    """The sensitivity profile beside the baseline. `profile` has the baseline's shape (rows,
+    volume, stability) over the retained messages; its volume lists the exclusions as
+    `verified_reuse`."""
+
+    payload_version: Literal["writing-features-sensitivity-v1"] = "writing-features-sensitivity-v1"
+    scope_of_claim: Literal["descriptive_only"] = "descriptive_only"
+    statement: str = SENSITIVITY_STATEMENT
+    policy: SensitivityPolicy
+    config_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    slices: tuple[SensitivitySlice, ...]
+    """The whole scope first, then one slice per account (ordered by account ref)."""
+    profile: WritingFeaturesPayload
+
+    @model_validator(mode="after")
+    def _check(self) -> WritingSensitivity:
+        if self.statement != SENSITIVITY_STATEMENT:
+            raise ValueError("the sensitivity statement is fixed")
+        if not self.slices or self.slices[0].account_ref is not None:
+            raise ValueError("the first slice is the whole scope")
+        if self.slices[0].n_retained != self.profile.volume.n_eligible:
+            raise ValueError("the profile covers the retained messages")
+        return self
+
+
 class WritingFeaturesResult(AnalysisResult):
     """`AnalysisResult` with the writing-features payload typed (same JSON and `result_id`)."""
 

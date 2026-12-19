@@ -6,9 +6,14 @@
 // spans only; a pair's two messages are read side by side only on request, through the audited
 // message view, and the verified spans are marked. Earliest observation is not authorship,
 // transmission or direction.
-import { Fragment, useEffect, useState } from "react";
+//
+// "Find matches for this message" (`ra=E1.4`, from the Evidence tab or a pair) anchors the same
+// search on one message. The last answers are kept in this browser tab's memory only (refs and
+// spans, never text), so returning to the tab is instant; nothing text-derived is kept by the
+// server.
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
-import type { CaseReuseResponse, EvidenceMessageView, ReuseFirstObserved, ReuseOccurrence, ReusePair } from "@/lib/api/types";
+import type { CaseReuseResponse, EvidenceMessageView, MessageRef, ReuseFirstObserved, ReuseOccurrence, ReusePair } from "@/lib/api/types";
 import { fmtDateTime, zoneName } from "@/lib/caseScope";
 import { messageParam } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
@@ -31,6 +36,26 @@ const TEMPLATES: [string, string][] = [
   ["only", "Templates only"],
 ];
 
+/** The anchor key (`ra`) of a message: exhibit and row. */
+export const anchorParam = (r: MessageRef) => `${r.file_id}.${r.row_index}`;
+
+function parseAnchor(ra: string | undefined): { fileId: string; rowIndex: number } | null {
+  const [fileId, row] = (ra ?? "").split(".");
+  return fileId && row ? { fileId, rowIndex: Number(row) } : null;
+}
+
+/** The last answers, in this browser tab's memory only: refs, spans and counts, never text.
+ *  Keyed by case, scope and settings, and shown only for the snapshot the workspace pins. A
+ *  reload forgets them; "Run again" replaces one. */
+type Kept = { data: CaseReuseResponse; at: number };
+const kept = new Map<string, Kept>();
+const KEEP = 6;
+function keep(key: string, data: CaseReuseResponse) {
+  kept.delete(key);
+  kept.set(key, { data, at: Date.now() });
+  for (const old of kept.keys()) if (kept.size > KEEP) kept.delete(old);
+}
+
 function firstText(f: ReuseFirstObserved, tz: string): string {
   const rest = [f.n_assumed ? `${f.n_assumed} assumed` : "", f.n_undated ? `${f.n_undated} undated` : ""].filter(Boolean).join(", ");
   const base = f.state === "none" || !f.utc ? "no explicit time" : `${f.state === "tied" ? "tied at " : ""}${fmtDateTime(f.utc, tz)}`;
@@ -40,7 +65,19 @@ function firstText(f: ReuseFirstObserved, tz: string): string {
 function Side({ o, label }: { o: ReuseOccurrence; label: string }) {
   return (
     <>
-      <span className={v.ex}>{o.ref.file_id}</span> <span className={m.small}>row {o.ref.row_index}</span> <span className={m.who}>{label}</span>
+      {/* The reference and the account each stay whole (an address may break only before its
+          "@"); a narrow cell puts the account below. */}
+      <span className={m.nowrap}>
+        <span className={v.ex}>{o.ref.file_id}</span> <span className={m.small}>row {o.ref.row_index}</span>
+      </span>{" "}
+      <span className={m.who}>
+        {label.split(/(?=@)/).map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && <wbr />}
+            <span className={m.nowrap}>{part}</span>
+          </Fragment>
+        ))}
+      </span>
     </>
   );
 }
@@ -59,8 +96,16 @@ function Marked({ view, o }: { view: EvidenceMessageView; o: ReuseOccurrence }) 
   );
 }
 
-function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void }) {
+function PairDrawer({ pair, reveal, onClose }: { pair: ReusePair; reveal: boolean; onClose: () => void }) {
   const { caseData, loc, go, accounts } = useWorkspace();
+  const box = useRef<HTMLElement>(null);
+  // Opened from the pair table above: bring the pair into view (the table keeps the focus).
+  useEffect(() => {
+    const el = box.current;
+    if (!reveal || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight - 160) el.scrollIntoView({ block: "start" });
+  }, [reveal, pair.pair_id]);
   const tz = loc.scope.tz;
   const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
   const [views, setViews] = useState<{ status: "idle" | "loading" | "failed"; message?: string } | { status: "shown"; left: EvidenceMessageView; right: EvidenceMessageView }>({ status: "idle" });
@@ -80,7 +125,7 @@ function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void })
     ["Later in source order", pair.right, pair.n_tokens_right],
   ];
   return (
-    <section className={`${m.card} ${m.drawer}`} aria-labelledby="pair-h" data-testid="reuse-pair">
+    <section ref={box} className={`${m.card} ${m.drawer}`} aria-labelledby="pair-h" data-testid="reuse-pair">
       <ModuleHead id="pair-h" title="Pair" meta={`${CLASS[pair.match_class]} · ${EXTENT[pair.extent]}`}>
         <button type="button" className={m.link} onClick={onClose}>
           Close
@@ -103,9 +148,14 @@ function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void })
               {o.timestamp.status === "assumed" ? " · time assumed" : ""} · tokens {o.span.token_start}–{o.span.token_end} ({n})
             </p>
             {views.status === "shown" && <Marked view={i === 0 ? views.left : views.right} o={o} />}
-            <button type="button" className={m.link} onClick={() => go({ tab: "evidence", merge: messageParam(o.ref) }, true)}>
-              Open in Evidence
-            </button>
+            <span className={m.sideLinks}>
+              <button type="button" className={m.link} onClick={() => go({ tab: "evidence", merge: messageParam(o.ref) }, true)}>
+                Open in Evidence
+              </button>
+              <button type="button" className={m.link} onClick={() => go({ merge: { rr: "1", ra: anchorParam(o.ref), rp: undefined } }, true)}>
+                Find matches for this message
+              </button>
+            </span>
           </div>
         ))}
       </div>
@@ -134,16 +184,32 @@ export function ReusePanel() {
   const scope = loc.scope;
   const tz = scope.tz;
   const run = !!loc.params.rr;
+  const [reveal, setReveal] = useState(false);
   const classes = (loc.params.rc ?? CLASSES.join(",")).split(",");
   const templates = loc.params.rt ?? "include";
+  const anchor = parseAnchor(loc.params.ra);
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
-  const key = run && !badDates ? JSON.stringify([caseData.case_id, scopeSansCoverage(scope), classes, templates]) : null;
+  const key = run && !badDates ? JSON.stringify([caseData.case_id, scopeSansCoverage(scope), classes, templates, loc.params.ra ?? null]) : null;
+  // A kept answer for this key and the pinned snapshot is shown at once; the search runs only
+  // when there is none, or on "Run again".
+  const hit = key ? kept.get(key) : undefined;
+  const memo = hit && hit.data.snapshot.snapshot_id === w.pin.current ? hit : undefined;
+  const [again, setAgain] = useState<{ key: string; n: number } | null>(null);
+  useEffect(() => setAgain((a) => (a && a.key === key ? a : null)), [key]);
+  const live = key !== null && (!memo || again?.key === key);
   const [state, retry] = useLoad<CaseReuseResponse>(
-    key,
-    () => api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates }),
+    live ? `${key}#${again?.key === key ? again.n : 0}` : null,
+    () =>
+      api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates, anchor: anchor ?? undefined }).then((d) => {
+        if (key) keep(key, d);
+        return d;
+      }),
     "The reuse search could not be run.",
   );
-  const data = shown(state);
+  const failed = state.kind !== "idle" && state.kind !== "loading" && state.kind !== "ready";
+  const data = failed ? null : (shown(state) ?? memo?.data ?? null);
+  const computedAt = data && hit?.data === data ? hit.at : null;
+  const runAgain = () => key && setAgain((a) => ({ key, n: (a?.key === key ? a.n : 0) + 1 }));
   const p = data?.result.payload;
   const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
   const selected = p?.pairs.find((x) => x.pair_id === loc.params.rp) ?? null;
@@ -185,6 +251,21 @@ export function ReusePanel() {
           Passages shared between messages in the scope, each verified by alignment. The search is bounded, so a missing pair is not proof of
           no reuse. Messages under the token floor are not searched.
         </p>
+        {anchor && (
+          <div className={m.anchorRow} data-testid="reuse-anchor">
+            <span>
+              Matches for one message: <span className={v.ex}>{anchor.fileId}</span> row {anchor.rowIndex}
+            </span>
+            {p?.filters.anchor && (
+              <button type="button" className={m.link} onClick={() => p.filters.anchor && go({ tab: "evidence", merge: messageParam(p.filters.anchor) }, true)}>
+                Open in Evidence
+              </button>
+            )}
+            <button type="button" className={m.link} onClick={() => go({ merge: { ra: undefined, rp: undefined } }, true)}>
+              Search the whole scope
+            </button>
+          </div>
+        )}
         {!run && (
           <div className={m.inline}>
             <button type="button" className={e.action} onClick={() => go({ merge: { rr: "1" } })}>
@@ -196,6 +277,15 @@ export function ReusePanel() {
         <LoadNote state={state} what="reuse search" onRetry={retry} slow="a large scope can take 10 s or more" />
         {data && p && (
           <>
+            <p className={m.computed} data-testid="reuse-computed">
+              <span>
+                {computedAt ? `Computed ${fmtDateTime(computedAt, tz)} ${zoneName(tz)}` : "Computed"} for this snapshot. Kept in this browser
+                tab’s memory only (references, no text), not stored.
+              </span>
+              <button type="button" className={m.link} onClick={runAgain} disabled={state.kind === "loading"}>
+                Run again
+              </button>
+            </p>
             <PartialNote sources={data.sources} />
             {(p.work.partial_recall || p.truncated || p.work.seed_budget_exhausted) && (
               <p className={e.partial} data-state="partial-recall" role="note">
@@ -232,7 +322,13 @@ export function ReusePanel() {
                 <span>Groups</span>
               </li>
             </ol>
-            {data.result.status === "insufficient" && <p className={m.muted}>Fewer than two messages are long enough to search.</p>}
+            {data.result.status === "insufficient" && (
+              <p className={m.muted} data-state="insufficient">
+                {data.result.reasons.includes("anchor_below_index_floor")
+                  ? `This message is under ${p.config.min_index_tokens} tokens, so it is not searched. Nothing can be said about its reuse.`
+                  : "Fewer than two messages are long enough to search."}
+              </p>
+            )}
             {p.pairs.length ? (
               <div className={`${m.evScroll} ${m.recScroll}`}>
                 <table className={m.evTable} aria-label="Reuse pairs">
@@ -256,28 +352,32 @@ export function ReusePanel() {
                   <tbody>
                     {p.pairs.map((x) => (
                       <tr key={x.pair_id} aria-selected={x.pair_id === selected?.pair_id} className={x.pair_id === selected?.pair_id ? m.rowSel : undefined} data-pair={x.match_class}>
-                        <td className={m.nowrap}>
+                        <td className={m.classCell}>
                           {CLASS[x.match_class]} <span className={m.small}>{EXTENT[x.extent]}</span>
                           {x.template && <span className={m.tag}>template</span>}
                         </td>
-                        <td>
+                        <td className={m.wrap}>
                           <Side o={x.left} label={label(x.left.account_ref)} />
                         </td>
-                        <td>
+                        <td className={m.wrap}>
                           <Side o={x.right} label={label(x.right.account_ref)} />
                         </td>
                         <td className={m.num}>
                           {x.n_tokens_left === x.n_tokens_right ? x.n_tokens_left : `${x.n_tokens_left} / ${x.n_tokens_right}`}
                         </td>
                         <td className={m.num}>{x.n_token_edits}</td>
-                        <td className={m.small}>{firstText(x.first_observed, tz)}</td>
+                        <td className={`${m.small} ${m.wrap}`}>{firstText(x.first_observed, tz)}</td>
                         <td className={m.right}>
                           <button
                             type="button"
                             className={m.link}
                             aria-pressed={x.pair_id === selected?.pair_id}
+                            data-pair-button={x.pair_id}
                             aria-label={`Compare ${x.left.ref.file_id} row ${x.left.ref.row_index} with ${x.right.ref.file_id} row ${x.right.ref.row_index}`}
-                            onClick={() => go({ merge: { rp: x.pair_id === selected?.pair_id ? undefined : x.pair_id } })}
+                            onClick={() => {
+                              setReveal(x.pair_id !== selected?.pair_id);
+                              go({ merge: { rp: x.pair_id === selected?.pair_id ? undefined : x.pair_id } });
+                            }}
                           >
                             Compare
                           </button>
@@ -289,7 +389,9 @@ export function ReusePanel() {
               </div>
             ) : (
               <p className={e.state} data-state="empty">
-                No reuse of the chosen classes found in this scope.
+                {anchor && data.result.status === "insufficient"
+                  ? "No search was made for this message."
+                  : `No reuse of the chosen classes found ${anchor ? "for this message " : ""}in this scope.`}
               </p>
             )}
             {p.groups.length > 0 && (
@@ -377,7 +479,18 @@ export function ReusePanel() {
           </>
         )}
       </section>
-      {selected && <PairDrawer pair={selected} onClose={() => go({ merge: { rp: undefined } })} />}
+      {selected && (
+        <PairDrawer
+          pair={selected}
+          reveal={reveal}
+          onClose={() => {
+            // Focus goes back to the pair's Compare button, not to the page.
+            const id = selected.pair_id;
+            go({ merge: { rp: undefined } });
+            requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-pair-button="${id}"]`)?.focus());
+          }}
+        />
+      )}
     </>
   );
 }

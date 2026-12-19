@@ -1,0 +1,23 @@
+{
+  "archive_rows": 391294,
+  "eligible_posts": 327230,
+  "eligible_threads": 122203,
+  "accommodation": {
+    "all": {
+      "n_disjoint_quartets": 530,
+      "mean_contrast": 0.0017545648236275409,
+      "two_sided_sign_flip": 0.492
+    },
+    "without_length": {
+      "n_disjoint_quartets": 530,
+      "mean_contrast": 0.001060970914695171,
+      "two_sided_sign_flip": 0.562
+    },
+    "punctuation": {
+      "n_disjoint_quartets": 530,
+      "mean_contrast": 0.0,
+      "two_sided_sign_flip": 1.0
+    }
+  },
+  "fragility": {}
+}
