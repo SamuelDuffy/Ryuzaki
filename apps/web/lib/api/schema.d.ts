@@ -1185,6 +1185,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/hypotheses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's competing hypothesis matrices (examiner assertions, never computed) */
+        get: operations["list_hypotheses_v1_cases__case_id__hypotheses_get"];
+        put?: never;
+        /** Create a hypothesis matrix (recorded as counts and a hash, never its text) */
+        post: operations["create_hypotheses_v1_cases__case_id__hypotheses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a hypothesis matrix's entries (refused if saved elsewhere since) */
+        put: operations["update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put"];
+        post?: never;
+        /** Delete a hypothesis matrix (refused if saved elsewhere since) */
+        delete: operations["delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exports": {
         parameters: {
             query?: never;
@@ -2907,7 +2943,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "exhibit_package_created";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3025,6 +3061,20 @@ export interface components {
             n_conflict?: number | null;
             /** Note Id */
             note_id?: string | null;
+            /** Matrix Id */
+            matrix_id?: string | null;
+            /** Matrix Revision */
+            matrix_revision?: number | null;
+            /** N Hypotheses */
+            n_hypotheses?: number | null;
+            /** N Observations */
+            n_observations?: number | null;
+            /** N Tests */
+            n_tests?: number | null;
+            /** N Uncertainties */
+            n_uncertainties?: number | null;
+            /** N Sources */
+            n_sources?: number | null;
             /** N Originals */
             n_originals?: number | null;
             /** N Previews */
@@ -3083,7 +3133,7 @@ export interface components {
             /** Snapshot Id */
             snapshot_id?: string | null;
             /** Items */
-            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"])[];
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"])[];
         };
         /**
          * CaseExportResponse
@@ -5567,6 +5617,16 @@ export interface components {
             basis: "exif_device_clock";
         };
         /**
+         * ExpectedOutcome
+         * @description What a hypothesis predicts a test will show (examiner text).
+         */
+        ExpectedOutcome: {
+            /** Hypothesis Id */
+            hypothesis_id: string;
+            /** Outcome */
+            outcome: string;
+        };
+        /**
          * ExportAuditRef
          * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
          */
@@ -5595,6 +5655,21 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /**
+         * ExportHypothesesIn
+         * @description One hypothesis matrix of the case (ER04), at the revision the examiner saw.
+         */
+        ExportHypothesesIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "hypotheses";
+            /** Matrix Id */
+            matrix_id: string;
+            /** Revision */
+            revision?: number | null;
+        };
         /** ExportItem */
         ExportItem: {
             /** Index */
@@ -5603,7 +5678,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "coverage" | "timeline" | "message";
+            kind: "coverage" | "timeline" | "message" | "hypotheses";
             /** Selection */
             selection: {
                 [key: string]: unknown;
@@ -5614,12 +5689,12 @@ export interface components {
              */
             status: "available" | "unavailable";
             /** Reason */
-            reason?: ("snapshot_changed" | "result_changed" | "source_deleted" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable" | "revision_incompatible" | "ref_not_found" | "ref_other_case") | null;
+            reason?: ("snapshot_changed" | "result_changed" | "source_deleted" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable" | "revision_incompatible" | "ref_not_found" | "ref_other_case" | "hypotheses_deleted" | "hypotheses_changed") | null;
             /**
              * Observation Class
              * @enum {string}
              */
-            observation_class: "observed_fact" | "derived_measurement";
+            observation_class: "observed_fact" | "derived_measurement" | "examiner_assertion";
             result?: components["schemas"]["AnalysisResult"] | null;
             /** Sources */
             sources?: components["schemas"]["EvidenceSourceStatus"][] | null;
@@ -5629,6 +5704,13 @@ export interface components {
             } | null;
             /** Views */
             views?: components["schemas"]["ExportAuditRef"][];
+            hypotheses?: components["schemas"]["HypothesisMatrix"] | null;
+            /** Hypothesis Revision */
+            hypothesis_revision?: number | null;
+            /** Hypothesis Sources */
+            hypothesis_sources?: components["schemas"]["HypothesisSourceStatus"][] | null;
+            /** Saved */
+            saved?: components["schemas"]["ExportAuditRef"][];
         };
         /** ExportMessageIn */
         ExportMessageIn: {
@@ -6301,6 +6383,132 @@ export interface components {
             n_authors: number;
             /** N Unscored */
             n_unscored: number;
+        };
+        /** Hypothesis */
+        Hypothesis: {
+            /** Hypothesis Id */
+            hypothesis_id: string;
+            /** Statement */
+            statement: string;
+        };
+        /** HypothesisExpectation */
+        HypothesisExpectation: {
+            /** Hypothesis Id */
+            hypothesis_id: string;
+            /**
+             * Expectation
+             * @enum {string}
+             */
+            expectation: "expected" | "not_expected" | "indifferent";
+        };
+        /** HypothesisMatricesResponse */
+        HypothesisMatricesResponse: {
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Matrices */
+            matrices: components["schemas"]["HypothesisMatrixOut"][];
+        };
+        /** HypothesisMatrix */
+        HypothesisMatrix: {
+            /**
+             * Schema Version
+             * @default hypothesis-matrix-v1
+             * @constant
+             */
+            schema_version: "hypothesis-matrix-v1";
+            /** Case Id */
+            case_id: string;
+            /** Matrix Id */
+            matrix_id: string;
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Question */
+            question: string;
+            /**
+             * Hypotheses
+             * @default []
+             */
+            hypotheses: components["schemas"]["Hypothesis"][];
+            /**
+             * Observations
+             * @default []
+             */
+            observations: components["schemas"]["Observation"][];
+            /**
+             * Tests
+             * @default []
+             */
+            tests: components["schemas"]["MissingTest"][];
+            /**
+             * Uncertainties
+             * @default []
+             */
+            uncertainties: components["schemas"]["Uncertainty"][];
+        };
+        /**
+         * HypothesisMatrixIn
+         * @description The examiner's entries; the server adds the case and matrix ids and validates the
+         *     whole matrix (`HypothesisMatrix`) before it is kept.
+         */
+        HypothesisMatrixIn: {
+            /** Question */
+            question: string;
+            /** Hypotheses */
+            hypotheses?: components["schemas"]["Hypothesis"][];
+            /** Observations */
+            observations?: components["schemas"]["Observation"][];
+            /** Tests */
+            tests?: components["schemas"]["MissingTest"][];
+            /** Uncertainties */
+            uncertainties?: components["schemas"]["Uncertainty"][];
+        };
+        /** HypothesisMatrixOut */
+        HypothesisMatrixOut: {
+            matrix: components["schemas"]["HypothesisMatrix"];
+            /** Revision */
+            revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Sources */
+            sources: components["schemas"]["HypothesisSourceStatus"][];
+        };
+        /** HypothesisMatrixUpdate */
+        HypothesisMatrixUpdate: {
+            /** Base Revision */
+            base_revision: number;
+            matrix: components["schemas"]["HypothesisMatrixIn"];
+        };
+        /**
+         * HypothesisSourceStatus
+         * @description Whether one source reference of a hypothesis matrix still resolves in the case (RP01
+         *     `resolve_ref`; ER04).
+         */
+        HypothesisSourceStatus: {
+            /** Artifact Id */
+            artifact_id: string;
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
         };
         /** ImageDimensions */
         ImageDimensions: {
@@ -7182,6 +7390,37 @@ export interface components {
             passages: components["schemas"]["Passage"][];
         };
         /**
+         * MissingTest
+         * @description A test or check not yet done (or done, or not possible), the hypotheses it bears on and
+         *     what each of them predicts it will show.
+         */
+        MissingTest: {
+            /** Test Id */
+            test_id: string;
+            /** Statement */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done" | "not_possible";
+            /**
+             * Hypothesis Ids
+             * @default []
+             */
+            hypothesis_ids: string[];
+            /**
+             * Expected Outcomes
+             * @default []
+             */
+            expected_outcomes: components["schemas"]["ExpectedOutcome"][];
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["ArtifactRef"][];
+        };
+        /**
          * MixedStatusCounts
          * @description Every record in the scope (one evidence type, or all), by time status, once.
          */
@@ -7386,6 +7625,33 @@ export interface components {
             reasons: ("too_few_validation_authors" | "error_rate_above_ceiling" | "support_threshold_above_lr_bound")[];
             same_author: components["schemas"]["DecisionRates"] | null;
             different_author: components["schemas"]["DecisionRates"] | null;
+        };
+        /** Observation */
+        Observation: {
+            /** Observation Id */
+            observation_id: string;
+            /** Statement */
+            statement: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "observed" | "predicted";
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "shared" | "discriminating" | "unassigned";
+            /**
+             * Expectations
+             * @default []
+             */
+            expectations: components["schemas"]["HypothesisExpectation"][];
+            /**
+             * Sources
+             * @default []
+             */
+            sources: components["schemas"]["ArtifactRef"][];
         };
         /**
          * OutcomeRates
@@ -10701,6 +10967,18 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["TurnLatencyPayload"];
+        };
+        /** Uncertainty */
+        Uncertainty: {
+            /** Uncertainty Id */
+            uncertainty_id: string;
+            /** Statement */
+            statement: string;
+            /**
+             * Applies To
+             * @default []
+             */
+            applies_to: string[];
         };
         /**
          * UnsupportedField
@@ -15496,6 +15774,248 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_hypotheses_v1_cases__case_id__hypotheses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatricesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_hypotheses_v1_cases__case_id__hypotheses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HypothesisMatrixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatrixOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HypothesisMatrixUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatrixOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete: {
+        parameters: {
+            query: {
+                base_revision: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

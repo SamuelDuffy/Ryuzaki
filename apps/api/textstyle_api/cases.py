@@ -120,6 +120,9 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # ER04: the examiner's hypothesis matrices (ids, counts and a hash only).
+        "hypotheses_saved",
+        "hypotheses_deleted",
         "exhibit_package_created",  # RP09
     }
 )
