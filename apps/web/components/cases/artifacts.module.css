@@ -1,0 +1,29 @@
+/* RP03 artifact table and native detail: the Evidence look (workspace tokens, 1px rules, no
+   accent stripes). Non-message rows match message rows' hover, focus and selection. */
+.row { cursor: pointer; }
+.row:hover td { background: var(--off); }
+.row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.kind { color: var(--muted); }
+
+.fields { margin: 0; }
+.fields summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.fieldTable { margin-top: 8px; width: 100%; max-width: 34rem; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.fieldTable th, .fieldTable td { padding: 4px 10px; border-bottom: 1px solid var(--rule-soft); text-align: right; }
+.fieldTable th:first-child, .fieldTable td:first-child { text-align: left; }
+.fieldTable thead th { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.figure { position: relative; margin: 0; line-height: 0; border: 1px solid var(--rule-soft); border-radius: 8px; overflow: hidden; background: var(--off); }
+.figure img { display: block; width: 100%; height: auto; }
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.overlay polygon { fill: rgb(37 99 235 / 0.14); stroke: var(--blue); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+.cells { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cells th, .cells td { padding: 4px 8px; border-bottom: 1px solid var(--rule-soft); text-align: left; vertical-align: top; }
+.cells th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+.cells td { overflow-wrap: anywhere; }
+
+.pivots { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--rule-soft); }
+.pivot { border: 0; background: none; padding: 0; color: var(--blue); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+.pivot.pivot { font-size: 13.5px; }
+.outside { margin: 0; font-size: 13.5px; color: var(--muted); }
+.mono { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; overflow-wrap: anywhere; }

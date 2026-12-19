@@ -1,21 +1,28 @@
 "use client";
 
-// The case's evidence, read from GET /v1/cases/{id}/evidence/events: metadata only (exhibit,
-// account label, time and its basis, replies), dated messages in time order and undated ones
-// apart. A message's text is fetched only when the examiner opens it, through the audited
-// message-view route; it lives in this component's state and is dropped on the next selection.
-// The selection is the workspace's shared scope (exhibits, accounts, days in the display zone)
-// plus one message ref, kept in the URL hash by the Case View: never a label or any text.
+// The case's evidence as one artifact table (RP03), read from GET /v1/cases/{id}/artifacts:
+// metadata only. Messages (exhibit, account label, time and its basis, replies) are exactly the
+// /evidence/events rows; a mixed case adds device-log records, images and unsupported files.
+// Dated rows are in time order; rows with no UTC time (undated messages, device-local record
+// times, images, unsupported files) sit apart. Content is fetched only when the examiner asks,
+// through the audited routes (message view, record view, image content), and is dropped on the
+// next selection. The selection is the workspace's shared scope (exhibits, accounts, days in the
+// display zone, evidence types) plus one message ref (`m`) or one artifact (`x`), kept in the URL
+// hash by the Case View: never a label, value or any text.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
-import type { EvidenceEvent, EvidenceEventsPage } from "@/lib/api/types";
-import { fmtDay, fmtTime, scopeBounds, zoneName } from "@/lib/caseScope";
-import { parseRef, refKey, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
+import { artifactParam, artifactsApi, type ArtifactFacets, type ArtifactRow, type ArtifactsPage, type FieldName } from "@/lib/api/artifacts";
+import type { EvidenceEventsPage } from "@/lib/api/types";
+import { fmtDay, fmtTime, scopeBounds, zoneName, type ArtifactKindParam, type CaseTab } from "@/lib/caseScope";
+import { messageParam, parseRef, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
 import s from "@/components/workspace/workspace.module.css";
+import a from "./artifacts.module.css";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
-import { EvidenceDetail, type Opened } from "./EvidenceDetail";
+import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
+import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
+import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useWorkspace } from "./workspace";
@@ -30,16 +37,38 @@ const SOURCE_PROBLEM: Record<string, string> = {
 };
 
 const NO_TIME: Record<string, string> = { unreadable: "time unreadable", absent: "no time" };
+const KIND_SHORT: Record<string, string> = {
+  message: "Message",
+  record: "Record",
+  image: "Image",
+  document: "Document",
+  video: "Video",
+  audio: "Audio",
+  unsupported: "File",
+};
+/** The kind an `x` locator key names (`w`, a whole file, is left to the listing). */
+const WANTED_KIND: Record<string, ArtifactKindParam> = { m: "message", r: "record", i: "image", p: "document", v: "video", a: "audio" };
+const FIELD_NAME: Record<FieldName, string> = {
+  time: "Time",
+  account: "Account",
+  conversation: "Conversation",
+  native_id: "Native id",
+  reply: "Reply",
+  text: "Text",
+  dimensions: "Pixel size",
+  location: "Location",
+  pages: "Pages",
+  streams: "Streams",
+};
 
+type Part = { rows: ArtifactRow[]; n: number; next: string | null };
 type Loaded = {
-  snapshot: EvidenceEventsPage["snapshot"];
-  sources: EvidenceEventsPage["sources"];
-  dated: EvidenceEvent[];
-  nDated: number;
-  next: string | null;
-  undated: EvidenceEvent[];
-  nUndated: number;
-  coverage: EvidenceEventsPage["coverage"];
+  snapshot: ArtifactsPage["snapshot"];
+  sources: ArtifactsPage["sources"];
+  dated: Part;
+  undated: Part;
+  facets: ArtifactFacets;
+  coverage: ArtifactsPage["message_coverage"];
 };
 type State =
   | { kind: "loading" }
@@ -50,10 +79,27 @@ type State =
   | { kind: "error"; message: string };
 
 const count = (d: EvidenceEventsPage["coverage"], name: string) => d.coverage.find((c) => c.name === name)?.count ?? 0;
-const split = (k: string) => (k ? k.split(",") : []);
 const keyOf = (r: SelectedRef) => `${r.fileId}.${r.parseRevision}.${r.rowIndex}`;
 
-/** An events-route failure as a panel state. */
+/** The facets of the dated and the undated halves of one scope, as one (they never overlap). */
+function mergeFacets(x: ArtifactFacets, y: ArtifactFacets): ArtifactFacets {
+  const sum = <K extends string>(p: Record<K, number>, q: Record<K, number>) =>
+    Object.fromEntries(Object.keys(p).map((k) => [k, p[k as K] + q[k as K]])) as Record<K, number>;
+  const byKind = new Map<string, number>();
+  for (const k of [...x.kinds, ...y.kinds]) byKind.set(k.kind, (byKind.get(k.kind) ?? 0) + k.n_rows);
+  return {
+    n_exhibits: new Set([...x.exhibits, ...y.exhibits].map((r) => r.file_id)).size,
+    n_rows: x.n_rows + y.n_rows,
+    kinds: [...byKind].map(([kind, n_rows]) => ({ kind: kind as ArtifactRow["kind"], n_rows })),
+    exhibits: [...x.exhibits, ...y.exhibits],
+    time: [...x.time, ...y.time],
+    provided: sum(x.provided, y.provided),
+    missing: sum(x.missing, y.missing),
+    unsupported: sum(x.unsupported, y.unsupported),
+  };
+}
+
+/** An artifacts-route failure as a panel state. */
 function failure(err: unknown): State {
   if (err instanceof ApiError) {
     if (err.code === "snapshot_changed") return { kind: "stale" };
@@ -72,9 +118,10 @@ function viewFailure(err: unknown): string {
   return errorText(err, "The message could not be opened.");
 }
 
-/** What can be exported from the panel: the coverage result shown in the tiles (its exact scope
- *  and id, so a changed case reads unavailable rather than recomputed) and the selected message. */
-function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: EvidenceEvent | null): ExportChoice[] {
+/** What can be exported from the panel: the message coverage result shown in the tiles (its exact
+ *  scope and id, so a changed case reads unavailable rather than recomputed) and the selected
+ *  message. */
+function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: ArtifactRow | null): ExportChoice[] {
   const sc = coverage.scope;
   const out: ExportChoice[] = [
     {
@@ -88,80 +135,88 @@ function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: Evide
       },
     },
   ];
-  if (selected)
+  const ref = selected?.event?.ref;
+  if (ref)
     out.push({
-      key: `message:${refKey(selected.ref)}`,
-      label: `Selected message, ${selected.ref.file_id} row ${selected.ref.row_index}`,
-      item: { kind: "message", ref: selected.ref },
+      key: `message:${ref.file_id}.${ref.parse_revision}.${ref.row_index}`,
+      label: `Selected message, ${ref.file_id} row ${ref.row_index}`,
+      item: { kind: "message", ref },
     });
   return out;
 }
 
-function EventRow({
-  ev,
-  tz,
-  selected,
-  tabbable,
-  rowRef,
-  onPick,
-  onKey,
-}: {
-  ev: EvidenceEvent;
-  tz: string;
-  selected: boolean;
-  tabbable: boolean;
-  rowRef: (el: HTMLTableRowElement | null) => void;
-  onPick: () => void;
-  onKey: (k: KeyboardEvent<HTMLTableRowElement>) => void;
-}) {
-  const flags = [
-    ev.timestamp.status === "assumed" ? "time assumed" : null,
-    ev.timestamp.status === "unknown" ? NO_TIME[ev.timestamp.reason ?? ""] ?? "no time" : null,
-    ev.reply ? REPLY[ev.reply.status] : null,
-    ev.text.eligible ? null : `not scored: ${EXCLUDED[ev.text.exclusion_reason ?? ""] ?? ev.text.exclusion_reason ?? "excluded"}`,
-  ].filter((x): x is string => !!x);
-  return (
-    <tr
-      ref={rowRef}
-      aria-selected={selected}
-      tabIndex={tabbable ? 0 : -1}
-      onClick={onPick}
-      onKeyDown={onKey}
-      data-ref={`${ev.ref.file_id}:${ev.ref.row_index}`}
-    >
-      <td className={mo.cTime}>{ev.timestamp.utc ? fmtTime(ev.timestamp.utc, tz) : "–"}</td>
-      <td>
-        <span className={v.ex}>{ev.ref.file_id}</span> <span className={mo.small}>{ev.ref.row_index}</span>
-      </td>
-      <td className={mo.cWho}>{ev.account_label}</td>
-      <td className={mo.cConv} title={ev.native_conversation_id ?? undefined}>
-        {ev.native_conversation_id ?? "–"}
-      </td>
-      <td className={mo.cNotes}>
+/** The notes of a row: message flags as before; what a record, image or file has or lacks. */
+function rowFlags(r: ArtifactRow): string[] {
+  const ev = r.event;
+  if (ev)
+    return [
+      ev.timestamp.status === "assumed" ? "time assumed" : null,
+      ev.timestamp.status === "unknown" ? (NO_TIME[ev.timestamp.reason ?? ""] ?? "no time") : null,
+      ev.reply ? REPLY[ev.reply.status] : null,
+      ev.text.eligible ? null : `not scored: ${EXCLUDED[ev.text.exclusion_reason ?? ""] ?? ev.text.exclusion_reason ?? "excluded"}`,
+    ].filter((x): x is string => !!x);
+  if (r.kind === "record")
+    return [
+      r.native_id ? `id ${r.native_id}` : "no id",
+      r.native_id_status === "duplicate" ? "id repeated" : null,
+      r.time_status === "native_only" ? "device time only" : (NO_TIME[r.time_status] ?? null),
+    ].filter((x): x is string => !!x);
+  if (r.dimensions) return [`${r.dimensions.width} × ${r.dimensions.height} px`, "time not read"];
+  return ["not read"];
+}
+
+function itemText(r: ArtifactRow): string {
+  const l = r.ref.locator;
+  if (l.kind === "message") return String(l.row_index);
+  if (l.kind === "record") return `record ${l.record_index}`;
+  if (l.kind === "image") return "image";
+  return "file";
+}
+
+function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[] {
+  const cols: ArtifactColumn[] = [
+    {
+      key: "time",
+      head: undated ? "Time" : `Time (${zoneName(tz)})`,
+      cell: (r) => (r.timestamp?.utc ? fmtTime(r.timestamp.utc, tz) : "–"),
+      className: mo.cTime,
+    },
+    {
+      key: "exhibit",
+      head: mixed ? "Exhibit · item" : "Exhibit · row",
+      cell: (r) => (
+        <>
+          <span className={v.ex}>{r.ref.file_id}</span> <span className={mo.small}>{itemText(r)}</span>
+        </>
+      ),
+    },
+  ];
+  if (mixed) cols.push({ key: "type", head: "Type", cell: (r) => KIND_SHORT[r.kind] ?? r.kind, className: a.kind });
+  cols.push(
+    { key: "account", head: "Account", cell: (r) => r.account_label ?? "–", className: mo.cWho },
+    {
+      key: "conversation",
+      head: "Conversation",
+      cell: (r) => r.event?.native_conversation_id ?? "–",
+      className: mo.cConv,
+      title: (r) => r.event?.native_conversation_id ?? undefined,
+    },
+    {
+      key: "notes",
+      head: "Notes",
+      className: mo.cNotes,
+      cell: (r) => (
         <span className={e.flags}>
-          {flags.map((f) => (
+          {rowFlags(r).map((f) => (
             <span key={f} className={e.flag}>
               {f}
             </span>
           ))}
         </span>
-      </td>
-    </tr>
+      ),
+    },
   );
-}
-
-function EvHead({ tz, undated = false }: { tz: string; undated?: boolean }) {
-  return (
-    <thead>
-      <tr>
-        <th scope="col">{undated ? "Time" : `Time (${zoneName(tz)})`}</th>
-        <th scope="col">Exhibit · row</th>
-        <th scope="col">Account</th>
-        <th scope="col">Conversation</th>
-        <th scope="col">Notes</th>
-      </tr>
-    </thead>
-  );
+  return cols;
 }
 
 /** Loads the dated and undated pages of a selection, pinned to the snapshot first read. */
@@ -176,21 +231,26 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
   const fileKey = sel.fileIds.join(",");
   const accountKey = sel.accountRefs.join(",");
+  const kindKey = sel.kinds.join(",");
+  const query = useCallback(
+    (part: "dated" | "undated", cursor?: string) => ({
+      fileIds: selRef.current.fileIds,
+      accountRefs: selRef.current.accountRefs,
+      kinds: selRef.current.kinds,
+      ...scopeBounds(selRef.current),
+      undated: part === "dated" ? ("exclude" as const) : ("only" as const),
+      limit: PAGE,
+      cursor,
+      snapshotId: snapshot.current ?? undefined,
+    }),
+    [],
+  );
 
   useEffect(() => {
     if (badDates) return;
     const run = { live: true };
-    setState((s) => (s.kind === "ready" ? s : { kind: "loading" }));
-    const base = {
-      fileIds: split(fileKey),
-      accountRefs: split(accountKey),
-      snapshotId: snapshot.current ?? undefined,
-      limit: PAGE,
-    };
-    Promise.all([
-      api.evidenceEvents(caseId, { ...base, ...scopeBounds(sel), undated: "exclude" }),
-      api.evidenceEvents(caseId, { ...base, undated: "only" }),
-    ])
+    setState((st) => (st.kind === "ready" ? st : { kind: "loading" }));
+    Promise.all([artifactsApi.page(caseId, query("dated")), artifactsApi.page(caseId, query("undated"))])
       .then(([dated, undated]) => {
         if (!run.live) return;
         if (dated.snapshot.snapshot_id !== undated.snapshot.snapshot_id) return setState({ kind: "stale" });
@@ -200,12 +260,10 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
           data: {
             snapshot: dated.snapshot,
             sources: dated.sources,
-            dated: dated.events,
-            nDated: dated.n_events_in_scope,
-            next: dated.next_cursor ?? null,
-            undated: undated.events,
-            nUndated: undated.n_events_in_scope,
-            coverage: dated.coverage,
+            dated: { rows: dated.rows, n: dated.n_in_scope, next: dated.next_cursor ?? null },
+            undated: { rows: undated.rows, n: undated.n_in_scope, next: undated.next_cursor ?? null },
+            facets: mergeFacets(dated.facets, undated.facets),
+            coverage: dated.message_coverage,
           },
         });
       })
@@ -227,7 +285,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     };
     // The selection's values, not its identity, decide a new read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseId, fileKey, accountKey, sel.from, sel.to, sel.tz, reload, badDates]);
+  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates]);
 
   // A case change elsewhere in the workspace (a new exhibit, "Read the current exhibits").
   const firstEpoch = useRef(epoch);
@@ -239,20 +297,17 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     setReload((n) => n + 1);
   }, [epoch]);
 
-  const more = async () => {
-    if (state.kind !== "ready" || !state.data.next) return;
-    const data = state.data;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  /** The next page of the dated (or the undated) rows. */
+  const more = async (part: "dated" | "undated" = "dated") => {
+    const st = stateRef.current;
+    if (st.kind !== "ready" || !st.data[part].next) return;
+    const data = st.data;
     try {
-      const p = await api.evidenceEvents(caseId, {
-        fileIds: sel.fileIds,
-        accountRefs: sel.accountRefs,
-        ...scopeBounds(sel),
-        undated: "exclude",
-        limit: PAGE,
-        cursor: data.next ?? undefined,
-        snapshotId: data.snapshot.snapshot_id,
-      });
-      setState({ kind: "ready", data: { ...data, dated: [...data.dated, ...p.events], next: p.next_cursor ?? null } });
+      const p = await artifactsApi.page(caseId, query(part, data[part].next ?? undefined));
+      const cur = stateRef.current.kind === "ready" ? stateRef.current.data : data;
+      setState({ kind: "ready", data: { ...cur, [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
     } catch (err) {
       setState(failure(err));
     }
@@ -307,40 +362,76 @@ function StateNote({ state, onRefresh }: { state: State; onRefresh: () => void }
   return null;
 }
 
+/** Field coverage over the whole selection: for each field, rows that have it, rows whose reader
+ *  reads it but that lack it, and rows whose reader can't read it (the three add up to the rows). */
+function FieldCoverage({ facets }: { facets: ArtifactFacets }) {
+  const names = Object.keys(FIELD_NAME) as FieldName[];
+  return (
+    <details className={a.fields}>
+      <summary>Fields in this selection</summary>
+      <table className={a.fieldTable} aria-label="Fields in this selection">
+        <thead>
+          <tr>
+            <th scope="col">Field</th>
+            <th scope="col">Has it</th>
+            <th scope="col">Missing</th>
+            <th scope="col">Not read by its reader</th>
+          </tr>
+        </thead>
+        <tbody>
+          {names.map((n) => (
+            <tr key={n} data-field={n}>
+              <td>{FIELD_NAME[n]}</td>
+              <td>{facets.provided[n]}</td>
+              <td>{facets.missing[n]}</td>
+              <td>{facets.unsupported[n]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
 export function EvidencePanel() {
-  const { caseData, loc, go, epoch, refresh: refreshCase } = useWorkspace();
+  const { caseData, loc, go, epoch, refresh: refreshCase, manifest, accounts } = useWorkspace();
   const caseId = caseData.case_id;
   const sel = useMemo<EvidenceSelection>(() => ({ ...loc.scope, message: parseRef(loc.params.m) }), [loc]);
+  const wantedX = sel.message ? null : (loc.params.x ?? null);
   const onSelect = useCallback(
-    (next: EvidenceSelection) => {
+    (next: EvidenceSelection, x?: string) => {
       const { message, ...scope } = next;
+      const merge = { m: refParam(message), x };
       const moved = JSON.stringify(scope) !== JSON.stringify(loc.scope);
-      if (moved) go({ scope, merge: { m: refParam(message) } });
-      else go({ merge: { m: refParam(message) } });
+      if (moved) go({ scope, merge });
+      else go({ merge });
     },
     [go, loc.scope],
   );
   const pages = useEvidencePages(caseId, sel, onSelect, epoch);
   const { state, setNote } = pages;
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [openReq, setOpenReq] = useState<{ key: string; n: number } | null>(null);
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
   const data = state.kind === "ready" ? state.data : null;
+  const others = (manifest?.exhibits ?? []).filter((x) => x.artifact_kind !== "message");
+  const mixed = others.length > 0 || !!data?.sources.some((x) => x.kind !== "message");
 
   // A restored message ref whose exhibit revision is gone is dropped, with a note.
   useEffect(() => {
     const m = sel.message;
     if (!data || !m) return;
-    if (!data.snapshot.sources.some((s) => s.file_id === m.fileId && s.parse_revision === m.parseRevision)) {
+    if (!data.snapshot.sources.some((x) => x.file_id === m.fileId && x.parse_revision === m.parseRevision)) {
       setNote(`The selected message came from an earlier version of ${m.fileId}, so it can’t be opened now.`);
       onSelect({ ...sel, message: null });
     }
   }, [data, sel, onSelect, setNote]);
 
-  const all = useMemo(() => (data ? [...data.dated, ...data.undated] : []), [data]);
+  const all = useMemo(() => (data ? [...data.dated.rows, ...data.undated.rows] : []), [data]);
 
   const open = useCallback(
     async (m: SelectedRef) => {
-      const src = data?.snapshot.sources.find((s) => s.file_id === m.fileId && s.parse_revision === m.parseRevision);
+      const src = data?.snapshot.sources.find((x) => x.file_id === m.fileId && x.parse_revision === m.parseRevision);
       if (!src) return;
       const key = keyOf(m);
       setOpened({ key, status: "loading" });
@@ -360,12 +451,25 @@ export function EvidencePanel() {
     [caseId, data],
   );
 
-  const choose = (ev: EvidenceEvent, focus = false): SelectedRef => {
-    const m = { fileId: ev.ref.file_id, parseRevision: ev.ref.parse_revision, rowIndex: ev.ref.row_index };
+  const isCurrent = useCallback(
+    (r: ArtifactRow) => (r.event ? sameRef(sel.message, r.event.ref) : !!wantedX && rowKey(r) === wantedX),
+    [sel.message, wantedX],
+  );
+
+  const choose = (r: ArtifactRow, focus = false): SelectedRef | null => {
     setOpened(null);
-    onSelect({ ...sel, message: m });
-    if (focus) rowRefs.current.get(refKey(ev.ref))?.focus();
+    setOpenReq(null);
+    const ev = r.event;
+    const m = ev ? { fileId: ev.ref.file_id, parseRevision: ev.ref.parse_revision, rowIndex: ev.ref.row_index } : null;
+    onSelect({ ...sel, message: m }, m ? undefined : artifactParam(r.ref));
+    if (focus) rowRefs.current.get(rowKey(r))?.focus();
     return m;
+  };
+
+  const enter = (r: ArtifactRow) => {
+    const m = choose(r);
+    if (m) return void open(m);
+    setOpenReq((o) => ({ key: rowKey(r), n: (o?.n ?? 0) + 1 }));
   };
 
   const onRowKey = (k: KeyboardEvent<HTMLTableRowElement>, i: number) => {
@@ -380,74 +484,111 @@ export function EvidencePanel() {
       choose(here);
     } else if (k.key === "Enter" && here) {
       k.preventDefault();
-      void open(choose(here));
+      enter(here);
     }
   };
 
   const refresh = async () => {
     setOpened(null);
+    setOpenReq(null);
     await refreshCase();
     pages.reset();
   };
 
-  const unavailable = data?.sources.filter((s) => s.status === "unavailable") ?? [];
-  const tabRow = Math.max(0, all.findIndex((x) => sameRef(sel.message, x.ref)));
-  const row = (ev: EvidenceEvent, i: number) => (
-    <EventRow
-      key={refKey(ev.ref)}
-      ev={ev}
-      tz={sel.tz}
-      selected={sameRef(sel.message, ev.ref)}
-      tabbable={i === tabRow}
-      rowRef={(el) => {
-        if (el) rowRefs.current.set(refKey(ev.ref), el);
-        else rowRefs.current.delete(refKey(ev.ref));
-      }}
-      onPick={() => choose(ev)}
-      onKey={(k) => onRowKey(k, i)}
-    />
-  );
+  const selected = all.find(isCurrent) ?? null;
+  const wanted = sel.message ? keyOf(sel.message) : (wantedX ?? "");
 
-  /** Dated rows grouped under their UTC day. */
-  const groups = useMemo(() => {
-    const g: { day: string; items: { ev: EvidenceEvent; i: number }[] }[] = [];
-    (data?.dated ?? []).forEach((ev, i) => {
-      const day = fmtDay(ev.timestamp.utc ?? 0, sel.tz);
-      const last = g.at(-1);
-      if (last?.day === day) last.items.push({ ev, i });
-      else g.push({ day, items: [{ ev, i }] });
-    });
-    return g;
-  }, [data, sel.tz]);
-
-  const selected = sel.message ? (all.find((x) => sameRef(sel.message, x.ref)) ?? null) : null;
-
-  // A message picked in another module (or restored from the URL) may lie past the first page:
-  // read on, page by page, until its row is listed, then bring the row into the table's view.
+  // A row picked in another module (or restored from the URL) may lie past the first page: read
+  // on, page by page, until it is listed, then bring the row into the table's view. When every
+  // page is read and it is not listed, it is outside the current filters.
+  // Non-message rows never have a UTC time, so only the undated pages can hold them; a kind or
+  // exhibit the filters leave out is outside them at once.
+  const wantedKind = sel.message ? "message" : (WANTED_KIND[(wantedX ?? "").split(".")[2]?.[0] ?? ""] ?? null);
+  const wantedFile = sel.message?.fileId ?? (wantedX ?? "").split(".")[0] ?? "";
+  const filteredOut =
+    !!wanted &&
+    ((!!wantedKind && sel.kinds.length > 0 && !sel.kinds.includes(wantedKind)) ||
+      (sel.fileIds.length > 0 && !sel.fileIds.includes(wantedFile)));
+  let nextPart: "dated" | "undated" | null = null;
+  if (data && !filteredOut) {
+    if (sel.message && data.dated.next) nextPart = "dated";
+    else if (data.undated.next) nextPart = "undated";
+  }
   const paging = useRef(false);
-  const want = sel.message ? keyOf(sel.message) : "";
   useEffect(() => {
-    if (!data || !want || selected || !data.next || paging.current) return;
-    if (!data.snapshot.sources.some((x) => sel.message && x.file_id === sel.message.fileId)) return;
+    if (!data || !wanted || selected || paging.current || !nextPart) return;
+    if (!data.snapshot.sources.some((x) => x.file_id === wantedFile)) return;
     paging.current = true;
-    void pages.more().finally(() => {
+    void pages.more(nextPart).finally(() => {
       paging.current = false;
     });
     // `pages.more` reads the current state; the data and the wanted row decide a new page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, want, selected]);
-  const shown = useRef("");
+  }, [data, wanted, selected]);
+  const outside = !!data && !!wanted && !selected && !nextPart;
+  const shownKey = useRef("");
   useEffect(() => {
-    if (!selected || shown.current === want) return;
-    shown.current = want;
-    const el = rowRefs.current.get(refKey(selected.ref));
+    if (!selected || shownKey.current === wanted) return;
+    shownKey.current = wanted;
+    const el = rowRefs.current.get(rowKey(selected));
     const box = el?.closest<HTMLElement>("[data-scroll]");
     if (!el || !box) return;
     const r = el.getBoundingClientRect();
     const b = box.getBoundingClientRect();
     const hidden = r.top < Math.max(b.top + 32, 0) || r.bottom > Math.min(b.bottom, window.innerHeight);
     if (hidden) el.scrollIntoView({ block: "center" });
-  }, [selected, want]);
+  }, [selected, wanted]);
+
+  /** Keep the shared scope and the selection; move to the row's source or a message module. */
+  const pivot = (p: Pivot) => {
+    const file = selected?.ref.file_id ?? sel.message?.fileId ?? wanted.split(".")[0] ?? "";
+    const merge = { m: refParam(sel.message), x: sel.message ? undefined : (wantedX ?? undefined) };
+    if (p === "source") {
+      const keep = (accounts?.list ?? []).filter((x) => x.fileId === file).map((x) => x.ref);
+      return go({ scope: { fileIds: [file], accountRefs: sel.accountRefs.filter((r) => keep.includes(r)) }, merge });
+    }
+    const ref = selected?.event?.ref;
+    const tab: CaseTab = p;
+    go({ tab, merge: ref ? messageParam(ref) : merge }, true);
+  };
+  const clearFilters = () => {
+    const merge = { m: refParam(sel.message), x: sel.message ? undefined : (wantedX ?? undefined) };
+    go({ scope: { fileIds: [], accountRefs: [], from: "", to: "", kinds: [] }, merge });
+  };
+
+  const unavailable = data?.sources.filter((x) => x.status === "unavailable") ?? [];
+  const tabRow = Math.max(0, all.findIndex(isCurrent));
+  const setRowRef = (r: ArtifactRow, el: HTMLTableRowElement | null) => {
+    if (el) rowRefs.current.set(rowKey(r), el);
+    else rowRefs.current.delete(rowKey(r));
+  };
+
+  /** Dated rows grouped under their day in the display zone. */
+  const groups = useMemo(() => {
+    const g: RowGroup[] = [];
+    (data?.dated.rows ?? []).forEach((row, i) => {
+      const day = fmtDay(row.timestamp?.utc ?? 0, sel.tz);
+      const last = g.at(-1);
+      if (last?.label === day) last.items.push({ row, i });
+      else g.push({ label: day, ariaLabel: `${mixed ? "Evidence" : "Messages"} on ${day}`, items: [{ row, i }] });
+    });
+    return g;
+  }, [data, sel.tz, mixed]);
+
+  const noun = mixed ? "Evidence" : "Messages";
+  const hasExhibits = caseData.files.length + others.length > 0;
+  const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
+    <ArtifactTable
+      labelledBy={labelledBy}
+      columns={columns(sel.tz, mixed, undated)}
+      groups={gs}
+      isCurrent={isCurrent}
+      tabIndexAt={tabRow}
+      rowRef={setRowRef}
+      onPick={(r) => choose(r)}
+      onKey={onRowKey}
+    />
+  );
 
   return (
     <section className={`${v.panel} ${e.panel}`} aria-labelledby="ev-h">
@@ -465,13 +606,19 @@ export function EvidencePanel() {
       {data && (
         <>
           <ol className={e.tiles} aria-label="Coverage of this selection">
-            {(
-              [
-                [data.nDated, "Dated"],
-                [data.nUndated, "Undated"],
-                [count(data.coverage, "timestamp_assumed"), "Time assumed"],
-                [count(data.coverage, "source_rows_not_imported"), "Rows not read"],
-              ] as const
+            {(mixed
+              ? ([
+                  [data.facets.n_exhibits, "Exhibits"],
+                  [data.facets.n_rows, "Items"],
+                  [data.dated.n, "Dated"],
+                  [data.undated.n, "Undated"],
+                ] as const)
+              : ([
+                  [data.dated.n, "Dated"],
+                  [data.undated.n, "Undated"],
+                  [count(data.coverage, "timestamp_assumed"), "Time assumed"],
+                  [count(data.coverage, "source_rows_not_imported"), "Rows not read"],
+                ] as const)
             ).map(([n, name]) => (
               <li key={name}>
                 <b>{n}</b>
@@ -479,6 +626,8 @@ export function EvidencePanel() {
               </li>
             ))}
           </ol>
+
+          {mixed && <FieldCoverage facets={data.facets} />}
 
           <ExportSelected
             caseId={caseId}
@@ -489,84 +638,89 @@ export function EvidencePanel() {
 
           {unavailable.length > 0 && (
             <p className={e.partial} data-state="partial" role="alert">
-              {unavailable.map((s) => `${s.file_id} ${SOURCE_PROBLEM[s.reason ?? ""] ?? "can’t be read"}`).join("; ")}.
-              Showing the other exhibits only.
+              {unavailable.map((x) => `${x.file_id} ${SOURCE_PROBLEM[x.reason ?? ""] ?? "can’t be read"}`).join("; ")}. Showing the
+              other exhibits only.
             </p>
           )}
 
-          {all.length ? (
+          {all.length || wanted ? (
             <div className={mo.evBody}>
               <div className={mo.evList}>
                 <div className={mo.evHead}>
-                  <h3 id="ev-dated">Messages in time order</h3>
+                  <h3 id="ev-dated">{noun} in time order</h3>
                   <span className={mo.muted}>
-                    {data.nDated} dated · {data.nUndated} undated (shown separately) · times in {zoneName(sel.tz)}
+                    {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
                   </span>
                 </div>
-                {data.dated.length > 0 ? (
+                {data.dated.rows.length > 0 ? (
                   <div className={mo.evScroll} data-scroll>
-                    <table className={mo.evTable} aria-labelledby="ev-dated">
-                      <EvHead tz={sel.tz} />
-                      {groups.map((g) => (
-                        <tbody key={g.day} aria-label={`Messages on ${g.day}`}>
-                          <tr className={mo.dayRow}>
-                            <th colSpan={5} scope="rowgroup">
-                              {g.day}
-                            </th>
-                          </tr>
-                          {g.items.map(({ ev, i }) => row(ev, i))}
-                        </tbody>
-                      ))}
-                    </table>
+                    {table("ev-dated", groups, false)}
                   </div>
                 ) : (
-                  <p className={mo.muted}>No dated messages in this selection.</p>
+                  <p className={mo.muted}>No dated {mixed ? "items" : "messages"} in this selection.</p>
                 )}
-                {data.next && (
-                  <button type="button" className={e.more} onClick={() => void pages.more()}>
-                    Show more ({data.nDated - data.dated.length} left)
+                {data.dated.next && (
+                  <button type="button" className={e.more} onClick={() => void pages.more("dated")}>
+                    Show more ({data.dated.n - data.dated.rows.length} left)
                   </button>
                 )}
-                {data.undated.length > 0 && (
+                {data.undated.rows.length > 0 && (
                   <>
                     <div className={mo.undatedHead}>
                       <h3 className={mo.evHeadTitle} id="ev-undated">
-                        Undated messages
+                        {mixed ? "Undated evidence" : "Undated messages"}
                       </h3>
                       <span className={mo.muted}>
-                        No usable time in the source, so they sit outside the time order and every date range. Exhibit and account filters
-                        still apply.
+                        {mixed
+                          ? "No UTC time: undated messages, device times not placed on the clock, and files whose reader reads no time. They sit outside the time order and every date range. Exhibit, type and account filters still apply."
+                          : "No usable time in the source, so they sit outside the time order and every date range. Exhibit and account filters still apply."}
                       </span>
                     </div>
                     <div className={mo.evScroll} data-scroll>
-                      <table className={mo.evTable} aria-labelledby="ev-undated">
-                        <EvHead tz={sel.tz} undated />
-                        <tbody aria-label="Undated messages">{data.undated.map((ev, j) => row(ev, data.dated.length + j))}</tbody>
-                      </table>
+                      {table(
+                        "ev-undated",
+                        [
+                          {
+                            ariaLabel: mixed ? "Undated evidence" : "Undated messages",
+                            items: data.undated.rows.map((row, j) => ({ row, i: data.dated.rows.length + j })),
+                          },
+                        ],
+                        true,
+                      )}
                     </div>
-                    {data.nUndated > data.undated.length && (
-                      <p className={e.utc}>{data.nUndated - data.undated.length} more undated not listed.</p>
+                    {data.undated.next && (
+                      <button type="button" className={e.more} onClick={() => void pages.more("undated")}>
+                        Show more undated ({data.undated.n - data.undated.rows.length} left)
+                      </button>
                     )}
                   </>
                 )}
               </div>
-              <EvidenceDetail
+              <ArtifactDetail
+                caseId={caseId}
                 files={caseData.files}
+                sources={data.sources}
                 tz={sel.tz}
                 message={sel.message}
-                event={selected}
+                row={selected}
+                wanted={wantedX}
+                outside={outside}
                 opened={opened && sel.message && opened.key === keyOf(sel.message) ? opened : null}
+                openSignal={selected && openReq?.key === rowKey(selected) ? openReq.n : 0}
                 onOpen={() => sel.message && void open(sel.message)}
+                onPivot={pivot}
+                onClear={clearFilters}
                 onFindMatches={
                   sel.message
                     ? () => sel.message && go({ tab: "reuse", merge: { rr: "1", ra: `${sel.message.fileId}.${sel.message.rowIndex}`, rp: undefined } }, true)
                     : undefined
                 }
+                messagesOnly={!mixed}
               />
             </div>
           ) : (
             <p className={e.state} data-state="empty">
-              {caseData.files.length ? "Nothing in this selection." : "No exhibits yet. Add one to list its messages."}
+              {hasExhibits ? "Nothing in this selection." : "No exhibits yet. Add one to list its messages."}
             </p>
           )}
         </>
