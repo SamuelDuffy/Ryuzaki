@@ -9,9 +9,9 @@
 .table thead th { font-size: 12px; font-weight: 600; color: var(--muted); border-bottom-color: var(--rule); }
 .table th:last-child, .table td:last-child { padding-right: 0; }
 .table tr:last-child td { border-bottom: 0; }
-.colWho { width: 46%; }
-.colParent { width: 32%; }
-.colGo { width: 22%; }
+.colWho { width: 56%; }
+.colParent { width: 26%; }
+.colGo { width: 18%; }
 .current td { background: var(--off); }
 .who { font-weight: 600; }
 .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }

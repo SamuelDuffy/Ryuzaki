@@ -105,14 +105,14 @@ test("thread: order, parent and child links, missing parents, attachments, sourc
   await expect(page.locator('[data-ref="E1:0"]')).toHaveAttribute("aria-selected", "true");
 
   // Source pivot from a message row: narrows to its exhibit and selects it.
-  await threadRows(page).and(page.locator('[data-row="2"]')).getByRole("button", { name: "Show in source" }).click();
+  await thread(page).getByRole("button", { name: "Show row 2 in source" }).click();
   await expect(page).toHaveURL(/f=E1/);
   await expect(page).toHaveURL(/m=E1\.[0-9a-f]{32}\.2/);
   await expect(page.locator('[data-ref="E1:2"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await expect(page.locator('[data-ref^="E2:"]')).toHaveCount(0);
 
   // Source pivot from a linked attachment: its parent message.
-  await atts.filter({ hasText: "gate-log.csv" }).getByRole("button", { name: "Show in source" }).click();
+  await thread(page).getByRole("button", { name: "Show the parent of gate-log.csv in source" }).click();
   await expect(page).toHaveURL(/m=E1\.[0-9a-f]{32}\.0/);
   await expect(page.locator('[data-ref="E1:0"]')).toHaveAttribute("aria-selected", "true");
 

@@ -124,8 +124,13 @@ function AttachmentRow({ a, onSource }: { a: AttachmentEntry; onSource: () => vo
         </span>
       </td>
       <td>
-        <button type="button" className={c.link} onClick={onSource}>
-          {a.parent ? "Show in source" : "Show exhibit"}
+        <button
+          type="button"
+          className={c.link}
+          onClick={onSource}
+          aria-label={a.parent ? `Show the parent of ${a.filename ?? "the attachment"} in source` : `Show the exhibit of ${a.filename ?? "the attachment"}`}
+        >
+          {a.parent ? "Source" : "Exhibit"}
         </button>
       </td>
     </tr>
@@ -170,12 +175,12 @@ function MessageRow({ item, tz, onSelect, onSource }: { item: ThreadItem; tz: st
           {item.selected ? (
             <span className={c.sub}>Selected</span>
           ) : (
-            <button type="button" className={c.link} onClick={() => onSelect(item.ref)}>
+            <button type="button" className={c.link} onClick={() => onSelect(item.ref)} aria-label={`Select row ${item.ref.row_index}`}>
               Select
             </button>
           )}
-          <button type="button" className={c.link} onClick={onSource}>
-            Show in source
+          <button type="button" className={c.link} onClick={onSource} aria-label={`Show row ${item.ref.row_index} in source`}>
+            Source
           </button>
         </span>
       </td>
