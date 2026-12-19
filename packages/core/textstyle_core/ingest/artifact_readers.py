@@ -6,7 +6,8 @@ same recipe as `projection.parse_revision`: other bytes, another reader version 
 declaration give another revision, so refs to the old one stop resolving.
 
 - `image_png`: the PNG signature and IHDR chunk (width, height, CRC), stdlib only. No pixel
-  is decoded. A ref names the image or a polygon on its original pixel grid.
+  is decoded. A ref names the image or a polygon on its original pixel grid. The `location`
+  field is the GPS IFD of an `eXIf` chunk, when there is one (RP08).
 - `device_log_csv`: a device-log CSV read with the examiner's declaration (which header
   columns hold the native time and record id, how the time is written). Each record keeps its
   ordinal, the line where it starts and its native time and id exactly as written; nothing is
@@ -15,6 +16,9 @@ declaration give another revision, so refs to the old one stop resolving.
   no frame is decoded. A ref names the exhibit or one frame of a video stream by its PTS in that
   stream's time base, and only frames of an `available` timing map resolve. An optional
   declaration names the exhibit it is a transcode of (examiner-declared link).
+- `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
+  Each record is a point with its coordinates, accuracy, source, datum and time as written.
+  Location points are records with the `location` field, not a locator kind.
 - `unsupported`: any other file. Only the whole exhibit can be named; its hash and size are
   kept.
 
@@ -44,6 +48,7 @@ from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
 from ..schemas.video_timing import VideoLinkDeclaration
 from .device_records import DeviceLogError, read_device_log
+from .location_records import LocationReadError, png_exif_gps, read_location_csv
 from .mp4_timing import MP4_TIMING_VERSION, Mp4Error, is_mp4_video, read_timing
 
 ARTIFACT_PROJECTION_REVISION = "1"
@@ -51,7 +56,7 @@ ARTIFACT_PROJECTION_REVISION = "1"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_MAX_SIDE = 1 << 31
 
-ReaderName = Literal["image_png", "device_log_csv", "mp4_timing", "unsupported"]
+ReaderName = Literal["image_png", "device_log_csv", "location_csv", "mp4_timing", "unsupported"]
 
 
 class ArtifactReadError(ValueError):
@@ -75,6 +80,8 @@ class RecordEntry:
     native_record_id: str | None
     native_time: str
     time_status: NativeTimeStatus
+    has_location: bool = False
+    """The record states a readable coordinate (location records only)."""
 
 
 @dataclass(frozen=True)
@@ -110,12 +117,14 @@ READERS: dict[ReaderName, Reader] = {
     "mp4_timing": Reader(
         "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
     ),
+    "location_csv": Reader("location_csv", "1", "record", ("whole", "record"), False),
     "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
 }
 MEDIA_TYPES: dict[ReaderName, str | None] = {
     "image_png": "image/png",
     "device_log_csv": "text/csv",
     "mp4_timing": "video/mp4",
+    "location_csv": "text/csv",
     "unsupported": None,
 }
 
@@ -149,11 +158,13 @@ def unknown_fields(reader: Reader) -> tuple[FieldCapability, ...]:
 
 def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
     if reader.name == "image_png":
-        return field_table(dimensions="provided")
+        return field_table(dimensions="provided", location="unknown")
     if reader.name == "device_log_csv":
         return field_table(time="unknown", native_id="unknown")
     if reader.name == "mp4_timing":
         return field_table(streams="provided")
+    if reader.name == "location_csv":
+        return field_table(time="unknown", native_id="unknown", location="unknown")
     return field_table()
 
 
@@ -206,7 +217,15 @@ def check_declaration(reader: Reader, declaration: Any) -> dict[str, Any] | None
 def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> ArtifactRead:
     if reader.name == "image_png":
         dims = png_dimensions(data)
-        return ArtifactRead(1, _static_fields(reader), dimensions=dims)
+        gps = png_exif_gps(data)
+        located = gps is not None and gps.coordinate_status == "read"
+        fields = field_table(
+            dimensions="provided", location="provided" if located else "absent_in_source"
+        )
+        return ArtifactRead(1, fields, dimensions=dims)
+    if reader.name == "location_csv":
+        records = read_location_records(data)
+        return ArtifactRead(len(records), _location_fields(records), records=records)
     if reader.name == "device_log_csv":
         decl = DeviceLogDeclaration.model_validate(declaration)
         records = read_device_records(data, decl)
@@ -291,4 +310,46 @@ def _record_fields(
         else "provided"
         if any_id
         else "absent_in_source",
+    )
+
+
+# -- location_csv -----------------------------------------------------------------------------
+
+_LOCATION_TIME: dict[str, NativeTimeStatus] = {
+    "explicit_offset": "read",
+    "no_offset": "read",
+    "utc_by_format": "read",
+    "absent": "absent",
+    "unreadable": "unreadable",
+}
+
+
+def read_location_records(data: bytes) -> tuple[RecordEntry, ...]:
+    """Every point of a location CSV as a record: ordinal, start line, point id and time as
+    written, whether the time is readable and whether a coordinate is."""
+    try:
+        points = read_location_csv(data)
+    except LocationReadError as e:
+        raise ArtifactReadError(e.code, e.message) from None
+    return tuple(
+        RecordEntry(
+            p.record_index,
+            p.source_line,
+            p.native_record_id,
+            p.reading.time_written or "",
+            _LOCATION_TIME[p.reading.time_status],
+            p.reading.coordinate_status == "read",
+        )
+        for p in points
+    )
+
+
+def _location_fields(records: tuple[RecordEntry, ...]) -> tuple[FieldCapability, ...]:
+    def seen(found: bool) -> FieldStatus:
+        return "provided" if found else "absent_in_source"
+
+    return field_table(
+        time=seen(any(r.time_status != "absent" for r in records)),
+        native_id=seen(any(r.native_record_id is not None for r in records)),
+        location=seen(any(r.has_location for r in records)),
     )

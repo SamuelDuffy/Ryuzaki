@@ -729,6 +729,7 @@ class CaseEvent(_Out):
             "evidence_message",
             "artifact_image",
             "artifact_record",
+            "artifact_locations",
             "search_context",
         ]
         | None

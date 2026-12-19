@@ -740,6 +740,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Location points in scope with their stated precision (recorded as viewed first) */
+        post: operations["case_locations_v1_cases__case_id__locations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts/previews": {
         parameters: {
             query?: never;
@@ -2361,7 +2378,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -2860,7 +2877,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "search_context") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "artifact_locations" | "search_context") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -3081,6 +3098,35 @@ export interface components {
         CaseListResponse: {
             /** Cases */
             cases: components["schemas"]["CaseSummary"][];
+        };
+        /**
+         * CaseLocationsRequest
+         * @description The scope to read points for (exhibits, kinds, UTC dates, undated policy, snapshot).
+         */
+        CaseLocationsRequest: {
+            /** File Ids */
+            file_ids?: string[];
+            /** Account Refs */
+            account_refs?: string[];
+            /** Kinds */
+            kinds?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Undated
+             * @default include
+             * @enum {string}
+             */
+            undated: "include" | "exclude" | "only";
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /** CaseLocationsResponse */
+        CaseLocationsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["LocationsResult"];
         };
         /**
          * CaseManifest
@@ -6322,7 +6368,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -6404,7 +6450,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -6503,6 +6549,164 @@ export interface components {
             weekday: number;
             /** Hour */
             hour: number;
+        };
+        /**
+         * LocationExhibit
+         * @description A scoped exhibit whose reader can read location, and what it gave.
+         */
+        LocationExhibit: {
+            /** File Id */
+            file_id: string;
+            /** Reader */
+            reader: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "readable" | "unsupported" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable";
+            /**
+             * Location
+             * @enum {string}
+             */
+            location: "provided" | "absent_in_source" | "unsupported_by_reader" | "unknown";
+            /** N Points */
+            n_points: number;
+        };
+        /** LocationPoint */
+        LocationPoint: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "record" | "image";
+            /** Native Id */
+            native_id?: string | null;
+            /** Source Line */
+            source_line?: number | null;
+            /**
+             * Coordinate Status
+             * @enum {string}
+             */
+            coordinate_status: "read" | "absent" | "incomplete" | "unreadable" | "out_of_range";
+            /** Lat */
+            lat?: number | null;
+            /** Lon */
+            lon?: number | null;
+            /** Lat Written */
+            lat_written?: string | null;
+            /** Lon Written */
+            lon_written?: string | null;
+            /**
+             * Accuracy Status
+             * @enum {string}
+             */
+            accuracy_status: "stated" | "not_stated" | "unreadable";
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /** Accuracy Written */
+            accuracy_written?: string | null;
+            /** Coordinate Source */
+            coordinate_source?: string | null;
+            /**
+             * Source Basis
+             * @enum {string}
+             */
+            source_basis: "source_column" | "exif_gps_ifd";
+            /** Datum */
+            datum?: string | null;
+            /** Time Written */
+            time_written?: string | null;
+            /**
+             * Time Status
+             * @enum {string}
+             */
+            time_status: "explicit_offset" | "utc_by_format" | "no_offset" | "absent" | "unreadable";
+            /** Utc */
+            utc?: string | null;
+            /**
+             * Conversions
+             * @default []
+             */
+            conversions: ("decimal_from_dms" | "utc_from_offset" | "utc_from_gps_stamp")[];
+            /**
+             * Conflict
+             * @default false
+             */
+            conflict: boolean;
+        };
+        /** LocationsPayload */
+        LocationsPayload: {
+            /**
+             * Payload Version
+             * @default locations-v1
+             * @constant
+             */
+            payload_version: "locations-v1";
+            /** Points */
+            points: components["schemas"]["LocationPoint"][];
+            /** Exhibits */
+            exhibits: components["schemas"]["LocationExhibit"][];
+            /** N Outside Dates */
+            n_outside_dates: number;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /**
+         * LocationsResult
+         * @description `AnalysisResult` with the locations payload typed (same JSON and `result_id`).
+         */
+        LocationsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["LocationsPayload"];
         };
         /**
          * LrBounds
@@ -13444,6 +13648,77 @@ export interface operations {
             };
             /** @description unsupported_media_type */
             415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_locations_v1_cases__case_id__locations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseLocationsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseLocationsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
