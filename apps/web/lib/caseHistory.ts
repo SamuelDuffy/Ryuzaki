@@ -137,6 +137,11 @@ export function describeEvent(e: CaseEvent): string {
     case "review_note_saved":
     case "review_note_deleted":
       return "Recorded event";
+    // ER04: counts and revision only; the hypotheses' text stays with the case.
+    case "hypotheses_saved":
+      return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"},${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
+    case "hypotheses_deleted":
+      return "You deleted a set of hypotheses";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
