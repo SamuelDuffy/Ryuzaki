@@ -27,3 +27,6 @@
 .pivot.pivot { font-size: 13.5px; }
 .outside { margin: 0; font-size: 13.5px; color: var(--muted); }
 .mono { font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* The Evidence list view toggle (Table | Map | Gallery): as wide as its buttons. */
+.viewToggle { justify-self: start; }

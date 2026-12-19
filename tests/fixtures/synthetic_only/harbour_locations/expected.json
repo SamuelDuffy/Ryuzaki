@@ -1,0 +1,182 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_harbour_locations.py",
+ "story": "Harbour Dispatch, evening of 2026-03-12 (America/New_York, EDT = -04:00)",
+ "labels_follow": "harbour_mixed E7-E10",
+ "exhibits": {
+  "E11": {
+   "filename": "E11-handset-locations.csv",
+   "sha256": "84ff30ce51948097d944704d2048ac2a521d95433b39442325088a6df45acc58",
+   "size": 707,
+   "intended_type": "record",
+   "reader": "location_csv",
+   "media_type": "text/csv",
+   "n_records": 11,
+   "points": [
+    {
+     "record_index": 0,
+     "source_line": 2,
+     "point_id": "LP-01",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 5.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:36:05+00:00",
+     "datum": "WGS84",
+     "source": "gps"
+    },
+    {
+     "record_index": 1,
+     "source_line": 3,
+     "point_id": "LP-02",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 35.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:41:30+00:00",
+     "datum": "WGS84",
+     "source": "wifi"
+    },
+    {
+     "record_index": 2,
+     "source_line": 4,
+     "point_id": "LP-03",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 1200.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:44:00+00:00",
+     "datum": null,
+     "source": "cell"
+    },
+    {
+     "record_index": 3,
+     "source_line": 5,
+     "point_id": "LP-04",
+     "coordinate": "read",
+     "accuracy": "not_stated",
+     "accuracy_m": null,
+     "time": "no_offset",
+     "utc": null,
+     "datum": "WGS84",
+     "source": "gps"
+    },
+    {
+     "record_index": 4,
+     "source_line": 6,
+     "point_id": "LP-05",
+     "coordinate": "incomplete",
+     "accuracy": "stated",
+     "accuracy_m": 10.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:50:00+00:00",
+     "datum": "WGS84",
+     "source": "gps"
+    },
+    {
+     "record_index": 5,
+     "source_line": 7,
+     "point_id": "LP-06",
+     "coordinate": "out_of_range",
+     "accuracy": "stated",
+     "accuracy_m": 10.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:52:00+00:00",
+     "datum": "WGS84",
+     "source": "gps"
+    },
+    {
+     "record_index": 6,
+     "source_line": 8,
+     "point_id": "LP-07",
+     "coordinate": "read",
+     "accuracy": "unreadable",
+     "accuracy_m": null,
+     "time": "absent",
+     "utc": null,
+     "datum": null,
+     "source": null
+    },
+    {
+     "record_index": 7,
+     "source_line": 9,
+     "point_id": "LP-08",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 8.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:55:00+00:00",
+     "datum": "WGS84",
+     "source": "gps",
+     "conflict": true
+    },
+    {
+     "record_index": 8,
+     "source_line": 10,
+     "point_id": "LP-08",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 8.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T01:55:00+00:00",
+     "datum": "WGS84",
+     "source": "gps",
+     "conflict": true
+    },
+    {
+     "record_index": 9,
+     "source_line": 11,
+     "point_id": "LP-09",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 15.0,
+     "time": "explicit_offset",
+     "utc": "2026-03-13T12:15:00+00:00",
+     "datum": "WGS84",
+     "source": "gps"
+    },
+    {
+     "record_index": 10,
+     "source_line": 12,
+     "point_id": "LP-10",
+     "coordinate": "read",
+     "accuracy": "stated",
+     "accuracy_m": 20.0,
+     "time": "unreadable",
+     "utc": null,
+     "datum": "WGS84",
+     "source": "gps"
+    }
+   ]
+  },
+  "E12": {
+   "filename": "E12-dock-photo.png",
+   "sha256": "19d44315a7d983c38cc4a53780cd7a77b119a0793135b481c9894c629cc670aa",
+   "size": 3426,
+   "intended_type": "image",
+   "reader": "image_png",
+   "media_type": "image/png",
+   "image": {
+    "width": 64,
+    "height": 48
+   },
+   "point": {
+    "coordinate": "read",
+    "lat": 41.51233333333333,
+    "lon": -71.0987,
+    "lat_written": "N 41/1 30/1 4440/100",
+    "lon_written": "W 71/1 5/1 5532/100",
+    "accuracy": "stated",
+    "accuracy_m": 12.0,
+    "datum": "WGS-84",
+    "source": "exif_gps",
+    "time": "utc_by_format",
+    "utc": "2026-03-13T01:42:05+00:00",
+    "conversions": [
+     "decimal_from_dms",
+     "utc_from_gps_stamp"
+    ]
+   }
+  }
+ }
+}

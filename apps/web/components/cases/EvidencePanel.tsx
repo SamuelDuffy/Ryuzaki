@@ -24,7 +24,8 @@ import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
-import { MediaGallery, ViewToggle } from "./MediaGallery";
+import { LocationView } from "./LocationView";
+import { MediaGallery } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
@@ -454,6 +455,16 @@ export function EvidencePanel() {
   const data = state.kind === "ready" ? state.data : null;
   const others = (manifest?.exhibits ?? []).filter((x) => x.artifact_kind !== "message");
   const mixed = others.length > 0 || !!data?.sources.some((x) => x.kind !== "message");
+  // The list's views (the `vw` key; absent = Table). A view is offered when the case has evidence
+  // for it: Gallery when it has an image exhibit (RP07), Map when a reader provides location (RP08).
+  const hasLocations = others.some((x) => x.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
+  const hasImageExhibits = others.some((x) => x.artifact_kind === "image");
+  const views = [
+    { key: "table", label: "Table", on: true },
+    { key: "gallery", label: "Gallery", on: hasImageExhibits },
+    { key: "map", label: "Map", on: hasLocations },
+  ].filter((x) => x.on);
+  const view = views.find((x) => x.key === loc.params.vw)?.key ?? "table";
 
   // A restored message ref whose exhibit revision is gone is dropped, with a note.
   useEffect(() => {
@@ -664,9 +675,8 @@ export function EvidencePanel() {
   }, [data, sel.tz, mixed]);
 
   const noun = mixed ? "Evidence" : "Messages";
-  // RP07: Table | Gallery (kept in the URL as `vm`); offered when the case has an image.
-  const hasImages = others.some((x) => x.artifact_kind === "image");
-  const gallery = hasImages && loc.params.vm === "gallery";
+  // RP07 gallery and RP08 map share one view toggle (the `vw` key; absent = Table).
+  const gallery = view === "gallery";
   const hasExhibits = caseData.files.length + others.length > 0;
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
@@ -737,9 +747,35 @@ export function EvidencePanel() {
             </p>
           )}
 
-          {all.length || wanted ? (
+          {views.length > 1 && (
+            <div className={`${mo.segGroup} ${a.viewToggle}`} role="group" aria-label="Evidence view" data-testid="evidence-view">
+              {views.map((x) => (
+                <button
+                  key={x.key}
+                  type="button"
+                  className={mo.seg}
+                  aria-pressed={view === x.key}
+                  onClick={() => go({ merge: { vw: x.key === "table" ? undefined : x.key } })}
+                >
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {all.length || wanted || view !== "table" ? (
             <div className={mo.evBody}>
-              <div className={mo.evList}>
+              {view === "map" ? (
+                <LocationView
+                  caseId={caseId}
+                  scope={loc.scope}
+                  snapshotId={data.snapshot.snapshot_id}
+                  epoch={epoch}
+                  selectedKey={wantedX}
+                  onPick={(ref) => onSelect({ ...sel, message: null }, artifactParam(ref))}
+                />
+              ) : (
+                <div className={mo.evList}>
                 {review.toolbar}
                 <div className={mo.evHead}>
                   <h3 id="ev-dated">{gallery ? "Images" : `${noun} in time order`}</h3>
@@ -748,7 +784,6 @@ export function EvidencePanel() {
                       {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
                     </span>
                   )}
-                  {hasImages && <ViewToggle gallery={gallery} onChange={(on) => go({ merge: { vm: on ? "gallery" : undefined } })} />}
                 </div>
                 {gallery ? (
                   <MediaGallery
@@ -807,7 +842,8 @@ export function EvidencePanel() {
                 )}
                   </>
                 )}
-              </div>
+                </div>
+              )}
               <div className={searchId ? sr.side : undefined} style={searchId ? undefined : { display: "contents" }}>
               {searchId && selected && (
                 <SearchHitDetail
