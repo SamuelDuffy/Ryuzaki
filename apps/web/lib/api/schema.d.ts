@@ -706,6 +706,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/artifacts/previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview status of image refs (made locally on first use; metadata only) */
+        post: operations["artifact_previews_v1_cases__case_id__artifacts_previews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An image preview's bytes by its ref (recorded as viewed before they are returned) */
+        post: operations["artifact_preview_v1_cases__case_id__artifacts_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/reuse": {
         parameters: {
             query?: never;
@@ -4297,6 +4331,36 @@ export interface components {
             count: number;
         };
         /**
+         * ExifCaptureTime
+         * @description The capture time an image's EXIF metadata records: device metadata as written, never
+         *     placed on the case clock. `utc` is derived only when the file records the offset
+         *     (`offset_status: recorded`); without one the time is local to an unknown zone.
+         */
+        ExifCaptureTime: {
+            /**
+             * Tag
+             * @enum {string}
+             */
+            tag: "DateTimeOriginal" | "DateTime";
+            /** Local */
+            local: string;
+            /** Offset */
+            offset?: string | null;
+            /**
+             * Offset Status
+             * @enum {string}
+             */
+            offset_status: "recorded" | "absent";
+            /** Utc */
+            utc?: string | null;
+            /**
+             * Basis
+             * @default exif_device_clock
+             * @constant
+             */
+            basis: "exif_device_clock";
+        };
+        /**
          * ExportAuditRef
          * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
          */
@@ -5302,6 +5366,37 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
+        /**
+         * MediaPreview
+         * @description One image's preview status. `ready`: a derivative exists and can be fetched through the
+         *     audited preview content route by `ref` + `derivative`. `unavailable`: `reason` says why
+         *     (nothing is guessed). The pixel mapping is explicit: preview pixel (x, y) covers original
+         *     pixel (x * source_width / width, y * source_height / height).
+         */
+        MediaPreview: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "unavailable";
+            /** Reason */
+            reason?: ("format_unsupported" | "corrupt" | "dimensions_exceeded" | "pixels_exceeded" | "inflate_exceeded" | "interlaced_unsupported" | "not_an_image" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "ref_not_found") | null;
+            derivative?: components["schemas"]["DerivativeRef"] | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Source Width */
+            source_width?: number | null;
+            /** Source Height */
+            source_height?: number | null;
+            /** Media Type */
+            media_type?: "image/png" | null;
+            capture_time?: components["schemas"]["ExifCaptureTime"] | null;
+        };
         /** MessageContribution */
         MessageContribution: {
             /** Index */
@@ -5669,6 +5764,24 @@ export interface components {
             file_id?: string | null;
             /** Link Basis */
             link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
+        };
+        /** PreviewContentRequest */
+        PreviewContentRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /** PreviewsRequest */
+        PreviewsRequest: {
+            /** Refs */
+            refs: components["schemas"]["ArtifactRef"][];
+        };
+        /** PreviewsResponse */
+        PreviewsResponse: {
+            /** Previews */
+            previews: components["schemas"]["MediaPreview"][];
+            /** Preview Revision */
+            preview_revision: string;
+            /** Max Side */
+            max_side: number;
         };
         /**
          * ProfileRulesResponse
@@ -10476,6 +10589,139 @@ export interface operations {
             };
             /** @description unsupported_media_type */
             415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_previews_v1_cases__case_id__artifacts_previews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_preview_v1_cases__case_id__artifacts_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewContentRequest"];
+            };
+        };
+        responses: {
+            /** @description The preview bytes (PNG) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

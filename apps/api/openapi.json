@@ -4299,6 +4299,178 @@
         }
       }
     },
+    "/v1/cases/{case_id}/artifacts/previews": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Preview status of image refs (made locally on first use; metadata only)",
+        "operationId": "artifact_previews_v1_cases__case_id__artifacts_previews_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/preview": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "An image preview's bytes by its ref (recorded as viewed before they are returned)",
+        "operationId": "artifact_preview_v1_cases__case_id__artifacts_preview_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The preview bytes (PNG)",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/reuse": {
       "get": {
         "tags": [
@@ -16232,6 +16404,67 @@
         ],
         "title": "ExclusionCount"
       },
+      "ExifCaptureTime": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "enum": [
+              "DateTimeOriginal",
+              "DateTime"
+            ],
+            "title": "Tag"
+          },
+          "local": {
+            "type": "string",
+            "title": "Local"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset"
+          },
+          "offset_status": {
+            "type": "string",
+            "enum": [
+              "recorded",
+              "absent"
+            ],
+            "title": "Offset Status"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "basis": {
+            "type": "string",
+            "const": "exif_device_clock",
+            "title": "Basis",
+            "default": "exif_device_clock"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tag",
+          "local",
+          "offset_status"
+        ],
+        "title": "ExifCaptureTime",
+        "description": "The capture time an image's EXIF metadata records: device metadata as written, never\nplaced on the case clock. `utc` is derived only when the file records the offset\n(`offset_status: recorded`); without one the time is local to an unknown zone."
+      },
       "ExportAuditRef": {
         "properties": {
           "event": {
@@ -19067,6 +19300,136 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
+      "MediaPreview": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "format_unsupported",
+                  "corrupt",
+                  "dimensions_exceeded",
+                  "pixels_exceeded",
+                  "inflate_exceeded",
+                  "interlaced_unsupported",
+                  "not_an_image",
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "ref_not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "derivative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DerivativeRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "source_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Width"
+          },
+          "source_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Height"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "image/png"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "capture_time": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExifCaptureTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "status"
+        ],
+        "title": "MediaPreview",
+        "description": "One image's preview status. `ready`: a derivative exists and can be fetched through the\naudited preview content route by `ref` + `derivative`. `unavailable`: `reason` says why\n(nothing is guessed). The pixel mapping is explicit: preview pixel (x, y) covers original\npixel (x * source_width / width, y * source_height / height)."
+      },
       "MessageContribution": {
         "properties": {
           "index": {
@@ -20029,6 +20392,65 @@
         "type": "object",
         "title": "PooledRef",
         "description": "comparison_started: a pooled account's exhibit and link basis (never its name)."
+      },
+      "PreviewContentRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "PreviewContentRequest"
+      },
+      "PreviewsRequest": {
+        "properties": {
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refs"
+        ],
+        "title": "PreviewsRequest"
+      },
+      "PreviewsResponse": {
+        "properties": {
+          "previews": {
+            "items": {
+              "$ref": "#/components/schemas/MediaPreview"
+            },
+            "type": "array",
+            "title": "Previews"
+          },
+          "preview_revision": {
+            "type": "string",
+            "title": "Preview Revision"
+          },
+          "max_side": {
+            "type": "integer",
+            "title": "Max Side"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "previews",
+          "preview_revision",
+          "max_side"
+        ],
+        "title": "PreviewsResponse"
       },
       "ProfileRulesResponse": {
         "properties": {

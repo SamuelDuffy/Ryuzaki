@@ -24,6 +24,7 @@ import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
+import { MediaGallery, ViewToggle } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useWorkspace } from "./workspace";
 
@@ -576,6 +577,9 @@ export function EvidencePanel() {
   }, [data, sel.tz, mixed]);
 
   const noun = mixed ? "Evidence" : "Messages";
+  // RP07: Table | Gallery (kept in the URL as `vm`); offered when the case has an image.
+  const hasImages = others.some((x) => x.artifact_kind === "image");
+  const gallery = hasImages && loc.params.vm === "gallery";
   const hasExhibits = caseData.files.length + others.length > 0;
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
@@ -647,11 +651,26 @@ export function EvidencePanel() {
             <div className={mo.evBody}>
               <div className={mo.evList}>
                 <div className={mo.evHead}>
-                  <h3 id="ev-dated">{noun} in time order</h3>
-                  <span className={mo.muted}>
-                    {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
-                  </span>
+                  <h3 id="ev-dated">{gallery ? "Images" : `${noun} in time order`}</h3>
+                  {!gallery && (
+                    <span className={mo.muted}>
+                      {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
+                    </span>
+                  )}
+                  {hasImages && <ViewToggle gallery={gallery} onChange={(on) => go({ merge: { vm: on ? "gallery" : undefined } })} />}
                 </div>
+                {gallery ? (
+                  <MediaGallery
+                    caseId={caseId}
+                    scope={loc.scope}
+                    snapshotId={data.snapshot.snapshot_id}
+                    isCurrent={isCurrent}
+                    onPick={(r) => choose(r)}
+                    onEnter={enter}
+                    onRefresh={() => void refresh()}
+                  />
+                ) : (
+                  <>
                 {data.dated.rows.length > 0 ? (
                   <div className={mo.evScroll} data-scroll>
                     {table("ev-dated", groups, false)}
@@ -693,6 +712,8 @@ export function EvidencePanel() {
                         Show more undated ({data.undated.n - data.undated.rows.length} left)
                       </button>
                     )}
+                  </>
+                )}
                   </>
                 )}
               </div>

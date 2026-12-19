@@ -180,6 +180,7 @@ export function describeEvent(e: CaseEvent): string {
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
       if (e.kind === "evidence_message")
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
+      if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
     }
