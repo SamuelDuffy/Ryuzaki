@@ -1,0 +1,16 @@
+{
+ "name": "Gate 4 crew",
+ "type": "private_group",
+ "id": 4401,
+ "messages": [
+  {"id": 101, "type": "message", "date": "2026-03-01T09:15:00", "from": "Dana Reyes", "from_id": "user7", "text": "Gate 4 crew is on site now"},
+  {"id": 102, "type": "message", "date": "2026-03-01T09:18:00", "from": "Lee Park", "from_id": "user9", "reply_to_message_id": 101, "photo": "photos/photo_1@01-03-2026_09-18-00.jpg", "width": 640, "height": 480, "text": "Photo of the gate barrier"},
+  {"id": 103, "type": "service", "date": "2026-03-01T09:25:00", "actor": "Dana Reyes", "actor_id": "user7", "action": "phone_call", "duration_seconds": 95, "discard_reason": "hangup"},
+  {"id": 104, "type": "message", "date": "2026-03-01T09:30:00", "from": "Dana Reyes", "from_id": "user12", "reply_to_message_id": 102, "text": "That barrier looks bent on the left side"},
+  {"id": 105, "type": "message", "date": "2026-03-01T09:40:00", "from": "Lee Park", "from_id": "user9", "reply_to_message_id": 999, "text": "As I said earlier the van is parked outside"},
+  {"id": 106, "type": "message", "date": "2026-03-01T09:42:00", "from": "Lee Park", "from_id": "user9", "reply_to_message_id": 101, "file": "(File not included. Change data exporting settings to download.)", "file_name": "roster.pdf", "mime_type": "application/pdf", "text": ""},
+  {"id": 107, "type": "service", "date": "2026-03-01T09:50:00", "actor": "Lee Park", "actor_id": "user9", "action": "phone_call", "discard_reason": "missed"},
+  {"id": 108, "type": "message", "date": "2026-03-01T09:55:00", "from": "Dana Reyes", "from_id": "user7", "reply_to_message_id": 104, "forwarded_from": "Night desk", "text": "Forwarding the night desk note about the barrier"},
+  {"id": 109, "type": "service", "date": "2026-03-01T10:00:00", "actor": "Lee Park", "actor_id": "user9", "action": "pin_message", "message_id": 101}
+ ]
+}

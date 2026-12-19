@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<smses count="4" backup_set="00000000-0000-0000-0000-000000000001" backup_date="1700000500000" type="full">
+  <sms protocol="0" address="+15550200" date="1700001000000" type="1" subject="null" body="Synthetic clean zero" toa="null" sc_toa="null" service_center="null" read="1" status="-1" locked="0" date_sent="0" readable_date="14 Nov 2023 22:30:00" contact_name="(Unknown)" _id="2001" />
+  <sms protocol="0" address="+15550200" date="1700001060000" type="2" subject="null" body="Synthetic clean one" toa="null" sc_toa="null" service_center="null" read="1" status="-1" locked="0" date_sent="0" readable_date="14 Nov 2023 22:31:00" contact_name="(Unknown)" _id="2002" />
+  <mms date="1700001120000" msg_box="1" address="+15550201" read="1" m_id="mms-2003" m_type="132" readable_date="14 Nov 2023 22:32:00" contact_name="(Unknown)"><parts><part seq="0" ct="text/plain" name="null" text="Synthetic clean two" /></parts><addrs><addr address="+15550201" type="137" charset="106" /></addrs></mms>
+  <sms protocol="0" address="+15550201" date="1700001180000" type="2" subject="null" body="Synthetic clean three" toa="null" sc_toa="null" service_center="null" read="1" status="-1" locked="0" date_sent="0" readable_date="14 Nov 2023 22:33:00" contact_name="(Unknown)" _id="2004" />
+</smses>
