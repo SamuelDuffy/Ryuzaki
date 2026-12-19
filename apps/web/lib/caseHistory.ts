@@ -143,14 +143,23 @@ export function describeEvent(e: CaseEvent): string {
       }${e.reader ? ` (${e.artifact_kind ?? "exhibit"}, read as ${e.reader})` : ""}`;
     case "case_device_log_added":
       return `Added ${e.file_id ?? "a file"} (device log)`;
-    // Reserved for the review platform lanes (RP02 intake, RP04 search), which give them their
-    // own sentences.
+    // RP02 intake: ids, digests, sizes, types and fixed codes only (never a file name).
     case "intake_batch_opened":
+      return `Intake batch opened for ${plural(e.n_items ?? 0, "file")}`;
     case "intake_item_stored":
+      return `Intake ${e.intake_item_id ?? "item"} received (${[e.detected_type, e.file_bytes != null ? plural(e.file_bytes, "byte") : null].filter(Boolean).join(", ")})`;
     case "intake_item_failed":
+      return `Intake ${e.intake_item_id ?? "item"} failed: ${(e.failure_code ?? "error").replaceAll("_", " ")}`;
     case "intake_item_duplicate":
+      return `Intake ${e.intake_item_id ?? "item"} is a duplicate of ${e.duplicate_of ?? "another file"}`;
     case "intake_batch_cancelled":
+      return e.intake_item_id
+        ? `Intake ${e.intake_item_id} cancelled`
+        : `Intake batch cancelled (${plural(e.n_items ?? 0, "file")} not added)`;
     case "intake_batch_abandoned":
+      return `Intake batch abandoned after a day idle (${plural(e.n_items ?? 0, "file")} not added)`;
+    // Reserved for the review platform lanes (RP04 search, RP05 review), which give them their
+    // own sentences.
     case "search_run":
     case "search_saved":
     case "derivative_added":

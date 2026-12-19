@@ -60,6 +60,7 @@ from .communications import case_communications as _comms  # noqa: F401  (on cas
 # isort: split
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 
 log = logging.getLogger("textstyle_api.access")
@@ -145,6 +146,9 @@ def create_app(
     # Saved cases on this machine; anything past its retention deadline is deleted now.
     app.state.cases = CaseStore(settings.cases_dir, clock, app.state.services.audit)
     app.state.cases.purge_expired()
+    # Intake queue (RP02): finish or roll back what a killed process left in any case.
+    app.state.intake = IntakeRunner(app.state.cases, app.state.services)
+    app.state.intake.recover()
     # Local plan agent (optional): injected in tests, else from TEXTSTYLE_AGENT_URL.
     app.state.extractor = extractor if extractor is not None else extractor_from_env()
     app.state.describer = describer if describer is not None else describer_from_env()
@@ -167,7 +171,11 @@ def create_app(
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
-    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
+    app.add_middleware(
+        BodySizeLimitMiddleware,
+        max_bytes=settings.max_request_bytes,
+        routes=intake_body_limits(settings),
+    )
     app.add_middleware(AccessLogMiddleware)
     app.add_middleware(RequestIdMiddleware)
     # Outermost: preflights are answered first and every response (errors too) gets CORS headers.

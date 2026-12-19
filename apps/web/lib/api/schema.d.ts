@@ -1185,6 +1185,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/intake/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's intake batches, oldest first */
+        get: operations["list_intake_batches_v1_cases__case_id__intake_batches_get"];
+        put?: never;
+        /** Open an intake batch: one entry per file, then send each file's bytes */
+        post: operations["open_intake_batch_v1_cases__case_id__intake_batches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One intake batch: every item's state (shows which files still need sending) */
+        get: operations["get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send one item's bytes (streamed; SHA-256 checked against the declared digest) */
+        put: operations["upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read an item again (with a mapping, a declaration, unread, or a new label) */
+        post: operations["retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel one item before it is committed (its staged bytes are removed) */
+        post: operations["cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
+        post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -5385,6 +5488,160 @@ export interface components {
             status: "indexed" | "reindexed" | "unavailable";
             /** N Units */
             n_units?: number | null;
+        };
+        /** IntakeBatchCreate */
+        IntakeBatchCreate: {
+            /** Items */
+            items: components["schemas"]["IntakeItemIn"][];
+        };
+        /** IntakeBatchListResponse */
+        IntakeBatchListResponse: {
+            /** Batches */
+            batches: components["schemas"]["IntakeBatchOut"][];
+        };
+        /** IntakeBatchOut */
+        IntakeBatchOut: {
+            /** Batch Id */
+            batch_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "open" | "processing" | "complete" | "complete_with_errors" | "cancelled" | "abandoned";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Items */
+            items: components["schemas"]["IntakeItemOut"][];
+        };
+        /** IntakeItemIn */
+        IntakeItemIn: {
+            /** Client Name */
+            client_name: string;
+            /**
+             * Size
+             * @description The file's size in bytes, as the browser reads it.
+             */
+            size: number;
+            /**
+             * Sha256
+             * @description SHA-256 of the file computed by the browser (WebCrypto). The upload is refused as digest_mismatch if the received bytes differ.
+             */
+            sha256?: string | null;
+            /**
+             * Reader Hint
+             * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
+             */
+            reader_hint?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            /**
+             * File Id
+             * @description Requested exhibit label. Omitted = the next free label at commit.
+             */
+            file_id?: string | null;
+        };
+        /** IntakeItemOut */
+        IntakeItemOut: {
+            /** Item Id */
+            item_id: string;
+            /** Client Name */
+            client_name: string;
+            /** Size */
+            size: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "pending_upload" | "receiving" | "stored" | "probing" | "needs_mapping" | "needs_declaration" | "needs_label" | "ready" | "committing" | "committed" | "failed" | "duplicate" | "cancelled";
+            /** Failure Code */
+            failure_code?: ("too_large" | "digest_mismatch" | "unreadable" | "not_utf8" | "invalid_json" | "type_mismatch_refused" | "label_unavailable" | "case_full") | null;
+            /**
+             * Sha256
+             * @description SHA-256 of the received bytes.
+             */
+            sha256?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /**
+             * Detected Type
+             * @description The type read from the magic bytes (trusted over the name).
+             */
+            detected_type?: ("png" | "jpeg" | "pdf" | "text" | "binary") | null;
+            /**
+             * Type Mismatch
+             * @description The file name's extension disagrees with the magic bytes.
+             * @default false
+             */
+            type_mismatch: boolean;
+            /**
+             * Reader
+             * @description How it will be (or was) read: a chat format, or an artifact reader.
+             */
+            reader?: string | null;
+            /**
+             * Duplicate Of
+             * @description Exhibit label or item id with the same SHA-256.
+             */
+            duplicate_of?: string | null;
+            /**
+             * Name Collision
+             * @description Exhibits and items with the same name but different bytes. Both are kept.
+             */
+            name_collision?: string[];
+            /** Requested File Id */
+            requested_file_id?: string | null;
+            /**
+             * File Id
+             * @description The exhibit label, once committed.
+             */
+            file_id?: string | null;
+            /**
+             * Upload Needed
+             * @description The server has no bytes for this item: send the file.
+             * @default false
+             */
+            upload_needed: boolean;
+        };
+        /**
+         * IntakeRetryRequest
+         * @description What the examiner changes before an item is read again. Every field is optional.
+         */
+        IntakeRetryRequest: {
+            /** @description Records file: the approved field mapping. */
+            mapping?: components["schemas"]["FieldMapping"] | null;
+            /** Mapping Source */
+            mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+            /**
+             * Reader
+             * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
+             */
+            reader?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            /**
+             * Declaration
+             * @description device_log_csv: the examiner's declaration.
+             */
+            declaration?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * File Id
+             * @description A different requested label (needs_label); null = the next free label.
+             */
+            file_id?: string | null;
+            /**
+             * Add Separate
+             * @description Duplicate: add it as a separate exhibit anyway (audited with duplicate_of).
+             * @default false
+             */
+            add_separate: boolean;
         };
         /**
          * JobStatusResponse
@@ -13489,6 +13746,405 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_intake_batches_v1_cases__case_id__intake_batches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchListResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    open_intake_batch_v1_cases__case_id__intake_batches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeBatchCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntakeRetryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntakeBatchOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
