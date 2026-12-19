@@ -37,6 +37,7 @@ from .failures import failures_router
 from .lambdag_view import grammar_router
 from .log_redaction import SafeStr, install_log_redaction
 from .precedents import default_precedents_dir, precedents_router
+from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)
 from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
