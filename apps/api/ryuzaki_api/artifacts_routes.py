@@ -679,6 +679,7 @@ def case_artifacts(
             description="Optional 11: rows with a mention of this type, linked to this entity "
             "(e.<id>) or of this string group (g.<id>).",
         ),
+    ] = None,
     file_check: Annotated[
         list[FileCheckFilter] | None,
         Query(description="file-triage: type mismatches, flag-set matches, hide known good."),
@@ -722,8 +723,7 @@ def case_artifacts(
     in_scope: Sequence[ArtifactRow]
     # Optional 11: the mention filter (URL key mn) narrows the rows like the review filter.
     keep = None if mention is None else mention_rows(svc, store, case, mention)
-    if rf.empty and keep is None:
-    if rf.empty and fc is None:
+    if rf.empty and keep is None and fc is None:
         in_scope = sr.in_scope
         facets = sr.facets()
         coverage = sr.coverage()
@@ -731,8 +731,9 @@ def case_artifacts(
         unkinded = [
             r
             for r in sr.based
-            if rf.admits(rv, r.artifact_id) and (keep is None or r.artifact_id in keep)
-            r for r in sr.based if rf.admits(rv, r.artifact_id) and (fc is None or fc.admits(r))
+            if rf.admits(rv, r.artifact_id)
+            and (keep is None or r.artifact_id in keep)
+            and (fc is None or fc.admits(r))
         ]
         in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
         facets = _facets(scope, unkinded, list(in_scope))
