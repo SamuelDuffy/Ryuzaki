@@ -2010,6 +2010,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/sqlite-inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Inspect one SQLite database exhibit and its WAL from the bytes (experimental) */
+        post: operations["sqlite_inspect_v1_cases__case_id__exhibits__file_id__sqlite_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/sqlite-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One SQLite page's bytes with its region map (recorded as viewed first) */
+        post: operations["sqlite_page_v1_cases__case_id__exhibits__file_id__sqlite_page_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
         parameters: {
             query?: never;
@@ -4459,6 +4493,11 @@ export interface components {
             /** Links Sha256 */
             links_sha256?: string | null;
         };
+        /** CaseSqliteInspectResponse */
+        CaseSqliteInspectResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["SqliteInspectResult"];
+        };
         /**
          * CaseStyleChangeResponse
          * @description An exploratory within-account style-change scan (Phase 04) on the case's current
@@ -4623,6 +4662,22 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /** CellLocation */
+        CellLocation: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "db" | "wal";
+            /** Page */
+            page: number;
+            /** Frame */
+            frame?: number | null;
+            /** Cell Offset */
+            cell_offset: number;
+            /** File Offset */
+            file_offset: number;
         };
         /**
          * CheckLengthDeclaration
@@ -6118,6 +6173,46 @@ export interface components {
             provenance: string;
             /** N Authors */
             n_authors?: number | null;
+        };
+        /** DbHeader */
+        DbHeader: {
+            /** Page Size */
+            page_size: number;
+            /** Page Count Header */
+            page_count_header: number;
+            /** Page Count File */
+            page_count_file: number;
+            /** Write Version */
+            write_version: number;
+            /** Read Version */
+            read_version: number;
+            /** Reserved Bytes */
+            reserved_bytes: number;
+            /** Change Counter */
+            change_counter: number;
+            /** Version Valid For */
+            version_valid_for: number;
+            /** Freelist Trunk */
+            freelist_trunk: number;
+            /** Freelist Count */
+            freelist_count: number;
+            /** Schema Cookie */
+            schema_cookie: number;
+            /** Schema Format */
+            schema_format: number;
+            /**
+             * Text Encoding
+             * @enum {string}
+             */
+            text_encoding: "utf-8" | "utf-16le" | "utf-16be";
+            /** User Version */
+            user_version: number;
+            /** Application Id */
+            application_id: number;
+            /** Sqlite Version Number */
+            sqlite_version_number: number;
+            /** Wal Mode */
+            wal_mode: boolean;
         };
         /**
          * DecisionRates
@@ -8153,6 +8248,60 @@ export interface components {
             shares_original: boolean;
             /** Same Coded Bytes */
             same_coded_bytes?: boolean | null;
+        };
+        /**
+         * FreeSpace
+         * @description Unallocated bytes inside a b-tree page. Status is always unknown.
+         */
+        FreeSpace: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "db" | "wal";
+            /** Page */
+            page: number;
+            /** Frame */
+            frame?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "freeblock" | "gap";
+            /** Offset */
+            offset: number;
+            /** Size */
+            size: number;
+            /** File Offset */
+            file_offset: number;
+            /** Nonzero Bytes */
+            nonzero_bytes: number;
+            /**
+             * Status
+             * @default unallocated_status_unknown
+             * @constant
+             */
+            status: "unallocated_status_unknown";
+        };
+        /** FreelistPage */
+        FreelistPage: {
+            /** Page */
+            page: number;
+            /** File Offset */
+            file_offset: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "trunk" | "leaf";
+            /** Nonzero Bytes */
+            nonzero_bytes: number;
+            /**
+             * Status
+             * @default possible_remnants
+             * @constant
+             */
+            status: "possible_remnants";
         };
         /**
          * GenreCheck
@@ -10532,6 +10681,29 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /** PageEntry */
+        PageEntry: {
+            /** Page */
+            page: number;
+            /** File Offset */
+            file_offset: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "schema" | "table" | "index" | "overflow" | "freelist_trunk" | "freelist_leaf" | "unaccounted" | "unreadable";
+            /** Owner */
+            owner?: string | null;
+            /** Btree Type */
+            btree_type?: number | null;
+            /** N Cells */
+            n_cells?: number | null;
+            /**
+             * Wal Frames
+             * @default []
+             */
+            wal_frames: number[];
+        };
         /** PageLocator */
         PageLocator: {
             /**
@@ -10542,6 +10714,20 @@ export interface components {
             /** Page Index */
             page_index: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** PageRegion */
+        PageRegion: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "db_header" | "page_header" | "cell_pointers" | "cell" | "freeblock" | "gap" | "trunk_header" | "overflow_pointer";
+            /** Offset */
+            offset: number;
+            /** Length */
+            length: number;
+            /** Rowid */
+            rowid?: number | null;
         };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
@@ -12650,6 +12836,37 @@ export interface components {
              */
             evidence?: string[];
         };
+        /** RowEntry */
+        RowEntry: {
+            /** Table */
+            table: string;
+            /** Rowid */
+            rowid: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "allocated" | "changed_in_wal" | "added_in_wal" | "absent_after_commit";
+            current: components["schemas"]["CellLocation"] | null;
+            main: components["schemas"]["CellLocation"] | null;
+            /** Payload Bytes */
+            payload_bytes: number;
+            /** Local Bytes */
+            local_bytes: number;
+            /**
+             * Overflow Pages
+             * @default []
+             */
+            overflow_pages: number[];
+            /** N Columns */
+            n_columns: number;
+            /** Storage */
+            storage: ("null" | "int" | "real" | "text" | "blob" | "invalid")[];
+            /** Payload Digest */
+            payload_digest: string;
+            /** Proved By Frame */
+            proved_by_frame?: number | null;
+        };
         /**
          * RowHits
          * @description What matched in one row: its fields and match sources, and how many spans.
@@ -13538,6 +13755,185 @@ export interface components {
             /** Mapping Source */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
+        /** SqliteInspectPayload */
+        SqliteInspectPayload: {
+            /**
+             * Version
+             * @default sqlite-inspect-v1
+             * @constant
+             */
+            version: "sqlite-inspect-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Read from the file's bytes by a versioned parser; no SQL from the evidence is run. Unallocated space and freelist pages are listed by offset only: the file format does not show whether they held a deleted record, so their status is unknown. A row is called absent after a commit only when the committed WAL state no longer has its rowid.
+             */
+            notice: string;
+            /**
+             * Parser
+             * @default sqlite_pages
+             * @constant
+             */
+            parser: "sqlite_pages";
+            /** Parser Version */
+            parser_version: string;
+            /**
+             * Sql Executed
+             * @default false
+             * @constant
+             */
+            sql_executed: false;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            header: components["schemas"]["DbHeader"];
+            wal: components["schemas"]["WalInfo"] | null;
+            /** Tables */
+            tables: components["schemas"]["TableEntry"][];
+            /** N Pages */
+            n_pages: number;
+            /** Pages Truncated */
+            pages_truncated: boolean;
+            /** Pages */
+            pages: components["schemas"]["PageEntry"][];
+            /** N Rows */
+            n_rows: number;
+            /** Rows Truncated */
+            rows_truncated: boolean;
+            /** Rows */
+            rows: components["schemas"]["RowEntry"][];
+            /** N Free Space */
+            n_free_space: number;
+            /** Free Space Truncated */
+            free_space_truncated: boolean;
+            /** Free Space */
+            free_space: components["schemas"]["FreeSpace"][];
+            /** N Freelist */
+            n_freelist: number;
+            /** Freelist Truncated */
+            freelist_truncated: boolean;
+            /** Freelist */
+            freelist: components["schemas"]["FreelistPage"][];
+            /**
+             * Unreadable Pages
+             * @default []
+             */
+            unreadable_pages: number[];
+        };
+        /** SqliteInspectRequest */
+        SqliteInspectRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Wal File Id */
+            wal_file_id?: string | null;
+        };
+        /**
+         * SqliteInspectResult
+         * @description `AnalysisResult` with the SQLite inspection payload typed (same JSON and `result_id`).
+         */
+        SqliteInspectResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["SqliteInspectPayload"];
+        };
+        /** SqlitePageRequest */
+        SqlitePageRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Wal File Id */
+            wal_file_id?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "db" | "wal";
+            /** Page */
+            page?: number | null;
+            /** Frame */
+            frame?: number | null;
+        };
+        /**
+         * SqlitePageView
+         * @description One page's bytes (audited as viewed before they are returned) with its region map.
+         */
+        SqlitePageView: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "db" | "wal";
+            /** Page */
+            page: number;
+            /** Frame */
+            frame?: number | null;
+            /** File Offset */
+            file_offset: number;
+            /** Page Size */
+            page_size: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "schema" | "table" | "index" | "overflow" | "freelist_trunk" | "freelist_leaf" | "unaccounted" | "unreadable";
+            /** Bytes Hex */
+            bytes_hex: string;
+            /** Regions */
+            regions: components["schemas"]["PageRegion"][];
+            /** Parser Version */
+            parser_version: string;
+        };
         /**
          * StabilityMethod
          * @description The predeclared rules, echoed so the result is reproducible.
@@ -14197,6 +14593,44 @@ export interface components {
             features: components["schemas"]["StyleFeature"][];
             /** Note */
             note: string;
+        };
+        /**
+         * TableEntry
+         * @description One `sqlite_master` entry. `sql` is the schema statement as stored (structure, not row
+         *     content), cut at 4000 characters.
+         */
+        TableEntry: {
+            /** Name */
+            name: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "table" | "index" | "view" | "trigger";
+            /** Tbl Name */
+            tbl_name: string;
+            /** Root Page */
+            root_page?: number | null;
+            /** Sql */
+            sql?: string | null;
+            /**
+             * Sql Truncated
+             * @default false
+             */
+            sql_truncated: boolean;
+            /**
+             * Without Rowid
+             * @default false
+             */
+            without_rowid: boolean;
+            /** In Main */
+            in_main: boolean;
+            /** In Current */
+            in_current: boolean;
+            /** N Rows Main */
+            n_rows_main?: number | null;
+            /** N Rows Current */
+            n_rows_current?: number | null;
         };
         /**
          * TextEligibility
@@ -15071,6 +15505,79 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["VideoTimingPayload"];
+        };
+        /** WalFrame */
+        WalFrame: {
+            /** Frame */
+            frame: number;
+            /** Page */
+            page: number;
+            /** Commit Size */
+            commit_size: number;
+            /** Salt1 */
+            salt1: number;
+            /** Salt2 */
+            salt2: number;
+            /** Frame Offset */
+            frame_offset: number;
+            /** Page Offset */
+            page_offset: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "committed" | "after_last_commit" | "salt_mismatch" | "checksum_invalid" | "after_invalid";
+            /** Current */
+            current: boolean;
+            /**
+             * Compare
+             * @enum {string}
+             */
+            compare: "differs" | "same" | "beyond_db";
+            /** Owner */
+            owner?: string | null;
+        };
+        /** WalHeader */
+        WalHeader: {
+            /** Magic */
+            magic: string;
+            /**
+             * Checksum Byte Order
+             * @enum {string}
+             */
+            checksum_byte_order: "big" | "little";
+            /** Format Version */
+            format_version: number;
+            /** Page Size */
+            page_size: number;
+            /** Checkpoint Seq */
+            checkpoint_seq: number;
+            /** Salt1 */
+            salt1: number;
+            /** Salt2 */
+            salt2: number;
+            /** Checksum Valid */
+            checksum_valid: boolean;
+        };
+        /** WalInfo */
+        WalInfo: {
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Usable */
+            usable: boolean;
+            /** Unusable Reason */
+            unusable_reason?: string | null;
+            header: components["schemas"]["WalHeader"] | null;
+            /** N Frames */
+            n_frames: number;
+            /** Frames Truncated */
+            frames_truncated: boolean;
+            /** Frames */
+            frames: components["schemas"]["WalFrame"][];
         };
         /**
          * WholeLocator
@@ -23197,6 +23704,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExhibitPackageResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sqlite_inspect_v1_cases__case_id__exhibits__file_id__sqlite_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SqliteInspectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSqliteInspectResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sqlite_page_v1_cases__case_id__exhibits__file_id__sqlite_page_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SqlitePageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SqlitePageView"];
                 };
             };
             /** @description malformed_request */

@@ -21,6 +21,7 @@ import { ParserCompare } from "./ParserCompare";
 import { RecordView } from "./RecordView";
 import { SectorCheck } from "./SectorCheck";
 import { SeenInOtherCases } from "./SeenInOtherCases";
+import { SQLITE_NAME, SqliteInspect } from "./SqliteInspect";
 import { ThreadSection } from "./ThreadSection";
 import { VideoTiming } from "./VideoTiming";
 import { rowKey } from "./ArtifactTable";
@@ -168,6 +169,9 @@ export function ArtifactDetail({
       {row.kind === "video" && <VideoTiming key={rowKey(row)} caseId={caseId} row={row} />}
       {row.kind === "unsupported" && /\.xml$/i.test(src?.filename ?? "") && (
         <ParserCompare key={rowKey(row)} caseId={caseId} fileId={row.ref.file_id} />
+      )}
+      {row.kind === "unsupported" && SQLITE_NAME.test(src?.filename ?? "") && (
+        <SqliteInspect key={rowKey(row)} caseId={caseId} fileId={row.ref.file_id} filename={src?.filename ?? ""} sources={sources} />
       )}
       {outside && <Outside onClear={onClear} />}
       <Pivots row={row} onPivot={onPivot} />
