@@ -1,0 +1,26 @@
+[
+ {
+  "chronological_pairs": 6646,
+  "fixture": "calibration-s101",
+  "target_true_pairs": 65,
+  "tool_pairs": 70
+ },
+ {
+  "chronological_pairs": 6205,
+  "fixture": "calibration-s102",
+  "target_true_pairs": 55,
+  "tool_pairs": 70
+ },
+ {
+  "chronological_pairs": 5989,
+  "fixture": "calibration-s103",
+  "target_true_pairs": 53,
+  "tool_pairs": 66
+ },
+ {
+  "chronological_pairs": 6515,
+  "fixture": "calibration-s104",
+  "target_true_pairs": 64,
+  "tool_pairs": 75
+ }
+]

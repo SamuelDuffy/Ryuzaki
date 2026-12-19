@@ -27,6 +27,7 @@ from textstyle_core.schemas.relationships import (
     EdgeSort,
     EdgeType,
 )
+from textstyle_core.schemas.reuse import ReuseResult
 from textstyle_core.schemas.style_change import StyleChangeResult
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
 from textstyle_core.schemas.writing_features import (
@@ -1394,6 +1395,16 @@ class CaseStyleChangeResponse(_Out):
     snapshot: CaseSnapshot
     sources: list[EvidenceSourceStatus]
     result: StyleChangeResult
+
+
+class CaseReuseResponse(_Out):
+    """Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a
+    `text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists
+    every scoped exhibit, and an unreadable one makes `result.status` `partial`."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: ReuseResult
 
 
 class TimelineRecordsPage(_Out):

@@ -1,0 +1,47 @@
+{
+ "alignment_cells": 76322,
+ "candidate_recall": {
+  "ci95": [
+   1.0,
+   1.0
+  ],
+  "denominator": 215,
+  "numerator": 215,
+  "value": 1.0
+ },
+ "exact_oracle_equal_all": true,
+ "exact_oracle_symmetric_difference": 0,
+ "n_bootstrap": 2000,
+ "n_false_positive_pairs": 1,
+ "n_families": 108,
+ "n_messages": 443,
+ "n_predicted_pairs": 267,
+ "n_units": 90,
+ "pair_precision": {
+  "ci95": [
+   0.9875518672199171,
+   1.0
+  ],
+  "denominator": 267,
+  "numerator": 266,
+  "value": 0.9962546816479401
+ },
+ "pair_recall": {
+  "ci95": [
+   0.9693877551020408,
+   1.0
+  ],
+  "denominator": 217,
+  "numerator": 215,
+  "value": 0.9907834101382489
+ },
+ "span_iou_share": {
+  "ci95": [
+   0.9607843137254902,
+   1.0
+  ],
+  "denominator": 215,
+  "numerator": 212,
+  "value": 0.986046511627907
+ }
+}

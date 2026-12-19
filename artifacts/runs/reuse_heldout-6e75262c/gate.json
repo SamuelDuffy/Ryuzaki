@@ -1,0 +1,10 @@
+{
+ "checks": {
+  "candidate_recall>=0.95": true,
+  "exact_normalized_oracle_equality": true,
+  "pair_precision>=0.95": true,
+  "pair_recall>=0.85": true,
+  "span_iou>=0.8_for>=0.9_of_tp": true
+ },
+ "passed": true
+}
