@@ -27,3 +27,4 @@
 .value { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .interval { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 .tool select { width: 100%; min-width: 0; }
+.remove { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; }

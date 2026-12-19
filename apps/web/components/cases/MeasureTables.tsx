@@ -4,7 +4,6 @@
 // their known plane coordinates; lengths their plane declaration; checks their known length.
 import type { PlaneMembership } from "@/lib/api/measure";
 import a from "./artifacts.module.css";
-import m from "./modules.module.css";
 import s from "./measure.module.css";
 
 export type Px = { x: number; y: number };
@@ -15,13 +14,17 @@ export type Check = Segment & { known: string; tolerance: string };
 
 type Edit<T> = (id: string, patch: Partial<T>) => void;
 
-function Remove({ id, onRemove }: { id: string; onRemove: (id: string) => void }) {
+/** The item's row header: its id, an optional detail line, and its remove action (the pane
+is narrow, so removal shares the first cell instead of a column of its own). */
+function Head({ id, detail, onRemove }: { id: string; detail?: string; onRemove: (id: string) => void }) {
   return (
-    <td>
-      <button type="button" className={a.pivot} aria-label={`Remove ${id}`} onClick={() => onRemove(id)}>
+    <th scope="row">
+      {id}
+      {detail && <span className={s.px}>{detail}</span>}
+      <button type="button" className={`${a.pivot} ${s.remove}`} aria-label={`Remove ${id}`} onClick={() => onRemove(id)}>
         Remove
       </button>
-    </td>
+    </th>
   );
 }
 
@@ -37,27 +40,18 @@ export function ControlsTable({ controls, unit, onEdit, onRemove }: { controls: 
           <th scope="col">Point (pixel)</th>
           <th scope="col">X ({unit})</th>
           <th scope="col">Y ({unit})</th>
-          <th scope="col">
-            <span className={m.srOnly}>Remove</span>
-          </th>
         </tr>
       </thead>
       <tbody>
         {controls.map((c) => (
           <tr key={c.id}>
-            <th scope="row">
-              {c.id}
-              <span className={s.px}>
-                {c.at.x}, {c.at.y}
-              </span>
-            </th>
+            <Head id={c.id} detail={`${c.at.x}, ${c.at.y}`} onRemove={onRemove} />
             <td>
               <NumberInput label={`${c.id} X`} value={c.x} onChange={(v) => onEdit(c.id, { x: v })} />
             </td>
             <td>
               <NumberInput label={`${c.id} Y`} value={c.y} onChange={(v) => onEdit(c.id, { y: v })} />
             </td>
-            <Remove id={c.id} onRemove={onRemove} />
           </tr>
         ))}
       </tbody>
@@ -84,15 +78,12 @@ export function SegmentsTable({
         <tr>
           <th scope="col">Item</th>
           <th scope="col">Declaration</th>
-          <th scope="col">
-            <span className={m.srOnly}>Remove</span>
-          </th>
         </tr>
       </thead>
       <tbody>
         {lengths.map((l) => (
           <tr key={l.id}>
-            <th scope="row">{l.id}</th>
+            <Head id={l.id} onRemove={onRemove} />
             <td>
               <select aria-label={`${l.id} plane`} value={l.membership} onChange={(x) => onLength(l.id, { membership: x.target.value as PlaneMembership })}>
                 <option value="unknown">Plane not declared</option>
@@ -100,12 +91,11 @@ export function SegmentsTable({
                 <option value="off_plane">Off the plane</option>
               </select>
             </td>
-            <Remove id={l.id} onRemove={onRemove} />
           </tr>
         ))}
         {checks.map((c) => (
           <tr key={c.id}>
-            <th scope="row">{c.id}</th>
+            <Head id={c.id} onRemove={onRemove} />
             <td>
               <span className={s.inline}>
                 Known
@@ -113,7 +103,6 @@ export function SegmentsTable({
                 <NumberInput label={`${c.id} tolerance`} min="0" value={c.tolerance} onChange={(v) => onCheck(c.id, { tolerance: v })} />
               </span>
             </td>
-            <Remove id={c.id} onRemove={onRemove} />
           </tr>
         ))}
       </tbody>
