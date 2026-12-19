@@ -6,6 +6,7 @@ dependencies = [
     "pydantic>=2.7,<3",
     "numpy>=1.26",
     "scikit-learn>=1.5",
+    "scipy>=1.13",
 ]
 
 [project.optional-dependencies]

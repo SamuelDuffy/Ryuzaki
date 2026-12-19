@@ -757,6 +757,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/device-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a device-log CSV with its declared reading (experimental; bytes kept unchanged) */
+        post: operations["add_device_log_v1_cases__case_id__device_logs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/device-records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Device records with their source locators (experimental; metadata only) */
+        get: operations["device_records_v1_cases__case_id__device_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/clocks/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place device records on one reference clock from declared anchors (experimental) */
+        post: operations["reconcile_clocks_v1_cases__case_id__clocks_reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1287,6 +1338,21 @@ export interface components {
              */
             mapping_proposal?: string | null;
         };
+        /** Body_add_device_log_v1_cases__case_id__device_logs_post */
+        Body_add_device_log_v1_cases__case_id__device_logs_post: {
+            /** File */
+            file: string;
+            /**
+             * Declaration
+             * @description JSON DeviceLogDeclaration: the time column, optional record id and label columns, the time format, resolution and rounding.
+             */
+            declaration: string;
+            /**
+             * File Id
+             * @description Exhibit label; omitted = next free.
+             */
+            file_id?: string | null;
+        };
         /** Body_check_evidence_v1_evidence_checks_post */
         Body_check_evidence_v1_evidence_checks_post: {
             /** File A */
@@ -1578,6 +1644,16 @@ export interface components {
         CaseChoices: {
             known?: components["schemas"]["CaseChoice"] | null;
             questioned?: components["schemas"]["CaseChoice"] | null;
+        };
+        /**
+         * CaseClocksResponse
+         * @description A `clock_reconciliation` result (experimental) over the case's device-log snapshot.
+         */
+        CaseClocksResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            result: components["schemas"]["ClocksResult"];
         };
         /**
          * CaseCommunicationsResponse
@@ -2101,6 +2177,262 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
+         * ClockAnchorDeclaration
+         * @description One shared event the examiner matched by hand: its records (exactly one on the reference
+         *     clock, the others on the clocks it constrains) and how far apart, in seconds, the matched
+         *     records' true times may be. `held_out` anchors are never fitted; they are placed from the
+         *     fitted anchors and checked against their reference record.
+         */
+        ClockAnchorDeclaration: {
+            /** Anchor Id */
+            anchor_id: string;
+            /** Records */
+            records: components["schemas"]["DeviceRecordRef"][];
+            /** Uncertainty S */
+            uncertainty_s: number;
+            /**
+             * Role
+             * @default fit
+             * @enum {string}
+             */
+            role: "fit" | "held_out";
+        };
+        /**
+         * ClockInterval
+         * @description A closed interval on the reference clock, in its seconds and as text in the reference
+         *     stream's own format. The text is rounded outward to the millisecond (or kept exact), so it
+         *     always contains the numeric bounds.
+         */
+        ClockInterval: {
+            /** Lower S */
+            lower_s: number;
+            /** Upper S */
+            upper_s: number;
+            /** Lower Text */
+            lower_text: string;
+            /** Upper Text */
+            upper_text: string;
+        };
+        /**
+         * ClockOrder
+         * @description The order of two placed targets. `before`/`after` only when the intervals are strictly
+         *     separated, so it holds for every feasible clock map; otherwise `ambiguous` (overlap) or
+         *     `unavailable` (one is not placed).
+         */
+        ClockOrder: {
+            left: components["schemas"]["DeviceRecordRef"];
+            right: components["schemas"]["DeviceRecordRef"];
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "before" | "after" | "ambiguous" | "unavailable";
+        };
+        /**
+         * ClockPlacement
+         * @description One record placed on the reference clock. `anchor_ids` are the anchors the fit used;
+         *     `excluded_anchor_ids` were left out because they contain this record or are held out.
+         */
+        ClockPlacement: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "target" | "held_out";
+            /** Segment */
+            segment: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reference" | "bounded" | "insufficient_anchors" | "inconsistent_anchors" | "ambiguous_anchors" | "solver_unavailable" | "time_unreadable";
+            interval?: components["schemas"]["ClockInterval"] | null;
+            /**
+             * Anchor Ids
+             * @default []
+             */
+            anchor_ids: string[];
+            /**
+             * Excluded Anchor Ids
+             * @default []
+             */
+            excluded_anchor_ids: string[];
+        };
+        /**
+         * ClockReconcileRequest
+         * @description Examiner declarations for one reconciliation. Nothing is matched automatically.
+         */
+        ClockReconcileRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Reference File Id */
+            reference_file_id: string;
+            /** Anchors */
+            anchors: components["schemas"]["ClockAnchorDeclaration"][];
+            /**
+             * Resets
+             * @default []
+             */
+            resets: components["schemas"]["ClockResetDeclaration"][];
+            /** Targets */
+            targets: components["schemas"]["DeviceRecordRef"][];
+            /**
+             * Model
+             * @default offset
+             * @constant
+             */
+            model: "offset";
+        };
+        /** ClockReference */
+        ClockReference: {
+            /** File Id */
+            file_id: string;
+            /** Segment */
+            segment: number;
+            /**
+             * Time Format
+             * @enum {string}
+             */
+            time_format: "iso_local" | "dmy_local" | "seconds";
+            /**
+             * Basis
+             * @default reference_clock_as_written
+             * @constant
+             */
+            basis: "reference_clock_as_written";
+        };
+        /**
+         * ClockResetDeclaration
+         * @description The examiner's statement that a stream's clock restarted: the record at
+         *     `first_source_row` and every later record are on a new clock segment.
+         */
+        ClockResetDeclaration: {
+            /** File Id */
+            file_id: string;
+            /** First Source Row */
+            first_source_row: number;
+        };
+        /**
+         * ClockSegment
+         * @description One clock segment of one exhibit (segment 0 before any declared reset) and its fit
+         *     with every `fit` anchor on it. `offset_s` is reference seconds minus native seconds.
+         */
+        ClockSegment: {
+            /** File Id */
+            file_id: string;
+            /** Segment */
+            segment: number;
+            /** First Source Row */
+            first_source_row: number;
+            /** Last Source Row */
+            last_source_row: number;
+            /** N Records */
+            n_records: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reference" | "bounded" | "insufficient_anchors" | "inconsistent_anchors" | "ambiguous_anchors" | "solver_unavailable";
+            /**
+             * Anchor Ids
+             * @default []
+             */
+            anchor_ids: string[];
+            /** Offset S */
+            offset_s?: [
+                number,
+                number
+            ] | null;
+        };
+        /** ClocksPayload */
+        ClocksPayload: {
+            /**
+             * Schema Version
+             * @default clocks-v1
+             * @constant
+             */
+            schema_version: "clocks-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Model
+             * @default offset
+             * @constant
+             */
+            model: "offset";
+            reference: components["schemas"]["ClockReference"];
+            /** Anchors */
+            anchors: components["schemas"]["ClockAnchorDeclaration"][];
+            /** Resets */
+            resets: components["schemas"]["ClockResetDeclaration"][];
+            /** Segments */
+            segments: components["schemas"]["ClockSegment"][];
+            /** Placements */
+            placements: components["schemas"]["ClockPlacement"][];
+            /** Held Out Checks */
+            held_out_checks: components["schemas"]["HeldOutCheck"][];
+            /** Order */
+            order: components["schemas"]["ClockOrder"][];
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * ClocksResult
+         * @description `AnalysisResult` with the clocks payload typed (same JSON and `result_id`).
+         */
+        ClocksResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ClocksPayload"];
         };
         /**
          * CoPostConversation
@@ -2763,6 +3095,143 @@ export interface components {
              * @description Which checks the model's sentence failed (codes).
              */
             rejected_because?: string[];
+        };
+        /**
+         * DeviceLogDeclaration
+         * @description The examiner's reading of one device-log CSV: which header columns hold the native time,
+         *     the optional native record id and event label, how the time is written and quantized.
+         */
+        DeviceLogDeclaration: {
+            /**
+             * Device Kind
+             * @enum {string}
+             */
+            device_kind: "video_event_log" | "audio_event_log" | "access_control_log" | "other_device_log";
+            /** Time Column */
+            time_column: string;
+            /** Record Id Column */
+            record_id_column?: string | null;
+            /** Label Column */
+            label_column?: string | null;
+            /**
+             * Time Format
+             * @enum {string}
+             */
+            time_format: "iso_local" | "dmy_local" | "seconds";
+            /** Resolution S */
+            resolution_s: number;
+            /**
+             * Rounding
+             * @enum {string}
+             */
+            rounding: "nearest" | "floor";
+        };
+        /**
+         * DeviceLogOut
+         * @description A device-log exhibit as the case keeps it: identity, size and the examiner's reading.
+         */
+        DeviceLogOut: {
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Sha256 */
+            sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            declaration: components["schemas"]["DeviceLogDeclaration"];
+            /** N Records */
+            n_records: number;
+            /** N Time Unreadable */
+            n_time_unreadable: number;
+            /** N Time Absent */
+            n_time_absent: number;
+        };
+        /** DeviceLogSourceStatus */
+        DeviceLogSourceStatus: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable") | null;
+            /** N Records */
+            n_records?: number | null;
+        };
+        /**
+         * DeviceRecord
+         * @description A device record as metadata. `native_seconds` is the written reading on the device's own
+         *     scale (seconds since 2000-01-01 00:00 as written for local formats, the counter value for
+         *     `seconds`); it is never converted to UTC. The label is case data, never logged.
+         */
+        DeviceRecord: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /** Label */
+            label?: string | null;
+            /**
+             * Native Time Status
+             * @enum {string}
+             */
+            native_time_status: "read" | "unreadable" | "absent";
+            /** Native Seconds */
+            native_seconds?: number | null;
+        };
+        /**
+         * DeviceRecordRef
+         * @description One record of one exact device-log revision: its source row (the 1-based line of the
+         *     original file where the record starts; the header is line 1), its native record id when
+         *     the log has one, and its native clock reading exactly as written (the CSV cell, unquoted,
+         *     otherwise unchanged). Resolves only in its own case, against those bytes and that
+         *     declaration (`parse_revision`).
+         *
+         *     Kept deliberately small (exhibit, content revision, row or native id, native value) so a
+         *     later generic typed source locator can absorb it as its "record" kind.
+         */
+        DeviceRecordRef: {
+            /** Case Id */
+            case_id: string;
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Record Index */
+            record_index: number;
+            /** Source Row */
+            source_row: number;
+            /** Native Record Id */
+            native_record_id?: string | null;
+            /** Native Time */
+            native_time: string;
+        };
+        /**
+         * DeviceRecordsPage
+         * @description Device records (locators, native readings and the declared label column) of the case's
+         *     device-log snapshot, in exhibit then source-row order.
+         */
+        DeviceRecordsPage: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Logs */
+            logs: components["schemas"]["DeviceLogOut"][];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            /** Records */
+            records: components["schemas"]["DeviceRecord"][];
+            /** N Records */
+            n_records: number;
+            /** Offset */
+            offset: number;
+            /** Next Offset */
+            next_offset?: number | null;
         };
         /**
          * DirectCounts
@@ -3889,6 +4358,23 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["HeatmapPayload"];
+        };
+        /**
+         * HeldOutCheck
+         * @description A held-out anchor record placed from the fitted anchors, against the interval its
+         *     reference record and declared uncertainty allow. `consistent` = the intervals overlap.
+         */
+        HeldOutCheck: {
+            /** Anchor Id */
+            anchor_id: string;
+            placed: components["schemas"]["DeviceRecordRef"];
+            reference: components["schemas"]["DeviceRecordRef"];
+            reference_interval: components["schemas"]["ClockInterval"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "consistent" | "inconsistent" | "unavailable";
         };
         /** HistogramGroup */
         HistogramGroup: {
@@ -9522,6 +10008,221 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CommunicationAccountsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_device_log_v1_cases__case_id__device_logs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_device_log_v1_cases__case_id__device_logs_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceLogOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unsupported_media_type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    device_records_v1_cases__case_id__device_records_get: {
+        parameters: {
+            query?: {
+                /** @description Device logs to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                snapshot_id?: string | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reconcile_clocks_v1_cases__case_id__clocks_reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockReconcileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseClocksResponse"];
                 };
             };
             /** @description malformed_request */

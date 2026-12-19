@@ -54,6 +54,10 @@ from .case_export import export_case as _export_case  # noqa: F401
 # Last, so the earlier routes keep their registration (and OpenAPI) order.
 from .communications import case_communications as _comms  # noqa: F401  (on cases_router)
 
+# isort: split
+from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
+from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+
 log = logging.getLogger("textstyle_api.access")
 
 

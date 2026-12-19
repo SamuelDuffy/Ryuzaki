@@ -5398,6 +5398,337 @@
         }
       }
     },
+    "/v1/cases/{case_id}/device-logs": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Add a device-log CSV with its declared reading (experimental; bytes kept unchanged)",
+        "operationId": "add_device_log_v1_cases__case_id__device_logs_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_device_log_v1_cases__case_id__device_logs_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceLogOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "unsupported_media_type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/device-records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Device records with their source locators (experimental; metadata only)",
+        "operationId": "device_records_v1_cases__case_id__device_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Device logs to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Device logs to include (repeat); omit for all."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/clocks/reconcile": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Place device records on one reference clock from declared anchors (experimental)",
+        "operationId": "reconcile_clocks_v1_cases__case_id__clocks_reconcile_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockReconcileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseClocksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -6883,6 +7214,40 @@
         ],
         "title": "Body_add_case_file_v1_cases__case_id__files_post"
       },
+      "Body_add_device_log_v1_cases__case_id__device_logs_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "declaration": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Declaration",
+            "description": "JSON DeviceLogDeclaration: the time column, optional record id and label columns, the time format, resolution and rounding."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "Exhibit label; omitted = next free."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "declaration"
+        ],
+        "title": "Body_add_device_log_v1_cases__case_id__device_logs_post"
+      },
       "Body_check_evidence_v1_evidence_checks_post": {
         "properties": {
           "file_a": {
@@ -7747,6 +8112,32 @@
         "additionalProperties": false,
         "type": "object",
         "title": "CaseChoices"
+      },
+      "CaseClocksResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ClocksResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseClocksResponse",
+        "description": "A `clock_reconciliation` result (experimental) over the case's device-log snapshot."
       },
       "CaseCommunicationsResponse": {
         "properties": {
@@ -9336,6 +9727,577 @@
         ],
         "title": "CaseWritingFeaturesSensitivityResponse",
         "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
+      },
+      "ClockAnchorDeclaration": {
+        "properties": {
+          "anchor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Anchor Id"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecordRef"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 2,
+            "title": "Records"
+          },
+          "uncertainty_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Uncertainty S"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "fit",
+              "held_out"
+            ],
+            "title": "Role",
+            "default": "fit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "anchor_id",
+          "records",
+          "uncertainty_s"
+        ],
+        "title": "ClockAnchorDeclaration",
+        "description": "One shared event the examiner matched by hand: its records (exactly one on the reference\nclock, the others on the clocks it constrains) and how far apart, in seconds, the matched\nrecords' true times may be. `held_out` anchors are never fitted; they are placed from the\nfitted anchors and checked against their reference record."
+      },
+      "ClockInterval": {
+        "properties": {
+          "lower_s": {
+            "type": "number",
+            "title": "Lower S"
+          },
+          "upper_s": {
+            "type": "number",
+            "title": "Upper S"
+          },
+          "lower_text": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Lower Text"
+          },
+          "upper_text": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Upper Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lower_s",
+          "upper_s",
+          "lower_text",
+          "upper_text"
+        ],
+        "title": "ClockInterval",
+        "description": "A closed interval on the reference clock, in its seconds and as text in the reference\nstream's own format. The text is rounded outward to the millisecond (or kept exact), so it\nalways contains the numeric bounds."
+      },
+      "ClockOrder": {
+        "properties": {
+          "left": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "right": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after",
+              "ambiguous",
+              "unavailable"
+            ],
+            "title": "Relation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "left",
+          "right",
+          "relation"
+        ],
+        "title": "ClockOrder",
+        "description": "The order of two placed targets. `before`/`after` only when the intervals are strictly\nseparated, so it holds for every feasible clock map; otherwise `ambiguous` (overlap) or\n`unavailable` (one is not placed)."
+      },
+      "ClockPlacement": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "target",
+              "held_out"
+            ],
+            "title": "Role"
+          },
+          "segment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "bounded",
+              "insufficient_anchors",
+              "inconsistent_anchors",
+              "ambiguous_anchors",
+              "solver_unavailable",
+              "time_unreadable"
+            ],
+            "title": "Status"
+          },
+          "interval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClockInterval"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anchor_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anchor Ids",
+            "default": []
+          },
+          "excluded_anchor_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Excluded Anchor Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "role",
+          "segment",
+          "status"
+        ],
+        "title": "ClockPlacement",
+        "description": "One record placed on the reference clock. `anchor_ids` are the anchors the fit used;\n`excluded_anchor_ids` were left out because they contain this record or are held out."
+      },
+      "ClockReconcileRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "reference_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Reference File Id"
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/ClockAnchorDeclaration"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Anchors"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ClockResetDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Resets",
+            "default": []
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecordRef"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Targets"
+          },
+          "model": {
+            "type": "string",
+            "const": "offset",
+            "title": "Model",
+            "default": "offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_file_id",
+          "anchors",
+          "targets"
+        ],
+        "title": "ClockReconcileRequest",
+        "description": "Examiner declarations for one reconciliation. Nothing is matched automatically."
+      },
+      "ClockReference": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "segment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment"
+          },
+          "time_format": {
+            "type": "string",
+            "enum": [
+              "iso_local",
+              "dmy_local",
+              "seconds"
+            ],
+            "title": "Time Format"
+          },
+          "basis": {
+            "type": "string",
+            "const": "reference_clock_as_written",
+            "title": "Basis",
+            "default": "reference_clock_as_written"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "segment",
+          "time_format"
+        ],
+        "title": "ClockReference"
+      },
+      "ClockResetDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "first_source_row": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 2.0,
+            "title": "First Source Row"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "first_source_row"
+        ],
+        "title": "ClockResetDeclaration",
+        "description": "The examiner's statement that a stream's clock restarted: the record at\n`first_source_row` and every later record are on a new clock segment."
+      },
+      "ClockSegment": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "segment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment"
+          },
+          "first_source_row": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "First Source Row"
+          },
+          "last_source_row": {
+            "type": "integer",
+            "minimum": 2.0,
+            "title": "Last Source Row"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "bounded",
+              "insufficient_anchors",
+              "inconsistent_anchors",
+              "ambiguous_anchors",
+              "solver_unavailable"
+            ],
+            "title": "Status"
+          },
+          "anchor_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anchor Ids",
+            "default": []
+          },
+          "offset_s": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset S"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "segment",
+          "first_source_row",
+          "last_source_row",
+          "n_records",
+          "status"
+        ],
+        "title": "ClockSegment",
+        "description": "One clock segment of one exhibit (segment 0 before any declared reset) and its fit\nwith every `fit` anchor on it. `offset_s` is reference seconds minus native seconds."
+      },
+      "ClocksPayload": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "clocks-v1",
+            "title": "Schema Version",
+            "default": "clocks-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "model": {
+            "type": "string",
+            "const": "offset",
+            "title": "Model",
+            "default": "offset"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ClockReference"
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/ClockAnchorDeclaration"
+            },
+            "type": "array",
+            "title": "Anchors"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ClockResetDeclaration"
+            },
+            "type": "array",
+            "title": "Resets"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/ClockSegment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/ClockPlacement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "held_out_checks": {
+            "items": {
+              "$ref": "#/components/schemas/HeldOutCheck"
+            },
+            "type": "array",
+            "title": "Held Out Checks"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/ClockOrder"
+            },
+            "type": "array",
+            "title": "Order"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference",
+          "anchors",
+          "resets",
+          "segments",
+          "placements",
+          "held_out_checks",
+          "order",
+          "limits"
+        ],
+        "title": "ClocksPayload"
+      },
+      "ClocksResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ClocksPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ClocksResult",
+        "description": "`AnalysisResult` with the clocks payload typed (same JSON and `result_id`)."
       },
       "CoPostConversation": {
         "properties": {
@@ -11284,6 +12246,364 @@
           "source"
         ],
         "title": "DescribeResponse"
+      },
+      "DeviceLogDeclaration": {
+        "properties": {
+          "device_kind": {
+            "type": "string",
+            "enum": [
+              "video_event_log",
+              "audio_event_log",
+              "access_control_log",
+              "other_device_log"
+            ],
+            "title": "Device Kind"
+          },
+          "time_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Time Column"
+          },
+          "record_id_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id Column"
+          },
+          "label_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Column"
+          },
+          "time_format": {
+            "type": "string",
+            "enum": [
+              "iso_local",
+              "dmy_local",
+              "seconds"
+            ],
+            "title": "Time Format"
+          },
+          "resolution_s": {
+            "type": "number",
+            "maximum": 3600.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Resolution S"
+          },
+          "rounding": {
+            "type": "string",
+            "enum": [
+              "nearest",
+              "floor"
+            ],
+            "title": "Rounding"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "device_kind",
+          "time_column",
+          "time_format",
+          "resolution_s",
+          "rounding"
+        ],
+        "title": "DeviceLogDeclaration",
+        "description": "The examiner's reading of one device-log CSV: which header columns hold the native time,\nthe optional native record id and event label, how the time is written and quantized."
+      },
+      "DeviceLogOut": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Added At"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/DeviceLogDeclaration"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "n_time_unreadable": {
+            "type": "integer",
+            "title": "N Time Unreadable"
+          },
+          "n_time_absent": {
+            "type": "integer",
+            "title": "N Time Absent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "added_at",
+          "sha256",
+          "n_bytes",
+          "declaration",
+          "n_records",
+          "n_time_unreadable",
+          "n_time_absent"
+        ],
+        "title": "DeviceLogOut",
+        "description": "A device-log exhibit as the case keeps it: identity, size and the examiner's reading."
+      },
+      "DeviceLogSourceStatus": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_records": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "status"
+        ],
+        "title": "DeviceLogSourceStatus"
+      },
+      "DeviceRecord": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "native_time_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unreadable",
+              "absent"
+            ],
+            "title": "Native Time Status"
+          },
+          "native_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "native_time_status"
+        ],
+        "title": "DeviceRecord",
+        "description": "A device record as metadata. `native_seconds` is the written reading on the device's own\nscale (seconds since 2000-01-01 00:00 as written for local formats, the counter value for\n`seconds`); it is never converted to UTC. The label is case data, never logged."
+      },
+      "DeviceRecordRef": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Parse Revision"
+          },
+          "record_index": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Record Index"
+          },
+          "source_row": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 2.0,
+            "title": "Source Row"
+          },
+          "native_record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Record Id"
+          },
+          "native_time": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Native Time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "record_index",
+          "source_row",
+          "native_time"
+        ],
+        "title": "DeviceRecordRef",
+        "description": "One record of one exact device-log revision: its source row (the 1-based line of the\noriginal file where the record starts; the header is line 1), its native record id when\nthe log has one, and its native clock reading exactly as written (the CSV cell, unquoted,\notherwise unchanged). Resolves only in its own case, against those bytes and that\ndeclaration (`parse_revision`).\n\nKept deliberately small (exhibit, content revision, row or native id, native value) so a\nlater generic typed source locator can absorb it as its \"record\" kind."
+      },
+      "DeviceRecordsPage": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogOut"
+            },
+            "type": "array",
+            "title": "Logs"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "logs",
+          "sources",
+          "records",
+          "n_records",
+          "offset"
+        ],
+        "title": "DeviceRecordsPage",
+        "description": "Device records (locators, native readings and the declared label column) of the case's\ndevice-log snapshot, in exhibit then source-row order."
       },
       "DirectCounts": {
         "properties": {
@@ -14382,6 +15702,44 @@
           "payload"
         ],
         "title": "HeatmapResult"
+      },
+      "HeldOutCheck": {
+        "properties": {
+          "anchor_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Anchor Id"
+          },
+          "placed": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "reference_interval": {
+            "$ref": "#/components/schemas/ClockInterval"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "consistent",
+              "inconsistent",
+              "unavailable"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "anchor_id",
+          "placed",
+          "reference",
+          "reference_interval",
+          "status"
+        ],
+        "title": "HeldOutCheck",
+        "description": "A held-out anchor record placed from the fitted anchors, against the interval its\nreference record and declared uncertainty allow. `consistent` = the intervals overlap."
       },
       "HistogramGroup": {
         "properties": {
