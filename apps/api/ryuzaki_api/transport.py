@@ -710,6 +710,7 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    "case_clock_declaration_saved",
 ]
 
 
@@ -727,6 +728,8 @@ class CaseEvent(_Out):
     """case_updated: names of the fields that changed (never their values)."""
     note_revision: int | None = None
     """note_saved: which save of the case's notes this was (1 = the first)."""
+    declaration_version: int | None = None
+    """case_clock_declaration_saved (BT01): the device's declaration version saved."""
     note_length: int | None = None
     """note_saved: length of the saved notes in characters (never the text; its SHA-256 stays
     in the trail and is not returned)."""
