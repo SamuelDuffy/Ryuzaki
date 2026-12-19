@@ -10,6 +10,10 @@
   one edge (metadata only), paged; their number equals the edge's `n_records`.
 - `GET /v1/cases/{case_id}/communications/accounts`: the scoped accounts to pick a focus from.
 
+Every route takes the case time policy (`include_assumed`, as the Timeline): in a dated range a
+time read as UTC from a zoneless source counts only when assumed times are included. With no
+range every observation counts, undated included.
+
 The table, drilldown and picker require `snapshot_id`, so a count and its rows come from the
 same snapshot. All read the timeline's projection cache (metadata only, re-checked against
 the exhibit bytes on every hit). Edge rules are in `ryuzaki_core.schemas.relationships`;
@@ -34,6 +38,7 @@ from ryuzaki_core.relationships import (
     RELATIONSHIPS_REVISION,
     EgoView,
     SourceEvents,
+    TimeWindow,
     ego_view,
     sort_edges,
     unreadable_capability,
@@ -54,6 +59,7 @@ from ryuzaki_core.schemas.relationships import (
     EdgeSort,
     EdgeType,
 )
+from ryuzaki_core.schemas.timeline import TimelineTimePolicy
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _get, cases_router
@@ -68,7 +74,7 @@ from .evidence_events import (
     resolve_scope,
 )
 from .routes import Services, Svc
-from .timeline import End, FileIds, Start, _cached_load
+from .timeline import End, FileIds, IncludeAssumed, Start, _cached_load
 from .transport import (
     EVIDENCE_PAGE_MAX,
     CaseCommunicationsResponse,
@@ -150,6 +156,7 @@ def _view(
     scope: EvidenceScope,
     focus: str,
     types: Sequence[EdgeType],
+    include_assumed: bool,
 ) -> tuple[list[_Loaded], list[_Loaded], EgoView]:
     loaded, available = load_scope(svc, store, case, scope, _cached_load)
     unreadable = [
@@ -157,7 +164,7 @@ def _view(
         for x in loaded
         if x.problem is not None
     ]
-    view = ego_view(_sources(available), unreadable, focus, scope, types)
+    view = ego_view(_sources(available), unreadable, focus, scope, types, include_assumed)
     if view is None:
         if len(available) < len(loaded):
             raise ApiError(
@@ -192,6 +199,7 @@ def case_communications(
     file_id: FileIds = None,
     start: Start = None,
     end: End = None,
+    include_assumed: IncludeAssumed = False,
     edge_type: EdgeTypes = None,
     graph_limit: Annotated[int, Query(ge=1, le=GRAPH_NEIGHBORS_MAX)] = GRAPH_NEIGHBORS_MAX,
     snapshot_id: Annotated[str | None, Query(pattern=DIGEST_ID_PATTERN)] = None,
@@ -200,7 +208,7 @@ def case_communications(
     case = _get(store, case_id)
     snapshot, scope = _scope(case, snapshot_id, file_id, start, end)
     types = _types(edge_type)
-    loaded, available, view = _view(svc, store, case, scope, focus, types)
+    loaded, available, view = _view(svc, store, case, scope, focus, types, include_assumed)
     payload = CommunicationsPayload(
         focus=view.focus,
         time_scope="dated_range" if scope.undated == "exclude" else "all_observations",
@@ -225,8 +233,9 @@ def case_communications(
     if unsupported:
         reasons.append("edge_type_unavailable")
     status = "unavailable" if len(unsupported) == len(types) else "partial" if reasons else "ready"
+    window = TimeWindow(scope, include_assumed)
     events = [
-        e for x in available for e in x.events if scope.admits(e.ref.file_id, "", e.timestamp)
+        e for x in available for e in x.events if window.admits(e.ref.file_id, "", e.timestamp)
     ]
     result = CommunicationsResult.seal(
         feature=COMMUNICATIONS_FEATURE,
@@ -243,6 +252,7 @@ def case_communications(
                     "focus": focus,
                     "edge_types": list(types),
                     "graph_limit": graph_limit,
+                    "include_assumed": include_assumed,
                 }
             )
         ),
@@ -253,7 +263,10 @@ def case_communications(
         payload=payload,
     )
     return CaseCommunicationsResponse(
-        snapshot=snapshot, sources=[_status(x) for x in loaded], result=result
+        snapshot=snapshot,
+        sources=[_status(x) for x in loaded],
+        result=result,
+        time_policy=TimelineTimePolicy.of(include_assumed),
     )
 
 
@@ -273,6 +286,7 @@ def case_communication_edges(
     file_id: FileIds = None,
     start: Start = None,
     end: End = None,
+    include_assumed: IncludeAssumed = False,
     edge_type: EdgeTypes = None,
     sort: EdgeSort = "evidence",
     q: Search = None,
@@ -283,11 +297,13 @@ def case_communication_edges(
     case = _get(store, case_id)
     snapshot, scope = _scope(case, snapshot_id, file_id, start, end)
     types = _types(edge_type)
-    query = _query_digest(scope, focus=focus, types=list(types), sort=sort, q=q)
+    query = _query_digest(
+        scope, focus=focus, types=list(types), sort=sort, q=q, include_assumed=include_assumed
+    )
     position, c_availability = (
         (0, None) if cursor is None else cursor_position(cursor, snapshot.snapshot_id, query)
     )
-    loaded, _, view = _view(svc, store, case, scope, focus, types)
+    loaded, _, view = _view(svc, store, case, scope, focus, types, include_assumed)
     availability = check_availability(loaded, cursor, c_availability)
     needle = None if q is None else q.casefold()
     rows = sort_edges(
@@ -326,17 +342,18 @@ def case_communication_edge_records(
     file_id: FileIds = None,
     start: Start = None,
     end: End = None,
+    include_assumed: IncludeAssumed = False,
     limit: Limit = 50,
     cursor: Cursor = None,
 ) -> CommunicationEdgeRecordsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
     snapshot, scope = _scope(case, snapshot_id, file_id, start, end)
-    query = _query_digest(scope, focus=focus, edge=edge_id)
+    query = _query_digest(scope, focus=focus, edge=edge_id, include_assumed=include_assumed)
     position, c_availability = (
         (0, None) if cursor is None else cursor_position(cursor, snapshot.snapshot_id, query)
     )
-    loaded, _, view = _view(svc, store, case, scope, focus, EDGE_TYPES)
+    loaded, _, view = _view(svc, store, case, scope, focus, EDGE_TYPES, include_assumed)
     availability = check_availability(loaded, cursor, c_availability)
     edge = next((e for e in view.edges if e.edge_id == edge_id), None)
     if edge is None:
@@ -375,6 +392,7 @@ def case_communication_accounts(
     file_id: FileIds = None,
     start: Start = None,
     end: End = None,
+    include_assumed: IncludeAssumed = False,
     q: Search = None,
     limit: Limit = 50,
     cursor: Cursor = None,
@@ -382,12 +400,13 @@ def case_communication_accounts(
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
     snapshot, scope = _scope(case, snapshot_id, file_id, start, end)
-    query = _query_digest(scope, accounts=True, q=q)
+    query = _query_digest(scope, accounts=True, q=q, include_assumed=include_assumed)
     position, c_availability = (
         (0, None) if cursor is None else cursor_position(cursor, snapshot.snapshot_id, query)
     )
     loaded, available = load_scope(svc, store, case, scope, _cached_load)
     availability = check_availability(loaded, cursor, c_availability)
+    window = TimeWindow(scope, include_assumed)
     found: dict[str, tuple[CommunicationAccount, list[int]]] = {}
     basis: dict[str, IdentityBasis] = {}
     for x in available:
@@ -404,7 +423,7 @@ def case_communication_accounts(
                     ),
                     [0],
                 )
-            if scope.admits(e.ref.file_id, ref, e.timestamp):
+            if window.admits(e.ref.file_id, ref, e.timestamp):
                 found[ref][1][0] += 1
     needle = None if q is None else q.casefold()
     rows = sorted(

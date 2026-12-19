@@ -21,7 +21,13 @@ from typing import Any
 
 from ryuzaki_core.ingest.parsers import MessageRecipients
 from ryuzaki_core.ingest.projection import account_ref
-from ryuzaki_core.schemas.evidence import EvidenceEvent, EvidenceScope, digest_id, exhibit_number
+from ryuzaki_core.schemas.evidence import (
+    EvidenceEvent,
+    EvidenceScope,
+    Timestamp,
+    digest_id,
+    exhibit_number,
+)
 from ryuzaki_core.schemas.relationships import (
     EDGE_TYPES,
     CommunicationAccount,
@@ -47,8 +53,26 @@ from ryuzaki_core.schemas.relationships import (
     UnavailableReason,
 )
 
-RELATIONSHIPS_REVISION = "2"
-"""Bump when an edge rule, count or order changes. 2: explicit recipient edge type."""
+RELATIONSHIPS_REVISION = "3"
+"""Bump when an edge rule, count or order changes. 2: explicit recipient edge type.
+3: a dated range follows the case time policy (`TimeWindow`)."""
+
+
+@dataclass(frozen=True)
+class TimeWindow:
+    """The scope with the case time policy, as the Timeline applies it. In a dated range (a
+    start or end), a time read as UTC from a zoneless source (`assumed`) is admitted only when
+    the policy includes assumed times. With no range, every observation counts."""
+
+    scope: EvidenceScope
+    include_assumed: bool = True
+
+    def admits(self, file_id: str, account_ref: str, ts: Timestamp) -> bool:
+        dated = self.scope.start is not None or self.scope.end is not None
+        if dated and ts.status == "assumed" and not self.include_assumed:
+            return False
+        return self.scope.admits(file_id, account_ref, ts)
+
 
 _NONE = ImporterCapability(
     importer="none", reply_ids=False, explicit_recipient=False, conversation_kind=False
@@ -204,7 +228,7 @@ class EgoView:
     recipients: RecipientCounts | None
     """None when the focus exhibit's importer reads no recipients (unavailable, not zero)."""
     _accs: Mapping[str, _Acc]
-    _scope: EvidenceScope
+    _scope: TimeWindow
 
     def records(self, edge: str) -> list[CommunicationRecord]:
         """The distinct records behind an edge (`n_records` of them), in a fixed order: direct
@@ -290,7 +314,7 @@ def _conv_order(acc: _Acc, conv: str) -> tuple[Any, ...]:
     return (min(event_order(e) for e in (*focus_posts, *neighbor_posts)), conv)
 
 
-def _admitted(scope: EvidenceScope, e: EvidenceEvent) -> bool:
+def _admitted(scope: TimeWindow, e: EvidenceEvent) -> bool:
     return scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
 
 
@@ -348,7 +372,7 @@ def _edge(
     acc: _Acc,
     focus: str,
     neighbor: CommunicationAccount,
-    scope: EvidenceScope,
+    scope: TimeWindow,
     focus_stats: Mapping[str, _Stats],
 ) -> CommunicationEdge:
     """One edge's counts. Co-posting reads the focus posts' statistics per conversation from
@@ -474,7 +498,7 @@ class _Builder:
     build: requested and producible by the home exhibit."""
 
     def __init__(
-        self, home: SourceEvents, focus_ref: str, scope: EvidenceScope, edges: set[EdgeType]
+        self, home: SourceEvents, focus_ref: str, scope: TimeWindow, edges: set[EdgeType]
     ) -> None:
         self.home, self.focus_ref, self.scope, self.edges = home, focus_ref, scope, edges
         self.accounts: dict[str, CommunicationAccount] = {}
@@ -714,6 +738,7 @@ def ego_view(
     focus_ref: str,
     scope: EvidenceScope,
     edge_types: Iterable[EdgeType],
+    include_assumed: bool = True,
 ) -> EgoView | None:
     """The focus account's edges under `scope` (its `account_refs` must be empty: neighbours
     are other accounts), or None when no readable source has the focus account. `unreadable`
@@ -728,7 +753,7 @@ def ego_view(
     support = {x.edge_type: x for x in caps[home.file_id].support}
     requested = set(edge_types)
     build = {t for t in requested if support[t].status == "available"}
-    b = _Builder(home, focus_ref, scope, build)
+    b = _Builder(home, focus_ref, TimeWindow(scope, include_assumed), build)
     for src in sources:
         if support_of(caps[src.file_id], "reply") is not None:
             b.reply_pass(src)

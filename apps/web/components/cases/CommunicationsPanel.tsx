@@ -14,7 +14,7 @@ import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { ContactsSection } from "./ContactsSection";
 import { DASH, DIR, EgoView, TYPE } from "./EgoView";
-import { LoadNote, ModuleHead, PartialNote, RecordsTable, type RecordsPage } from "./ModuleParts";
+import { LoadNote, ModuleHead, PartialNote, PolicyTag, RecordsTable, type RecordsPage } from "./ModuleParts";
 import { shown, useLoad, useWorkspace } from "./workspace";
 
 const EDGE_TYPES = ["direct", "recipient", "reply", "co_post"] as const;
@@ -106,6 +106,7 @@ function EdgeDrawer({
         focus,
         fileIds: loc.scope.fileIds,
         ...scopeBounds(loc.scope),
+        includeAssumed: loc.scope.assumed,
         snapshotId: w.pin.current ?? snapshot,
         limit: 50,
         cursor: cursor ?? undefined,
@@ -225,8 +226,8 @@ function EdgeTable({
   const [q, setQ] = useState("");
   const [more, setMore] = useState<{ key: string; edges: CommunicationEdge[]; next: string | null } | null>(null);
   const [moreErr, setMoreErr] = useState("");
-  const key = JSON.stringify([caseData.case_id, focus, loc.scope.fileIds, loc.scope.from, loc.scope.to, loc.scope.tz, edgeTypes, sort, q.trim()]);
-  const query = { focus, fileIds: loc.scope.fileIds, ...scopeBounds(loc.scope), edgeTypes, sort, search: q.trim() || undefined, limit: 50 };
+  const key = JSON.stringify([caseData.case_id, focus, loc.scope.fileIds, loc.scope.from, loc.scope.to, loc.scope.tz, loc.scope.assumed, edgeTypes, sort, q.trim()]);
+  const query = { focus, fileIds: loc.scope.fileIds, ...scopeBounds(loc.scope), includeAssumed: loc.scope.assumed, edgeTypes, sort, search: q.trim() || undefined, limit: 50 };
   const [state, retry] = useLoad<CommunicationEdgesPage>(
     key,
     () => api.communicationEdges(caseData.case_id, { ...query, snapshotId: w.pin.current ?? snapshot }),
@@ -358,7 +359,7 @@ export function CommunicationsPanel() {
   const selected = loc.params.edge ?? null;
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
   const key =
-    focus && !badDates ? JSON.stringify([caseData.case_id, focus, scope.fileIds, scope.from, scope.to, scope.tz, edgeTypes]) : null;
+    focus && !badDates ? JSON.stringify([caseData.case_id, focus, scope.fileIds, scope.from, scope.to, scope.tz, scope.assumed, edgeTypes]) : null;
   const [state, retry] = useLoad<CaseCommunicationsResponse>(
     key,
     async () => {
@@ -367,6 +368,7 @@ export function CommunicationsPanel() {
           focus: focus ?? "",
           fileIds: scope.fileIds,
           ...scopeBounds(scope),
+          includeAssumed: scope.assumed,
           edgeTypes,
           graphLimit: 50,
           snapshotId: w.pin.current ?? undefined,
@@ -414,7 +416,15 @@ export function CommunicationsPanel() {
           <ModuleHead
             id="comm-h"
             title="Communications"
-            meta={p ? `${p.focus.label} · ${p.focus.file_id} · ${p.time_scope === "dated_range" ? "dated records in the range" : "all records, undated included"}` : undefined}
+            meta={
+              data &&
+              p && (
+                <>
+                  {p.focus.label} · {p.focus.file_id} · {p.time_scope === "dated_range" ? "dated records in the range" : "all records, undated included"}
+                  {p.time_scope === "dated_range" && <PolicyTag label={data.time_policy.label} />}
+                </>
+              )
+            }
           >
             <FocusSelect focus={focus} onFocus={(ref) => go({ merge: { focus: ref, edge: undefined } }, true)} />
             <span className={m.segGroup} role="group" aria-label="Edge types">

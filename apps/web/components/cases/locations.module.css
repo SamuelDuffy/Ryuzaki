@@ -38,3 +38,12 @@
    comma, and only the long time as written may break inside. */
 .item > span { white-space: nowrap; }
 .written { overflow-wrap: anywhere; }
+/* Review leftovers: the time column was the tallest cell at 1280 px (the placed time on two
+   lines, the time as written broken anywhere, a long status). The placed time stays on one
+   line, the written time breaks after its date and before its offset, the status is short. */
+.placed { white-space: nowrap; }
+/* Beside the detail pane (1101-1360 px) the table is about 520 px wide: 6 px side padding, as
+   the Evidence table has in that range, leaves the columns their words. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .table thead th, .table td { padding-left: 6px; padding-right: 6px; }
+}

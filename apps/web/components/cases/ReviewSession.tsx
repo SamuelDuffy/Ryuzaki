@@ -81,6 +81,8 @@ export function ReviewSessionPlan({
   onCancel: () => void;
 }) {
   const exhibits = manifest?.exhibits ?? [];
+  // Each exhibit by its file name (exhibit-files-v1), so eight videos are not all "Video".
+  const names = new Map((manifest?.exhibit_files?.files ?? []).map((x) => [x.file_id, x.filename]));
   const order = exhibits.map((x) => x.source.file_id);
   const [plan, setPlan] = useState<Plan>({ labels: ["", ""], exhibit: {}, context: {} });
   const [busy, setBusy] = useState(false);
@@ -180,7 +182,16 @@ export function ReviewSessionPlan({
               const f = x.source.file_id;
               return (
                 <tr key={f}>
-                  <th scope="row">{f}</th>
+                  <th scope="row">
+                    <span className={r.exhibit}>
+                      {f}
+                      {names.get(f) && (
+                        <span className={r.file} title={names.get(f)}>
+                          {names.get(f)}
+                        </span>
+                      )}
+                    </span>
+                  </th>
                   <td>{KIND[x.artifact_kind] ?? x.artifact_kind}</td>
                   <td>{choice(stageOf(f), (v) => setPlan({ ...plan, exhibit: { ...plan.exhibit, [f]: v } }), `${f} released at`)}</td>
                 </tr>
