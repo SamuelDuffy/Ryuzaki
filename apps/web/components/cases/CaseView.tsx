@@ -26,6 +26,7 @@ import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
 import { HypothesesPanel } from "./HypothesesPanel";
+import { ObjectionsPanel } from "./ObjectionsPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
@@ -699,6 +700,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         </section>
 
         <HypothesesPanel caseId={caseId} />
+        <ObjectionsPanel caseId={caseId} loc={loc} go={go} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">

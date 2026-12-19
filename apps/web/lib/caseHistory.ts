@@ -151,6 +151,11 @@ export function describeEvent(e: CaseEvent): string {
       return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"},${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
     case "hypotheses_deleted":
       return "You deleted a set of hypotheses";
+    // ER02: counts, rule and decision only; reasons and edits stay with the case.
+    case "objections_reviewed":
+      return `You ran the objection review (${plural(e.n_objections ?? 0, "objection")} proposed, ${(e.n_new ?? 0).toLocaleString("en-GB")} new)`;
+    case "objection_decided":
+      return `You ${e.objection_state ?? "decided"} an objection (${(e.objection_rule ?? "rule").replace(/_/g, " ")})`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

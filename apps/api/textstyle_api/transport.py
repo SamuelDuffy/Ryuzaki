@@ -688,6 +688,8 @@ CaseEventName = Literal[
     "review_note_deleted",
     "hypotheses_saved",
     "hypotheses_deleted",
+    "objections_reviewed",
+    "objection_decided",
 ]
 
 
@@ -819,6 +821,17 @@ class CaseEvent(_Out):
     n_sources: int | None = None
     """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
+    objection_id: str | None = None
+    objection_rule: str | None = None
+    objection_state: str | None = None
+    objection_revision: int | None = None
+    """objection_decided (ER02): the objection, its rule, the examiner's decision and the
+    revision it made (the reason's SHA-256 stays in the trail; never its text)."""
+    n_objections: int | None = None
+    n_new: int | None = None
+    n_not_current: int | None = None
+    """objections_reviewed (ER02): objections the review proposed, how many are new, and how
+    many earlier ones it no longer proposes."""
 
 
 class CaseHistoryResponse(_Out):
