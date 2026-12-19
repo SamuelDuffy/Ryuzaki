@@ -436,6 +436,12 @@ def _probes(
                 ("PUT", "/objections/{objection_id}", {"json": {}}),
                 ("GET", "/fragility", snap),
                 ("POST", "/fragility", {"json": {}}),
+                # AI-1 investigation jobs: an agent reading the case is refused in a session.
+                ("GET", "/investigations", snap),
+                ("POST", "/investigations", {"json": {}}),
+                ("GET", "/investigations/{job_id}", snap),
+                ("POST", "/investigations/{job_id}/run", snap),
+                ("GET", "/investigations/{job_id}/leads", snap),
                 ("GET", "/acquisitions", snap),
                 ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
                 ("DELETE", "/acquisitions/{matrix_id}", snap),
