@@ -27,14 +27,17 @@ import re
 import sqlite3
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 from fastapi import Path as PathParam
 from fastapi import Query, Response
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
+from textstyle_core.schemas import CaseSnapshot
 from textstyle_core.schemas.artifacts import (
     ArtifactRef,
     ImageLocator,
+    MessageLocator,
     Polygon,
     RecordLocator,
 )
@@ -49,13 +52,14 @@ from textstyle_core.search import (
 )
 
 from . import derivatives
-from .artifacts_routes import _admits_base, _admits_fields, _load_exhibits, _sort_key
+from .artifacts_routes import _load_exhibits, scope_rows
 from .audit import sha256_hex
 from .case_manifest import read_artifact_exhibit
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
 from .errors import ApiError, ErrorDetail, error_response, error_responses
-from .evidence_events import _load, case_snapshot, resolve_scope
-from .routes import Services, Svc
+from .evidence_events import _load, case_snapshot, check_availability, resolve_scope
+from .parsing import UnusableUpload, parse_upload
+from .routes import Services, Svc, _mapping_dict
 from .search_index import (
     INDEX_REVISION,
     Doc,
@@ -73,6 +77,8 @@ from .search_index import (
     saved,
     sync,
 )
+from .timeline import _cached_load
+from .transport import ChatFormat, FieldMapping
 from .transport_artifacts import ArtifactRow, ArtifactScope
 from .transport_search import (
     SAVED_QUERIES_MAX,
@@ -130,6 +136,10 @@ def _csv_rows(data: bytes) -> tuple[list[str], list[list[str]]]:
     reader = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""))
     header = next(reader, None) or []
     return header, [row for row in reader if row]
+
+
+_Units = dict[tuple[str, str], Doc] | None
+"""(artifact id, field) -> the unit, or None when the source can't be read now."""
 
 
 class _Reader:
@@ -192,6 +202,105 @@ class _Reader:
             if e is not None:
                 aid = ArtifactRef.from_message_ref(e.ref).artifact_id()
                 out.append(Doc(aid, "text", "original:text", {"row_index": m.index}, m.text))
+        return out
+
+    # -- verification: only the candidate units, read again from the kept bytes ----------------
+
+    def units(self, key: SourceKey, wanted: dict[str, tuple[set[str], ArtifactRow]]) -> _Units:
+        """The docs `_read` would produce for these (artifact id -> fields, scope row) of one
+        source, without building the source's other units (perf-artifacts-search). The text is
+        read from the kept bytes now (hash-checked); None when the source can't be read."""
+        try:
+            if not key.derivative_id:
+                f = next((x for x in self.case["files"] if x["file_id"] == key.file_id), None)
+                if f is not None:
+                    return self._message_units(key, f, wanted)
+                a = next(
+                    (x for x in artifact_entries(self.case) if x["file_id"] == key.file_id), None
+                )
+                if a is not None:
+                    return self._record_units(key, a, wanted)
+                return None
+        except (OSError, UnicodeDecodeError, csv.Error):
+            return None
+        docs = self(key)
+        return None if docs is None else {(d.artifact_id, d.field): d for d in docs}
+
+    def _message_units(
+        self, key: SourceKey, f: dict[str, Any], wanted: dict[str, tuple[set[str], ArtifactRow]]
+    ) -> _Units:
+        loaded = _cached_load(self.svc, self.store, self.case_id, f)
+        if loaded.problem is not None or loaded.source.file_sha256 != key.file_sha256:
+            return None
+        parsed = loaded.parsed
+        if parsed is None:
+            # Served from the projection cache: these exact bytes (hash checked again below)
+            # passed the full `_parse` when they were projected, and its mapping check is a
+            # pure function of the bytes and the mapping, so the parser alone reads them again.
+            data = self.store.file_bytes(self.case_id, key.file_id)
+            if data is None or sha256_hex(data) != key.file_sha256:
+                return None
+            raw = f.get("mapping")
+            try:
+                mapping = None if raw is None else _mapping_dict(FieldMapping.model_validate(raw))
+                parsed = parse_upload(
+                    data,
+                    cast(ChatFormat, loaded.source.importer),
+                    source_id=key.file_id,
+                    max_bytes=self.svc.settings.max_file_bytes,
+                    mapping=mapping,
+                )
+            except (UnusableUpload, ValidationError):
+                return None
+        rows = {
+            loc.row_index: aid
+            for aid, (_, row) in wanted.items()
+            if isinstance(loc := row.ref.locator, MessageLocator)
+        }
+        out: dict[tuple[str, str], Doc] = {}
+        for m in parsed.messages:
+            aid = rows.get(m.index)
+            if aid is not None and "text" in wanted[aid][0]:
+                at = {"row_index": m.index}
+                out[(aid, "text")] = Doc(aid, "text", "original:text", at, m.text)
+        return out
+
+    def _record_units(
+        self, key: SourceKey, a: dict[str, Any], wanted: dict[str, tuple[set[str], ArtifactRow]]
+    ) -> _Units:
+        read = read_artifact_exhibit(self.store, self.case_id, a)
+        if read.exhibit.state not in ("readable", "unsupported"):
+            return None
+        if read.exhibit.artifact_kind != "record":
+            return {}
+        data = self.store.file_bytes(self.case_id, key.file_id)
+        if data is None or sha256_hex(data) != key.file_sha256:
+            return None
+        header, rows = _csv_rows(data)
+        time_column = (a.get("declaration") or {}).get("time_column")
+        position = {r.record_index: i for i, r in enumerate(read.records)}
+        out: dict[tuple[str, str], Doc] = {}
+        for aid, (want, row) in wanted.items():
+            loc = row.ref.locator
+            i = position.get(loc.record_index) if isinstance(loc, RecordLocator) else None
+            if i is None or i >= len(rows):
+                continue  # `_records` zips the records with the CSV rows
+            r = read.records[i]
+            locator = RecordLocator(
+                record_index=r.record_index,
+                source_line=r.source_line,
+                native_record_id=r.native_record_id,
+                native_time=r.native_time,
+            )
+            if self._ref(key, locator).artifact_id() != aid:
+                continue
+            used: set[str] = set()
+            for j, value in enumerate(rows[i]):
+                column = header[j] if j < len(header) else ""
+                name = _field_name(column, j, used)
+                if name in want and column != time_column and value.strip():
+                    loc_j = {"record_index": r.record_index, "column": j}
+                    out[(aid, name)] = Doc(aid, name, f"original:field:{name}", loc_j, value)
         return out
 
     def _records(self, key: SourceKey, a: dict[str, Any]) -> list[Doc] | None:
@@ -350,23 +459,17 @@ def _word_ranges(sc: Sidecar) -> list[tuple[int, int, Polygon]]:
 
 
 def _admitted_rows(
-    svc: Services, store: CaseStore, case: dict[str, Any], scope: ArtifactScope
+    svc: Services,
+    store: CaseStore,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    scope: ArtifactScope,
 ) -> dict[str, tuple[int, ArtifactRow]]:
     """The scope's rows (the Evidence table's, kinds applied) by artifact id, with their
-    position in the table's order."""
+    position in the table's order (the table's own sorted scope, kept per snapshot)."""
     exhibits = _load_exhibits(svc, store, case, scope)
-    admitted = sorted(
-        (
-            r
-            for x in exhibits
-            for r in x.rows
-            if _admits_base(scope, r)
-            and _admits_fields(scope, r)
-            and (not scope.kinds or r.kind in scope.kinds)
-        ),
-        key=_sort_key,
-    )
-    return {r.artifact_id: (i, r) for i, r in enumerate(admitted)}
+    availability = check_availability([x.loaded for x in exhibits], None, None)
+    return scope_rows(store, snapshot, scope, exhibits, availability).positions()
 
 
 def _verified_hits(
@@ -378,14 +481,21 @@ def _verified_hits(
 ) -> list[SearchHit]:
     """The index's candidates in scope, verified on their text read again, in table order."""
     key_of = {(k.file_id, k.derivative_id): k for k in keys}
+    # Each source is read once, for its in-scope candidate units only.
+    wanted: dict[tuple[str, str], dict[str, tuple[set[str], ArtifactRow]]] = {}
+    for c in cands:
+        got = rows.get(c.artifact_id)
+        if got is not None and (c.file_id, c.derivative_id) in key_of:
+            src = wanted.setdefault((c.file_id, c.derivative_id), {})
+            src.setdefault(c.artifact_id, (set(), got[1]))[0].add(c.field)
+    units = {s: reader.units(key_of[s], w) for s, w in wanted.items()}
     hits: list[SearchHit] = []
     for c in cands:
         got = rows.get(c.artifact_id)
         k = key_of.get((c.file_id, c.derivative_id))
         if got is None or k is None:
             continue
-        docs = reader(k) or []
-        doc = next((d for d in docs if d.artifact_id == c.artifact_id and d.field == c.field), None)
+        doc = (units.get((c.file_id, c.derivative_id)) or {}).get((c.artifact_id, c.field))
         if doc is None:
             continue
         prov = None
@@ -450,7 +560,7 @@ def _execute(
         except sqlite3.Error:
             raise _index_failed() from None
 
-    rows = _admitted_rows(svc, store, case, scope)
+    rows = _admitted_rows(svc, store, case, snapshot, scope)
     hits = _verified_hits(node, cands, rows, keys, reader)
     facets = _facets(hits)
     kept = [h for h in hits if _passes(h, filters)]

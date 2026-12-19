@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import platform
 import resource
 import statistics
@@ -242,7 +243,9 @@ def main() -> int:
     run_id = f"mixed_bench-{started:%Y%m%dT%H%M%SZ}"
     out = args.out or ROOT / "artifacts" / "runs" / run_id
     out.mkdir(parents=True, exist_ok=True)
+    load_start = os.getloadavg()
     results = [run(wl, n, args.cold, args.warm) for n in args.artifacts]
+    load_end = os.getloadavg()
     host = {
         "machine": platform.machine(),
         "system": f"{platform.system()} {platform.release()}",
@@ -272,6 +275,13 @@ def main() -> int:
         "warm_runs": args.warm,
         "method": "in-process FastAPI TestClient; no network; synthetic data only",
         "host": host,
+        # Host load (1, 5, 15 min averages) when the run started and ended: other processes on
+        # a shared machine slow every route, so read the latencies with it.
+        "load_average": {
+            "n_cpus": os.cpu_count(),
+            "start": [round(x, 2) for x in load_start],
+            "end": [round(x, 2) for x in load_end],
+        },
         "all_checks_passed": all(all(r["checks"].values()) for r in results),
         "files_sha256": files,
     }
