@@ -68,6 +68,9 @@ from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on ca
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 
+# isort: split
+from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
+
 log = logging.getLogger("textstyle_api.access")
 
 

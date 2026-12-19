@@ -120,6 +120,7 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        "exhibit_package_created",  # RP09
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
