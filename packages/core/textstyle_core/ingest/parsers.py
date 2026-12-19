@@ -27,7 +27,7 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from textstyle_core.normalize import style_view
-from textstyle_core.schemas.relationships import ConversationKind
+from textstyle_core.schemas.relationships import ConversationKind, RecipientField
 
 ChatFormat = Literal["txt_chat", "txt_single", "json_chat"]
 TimeBasis = Literal["offset", "epoch", "zoneless", "unreadable"]
@@ -48,6 +48,28 @@ class ParseConfig:
 
     max_bytes: int = 20_000_000
     max_messages: int = 500_000
+
+
+@dataclass(frozen=True)
+class Recipient:
+    """One explicit recipient of an email: the address as the header states it (local part as
+    written, domain case-folded) and the header fields that list it."""
+
+    address: str
+    fields: tuple[RecipientField, ...]
+    display_name: str | None = field(default=None, repr=False)
+    """Kept apart from the address; case data, never logged or used for identity."""
+
+
+@dataclass(frozen=True)
+class MessageRecipients:
+    """The recipients one message states. Only readable single addresses are entries; a group,
+    a malformed header or an address without a domain is counted in `n_unreadable`, never
+    guessed. A repeated address is one entry (`n_duplicates` counts the repeats)."""
+
+    recipients: tuple[Recipient, ...]
+    n_unreadable: int = 0
+    n_duplicates: int = 0
 
 
 @dataclass(frozen=True)
@@ -72,6 +94,10 @@ class RawMessage:
     conversation, `group`: a multi-party one). None: the export states none the importer
     recognises. Descriptive metadata for relationship edges; left out of equality, and it never
     changes a parsed value (no parser version bump)."""
+    recipients: MessageRecipients | None = field(default=None, compare=False)
+    """Explicit recipients (email To/Cc/Bcc). None: the importer reads none, or the message has
+    no recipient header. Same rule as `conversation_kind`: descriptive metadata only, left out
+    of equality, never changes a parsed value, ref or text view."""
 
 
 @dataclass(frozen=True)

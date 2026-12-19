@@ -24,6 +24,7 @@ from typing import Annotated, Any
 from fastapi import Query, Response
 from pydantic import ValidationError
 from textstyle_core.ingest import PARSER_VERSION
+from textstyle_core.ingest.parsers import MessageRecipients
 from textstyle_core.ingest.projection import PROJECTION_REVISION, coverage_counts
 from textstyle_core.schemas import CaseSnapshot, EvidenceEvent, EvidenceScope
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
@@ -85,8 +86,10 @@ PROJECTION_CACHE_MAX_EVENTS = 300_000
 
 _CacheKey = tuple[str, str, str, str]
 _Kinds = tuple[tuple[str, ConversationKind], ...]
-_Cached = tuple[tuple[EvidenceEvent, ...], int, _Kinds]
-"""Events, unparsed source rows and the stated conversation kinds of one exhibit revision."""
+_Recipients = tuple[tuple[int, MessageRecipients], ...]
+_Cached = tuple[tuple[EvidenceEvent, ...], int, _Kinds, _Recipients]
+"""Events, unparsed source rows, the stated conversation kinds and the stated recipients of one
+exhibit revision."""
 
 
 class _ProjectionCache:
@@ -114,12 +117,13 @@ class _ProjectionCache:
         events: tuple[EvidenceEvent, ...],
         n_unparsed: int,
         kinds: _Kinds = (),
+        recipients: _Recipients = (),
     ) -> None:
         if len(events) > self.max_events:
             return
         with self._lock:
             self._drop(key)
-            self._items[key] = (events, n_unparsed, kinds)
+            self._items[key] = (events, n_unparsed, kinds, recipients)
             self._size += len(events)
             while self._size > self.max_events:
                 self._drop(next(iter(self._items)))
@@ -156,13 +160,16 @@ def _cached_load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any
     if hit is None:
         loaded = _load(svc, store, case_id, f)
         if loaded.problem is None:
-            cache.put(key, loaded.events, loaded.n_unparsed, loaded.conversation_kinds)
+            cache.put(
+                key, loaded.events, loaded.n_unparsed, loaded.conversation_kinds, loaded.recipients
+            )
         return _Loaded(
             loaded.source,
             loaded.problem,
             events=loaded.events,
             n_unparsed=loaded.n_unparsed,
             conversation_kinds=loaded.conversation_kinds,
+            recipients=loaded.recipients,
         )
     try:
         data = store.file_bytes(case_id, src.file_id)
@@ -172,7 +179,9 @@ def _cached_load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any
     if data is None or sha256_hex(data) != src.file_sha256:
         cache.discard(key)
         return _Loaded(src, "source_missing" if data is None else "source_changed")
-    return _Loaded(src, None, events=hit[0], n_unparsed=hit[1], conversation_kinds=hit[2])
+    return _Loaded(
+        src, None, events=hit[0], n_unparsed=hit[1], conversation_kinds=hit[2], recipients=hit[3]
+    )
 
 
 def _in_scope(available: Sequence[_Loaded], scope: EvidenceScope) -> list[EvidenceEvent]:

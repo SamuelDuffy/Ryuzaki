@@ -1,0 +1,67 @@
+From desk@harbour-demo.example Tue 03 Mar 2026 00:00:00 2026
+From: harbour-desk <desk@harbour-demo.example>
+To: "Ops Room" <Ops@Harbour-Demo.Example>, Pilot Line <pilots@harbour-demo.example>
+Cc: tides@harbour-demo.example
+Subject: Ops note 0
+Message-ID: <r0@harbour-demo.example>
+Date: Tue, 03 Mar 2026 09:00:00 +0000
+
+Quick note about the tug and the berth paperwork for tomorrow (ref 101).
+
+From pilots@harbour-demo.example Tue 03 Mar 2026 00:00:00 2026
+From: pilot-line <pilots@harbour-demo.example>
+To: desk@harbour-demo.example
+Cc: Desk <desk@harbour-demo.example>
+Subject: Ops note 1
+Message-ID: <r1@harbour-demo.example>
+Date: Tue, 03 Mar 2026 10:30:00 +0000
+In-Reply-To: <r0@harbour-demo.example>
+
+Checked the crane again this morning and the dredger looks fine (ref 102).
+
+From tides@harbour-demo.example Wed 04 Mar 2026 00:00:00 2026
+From: tide-replies <tides@harbour-demo.example>
+To: Harbour Team: desk@harbour-demo.example, pilots@harbour-demo.example;
+Cc: ops@harbour-demo.example
+Subject: Ops note 2
+Message-ID: <r2@harbour-demo.example>
+Date: Wed, 04 Mar 2026 08:15:00 +0000
+
+Can someone confirm the ferry schedule before the crane crew arrives (ref 103).
+
+From desk@harbour-demo.example Wed 04 Mar 2026 00:00:00 2026
+From: harbour-desk <desk@harbour-demo.example>
+To: <<<not an address
+Cc: pilots@harbour-demo.example
+Subject: Ops note 3
+Message-ID: <r3@harbour-demo.example>
+Date: Wed, 04 Mar 2026 11:45:00 +0000
+
+Logging the dredger readings now, the tug figures are slightly off (ref 104).
+
+From pilots@harbour-demo.example Thu 05 Mar 2026 00:00:00 2026
+From: pilot-line <pilots@harbour-demo.example>
+To: desk@harbour-demo.example, desk@harbour-demo.example, tides@harbour-demo.example
+Subject: Ops note 4
+Message-ID: <r4@harbour-demo.example>
+Date: Thu, 05 Mar 2026 07:20:00 +0000
+
+Heads up on the pilot, the dredger team asked for another look (ref 105).
+
+From tides@harbour-demo.example Thu 05 Mar 2026 00:00:00 2026
+From: tide-replies <tides@harbour-demo.example>
+Subject: Ops note 5
+Message-ID: <r5@harbour-demo.example>
+Date: Thu, 05 Mar 2026 14:05:00 +0000
+
+Understood, I will pass the gate update to the berth crew shortly (ref 106).
+
+From desk@harbour-demo.example Fri 06 Mar 2026 00:00:00 2026
+From: harbour-desk <desk@harbour-demo.example>
+To: undisclosed-recipients:;
+Bcc: audit@harbour-demo.example
+Subject: Ops note 6
+Message-ID: <r6@harbour-demo.example>
+Date: Fri, 06 Mar 2026 09:10:00 +0000
+
+Thanks, the gate numbers match what we have for the tide (ref 107).

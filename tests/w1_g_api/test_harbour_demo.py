@@ -484,7 +484,8 @@ def test_communications_group_direct_and_unsupported_formats(cc: TestClient, cas
     assert got == _reply_oracle("harbour-desk") and got
     assert all(any(e["edge_type"] == "co_post" for e in edges) for edges in graph.values())
     assert {s["edge_type"]: s["status"] for s in p["edge_types"]} == {
-        "direct": "unavailable", "reply": "available", "co_post": "available",
+        "direct": "unavailable", "recipient": "unavailable",
+        "reply": "available", "co_post": "available",
     }  # fmt: skip
     # The case holds one parent that is ambiguous and others that are missing.
     assert (p["replies"]["n_ambiguous"], p["replies"]["n_target_missing"]) == (1, 2)

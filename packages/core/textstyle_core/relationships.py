@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from textstyle_core.ingest.parsers import MessageRecipients
+from textstyle_core.ingest.projection import account_ref
 from textstyle_core.schemas.evidence import EvidenceEvent, EvidenceScope, digest_id, exhibit_number
 from textstyle_core.schemas.relationships import (
     EDGE_TYPES,
@@ -37,14 +39,16 @@ from textstyle_core.schemas.relationships import (
     FocusCounts,
     GraphNeighbor,
     ImporterCapability,
+    RecipientCounts,
+    RecipientField,
     RecordRole,
     ReplyCounts,
     SourceCapability,
     UnavailableReason,
 )
 
-RELATIONSHIPS_REVISION = "1"
-"""Bump when an edge rule, count or order changes."""
+RELATIONSHIPS_REVISION = "2"
+"""Bump when an edge rule, count or order changes. 2: explicit recipient edge type."""
 
 _NONE = ImporterCapability(
     importer="none", reply_ids=False, explicit_recipient=False, conversation_kind=False
@@ -70,7 +74,8 @@ IMPORTER_CAPABILITIES: dict[str, ImporterCapability] = {
         importer="email",
         reply_ids=True,
         reply_field="In-Reply-To",
-        explicit_recipient=False,
+        explicit_recipient=True,
+        recipient_field="To, Cc, Bcc",
         conversation_kind=False,
     ),
     **{
@@ -79,10 +84,11 @@ IMPORTER_CAPABILITIES: dict[str, ImporterCapability] = {
     },
 }
 """Per-importer capability, confirmed against each adapter (`textstyle_core.ingest.importers`):
-no importer reads an explicit recipient (email `To`/`Cc` are not imported), only Discord
-`channel.type` and the Telegram export `type` state a conversation kind, and Discord, Telegram
-and email carry native reply ids. An importer missing here has no capability."""
+only email reads explicit recipients (`To`, `Cc` and, when the stored message has one, `Bcc`),
+only Discord `channel.type` and the Telegram export `type` state a conversation kind, and
+Discord, Telegram and email carry native reply ids. An importer missing here has no capability."""
 
+_FIELD_ORDER: tuple[RecipientField, ...] = ("To", "Cc", "Bcc")
 _TYPE_ORDER = {t: i for i, t in enumerate(EDGE_TYPES)}
 _DIRECTION_ORDER: dict[EdgeDirection, int] = {"outgoing": 0, "incoming": 1, "undirected": 2}
 _Key = tuple[str, int]  # (file_id, row_index)
@@ -101,13 +107,20 @@ class SourceEvents:
     importer: str
     events: Sequence[EvidenceEvent]
     conversation_kinds: Mapping[str, ConversationKind] = field(default_factory=dict)
+    recipients: Mapping[int, MessageRecipients] = field(default_factory=dict)
+    """Row index -> the recipients the message states (only messages with a recipient header)."""
 
 
 def _support(
-    edge_type: EdgeType, cap: ImporterCapability, kinds: set[ConversationKind]
+    edge_type: EdgeType, cap: ImporterCapability, kinds: set[ConversationKind], has_recipients: bool
 ) -> EdgeSupport:
     reason: UnavailableReason | None = None
-    if edge_type == "reply":
+    if edge_type == "recipient":
+        if not cap.explicit_recipient:
+            reason = "importer_has_no_recipient_field"
+        elif not has_recipients:
+            reason = "recipients_not_stated"
+    elif edge_type == "reply":
         reason = None if cap.reply_ids else "importer_has_no_reply_ids"
     else:
         wanted: ConversationKind = "direct" if edge_type == "direct" else "group"
@@ -127,12 +140,13 @@ def _support(
 def source_capability(src: SourceEvents) -> SourceCapability:
     cap = capability(src.importer)
     kinds = set(src.conversation_kinds.values()) if cap.conversation_kind else set()
+    has_recipients = cap.explicit_recipient and any(r.recipients for r in src.recipients.values())
     return SourceCapability(
         file_id=src.file_id,
         importer=src.importer,
         capability=cap,
         conversation_kinds=tuple(sorted(kinds)),
-        support=tuple(_support(t, cap, kinds) for t in EDGE_TYPES),
+        support=tuple(_support(t, cap, kinds, has_recipients) for t in EDGE_TYPES),
     )
 
 
@@ -167,6 +181,8 @@ class _Acc:
         default_factory=dict
     )
     """Co-posting: conversation ref -> (focus posts, neighbour posts)."""
+    header_fields: dict[int, tuple[RecipientField, ...]] = field(default_factory=dict)
+    """Recipient edges: message row index -> the header fields listing the recipient."""
 
 
 @dataclass(frozen=True)
@@ -185,6 +201,8 @@ class EgoView:
     focus_counts: FocusCounts
     replies: ReplyCounts
     direct: DirectCounts
+    recipients: RecipientCounts | None
+    """None when the focus exhibit's importer reads no recipients (unavailable, not zero)."""
     _accs: Mapping[str, _Acc]
     _scope: EvidenceScope
 
@@ -196,15 +214,28 @@ class EgoView:
         out: list[CommunicationRecord] = []
         seen: set[_Key] = set()
 
-        def add(e: EvidenceEvent, role: RecordRole, outside: bool = False) -> None:
+        def add(
+            e: EvidenceEvent,
+            role: RecordRole,
+            outside: bool = False,
+            fields: tuple[RecipientField, ...] = (),
+        ) -> None:
             key = (e.ref.file_id, e.ref.row_index)
             if key not in seen:
                 seen.add(key)
-                out.append(CommunicationRecord(role=role, event=e, outside_scope=outside))
+                out.append(
+                    CommunicationRecord(
+                        role=role, event=e, outside_scope=outside, header_fields=fields
+                    )
+                )
 
-        if acc.edge_type == "direct":
+        if acc.edge_type in ("direct", "recipient"):
             for e in sorted(acc.counted, key=event_order):
-                add(e, "sent" if acc.direction == "outgoing" else "received")
+                add(
+                    e,
+                    "sent" if acc.direction == "outgoing" else "received",
+                    fields=acc.header_fields.get(e.ref.row_index, ()),
+                )
         elif acc.edge_type == "reply":
             parent_of = {(p.ref.file_id, p.ref.row_index): p for p in acc.parents}
             for child in sorted(acc.counted, key=event_order):
@@ -307,6 +338,7 @@ class _Stats:
 _EMPTY = _Stats(None, None, 0, 0)
 _UNIT: dict[EdgeType, CountUnit] = {
     "direct": "message",
+    "recipient": "message",
     "reply": "reply_event",
     "co_post": "shared_conversation",
 }
@@ -348,6 +380,9 @@ def _edge(
         n_records=n_records,
         n_focus_posts=posts_focus,
         n_neighbor_posts=posts_neighbor,
+        header_fields=tuple(
+            f for f in _FIELD_ORDER if any(f in fs for fs in acc.header_fields.values())
+        ),
         n_parents_outside_scope=len(
             {(p.ref.file_id, p.ref.row_index) for p in acc.parents if not _admitted(scope, p)}
         ),
@@ -416,6 +451,24 @@ class _ReplyTally:
         )
 
 
+@dataclass
+class _RecipientTally:
+    n_focus: int = 0
+    n_with: int = 0
+    n_unreadable: int = 0
+    n_duplicates: int = 0
+    n_self: int = 0
+
+    def counts(self) -> RecipientCounts:
+        return RecipientCounts(
+            n_focus_messages=self.n_focus,
+            n_with_recipients=self.n_with,
+            n_unreadable_entries=self.n_unreadable,
+            n_duplicate_entries=self.n_duplicates,
+            n_self_addressed=self.n_self,
+        )
+
+
 class _Builder:
     """Accumulates one focus account's edges (see `ego_view`). `edges` holds the edge types to
     build: requested and producible by the home exhibit."""
@@ -433,6 +486,8 @@ class _Builder:
         self.replies = _ReplyTally()
         self.n_focus = self.n_focus_assumed = self.n_focus_unknown = 0
         self.n_direct_focus = self.n_unobserved = self.n_conflicting = 0
+        self.rcpt = _RecipientTally()
+        self.address_refs: dict[str, str] = {}
 
     def acc(self, t: EdgeType, d: EdgeDirection, neighbor: str) -> _Acc:
         key = (t, d, neighbor)
@@ -471,6 +526,56 @@ class _Builder:
                 )
                 a.counted.append(e)
                 a.parents.append(parent)
+
+    def recipient_pass(self) -> None:
+        """Explicit recipients from the home exhibit: the focus account's counts always, and
+        edges when asked for. A recipient is an exhibit-scoped account from its lowercased
+        address (the same key a sender gets), so one who also writes here is that account."""
+        focus = self.focus_ref
+        for e in self.home.events:
+            if not _admitted(self.scope, e):
+                continue
+            rec = self.home.recipients.get(e.ref.row_index)
+            me = e.account.account_ref
+            if me == focus:
+                self.rcpt.n_focus += 1
+                if rec is not None:
+                    self.rcpt.n_unreadable += rec.n_unreadable
+                    self.rcpt.n_duplicates += rec.n_duplicates
+                    self.rcpt.n_with += bool(rec.recipients)
+            if rec is None or not rec.recipients:
+                continue
+            targets: dict[str, set[RecipientField]] = {}
+            for r in rec.recipients:
+                targets.setdefault(self._address_ref(e, r.address), set()).update(r.fields)
+            self.rcpt.n_self += me == focus and me in targets
+            if "recipient" not in self.edges:
+                continue
+            if me == focus:
+                for ref, fields in targets.items():
+                    if ref != me:
+                        self._recipient_edge("outgoing", ref, e, fields)
+            elif focus in targets:
+                self._recipient_edge("incoming", me, e, targets[focus])
+
+    def _recipient_edge(
+        self, direction: EdgeDirection, neighbor: str, e: EvidenceEvent, fields: set[RecipientField]
+    ) -> None:
+        a = self.acc("recipient", direction, neighbor)
+        a.counted.append(e)
+        a.header_fields[e.ref.row_index] = tuple(f for f in _FIELD_ORDER if f in fields)
+
+    def _address_ref(self, e: EvidenceEvent, address: str) -> str:
+        label = address.casefold()
+        ref = self.address_refs.get(label)
+        if ref is None:
+            account = account_ref(e.ref.case_id, e.ref.file_id, e.ref.file_sha256, label)
+            ref = self.address_refs[label] = account.account_ref
+            if ref not in self.accounts:
+                self.accounts[ref] = CommunicationAccount(
+                    account=account, label=label, file_id=e.ref.file_id, importer=e.importer
+                )
+        return ref
 
     def conversation_pass(self, kinds: Mapping[str, ConversationKind]) -> None:
         """Focus counts, direct edges and co-posting from the home exhibit."""
@@ -595,6 +700,9 @@ class _Builder:
                 n_recipient_unobserved=self.n_unobserved,
                 n_conflicting_conversations=self.n_conflicting,
             ),
+            recipients=None
+            if not capability(self.home.importer).explicit_recipient
+            else self.rcpt.counts(),
             _accs=acc_by_id,
             _scope=self.scope,
         )
@@ -624,6 +732,8 @@ def ego_view(
     for src in sources:
         if support_of(caps[src.file_id], "reply") is not None:
             b.reply_pass(src)
+    if capability(home.importer).explicit_recipient:
+        b.recipient_pass()
     kinds = home.conversation_kinds if capability(home.importer).conversation_kind else {}
     b.conversation_pass(kinds)
     all_sources = sorted([*caps.values(), *unreadable], key=lambda s: exhibit_number(s.file_id))
