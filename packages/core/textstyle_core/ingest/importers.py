@@ -304,24 +304,31 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
     return ParseResult(source_id, "json_chat", _label_same_names(msgs), skipped, bad_ts)
 
 
-def _label_same_names(msgs: list[RawMessage]) -> tuple[RawMessage, ...]:
-    """Give each account a speaker name of its own. An account is (native id, display name);
-    when one display name belongs to more than one account in the export, every account of it
-    with a native id is named `Name (id …<suffix>)`, the suffix being the shortest tail (4
-    characters or more) that tells its id apart from the others of that name, or the whole id.
-    The account without an id (if any) keeps the bare name. Nothing changes without a
-    collision, so such exports keep their speaker names and groupings."""
+def account_labels(accounts: Iterable[tuple[str, str | None]]) -> dict[tuple[str, str], str]:
+    """Speaker names for the (display name, native id) accounts of one export that need one.
+    When one display name belongs to more than one account, every account of it with a native
+    id is named `Name (id …<suffix>)`, the suffix being the shortest tail (4 characters or
+    more) that tells its id apart from the others of that name and takes no name already in
+    use, or else the whole id. The account without an id (if any) keeps the bare name, as does
+    every account whose name is its own. Only renamed accounts are in the result."""
     ids_by_name: dict[str, dict[str | None, None]] = {}
-    for m in msgs:
-        ids_by_name.setdefault(m.speaker, {})[m.speaker_id] = None
+    for name, native in accounts:
+        ids_by_name.setdefault(name, {})[native] = None
     taken = set(ids_by_name)
     labels: dict[tuple[str, str], str] = {}
     for name, ids in ids_by_name.items():
         if len(ids) < 2:
             continue
-        native = [i for i in ids if i is not None]
-        for i in native:
-            labels[(name, i)] = _id_label(name, i, native, taken)
+        native_ids = [i for i in ids if i is not None]
+        for i in native_ids:
+            labels[(name, i)] = _id_label(name, i, native_ids, taken)
+    return labels
+
+
+def _label_same_names(msgs: list[RawMessage]) -> tuple[RawMessage, ...]:
+    """Each account its own speaker name (`account_labels`). Nothing changes without a
+    same-name collision, so such exports keep their speaker names and groupings."""
+    labels = account_labels((m.speaker, m.speaker_id) for m in msgs)
     if not labels:
         return tuple(msgs)
     return tuple(
@@ -332,11 +339,21 @@ def _label_same_names(msgs: list[RawMessage]) -> tuple[RawMessage, ...]:
     )
 
 
+_ID_PREFIX = re.compile(r"[A-Za-z]+(\d+)")
+"""Telegram ids carry a kind prefix (`user123`): the suffix is taken from the digits."""
+
+
 def _id_label(name: str, native_id: str, same_name: list[str], taken: set[str]) -> str:
-    for n in range(min(4, len(native_id)), len(native_id)):
-        tail = native_id[-n:]
+    def digits(i: str) -> str:
+        m = _ID_PREFIX.fullmatch(i)
+        return m.group(1) if m else i
+
+    core, others = digits(native_id), [digits(o) for o in same_name]
+    # All the digits may be shown after a stripped prefix; otherwise "…" always hides some.
+    for n in range(min(4, len(core)), len(core) + (core != native_id)):
+        tail = core[-n:]
         label = f"{name} (id …{tail})"
-        if sum(o.endswith(tail) for o in same_name) == 1 and label not in taken:
+        if sum(o.endswith(tail) for o in others) == 1 and label not in taken:
             break
     else:
         label = f"{name} (id {native_id})"

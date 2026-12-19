@@ -114,7 +114,12 @@ def test_suffix_grows_until_ids_are_told_apart() -> None:
 def test_no_collision_keeps_speaker_names_and_groupings() -> None:
     """Without a same-name collision the speaker sequence is exactly the display names (the
     pre-fix behaviour), including a renamed account (one id, two names stays two speakers)."""
-    rows = [("Ann", "user1"), ("Ben", "user2"), ("Ann", "user1"), ("Ben B", "user2")]
+    rows: list[tuple[str, str | None]] = [
+        ("Ann", "user1"),
+        ("Ben", "user2"),
+        ("Ann", "user1"),
+        ("Ben B", "user2"),
+    ]
     for parsed in (
         import_telegram(_telegram(rows), source_id="t"),
         import_discord(_discord(rows), source_id="d"),
@@ -185,11 +190,13 @@ def test_revision_bump_changes_every_parse_revision() -> None:
 
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only"
+COLLISION = FIXTURES / "context_mixed" / "E2-crew-chat.json"
 
 
 def test_committed_fixtures_keep_identical_speaker_groupings(monkeypatch: Any) -> None:
-    """Every committed Telegram/Discord fixture has no same-name collision, so its speakers
-    and groupings are exactly those of the display-name-only parse before the fix."""
+    """Every committed Telegram/Discord fixture without a same-name collision keeps exactly the
+    speakers and groupings of the display-name-only parse before the fix; the one fixture
+    built with a collision (RP06) is split."""
     from textstyle_core.ingest import importers
 
     seen = 0
@@ -204,6 +211,14 @@ def test_committed_fixtures_keep_identical_speaker_groupings(monkeypatch: Any) -
         with monkeypatch.context() as m:
             m.setattr(importers, "_label_same_names", tuple)
             before = read(text, source_id="x")
+        if path == COLLISION:
+            # RP06's fixture of two users named alike (from_id user7, user12): now two speakers.
+            dana = {r.speaker for r in now.messages if r.speaker.startswith("Dana")}
+            assert dana == {"Dana Reyes (id …7)", "Dana Reyes (id …12)"}
+            assert {r.speaker for r in before.messages if r.speaker.startswith("Dana")} == {
+                "Dana Reyes"
+            }
+            continue
         assert [r.speaker for r in now.messages] == [r.speaker for r in before.messages], path
         assert {k: [r.index for r in v] for k, v in group_by_speaker(now).items()} == {
             k: [r.index for r in v] for k, v in group_by_speaker(before).items()

@@ -54,15 +54,16 @@ def _records() -> list[dict[str, Any]]:
 RECORDS = _records()
 
 # The Phase 01 values of the message-only demo case before RP01 (origin/main 78c7148), with the
-# case id fixed to 32 zeros: RP01 must leave every one unchanged.
-PINNED_SNAPSHOT_ID = "9d30bef71fe9913eea7e3550c9228cc1"
+# case id fixed to 32 zeros: RP01 must leave every one unchanged. Re-pinned for the deliberate
+# INGEST_REVISION/PROJECTION_REVISION 2 bump (docs/notes/native-account-keys.md).
+PINNED_SNAPSHOT_ID = "90ed184ac3b1df9a91821998433669fc"
 PINNED_REVISIONS = {
-    "E1": ("discord", "a4ba28631b3d93e7e36f6b6bc5091b00"),
-    "E2": ("telegram", "c6ab65ba38dcf1af748bd4562612d5a5"),
-    "E3": ("email", "e01bb98cbca2822ce7a97e784b9cab45"),
-    "E4": ("whatsapp", "25b896e9dd556e8beecfcd3f8f24994c"),
-    "E5": ("mapped", "36ffb68b9354ce78564fe0a9077d7442"),
-    "E6": ("discord", "a4ba28631b3d93e7e36f6b6bc5091b00"),
+    "E1": ("discord", "69431a20fe34840c6f1d9bbd26b7223c"),
+    "E2": ("telegram", "48c0a15284487d82a59700bb3ef258e9"),
+    "E3": ("email", "3245d834001d168032ce66e660621a80"),
+    "E4": ("whatsapp", "03381ec3986c7699a6fe836f45543eaf"),
+    "E5": ("mapped", "0f08843a193872ec36f4829b83bdcac3"),
+    "E6": ("discord", "69431a20fe34840c6f1d9bbd26b7223c"),
 }
 
 

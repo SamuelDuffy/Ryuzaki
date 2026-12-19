@@ -94,6 +94,7 @@ def test_one_vs_all_ranks_candidates_and_skips_thin_accounts(cc: TestClient) -> 
     assert tiny == {
         "side": "candidate",
         "account": "Tiny Synth",
+        "identity_basis": "display_name_only",
         "n_messages": 2,
         "usable": False,
         "reason": "insufficient_input",
