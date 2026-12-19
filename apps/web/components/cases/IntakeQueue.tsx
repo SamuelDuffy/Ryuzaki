@@ -203,7 +203,8 @@ function useBatches(caseId: string, onAdded: () => Promise<void>, sending: numbe
 
   const load = useCallback(async () => {
     try {
-      const { batches: bs } = await intakeApi.list(caseId);
+      // Tolerate a body without the list (mocked API in other specs): show nothing.
+      const bs = (await intakeApi.list(caseId)).batches ?? [];
       setBatches(bs);
       const n = added(bs);
       if (seen.current !== null && n > seen.current) await onAdded();

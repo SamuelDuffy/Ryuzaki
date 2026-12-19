@@ -25,7 +25,7 @@ export const intakeApi = {
     return request("POST", base(caseId), { items });
   },
 
-  list(caseId: string): Promise<{ batches: IntakeBatch[] }> {
+  list(caseId: string): Promise<{ batches?: IntakeBatch[] }> {
     return request("GET", base(caseId));
   },
 
