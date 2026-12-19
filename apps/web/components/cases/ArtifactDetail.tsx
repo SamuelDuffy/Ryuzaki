@@ -17,6 +17,7 @@ import e from "./evidence.module.css";
 import { EvidenceDetail, type Opened } from "./EvidenceDetail";
 import { ImageView } from "./ImageView";
 import { RecordView } from "./RecordView";
+import { SectorCheck } from "./SectorCheck";
 import { rowKey } from "./ArtifactTable";
 
 export type Pivot = "source" | "timeline" | "communications";
@@ -138,6 +139,7 @@ export function ArtifactDetail({
       </dl>
       {row.kind === "image" && <ImageView key={rowKey(row)} caseId={caseId} row={row} openSignal={openSignal} />}
       {row.kind === "record" && <RecordView key={rowKey(row)} caseId={caseId} row={row} openSignal={openSignal} />}
+      {row.kind === "record" && <SectorCheck key={row.ref.file_id} caseId={caseId} row={row} sources={sources} />}
       {row.kind !== "image" && row.kind !== "record" && row.kind !== "message" && (
         <dl className={e.meta}>
           <dt>Type</dt>
