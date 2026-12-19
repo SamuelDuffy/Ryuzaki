@@ -256,7 +256,8 @@ def test_sources_list_every_scoped_exhibit_with_its_kind(cc: TestClient, case_id
     ]
     assert body["coverage"]["feature"] == "artifact_coverage"
     assert body["coverage"]["status"] == "ready"
-    assert body["search"] is None and body["review"] is None
+    assert body["search"] is None
+    assert body["review"]["n_rows"] == body["n_in_scope"]  # RP05 review facets
 
 
 # -- paging ----------------------------------------------------------------------------------

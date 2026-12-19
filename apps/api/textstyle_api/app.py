@@ -40,6 +40,7 @@ from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on r
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
 from .reuse import case_reuse as _case_reuse  # noqa: F401  (on cases_router)
+from .review import review_bulk as _review_bulk  # noqa: F401  (on cases_router)
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore

@@ -54,6 +54,29 @@ const REMOVED_REASON: Record<string, string> = {
 const list = (xs: string[]) =>
   xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
+/** RP05 review actions, as the history names them. */
+const REVIEW_ACTION: Record<string, string> = {
+  reviewed: "Marked reviewed",
+  needs_follow_up: "Marked for follow-up",
+  not_relevant: "Marked not relevant",
+  unreviewed: "Marked unreviewed",
+  tag: "Tagged",
+  untag: "Removed a tag",
+  bookmark: "Bookmarked",
+  unbookmark: "Removed bookmarks",
+};
+
+/** One review operation: what was done, to how many, and how many were not saved. */
+function reviewOpText(e: CaseEvent): string {
+  const what = REVIEW_ACTION[e.action ?? ""] ?? "Reviewed";
+  const asked = e.n_requested ?? 0;
+  const done = e.n_applied ?? 0;
+  let tail = "";
+  if (e.n_conflict) tail = ` (${e.n_conflict} changed in another tab, not saved)`;
+  else if (asked > done) tail = ` (${asked - done} not applied)`;
+  return `${what}: ${done} of ${plural(asked, "item")}${tail}`;
+}
+
 /** The skeptical reviewer's warning ids (A7), in a few plain words each. */
 const REVIEW_WARNING: Record<string, string> = {
   sides_linked: "sides linked as one person",
@@ -142,10 +165,14 @@ export function describeEvent(e: CaseEvent): string {
     case "derivative_added":
     case "derivative_approved":
     case "derivative_revoked":
-    case "review_bulk_applied":
-    case "review_note_saved":
-    case "review_note_deleted":
       return "Recorded event";
+    // RP05: review operations and notes (ids and counts; never a tag or note text).
+    case "review_bulk_applied":
+      return reviewOpText(e);
+    case "review_note_saved":
+      return e.note_revision && e.note_revision > 1 ? "Edited a review note" : "Added a review note";
+    case "review_note_deleted":
+      return "Deleted a review note";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
