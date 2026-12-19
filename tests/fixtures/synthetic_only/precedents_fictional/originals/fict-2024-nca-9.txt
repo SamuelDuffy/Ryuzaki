@@ -1,0 +1,5 @@
+[1] This is an invented decision for software tests, delivered in a fictitious jurisdiction.
+
+[2] The appeal concerned the reliability of timestamps in an exported message log. The Court asked whether the export recorded its own time zone.
+
+[3] The appeal was allowed in part. Nothing here is a statement of any real rule.
