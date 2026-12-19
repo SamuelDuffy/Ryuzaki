@@ -22,7 +22,7 @@ checks follow RP01's order: other case 422, exhibit gone 409, other revision 409
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
@@ -37,6 +37,7 @@ from textstyle_core.ingest.context_readers import (
     SourceRecord,
     read_context,
 )
+from textstyle_core.ingest.importers import account_labels
 from textstyle_core.ingest.parsers import MessageRecipients, ParseError
 from textstyle_core.ingest.projection import PROJECTION_REVISION, account_ref
 from textstyle_core.relationships import capability
@@ -60,6 +61,7 @@ from textstyle_core.schemas.context import (
 )
 from textstyle_core.schemas.evidence import (
     DIGEST_ID_PATTERN,
+    AccountRef,
     CoverageCount,
     MessageRef,
     Timestamp,
@@ -476,6 +478,7 @@ def case_thread(
 @dataclass
 class _Contact:
     label: str
+    account: AccountRef
     display_names: set[str] = field(default_factory=set)
     native_ids: set[str] = field(default_factory=set)
     n: dict[str, int] = field(default_factory=lambda: defaultdict(int))
@@ -484,16 +487,44 @@ class _Contact:
         return {self.label.casefold(), *(d.casefold() for d in self.display_names)}
 
 
+def _senders(x: _Exhibit) -> dict[tuple[str, str | None], tuple[str, AccountRef]]:
+    """(name as written, native user id) of each context-reader sender -> the Phase 01 account
+    (label, ref) it is: the imported account of the message with its native message id, else
+    the importer's own rule (`account_labels`, and the native id in `account_ref`), so a
+    sender seen only in calls or service records gets the ref its messages would have."""
+    src = x.loaded.source
+    recs = [s for s in (x.context.records if x.context is not None else ()) if s.sender_label]
+    labels = account_labels((str(s.sender_label), s.sender_native_id) for s in recs)
+    by_row = {e.ref.row_index: e for e in x.loaded.events}
+    out: dict[tuple[str, str | None], tuple[str, AccountRef]] = {}
+    for s in recs:
+        key = (str(s.sender_label), s.sender_native_id)
+        rows = x.by_native.get(s.native_id, []) if s.native_id is not None else []
+        e = by_row.get(rows[0]) if len(rows) == 1 else None
+        if e is not None:
+            out[key] = (e.account_label, e.account)
+        elif key not in out:
+            name, native = key
+            label = name if native is None else labels.get((name, native), name)
+            account = account_ref(x.case_id, src.file_id, src.file_sha256, label, native)
+            out[key] = (label, account)
+    return out
+
+
 def _gather(x: _Exhibit) -> dict[str, _Contact]:
-    """Contacts keyed by the exhibit-scoped account label (Phase 01 senders, Phase 05
-    recipients, context-reader senders and callers). A label is never split or joined."""
+    """Contacts keyed by the exhibit-scoped account ref (Phase 01 senders, Phase 05
+    recipients, context-reader senders and callers). An account is never split or joined; a
+    sender's name as written is kept as a display name when its label carries an id suffix."""
+    src = x.loaded.source
     found: dict[str, _Contact] = {}
 
-    def get(label: str) -> _Contact:
-        return found.setdefault(label, _Contact(label))
+    def get(label: str, account: AccountRef | None = None) -> _Contact:
+        if account is None:
+            account = account_ref(x.case_id, src.file_id, src.file_sha256, label)
+        return found.setdefault(account.account_ref, _Contact(label, account))
 
     for e in x.loaded.events:
-        get(e.account_label).n["sent"] += 1
+        get(e.account_label, e.account).n["sent"] += 1
     for _, rec in x.loaded.recipients:
         for r in rec.recipients:
             c = get(r.address.casefold())
@@ -501,17 +532,24 @@ def _gather(x: _Exhibit) -> dict[str, _Contact]:
                 c.display_names.add(r.display_name)
             for f in r.fields:
                 c.n[f] += 1
+    _add_senders(x, get)
+    return found
+
+
+def _add_senders(x: _Exhibit, get: Callable[[str, AccountRef], _Contact]) -> None:
+    senders = _senders(x)
     for s in x.context.records if x.context is not None else ():
-        if s.sender_label is None:
+        if not s.sender_label:
             continue
-        c = get(s.sender_label)
+        c = get(*senders[(s.sender_label, s.sender_native_id)])
         if s.sender_native_id is not None:
             c.native_ids.add(s.sender_native_id)
         if s.sender_display_name:
             c.display_names.add(s.sender_display_name)
+        if s.sender_label != c.label:
+            c.display_names.add(s.sender_label)
         if s.call is not None:
             c.n["calls"] += 1
-    return found
 
 
 def _ambiguity(c: _Contact, shared: Mapping[str, set[str]]) -> tuple[ContactAmbiguity, ...]:
@@ -523,7 +561,7 @@ def _ambiguity(c: _Contact, shared: Mapping[str, set[str]]) -> tuple[ContactAmbi
     return tuple(out)
 
 
-def _contacts(exhibits: Sequence[_Exhibit], case_id: str) -> tuple[ContactRecord, ...]:
+def _contacts(exhibits: Sequence[_Exhibit]) -> tuple[ContactRecord, ...]:
     per = [(x, _gather(x)) for x in exhibits]
     where: dict[str, set[str]] = defaultdict(set)
     for x, found in per:
@@ -537,8 +575,8 @@ def _contacts(exhibits: Sequence[_Exhibit], case_id: str) -> tuple[ContactRecord
             for d in c.display_names:
                 shared[d.casefold()].add(c.label)
         src = x.loaded.source
-        for c in sorted(found.values(), key=lambda c: c.label):
-            account = account_ref(case_id, src.file_id, src.file_sha256, c.label)
+        for c in sorted(found.values(), key=lambda c: (c.label, c.account.account_ref)):
+            account = c.account
             elsewhere = set().union(*(where[n] for n in c.names())) - {src.file_id}
             out.append(
                 ContactRecord(
@@ -576,10 +614,11 @@ def _calls(exhibits: Sequence[_Exhibit], case_id: str) -> tuple[CallRecord, ...]
     out = []
     for x in exhibits:
         src = x.loaded.source
+        senders = _senders(x)
         for s in x.context.records if x.context is not None else ():
             if s.call is None:
                 continue
-            label = s.sender_label
+            caller = senders[(s.sender_label, s.sender_native_id)] if s.sender_label else None
             out.append(
                 CallRecord(
                     call_id=digest_id(
@@ -597,10 +636,8 @@ def _calls(exhibits: Sequence[_Exhibit], case_id: str) -> tuple[CallRecord, ...]
                     native_id=s.native_id,
                     native_time=s.call.native_time,
                     timestamp=_call_time(s.call),
-                    caller=None
-                    if label is None
-                    else account_ref(case_id, src.file_id, src.file_sha256, label),
-                    caller_label=label,
+                    caller=None if caller is None else caller[1],
+                    caller_label=None if caller is None else caller[0],
                     duration_s=s.call.duration_s,
                     outcome=s.call.outcome,
                     ended_native_time=s.call.ended_native_time,
@@ -635,7 +672,7 @@ def case_contacts(
         reasons.append("source_unavailable")
     if any(x.unreadable for x in exhibits):
         reasons.append("context_unreadable")
-    contacts = _contacts(exhibits, case_id)
+    contacts = _contacts(exhibits)
     calls = _calls(exhibits, case_id)
     payload = ContactsPayload(
         contacts=contacts,

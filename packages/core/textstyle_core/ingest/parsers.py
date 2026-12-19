@@ -27,6 +27,7 @@ from datetime import UTC, datetime
 from typing import Literal
 
 from textstyle_core.normalize import style_view
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.relationships import ConversationKind, RecipientField
 
 ChatFormat = Literal["txt_chat", "txt_single", "json_chat"]
@@ -98,6 +99,18 @@ class RawMessage:
     """Explicit recipients (email To/Cc/Bcc). None: the importer reads none, or the message has
     no recipient header. Same rule as `conversation_kind`: descriptive metadata only, left out
     of equality, never changes a parsed value, ref or text view."""
+    speaker_id: str | None = None
+    """The platform's own id of the account that wrote the message, when the export has one.
+    The account is then (this id, display name): a same-name pair with different ids is two
+    accounts, and `speaker` names each with an id suffix (see importers). Part of equality:
+    it changes the account a message belongs to. Never logged."""
+
+
+def identity_basis(importer: str, raw: RawMessage) -> IdentityBasis:
+    """The basis of `raw`'s account in an export read by `importer` (see IdentityBasis)."""
+    if raw.speaker_id is not None:
+        return "native_id"
+    return "email_address" if importer == "email" else "display_name_only"
 
 
 @dataclass(frozen=True)

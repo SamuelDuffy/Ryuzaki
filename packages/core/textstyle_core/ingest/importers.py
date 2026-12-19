@@ -9,9 +9,16 @@ Formats (auto-detected by `detect_format`, or chosen explicitly):
   channel of daily JSON arrays). Message subtypes (joins, bots, edits) are skipped.
   conversation_id = channel, or channel/thread for threaded replies.
 - ``discord_json``: DiscordChatExporter JSON (``{"channel": ..., "messages": [...]}``). Bot
-  authors are skipped. conversation_id = channel id.
+  authors are skipped. conversation_id = channel id. The account is (``author.id``, name).
 - ``telegram_json``: Telegram Desktop "Export chat history" JSON. Service messages are
-  skipped; rich-text entity lists are flattened to plain text.
+  skipped; rich-text entity lists are flattened to plain text. The account is (``from_id``,
+  ``from``).
+
+Discord and Telegram: when two accounts of one export share a display name (different native
+ids, or one with and one without an id), each one with an id is named with a short id suffix,
+``Name (id …1234)``, so they stay two speakers everywhere a speaker is chosen by name. An
+export with no such collision keeps exactly the speaker names it had before. A message without
+a native id keeps the display name alone (`identity_basis` "display_name_only").
 - ``email``: ``.mbox`` files or single ``.eml`` files. The speaker is the From address
   (lowercased). The text is the plain-text body with quoted replies (``>`` lines,
   "On ... wrote:" blocks, "-----Original Message-----" and forwarded sections) and the
@@ -36,6 +43,7 @@ import json
 import mailbox
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from datetime import UTC, datetime
 from email.message import EmailMessage
 from email.utils import parseaddr, parsedate_to_datetime
@@ -216,11 +224,13 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
         ts, basis = _parse_iso_basis(it.get("timestamp"))
         bad_ts += basis == "unreadable"
         name = author.get("name") or author.get("nickname") or author.get("id")
+        native = author.get("id")
         ref = it.get("reference") if isinstance(it.get("reference"), dict) else {}
         msgs.append(
             RawMessage(
                 index=len(msgs),
                 speaker=style_view(str(name)),
+                speaker_id=None if native in (None, "") else str(native),
                 text=style_view(content),
                 timestamp_utc=ts,
                 conversation_id=conv,
@@ -231,7 +241,7 @@ def import_discord(data: str, *, source_id: str, config: ParseConfig | None = No
             )
         )
     _check_count(len(msgs), cfg)
-    return ParseResult(source_id, "json_chat", tuple(msgs), skipped, bad_ts)
+    return ParseResult(source_id, "json_chat", _label_same_names(msgs), skipped, bad_ts)
 
 
 def _telegram_text(value: object) -> str:
@@ -275,10 +285,12 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
             continue
         ts, basis = _parse_iso_basis(it.get("date"))
         bad_ts += basis == "unreadable"
+        native = it.get("from_id")
         msgs.append(
             RawMessage(
                 index=len(msgs),
                 speaker=style_view(str(it["from"])),
+                speaker_id=None if native in (None, "") else str(native),
                 text=style_view(text),
                 timestamp_utc=ts,
                 conversation_id=conv,
@@ -289,7 +301,64 @@ def import_telegram(data: str, *, source_id: str, config: ParseConfig | None = N
             )
         )
     _check_count(len(msgs), cfg)
-    return ParseResult(source_id, "json_chat", tuple(msgs), skipped, bad_ts)
+    return ParseResult(source_id, "json_chat", _label_same_names(msgs), skipped, bad_ts)
+
+
+def account_labels(accounts: Iterable[tuple[str, str | None]]) -> dict[tuple[str, str], str]:
+    """Speaker names for the (display name, native id) accounts of one export that need one.
+    When one display name belongs to more than one account, every account of it with a native
+    id is named `Name (id …<suffix>)`, the suffix being the shortest tail (4 characters or
+    more) that tells its id apart from the others of that name and takes no name already in
+    use, or else the whole id. The account without an id (if any) keeps the bare name, as does
+    every account whose name is its own. Only renamed accounts are in the result."""
+    ids_by_name: dict[str, dict[str | None, None]] = {}
+    for name, native in accounts:
+        ids_by_name.setdefault(name, {})[native] = None
+    taken = set(ids_by_name)
+    labels: dict[tuple[str, str], str] = {}
+    for name, ids in ids_by_name.items():
+        if len(ids) < 2:
+            continue
+        native_ids = [i for i in ids if i is not None]
+        for i in native_ids:
+            labels[(name, i)] = _id_label(name, i, native_ids, taken)
+    return labels
+
+
+def _label_same_names(msgs: list[RawMessage]) -> tuple[RawMessage, ...]:
+    """Each account its own speaker name (`account_labels`). Nothing changes without a
+    same-name collision, so such exports keep their speaker names and groupings."""
+    labels = account_labels((m.speaker, m.speaker_id) for m in msgs)
+    if not labels:
+        return tuple(msgs)
+    return tuple(
+        m
+        if m.speaker_id is None
+        else replace(m, speaker=labels.get((m.speaker, m.speaker_id), m.speaker))
+        for m in msgs
+    )
+
+
+_ID_PREFIX = re.compile(r"[A-Za-z]+(\d+)")
+"""Telegram ids carry a kind prefix (`user123`): the suffix is taken from the digits."""
+
+
+def _id_label(name: str, native_id: str, same_name: list[str], taken: set[str]) -> str:
+    def digits(i: str) -> str:
+        m = _ID_PREFIX.fullmatch(i)
+        return m.group(1) if m else i
+
+    core, others = digits(native_id), [digits(o) for o in same_name]
+    # All the digits may be shown after a stripped prefix; otherwise "…" always hides some.
+    for n in range(min(4, len(core)), len(core) + (core != native_id)):
+        tail = core[-n:]
+        label = f"{name} (id …{tail})"
+        if sum(o.endswith(tail) for o in others) == 1 and label not in taken:
+            break
+    else:
+        label = f"{name} (id {native_id})"
+    taken.add(label)
+    return label
 
 
 # ---------------------------------------------------------------- Email

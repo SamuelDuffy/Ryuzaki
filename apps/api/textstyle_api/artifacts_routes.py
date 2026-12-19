@@ -23,10 +23,10 @@ from __future__ import annotations
 import csv
 import io
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Annotated, Any, cast, get_args
+from typing import TYPE_CHECKING, Annotated, Any, cast, get_args
 
 from fastapi import Query, Response
 from textstyle_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION, PNG_SIGNATURE
@@ -49,8 +49,15 @@ from textstyle_core.schemas.evidence import (
     exhibit_number,
 )
 
+from . import artifact_cache
 from .audit import canonical, sha256_hex
-from .case_manifest import _message_fields, read_artifact_exhibit, resolve_ref
+from .case_manifest import (
+    ExhibitRead,
+    _message_fields,
+    artifact_key,
+    read_artifact_exhibit,
+    resolve_ref,
+)
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
 from .errors import ApiError, error_responses
 from .evidence_events import (
@@ -63,7 +70,7 @@ from .evidence_events import (
     scoped_events,
     view_evidence_message,
 )
-from .review_store import ReviewFilter, review_facets, review_view
+from .review_store import ReviewFilter, ReviewView, review_facets, review_view
 from .routes import Services, Svc
 from .timeline import _cached_load
 from .transport import EvidenceMessageViewRequest
@@ -86,7 +93,10 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
-from .transport_review import ReviewStateFilter
+from .transport_review import ReviewFacets, ReviewStateFilter
+
+if TYPE_CHECKING:
+    from .search import SearchPageFilter
 
 COVERAGE_FEATURE = "artifact_coverage"
 FIELDS: tuple[FieldName, ...] = get_args(FieldName)
@@ -189,6 +199,22 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
             ArtifactSourceStatus(**base, status="unavailable", reason=x.state),
             _Loaded(src, problem),
         )
+    # The rows are kept with the (hash-checked) read they come from: perf-artifacts-search.
+    key = ("artifact-rows", *artifact_key(case["case_id"], entry))
+    rows = artifact_cache.derived(
+        store, key, read, lambda: _artifact_rows(case, read), max(1, len(read.records))
+    )
+    status = "unsupported" if x.state == "unsupported" else "available"
+    return _Exhibit(
+        ArtifactSourceStatus(**base, status=status, n_rows=len(rows)),
+        _Loaded(src, None),
+        rows,
+    )
+
+
+def _artifact_rows(case: dict[str, Any], read: ExhibitRead) -> tuple[ArtifactRow, ...]:
+    x = read.exhibit
+    src = x.source
     caps = x.capabilities.fields
 
     def ref(locator: Any) -> ArtifactRef:
@@ -258,12 +284,7 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
                 file_sha256=src.file_sha256,
             )
         )
-    status = "unsupported" if x.state == "unsupported" else "available"
-    return _Exhibit(
-        ArtifactSourceStatus(**base, status=status, n_rows=len(rows)),
-        _Loaded(src, None),
-        tuple(rows),
-    )
+    return tuple(rows)
 
 
 def _message_exhibit(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _Exhibit:
@@ -273,10 +294,15 @@ def _message_exhibit(svc: Services, store: CaseStore, case_id: str, f: dict[str,
         return _Exhibit(
             ArtifactSourceStatus(**base, status="unavailable", reason=loaded.problem), loaded
         )
+    src = loaded.source
+    key = ("message-rows", case_id, src.file_id, src.file_sha256, src.parse_revision)
+    rows = artifact_cache.derived(
+        store, key, loaded.events, lambda: _message_rows(loaded.events), len(loaded.events)
+    )
     return _Exhibit(
         ArtifactSourceStatus(**base, status="available", n_rows=len(loaded.events)),
         loaded,
-        _message_rows(loaded.events),
+        rows,
         loaded.events,
     )
 
@@ -355,9 +381,8 @@ def _facets(
 
 
 def _coverage(
-    snapshot: CaseSnapshot, scope: ArtifactScope, exhibits: list[_Exhibit], rows: list[ArtifactRow]
+    snapshot: CaseSnapshot, scope: ArtifactScope, unavailable: int, rows: list[ArtifactRow]
 ) -> AnalysisResult:
-    unavailable = sum(1 for x in exhibits if x.status.status == "unavailable")
     kinds = Counter(r.kind for r in rows)
     counts = [
         CoverageCount(name="rows", count=len(rows), unit="artifacts"),
@@ -423,13 +448,119 @@ def _load_exhibits(
             + ".",
         )
     messages = [x for x in out if x.status.kind == "message"]
-    if all(x.status.status == "available" for x in messages):
+    if scope.base.account_refs and all(x.status.status == "available" for x in messages):
         accounts = {e.account.account_ref for x in messages for e in x.events}
         if any(a not in accounts for a in scope.base.account_refs):
             raise ApiError(
                 422, "unknown_account_ref", "A selected account is not in these exhibits."
             )
     return out
+
+
+# -- one scope's rows, kept per snapshot and availability -------------------------------------
+
+
+class ScopeRows:
+    """One artifact scope's rows in table order, before the review filter: `based` (all kinds)
+    and `in_scope` (kinds applied), with what is counted over them. Kept per (snapshot, scope
+    digest, search run, source availability), so a changed case never reuses it; the facets
+    and coverage are computed once, on first use (perf-artifacts-search)."""
+
+    def __init__(
+        self,
+        snapshot: CaseSnapshot,
+        scope: ArtifactScope,
+        exhibits: list[_Exhibit],
+        based: tuple[ArtifactRow, ...],
+    ) -> None:
+        self.snapshot, self.scope, self.based = snapshot, scope, based
+        self.in_scope = tuple(r for r in based if r.kind in scope.kinds) if scope.kinds else based
+        self.n_unavailable = sum(1 for x in exhibits if x.status.status == "unavailable")
+        self._messages = [x.loaded for x in exhibits if x.status.kind == "message"]
+        self._facets: ArtifactFacets | None = None
+        self._coverage: AnalysisResult | None = None
+        self._message_coverage: AnalysisResult | None = None
+        self._positions: dict[str, tuple[int, ArtifactRow]] | None = None
+
+    def facets(self) -> ArtifactFacets:
+        if self._facets is None:
+            self._facets = _facets(self.scope, list(self.based), list(self.in_scope))
+        return self._facets
+
+    def coverage(self) -> AnalysisResult:
+        if self._coverage is None:
+            self._coverage = _coverage(
+                self.snapshot, self.scope, self.n_unavailable, list(self.in_scope)
+            )
+        return self._coverage
+
+    def message_coverage(self) -> AnalysisResult:
+        if self._message_coverage is None:
+            available = [x for x in self._messages if x.problem is None]
+            base = self.scope.base
+            self._message_coverage = coverage_result(
+                self.snapshot, base, self._messages, available, scoped_events(available, base)
+            )
+        return self._message_coverage
+
+    def positions(self) -> dict[str, tuple[int, ArtifactRow]]:
+        """The in-scope rows by artifact id, with their position in the table's order."""
+        if self._positions is None:
+            self._positions = {r.artifact_id: (i, r) for i, r in enumerate(self.in_scope)}
+        return self._positions
+
+
+def scope_rows(
+    store: CaseStore,
+    snapshot: CaseSnapshot,
+    scope: ArtifactScope,
+    exhibits: list[_Exhibit],
+    availability: str,
+    hits: SearchPageFilter | None = None,
+) -> ScopeRows:
+    """The scope's rows (only one search run's hits, with `hits`), sorted once per snapshot,
+    scope, search run and source availability."""
+    key = (
+        "scope",
+        snapshot.case_id,
+        snapshot.snapshot_id,
+        scope.digest(),
+        hits.search_id if hits is not None else None,
+        availability,
+    )
+    cache = artifact_cache.scope_cache(store)
+    hit = cache.get(key)
+    if isinstance(hit, ScopeRows):
+        return hit
+    based = tuple(
+        sorted(
+            (
+                r
+                for x in exhibits
+                for r in x.rows
+                if _admits_base(scope, r)
+                and _admits_fields(scope, r)
+                and (hits is None or r.artifact_id in hits.rows)
+            ),
+            key=_sort_key,
+        )
+    )
+    entry = ScopeRows(snapshot, scope, exhibits, based)
+    cache.put(key, entry, len(based))
+    return entry
+
+
+def _review_facets(rv: ReviewView, sr: ScopeRows, page: list[ArtifactRow]) -> ReviewFacets:
+    """`review_facets` over the whole scope without walking it: the scope's rows that have a
+    review record, in table order, are counted as they are; every other row is unreviewed."""
+    pos = sr.positions()
+    listed = sorted((pos[a] for a in rv.items if a in pos), key=lambda x: x[0])
+    facets = review_facets(rv, [r for _, r in listed], page)
+    rest = len(sr.in_scope) - len(listed)
+    if not rest:
+        return facets
+    states = {**facets.states, "unreviewed": facets.states["unreviewed"] + rest}
+    return facets.model_copy(update={"n_rows": len(sr.in_scope), "states": states})
 
 
 # -- routes -----------------------------------------------------------------------------------
@@ -519,27 +650,23 @@ def case_artifacts(
         position, c_availability = cursor_position(cursor, snapshot.snapshot_id, digest)
     exhibits = _load_exhibits(svc, store, case, scope)
     availability = check_availability([x.loaded for x in exhibits], cursor, c_availability)
+    sr = scope_rows(store, snapshot, scope, exhibits, availability, hits)
 
-    based = sorted(
-        (
-            r
-            for x in exhibits
-            for r in x.rows
-            if _admits_base(scope, r)
-            and _admits_fields(scope, r)
-            and (hits is None or r.artifact_id in hits.rows)
-        ),
-        key=_sort_key,
-    )
     # RP05: review filter block (review facets count the scope without it).
     rv = review_view(store, case_id)
-    unkinded = [r for r in based if rf.admits(rv, r.artifact_id)]
-    in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
-    page = in_scope[position : position + limit]
+    in_scope: Sequence[ArtifactRow]
+    if rf.empty:
+        in_scope = sr.in_scope
+        facets = sr.facets()
+        coverage = sr.coverage()
+    else:
+        unkinded = [r for r in sr.based if rf.admits(rv, r.artifact_id)]
+        in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
+        facets = _facets(scope, unkinded, list(in_scope))
+        coverage = _coverage(snapshot, scope, sr.n_unavailable, list(in_scope))
+    page = list(in_scope[position : position + limit])
     end_pos = position + len(page)
 
-    messages = [x for x in exhibits if x.status.kind == "message"]
-    available = [x.loaded for x in messages if x.status.status == "available"]
     return ArtifactsPage(
         snapshot=snapshot,
         scope=scope,
@@ -549,19 +676,11 @@ def case_artifacts(
         next_cursor=_encode_cursor(snapshot.snapshot_id, digest, availability, end_pos)
         if end_pos < len(in_scope)
         else None,
-        facets=_facets(scope, unkinded, in_scope),
-        coverage=_coverage(snapshot, scope, exhibits, in_scope),
-        message_coverage=coverage_result(
-            snapshot,
-            base,
-            [x.loaded for x in messages],
-            available,
-            scoped_events(available, base),
-        ),
+        facets=facets,
+        coverage=coverage,
+        message_coverage=sr.message_coverage(),
         search=hits.info(page) if hits is not None else None,
-        review=review_facets(
-            rv, [r for r in based if not scope.kinds or r.kind in scope.kinds], page
-        ),
+        review=_review_facets(rv, sr, page),
     )
 
 

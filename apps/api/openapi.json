@@ -9550,6 +9550,89 @@
         }
       }
     },
+    "/v1/cases/{case_id}/measure/plane": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Measure lengths on one calibrated scene plane of an image (experimental)",
+        "operationId": "measure_plane_route_v1_cases__case_id__measure_plane_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaneMeasureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePlaneMeasureResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/redactions": {
       "post": {
         "tags": [
@@ -10034,6 +10117,89 @@
           },
           "500": {
             "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/sectors/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Check carrier sector records against a dated site inventory (experimental)",
+        "operationId": "check_sector_records_v1_cases__case_id__sectors_check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectorCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSectorsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -15843,6 +16009,24 @@
         "title": "CaseParserCompareResponse",
         "description": "The comparison of one exhibit, bound to the case snapshot it was read in."
       },
+      "CasePlaneMeasureResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PlaneMeasureResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CasePlaneMeasureResponse",
+        "description": "A `plane_measurement` result (experimental) on one image of the case snapshot."
+      },
       "CaseResponse": {
         "properties": {
           "case_id": {
@@ -15980,6 +16164,32 @@
         ],
         "title": "CaseReuseResponse",
         "description": "Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a\n`text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists\nevery scoped exhibit, and an unreadable one makes `result.status` `partial`."
+      },
+      "CaseSectorsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SectorsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseSectorsResponse",
+        "description": "A `sector_record_consistency` result (experimental) over the case snapshot."
       },
       "CaseSnapshot": {
         "properties": {
@@ -16454,6 +16664,110 @@
         ],
         "title": "CaseWritingFeaturesSensitivityResponse",
         "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
+      },
+      "CheckLengthDeclaration": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Check Id"
+          },
+          "known_length": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Known Length"
+          },
+          "known_tolerance": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Known Tolerance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "check_id",
+          "known_length",
+          "known_tolerance"
+        ],
+        "title": "CheckLengthDeclaration",
+        "description": "An independently known length on the plane, withheld from the fit. `known_tolerance` is\nthe half-width of its own measurement uncertainty, in the declared unit."
+      },
+      "CheckLengthResult": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Check Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "disagrees",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_plane_fit",
+                "off_plane_declared",
+                "membership_unknown",
+                "outside_control_region",
+                "beyond_horizon",
+                "unstable_fit",
+                "uncertainty_too_large",
+                "check_length_disagreement"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "known_length": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Known Length"
+          },
+          "known_tolerance": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Known Tolerance"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LengthEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_id",
+          "status",
+          "known_length",
+          "known_tolerance"
+        ],
+        "title": "CheckLengthResult",
+        "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -17168,6 +17482,19 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "identity_basis": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "native_id",
+                "email_address",
+                "display_name_only"
+              ]
+            },
+            "type": "object",
+            "title": "Identity Basis",
+            "default": {}
           }
         },
         "additionalProperties": false,
@@ -18948,6 +19275,15 @@
             "type": "string",
             "title": "Account"
           },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
+          },
           "n_messages": {
             "type": "integer",
             "title": "N Messages"
@@ -18973,6 +19309,7 @@
         "required": [
           "side",
           "account",
+          "identity_basis",
           "n_messages",
           "usable"
         ],
@@ -25115,6 +25452,32 @@
         "title": "IntakeRetryRequest",
         "description": "What the examiner changes before an item is read again. Every field is optional."
       },
+      "InventoryLink": {
+        "properties": {
+          "inventory_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inventory Index"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "valid_at_time",
+              "same_identifier",
+              "unresolved",
+              "uncertain_boundary"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inventory_index",
+          "role"
+        ],
+        "title": "InventoryLink"
+      },
       "JobStatusResponse": {
         "properties": {
           "job_id": {
@@ -25407,6 +25770,76 @@
         ],
         "title": "LeakageReport",
         "description": "The deterministic leakage report of one redacted derivative: the same derivative,\noriginal and instructions always give the same report and `report_sha256`."
+      },
+      "LengthEstimate": {
+        "properties": {
+          "length": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Length"
+          },
+          "standard_uncertainty": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Standard Uncertainty"
+          },
+          "interval_low": {
+            "type": "number",
+            "title": "Interval Low"
+          },
+          "interval_high": {
+            "type": "number",
+            "title": "Interval High"
+          },
+          "coverage": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Coverage"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/UncertaintyBudget"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "length",
+          "standard_uncertainty",
+          "interval_low",
+          "interval_high",
+          "coverage",
+          "budget"
+        ],
+        "title": "LengthEstimate",
+        "description": "The length, the standard uncertainty of its random sources, and the 95% interval\n(length +/- 1.96 x standard uncertainty + distortion bound)."
+      },
+      "LensDistortionDeclaration": {
+        "properties": {
+          "max_displacement_px": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Max Displacement Px"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "calibration_report",
+              "lens_profile",
+              "examiner_estimate"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_displacement_px",
+          "basis"
+        ],
+        "title": "LensDistortionDeclaration",
+        "description": "A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at\nthe image corner, growing with the cube of the distance from the image centre. Treated as\na systematic bound added to each interval (the image is not undistorted)."
       },
       "LocalCell": {
         "properties": {
@@ -26720,6 +27153,39 @@
         ],
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
+      },
+      "MeasurementDeclaration": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "membership": {
+            "type": "string",
+            "enum": [
+              "on_plane",
+              "unknown",
+              "off_plane"
+            ],
+            "title": "Membership"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "measurement_id",
+          "membership"
+        ],
+        "title": "MeasurementDeclaration"
       },
       "MediaPreview": {
         "properties": {
@@ -28239,6 +28705,494 @@
           "phrasing"
         ],
         "title": "PlanReviewResponse"
+      },
+      "PlaneControlPoint": {
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Point Id"
+          },
+          "at": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "point_id",
+          "at",
+          "x",
+          "y"
+        ],
+        "title": "PlaneControlPoint",
+        "description": "A control point: where it is in the image and its known plane coordinates."
+      },
+      "PlaneFit": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "fitted",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_few_controls",
+                "degenerate_controls",
+                "controls_inconsistent",
+                "duplicate_control"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "n_controls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Controls"
+          },
+          "degrees_of_freedom": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Degrees Of Freedom"
+          },
+          "rms_residual_px": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rms Residual Px"
+          },
+          "consistency_p_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistency P Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "n_controls",
+          "degrees_of_freedom"
+        ],
+        "title": "PlaneFit"
+      },
+      "PlaneLength": {
+        "properties": {
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_plane_fit",
+                "off_plane_declared",
+                "membership_unknown",
+                "outside_control_region",
+                "beyond_horizon",
+                "unstable_fit",
+                "uncertainty_too_large",
+                "check_length_disagreement"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LengthEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measurement_id",
+          "status"
+        ],
+        "title": "PlaneLength",
+        "description": "One measurement's result."
+      },
+      "PlaneMeasureDeclaration": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "title": "Unit"
+          },
+          "placement_sigma_px": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Placement Sigma Px"
+          },
+          "control_sigma": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Control Sigma"
+          },
+          "distortion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LensDistortionDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneControlPoint"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Controls"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Measurements",
+            "default": []
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckLengthDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Checks",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "placement_sigma_px",
+          "control_sigma",
+          "controls"
+        ],
+        "title": "PlaneMeasureDeclaration",
+        "description": "Everything the examiner declares for one plane measurement."
+      },
+      "PlaneMeasureMethod": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "planar_homography_dlt",
+            "title": "Model",
+            "default": "planar_homography_dlt"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "simulation_samples": {
+            "type": "integer",
+            "title": "Simulation Samples"
+          },
+          "simulation_seed": {
+            "type": "integer",
+            "title": "Simulation Seed"
+          },
+          "consistency_alpha": {
+            "type": "number",
+            "title": "Consistency Alpha"
+          },
+          "max_relative_half_width": {
+            "type": "number",
+            "title": "Max Relative Half Width"
+          },
+          "min_triangle_fraction": {
+            "type": "number",
+            "title": "Min Triangle Fraction"
+          },
+          "hull_tolerance_px": {
+            "type": "number",
+            "title": "Hull Tolerance Px"
+          },
+          "max_unstable_fraction": {
+            "type": "number",
+            "title": "Max Unstable Fraction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coverage",
+          "simulation_samples",
+          "simulation_seed",
+          "consistency_alpha",
+          "max_relative_half_width",
+          "min_triangle_fraction",
+          "hull_tolerance_px",
+          "max_unstable_fraction"
+        ],
+        "title": "PlaneMeasureMethod",
+        "description": "The predeclared settings every result was computed with."
+      },
+      "PlaneMeasurePayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "plane-measure-v1",
+            "title": "Version",
+            "default": "plane-measure-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "title": "Unit"
+          },
+          "distortion_declared": {
+            "type": "boolean",
+            "title": "Distortion Declared"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PlaneMeasureMethod"
+          },
+          "fit": {
+            "$ref": "#/components/schemas/PlaneFit"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneLength"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckLengthResult"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "unit",
+          "distortion_declared",
+          "method",
+          "fit",
+          "measurements",
+          "checks"
+        ],
+        "title": "PlaneMeasurePayload"
+      },
+      "PlaneMeasureRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "declaration"
+        ],
+        "title": "PlaneMeasureRequest"
+      },
+      "PlaneMeasureResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PlaneMeasurePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "PlaneMeasureResult",
+        "description": "`AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`)."
       },
       "Point": {
         "properties": {
@@ -33127,6 +34081,642 @@
         ],
         "title": "SearchSourceCount"
       },
+      "SectorCheckRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "events": {
+            "$ref": "#/components/schemas/SectorEventDeclaration"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/SectorInventoryDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "inventory"
+        ],
+        "title": "SectorCheckRequest"
+      },
+      "SectorCheckRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "time_utc": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Time Utc",
+            "default": []
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "disagrees",
+              "ambiguous",
+              "abstained"
+            ],
+            "title": "Verdict"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "valid_at_time",
+                "period_not_started",
+                "period_ended",
+                "sector_not_documented",
+                "boundary_uncertain",
+                "overlapping_effective_dates",
+                "conflicting_inventory_rows",
+                "unresolved_inventory_change",
+                "history_gap",
+                "time_zone_ambiguous",
+                "time_absent",
+                "time_unreadable",
+                "identifier_missing",
+                "time_zone_undeclared",
+                "local_time_nonexistent",
+                "site_not_in_inventory",
+                "before_inventory_history",
+                "after_inventory_history"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reasons"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryLink"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Links",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "verdict",
+          "reasons"
+        ],
+        "title": "SectorCheckRow",
+        "description": "One carrier record's check. `time_utc` are the UTC instants its local time can be\n(two when the local time repeats at a clock change, none when it is absent, unreadable or\ndoes not exist)."
+      },
+      "SectorCoverage": {
+        "properties": {
+          "n_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Rows"
+          },
+          "n_resolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Resolved"
+          },
+          "n_unresolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unresolved"
+          },
+          "n_sites": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Sites"
+          },
+          "documented_from_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documented From Utc"
+          },
+          "documented_to_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documented To Utc"
+          },
+          "open_ended": {
+            "type": "boolean",
+            "title": "Open Ended"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_rows",
+          "n_resolved",
+          "n_unresolved",
+          "n_sites",
+          "open_ended"
+        ],
+        "title": "SectorCoverage",
+        "description": "What the inventory documents, so the limits of a match are visible. `documented_from_utc`\nis the earliest resolved effective start; `documented_to_utc` the latest resolved end, None\nwhen a resolved row is still in force (`open_ended`). The inventory may list only some\nsites: a site it does not list is `abstained`, never `disagrees`."
+      },
+      "SectorEventDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "site_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Site Column"
+          },
+          "sector_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Sector Column"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){1,2}|[+-]\\d{2}:\\d{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "site_column",
+          "sector_column"
+        ],
+        "title": "SectorEventDeclaration",
+        "description": "How the carrier event exhibit is read: the columns that hold the site and the sector the\nrecord names, and the time zone of its event times (none declared = every record\nabstains)."
+      },
+      "SectorInventoryDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "site_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Site Column"
+          },
+          "sector_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Sector Column"
+          },
+          "effective_to_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Effective To Column"
+          },
+          "entity_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Column"
+          },
+          "status_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Column"
+          },
+          "unresolved_values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Unresolved Values",
+            "default": []
+          },
+          "source_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Column"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){1,2}|[+-]\\d{2}:\\d{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "site_column",
+          "sector_column",
+          "effective_to_column"
+        ],
+        "title": "SectorInventoryDeclaration",
+        "description": "How the dated site/sector inventory exhibit is read. Its effective-from column is the\nexhibit's own declared time column; `effective_to_column` is written in the same format and\nis exclusive (the first instant the row no longer holds); empty = still in force. A row with\nno start, an unreadable period, or a `status_column` value in `unresolved_values` is an\nunresolved change: it never supports a match. `entity_column` names the physical sector a\nrow documents, so overlapping rows for different entities are told apart from overlapping\ndates for one entity. `source_column` is shown beside the row (a work-order reference)."
+      },
+      "SectorInventoryRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "site": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Site"
+          },
+          "sector": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Sector"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "effective_from_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From Text"
+          },
+          "effective_to_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To Text"
+          },
+          "from_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Utc"
+          },
+          "to_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Utc"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unresolved"
+            ],
+            "title": "Period"
+          },
+          "unresolved_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "missing_start",
+                  "unreadable_period",
+                  "flagged_status"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unresolved Reason"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "site",
+          "sector",
+          "period"
+        ],
+        "title": "SectorInventoryRow",
+        "description": "One inventory row: its source record, the identifier it documents, its effective period\nas written and in UTC (under the declared zone), and why it is unresolved when it is."
+      },
+      "SectorsPayload": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "sectors-v1",
+            "title": "Schema Version",
+            "default": "sectors-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "scope": {
+            "type": "string",
+            "const": "sector_records_only",
+            "title": "Scope",
+            "default": "sector_records_only"
+          },
+          "excludes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "handset_location",
+                "person_attribution"
+              ]
+            },
+            "type": "array",
+            "title": "Excludes",
+            "default": [
+              "handset_location",
+              "person_attribution"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "This result compares the site and sector named by carrier records with a dated inventory. It says nothing about where a handset was, and does not attribute any record to a person."
+          },
+          "events": {
+            "$ref": "#/components/schemas/SectorEventDeclaration"
+          },
+          "inventory_declaration": {
+            "$ref": "#/components/schemas/SectorInventoryDeclaration"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SectorCheckRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "inventory": {
+            "items": {
+              "$ref": "#/components/schemas/SectorInventoryRow"
+            },
+            "type": "array",
+            "title": "Inventory"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/SectorCoverage"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "inventory_declaration",
+          "rows",
+          "inventory",
+          "coverage",
+          "limits"
+        ],
+        "title": "SectorsPayload"
+      },
+      "SectorsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/SectorsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "SectorsResult",
+        "description": "`AnalysisResult` with the sectors payload typed (same JSON and `result_id`)."
+      },
       "SensitivityExclusion": {
         "properties": {
           "reuse_class": {
@@ -33516,6 +35106,15 @@
           },
           "register_check": {
             "$ref": "#/components/schemas/RegisterVerdict"
+          },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
           }
         },
         "additionalProperties": false,
@@ -33524,7 +35123,8 @@
           "speaker",
           "n_messages",
           "n_tokens",
-          "register_check"
+          "register_check",
+          "identity_basis"
         ],
         "title": "SpeakerSummary"
       },
@@ -36294,6 +37894,46 @@
           "statement"
         ],
         "title": "Uncertainty"
+      },
+      "UncertaintyBudget": {
+        "properties": {
+          "placement": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Placement"
+          },
+          "resolution": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Resolution"
+          },
+          "control_coordinates": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Control Coordinates"
+          },
+          "distortion_bound": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distortion Bound"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "placement",
+          "resolution",
+          "control_coordinates"
+        ],
+        "title": "UncertaintyBudget",
+        "description": "Standard uncertainty of a length from each random source alone (same unit), by\nsimulation, and the systematic distortion bound added linearly to the interval."
       },
       "UnsupportedField": {
         "properties": {

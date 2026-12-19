@@ -14,7 +14,7 @@ import { shown, useLoad, useWorkspace } from "./workspace";
 
 const AMBIGUITY: Record<string, string> = {
   name_has_several_native_ids: "this name has several native user ids in the source",
-  display_name_shared: "another address in this exhibit uses the same display name",
+  display_name_shared: "another account in this exhibit uses the same display name",
 };
 const CALL: Record<string, string> = {
   telegram_phone_call: "Telegram call",

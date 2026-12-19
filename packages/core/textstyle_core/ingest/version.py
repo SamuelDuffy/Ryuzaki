@@ -6,5 +6,5 @@ changes, so caches and reports keyed on PARSER_VERSION are invalidated.
 
 from ..windows import TOKENIZER_NAME
 
-INGEST_REVISION = "1"
+INGEST_REVISION = "2"
 PARSER_VERSION = f"textstyle-core-ingest-{INGEST_REVISION}+{TOKENIZER_NAME}"

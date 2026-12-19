@@ -175,9 +175,10 @@ test("contacts: exhibit-scoped records, ambiguity marked, nothing merged, calls 
   const refs = (body.result.payload.contacts as { account: { account_ref: string } }[]).map((c) => c.account.account_ref);
   expect(new Set(refs).size).toBe(refs.length);
 
-  // Source pivot: the E2 "Dana Reyes" record opens its own exhibit's messages only.
-  const dana = EXP.contacts.E2!["Dana Reyes"]!;
-  await rows.and(page.locator('[data-file="E2"]')).filter({ hasText: "Dana Reyes" }).getByRole("button", { name: "Show in source" }).click();
+  // Source pivot: the E2 "Dana Reyes (id …7)" record (one of two same-name accounts) opens
+  // its own exhibit's messages of that account only.
+  const dana = EXP.contacts.E2!["Dana Reyes (id …7)"]!;
+  await rows.and(page.locator('[data-file="E2"]')).filter({ hasText: "Dana Reyes (id …7)" }).getByRole("button", { name: "Show in source" }).click();
   await expect(tab(page, "Evidence")).toHaveAttribute("aria-selected", "true");
   await expect(page).toHaveURL(/f=E2/);
   await expect(page.locator('[data-ref^="E2:"]')).toHaveCount(dana.n_sent, { timeout: 30_000 });

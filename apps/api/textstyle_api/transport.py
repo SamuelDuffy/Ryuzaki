@@ -16,6 +16,7 @@ from textstyle_core.schemas import (
     ScoreSemantics,
     SnapshotSource,
 )
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
 from textstyle_core.schemas.artifacts import ResolveStatus
 from textstyle_core.schemas.clocks import (
@@ -184,6 +185,11 @@ class SpeakerSummary(_Out):
     last_message_utc: datetime | None = None
     register_check: RegisterVerdict
     """The register gate on this speaker's eligible messages."""
+    identity_basis: IdentityBasis
+    """What tells this speaker's account apart in its file. `display_name_only`: the export
+    gives only a name, so two people who used this name in it would show as one speaker.
+    `native_id`: the platform's account id; a name shared by two such accounts is shown as
+    `Name (id …1234)` for each."""
 
 
 FIELD_PATH_PATTERN = r"^[^\x00-\x1f\x7f]{1,200}$"
@@ -990,6 +996,9 @@ class CrossCompareRequest(_In):
 class CrossAccount(_Out):
     side: Literal["questioned", "candidate"]
     account: str
+    identity_basis: IdentityBasis
+    """As `SpeakerSummary.identity_basis`: `display_name_only` means same-name merging of two
+    writers in this file cannot be ruled out."""
     n_messages: int
     """Eligible messages after cleaning (the comparison's own selection)."""
     usable: bool
@@ -1769,6 +1778,9 @@ class CommunicationAccountsPage(_Out):
     accounts: list[CommunicationAccountSummary]
     n_accounts: int
     next_cursor: str | None = None
+    identity_basis: dict[str, IdentityBasis] = {}
+    """Account ref -> identity basis, for the accounts on this page (see
+    `SpeakerSummary.identity_basis`). Kept beside the hashed account contract, not in it."""
 
 
 class CaseWritingFeaturesResponse(_Out):
