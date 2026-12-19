@@ -910,6 +910,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/fragility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's stored fragility runs (descriptive) */
+        get: operations["list_fragility_runs_v1_cases__case_id__fragility_get"];
+        put?: never;
+        /** Run and store a fragility report under a frozen perturbation plan (descriptive) */
+        post: operations["create_fragility_run_v1_cases__case_id__fragility_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/intake/batches": {
         parameters: {
             query?: never;
@@ -1631,6 +1649,38 @@ export interface components {
              * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
              */
             note: string;
+        };
+        /**
+         * AnalysisOutcome
+         * @description One evaluation of the analysis: the baseline or one perturbation.
+         */
+        AnalysisOutcome: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "computed" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_view_measured" | "view_abstained" | "view_excluded" | "no_dated_record" | "source_unavailable" | "too_many_buckets" | "invalid_timezone")[];
+            /** Value */
+            value?: number | null;
+            /** Standard Uncertainty */
+            standard_uncertainty?: number | null;
+            /** Unit */
+            unit: string;
+            /** Detail */
+            detail?: string | null;
+            /** Eligible */
+            eligible: components["schemas"]["CoverageCount"][];
+            /** Parts */
+            parts: components["schemas"]["OutcomePart"][];
+            /** Analysis Version */
+            analysis_version: string;
+            /** Config Sha256 */
+            config_sha256: string;
         };
         /**
          * AnalysisResult
@@ -2509,7 +2559,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "fragility_run_saved";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -4837,6 +4887,35 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /**
+         * ExcludeControl
+         * @description `plane_measurement` only: re-run without one control point of one view.
+         */
+        ExcludeControl: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "exclude_control";
+            /** File Id */
+            file_id: string;
+            /** Point Id */
+            point_id: string;
+        };
+        /**
+         * ExcludeExhibit
+         * @description Re-run without one exhibit (a view for `plane_measurement`, a source for
+         *     `timeline_counts`).
+         */
+        ExcludeExhibit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "exclude_exhibit";
+            /** File Id */
+            file_id: string;
+        };
         /** ExclusionCount */
         ExclusionCount: {
             /** Reason */
@@ -5234,6 +5313,125 @@ export interface components {
             n_time_assumed: number;
             /** N Time Unknown */
             n_time_unknown: number;
+        };
+        /**
+         * FragilityDriver
+         * @description What drove a change: the excluded exhibit (and control point), or for a parameter
+         *     change the exhibit whose part moved most. `same_source_as` names other exhibits of the
+         *     case with byte-identical content (one source counted twice); `source_relation` says how
+         *     that was established.
+         */
+        FragilityDriver: {
+            /** File Id */
+            file_id: string;
+            /** Point Id */
+            point_id?: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "excluded_input" | "largest_part_change";
+            /**
+             * Same Source As
+             * @default []
+             */
+            same_source_as: string[];
+            /**
+             * Source Relation
+             * @default identical_bytes
+             * @constant
+             */
+            source_relation: "identical_bytes";
+        };
+        /**
+         * FragilityPlan
+         * @description Everything a fragility run computes, declared before the baseline is seen.
+         */
+        FragilityPlan: {
+            /**
+             * Schema Version
+             * @default fragility-v1
+             * @constant
+             */
+            schema_version: "fragility-v1";
+            /** Case Id */
+            case_id: string;
+            /** Input */
+            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
+            tolerance: components["schemas"]["Tolerance"];
+            /** Perturbations */
+            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
+        };
+        /**
+         * FragilityRun
+         * @description One stored fragility run. Descriptive `derived_measurement`s; never a conclusion.
+         */
+        FragilityRun: {
+            /**
+             * Schema Version
+             * @default fragility-v1
+             * @constant
+             */
+            schema_version: "fragility-v1";
+            /** Run Id */
+            run_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Plan Id */
+            plan_id: string;
+            plan: components["schemas"]["FragilityPlan"];
+            /** Adapter Revision */
+            adapter_revision: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Observation Class
+             * @default derived_measurement
+             * @constant
+             */
+            observation_class: "derived_measurement";
+            /**
+             * Status
+             * @default descriptive
+             * @constant
+             */
+            status: "descriptive";
+            /** Experimental */
+            experimental: boolean;
+            baseline: components["schemas"]["AnalysisOutcome"];
+            /** Perturbations */
+            perturbations: components["schemas"]["PerturbationOutcome"][];
+            /** N Beyond Tolerance */
+            n_beyond_tolerance: number;
+            /** N Status Changed */
+            n_status_changed: number;
+        };
+        /** FragilityRunOut */
+        FragilityRunOut: {
+            run: components["schemas"]["FragilityRun"];
+            /** Current */
+            current: boolean;
+        };
+        /** FragilityRunRequest */
+        FragilityRunRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Input */
+            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
+            tolerance: components["schemas"]["Tolerance"];
+            /** Perturbations */
+            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
+        };
+        /** FragilityRunsResponse */
+        FragilityRunsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Runs */
+            runs: components["schemas"]["FragilityRunOut"][];
         };
         /**
          * GenreCheck
@@ -6334,6 +6532,42 @@ export interface components {
             different_author: components["schemas"]["DecisionRates"] | null;
         };
         /**
+         * OutcomePart
+         * @description One exhibit's share of the quantity: for `plane_measurement` the view's weighted length
+         *     (weight share times its length, so the parts sum to the combined length), for
+         *     `timeline_counts` the exhibit's records in the counted range or peak bucket.
+         */
+        OutcomePart: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "included" | "abstained" | "excluded";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /** Value */
+            value?: number | null;
+            /** Standard Uncertainty */
+            standard_uncertainty?: number | null;
+            /** Weight Share */
+            weight_share?: number | null;
+            /**
+             * Contribution
+             * @default 0
+             */
+            contribution: number;
+            /**
+             * Eligible
+             * @default []
+             */
+            eligible: components["schemas"]["CoverageCount"][];
+        };
+        /**
          * OutcomeRates
          * @description How often each decision was given for one kind of validation pair.
          */
@@ -6394,6 +6628,20 @@ export interface components {
             locator: string;
             /** Text */
             text: string;
+        };
+        /** PerturbationOutcome */
+        PerturbationOutcome: {
+            /** Perturbation */
+            perturbation: components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"];
+            outcome: components["schemas"]["AnalysisOutcome"];
+            /** Change */
+            change?: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "within_tolerance" | "beyond_tolerance" | "status_changed" | "not_comparable";
+            driver?: components["schemas"]["FragilityDriver"] | null;
         };
         /** PhrasedLine */
         PhrasedLine: {
@@ -6533,6 +6781,22 @@ export interface components {
             rms_residual_px?: number | null;
             /** Consistency P Value */
             consistency_p_value?: number | null;
+        };
+        /**
+         * PlaneFragilityInput
+         * @description The same length (`measurement_id`, declared in every view) measured on several views
+         *     and combined by inverse-variance weighting of the views that measured it.
+         */
+        PlaneFragilityInput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            analysis: "plane_measurement";
+            /** Measurement Id */
+            measurement_id: string;
+            /** Views */
+            views: components["schemas"]["PlaneView"][];
         };
         /**
          * PlaneLength
@@ -6695,6 +6959,14 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["PlaneMeasurePayload"];
+        };
+        /**
+         * PlaneView
+         * @description One image of the scene plane with the examiner's BT04 declaration for it.
+         */
+        PlaneView: {
+            image: components["schemas"]["ArtifactRef"];
+            declaration: components["schemas"]["PlaneMeasureDeclaration"];
         };
         /**
          * Point
@@ -7951,6 +8223,48 @@ export interface components {
             exclusions: components["schemas"]["SensitivityExclusion"][];
         };
         /**
+         * SetIncludeAssumed
+         * @description `timeline_counts` only: re-run counting (or not counting) assumed times.
+         */
+        SetIncludeAssumed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "include_assumed";
+            /** Value */
+            value: boolean;
+        };
+        /**
+         * SetPlacementSigma
+         * @description `plane_measurement` only: re-run with this placement uncertainty (px) in one view
+         *     (`file_id`) or, without one, in every view.
+         */
+        SetPlacementSigma: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "placement_sigma";
+            /** Value Px */
+            value_px: number;
+            /** File Id */
+            file_id?: string | null;
+        };
+        /**
+         * SetTimezone
+         * @description `timeline_counts` only: re-run with another IANA display zone.
+         */
+        SetTimezone: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timezone";
+            /** Timezone */
+            timezone: string;
+        };
+        /**
          * SizeBandRules
          * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
          */
@@ -8703,6 +9017,53 @@ export interface components {
             n_assumed: number;
         };
         /**
+         * TimelineFragilityInput
+         * @description A timeline scope and policy, as `GET /timeline` takes them.
+         */
+        TimelineFragilityInput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            analysis: "timeline_counts";
+            /**
+             * Quantity
+             * @default peak_bucket_count
+             * @enum {string}
+             */
+            quantity: "counted_records" | "peak_bucket_count";
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+            /**
+             * Account Refs
+             * @default []
+             */
+            account_refs: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+            /**
+             * Granularity
+             * @default day
+             * @enum {string}
+             */
+            granularity: "hour" | "day" | "week" | "month";
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
          * TimelinePayload
          * @description The timeline feature's payload inside `AnalysisResult`.
          */
@@ -8897,6 +9258,16 @@ export interface components {
             status: "explicit" | "assumed" | "unknown";
             /** Reason */
             reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
+        };
+        /**
+         * Tolerance
+         * @description The largest change of the quantity the examiner declares immaterial, in its unit.
+         */
+        Tolerance: {
+            /** Absolute */
+            absolute: number;
+            /** Unit */
+            unit: string;
         };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
@@ -12691,6 +13062,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseClocksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_fragility_runs_v1_cases__case_id__fragility_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FragilityRunsResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_fragility_run_v1_cases__case_id__fragility_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FragilityRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FragilityRunOut"];
                 };
             };
             /** @description malformed_request */

@@ -146,6 +146,8 @@ export function describeEvent(e: CaseEvent): string {
     case "review_note_saved":
     case "review_note_deleted":
       return "Recorded event";
+    case "fragility_run_saved":
+      return "Fragility run saved";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

@@ -684,6 +684,7 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    "fragility_run_saved",
 ]
 
 

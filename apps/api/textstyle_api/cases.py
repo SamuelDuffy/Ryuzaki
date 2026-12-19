@@ -120,6 +120,8 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # ER03: a stored fragility run (ids and counts only).
+        "fragility_run_saved",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

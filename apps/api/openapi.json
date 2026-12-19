@@ -6486,6 +6486,130 @@
         }
       }
     },
+    "/v1/cases/{case_id}/fragility": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run and store a fragility report under a frozen perturbation plan (descriptive)",
+        "operationId": "create_fragility_run_v1_cases__case_id__fragility_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FragilityRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FragilityRunOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's stored fragility runs (descriptive)",
+        "operationId": "list_fragility_runs_v1_cases__case_id__fragility_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FragilityRunsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/intake/batches": {
       "post": {
         "tags": [
@@ -9404,6 +9528,113 @@
         ],
         "title": "AlternativesPhrasingResponse"
       },
+      "AnalysisOutcome": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "computed",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_view_measured",
+                "view_abstained",
+                "view_excluded",
+                "no_dated_record",
+                "source_unavailable",
+                "too_many_buckets",
+                "invalid_timezone"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "standard_uncertainty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Uncertainty"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "eligible": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Eligible"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomePart"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "analysis_version": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Analysis Version"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "unit",
+          "eligible",
+          "parts",
+          "analysis_version",
+          "config_sha256"
+        ],
+        "title": "AnalysisOutcome",
+        "description": "One evaluation of the analysis: the baseline or one perturbation."
+      },
       "AnalysisResult": {
         "properties": {
           "schema_version": {
@@ -11928,7 +12159,8 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "fragility_run_saved"
             ],
             "title": "Event"
           },
@@ -18515,6 +18747,56 @@
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
       },
+      "ExcludeControl": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exclude_control",
+            "title": "Kind",
+            "default": "exclude_control"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "point_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Point Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "point_id"
+        ],
+        "title": "ExcludeControl",
+        "description": "`plane_measurement` only: re-run without one control point of one view."
+      },
+      "ExcludeExhibit": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exclude_exhibit",
+            "title": "Kind",
+            "default": "exclude_exhibit"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ExcludeExhibit",
+        "description": "Re-run without one exhibit (a view for `plane_measurement`, a source for\n`timeline_counts`)."
+      },
       "ExclusionCount": {
         "properties": {
           "reason": {
@@ -19606,6 +19888,355 @@
           "n_time_unknown"
         ],
         "title": "FocusCounts"
+      },
+      "FragilityDriver": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "point_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "excluded_input",
+              "largest_part_change"
+            ],
+            "title": "Basis"
+          },
+          "same_source_as": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Same Source As",
+            "default": []
+          },
+          "source_relation": {
+            "type": "string",
+            "const": "identical_bytes",
+            "title": "Source Relation",
+            "default": "identical_bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "basis"
+        ],
+        "title": "FragilityDriver",
+        "description": "What drove a change: the excluded exhibit (and control point), or for a parameter\nchange the exhibit whose part moved most. `same_source_as` names other exhibits of the\ncase with byte-identical content (one source counted twice); `source_relation` says how\nthat was established."
+      },
+      "FragilityPlan": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "fragility-v1",
+            "title": "Schema Version",
+            "default": "fragility-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaneFragilityInput"
+              },
+              {
+                "$ref": "#/components/schemas/TimelineFragilityInput"
+              }
+            ],
+            "title": "Input",
+            "discriminator": {
+              "propertyName": "analysis",
+              "mapping": {
+                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
+                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
+              }
+            }
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/Tolerance"
+          },
+          "perturbations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExcludeExhibit"
+                },
+                {
+                  "$ref": "#/components/schemas/ExcludeControl"
+                },
+                {
+                  "$ref": "#/components/schemas/SetPlacementSigma"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimezone"
+                },
+                {
+                  "$ref": "#/components/schemas/SetIncludeAssumed"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "exclude_control": "#/components/schemas/ExcludeControl",
+                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                  "timezone": "#/components/schemas/SetTimezone"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Perturbations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "input",
+          "tolerance",
+          "perturbations"
+        ],
+        "title": "FragilityPlan",
+        "description": "Everything a fragility run computes, declared before the baseline is seen."
+      },
+      "FragilityRun": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "fragility-v1",
+            "title": "Schema Version",
+            "default": "fragility-v1"
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Run Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "plan_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Plan Id"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/FragilityPlan"
+          },
+          "adapter_revision": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Adapter Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "derived_measurement",
+            "title": "Observation Class",
+            "default": "derived_measurement"
+          },
+          "status": {
+            "type": "string",
+            "const": "descriptive",
+            "title": "Status",
+            "default": "descriptive"
+          },
+          "experimental": {
+            "type": "boolean",
+            "title": "Experimental"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/AnalysisOutcome"
+          },
+          "perturbations": {
+            "items": {
+              "$ref": "#/components/schemas/PerturbationOutcome"
+            },
+            "type": "array",
+            "title": "Perturbations"
+          },
+          "n_beyond_tolerance": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Beyond Tolerance"
+          },
+          "n_status_changed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Status Changed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "case_id",
+          "snapshot_id",
+          "plan_id",
+          "plan",
+          "adapter_revision",
+          "created_at",
+          "experimental",
+          "baseline",
+          "perturbations",
+          "n_beyond_tolerance",
+          "n_status_changed"
+        ],
+        "title": "FragilityRun",
+        "description": "One stored fragility run. Descriptive `derived_measurement`s; never a conclusion."
+      },
+      "FragilityRunOut": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/FragilityRun"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run",
+          "current"
+        ],
+        "title": "FragilityRunOut"
+      },
+      "FragilityRunRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaneFragilityInput"
+              },
+              {
+                "$ref": "#/components/schemas/TimelineFragilityInput"
+              }
+            ],
+            "title": "Input",
+            "discriminator": {
+              "propertyName": "analysis",
+              "mapping": {
+                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
+                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
+              }
+            }
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/Tolerance"
+          },
+          "perturbations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExcludeExhibit"
+                },
+                {
+                  "$ref": "#/components/schemas/ExcludeControl"
+                },
+                {
+                  "$ref": "#/components/schemas/SetPlacementSigma"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimezone"
+                },
+                {
+                  "$ref": "#/components/schemas/SetIncludeAssumed"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "exclude_control": "#/components/schemas/ExcludeControl",
+                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                  "timezone": "#/components/schemas/SetTimezone"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Perturbations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "input",
+          "tolerance",
+          "perturbations"
+        ],
+        "title": "FragilityRunRequest"
+      },
+      "FragilityRunsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/FragilityRunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "runs"
+        ],
+        "title": "FragilityRunsResponse"
       },
       "GenreCheck": {
         "properties": {
@@ -22665,6 +23296,89 @@
         ],
         "title": "NotValidatedCell"
       },
+      "OutcomePart": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "included",
+              "abstained",
+              "excluded"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "standard_uncertainty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Uncertainty"
+          },
+          "weight_share": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Share"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution",
+            "default": 0.0
+          },
+          "eligible": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Eligible",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "status"
+        ],
+        "title": "OutcomePart",
+        "description": "One exhibit's share of the quantity: for `plane_measurement` the view's weighted length\n(weight share times its length, so the parts sum to the combined length), for\n`timeline_counts` the exhibit's records in the counted range or peak bucket."
+      },
       "OutcomeRates": {
         "properties": {
           "n_authors": {
@@ -22844,6 +23558,82 @@
           "text"
         ],
         "title": "Passage"
+      },
+      "PerturbationOutcome": {
+        "properties": {
+          "perturbation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExcludeExhibit"
+              },
+              {
+                "$ref": "#/components/schemas/ExcludeControl"
+              },
+              {
+                "$ref": "#/components/schemas/SetPlacementSigma"
+              },
+              {
+                "$ref": "#/components/schemas/SetTimezone"
+              },
+              {
+                "$ref": "#/components/schemas/SetIncludeAssumed"
+              }
+            ],
+            "title": "Perturbation",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "exclude_control": "#/components/schemas/ExcludeControl",
+                "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                "timezone": "#/components/schemas/SetTimezone"
+              }
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AnalysisOutcome"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "within_tolerance",
+              "beyond_tolerance",
+              "status_changed",
+              "not_comparable"
+            ],
+            "title": "Verdict"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FragilityDriver"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "perturbation",
+          "outcome",
+          "verdict"
+        ],
+        "title": "PerturbationOutcome"
       },
       "PhrasedLine": {
         "properties": {
@@ -23185,6 +23975,38 @@
           "degrees_of_freedom"
         ],
         "title": "PlaneFit"
+      },
+      "PlaneFragilityInput": {
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "const": "plane_measurement",
+            "title": "Analysis",
+            "default": "plane_measurement"
+          },
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneView"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Views"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measurement_id",
+          "views"
+        ],
+        "title": "PlaneFragilityInput",
+        "description": "The same length (`measurement_id`, declared in every view) measured on several views\nand combined by inverse-variance weighting of the views that measured it."
       },
       "PlaneLength": {
         "properties": {
@@ -23570,6 +24392,24 @@
         ],
         "title": "PlaneMeasureResult",
         "description": "`AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`)."
+      },
+      "PlaneView": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "declaration"
+        ],
+        "title": "PlaneView",
+        "description": "One image of the scene plane with the examiner's BT04 declaration for it."
       },
       "Point": {
         "properties": {
@@ -26973,6 +27813,85 @@
         "title": "SensitivitySlice",
         "description": "Exclusion and denominators for one slice: the whole scope, or one account."
       },
+      "SetIncludeAssumed": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "include_assumed",
+            "title": "Kind",
+            "default": "include_assumed"
+          },
+          "value": {
+            "type": "boolean",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SetIncludeAssumed",
+        "description": "`timeline_counts` only: re-run counting (or not counting) assumed times."
+      },
+      "SetPlacementSigma": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "placement_sigma",
+            "title": "Kind",
+            "default": "placement_sigma"
+          },
+          "value_px": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Value Px"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value_px"
+        ],
+        "title": "SetPlacementSigma",
+        "description": "`plane_measurement` only: re-run with this placement uncertainty (px) in one view\n(`file_id`) or, without one, in every view."
+      },
+      "SetTimezone": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "timezone",
+            "title": "Kind",
+            "default": "timezone"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "SetTimezone",
+        "description": "`timeline_counts` only: re-run with another IANA display zone."
+      },
       "SizeBandRules": {
         "properties": {
           "min_known": {
@@ -28798,6 +29717,95 @@
         "title": "TimelineBucket",
         "description": "One local calendar bucket as a half-open UTC instant range."
       },
+      "TimelineFragilityInput": {
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "const": "timeline_counts",
+            "title": "Analysis",
+            "default": "timeline_counts"
+          },
+          "quantity": {
+            "type": "string",
+            "enum": [
+              "counted_records",
+              "peak_bucket_count"
+            ],
+            "title": "Quantity",
+            "default": "peak_bucket_count"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids",
+            "default": []
+          },
+          "account_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs",
+            "default": []
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "default": "UTC"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Granularity",
+            "default": "day"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TimelineFragilityInput",
+        "description": "A timeline scope and policy, as `GET /timeline` takes them."
+      },
       "TimelinePayload": {
         "properties": {
           "payload_version": {
@@ -29269,6 +30277,30 @@
         ],
         "title": "Timestamp",
         "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
+      },
+      "Tolerance": {
+        "properties": {
+          "absolute": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Absolute"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "absolute",
+          "unit"
+        ],
+        "title": "Tolerance",
+        "description": "The largest change of the quantity the examiner declares immaterial, in its unit."
       },
       "TurnLatencyPayload": {
         "properties": {

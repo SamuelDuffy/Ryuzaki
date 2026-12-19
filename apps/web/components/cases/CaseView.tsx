@@ -25,6 +25,7 @@ import m from "./modules.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
+import { FragilityPanel } from "./FragilityPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
@@ -696,6 +697,8 @@ export function CaseView({ caseId }: { caseId: string }) {
           </div>
           <CaseMap k={k} comps={comps} />
         </section>
+
+        <FragilityPanel caseId={caseId} messageFiles={k.files.map((x) => x.file_id)} go={go} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">
