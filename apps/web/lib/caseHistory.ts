@@ -168,13 +168,20 @@ export function describeEvent(e: CaseEvent): string {
       return `Intake batch abandoned after a day idle (${plural(e.n_items ?? 0, "file")} not added)`;
     // Reserved for the review platform lanes (RP04 search, RP05 review), which give them their
     // own sentences.
+    // RP04: a search is kept as its hash and length (never the query); derivatives by id and kind.
     case "search_run":
+      return `Searched the case (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"}, ${plural(e.query_length ?? 0, "character")}): ${plural(e.n_hits ?? 0, "match")}`;
     case "search_saved":
-      return "Recorded event";
+      return `Saved a search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"})`;
     case "derivative_added":
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return e.derivative_kind === "preview" ? `Made a preview of an image${e.file_id ? ` in ${e.file_id}` : ""}` : `Added ${e.derivative_kind === "text_ocr" ? "an OCR text" : "a derived copy"} for ${e.file_id ?? "an exhibit"}, not yet approved`;
     case "derivative_approved":
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return `Approved ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"} for search`;
     case "derivative_revoked":
-      return e.derivative_kind === "redacted" ? redactedText(e) : "Recorded event";
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return `Revoked ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"}`;
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);
@@ -224,8 +231,11 @@ export function describeEvent(e: CaseEvent): string {
       if (e.derivative_kind === "redacted") return `Viewed a redacted copy of an item${where}`;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
+      if (e.kind === "artifact_locations") return `Viewed ${plural(n, "location point")} on the map${where}`;
       if (e.kind === "evidence_message")
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
+      if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
+      if (e.kind === "artifact_record") return `Opened a record${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
