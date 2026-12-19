@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.app import create_app
-from textstyle_api.precedents import build_bundle, fts_query
+from textstyle_api.precedents import build_bundle
 from textstyle_api.settings import Settings
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "precedents_fictional"
@@ -105,10 +105,20 @@ def test_collection_lists_exclusion_without_text(client: TestClient) -> None:
     assert "kestrelplum" not in json.dumps(c)
 
 
-def test_query_parsing_and_errors(client: TestClient) -> None:
-    assert fts_query('"similarity score" NEAR OR*') == '"similarity score" "NEAR" "OR"'
-    assert fts_query("   ") is None and fts_query("a " * 13) is None
-    assert client.post(f"{BASE}/search", json={"query": "***"}).status_code == 400
+def test_rp04_grammar_and_errors(client: TestClient) -> None:
+    def ids(q: str) -> set[str]:
+        r = client.post(f"{BASE}/search", json={"query": q})
+        assert r.status_code == 200
+        return {d["decision_id"] for d in r.json()["results"]}
+
+    assert ids('"similarity score"') == {"fict-2024-fhc-31"}
+    assert ids("reliability AND NOT timestamps") == {"fict-2020-fhc-14", "fict-2024-fhc-31"}
+    assert ids("timestamps OR probability") == {"fict-2024-nca-9", "fict-2024-fhc-31"}
+    assert ids("text:~timest*") == {"fict-2024-nca-9"}
+    r = client.post(f"{BASE}/search", json={"query": "(reliability"})
+    assert r.status_code == 400 and r.json()["code"] == "invalid_query"
+    assert "reliability" not in r.text
+    assert client.post(f"{BASE}/search", json={"query": "NOT reliability"}).status_code == 400
     bad = {"query": "x", "decided_from": "2025-01-01", "decided_to": "2024-01-01"}
     assert client.post(f"{BASE}/search", json=bad).status_code == 400
 

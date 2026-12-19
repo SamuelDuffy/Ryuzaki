@@ -3,9 +3,9 @@
 import { apiBaseUrl } from "./api/client";
 import type { components } from "./api/schema";
 
-export type PrecedentCollection = components["schemas"]["CollectionResponse"];
-export type PrecedentSearch = components["schemas"]["SearchResponse"];
-export type PrecedentDecision = components["schemas"]["DecisionResponse"];
+export type PrecedentCollection = components["schemas"]["PrecedentCollectionResponse"];
+export type PrecedentSearch = components["schemas"]["PrecedentSearchResponse"];
+export type PrecedentDecision = components["schemas"]["PrecedentDecisionResponse"];
 export type PrecedentQuery = {
   query: string;
   jurisdiction?: string;

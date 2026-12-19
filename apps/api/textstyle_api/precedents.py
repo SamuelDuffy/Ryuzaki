@@ -8,22 +8,21 @@ Bundle rule: only a decision whose redistribution is "permitted" with a compatib
 whose file matches the manifest's sha256 and which parses, is bundled. Every other decision is
 listed as excluded with a reason, and its text is never read, indexed or served.
 
-Search is a small private FTS5 index over the bundled paragraphs (in memory, rebuilt when the
-manifest changes). Follow-up: when the RP04 search grammar and index land on main, replace this
-index and the tiny query parser below with that implementation. Search is POST so the query is
-never in a URL or an access log.
+Search reuses the RP04 query grammar and verifier (`textstyle_core.search`) over a small in-memory
+FTS5 index of the bundled paragraphs (rebuilt when the manifest changes), built like the RP04 case
+index. The case index itself is bound to case storage, so the index is separate. Search is POST so
+the query is never in a URL or an access log.
 """
 
 from __future__ import annotations
 
 import hashlib
-import re
 import sqlite3
 import threading
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
@@ -33,12 +32,19 @@ from textstyle_core.schemas.precedents import (
     DecisionFile,
     ManifestDecision,
 )
+from textstyle_core.search import (
+    MAX_QUERY_CHARS,
+    QueryError,
+    compile_sql,
+    evaluate,
+    parse_query,
+    tokenize,
+)
 
 from .errors import ApiError, error_responses
 
 PRECEDENTS_DIR_ENV = "TEXTSTYLE_PRECEDENTS_DIR"
-MAX_TERMS = 12
-MAX_QUERY_CHARS = 300
+SNIPPET_CONTEXT = 160  # characters either side of the first match
 MAX_HITS_PER_DECISION = 5
 HL_OPEN, HL_CLOSE = "⟦", "⟧"
 NOT_ADVICE = (
@@ -116,65 +122,85 @@ def build_bundle(corpus_dir: Path) -> Bundle:
 # ------------------------------------------------------------------------------- the index
 
 
-def fts_query(text: str) -> str | None:
-    """Terms and "quoted phrases", all required. Operators and punctuation are never passed on."""
-    terms: list[str] = []
-    for m in re.finditer(r'"([^"]*)"|(\S+)', text[:MAX_QUERY_CHARS]):
-        words = re.findall(r"\w+", m.group(1) if m.group(1) is not None else m.group(2))
-        if words:
-            terms.append('"' + " ".join(words) + '"')
-    if not terms or len(terms) > MAX_TERMS:
-        return None
-    return " ".join(terms)
+def _snippet(text: str, spans: list[tuple[int, int]]) -> str:
+    """The text around the first match, with every match in the window marked. Spans come
+    from the RP04 verifier, so what is marked is what the grammar matched."""
+    lo = max(0, spans[0][0] - SNIPPET_CONTEXT)
+    hi = min(len(text), spans[0][1] + SNIPPET_CONTEXT)
+    out, pos = [], lo
+    for s, e in spans:
+        if s < lo or e > hi:
+            continue
+        out += [text[pos:s], HL_OPEN, text[s:e], HL_CLOSE]
+        pos = e
+    out.append(text[pos:hi])
+    return ("…" if lo else "") + "".join(out) + ("…" if hi < len(text) else "")
 
 
 class Library:
-    """A bundle plus its in-memory FTS5 index. One lock: sqlite connections are not shared."""
+    """A bundle plus its in-memory index, built the way the RP04 case index is: contentless FTS5
+    tables `w` (words) and `g` (trigrams) next to a `docs` table, queried with the RP04 grammar
+    (`textstyle_core.search`) whose matches the verifier then confirms. One lock: sqlite
+    connections are not shared between threads."""
 
     def __init__(self, bundle: Bundle) -> None:
         self.bundle = bundle
         self._lock = threading.Lock()
-        self._db = sqlite3.connect(":memory:", check_same_thread=False)
-        self._db.execute(
-            "CREATE TABLE d(decision_id TEXT PRIMARY KEY, jurisdiction TEXT, decided_on TEXT)"
+        db = sqlite3.connect(":memory:", check_same_thread=False)
+        db.execute(
+            "CREATE VIRTUAL TABLE w USING fts5(body, content='', "
+            "tokenize='unicode61 remove_diacritics 0')"
         )
-        self._db.execute(
-            "CREATE VIRTUAL TABLE p USING fts5(decision_id UNINDEXED, number UNINDEXED, text, "
-            "tokenize='unicode61 remove_diacritics 2')"
+        db.execute("CREATE VIRTUAL TABLE g USING fts5(body, content='', tokenize='trigram')")
+        db.execute(
+            "CREATE TABLE docs (rowid INTEGER PRIMARY KEY, field TEXT NOT NULL, "
+            "decision_id TEXT NOT NULL, number INTEGER NOT NULL, jurisdiction TEXT NOT NULL, "
+            "decided_on TEXT NOT NULL)"
         )
         for did, d in bundle.decisions.items():
-            self._db.execute(
-                "INSERT INTO d VALUES (?,?,?)", (did, d.jurisdiction, d.decided_on.isoformat())
-            )
-            self._db.executemany(
-                "INSERT INTO p(decision_id, number, text) VALUES (?,?,?)",
-                [(did, n, t) for n, t in bundle.paragraphs[did]],
-            )
+            for n, text in bundle.paragraphs[did]:
+                c = db.execute(
+                    "INSERT INTO docs (field, decision_id, number, jurisdiction, decided_on) "
+                    "VALUES ('text', ?, ?, ?, ?)",
+                    (did, n, d.jurisdiction, d.decided_on.isoformat()),
+                )
+                db.execute("INSERT INTO w (rowid, body) VALUES (?, ?)", (c.lastrowid, text))
+                db.execute("INSERT INTO g (rowid, body) VALUES (?, ?)", (c.lastrowid, text))
+        self._db = db
 
     def search(
         self, query: str, jurisdiction: str | None, start: date | None, end: date | None
     ) -> list[tuple[str, int, str]]:
-        match = fts_query(query)
-        if match is None:
-            raise ApiError(400, "malformed_request", "Enter between 1 and 12 search terms.")
-        sql = (
-            f"SELECT p.decision_id, p.number, snippet(p, 2, '{HL_OPEN}', '{HL_CLOSE}', '…', 40) "
-            "FROM p JOIN d ON d.decision_id = p.decision_id WHERE p MATCH ?"
-        )
-        args: list[Any] = [match]
-        if jurisdiction:
-            sql += " AND d.jurisdiction = ?"
-            args.append(jurisdiction)
-        if start:
-            sql += " AND d.decided_on >= ?"
-            args.append(start.isoformat())
-        if end:
-            sql += " AND d.decided_on <= ?"
-            args.append(end.isoformat())
-        sql += " ORDER BY d.decided_on DESC, p.decision_id, CAST(p.number AS INTEGER)"
+        try:
+            node = parse_query(query, frozenset({"text"}))
+        except QueryError as e:
+            raise ApiError(
+                400, e.kind, f"The query was refused at character {e.position + 1} ({e.reason})."
+            ) from None
+        sql, params = compile_sql(node)
+        where, args = [f"rowid IN ({sql})"], list(params)
+        for clause, value in (
+            ("jurisdiction = ?", jurisdiction),
+            ("decided_on >= ?", start.isoformat() if start else None),
+            ("decided_on <= ?", end.isoformat() if end else None),
+        ):
+            if value:
+                where.append(clause)
+                args.append(value)
         with self._lock:
-            rows = self._db.execute(sql, args).fetchall()
-        return [(str(a), int(b), str(c)) for a, b, c in rows]
+            rows = self._db.execute(
+                "SELECT decision_id, number FROM docs WHERE " + " AND ".join(where) + " "
+                "ORDER BY decided_on DESC, decision_id, number",
+                args,
+            ).fetchall()
+        paragraphs = {did: dict(ps) for did, ps in self.bundle.paragraphs.items()}
+        out = []
+        for did, n in rows:
+            text = paragraphs[did][n]
+            spans = evaluate(node, "text", tokenize(text))
+            if spans:  # the verifier is the authority; the index only narrows
+                out.append((str(did), int(n), _snippet(text, spans)))
+        return out
 
 
 class _Cache:
@@ -224,7 +250,7 @@ def _library(request: Request) -> Library:
 # ------------------------------------------------------------------------------- the API
 
 
-class SourceOut(BaseModel):
+class PrecedentSourceOut(BaseModel):
     kind: str
     description: str
     uri: str | None
@@ -232,13 +258,13 @@ class SourceOut(BaseModel):
     local_pointer: str  # corpus-relative path of the stored decision file
 
 
-class LicenseOut(BaseModel):
+class PrecedentLicenseOut(BaseModel):
     license_id: str
     redistribution: str
     terms: str
 
 
-class DecisionMeta(BaseModel):
+class PrecedentDecisionMeta(BaseModel):
     decision_id: str
     case_name: str
     citation: str
@@ -247,63 +273,63 @@ class DecisionMeta(BaseModel):
     decided_on: date
 
 
-class ExcludedOut(BaseModel):
+class PrecedentExcludedOut(BaseModel):
     decision_id: str
     citation: str
     reason: str
 
 
-class CollectionResponse(BaseModel):
+class PrecedentCollectionResponse(BaseModel):
     corpus_id: str
     description: str
     notice: str
     n_bundled: int
     n_excluded: int
     jurisdictions: list[str]
-    decisions: list[DecisionMeta]
-    excluded: list[ExcludedOut]
+    decisions: list[PrecedentDecisionMeta]
+    excluded: list[PrecedentExcludedOut]
 
 
-class SearchRequest(BaseModel):
+class PrecedentSearchRequest(BaseModel):
     query: Annotated[str, Field(min_length=1, max_length=MAX_QUERY_CHARS)]
     jurisdiction: Annotated[str, Field(min_length=1, max_length=400)] | None = None
     decided_from: date | None = None
     decided_to: date | None = None
 
 
-class Hit(BaseModel):
+class PrecedentHit(BaseModel):
     paragraph: int
     pinpoint: str  # e.g. "[2024] FHC 31 at [3]"
     snippet: str  # match marked with U+27E6 / U+27E7
 
 
-class DecisionHits(DecisionMeta):
-    hits: list[Hit]
+class PrecedentDecisionHits(PrecedentDecisionMeta):
+    hits: list[PrecedentHit]
     n_hits: int
 
 
-class SearchResponse(BaseModel):
+class PrecedentSearchResponse(BaseModel):
     notice: str
     n_decisions: int
     n_paragraphs: int
-    results: list[DecisionHits]
+    results: list[PrecedentDecisionHits]
 
 
-class ParagraphOut(BaseModel):
+class PrecedentParagraphOut(BaseModel):
     number: int
     pinpoint: str
     text: str
 
 
-class DecisionResponse(DecisionMeta):
+class PrecedentDecisionResponse(PrecedentDecisionMeta):
     notice: str
-    source: SourceOut
-    license: LicenseOut
-    paragraphs: list[ParagraphOut]
+    source: PrecedentSourceOut
+    license: PrecedentLicenseOut
+    paragraphs: list[PrecedentParagraphOut]
 
 
-def _meta(d: ManifestDecision) -> DecisionMeta:
-    return DecisionMeta(
+def _meta(d: ManifestDecision) -> PrecedentDecisionMeta:
+    return PrecedentDecisionMeta(
         decision_id=d.decision_id,
         case_name=d.case_name,
         citation=d.citation,
@@ -317,14 +343,14 @@ precedents_router = APIRouter(prefix="/v1/research/precedents", tags=["research"
 
 
 @precedents_router.get(
-    "/collection", response_model=CollectionResponse, responses=error_responses(404, 422)
+    "/collection", response_model=PrecedentCollectionResponse, responses=error_responses(404, 422)
 )
-def collection(request: Request) -> CollectionResponse:
+def collection(request: Request) -> PrecedentCollectionResponse:
     b = _library(request).bundle
     metas = sorted(
         (_meta(d) for d in b.decisions.values()), key=lambda m: (m.decided_on, m.decision_id)
     )
-    return CollectionResponse(
+    return PrecedentCollectionResponse(
         corpus_id=b.corpus_id,
         description=b.description,
         notice=NOT_ADVICE,
@@ -333,16 +359,16 @@ def collection(request: Request) -> CollectionResponse:
         jurisdictions=sorted({m.jurisdiction for m in metas}),
         decisions=metas,
         excluded=[
-            ExcludedOut(decision_id=e.decision_id, citation=e.citation, reason=e.reason)
+            PrecedentExcludedOut(decision_id=e.decision_id, citation=e.citation, reason=e.reason)
             for e in b.excluded
         ],
     )
 
 
 @precedents_router.post(
-    "/search", response_model=SearchResponse, responses=error_responses(400, 404, 422)
+    "/search", response_model=PrecedentSearchResponse, responses=error_responses(400, 404, 422)
 )
-def search(body: SearchRequest, request: Request) -> SearchResponse:
+def search(body: PrecedentSearchRequest, request: Request) -> PrecedentSearchResponse:
     if body.decided_from and body.decided_to and body.decided_from > body.decided_to:
         raise ApiError(400, "malformed_request", "The start date is after the end date.")
     lib = _library(request)
@@ -354,35 +380,37 @@ def search(body: SearchRequest, request: Request) -> SearchResponse:
     for did, hits in grouped.items():  # rows are ordered by date, newest first
         d = lib.bundle.decisions[did]
         results.append(
-            DecisionHits(
+            PrecedentDecisionHits(
                 **_meta(d).model_dump(),
                 n_hits=len(hits),
                 hits=[
-                    Hit(paragraph=n, pinpoint=f"{d.citation} at [{n}]", snippet=s)
+                    PrecedentHit(paragraph=n, pinpoint=f"{d.citation} at [{n}]", snippet=s)
                     for n, s in hits[:MAX_HITS_PER_DECISION]
                 ],
             )
         )
-    return SearchResponse(
+    return PrecedentSearchResponse(
         notice=NOT_ADVICE, n_decisions=len(results), n_paragraphs=len(rows), results=results
     )
 
 
 @precedents_router.get(
-    "/decisions/{decision_id}", response_model=DecisionResponse, responses=error_responses(404, 422)
+    "/decisions/{decision_id}",
+    response_model=PrecedentDecisionResponse,
+    responses=error_responses(404, 422),
 )
-def decision(decision_id: str, request: Request) -> DecisionResponse:
+def decision(decision_id: str, request: Request) -> PrecedentDecisionResponse:
     b = _library(request).bundle
     d = b.decisions.get(decision_id)  # an excluded or unknown id is the same 404
     if d is None:
         raise ApiError(404, "not_found", "Resource not found.")
-    return DecisionResponse(
+    return PrecedentDecisionResponse(
         **_meta(d).model_dump(),
         notice=NOT_ADVICE,
-        source=SourceOut(**d.source.model_dump(), local_pointer=d.file),
-        license=LicenseOut(**d.license.model_dump()),
+        source=PrecedentSourceOut(**d.source.model_dump(), local_pointer=d.file),
+        license=PrecedentLicenseOut(**d.license.model_dump()),
         paragraphs=[
-            ParagraphOut(number=n, pinpoint=f"{d.citation} at [{n}]", text=t)
+            PrecedentParagraphOut(number=n, pinpoint=f"{d.citation} at [{n}]", text=t)
             for n, t in b.paragraphs[decision_id]
         ],
     )

@@ -117,7 +117,7 @@ export function Precedents() {
         <h2 id="search-h">Search</h2>
         <form className={styles.form} onSubmit={submit} role="search">
           <label>
-            Words or &quot;exact phrase&quot;
+            Search (words, &quot;phrases&quot;, AND, OR, NOT)
             <input type="search" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} required />
           </label>
           <label>

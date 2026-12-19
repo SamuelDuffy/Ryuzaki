@@ -9,7 +9,7 @@ test("filters return only the matching decision; the citation opens its exact pa
   await expect(page.getByRole("heading", { name: "Precedents", level: 1 })).toBeVisible();
   await expect(page.getByText("does not predict admissibility")).toBeVisible();
 
-  await page.getByLabel(/Words or/).fill("reliability");
+  await page.getByLabel(/^Search/).fill("reliability");
   await page.getByLabel("Jurisdiction").selectOption("Fictland");
   await page.getByLabel("Decided from").fill("2024-01-01");
   await page.getByLabel("Decided to").fill("2024-12-31");
