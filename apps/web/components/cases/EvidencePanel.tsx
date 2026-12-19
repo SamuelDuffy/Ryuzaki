@@ -25,7 +25,11 @@ import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./Art
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
 import { EXCLUDED, REPLY } from "./evidenceText";
+import { useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
+import { boundingRegion, SearchHitDetail, searchColumns, SearchUnavailable, withRegion } from "./searchColumns";
+import type { RowHits } from "@/lib/api/search";
+import sr from "./search.module.css";
 
 const PAGE = 50;
 
@@ -72,6 +76,8 @@ type Loaded = {
   undated: Part;
   facets: ArtifactFacets;
   coverage: ArtifactsPage["message_coverage"];
+  /** With a search open (`s`): what matched in each listed row (RP04). */
+  hits: Map<string, RowHits> | null;
 };
 type State =
   | { kind: "loading" }
@@ -79,6 +85,7 @@ type State =
   | { kind: "stale" }
   | { kind: "expired" }
   | { kind: "unavailable"; message: string }
+  | { kind: "search"; code: string }
   | { kind: "error"; message: string };
 
 const count = (d: EvidenceEventsPage["coverage"], name: string) => d.coverage.find((c) => c.name === name)?.count ?? 0;
@@ -105,6 +112,7 @@ function mergeFacets(x: ArtifactFacets, y: ArtifactFacets): ArtifactFacets {
 /** An artifacts-route failure as a panel state. */
 function failure(err: unknown): State {
   if (err instanceof ApiError) {
+    if (err.code?.startsWith("search_")) return { kind: "search", code: err.code };
     if (err.code === "snapshot_changed") return { kind: "stale" };
     if (err.status === 404) return { kind: "expired" };
     if (err.code === "source_unavailable") return { kind: "unavailable", message: err.message };
@@ -224,6 +232,7 @@ function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[]
 
 /** Loads the dated and undated pages of a selection, pinned to the snapshot first read. */
 function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: EvidenceSelection) => void, epoch: number) {
+  const searchId = useWorkspace().loc.params.s ?? null;
   const [state, setState] = useState<State>({ kind: "loading" });
   const [note, setNote] = useState("");
   const [reload, setReload] = useState(0);
@@ -231,6 +240,8 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
   const snapshot = useRef<string | null>(null);
   const selRef = useRef(sel);
   selRef.current = sel;
+  const searchRef = useRef(searchId);
+  searchRef.current = searchId;
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
   const fileKey = sel.fileIds.join(",");
   const accountKey = sel.accountRefs.join(",");
@@ -245,6 +256,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
       limit: PAGE,
       cursor,
       snapshotId: snapshot.current ?? undefined,
+      searchId: searchRef.current ?? undefined,
     }),
     [],
   );
@@ -267,6 +279,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
             undated: { rows: undated.rows, n: undated.n_in_scope, next: undated.next_cursor ?? null },
             facets: mergeFacets(dated.facets, undated.facets),
             coverage: dated.message_coverage,
+            hits: searchId ? new Map([...(dated.search?.rows ?? []), ...(undated.search?.rows ?? [])].map((h) => [h.artifact_id, h])) : null,
           },
         });
       })
@@ -288,7 +301,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     };
     // The selection's values, not its identity, decide a new read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates]);
+  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates, searchId]);
 
   // A case change elsewhere in the workspace (a new exhibit, "Read the current exhibits").
   const firstEpoch = useRef(epoch);
@@ -310,7 +323,8 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     try {
       const p = await artifactsApi.page(caseId, query(part, data[part].next ?? undefined));
       const cur = stateRef.current.kind === "ready" ? stateRef.current.data : data;
-      setState({ kind: "ready", data: { ...cur, [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
+      const hits = cur.hits ? new Map([...cur.hits, ...(p.search?.rows ?? []).map((h) => [h.artifact_id, h] as const)]) : null;
+      setState({ kind: "ready", data: { ...cur, hits, [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
     } catch (err) {
       setState(failure(err));
     }
@@ -352,6 +366,7 @@ function StateNote({ state, onRefresh }: { state: State; onRefresh: () => void }
         <span>{state.message}</span>
       </div>
     );
+  if (state.kind === "search") return <SearchUnavailable code={state.code} />;
   if (state.kind === "error")
     return (
       <div className={e.state} data-state="error" role="alert">
@@ -411,7 +426,9 @@ export function EvidencePanel() {
     },
     [go, loc.scope],
   );
+  const searchId = loc.params.s ?? null;
   const pages = useEvidencePages(caseId, sel, onSelect, epoch);
+  const [ocrPick, setOcrPick] = useState({ key: "", i: 0 });
   const { state, setNote } = pages;
   const [opened, setOpened] = useState<Opened | null>(null);
   const [openReq, setOpenReq] = useState<{ key: string; n: number } | null>(null);
@@ -499,6 +516,10 @@ export function EvidencePanel() {
   };
 
   const selected = all.find(isCurrent) ?? null;
+  const searchRun = useCaseSearch();
+  const ocrHits = searchRun.kind === "ready" && selected ? searchRun.run.hits.filter((h) => h.artifact_id === selected.artifact_id && h.regions?.length) : [];
+  const ocrHit = ocrHits[ocrPick.key === selected?.artifact_id ? ocrPick.i : 0] ?? null;
+  const ocrRegion = ocrHit ? boundingRegion((ocrHit.regions ?? []).flatMap((r) => (r.region ? [r.region] : []))) : null;
   const wanted = sel.message ? keyOf(sel.message) : (wantedX ?? "");
 
   // A row picked in another module (or restored from the URL) may lie past the first page: read
@@ -583,7 +604,7 @@ export function EvidencePanel() {
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
       labelledBy={labelledBy}
-      columns={columns(sel.tz, mixed, undated)}
+      columns={data?.hits ? [...columns(sel.tz, mixed, undated), ...searchColumns(data.hits)] : columns(sel.tz, mixed, undated)}
       groups={gs}
       isCurrent={isCurrent}
       tabIndexAt={tabRow}
@@ -699,13 +720,22 @@ export function EvidencePanel() {
                   </>
                 )}
               </div>
+              <div className={searchId ? sr.side : undefined} style={searchId ? undefined : { display: "contents" }}>
+              {searchId && selected && (
+                <SearchHitDetail
+                  key={selected.artifact_id}
+                  row={selected}
+                  region={ocrPick.key === selected.artifact_id ? ocrPick.i : 0}
+                  onRegion={(i) => setOcrPick({ key: selected.artifact_id, i })}
+                />
+              )}
               <ArtifactDetail
                 caseId={caseId}
                 files={caseData.files}
                 sources={data.sources}
                 tz={sel.tz}
                 message={sel.message}
-                row={selected}
+                row={searchId ? withRegion(selected, ocrRegion) : selected}
                 wanted={wantedX}
                 outside={outside}
                 opened={opened && sel.message && opened.key === keyOf(sel.message) ? opened : null}
@@ -720,6 +750,7 @@ export function EvidencePanel() {
                 }
                 messagesOnly={!mixed}
               />
+              </div>
             </div>
           ) : (
             <p className={e.state} data-state="empty">

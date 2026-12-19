@@ -58,7 +58,12 @@ from textstyle_core.schemas.artifacts import (
     WholeLocator,
 )
 from textstyle_core.schemas.clocks import DeviceLogDeclaration
-from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, CoverageCount, exhibit_number
+from textstyle_core.schemas.evidence import (
+    DIGEST_ID_PATTERN,
+    CoverageCount,
+    digest_id,
+    exhibit_number,
+)
 
 from .audit import canonical, sha256_hex
 from .case_manifest import _message_fields, read_artifact_exhibit, resolve_ref
@@ -515,6 +520,10 @@ def case_artifacts(
             "sources changed since.",
         ),
     ] = None,
+    search_id: Annotated[
+        str | None,
+        Query(pattern=DIGEST_ID_PATTERN, description="Only the hits of this search run (RP04)."),
+    ] = None,
 ) -> ArtifactsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
@@ -524,10 +533,18 @@ def case_artifacts(
     scope = ArtifactScope(
         base=base, kinds=tuple(kind or ()), has=tuple(has or ()), lacks=tuple(lacks or ())
     )
+    # RP04: one search run's hits only (404/422/409 search_stale); the cursor is bound to it.
+    hits = None
+    digest = scope.digest()
+    if search_id is not None:
+        from .search import page_filter
+
+        hits = page_filter(store, case, search_id)
+        digest = digest_id({"scope": digest, "search_id": search_id})
     position = 0
     c_availability: str | None = None
     if cursor is not None:
-        position, c_availability = cursor_position(cursor, snapshot.snapshot_id, scope.digest())
+        position, c_availability = cursor_position(cursor, snapshot.snapshot_id, digest)
     exhibits = _load_exhibits(svc, store, case, scope)
     availability = check_availability([x.loaded for x in exhibits], cursor, c_availability)
 
@@ -536,7 +553,9 @@ def case_artifacts(
             r
             for x in exhibits
             for r in x.rows
-            if _admits_base(scope, r) and _admits_fields(scope, r)
+            if _admits_base(scope, r)
+            and _admits_fields(scope, r)
+            and (hits is None or r.artifact_id in hits.rows)
         ),
         key=_sort_key,
     )
@@ -552,7 +571,7 @@ def case_artifacts(
         sources=[x.status for x in exhibits],
         rows=page,
         n_in_scope=len(in_scope),
-        next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), availability, end_pos)
+        next_cursor=_encode_cursor(snapshot.snapshot_id, digest, availability, end_pos)
         if end_pos < len(in_scope)
         else None,
         facets=_facets(scope, unkinded, in_scope),
@@ -564,6 +583,7 @@ def case_artifacts(
             available,
             scoped_events(available, base),
         ),
+        search=hits.info(page) if hits is not None else None,
     )
 
 

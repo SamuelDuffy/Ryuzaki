@@ -1,0 +1,21 @@
+/* RP02 intake queue: one labelled table per batch, one file per row. Workspace tokens only. */
+.queue { display: grid; gap: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.title { margin: 0; font-size: 14.5px; font-weight: 600; }
+.note { margin: 0; font-size: 13px; color: var(--muted); }
+.spacer { flex: 1; }
+.wrap { overflow-x: auto; min-width: 0; }
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.table th, .table td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: baseline; }
+.table thead th { font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom-color: var(--rule); white-space: nowrap; }
+.table tbody th { font-weight: 600; overflow-wrap: anywhere; max-width: 18rem; }
+.table tr:last-child td, .table tr:last-child th { border-bottom: 0; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.digest { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+.failed { color: var(--orange); }
+.muted { color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; white-space: nowrap; }
+.act { border: 0; background: none; padding: 0; color: var(--blue) !important; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.act:disabled { color: var(--off-ink) !important; text-decoration: none; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
