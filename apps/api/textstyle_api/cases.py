@@ -542,6 +542,9 @@ class CaseStore:
             case["updated_at"] = _iso(self._clock())
             self._write(case)
             self._file_path(case["case_id"], file_id).unlink(missing_ok=True)
+            # Its derivatives (RP07 previews) go with it: derivatives/<kind>/<file_id>/.
+            for kept in (self._case_dir(case["case_id"]) / "derivatives").glob(f"*/{file_id}"):
+                shutil.rmtree(kept, ignore_errors=True)
             search_index.drop_file(self._case_dir(case["case_id"]), file_id)  # RP04
             self._audit_safe("case_file_deleted", case_id=case["case_id"], file_id=file_id)
             log.info(

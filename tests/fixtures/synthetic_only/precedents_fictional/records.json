@@ -1,0 +1,110 @@
+[
+ {
+  "record_id": "fict-2020-fhc-14",
+  "source_id": "fict-2020-fhc-14",
+  "case_name": "Marrow Vale v Kestrel Holdings",
+  "citation": "[2020] FHC 14",
+  "court": "High Court of Fictland (fictitious)",
+  "jurisdiction": "Fictland",
+  "decided_on": "2020-03-12",
+  "license_id": "CC0-1.0",
+  "source_uri": null,
+  "source_pointer": "originals/fict-2020-fhc-14.txt",
+  "retrieved_on": "2026-12-19",
+  "paragraphs": [
+   {
+    "number": 1,
+    "text": "This is an invented decision for software tests. The Court considers how a comparison of writing style may be received in a hearing."
+   },
+   {
+    "number": 2,
+    "text": "The reliability of a stylistic comparison depends on the amount of text compared and on whether the topics of the two collections are alike."
+   },
+   {
+    "number": 3,
+    "text": "The Court makes no finding about any real person and no part of this text states real law."
+   }
+  ]
+ },
+ {
+  "record_id": "fict-2024-fhc-31",
+  "source_id": "fict-2024-fhc-31",
+  "case_name": "Ostrander v Pell Transit",
+  "citation": "[2024] FHC 31",
+  "court": "High Court of Fictland (fictitious)",
+  "jurisdiction": "Fictland",
+  "decided_on": "2024-06-20",
+  "license_id": "CC0-1.0",
+  "source_uri": null,
+  "source_pointer": "originals/fict-2024-fhc-31.txt",
+  "retrieved_on": "2026-12-19",
+  "paragraphs": [
+   {
+    "number": 1,
+    "text": "This is an invented decision for software tests. The parties disputed the weight of a report comparing two sets of short messages."
+   },
+   {
+    "number": 2,
+    "text": "The examiner stated the method, the sample sizes and the limits of the comparison. The Court accepted that these statements were complete."
+   },
+   {
+    "number": 3,
+    "text": "On reliability, the Court held that a similarity score is not a probability and that the report must say so in plain words."
+   },
+   {
+    "number": 4,
+    "text": "The Court declined to treat the report as identifying any author. It records only that the writing was or was not consistent."
+   }
+  ]
+ },
+ {
+  "record_id": "fict-2024-nca-9",
+  "source_id": "fict-2024-nca-9",
+  "case_name": "Brindle Quay Authority v Hale",
+  "citation": "[2024] NCA 9",
+  "court": "Court of Appeal of Northmark (fictitious)",
+  "jurisdiction": "Northmark",
+  "decided_on": "2024-09-02",
+  "license_id": "CC0-1.0",
+  "source_uri": null,
+  "source_pointer": "originals/fict-2024-nca-9.txt",
+  "retrieved_on": "2026-12-19",
+  "paragraphs": [
+   {
+    "number": 1,
+    "text": "This is an invented decision for software tests, delivered in a fictitious jurisdiction."
+   },
+   {
+    "number": 2,
+    "text": "The appeal concerned the reliability of timestamps in an exported message log. The Court asked whether the export recorded its own time zone."
+   },
+   {
+    "number": 3,
+    "text": "The appeal was allowed in part. Nothing here is a statement of any real rule."
+   }
+  ]
+ },
+ {
+  "record_id": "fict-2024-fhc-55-not-permitted",
+  "source_id": "fict-2024-fhc-55-not-permitted",
+  "case_name": "Tamsin v Wick Rail",
+  "citation": "[2024] FHC 55",
+  "court": "High Court of Fictland (fictitious)",
+  "jurisdiction": "Fictland",
+  "decided_on": "2024-07-01",
+  "license_id": "all-rights-reserved",
+  "source_uri": null,
+  "source_pointer": "originals/fict-2024-fhc-55-not-permitted.txt",
+  "retrieved_on": "2026-12-19",
+  "paragraphs": [
+   {
+    "number": 1,
+    "text": "This is an invented decision for software tests whose licence forbids redistribution."
+   },
+   {
+    "number": 2,
+    "text": "The reliability of the kestrelplum method was discussed at length. This paragraph must never appear in a bundle or a search result."
+   }
+  ]
+ }
+]
