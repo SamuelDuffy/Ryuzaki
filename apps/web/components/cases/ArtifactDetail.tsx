@@ -16,6 +16,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import { EvidenceDetail, type Opened } from "./EvidenceDetail";
 import { ImageView } from "./ImageView";
+import { ParserCompare } from "./ParserCompare";
 import { RecordView } from "./RecordView";
 import { ThreadSection } from "./ThreadSection";
 import { rowKey } from "./ArtifactTable";
@@ -155,6 +156,9 @@ export function ArtifactDetail({
           <dt>Reading</dt>
           <dd>No reader supports this file: only its hash and size are kept.</dd>
         </dl>
+      )}
+      {row.kind === "unsupported" && /\.xml$/i.test(src?.filename ?? "") && (
+        <ParserCompare key={rowKey(row)} caseId={caseId} fileId={row.ref.file_id} />
       )}
       {outside && <Outside onClear={onClear} />}
       <Pivots row={row} onPivot={onPivot} />
