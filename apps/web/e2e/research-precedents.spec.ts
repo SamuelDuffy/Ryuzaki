@@ -9,7 +9,7 @@ test("filters return only the matching decision; the citation opens its exact pa
   await expect(page.getByRole("heading", { name: "Precedents", level: 1 })).toBeVisible();
   await expect(page.getByText("does not predict admissibility")).toBeVisible();
 
-  await page.getByLabel(/^Search/).fill("reliability");
+  await page.getByRole("searchbox").fill("reliability");
   await page.getByLabel("Jurisdiction").selectOption("Fictland");
   await page.getByLabel("Decided from").fill("2024-01-01");
   await page.getByLabel("Decided to").fill("2024-12-31");
@@ -26,7 +26,7 @@ test("filters return only the matching decision; the citation opens its exact pa
   await expect(target).toContainText("On reliability, the Court held");
   await expect(target).toBeInViewport();
   await expect(page.getByTestId("para-2")).not.toHaveAttribute("aria-current", "location");
-  await expect(page.getByTestId("decision")).toContainText("decisions/fict-2024-fhc-31.json");
+  await expect(page.getByTestId("decision")).toContainText("originals/fict-2024-fhc-31.txt");
 });
 
 test("a decision without redistribution permission is excluded and unsearchable", async ({ page }) => {
@@ -34,7 +34,7 @@ test("a decision without redistribution permission is excluded and unsearchable"
   await expect(page.getByTestId("result-count")).toHaveText("0 passages in 0 decisions.");
   const excluded = page.getByTestId("excluded");
   await expect(excluded).toContainText("[2024] FHC 55");
-  await expect(excluded).toContainText("Redistribution not permitted");
+  await expect(excluded).toContainText("Redistribution rights not verified");
   await page.goto("/research/precedents?decision=fict-2024-fhc-55-not-permitted");
   await expect(page.getByText("That decision is not in the collection.")).toBeVisible();
   await expect(page.getByTestId("decision")).toHaveCount(0);
