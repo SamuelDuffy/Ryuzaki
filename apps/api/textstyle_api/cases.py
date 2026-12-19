@@ -123,6 +123,7 @@ _CASE_EVENTS = frozenset(
         # ER04: the examiner's hypothesis matrices (ids, counts and a hash only).
         "hypotheses_saved",
         "hypotheses_deleted",
+        "exhibit_package_created",  # RP09
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

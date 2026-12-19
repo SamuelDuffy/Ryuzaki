@@ -688,6 +688,7 @@ CaseEventName = Literal[
     "review_note_deleted",
     "hypotheses_saved",
     "hypotheses_deleted",
+    "exhibit_package_created",
 ]
 
 
@@ -820,6 +821,14 @@ class CaseEvent(_Out):
     n_sources: int | None = None
     """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
+    n_originals: int | None = None
+    n_previews: int | None = None
+    package_includes: list[str] | None = None
+    contains_message_text: bool | None = None
+    """exhibit_package_created (RP09): how many original exhibits and previews the package
+    holds, which examiner text the examiner opted in to (note_text, tag_labels, query_text),
+    and whether an included original holds message text. `export_sha256` is the manifest's
+    SHA-256 and `n_items` its item count."""
 
 
 class CaseHistoryResponse(_Out):
