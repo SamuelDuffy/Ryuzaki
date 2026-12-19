@@ -43,6 +43,7 @@ from fastapi.responses import Response
 from pydantic import ValidationError
 from starlette.datastructures import Headers
 
+from . import search_index
 from .audit import AuditLog, sha256_hex
 from .errors import ApiError, error_responses, not_found
 from .field_mapping import file_structure
@@ -542,6 +543,7 @@ class CaseStore:
             # Its derivatives (RP07 previews) go with it: derivatives/<kind>/<file_id>/.
             for kept in (self._case_dir(case["case_id"]) / "derivatives").glob(f"*/{file_id}"):
                 shutil.rmtree(kept, ignore_errors=True)
+            search_index.drop_file(self._case_dir(case["case_id"]), file_id)  # RP04
             self._audit_safe("case_file_deleted", case_id=case["case_id"], file_id=file_id)
             log.info(
                 "case file deleted case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id)

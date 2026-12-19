@@ -28,9 +28,9 @@ from .conftest import FakeClock
 
 ROOT = Path(__file__).resolve().parents[2]
 MIXED = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_mixed"
-E7: dict[str, Any] = json.loads((MIXED / "expected.json").read_text(encoding="utf-8"))[
-    "exhibits"
-]["E7"]
+E7: dict[str, Any] = json.loads((MIXED / "expected.json").read_text(encoding="utf-8"))["exhibits"][
+    "E7"
+]
 
 
 def _script(name: str) -> ModuleType:
@@ -76,7 +76,9 @@ def app(
     """A fresh app over the same case directory and audit file (a reopen)."""
 
     def factory() -> TestClient:
-        return make_client(settings=Settings(cases_dir=store_dir), audit=AuditLog(clock, audit_path))
+        return make_client(
+            settings=Settings(cases_dir=store_dir), audit=AuditLog(clock, audit_path)
+        )
 
     return factory
 
@@ -164,7 +166,9 @@ def test_derivative_is_recorded_once(cc: TestClient, case_id: str) -> None:
     assert len(added) == 1
     assert added[0]["derivative_kind"] == "preview" and added[0]["file_id"] == "E7"
     # A status read shows no content, so it is not a viewing.
-    assert not [e for e in _events(cc, case_id, "content_viewed") if e.get("kind") == "artifact_image"]
+    assert not [
+        e for e in _events(cc, case_id, "content_viewed") if e.get("kind") == "artifact_image"
+    ]
 
 
 def test_exif_capture_time_is_metadata_with_its_offset(cc: TestClient, case_id: str) -> None:
@@ -257,7 +261,9 @@ def test_preview_route_checks_the_derivative(cc: TestClient, case_id: str) -> No
     e8 = _ref(cc, case_id, "E8")
     r = cc.post(url, json={"ref": {**e8, "derivative": d}})
     assert r.status_code == 422
-    assert not [e for e in _events(cc, case_id, "content_viewed") if e.get("kind") == "artifact_image"]
+    assert not [
+        e for e in _events(cc, case_id, "content_viewed") if e.get("kind") == "artifact_image"
+    ]
 
 
 def test_unavailable_preview_has_no_bytes(cc: TestClient, case_id: str) -> None:
@@ -265,7 +271,9 @@ def test_unavailable_preview_has_no_bytes(cc: TestClient, case_id: str) -> None:
     (p,) = _previews(cc, case_id, [bomb])
     assert p["reason"] == "dimensions_exceeded"
     fake = {"derivative_id": "0" * 32, "kind": "preview", "derivative_sha256": "0" * 64}
-    r = cc.post(f"/v1/cases/{case_id}/artifacts/preview", json={"ref": {**bomb, "derivative": fake}})
+    r = cc.post(
+        f"/v1/cases/{case_id}/artifacts/preview", json={"ref": {**bomb, "derivative": fake}}
+    )
     assert r.status_code == 422 and r.json()["code"] == "preview_unavailable"
 
 

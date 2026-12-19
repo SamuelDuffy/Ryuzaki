@@ -29,9 +29,7 @@ E7 = json.loads((MIXED / "expected.json").read_text(encoding="utf-8"))["exhibits
 
 
 def _chunk(kind: bytes, body: bytes) -> bytes:
-    return (
-        struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
-    )
+    return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
 
 def png(
@@ -131,7 +129,9 @@ def _filtered(rows: list[bytes], bpp: int, ftypes: list[int]) -> bytes:
 
 def test_every_filter_decodes_exactly() -> None:
     w, h = 7, 10
-    rows = [bytes((x * 37 + y * 11 + c * 5) % 256 for x in range(w) for c in range(3)) for y in range(h)]
+    rows = [
+        bytes((x * 37 + y * 11 + c * 5) % 256 for x in range(w) for c in range(3)) for y in range(h)
+    ]
     data = png(w, h, colour=2, raw=_filtered(rows, 3, [0, 1, 2, 3, 4, 4, 3, 2, 1, 0]))
     p = make_preview(data)
     assert (p.width, p.height) == (w, h)  # small images are never enlarged or resampled

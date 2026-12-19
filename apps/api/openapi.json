@@ -3672,6 +3672,25 @@
               "title": "Snapshot Id"
             },
             "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
+          },
+          {
+            "name": "search_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the hits of this search run (RP04).",
+              "title": "Search Id"
+            },
+            "description": "Only the hits of this search run (RP04)."
           }
         ],
         "responses": {
@@ -6639,6 +6658,1558 @@
         }
       }
     },
+    "/v1/cases/{case_id}/intake/batches": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Open an intake batch: one entry per file, then send each file's bytes",
+        "operationId": "open_intake_batch_v1_cases__case_id__intake_batches_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeBatchCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's intake batches, oldest first",
+        "operationId": "list_intake_batches_v1_cases__case_id__intake_batches_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One intake batch: every item's state (shows which files still need sending)",
+        "operationId": "get_intake_batch_v1_cases__case_id__intake_batches__batch_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/content": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Send one item's bytes (streamed; SHA-256 checked against the declared digest)",
+        "operationId": "upload_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__content_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/retry": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Read an item again (with a mapping, a declaration, unread, or a new label)",
+        "operationId": "retry_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__retry_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeRetryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/items/{item_id}/cancel": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cancel one item before it is committed (its staged bytes are removed)",
+        "operationId": "cancel_intake_item_v1_cases__case_id__intake_batches__batch_id__items__item_id__cancel_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^I[1-9][0-9]{0,2}$",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/intake/batches/{batch_id}/cancel": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Cancel the rest of a batch (committed exhibits stay; delete them as usual)",
+        "operationId": "cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "batch_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$",
+              "title": "Batch Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/derivatives": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Upload an OCR sidecar for an image (kept pending until approved; never echoed)",
+        "operationId": "add_derivative_v1_cases__case_id__artifacts_derivatives_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's text derivatives (metadata and status only, never the words)",
+        "operationId": "list_derivatives_v1_cases__case_id__artifacts_derivatives_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/approve": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Approve a pending derivative: its words become searchable, with provenance",
+        "operationId": "approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/revoke": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Revoke a derivative: its words leave the search index at once",
+        "operationId": "revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DerivativeRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Search the case (POST only; results are spans, never snippets; audited as a hash)",
+        "operationId": "search_case_v1_cases__case_id__search_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/runs/{search_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A stored search run and its breadcrumb (for a reload; not run again)",
+        "operationId": "get_search_run_v1_cases__case_id__search_runs__search_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/runs/{search_id}/breadcrumb": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "How one hit was found: the run's breadcrumb with the artifact's rank",
+        "operationId": "get_search_breadcrumb_v1_cases__case_id__search_runs__search_id__breadcrumb_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Search Id"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryBreadcrumb"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/runs/{search_id}/rerun": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run a stored search again on the case as it is now (optionally another scope)",
+        "operationId": "rerun_search_v1_cases__case_id__search_runs__search_id__rerun_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRerunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/context": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A hit's searched text with its spans (recorded as viewed before it is returned)",
+        "operationId": "search_context_v1_cases__case_id__search_context_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchContextRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchContext"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/saved": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Save a run's query and filters in the case (audited as a hash)",
+        "operationId": "save_search_v1_cases__case_id__search_saved_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavedQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedQuery"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's saved queries, newest first (the examiner's own text)",
+        "operationId": "list_saved_v1_cases__case_id__search_saved_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedQueryList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/search/saved/{saved_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One saved query (for a reload with `sq=`)",
+        "operationId": "get_saved_query_v1_cases__case_id__search_saved__saved_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "saved_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Saved Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedQuery"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -8537,6 +10108,39 @@
         "title": "ArtifactScope",
         "description": "The artifact table's scope: the Phase 01 `EvidenceScope` (unchanged, so message rows\nkeep their meaning) plus kinds and field filters. Normalized (sorted, de-duplicated), so\nequal selections share a digest; empty means no filter."
       },
+      "ArtifactSearchInfo": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "title": "Search Id"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts_hit": {
+            "type": "integer",
+            "title": "N Artifacts Hit"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowHits"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "n_hits",
+          "n_artifacts_hit",
+          "rows"
+        ],
+        "title": "ArtifactSearchInfo",
+        "description": "The artifact page filtered to one search run's hits (`search_id=`)."
+      },
       "ArtifactSourceStatus": {
         "properties": {
           "file_id": {
@@ -8753,14 +10357,12 @@
           "search": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/ArtifactSearchInfo"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Search"
+            ]
           },
           "review": {
             "anyOf": [
@@ -9131,6 +10733,28 @@
           "file"
         ],
         "title": "Body_add_case_file_v1_cases__case_id__files_post"
+      },
+      "Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "The OCR sidecar JSON (words with polygons)."
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Ref",
+            "description": "The image's ArtifactRef as JSON."
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "ref"
+        ],
+        "title": "Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"
       },
       "Body_add_device_log_v1_cases__case_id__device_logs_post": {
         "properties": {
@@ -13867,6 +15491,25 @@
         "title": "ConditionEligibility",
         "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
       },
+      "ContextSpan": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "ContextSpan"
+      },
       "ConversationLatency": {
         "properties": {
           "conversation_ref": {
@@ -14442,6 +16085,175 @@
         "title": "DecisionRates",
         "description": "Decision rates for one kind of validation pair in a mismatch cell (R7)."
       },
+      "DerivativeList": {
+        "properties": {
+          "derivatives": {
+            "items": {
+              "$ref": "#/components/schemas/DerivativeRecord"
+            },
+            "type": "array",
+            "title": "Derivatives"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivatives"
+        ],
+        "title": "DerivativeList"
+      },
+      "DerivativeProvenance": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "text_ocr",
+            "title": "Kind"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "approved_seq": {
+            "type": "integer",
+            "title": "Approved Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "kind",
+          "derivative_sha256",
+          "method",
+          "engine",
+          "engine_version",
+          "approved_seq"
+        ],
+        "title": "DerivativeProvenance",
+        "description": "Where an OCR hit's text came from: an approved derivative, never the original."
+      },
+      "DerivativeRecord": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Derivative Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "text_ocr",
+            "title": "Kind"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Derivative Sha256"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "parse_revision": {
+            "type": "string",
+            "title": "Parse Revision"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "engine_version": {
+            "type": "string",
+            "title": "Engine Version"
+          },
+          "n_words": {
+            "type": "integer",
+            "title": "N Words"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "revoked"
+            ],
+            "title": "Status"
+          },
+          "added_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Added At"
+          },
+          "added_seq": {
+            "type": "integer",
+            "title": "Added Seq"
+          },
+          "approved_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Seq"
+          },
+          "revoked_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "kind",
+          "derivative_sha256",
+          "file_id",
+          "file_sha256",
+          "parse_revision",
+          "method",
+          "engine",
+          "engine_version",
+          "n_words",
+          "status",
+          "added_at",
+          "added_seq"
+        ],
+        "title": "DerivativeRecord",
+        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed."
+      },
       "DerivativeRef": {
         "properties": {
           "derivative_id": {
@@ -14905,6 +16717,86 @@
         ],
         "title": "DirectCounts",
         "description": "The focus account's messages in conversations its export marks as direct."
+      },
+      "DiscoveryBreadcrumb": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "title": "Search Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          },
+          "sort": {
+            "type": "string",
+            "const": "evidence_order",
+            "title": "Sort"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "index_revision": {
+            "type": "string",
+            "title": "Index Revision"
+          },
+          "derivatives": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Derivatives"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "artifact_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "query",
+          "scope",
+          "filters",
+          "sort",
+          "snapshot_id",
+          "index_revision",
+          "derivatives",
+          "created_at"
+        ],
+        "title": "DiscoveryBreadcrumb",
+        "description": "How an item was found, enough to run the search again: the exact query (kept in case\nstorage only), scope, facet filters, sort, snapshot and index revision, and the item's rank\nin the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."
       },
       "EdgeSupport": {
         "properties": {
@@ -18281,6 +20173,461 @@
         ],
         "title": "ImporterCapability",
         "description": "What one importer reads that relationship edges need. A field the importer does not read\ndisables the edge types that depend on it (reported, never guessed)."
+      },
+      "IndexSourceStatus": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "derivative_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derivative Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "indexed",
+              "reindexed",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "n_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "status"
+        ],
+        "title": "IndexSourceStatus",
+        "description": "One indexed source as this query found it: up to date (`indexed`), read again because\nits revision changed (`reindexed`), or not readable now (`unavailable`, nothing indexed)."
+      },
+      "IntakeBatchCreate": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeItemIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "IntakeBatchCreate"
+      },
+      "IntakeBatchListResponse": {
+        "properties": {
+          "batches": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeBatchOut"
+            },
+            "type": "array",
+            "title": "Batches"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batches"
+        ],
+        "title": "IntakeBatchListResponse"
+      },
+      "IntakeBatchOut": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "title": "Batch Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "processing",
+              "complete",
+              "complete_with_errors",
+              "cancelled",
+              "abandoned"
+            ],
+            "title": "State"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeItemOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "case_id",
+          "state",
+          "created_at",
+          "updated_at",
+          "items"
+        ],
+        "title": "IntakeBatchOut"
+      },
+      "IntakeItemIn": {
+        "properties": {
+          "client_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Client Name"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size",
+            "description": "The file's size in bytes, as the browser reads it."
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256",
+            "description": "SHA-256 of the file computed by the browser (WebCrypto). The upload is refused as digest_mismatch if the received bytes differ."
+          },
+          "reader_hint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "image_png",
+                  "device_log_csv",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reader Hint",
+            "description": "Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "Requested exhibit label. Omitted = the next free label at commit."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "client_name",
+          "size"
+        ],
+        "title": "IntakeItemIn"
+      },
+      "IntakeItemOut": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "client_name": {
+            "type": "string",
+            "title": "Client Name"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending_upload",
+              "receiving",
+              "stored",
+              "probing",
+              "needs_mapping",
+              "needs_declaration",
+              "needs_label",
+              "ready",
+              "committing",
+              "committed",
+              "failed",
+              "duplicate",
+              "cancelled"
+            ],
+            "title": "State"
+          },
+          "failure_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_large",
+                  "digest_mismatch",
+                  "unreadable",
+                  "not_utf8",
+                  "invalid_json",
+                  "type_mismatch_refused",
+                  "label_unavailable",
+                  "case_full"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure Code"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256",
+            "description": "SHA-256 of the received bytes."
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "detected_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "pdf",
+                  "text",
+                  "binary"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected Type",
+            "description": "The type read from the magic bytes (trusted over the name)."
+          },
+          "type_mismatch": {
+            "type": "boolean",
+            "title": "Type Mismatch",
+            "description": "The file name's extension disagrees with the magic bytes.",
+            "default": false
+          },
+          "reader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reader",
+            "description": "How it will be (or was) read: a chat format, or an artifact reader."
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of",
+            "description": "Exhibit label or item id with the same SHA-256."
+          },
+          "name_collision": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Name Collision",
+            "description": "Exhibits and items with the same name but different bytes. Both are kept."
+          },
+          "requested_file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requested File Id"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "The exhibit label, once committed."
+          },
+          "upload_needed": {
+            "type": "boolean",
+            "title": "Upload Needed",
+            "description": "The server has no bytes for this item: send the file.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "client_name",
+          "size",
+          "state"
+        ],
+        "title": "IntakeItemOut"
+      },
+      "IntakeRetryRequest": {
+        "properties": {
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldMapping"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Records file: the approved field mapping."
+          },
+          "mapping_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "assistant",
+                  "heuristic",
+                  "examiner"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Source"
+          },
+          "reader": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "image_png",
+                  "device_log_csv",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reader",
+            "description": "`unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log."
+          },
+          "declaration": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration",
+            "description": "device_log_csv: the examiner's declaration."
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id",
+            "description": "A different requested label (needs_label); null = the next free label."
+          },
+          "add_separate": {
+            "type": "boolean",
+            "title": "Add Separate",
+            "description": "Duplicate: add it as a separate exhibit anyway (audited with duplicate_of).",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "IntakeRetryRequest",
+        "description": "What the examiner changes before an item is read again. Every field is optional."
       },
       "JobStatusResponse": {
         "properties": {
@@ -22676,6 +25023,42 @@
         ],
         "title": "ReviewWarning"
       },
+      "RowHits": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "match_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Match Sources"
+          },
+          "n_spans": {
+            "type": "integer",
+            "title": "N Spans"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "fields",
+          "match_sources",
+          "n_spans"
+        ],
+        "title": "RowHits",
+        "description": "What matched in one row: its fields and match sources, and how many spans."
+      },
       "SampleMessage": {
         "properties": {
           "position": {
@@ -22712,6 +25095,67 @@
           "truncated"
         ],
         "title": "SampleMessage"
+      },
+      "SavedQuery": {
+        "properties": {
+          "saved_id": {
+            "type": "string",
+            "title": "Saved Id"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "saved_id",
+          "query",
+          "filters",
+          "created_at"
+        ],
+        "title": "SavedQuery"
+      },
+      "SavedQueryList": {
+        "properties": {
+          "saved": {
+            "items": {
+              "$ref": "#/components/schemas/SavedQuery"
+            },
+            "type": "array",
+            "title": "Saved"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "saved"
+        ],
+        "title": "SavedQueryList"
+      },
+      "SavedQueryRequest": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Search Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id"
+        ],
+        "title": "SavedQueryRequest"
       },
       "ScoreHistogramsResponse": {
         "properties": {
@@ -22809,6 +25253,629 @@
         ],
         "title": "ScreeningOrigin",
         "description": "The exploratory Cross-compare screen a pair was picked from. Testing one account against\nmany raises the chance that some stranger looks alike: the screen is a lead list, and this\norigin stays with every spec derived from it."
+      },
+      "SearchContext": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "title": "Search Id"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "units": {
+            "items": {
+              "$ref": "#/components/schemas/SearchContextUnit"
+            },
+            "type": "array",
+            "title": "Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "artifact_id",
+          "ref",
+          "units"
+        ],
+        "title": "SearchContext",
+        "description": "The searched units of one hit artifact with their spans: content, shown only after the\nviewing was recorded (`content_viewed`, kind `search_context`). Never cached or kept."
+      },
+      "SearchContextRequest": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Search Id"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Artifact Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "artifact_id"
+        ],
+        "title": "SearchContextRequest"
+      },
+      "SearchContextUnit": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "match_source": {
+            "type": "string",
+            "title": "Match Source"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/ContextSpan"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "derivative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DerivativeProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "match_source",
+          "view_sha256",
+          "text",
+          "truncated",
+          "spans"
+        ],
+        "title": "SearchContextUnit"
+      },
+      "SearchExhibitCount": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts": {
+            "type": "integer",
+            "title": "N Artifacts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "n_hits",
+          "n_artifacts"
+        ],
+        "title": "SearchExhibitCount"
+      },
+      "SearchFacets": {
+        "properties": {
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts_hit": {
+            "type": "integer",
+            "title": "N Artifacts Hit"
+          },
+          "by_source": {
+            "items": {
+              "$ref": "#/components/schemas/SearchSourceCount"
+            },
+            "type": "array",
+            "title": "By Source"
+          },
+          "by_exhibit": {
+            "items": {
+              "$ref": "#/components/schemas/SearchExhibitCount"
+            },
+            "type": "array",
+            "title": "By Exhibit"
+          },
+          "by_field": {
+            "items": {
+              "$ref": "#/components/schemas/SearchFieldCount"
+            },
+            "type": "array",
+            "title": "By Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_hits",
+          "n_artifacts_hit",
+          "by_source",
+          "by_exhibit",
+          "by_field"
+        ],
+        "title": "SearchFacets",
+        "description": "Counts over every hit of the run, before the facet filters (so each stays visible)."
+      },
+      "SearchFieldCount": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "match_source": {
+            "type": "string",
+            "title": "Match Source"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "match_source",
+          "n_hits"
+        ],
+        "title": "SearchFieldCount"
+      },
+      "SearchFilters": {
+        "properties": {
+          "match_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Match Sources"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SearchFilters",
+        "description": "Facet filters: keep only hits from these match sources or fields (empty: all)."
+      },
+      "SearchHit": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "match_source": {
+            "type": "string",
+            "title": "Match Source"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "word_indexes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Word Indexes"
+          },
+          "regions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ImageLocator"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regions"
+          },
+          "derivative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DerivativeProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "ref",
+          "kind",
+          "field",
+          "match_source",
+          "view_sha256",
+          "start",
+          "end"
+        ],
+        "title": "SearchHit",
+        "description": "One matched span of one searched unit (a message's text, a record field, or the words of\nan approved OCR derivative). Never the text: offsets only."
+      },
+      "SearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "SearchRequest"
+      },
+      "SearchRerunRequest": {
+        "properties": {
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SearchFilters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SearchRerunRequest",
+        "description": "Run a stored search again on the case as it is now, optionally with another scope or\nother facet filters (the query itself is the stored one)."
+      },
+      "SearchResponse": {
+        "properties": {
+          "search_id": {
+            "type": "string",
+            "title": "Search Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SearchScope"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/SearchFilters"
+          },
+          "sort": {
+            "type": "string",
+            "const": "evidence_order",
+            "title": "Sort"
+          },
+          "index_revision": {
+            "type": "string",
+            "title": "Index Revision"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts_hit": {
+            "type": "integer",
+            "title": "N Artifacts Hit"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/SearchFacets"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "hits_truncated": {
+            "type": "boolean",
+            "title": "Hits Truncated"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/IndexSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "search_id",
+          "snapshot",
+          "scope",
+          "filters",
+          "sort",
+          "index_revision",
+          "n_hits",
+          "n_artifacts_hit",
+          "facets",
+          "hits",
+          "hits_truncated",
+          "sources"
+        ],
+        "title": "SearchResponse",
+        "description": "One search run. `search_id` is the digest of the query, scope, filters, sort, snapshot,\nindex revision and approved derivatives: the same inputs give the same id. The query text\nis not repeated here."
+      },
+      "SearchRun": {
+        "properties": {
+          "breadcrumb": {
+            "$ref": "#/components/schemas/DiscoveryBreadcrumb"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "current",
+              "stale"
+            ],
+            "title": "Status"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts_hit": {
+            "type": "integer",
+            "title": "N Artifacts Hit"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/SearchFacets"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/IndexSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/SearchHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "hits_truncated": {
+            "type": "boolean",
+            "title": "Hits Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "breadcrumb",
+          "status",
+          "n_hits",
+          "n_artifacts_hit",
+          "facets",
+          "sources",
+          "hits",
+          "hits_truncated"
+        ],
+        "title": "SearchRun",
+        "description": "A stored run, for a reload (`s=` in the URL): its breadcrumb and counts, and whether the\ncase still matches it (`stale`: the exhibits or approved derivatives changed since)."
+      },
+      "SearchScope": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "File Ids"
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Account Refs"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Kinds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SearchScope",
+        "description": "The workspace's shared scope (exhibits, accounts, UTC bounds, undated policy, kinds)."
+      },
+      "SearchSourceCount": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "match_source": {
+            "type": "string",
+            "title": "Match Source"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          },
+          "n_artifacts": {
+            "type": "integer",
+            "title": "N Artifacts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "match_source",
+          "n_hits",
+          "n_artifacts"
+        ],
+        "title": "SearchSourceCount"
       },
       "SensitivityExclusion": {
         "properties": {
