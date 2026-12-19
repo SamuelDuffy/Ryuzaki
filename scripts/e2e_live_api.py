@@ -32,8 +32,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = ".t10-live-api"
 
 
-def _fresh(d: Path) -> Path:
-    """Empty `d` for a run; refuse to clear a non-empty directory this script did not make."""
+def _fresh(d: Path, keep: bool = False) -> Path:
+    """Empty `d` for a run; refuse to clear a non-empty directory this script did not make.
+    `keep`: a restart over the same cases and audit trail (RP02's kill-and-resume test)."""
+    if keep and (d / MARKER).exists():
+        return d
     if d.exists() and any(d.iterdir()):
         if not (d / MARKER).exists():
             raise SystemExit(f"e2e_live_api: {d} is not empty and was not made by this script")
@@ -59,9 +62,10 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=3511)
     ap.add_argument("--origin", action="append", required=True, help="allowed browser origin")
     ap.add_argument("--dir", type=Path, required=True, help="cases and audit trail (emptied)")
+    ap.add_argument("--keep", action="store_true", help="restart over the same --dir")
     args = ap.parse_args()
     demo = _demo()
-    tmp = _fresh(args.dir)
+    tmp = _fresh(args.dir, args.keep)
     with demo.offline():
         smoke = demo.FixtureSmokeProfile()
         # Only the smoke profile is served, so the pages (which take the first profile listed when
