@@ -757,6 +757,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/hypotheses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's competing hypothesis matrices (examiner assertions, never computed) */
+        get: operations["list_hypotheses_v1_cases__case_id__hypotheses_get"];
+        put?: never;
+        /** Create a hypothesis matrix (recorded as counts and a hash, never its text) */
+        post: operations["create_hypotheses_v1_cases__case_id__hypotheses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a hypothesis matrix's entries (refused if saved elsewhere since) */
+        put: operations["update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put"];
+        post?: never;
+        /** Delete a hypothesis matrix (refused if saved elsewhere since) */
+        delete: operations["delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verified repeated or lightly edited passages in the case (refs and spans, no text) */
+        get: operations["case_reuse_v1_cases__case_id__reuse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/style-change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exploratory within-account style-change scan (no claim, no message text) */
+        get: operations["case_style_change_v1_cases__case_id__style_change_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/objections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's opposing-expert objections and the examiner's decisions on them */
+        get: operations["list_objections_v1_cases__case_id__objections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/objections/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose objections by fixed rules over what the case records (no model, no text) */
+        post: operations["review_objections_v1_cases__case_id__objections_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/objections/{objection_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Accept, edit or dismiss one objection, with a reason (recorded as a hash) */
+        put: operations["decide_objection_v1_cases__case_id__objections__objection_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts/previews": {
         parameters: {
             query?: never;
@@ -785,23 +906,6 @@ export interface paths {
         put?: never;
         /** An image preview's bytes by its ref (recorded as viewed before they are returned) */
         post: operations["artifact_preview_v1_cases__case_id__artifacts_preview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/reuse": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Verified repeated or lightly edited passages in the case (refs and spans, no text) */
-        get: operations["case_reuse_v1_cases__case_id__reuse_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1083,15 +1187,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/style-change": {
+    "/v1/cases/{case_id}/timeline/mixed": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Exploratory within-account style-change scan (no claim, no message text) */
-        get: operations["case_style_change_v1_cases__case_id__style_change_get"];
+        /** Observed counts of every evidence type per local calendar bucket (no content) */
+        get: operations["case_mixed_timeline_v1_cases__case_id__timeline_mixed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/mixed/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind a combined timeline count, as metadata pages (never content) */
+        get: operations["case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/mixed/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where one selected item sits in the combined timeline (metadata only) */
+        get: operations["case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1134,25 +1272,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/hypotheses": {
+    "/v1/cases/{case_id}/dependencies": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** The case's competing hypothesis matrices (examiner assertions, never computed) */
-        get: operations["list_hypotheses_v1_cases__case_id__hypotheses_get"];
+        /** Sources, derivatives, duplicates and shared inputs, with distinct-source counts */
+        get: operations["case_dependencies_v1_cases__case_id__dependencies_get"];
         put?: never;
-        /** Create a hypothesis matrix (recorded as counts and a hash, never its text) */
-        post: operations["create_hypotheses_v1_cases__case_id__hypotheses_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
+    "/v1/cases/{case_id}/dependencies/declarations": {
         parameters: {
             query?: never;
             header?: never;
@@ -1160,11 +1297,27 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Replace a hypothesis matrix's entries (refused if saved elsewhere since) */
-        put: operations["update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put"];
+        put?: never;
+        /** Declare that one whole exhibit was derived from another (examiner assertion) */
+        post: operations["declare_dependency_v1_cases__case_id__dependencies_declarations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/dependencies/declarations/{declaration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         post?: never;
-        /** Delete a hypothesis matrix (refused if saved elsewhere since) */
-        delete: operations["delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete"];
+        /** Withdraw a declared derived-from link (kept in the audit trail) */
+        delete: operations["withdraw_dependency_v1_cases__case_id__dependencies_declarations__declaration_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1255,6 +1408,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/acquisitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Declared acquisition inputs and their information-gain ranking (from declared probabilities, not evidence) */
+        get: operations["list_acquisitions_v1_cases__case_id__acquisitions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/acquisitions/{matrix_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Declare a hypothesis matrix's acquisition inputs (recorded as counts and a hash) */
+        put: operations["save_acquisitions_v1_cases__case_id__acquisitions__matrix_id__put"];
+        post?: never;
+        /** Delete a hypothesis matrix's acquisition inputs (refused if saved elsewhere since) */
+        delete: operations["delete_acquisitions_v1_cases__case_id__acquisitions__matrix_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/device-logs": {
         parameters: {
             query?: never;
@@ -1300,6 +1488,24 @@ export interface paths {
         put?: never;
         /** Place device records on one reference clock from declared anchors (experimental) */
         post: operations["reconcile_clocks_v1_cases__case_id__clocks_reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/fragility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's stored fragility runs (descriptive) */
+        get: operations["list_fragility_runs_v1_cases__case_id__fragility_get"];
+        put?: never;
+        /** Run and store a fragility report under a frozen perturbation plan (descriptive) */
+        post: operations["create_fragility_run_v1_cases__case_id__fragility_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1420,6 +1626,23 @@ export interface paths {
         put?: never;
         /** Compare two independent parsers on one SMS-backup XML exhibit (experimental) */
         post: operations["parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/measure/plane": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Measure lengths on one calibrated scene plane of an image (experimental) */
+        post: operations["measure_plane_route_v1_cases__case_id__measure_plane_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1581,6 +1804,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/sectors/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check carrier sector records against a dated site inventory (experimental) */
+        post: operations["check_sector_records_v1_cases__case_id__sectors_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exhibit-packages/plan": {
         parameters: {
             query?: never;
@@ -1609,6 +1849,23 @@ export interface paths {
         put?: never;
         /** Build an offline exhibit package of the selected items (verified, recorded) */
         post: operations["create_exhibit_package_v1_cases__case_id__exhibit_packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Timing map of one MP4 video exhibit, and its declared transcode link (experimental) */
+        post: operations["video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2062,6 +2319,202 @@ export interface components {
             last: components["schemas"]["SampleMessage"][];
         };
         /**
+         * AcquisitionPlan
+         * @description The examiner's declared inputs for one hypothesis matrix (module docstring).
+         */
+        AcquisitionPlan: {
+            /**
+             * Schema Version
+             * @default acquisition-plan-v1
+             * @constant
+             */
+            schema_version: "acquisition-plan-v1";
+            /** Case Id */
+            case_id: string;
+            /** Matrix Id */
+            matrix_id: string;
+            /** Matrix Revision */
+            matrix_revision: number;
+            /**
+             * Observation Class
+             * @default examiner_assertion
+             * @constant
+             */
+            observation_class: "examiner_assertion";
+            /** Cost Unit */
+            cost_unit: string;
+            /** Priors */
+            priors: components["schemas"]["HypothesisPrior"][];
+            /** Candidates */
+            candidates: components["schemas"]["CandidateAcquisition"][];
+            /**
+             * @default {
+             *       "prior_delta": 0.1,
+             *       "likelihood_delta": 0.1
+             *     }
+             */
+            sweep: components["schemas"]["SensitivitySweep"];
+        };
+        /**
+         * AcquisitionPlanIn
+         * @description The examiner's declared inputs; the server adds the case, matrix and matrix revision and
+         *     validates the whole plan (`AcquisitionPlan`) against the matrix before it is kept.
+         */
+        AcquisitionPlanIn: {
+            /** Cost Unit */
+            cost_unit: string;
+            /** Priors */
+            priors: components["schemas"]["HypothesisPrior"][];
+            /** Candidates */
+            candidates?: components["schemas"]["CandidateAcquisition"][];
+            /**
+             * @default {
+             *       "prior_delta": 0.1,
+             *       "likelihood_delta": 0.1
+             *     }
+             */
+            sweep: components["schemas"]["SensitivitySweep"];
+        };
+        /** AcquisitionPlanOut */
+        AcquisitionPlanOut: {
+            plan: components["schemas"]["AcquisitionPlan"];
+            /** Revision */
+            revision: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            /** Matrix Revision Now */
+            matrix_revision_now: number | null;
+            ranking: components["schemas"]["AcquisitionRanking"];
+        };
+        /** AcquisitionPlanUpdate */
+        AcquisitionPlanUpdate: {
+            /** Base Revision */
+            base_revision?: number | null;
+            inputs: components["schemas"]["AcquisitionPlanIn"];
+        };
+        /** AcquisitionPlansResponse */
+        AcquisitionPlansResponse: {
+            /**
+             * Observation Class
+             * @default derived_measurement
+             * @constant
+             */
+            observation_class: "derived_measurement";
+            /**
+             * Basis Note
+             * @default These numbers come from your declared probabilities, not from evidence.
+             */
+            basis_note: string;
+            /**
+             * Decision Note
+             * @default Which acquisition to make, if any, is the examiner's decision. Nothing is requested or acted on from this ranking.
+             */
+            decision_note: string;
+            /** Plans */
+            plans: components["schemas"]["AcquisitionPlanOut"][];
+        };
+        /** AcquisitionRanking */
+        AcquisitionRanking: {
+            /**
+             * Schema Version
+             * @default acquisition-ranking-v1
+             * @constant
+             */
+            schema_version: "acquisition-ranking-v1";
+            /** Case Id */
+            case_id: string;
+            /** Matrix Id */
+            matrix_id: string;
+            /** Plan Revision */
+            plan_revision: number;
+            /** Plan Sha256 */
+            plan_sha256: string;
+            /**
+             * Observation Class
+             * @default derived_measurement
+             * @constant
+             */
+            observation_class: "derived_measurement";
+            /**
+             * Basis
+             * @default declared_probabilities
+             * @constant
+             */
+            basis: "declared_probabilities";
+            /**
+             * Basis Note
+             * @default These numbers come from your declared probabilities, not from evidence.
+             */
+            basis_note: string;
+            /**
+             * Decision Note
+             * @default Which acquisition to make, if any, is the examiner's decision. Nothing is requested or acted on from this ranking.
+             */
+            decision_note: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "inconclusive";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("fewer_than_two_hypotheses" | "no_authorized_candidates" | "no_uncertainty" | "hypotheses_changed" | "matrix_deleted")[];
+            /**
+             * Formula
+             * @default Entropy over the hypotheses, in bits: H(p) = -sum_h p(h) log2 p(h). For candidate a with outcomes o: P(o) = sum_h p(h) P(o|h); posterior p(h|o) = p(h) P(o|h) / P(o). Expected information gain EIG(a) = H(p) - sum_o P(o) H(p(.|o)) (the mutual information between the hypothesis and the outcome). Score(a) = EIG(a) / cost(a), in bits per unit of cost. Authorized candidates are ranked by score, highest first: rank(a) = 1 + the number of candidates whose score exceeds score(a) by more than 1e-9, so equal scores share a rank.
+             */
+            formula: string;
+            /**
+             * Assumptions
+             * @default [
+             *       "The hypotheses are mutually exclusive and exhaustive: the priors sum to 1.",
+             *       "Each candidate's outcomes are mutually exclusive and exhaustive under every hypothesis: for each hypothesis the outcome probabilities sum to 1.",
+             *       "Every probability is the examiner's declaration; none is estimated from the evidence.",
+             *       "Each candidate is scored on its own, as if it were the only acquisition made next; gains of several acquisitions are not added.",
+             *       "A candidate's outcome is treated as independent of the evidence already in the case (dependency-aware scoring, ER09, is not available).",
+             *       "Cost is one number per candidate in the plan's single declared unit; it is not discounted or converted.",
+             *       "Unauthorized candidates are listed but not ranked."
+             *     ]
+             */
+            assumptions: string[];
+            sweep: components["schemas"]["SensitivitySweep"];
+            /**
+             * Sweep Description
+             * @default One input changed at a time. Prior sweep: each hypothesis's prior is moved up and down by the prior delta (kept within 0 and 1), and the other priors are rescaled in proportion so they still sum to 1. Likelihood sweep: for each candidate, hypothesis and outcome, that outcome's probability is moved up and down by the likelihood delta (kept within 0 and 1), and the candidate's other outcomes under that hypothesis are rescaled the same way. A candidate is unstable if its rank in any of these scenarios differs from its rank with the declared inputs.
+             */
+            sweep_description: string;
+            /**
+             * Scenarios
+             * @default 0
+             */
+            scenarios: number;
+            /**
+             * Dependency Scoring
+             * @default not_available
+             * @constant
+             */
+            dependency_scoring: "not_available";
+            /** Prior Entropy Bits */
+            prior_entropy_bits?: number | null;
+            /** Cost Unit */
+            cost_unit: string;
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["CandidateScore"][];
+        };
+        /**
          * AlternativeLine
          * @description One suggestion's deterministic line, as the workspace shows it. No account name.
          */
@@ -2109,6 +2562,64 @@ export interface components {
              * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
              */
             note: string;
+        };
+        /**
+         * AnalysisInputs
+         * @description One analysis's inputs and the distinct sources behind them (declarations included).
+         */
+        AnalysisInputs: {
+            /** Node Id */
+            node_id: string;
+            /** Analysis Id */
+            analysis_id: string;
+            /** Questioned */
+            questioned: string[];
+            /** Known */
+            known: string[];
+            /**
+             * Missing Inputs
+             * @default []
+             */
+            missing_inputs: string[];
+            /** N Distinct Sources */
+            n_distinct_sources: number;
+            /**
+             * Shared Sources
+             * @default []
+             */
+            shared_sources: string[];
+        };
+        /**
+         * AnalysisOutcome
+         * @description One evaluation of the analysis: the baseline or one perturbation.
+         */
+        AnalysisOutcome: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "computed" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_view_measured" | "view_abstained" | "view_excluded" | "no_dated_record" | "source_unavailable" | "too_many_buckets" | "invalid_timezone")[];
+            /** Value */
+            value?: number | null;
+            /** Standard Uncertainty */
+            standard_uncertainty?: number | null;
+            /** Unit */
+            unit: string;
+            /** Detail */
+            detail?: string | null;
+            /** Eligible */
+            eligible: components["schemas"]["CoverageCount"][];
+            /** Parts */
+            parts: components["schemas"]["OutcomePart"][];
+            /** Analysis Version */
+            analysis_version: string;
+            /** Config Sha256 */
+            config_sha256: string;
         };
         /**
          * AnalysisResult
@@ -2600,7 +3111,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -2968,6 +3479,67 @@ export interface components {
             /** Ended Native Time */
             ended_native_time?: string | null;
         };
+        /** CandidateAcquisition */
+        CandidateAcquisition: {
+            /** Candidate Id */
+            candidate_id: string;
+            /** Statement */
+            statement: string;
+            /** Authorized */
+            authorized: boolean;
+            /** Cost */
+            cost: number;
+            /** Test Id */
+            test_id?: string | null;
+            /** Outcomes */
+            outcomes: components["schemas"]["CandidateOutcome"][];
+        };
+        /** CandidateOutcome */
+        CandidateOutcome: {
+            /** Outcome Id */
+            outcome_id: string;
+            /** Label */
+            label: string;
+            /** Likelihoods */
+            likelihoods: components["schemas"]["OutcomeLikelihood"][];
+        };
+        /** CandidateScore */
+        CandidateScore: {
+            /** Candidate Id */
+            candidate_id: string;
+            /** Authorized */
+            authorized: boolean;
+            /** Cost */
+            cost: number;
+            /** Expected Information Gain Bits */
+            expected_information_gain_bits?: number | null;
+            /** Gain Per Cost */
+            gain_per_cost?: number | null;
+            /** Rank */
+            rank?: number | null;
+            /**
+             * Outcome Probabilities
+             * @default []
+             */
+            outcome_probabilities: components["schemas"]["OutcomeProbability"][];
+            /**
+             * Stability
+             * @default not_assessed
+             * @enum {string}
+             */
+            stability: "stable" | "unstable" | "not_assessed";
+            /** Rank Min */
+            rank_min?: number | null;
+            /** Rank Max */
+            rank_max?: number | null;
+            /**
+             * Scenarios Changed
+             * @default 0
+             */
+            scenarios_changed: number;
+            /** First Change */
+            first_change?: string | null;
+        };
         /** CaseChoice */
         CaseChoice: {
             /** File Id */
@@ -3048,6 +3620,11 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
+        /** CaseDependenciesResponse */
+        CaseDependenciesResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["DependencyResult"];
+        };
         /** CaseEvent */
         CaseEvent: {
             /** Seq */
@@ -3061,7 +3638,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3215,10 +3792,32 @@ export interface components {
             n_originals?: number | null;
             /** N Previews */
             n_previews?: number | null;
+            /** N Redacted */
+            n_redacted?: number | null;
             /** Package Includes */
             package_includes?: string[] | null;
             /** Contains Message Text */
             contains_message_text?: boolean | null;
+            /** Plan Revision */
+            plan_revision?: number | null;
+            /** N Candidates */
+            n_candidates?: number | null;
+            /** N Authorized */
+            n_authorized?: number | null;
+            /** Objection Id */
+            objection_id?: string | null;
+            /** Objection Rule */
+            objection_rule?: string | null;
+            /** Objection State */
+            objection_state?: string | null;
+            /** Objection Revision */
+            objection_revision?: number | null;
+            /** N Objections */
+            n_objections?: number | null;
+            /** N New */
+            n_new?: number | null;
+            /** N Not Current */
+            n_not_current?: number | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -3269,7 +3868,7 @@ export interface components {
             /** Snapshot Id */
             snapshot_id?: string | null;
             /** Items */
-            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"])[];
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"] | components["schemas"]["ExportDependenciesIn"])[];
         };
         /**
          * CaseExportResponse
@@ -3408,12 +4007,31 @@ export interface components {
             exhibits: components["schemas"]["ManifestExhibit"][];
         };
         /**
+         * CaseMixedTimelineResponse
+         * @description Combined timeline counts for one scope of the case's current snapshot. `sources` lists
+         *     every scoped exhibit of every type; an unreadable one makes `result.status` `partial`.
+         */
+        CaseMixedTimelineResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactSourceStatus"][];
+            result: components["schemas"]["MixedTimelineResult"];
+        };
+        /**
          * CaseParserCompareResponse
          * @description The comparison of one exhibit, bound to the case snapshot it was read in.
          */
         CaseParserCompareResponse: {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["ParserCompareResult"];
+        };
+        /**
+         * CasePlaneMeasureResponse
+         * @description A `plane_measurement` result (experimental) on one image of the case snapshot.
+         */
+        CasePlaneMeasureResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["PlaneMeasureResult"];
         };
         /** CaseResponse */
         CaseResponse: {
@@ -3486,6 +4104,16 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["ReuseResult"];
+        };
+        /**
+         * CaseSectorsResponse
+         * @description A `sector_record_consistency` result (experimental) over the case snapshot.
+         */
+        CaseSectorsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            result: components["schemas"]["SectorsResult"];
         };
         /**
          * CaseSnapshot
@@ -3645,6 +4273,11 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** CaseVideoTimingResponse */
+        CaseVideoTimingResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["VideoTimingResult"];
+        };
         /**
          * CaseWritingFeaturesResponse
          * @description Descriptive writing-feature profile for one scope of the case's current snapshot
@@ -3668,6 +4301,45 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
+         * CheckLengthDeclaration
+         * @description An independently known length on the plane, withheld from the fit. `known_tolerance` is
+         *     the half-width of its own measurement uncertainty, in the declared unit.
+         */
+        CheckLengthDeclaration: {
+            start: components["schemas"]["Point"];
+            end: components["schemas"]["Point"];
+            /** Check Id */
+            check_id: string;
+            /** Known Length */
+            known_length: number;
+            /** Known Tolerance */
+            known_tolerance: number;
+        };
+        /**
+         * CheckLengthResult
+         * @description A held-out check: the length measured from the fit against the known length. `agrees`
+         *     when the known length +/- its tolerance overlaps the 95% interval.
+         */
+        CheckLengthResult: {
+            /** Check Id */
+            check_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "agrees" | "disagrees" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
+            /** Known Length */
+            known_length: number;
+            /** Known Tolerance */
+            known_tolerance: number;
+            estimate?: components["schemas"]["LengthEstimate"] | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -4513,6 +5185,22 @@ export interface components {
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["ContactsPayload"];
         };
+        /**
+         * ContentShare
+         * @description What a `shares_content` relation rests on (counts of verified reuse pairs, no text).
+         */
+        ContentShare: {
+            /** N Pairs */
+            n_pairs: number;
+            /** N Exact */
+            n_exact: number;
+            /** N Normalized */
+            n_normalized: number;
+            /** N Near Copy */
+            n_near_copy: number;
+            /** Partial Recall */
+            partial_recall: boolean;
+        };
         /** ContextSpan */
         ContextSpan: {
             /** Start */
@@ -4573,6 +5261,79 @@ export interface components {
             namespace_kind: "exhibit" | "platform";
             /** Namespace */
             namespace: string;
+        };
+        /**
+         * Correspondence
+         * @description Frame correspondence by presentation time between a transcode and the original it is
+         *     declared to come from. No alignment is fitted: both timelines are read as written.
+         */
+        Correspondence: {
+            /**
+             * Link
+             * @default examiner_declared
+             * @constant
+             */
+            link: "examiner_declared";
+            /** Original File Id */
+            original_file_id: string;
+            /** Original File Sha256 */
+            original_file_sha256?: string | null;
+            /** Original Parse Revision */
+            original_parse_revision?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "withheld";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("link_target_missing" | "link_target_not_video" | "link_target_unreadable" | "link_to_self" | "original_timing_unavailable" | "original_timing_ambiguous" | "transcode_timing_unavailable" | "transcode_timing_ambiguous" | "multiple_video_streams" | "no_video_stream")[];
+            /** Original Stream Index */
+            original_stream_index?: number | null;
+            /** Transcode Stream Index */
+            transcode_stream_index?: number | null;
+            /** Original Time Base */
+            original_time_base?: string | null;
+            /** Transcode Time Base */
+            transcode_time_base?: string | null;
+            /** N Original Frames */
+            n_original_frames?: number | null;
+            /** N Transcode Frames */
+            n_transcode_frames?: number | null;
+            /** N Exact */
+            n_exact?: number | null;
+            /** N Within Frame */
+            n_within_frame?: number | null;
+            /** N Unmatched Transcode */
+            n_unmatched_transcode?: number | null;
+            /** N Dropped Original */
+            n_dropped_original?: number | null;
+            /** N Duplicated Original */
+            n_duplicated_original?: number | null;
+            /** N Same Coded Bytes */
+            n_same_coded_bytes?: number | null;
+            /**
+             * Disagreements
+             * @default []
+             */
+            disagreements: components["schemas"]["Disagreement"][];
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["FrameMatch"][];
+            /**
+             * Matches Truncated
+             * @default false
+             */
+            matches_truncated: boolean;
+            /**
+             * Dropped Original Display Indexes
+             * @default []
+             */
+            dropped_original_display_indexes: number[];
         };
         /**
          * CoverageCount
@@ -4736,6 +5497,194 @@ export interface components {
             supports: components["schemas"]["ValidatedRate"];
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
+        };
+        /**
+         * DependencyDeclaration
+         * @description An examiner's "derived from" link between two whole exhibits, bound to their exact
+         *     revisions. `stale` when either exhibit was deleted or changed since; it is then kept for
+         *     the record but not used.
+         */
+        DependencyDeclaration: {
+            /** Declaration Id */
+            declaration_id: string;
+            derived: components["schemas"]["ArtifactRef"];
+            source: components["schemas"]["ArtifactRef"];
+            /**
+             * Derived Kind
+             * @enum {string}
+             */
+            derived_kind: "text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+            /** Declared Seq */
+            declared_seq: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "stale" | "withdrawn";
+            /** Stale Reason */
+            stale_reason?: ("source_deleted" | "revision_incompatible") | null;
+            /** Withdrawn Seq */
+            withdrawn_seq?: number | null;
+        };
+        /**
+         * DependencyDeclarationRequest
+         * @description Declare that `derived` (a whole exhibit) was derived from `source` (a whole exhibit).
+         */
+        DependencyDeclarationRequest: {
+            derived: components["schemas"]["ArtifactRef"];
+            source: components["schemas"]["ArtifactRef"];
+            /**
+             * Derived Kind
+             * @enum {string}
+             */
+            derived_kind: "text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+        };
+        /**
+         * DependencyNode
+         * @description One exhibit, derivative or analysis. `sources` are the upstream source ids (exhibit
+         *     labels) the node counts as; `sources_computed` the same using computed relations only.
+         */
+        DependencyNode: {
+            /** Node Id */
+            node_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exhibit" | "derivative" | "analysis";
+            /** File Id */
+            file_id?: string | null;
+            ref?: components["schemas"]["ArtifactRef"] | null;
+            /** Artifact Kind */
+            artifact_kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported") | null;
+            /** Analysis Id */
+            analysis_id?: string | null;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /**
+             * Sources Computed
+             * @default []
+             */
+            sources_computed: string[];
+        };
+        /**
+         * DependencyPayload
+         * @description The dependency feature's payload inside `AnalysisResult`.
+         */
+        DependencyPayload: {
+            /**
+             * Payload Version
+             * @default dependencies-v1
+             * @constant
+             */
+            payload_version: "dependencies-v1";
+            /** Nodes */
+            nodes: components["schemas"]["DependencyNode"][];
+            /** Relations */
+            relations: components["schemas"]["DependencyRelation"][];
+            /** Source Counts */
+            source_counts: components["schemas"]["SourceCount"][];
+            /**
+             * Analyses
+             * @default []
+             */
+            analyses: components["schemas"]["AnalysisInputs"][];
+            /**
+             * Declarations
+             * @default []
+             */
+            declarations: components["schemas"]["DependencyDeclaration"][];
+            /**
+             * Reuse Status
+             * @enum {string}
+             */
+            reuse_status: "searched" | "partial" | "no_message_exhibits" | "unavailable";
+            /** Limits */
+            limits: string;
+        };
+        /** DependencyRelation */
+        DependencyRelation: {
+            /** Relation Id */
+            relation_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "duplicate_of" | "derived_from" | "shares_content" | "input_to";
+            /** From Node */
+            from_node: string;
+            /** To Node */
+            to_node: string;
+            basis: components["schemas"]["RelationBasis"];
+            /** Derived Kind */
+            derived_kind?: ("text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other") | null;
+            content?: components["schemas"]["ContentShare"] | null;
+            /** Side */
+            side?: ("questioned" | "known") | null;
+        };
+        /**
+         * DependencyResult
+         * @description `AnalysisResult` with the dependency payload typed (same JSON and `result_id`).
+         */
+        DependencyResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["DependencyPayload"];
         };
         /** DerivativeList */
         DerivativeList: {
@@ -4999,6 +5948,20 @@ export interface components {
             /** N Conflicting Conversations */
             n_conflicting_conversations: number;
         };
+        /** Disagreement */
+        Disagreement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "time_base_differs" | "frame_count_differs" | "start_differs" | "presented_duration_differs" | "time_offset_within_frame" | "duplicated_original" | "dropped_original" | "unmatched_transcode" | "coded_bytes_differ";
+            /** Count */
+            count?: number | null;
+            /** Original */
+            original?: string | null;
+            /** Transcode */
+            transcode?: string | null;
+        };
         /**
          * DiscoveryBreadcrumb
          * @description How an item was found, enough to run the search again: the exact query (kept in case
@@ -5032,6 +5995,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DurationCount */
+        DurationCount: {
+            /** Duration */
+            duration: number;
+            /** Seconds */
+            seconds: string;
+            /** Count */
+            count: number;
         };
         /** EdgeSupport */
         EdgeSupport: {
@@ -5071,6 +6043,21 @@ export interface components {
             reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "importer_has_no_recipient_field" | "recipients_not_stated" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
             /** N Edges */
             n_edges: number;
+        };
+        /**
+         * EditEntry
+         * @description One edit-list entry as written. `segment_duration` is in the movie timescale,
+         *     `media_time` in the track's (-1 = an empty edit).
+         */
+        EditEntry: {
+            /** Segment Duration */
+            segment_duration: number;
+            /** Media Time */
+            media_time: number;
+            /** Rate Integer */
+            rate_integer: number;
+            /** Rate Fraction */
+            rate_fraction: number;
         };
         /**
          * Eligibility
@@ -5568,6 +6555,35 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /**
+         * ExcludeControl
+         * @description `plane_measurement` only: re-run without one control point of one view.
+         */
+        ExcludeControl: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "exclude_control";
+            /** File Id */
+            file_id: string;
+            /** Point Id */
+            point_id: string;
+        };
+        /**
+         * ExcludeExhibit
+         * @description Re-run without one exhibit (a view for `plane_measurement`, a source for
+         *     `timeline_counts`).
+         */
+        ExcludeExhibit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "exclude_exhibit";
+            /** File Id */
+            file_id: string;
+        };
         /** ExclusionCount */
         ExclusionCount: {
             /** Reason */
@@ -5621,6 +6637,8 @@ export interface components {
             include_previews?: string[];
             /** Include */
             include?: ("note_text" | "tag_labels" | "query_text")[];
+            /** Include Redacted */
+            include_redacted?: string[];
             /** Results */
             results?: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"])[];
         };
@@ -5713,6 +6731,8 @@ export interface components {
              * @default 0
              */
             n_tags: number;
+            /** Redacted Copies */
+            redacted_copies?: components["schemas"]["PlanRedactedCopy"][];
         };
         /**
          * ExhibitSelectionIn
@@ -5796,6 +6816,19 @@ export interface components {
             result_id?: string | null;
         };
         /**
+         * ExportDependenciesIn
+         * @description ER09: the case's evidence dependency graph and its distinct-source counts.
+         */
+        ExportDependenciesIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dependencies";
+            /** Result Id */
+            result_id?: string | null;
+        };
+        /**
          * ExportHypothesesIn
          * @description One hypothesis matrix of the case (ER04), at the revision the examiner saw.
          */
@@ -5818,7 +6851,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "coverage" | "timeline" | "message" | "hypotheses";
+            kind: "coverage" | "timeline" | "message" | "hypotheses" | "dependencies";
             /** Selection */
             selection: {
                 [key: string]: unknown;
@@ -6218,6 +7251,157 @@ export interface components {
             n_time_assumed: number;
             /** N Time Unknown */
             n_time_unknown: number;
+        };
+        /**
+         * FragilityDriver
+         * @description What drove a change: the excluded exhibit (and control point), or for a parameter
+         *     change the exhibit whose part moved most. `same_source_as` names other exhibits of the
+         *     case with byte-identical content (one source counted twice); `source_relation` says how
+         *     that was established.
+         */
+        FragilityDriver: {
+            /** File Id */
+            file_id: string;
+            /** Point Id */
+            point_id?: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "excluded_input" | "largest_part_change";
+            /**
+             * Same Source As
+             * @default []
+             */
+            same_source_as: string[];
+            /**
+             * Source Relation
+             * @default identical_bytes
+             * @constant
+             */
+            source_relation: "identical_bytes";
+        };
+        /**
+         * FragilityPlan
+         * @description Everything a fragility run computes, declared before the baseline is seen.
+         */
+        FragilityPlan: {
+            /**
+             * Schema Version
+             * @default fragility-v1
+             * @constant
+             */
+            schema_version: "fragility-v1";
+            /** Case Id */
+            case_id: string;
+            /** Input */
+            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
+            tolerance: components["schemas"]["Tolerance"];
+            /** Perturbations */
+            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
+        };
+        /**
+         * FragilityRun
+         * @description One stored fragility run. Descriptive `derived_measurement`s; never a conclusion.
+         */
+        FragilityRun: {
+            /**
+             * Schema Version
+             * @default fragility-v1
+             * @constant
+             */
+            schema_version: "fragility-v1";
+            /** Run Id */
+            run_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Plan Id */
+            plan_id: string;
+            plan: components["schemas"]["FragilityPlan"];
+            /** Adapter Revision */
+            adapter_revision: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Observation Class
+             * @default derived_measurement
+             * @constant
+             */
+            observation_class: "derived_measurement";
+            /**
+             * Status
+             * @default descriptive
+             * @constant
+             */
+            status: "descriptive";
+            /** Experimental */
+            experimental: boolean;
+            baseline: components["schemas"]["AnalysisOutcome"];
+            /** Perturbations */
+            perturbations: components["schemas"]["PerturbationOutcome"][];
+            /** N Beyond Tolerance */
+            n_beyond_tolerance: number;
+            /** N Status Changed */
+            n_status_changed: number;
+        };
+        /** FragilityRunOut */
+        FragilityRunOut: {
+            run: components["schemas"]["FragilityRun"];
+            /** Current */
+            current: boolean;
+        };
+        /** FragilityRunRequest */
+        FragilityRunRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Input */
+            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
+            tolerance: components["schemas"]["Tolerance"];
+            /** Perturbations */
+            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
+        };
+        /** FragilityRunsResponse */
+        FragilityRunsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Runs */
+            runs: components["schemas"]["FragilityRunOut"][];
+        };
+        /**
+         * FrameMatch
+         * @description One transcode frame and the original frame shown at its presentation time.
+         */
+        FrameMatch: {
+            /** Transcode Display Index */
+            transcode_display_index: number;
+            /** Transcode Pts */
+            transcode_pts: number;
+            /** Transcode Seconds */
+            transcode_seconds: string;
+            /** Original Display Index */
+            original_display_index?: number | null;
+            /** Original Pts */
+            original_pts?: number | null;
+            /** Original Seconds */
+            original_seconds?: string | null;
+            /** Offset Seconds */
+            offset_seconds?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exact" | "within_frame" | "unmatched";
+            /**
+             * Shares Original
+             * @default false
+             */
+            shares_original: boolean;
+            /** Same Coded Bytes */
+            same_coded_bytes?: boolean | null;
         };
         /**
          * GenreCheck
@@ -6634,6 +7818,13 @@ export interface components {
             base_revision: number;
             matrix: components["schemas"]["HypothesisMatrixIn"];
         };
+        /** HypothesisPrior */
+        HypothesisPrior: {
+            /** Hypothesis Id */
+            hypothesis_id: string;
+            /** Probability */
+            probability: number;
+        };
         /**
          * HypothesisSourceStatus
          * @description Whether one source reference of a hypothesis matrix still resolves in the case (RP01
@@ -6776,7 +7967,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -6858,7 +8049,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -6877,6 +8068,16 @@ export interface components {
              * @default false
              */
             add_separate: boolean;
+        };
+        /** InventoryLink */
+        InventoryLink: {
+            /** Inventory Index */
+            inventory_index: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "valid_at_time" | "same_identifier" | "unresolved" | "uncertain_boundary";
         };
         /**
          * JobStatusResponse
@@ -6989,6 +8190,39 @@ export interface components {
             passed: boolean;
             /** Report Sha256 */
             report_sha256: string;
+        };
+        /**
+         * LengthEstimate
+         * @description The length, the standard uncertainty of its random sources, and the 95% interval
+         *     (length +/- 1.96 x standard uncertainty + distortion bound).
+         */
+        LengthEstimate: {
+            /** Length */
+            length: number;
+            /** Standard Uncertainty */
+            standard_uncertainty: number;
+            /** Interval Low */
+            interval_low: number;
+            /** Interval High */
+            interval_high: number;
+            /** Coverage */
+            coverage: number;
+            budget: components["schemas"]["UncertaintyBudget"];
+        };
+        /**
+         * LensDistortionDeclaration
+         * @description A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at
+         *     the image corner, growing with the cube of the distance from the image centre. Treated as
+         *     a systematic bound added to each interval (the image is not undistorted).
+         */
+        LensDistortionDeclaration: {
+            /** Max Displacement Px */
+            max_displacement_px: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "calibration_report" | "lens_profile" | "examiner_estimate";
         };
         /**
          * LocalCell
@@ -7438,6 +8672,18 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
+        /** MeasurementDeclaration */
+        MeasurementDeclaration: {
+            start: components["schemas"]["Point"];
+            end: components["schemas"]["Point"];
+            /** Measurement Id */
+            measurement_id: string;
+            /**
+             * Membership
+             * @enum {string}
+             */
+            membership: "on_plane" | "unknown" | "off_plane";
+        };
         /**
          * MediaPreview
          * @description One image's preview status. `ready`: a derivative exists and can be fetched through the
@@ -7575,6 +8821,18 @@ export interface components {
             passages: components["schemas"]["Passage"][];
         };
         /**
+         * MethodLimitation
+         * @description A limitation the analysed method records about itself (its own code).
+         */
+        MethodLimitation: {
+            /** Method */
+            method: string;
+            /** Code */
+            code: string;
+            /** Statement */
+            statement: string;
+        };
+        /**
          * MissingTest
          * @description A test or check not yet done (or done, or not possible), the hypotheses it bears on and
          *     what each of them predicts it will show.
@@ -7604,6 +8862,142 @@ export interface components {
              * @default []
              */
             sources: components["schemas"]["ArtifactRef"][];
+        };
+        /**
+         * MixedStatusCounts
+         * @description Every record in the scope (one evidence type, or all), by time status, once.
+         */
+        MixedStatusCounts: {
+            /** N Records */
+            n_records: number;
+            /** N Explicit In Range */
+            n_explicit_in_range: number;
+            /** N Assumed In Range */
+            n_assumed_in_range: number;
+            /** N Dated Outside Range */
+            n_dated_outside_range: number;
+            /** N Undated Missing */
+            n_undated_missing: number;
+            /** N Undated Invalid */
+            n_undated_invalid: number;
+            /** N Native Only */
+            n_native_only: number;
+            /** N Not Read */
+            n_not_read: number;
+            /** N Counted */
+            n_counted: number;
+        };
+        /**
+         * MixedTimelineLocate
+         * @description Where one selected item (the workspace's `x` or `m` key) sits in the combined timeline of
+         *     a scope, so the Timeline can mark its bucket. Metadata only.
+         */
+        MixedTimelineLocate: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Item */
+            item: string;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "counted" | "assumed_not_counted" | "outside_range" | "undated" | "outside_scope" | "not_found";
+            row?: components["schemas"]["ArtifactRow"] | null;
+        };
+        /**
+         * MixedTimelinePayload
+         * @description The combined timeline feature's payload inside `AnalysisResult`.
+         */
+        MixedTimelinePayload: {
+            /**
+             * Payload Version
+             * @default timeline-mixed-v1
+             * @constant
+             */
+            payload_version: "timeline-mixed-v1";
+            /** Kinds */
+            kinds: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[];
+            /** Artifact Time Revision */
+            artifact_time_revision: string;
+            timeline: components["schemas"]["TimelinePayload"];
+            status_counts: components["schemas"]["MixedStatusCounts"];
+            /** Lanes */
+            lanes: components["schemas"]["TimelineKindLane"][];
+        };
+        /**
+         * MixedTimelineRecordsPage
+         * @description One page of the records behind a combined timeline count: artifact-table rows (metadata
+         *     only), in the artifact table's order. `n_records` is the whole selection and equals the
+         *     count it drills into when scope, policy and snapshot match; `n_by_kind` splits it by type.
+         */
+        MixedTimelineRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["ArtifactScope"];
+            selection: components["schemas"]["TimelineSelection"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactSourceStatus"][];
+            /** Rows */
+            rows: components["schemas"]["ArtifactRow"][];
+            /** N Records */
+            n_records: number;
+            /** N By Kind */
+            n_by_kind: {
+                [key: string]: number;
+            };
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * MixedTimelineResult
+         * @description `AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`).
+         */
+        MixedTimelineResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["MixedTimelinePayload"];
         };
         /** ModelProfileOut */
         ModelProfileOut: {
@@ -7675,6 +9069,165 @@ export interface components {
             same_author: components["schemas"]["DecisionRates"] | null;
             different_author: components["schemas"]["DecisionRates"] | null;
         };
+        /** Objection */
+        Objection: {
+            /**
+             * Schema Version
+             * @default objection-v1
+             * @constant
+             */
+            schema_version: "objection-v1";
+            /** Objection Id */
+            objection_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Observation Class
+             * @default review_prompt
+             * @constant
+             */
+            observation_class: "review_prompt";
+            /**
+             * Rule
+             * @enum {string}
+             */
+            rule: "observation_shared_by_all" | "test_pending" | "uncertainty_open" | "comparison_condition_not_validated" | "times_assumed" | "coverage_not_declared" | "shared_source_reuse" | "reuse_partial_recall" | "style_change_confound" | "style_change_confounds_not_measured";
+            /** Rules Revision */
+            rules_revision: string;
+            /** Subject */
+            subject: string[];
+            /** Statement */
+            statement: string;
+            basis: components["schemas"]["ObjectionBasis"];
+            /**
+             * Exhibits
+             * @default []
+             */
+            exhibits: components["schemas"]["ArtifactRef"][];
+            limitation?: components["schemas"]["MethodLimitation"] | null;
+            /** Proposed Test */
+            proposed_test: string;
+        };
+        /**
+         * ObjectionBasis
+         * @description The case record the rule read: what the objection is raised against.
+         */
+        ObjectionBasis: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hypothesis_entry" | "analysis_result" | "comparison";
+            /** Feature */
+            feature: string;
+            /** Record Id */
+            record_id: string;
+            /** Record Revision */
+            record_revision?: number | null;
+            /** Entry Id */
+            entry_id?: string | null;
+            /** Code */
+            code: string;
+        };
+        /** ObjectionDecisionIn */
+        ObjectionDecisionIn: {
+            /** Base Revision */
+            base_revision: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "accept" | "edit" | "dismiss";
+            /** Reason */
+            reason: string;
+            /** Statement */
+            statement?: string | null;
+            /** Proposed Test */
+            proposed_test?: string | null;
+            /** Exhibits */
+            exhibits?: components["schemas"]["ArtifactRef"][] | null;
+        };
+        /** ObjectionOut */
+        ObjectionOut: {
+            objection: components["schemas"]["Objection"];
+            review: components["schemas"]["ObjectionReview"];
+            /** Revision */
+            revision: number;
+            /** Current */
+            current: boolean;
+            /**
+             * Proposed At
+             * Format: date-time
+             */
+            proposed_at: string;
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Decided At */
+            decided_at?: string | null;
+            /** Changed Since Decision */
+            changed_since_decision: boolean;
+            /** Exhibits */
+            exhibits: components["schemas"]["HypothesisSourceStatus"][];
+        };
+        /**
+         * ObjectionReview
+         * @description The examiner's decision on one objection. Edits replace the proposal's statement, test
+         *     or cited exhibits for this case; the proposal itself is kept as the rule produced it.
+         */
+        ObjectionReview: {
+            /**
+             * State
+             * @default proposed
+             * @enum {string}
+             */
+            state: "proposed" | "accepted" | "edited" | "dismissed";
+            /** Reason */
+            reason?: string | null;
+            /** Statement */
+            statement?: string | null;
+            /** Proposed Test */
+            proposed_test?: string | null;
+            /** Exhibits */
+            exhibits?: components["schemas"]["ArtifactRef"][] | null;
+        };
+        /** ObjectionReviewIn */
+        ObjectionReviewIn: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            /** Coverage */
+            coverage?: string[];
+            /** Style Change */
+            style_change?: components["schemas"]["StyleChangeTarget"][];
+        };
+        /** ObjectionReviewRun */
+        ObjectionReviewRun: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** N Style Change */
+            n_style_change: number;
+        };
+        /** ObjectionsResponse */
+        ObjectionsResponse: {
+            /**
+             * Observation Class
+             * @default review_prompt
+             * @constant
+             */
+            observation_class: "review_prompt";
+            /** Rules Revision */
+            rules_revision: string;
+            last_review: components["schemas"]["ObjectionReviewRun"] | null;
+            /** Objections */
+            objections: components["schemas"]["ObjectionOut"][];
+        };
         /** Observation */
         Observation: {
             /** Observation Id */
@@ -7701,6 +9254,59 @@ export interface components {
              * @default []
              */
             sources: components["schemas"]["ArtifactRef"][];
+        };
+        /**
+         * OutcomeLikelihood
+         * @description P(outcome | hypothesis), as the examiner declares it.
+         */
+        OutcomeLikelihood: {
+            /** Hypothesis Id */
+            hypothesis_id: string;
+            /** Probability */
+            probability: number;
+        };
+        /**
+         * OutcomePart
+         * @description One exhibit's share of the quantity: for `plane_measurement` the view's weighted length
+         *     (weight share times its length, so the parts sum to the combined length), for
+         *     `timeline_counts` the exhibit's records in the counted range or peak bucket.
+         */
+        OutcomePart: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "included" | "abstained" | "excluded";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /** Value */
+            value?: number | null;
+            /** Standard Uncertainty */
+            standard_uncertainty?: number | null;
+            /** Weight Share */
+            weight_share?: number | null;
+            /**
+             * Contribution
+             * @default 0
+             */
+            contribution: number;
+            /**
+             * Eligible
+             * @default []
+             */
+            eligible: components["schemas"]["CoverageCount"][];
+        };
+        /** OutcomeProbability */
+        OutcomeProbability: {
+            /** Outcome Id */
+            outcome_id: string;
+            /** Probability */
+            probability: number;
         };
         /**
          * OutcomeRates
@@ -7905,6 +9511,20 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** PerturbationOutcome */
+        PerturbationOutcome: {
+            /** Perturbation */
+            perturbation: components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"];
+            outcome: components["schemas"]["AnalysisOutcome"];
+            /** Change */
+            change?: number | null;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "within_tolerance" | "beyond_tolerance" | "status_changed" | "not_comparable";
+            driver?: components["schemas"]["FragilityDriver"] | null;
+        };
         /** PhrasedLine */
         PhrasedLine: {
             /** Id */
@@ -7924,6 +9544,25 @@ export interface components {
             tool: "compare_accounts";
             known: components["schemas"]["CaseChoice"];
             questioned: components["schemas"]["CaseChoice"];
+        };
+        /**
+         * PlanRedactedCopy
+         * @description An approved redacted copy of the item (RP10) that the package can include.
+         */
+        PlanRedactedCopy: {
+            /** Derivative Id */
+            derivative_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "message" | "record" | "image";
+            /** Media Type */
+            media_type: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Approved Seq */
+            approved_seq?: number | null;
         };
         /** PlanRequest */
         PlanRequest: {
@@ -8009,6 +9648,226 @@ export interface components {
              * @default Warnings only: they never block the comparison, change a choice or a score.
              */
             note: string;
+        };
+        /**
+         * PlaneControlPoint
+         * @description A control point: where it is in the image and its known plane coordinates.
+         */
+        PlaneControlPoint: {
+            /** Point Id */
+            point_id: string;
+            at: components["schemas"]["Point"];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** PlaneFit */
+        PlaneFit: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "fitted" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("too_few_controls" | "degenerate_controls" | "controls_inconsistent" | "duplicate_control")[];
+            /** N Controls */
+            n_controls: number;
+            /** Degrees Of Freedom */
+            degrees_of_freedom: number;
+            /** Rms Residual Px */
+            rms_residual_px?: number | null;
+            /** Consistency P Value */
+            consistency_p_value?: number | null;
+        };
+        /**
+         * PlaneFragilityInput
+         * @description The same length (`measurement_id`, declared in every view) measured on several views
+         *     and combined by inverse-variance weighting of the views that measured it.
+         */
+        PlaneFragilityInput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            analysis: "plane_measurement";
+            /** Measurement Id */
+            measurement_id: string;
+            /** Views */
+            views: components["schemas"]["PlaneView"][];
+        };
+        /**
+         * PlaneLength
+         * @description One measurement's result.
+         */
+        PlaneLength: {
+            /** Measurement Id */
+            measurement_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
+            estimate?: components["schemas"]["LengthEstimate"] | null;
+        };
+        /**
+         * PlaneMeasureDeclaration
+         * @description Everything the examiner declares for one plane measurement.
+         */
+        PlaneMeasureDeclaration: {
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "cm" | "m" | "in" | "ft";
+            /** Placement Sigma Px */
+            placement_sigma_px: number;
+            /** Control Sigma */
+            control_sigma: number;
+            distortion?: components["schemas"]["LensDistortionDeclaration"] | null;
+            /** Controls */
+            controls: components["schemas"]["PlaneControlPoint"][];
+            /**
+             * Measurements
+             * @default []
+             */
+            measurements: components["schemas"]["MeasurementDeclaration"][];
+            /**
+             * Checks
+             * @default []
+             */
+            checks: components["schemas"]["CheckLengthDeclaration"][];
+        };
+        /**
+         * PlaneMeasureMethod
+         * @description The predeclared settings every result was computed with.
+         */
+        PlaneMeasureMethod: {
+            /**
+             * Model
+             * @default planar_homography_dlt
+             * @constant
+             */
+            model: "planar_homography_dlt";
+            /** Coverage */
+            coverage: number;
+            /** Simulation Samples */
+            simulation_samples: number;
+            /** Simulation Seed */
+            simulation_seed: number;
+            /** Consistency Alpha */
+            consistency_alpha: number;
+            /** Max Relative Half Width */
+            max_relative_half_width: number;
+            /** Min Triangle Fraction */
+            min_triangle_fraction: number;
+            /** Hull Tolerance Px */
+            hull_tolerance_px: number;
+            /** Max Unstable Fraction */
+            max_unstable_fraction: number;
+        };
+        /** PlaneMeasurePayload */
+        PlaneMeasurePayload: {
+            /**
+             * Version
+             * @default plane-measure-v1
+             * @constant
+             */
+            version: "plane-measure-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            image: components["schemas"]["ArtifactRef"];
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "cm" | "m" | "in" | "ft";
+            /** Distortion Declared */
+            distortion_declared: boolean;
+            method: components["schemas"]["PlaneMeasureMethod"];
+            fit: components["schemas"]["PlaneFit"];
+            /** Measurements */
+            measurements: components["schemas"]["PlaneLength"][];
+            /** Checks */
+            checks: components["schemas"]["CheckLengthResult"][];
+        };
+        /** PlaneMeasureRequest */
+        PlaneMeasureRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            image: components["schemas"]["ArtifactRef"];
+            declaration: components["schemas"]["PlaneMeasureDeclaration"];
+        };
+        /**
+         * PlaneMeasureResult
+         * @description `AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`).
+         */
+        PlaneMeasureResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["PlaneMeasurePayload"];
+        };
+        /**
+         * PlaneView
+         * @description One image of the scene plane with the examiner's BT04 declaration for it.
+         */
+        PlaneView: {
+            image: components["schemas"]["ArtifactRef"];
+            declaration: components["schemas"]["PlaneMeasureDeclaration"];
         };
         /**
          * Point
@@ -8495,6 +10354,33 @@ export interface components {
             model_profile: string | null;
             /** Gate Version */
             gate_version: string | null;
+        };
+        /**
+         * RelationBasis
+         * @description Where a relation comes from. Computed: the method and its version. Declared: the
+         *     examiner's declaration, its basis code and the audit position that recorded it.
+         */
+        RelationBasis: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "computed" | "examiner_declared";
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /** Method */
+            method?: ("identical_sha256" | "derivative_store" | "text_reuse" | "comparison_inputs") | null;
+            /** Method Version */
+            method_version?: string | null;
+            /** Declaration Id */
+            declaration_id?: string | null;
+            /** Declared Basis */
+            declared_basis?: ("acquisition_record" | "case_documents" | "examiner_knowledge" | "other") | null;
+            /** Audit Seq */
+            audit_seq?: number | null;
         };
         /**
          * ReleaseStage
@@ -9863,6 +11749,240 @@ export interface components {
             /** N Artifacts */
             n_artifacts: number;
         };
+        /** SectorCheckRequest */
+        SectorCheckRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            events: components["schemas"]["SectorEventDeclaration"];
+            inventory: components["schemas"]["SectorInventoryDeclaration"];
+        };
+        /**
+         * SectorCheckRow
+         * @description One carrier record's check. `time_utc` are the UTC instants its local time can be
+         *     (two when the local time repeats at a clock change, none when it is absent, unreadable or
+         *     does not exist).
+         */
+        SectorCheckRow: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /** Site */
+            site?: string | null;
+            /** Sector */
+            sector?: string | null;
+            /**
+             * Time Utc
+             * @default []
+             */
+            time_utc: string[];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "agrees" | "disagrees" | "ambiguous" | "abstained";
+            /** Reasons */
+            reasons: ("valid_at_time" | "period_not_started" | "period_ended" | "sector_not_documented" | "boundary_uncertain" | "overlapping_effective_dates" | "conflicting_inventory_rows" | "unresolved_inventory_change" | "history_gap" | "time_zone_ambiguous" | "time_absent" | "time_unreadable" | "identifier_missing" | "time_zone_undeclared" | "local_time_nonexistent" | "site_not_in_inventory" | "before_inventory_history" | "after_inventory_history")[];
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["InventoryLink"][];
+        };
+        /**
+         * SectorCoverage
+         * @description What the inventory documents, so the limits of a match are visible. `documented_from_utc`
+         *     is the earliest resolved effective start; `documented_to_utc` the latest resolved end, None
+         *     when a resolved row is still in force (`open_ended`). The inventory may list only some
+         *     sites: a site it does not list is `abstained`, never `disagrees`.
+         */
+        SectorCoverage: {
+            /** N Rows */
+            n_rows: number;
+            /** N Resolved */
+            n_resolved: number;
+            /** N Unresolved */
+            n_unresolved: number;
+            /** N Sites */
+            n_sites: number;
+            /** Documented From Utc */
+            documented_from_utc?: string | null;
+            /** Documented To Utc */
+            documented_to_utc?: string | null;
+            /** Open Ended */
+            open_ended: boolean;
+        };
+        /**
+         * SectorEventDeclaration
+         * @description How the carrier event exhibit is read: the columns that hold the site and the sector the
+         *     record names, and the time zone of its event times (none declared = every record
+         *     abstains).
+         */
+        SectorEventDeclaration: {
+            /** File Id */
+            file_id: string;
+            /** Site Column */
+            site_column: string;
+            /** Sector Column */
+            sector_column: string;
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /**
+         * SectorInventoryDeclaration
+         * @description How the dated site/sector inventory exhibit is read. Its effective-from column is the
+         *     exhibit's own declared time column; `effective_to_column` is written in the same format and
+         *     is exclusive (the first instant the row no longer holds); empty = still in force. A row with
+         *     no start, an unreadable period, or a `status_column` value in `unresolved_values` is an
+         *     unresolved change: it never supports a match. `entity_column` names the physical sector a
+         *     row documents, so overlapping rows for different entities are told apart from overlapping
+         *     dates for one entity. `source_column` is shown beside the row (a work-order reference).
+         */
+        SectorInventoryDeclaration: {
+            /** File Id */
+            file_id: string;
+            /** Site Column */
+            site_column: string;
+            /** Sector Column */
+            sector_column: string;
+            /** Effective To Column */
+            effective_to_column: string;
+            /** Entity Column */
+            entity_column?: string | null;
+            /** Status Column */
+            status_column?: string | null;
+            /**
+             * Unresolved Values
+             * @default []
+             */
+            unresolved_values: string[];
+            /** Source Column */
+            source_column?: string | null;
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /**
+         * SectorInventoryRow
+         * @description One inventory row: its source record, the identifier it documents, its effective period
+         *     as written and in UTC (under the declared zone), and why it is unresolved when it is.
+         */
+        SectorInventoryRow: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /** Site */
+            site: string;
+            /** Sector */
+            sector: string;
+            /** Entity */
+            entity?: string | null;
+            /** Effective From Text */
+            effective_from_text?: string | null;
+            /** Effective To Text */
+            effective_to_text?: string | null;
+            /** From Utc */
+            from_utc?: string | null;
+            /** To Utc */
+            to_utc?: string | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "resolved" | "unresolved";
+            /** Unresolved Reason */
+            unresolved_reason?: ("missing_start" | "unreadable_period" | "flagged_status") | null;
+            /** Source Text */
+            source_text?: string | null;
+        };
+        /** SectorsPayload */
+        SectorsPayload: {
+            /**
+             * Schema Version
+             * @default sectors-v1
+             * @constant
+             */
+            schema_version: "sectors-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Scope
+             * @default sector_records_only
+             * @constant
+             */
+            scope: "sector_records_only";
+            /**
+             * Excludes
+             * @default [
+             *       "handset_location",
+             *       "person_attribution"
+             *     ]
+             */
+            excludes: ("handset_location" | "person_attribution")[];
+            /**
+             * Statement
+             * @default This result compares the site and sector named by carrier records with a dated inventory. It says nothing about where a handset was, and does not attribute any record to a person.
+             */
+            statement: string;
+            events: components["schemas"]["SectorEventDeclaration"];
+            inventory_declaration: components["schemas"]["SectorInventoryDeclaration"];
+            /** Rows */
+            rows: components["schemas"]["SectorCheckRow"][];
+            /** Inventory */
+            inventory: components["schemas"]["SectorInventoryRow"][];
+            coverage: components["schemas"]["SectorCoverage"];
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * SectorsResult
+         * @description `AnalysisResult` with the sectors payload typed (same JSON and `result_id`).
+         */
+        SectorsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["SectorsPayload"];
+        };
         /** SensitivityExclusion */
         SensitivityExclusion: {
             /**
@@ -9953,6 +12073,61 @@ export interface components {
              */
             exclusions: components["schemas"]["SensitivityExclusion"][];
         };
+        /** SensitivitySweep */
+        SensitivitySweep: {
+            /**
+             * Prior Delta
+             * @default 0.1
+             */
+            prior_delta: number;
+            /**
+             * Likelihood Delta
+             * @default 0.1
+             */
+            likelihood_delta: number;
+        };
+        /**
+         * SetIncludeAssumed
+         * @description `timeline_counts` only: re-run counting (or not counting) assumed times.
+         */
+        SetIncludeAssumed: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "include_assumed";
+            /** Value */
+            value: boolean;
+        };
+        /**
+         * SetPlacementSigma
+         * @description `plane_measurement` only: re-run with this placement uncertainty (px) in one view
+         *     (`file_id`) or, without one, in every view.
+         */
+        SetPlacementSigma: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "placement_sigma";
+            /** Value Px */
+            value_px: number;
+            /** File Id */
+            file_id?: string | null;
+        };
+        /**
+         * SetTimezone
+         * @description `timeline_counts` only: re-run with another IANA display zone.
+         */
+        SetTimezone: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timezone";
+            /** Timezone */
+            timezone: string;
+        };
         /**
          * SizeBandRules
          * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
@@ -10002,6 +12177,25 @@ export interface components {
             conversation_kinds: ("direct" | "group")[];
             /** Support */
             support: components["schemas"]["EdgeSupport"][];
+        };
+        /**
+         * SourceCount
+         * @description Distinct upstream sources among the case's exhibits, on one basis.
+         */
+        SourceCount: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "computed_only" | "computed_and_declared";
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Distinct Sources */
+            n_distinct_sources: number;
+            /** Relations Used */
+            relations_used: ("duplicate_of" | "derived_from" | "shares_content" | "input_to")[];
+            /** N Declarations Used */
+            n_declarations_used: number;
         };
         /**
          * SourceLink
@@ -10176,6 +12370,75 @@ export interface components {
              * @default []
              */
             rows: components["schemas"]["StabilityRow"][];
+        };
+        /** StreamTiming */
+        StreamTiming: {
+            /** Stream Index */
+            stream_index: number;
+            /** Track Id */
+            track_id?: number | null;
+            /** Handler */
+            handler: string;
+            /** Codec */
+            codec?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Timescale */
+            timescale?: number | null;
+            /** Time Base Num */
+            time_base_num?: number | null;
+            /** Time Base Den */
+            time_base_den?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "ambiguous" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("not_video_track" | "timescale_zero" | "stts_missing" | "no_samples" | "sample_count_mismatch" | "ctts_count_mismatch" | "unsupported_box_version" | "edit_rate_unsupported" | "too_many_samples" | "track_tables_malformed" | "fragmented_unsupported" | "ctts_missing" | "ctts_v0_offset_sign" | "duplicate_pts" | "edit_list_repeats_media" | "edit_duration_zero" | "edit_not_representable" | "no_frame_presented")[];
+            /** N Samples */
+            n_samples: number;
+            /** N Presented */
+            n_presented?: number | null;
+            /** N Sync */
+            n_sync?: number | null;
+            /** Reordered */
+            reordered?: boolean | null;
+            /** Variable Frame Rate */
+            variable_frame_rate?: boolean | null;
+            /**
+             * Edit List
+             * @default []
+             */
+            edit_list: components["schemas"]["EditEntry"][];
+            /** First Pts */
+            first_pts?: number | null;
+            /** End Pts */
+            end_pts?: number | null;
+            /** Presented Seconds */
+            presented_seconds?: string | null;
+            /**
+             * Frame Durations
+             * @default []
+             */
+            frame_durations: components["schemas"]["DurationCount"][];
+            /** Gaps */
+            gaps?: components["schemas"]["TimingGap"][] | null;
+            /**
+             * Frames
+             * @default []
+             */
+            frames: components["schemas"]["TimingFrame"][];
+            /**
+             * Frames Truncated
+             * @default false
+             */
+            frames_truncated: boolean;
         };
         /**
          * StyleChangeBoundary
@@ -10584,6 +12847,35 @@ export interface components {
             include_assumed: boolean;
         };
         /**
+         * StyleChangeTarget
+         * @description A style-change scan to review, named by the parameters it was run with (the scan is
+         *     re-run on the case's current snapshot; nothing is taken from the client).
+         */
+        StyleChangeTarget: {
+            /** Account Ref */
+            account_ref: string;
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * Reference End
+             * Format: date-time
+             */
+            reference_end: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
          * StyleChangeWindow
          * @description One window: its source rows in order and descriptive summaries (no text).
          */
@@ -10885,6 +13177,69 @@ export interface components {
             n_assumed: number;
         };
         /**
+         * TimelineFragilityInput
+         * @description A timeline scope and policy, as `GET /timeline` takes them.
+         */
+        TimelineFragilityInput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            analysis: "timeline_counts";
+            /**
+             * Quantity
+             * @default peak_bucket_count
+             * @enum {string}
+             */
+            quantity: "counted_records" | "peak_bucket_count";
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+            /**
+             * Account Refs
+             * @default []
+             */
+            account_refs: string[];
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Timezone
+             * @default UTC
+             */
+            timezone: string;
+            /**
+             * Granularity
+             * @default day
+             * @enum {string}
+             */
+            granularity: "hour" | "day" | "week" | "month";
+            /**
+             * Include Assumed
+             * @default false
+             */
+            include_assumed: boolean;
+        };
+        /**
+         * TimelineKindLane
+         * @description One evidence type's counts, bucket by bucket (`counts[i]` belongs to bucket `i`).
+         */
+        TimelineKindLane: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** Counts */
+            counts: number[];
+            /** N Assumed */
+            n_assumed: number[];
+            status_counts: components["schemas"]["MixedStatusCounts"];
+        };
+        /**
          * TimelinePayload
          * @description The timeline feature's payload inside `AnalysisResult`.
          */
@@ -11080,6 +13435,65 @@ export interface components {
             /** Reason */
             reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
         };
+        /**
+         * TimingFrame
+         * @description One coded sample. `display_index` is its position in presentation order (None when no
+         *     edit presents it); `decode_index` its position in the file. Times are in the stream's time
+         *     base; `pts` is None when the map is unavailable or the frame is not presented.
+         */
+        TimingFrame: {
+            /** Decode Index */
+            decode_index: number;
+            /** Display Index */
+            display_index?: number | null;
+            /** Dts */
+            dts?: number | null;
+            /** Pts */
+            pts?: number | null;
+            /** Seconds */
+            seconds?: string | null;
+            /** Seconds Text */
+            seconds_text?: string | null;
+            /** Duration */
+            duration?: number | null;
+            /**
+             * Clipped
+             * @default false
+             */
+            clipped: boolean;
+            /** Sync */
+            sync: boolean;
+            /** Size */
+            size?: number | null;
+            /** Sample Digest */
+            sample_digest?: string | null;
+        };
+        /** TimingGap */
+        TimingGap: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "empty_edit" | "long_interval";
+            /** After Display Index */
+            after_display_index?: number | null;
+            /** Start Pts */
+            start_pts: number;
+            /** End Pts */
+            end_pts: number;
+            /** Seconds */
+            seconds: string;
+        };
+        /**
+         * Tolerance
+         * @description The largest change of the quantity the examiner declares immaterial, in its unit.
+         */
+        Tolerance: {
+            /** Absolute */
+            absolute: number;
+            /** Unit */
+            unit: string;
+        };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
             /**
@@ -11207,6 +13621,21 @@ export interface components {
             applies_to: string[];
         };
         /**
+         * UncertaintyBudget
+         * @description Standard uncertainty of a length from each random source alone (same unit), by
+         *     simulation, and the systematic distortion bound added linearly to the interval.
+         */
+        UncertaintyBudget: {
+            /** Placement */
+            placement: number;
+            /** Resolution */
+            resolution: number;
+            /** Control Coordinates */
+            control_coordinates: number;
+            /** Distortion Bound */
+            distortion_bound?: number | null;
+        };
+        /**
          * UnsupportedField
          * @description A source field present in this exhibit that no context reader interprets.
          */
@@ -11292,6 +13721,104 @@ export interface components {
             /** Time Base Den */
             time_base_den: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** VideoTimingPayload */
+        VideoTimingPayload: {
+            /**
+             * Version
+             * @default video-timing-v1
+             * @constant
+             */
+            version: "video-timing-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Times are read from the container's tables (sample durations, composition offsets, edit list); no frame is decoded. A presentation time says when the file asks for a frame to be shown, not when it was captured. Interval findings are withheld when a stream's timing map is unavailable or ambiguous.
+             */
+            notice: string;
+            /** Reader */
+            reader: string;
+            /** Reader Version */
+            reader_version: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Major Brand */
+            major_brand?: string | null;
+            /** Movie Timescale */
+            movie_timescale?: number | null;
+            /** Streams */
+            streams: components["schemas"]["StreamTiming"][];
+            /** Transcode Of */
+            transcode_of?: string | null;
+            /**
+             * Linked Transcodes
+             * @default []
+             */
+            linked_transcodes: string[];
+            correspondence?: components["schemas"]["Correspondence"] | null;
+        };
+        /** VideoTimingRequest */
+        VideoTimingRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * VideoTimingResult
+         * @description `AnalysisResult` with the video-timing payload typed (same JSON and `result_id`).
+         */
+        VideoTimingResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["VideoTimingPayload"];
         };
         /**
          * WholeLocator
@@ -14255,6 +16782,588 @@ export interface operations {
             };
         };
     };
+    list_hypotheses_v1_cases__case_id__hypotheses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatricesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_hypotheses_v1_cases__case_id__hypotheses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HypothesisMatrixIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatrixOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HypothesisMatrixUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HypothesisMatrixOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete: {
+        parameters: {
+            query: {
+                base_revision: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_reuse_v1_cases__case_id__reuse_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Undated messages: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                /** @description Match classes to list (repeat); omit for all. */
+                match_class?: ("exact" | "normalized" | "near_copy")[] | null;
+                /** @description Recurring templates: include, exclude, or only them. */
+                templates?: "include" | "exclude" | "only";
+                /** @description Find matches for this message: exhibit. */
+                anchor_file_id?: string | null;
+                /** @description ... and its row index. */
+                anchor_row_index?: number | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseReuseResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_style_change_v1_cases__case_id__style_change_get: {
+        parameters: {
+            query: {
+                /** @description The one account to scan. */
+                account_ref: string;
+                /** @description Reference start, inclusive (UTC offset). */
+                start: string;
+                /** @description End of the reference interval; the scan starts here. */
+                reference_end: string;
+                /** @description Scan end, exclusive (UTC offset). */
+                end: string;
+                /** @description Also use times read as UTC from a zoneless source. */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_objections_v1_cases__case_id__objections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_objections_v1_cases__case_id__objections_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_objection_v1_cases__case_id__objections__objection_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                objection_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObjectionDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectionOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     artifact_previews_v1_cases__case_id__artifacts_previews_post: {
         parameters: {
             query?: never;
@@ -14379,84 +17488,6 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    case_reuse_v1_cases__case_id__reuse_get: {
-        parameters: {
-            query?: {
-                /** @description Exhibits to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                /** @description Account refs to include (repeat); omit for all. */
-                account_ref?: string[] | null;
-                /** @description Inclusive UTC start (needs an offset). */
-                start?: string | null;
-                /** @description Exclusive UTC end (needs an offset). */
-                end?: string | null;
-                /** @description Undated messages: include, exclude, or only them. */
-                undated?: "include" | "exclude" | "only";
-                /** @description Match classes to list (repeat); omit for all. */
-                match_class?: ("exact" | "normalized" | "near_copy")[] | null;
-                /** @description Recurring templates: include, exclude, or only them. */
-                templates?: "include" | "exclude" | "only";
-                /** @description Find matches for this message: exhibit. */
-                anchor_file_id?: string | null;
-                /** @description ... and its row index. */
-                anchor_row_index?: number | null;
-                snapshot_id?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseReuseResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15560,18 +18591,23 @@ export interface operations {
             };
         };
     };
-    case_style_change_v1_cases__case_id__style_change_get: {
+    case_mixed_timeline_v1_cases__case_id__timeline_mixed_get: {
         parameters: {
-            query: {
-                /** @description The one account to scan. */
-                account_ref: string;
-                /** @description Reference start, inclusive (UTC offset). */
-                start: string;
-                /** @description End of the reference interval; the scan starts here. */
-                reference_end: string;
-                /** @description Scan end, exclusive (UTC offset). */
-                end: string;
-                /** @description Also use times read as UTC from a zoneless source. */
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description IANA zone for the local calendar boundaries. */
+                tz?: string;
+                granularity?: "hour" | "day" | "week" | "month";
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
                 include_assumed?: boolean;
                 snapshot_id?: string | null;
             };
@@ -15589,7 +18625,157 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                    "application/json": components["schemas"]["CaseMixedTimelineResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the timeline being drilled into (409 if it changed). */
+                snapshot_id: string;
+                selection?: "dated" | "undated";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MixedTimelineRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get: {
+        parameters: {
+            query: {
+                snapshot_id: string;
+                /** @description Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`). */
+                item: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MixedTimelineLocate"];
                 };
             };
             /** @description malformed_request */
@@ -15784,7 +18970,7 @@ export interface operations {
             };
         };
     };
-    list_hypotheses_v1_cases__case_id__hypotheses_get: {
+    case_dependencies_v1_cases__case_id__dependencies_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -15801,7 +18987,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HypothesisMatricesResponse"];
+                    "application/json": components["schemas"]["CaseDependenciesResponse"];
                 };
             };
             /** @description malformed_request */
@@ -15824,7 +19010,7 @@ export interface operations {
             };
         };
     };
-    create_hypotheses_v1_cases__case_id__hypotheses_post: {
+    declare_dependency_v1_cases__case_id__dependencies_declarations_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -15835,7 +19021,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["HypothesisMatrixIn"];
+                "application/json": components["schemas"]["DependencyDeclarationRequest"];
             };
         };
         responses: {
@@ -15845,7 +19031,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HypothesisMatrixOut"];
+                    "application/json": components["schemas"]["DependencyDeclaration"];
                 };
             };
             /** @description malformed_request */
@@ -15895,87 +19081,13 @@ export interface operations {
             };
         };
     };
-    update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put: {
+    withdraw_dependency_v1_cases__case_id__dependencies_declarations__declaration_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
-                matrix_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HypothesisMatrixUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HypothesisMatrixOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete: {
-        parameters: {
-            query: {
-                base_revision: number;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-                matrix_id: string;
+                declaration_id: string;
             };
             cookie?: never;
         };
@@ -15999,15 +19111,6 @@ export interface operations {
             };
             /** @description not_found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16378,6 +19481,177 @@ export interface operations {
             };
         };
     };
+    list_acquisitions_v1_cases__case_id__acquisitions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcquisitionPlansResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_acquisitions_v1_cases__case_id__acquisitions__matrix_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcquisitionPlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AcquisitionPlanOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_acquisitions_v1_cases__case_id__acquisitions__matrix_id__delete: {
+        parameters: {
+            query: {
+                base_revision: number;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+                matrix_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     add_device_log_v1_cases__case_id__device_logs_post: {
         parameters: {
             query?: never;
@@ -16553,6 +19827,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseClocksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_fragility_runs_v1_cases__case_id__fragility_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FragilityRunsResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_fragility_run_v1_cases__case_id__fragility_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FragilityRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FragilityRunOut"];
                 };
             };
             /** @description malformed_request */
@@ -17015,6 +20382,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseParserCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    measure_plane_route_v1_cases__case_id__measure_plane_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaneMeasureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePlaneMeasureResponse"];
                 };
             };
             /** @description malformed_request */
@@ -17696,6 +21125,68 @@ export interface operations {
             };
         };
     };
+    check_sector_records_v1_cases__case_id__sectors_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSectorsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post: {
         parameters: {
             query?: never;
@@ -17820,6 +21311,69 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoTimingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseVideoTimingResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

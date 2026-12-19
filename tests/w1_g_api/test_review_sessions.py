@@ -427,6 +427,27 @@ def _probes(
                 ("POST", "/redactions/{derivative_id}/export", snap),
                 ("POST", "/exhibit-packages/plan", {"json": {}}),
                 ("POST", "/exhibit-packages", {"json": {}}),
+                # Wave 3 analyses and examiner records, refused by default during a session
+                # (each reads its own storage or analyses the whole case): ER02 objections,
+                # ER03 fragility, ER06 acquisitions, ER09 dependencies, BT02 video timing,
+                # BT04 plane measurement, BT05 sector check, RP11 mixed timeline.
+                ("GET", "/objections", snap),
+                ("POST", "/objections/review", {"json": {}}),
+                ("PUT", "/objections/{objection_id}", {"json": {}}),
+                ("GET", "/fragility", snap),
+                ("POST", "/fragility", {"json": {}}),
+                ("GET", "/acquisitions", snap),
+                ("PUT", "/acquisitions/{matrix_id}", {"json": {}}),
+                ("DELETE", "/acquisitions/{matrix_id}", snap),
+                ("GET", "/dependencies", snap),
+                ("POST", "/dependencies/declarations", {"json": {}}),
+                ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
+                ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                ("POST", "/measure/plane", {"json": {}}),
+                ("POST", "/sectors/check", {"json": {}}),
+                ("GET", "/timeline/mixed", snap),
+                ("GET", "/timeline/mixed/records", snap),
+                ("GET", "/timeline/mixed/locate", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
