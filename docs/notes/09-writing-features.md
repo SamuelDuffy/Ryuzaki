@@ -86,3 +86,44 @@ The comparison explanation (`explain.py`) and the scoring path are untouched.
 - Language declaration versus detection, and non-English function-word lists.
 - Reference cohort design (register, platform, account-grouped) and whether thin rows should be suppressed.
 - Whether pooled versus per-message medians change conclusions.
+
+---
+
+# Handoff 3: reuse sensitivity view (cohorts remain unsupported)
+
+## What was built
+
+- `GET /v1/cases/{id}/writing-features?sensitivity=exclude_verified_reuse` (optional, absent by default).
+  Without it the response is the unchanged `CaseWritingFeaturesResponse`; with it, a subclass adds
+  `sensitivity` (`WritingSensitivity`). A test pins that the baseline bytes are the same before and
+  after a sensitivity request, and that the sensitivity response minus `sensitivity` equals the plain one.
+- Policy `reuse-sensitivity-v1` (`SensitivityPolicy`, versioned apart from the profile and the reuse
+  engine). Unit: the complete message. A message is excluded when the Phase 03 engine (frozen operating
+  point, same snapshot and scope, text read in-request and dropped) finds at least one verified exact,
+  normalized or near-copy span in it, or when it sits in a recurring template group (declared
+  `templates: excluded`, class `template`). Each message is counted once, in the order exact, normalized,
+  near_copy, template.
+- Output: the sensitivity `profile` has the baseline's shape (rows, volume, stability) over the retained
+  messages, and its volume lists the removed ones as `verified_reuse`. `slices` carry baseline eligible,
+  excluded, retained and exclusions by class for the whole scope and per account. The policy records
+  whether the reuse search was bounded (`reuse_partial`), because then some reused messages may remain.
+- Cohorts are unchanged: `reference` stays `no_comparable_reference` and nothing is matched or suppressed
+  differently. The comparison explanation and scoring path are untouched (a test compares a comparison
+  report byte for byte before and after a sensitivity request).
+- UI: a "Sensitivity: exclude verified reuse" toggle (`ws=1` in the URL) in the Writing features panel adds a
+  "Without verified reuse" column (value, numerator / denominator, applies to) and a note with the exclusion
+  counts, the policy version and the descriptive-only wording.
+
+## Fixture
+
+20 messages, two accounts: per account 4 copies of one question plus 6 distinct messages (2 questions).
+Baseline question rate 12/20 = 0.6; without the 8 recurring messages 4/12, a shift of exactly -4/15.
+
+## Known limits
+
+- Whole-message exclusion drops a message for any verified reused span, however short; the share of reused
+  text is not used. A bounded reuse search (posting cap) can leave some reused messages in.
+- Reuse is searched over all messages in scope (before the eligibility filter), so ineligible reused
+  messages do not count as exclusions from the measured set.
+- Stability in the sensitivity profile is recomputed on the retained messages with the same halving rules.
+- A sensitivity request re-runs the reuse search (nothing is cached), which costs the reuse route's time.

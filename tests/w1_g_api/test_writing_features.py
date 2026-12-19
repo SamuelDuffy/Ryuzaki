@@ -17,10 +17,10 @@ from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
 from textstyle_api.settings import Settings
 from textstyle_core.features.registry import FEATURES
-from textstyle_core.schemas.writing_features import WritingFeaturesResult
+from textstyle_core.schemas.writing_features import WritingFeaturesResult, WritingSensitivity
 from textstyle_core.writing_features import ENABLED_NAMES
 
-from .conftest import FakeClock
+from .conftest import FakeClock, comparison_files, make_chat
 from .test_evidence_foundation import HARBOUR, TEXTS, _case
 
 MAPPING = {"speaker": "who", "text": "body", "timestamp": "at", "conversation_id": "thread"}
@@ -242,3 +242,108 @@ def test_harbour_dispatch_halves_order_and_no_text_anywhere(
     assert not any(t in raw for t in TEXTS)
     assert not any(t in caplog.text for t in TEXTS)
     assert "harbour-desk" not in caplog.text
+
+
+# -- reuse sensitivity (handoff 3) ----
+
+RECURRING = "Are you ready for the shipment to arrive at the dock today?"
+
+
+def _unique(i: int, end: str) -> str:
+    words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel"]
+    return " ".join(f"{w}{i}" for w in words) + end
+
+
+def _recurring_case(c: TestClient) -> str:
+    """20 messages, two accounts. Per account: 4 copies of one question, then 6 distinct
+    messages of which 2 are questions. Baseline question rate (8 + 4) / 20 = 0.6; without the
+    8 recurring messages it is 4 / 12."""
+    rows: list[tuple[str, str | None, str]] = []
+    k = 0
+    for who in ("ann", "bob"):
+        for _ in range(4):
+            rows.append((who, _stamp(k), RECURRING))
+            k += 1
+        for j in range(6):
+            rows.append((who, _stamp(k), _unique(k, "?" if j < 2 else ".")))
+            k += 1
+    return _csv_case(c, rows)
+
+
+def test_sensitivity_removes_recurring_messages_with_precomputed_shift(cc: TestClient) -> None:
+    case_id = _recurring_case(cc)
+    body = _profile(cc, case_id, sensitivity="exclude_verified_reuse")
+    sens = WritingSensitivity.model_validate(body["sensitivity"])
+    base = _row(body, "terminal_question")
+    assert (base["numerator"], base["denominator"], base["rate"]) == (12.0, 20.0, 0.6)
+    row = next(r for r in sens.profile.features if r.name == "terminal_question")
+    assert (row.numerator, row.denominator) == (4.0, 12.0)
+    assert row.rate == pytest.approx(4 / 12)
+    assert row.rate - base["rate"] == pytest.approx(-0.2666666667)
+    assert (row.n_eligible, row.n_applicable) == (12, 12)
+
+    whole, ann, bob = sens.slices
+    assert whole.account_ref is None
+    assert (whole.n_baseline_eligible, whole.n_excluded, whole.n_retained) == (20, 8, 12)
+    assert [(e.reuse_class, e.count) for e in whole.exclusions] == [("exact", 8)]
+    assert [(s.n_baseline_eligible, s.n_excluded, s.n_retained) for s in (ann, bob)] == [
+        (10, 4, 6),
+        (10, 4, 6),
+    ]
+    assert sens.profile.volume.n_eligible == 12
+    assert [(e.reason, e.count) for e in sens.profile.volume.exclusions] == [("verified_reuse", 8)]
+    assert sens.policy.version == "reuse-sensitivity-v1"
+    assert sens.policy.unit == "complete_message"
+    assert sens.policy.templates == "excluded"
+    assert sens.scope_of_claim == "descriptive_only"
+    assert sens.profile.reference == "no_comparable_reference"
+    assert RECURRING not in json.dumps(body)
+
+
+def test_sensitivity_cannot_change_the_baseline_bytes(cc: TestClient) -> None:
+    case_id = _recurring_case(cc)
+    url = f"/v1/cases/{case_id}/writing-features"
+    before = cc.get(url).content
+    with_sens = cc.get(url, params={"sensitivity": "exclude_verified_reuse"})
+    after = cc.get(url).content
+    assert before == after
+    assert "sensitivity" not in json.loads(before)
+    combined = with_sens.json()
+    combined.pop("sensitivity")
+    assert combined == json.loads(before)
+    assert cc.get(url, params={"sensitivity": "nonsense"}).status_code == 400
+
+
+def test_sensitivity_leaves_the_comparison_scoring_payload_byte_identical(cc: TestClient) -> None:
+    chat = make_chat({"Alpha Synth": 48, "Beta Synth": 48})
+    r = cc.post(
+        "/v1/comparisons",
+        files=comparison_files(chat, chat),
+        data={"speaker_a": "Alpha Synth", "speaker_b": "Beta Synth"},
+    )
+    assert r.status_code == 201, r.text
+    job_id = r.json()["job_id"]
+    before = cc.get(f"/v1/comparisons/{job_id}/report").content
+    case_id = _recurring_case(cc)
+    assert _profile(cc, case_id, sensitivity="exclude_verified_reuse")["sensitivity"]
+    after = cc.get(f"/v1/comparisons/{job_id}/report").content
+    assert before == after
+    r = cc.post(
+        "/v1/comparisons",
+        files=comparison_files(chat, chat),
+        data={"speaker_a": "Alpha Synth", "speaker_b": "Beta Synth"},
+    )
+    assert (
+        cc.get(f"/v1/comparisons/{r.json()['job_id']}/report").json()["report"]
+        == json.loads(before)["report"]
+    )
+
+
+def test_sensitivity_with_no_reuse_equals_the_baseline(cc: TestClient) -> None:
+    case_id = _csv_case(
+        cc, [("ann", _stamp(i), _unique(i, "?" if i % 2 else ".")) for i in range(6)]
+    )
+    body = _profile(cc, case_id, sensitivity="exclude_verified_reuse")
+    assert body["sensitivity"]["profile"]["features"] == body["result"]["payload"]["features"]
+    whole = body["sensitivity"]["slices"][0]
+    assert (whole["n_excluded"], whole["exclusions"]) == (0, [])
