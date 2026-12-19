@@ -1392,6 +1392,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare two independent parsers on one SMS-backup XML exhibit (experimental) */
+        post: operations["parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -3114,6 +3131,14 @@ export interface components {
             snapshot: components["schemas"]["CaseSnapshot"];
             /** Exhibits */
             exhibits: components["schemas"]["ManifestExhibit"][];
+        };
+        /**
+         * CaseParserCompareResponse
+         * @description The comparison of one exhibit, bound to the case snapshot it was read in.
+         */
+        CaseParserCompareResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["ParserCompareResult"];
         };
         /** CaseResponse */
         CaseResponse: {
@@ -5679,6 +5704,24 @@ export interface components {
             conversation_id?: string | null;
         };
         /**
+         * FieldView
+         * @description One parser's reading of one field of one row. Free text and identifiers are shown as a
+         *     digest and a length only; numbers (time in epoch ms, direction code, read flag) as written.
+         */
+        FieldView: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "absent" | "unreadable" | "unplaced";
+            /** Shown */
+            shown?: string | null;
+            /** Digest */
+            digest?: string | null;
+            /** Length */
+            length?: number | null;
+        };
+        /**
          * FileFacts
          * @description What the workspace already shows about a file. Counts only: no names, no text.
          */
@@ -5733,6 +5776,28 @@ export interface components {
              * @default No values from the file: every sample value is replaced by its kind and size. Field names are shown only when they look like column names.
              */
             redaction: string;
+        };
+        /** Finding */
+        Finding: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "only_in_one_parser" | "field_disagreement" | "conversion" | "unreadable_row" | "field_unreadable" | "unplaced_time" | "unparsed_remainder" | "unknown_field" | "unknown_element" | "unread_attachment" | "duplicate_id" | "source_normalization" | "count_mismatch" | "unterminated_document";
+            link?: components["schemas"]["SourceLink"] | null;
+            /** Parser */
+            parser?: ("stream" | "dom") | "both" | null;
+            /** Field */
+            field?: string | null;
+            /** Code */
+            code?: string | null;
+            stream?: components["schemas"]["FieldView"] | null;
+            dom?: components["schemas"]["FieldView"] | null;
+            /**
+             * Ordinals
+             * @default []
+             */
+            ordinals: number[];
         };
         /** FocusCounts */
         FocusCounts: {
@@ -6433,6 +6498,18 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** KindCount */
+        KindCount: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "only_in_one_parser" | "field_disagreement" | "conversion" | "unreadable_row" | "field_unreadable" | "unplaced_time" | "unparsed_remainder" | "unknown_field" | "unknown_element" | "unread_attachment" | "duplicate_id" | "source_normalization" | "count_mismatch" | "unterminated_document";
+            /** Parser */
+            parser?: ("stream" | "dom") | "both" | null;
+            /** Count */
+            count: number;
+        };
         /** LatencySkip */
         LatencySkip: {
             /**
@@ -7063,6 +7140,138 @@ export interface components {
             /** Warnings */
             warnings: string[];
             mapping?: components["schemas"]["FieldMapping"] | null;
+        };
+        /** ParserComparePayload */
+        ParserComparePayload: {
+            /**
+             * Version
+             * @default parser-compare-v1
+             * @constant
+             */
+            version: "parser-compare-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Format
+             * @default sms_backup_xml
+             * @constant
+             */
+            format: "sms_backup_xml";
+            /**
+             * Notice
+             * @default Experimental. Agreement between the two parsers does not show the export is complete or faithful: both read the same bytes with the same XML library, so a loss they share is invisible to a comparison between them. Only the listed findings are known.
+             */
+            notice: string;
+            /**
+             * Shared Library
+             * @default libexpat (through the Python standard library, in both parsers)
+             */
+            shared_library: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Declared Count */
+            declared_count?: number | null;
+            /** Parsers */
+            parsers: [
+                components["schemas"]["ParserSummary"],
+                components["schemas"]["ParserSummary"]
+            ];
+            /** Counts */
+            counts: components["schemas"]["KindCount"][];
+            /** N Findings */
+            n_findings: number;
+            /** Findings Truncated */
+            findings_truncated: boolean;
+            /** Findings */
+            findings: components["schemas"]["Finding"][];
+        };
+        /** ParserCompareRequest */
+        ParserCompareRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * ParserCompareResult
+         * @description `AnalysisResult` with the parser-comparison payload typed (same JSON and `result_id`).
+         */
+        ParserCompareResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ParserComparePayload"];
+        };
+        /** ParserSummary */
+        ParserSummary: {
+            /**
+             * Parser
+             * @enum {string}
+             */
+            parser: "stream" | "dom";
+            /** Approach */
+            approach: string;
+            /** Records Read */
+            records_read: number;
+            /** Unreadable Rows */
+            unreadable_rows: number;
+            /** Not Read But Other Did */
+            not_read_but_other_did: number;
+            /** Rows With Conversions */
+            rows_with_conversions: number;
+            /** Unplaced Times */
+            unplaced_times: number;
+            /** Unknown Field Rows */
+            unknown_field_rows: number;
+            /** Unread Attachment Rows */
+            unread_attachment_rows: number;
+            /** Stopped Early */
+            stopped_early: boolean;
         };
         /** Passage */
         Passage: {
@@ -8982,6 +9191,20 @@ export interface components {
             conversation_kinds: ("direct" | "group")[];
             /** Support */
             support: components["schemas"]["EdgeSupport"][];
+        };
+        /**
+         * SourceLink
+         * @description Where the row sits in the original: its ordinal among the root's children (both parsers
+         *     use this coordinate), and the byte offset and line of its start tag when the streaming
+         *     parser, which can know them, did.
+         */
+        SourceLink: {
+            /** Ordinal */
+            ordinal?: number | null;
+            /** Byte Offset */
+            byte_offset?: number | null;
+            /** Line */
+            line?: number | null;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -15873,6 +16096,69 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParserCompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseParserCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
