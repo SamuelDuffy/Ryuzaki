@@ -688,6 +688,8 @@ CaseEventName = Literal[
     "review_note_deleted",
     "hypotheses_saved",
     "hypotheses_deleted",
+    "acquisitions_saved",
+    "acquisitions_deleted",
 ]
 
 
@@ -819,6 +821,11 @@ class CaseEvent(_Out):
     n_sources: int | None = None
     """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
+    plan_revision: int | None = None
+    n_candidates: int | None = None
+    n_authorized: int | None = None
+    """acquisitions_saved / acquisitions_deleted (ER06): the matrix, the plan's revision and its
+    hypothesis, candidate and authorized-candidate counts (its SHA-256 stays in the trail)."""
 
 
 class CaseHistoryResponse(_Out):

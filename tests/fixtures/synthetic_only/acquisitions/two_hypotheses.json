@@ -1,0 +1,66 @@
+{
+  "synthetic_only": true,
+  "about": "ER06 acceptance fixture 1: declared acquisition inputs for the ER04 two-hypothesis matrix (hypotheses_timestamp/matrix.json: H1 clock offset, H2 event delay). A1 (the pending synchronization check T1) is expected to give different results under H1 and H2; A2 costs the same and is expected to give the same result under both; A3 is not authorized. Every probability and cost is invented for the test.",
+  "distinguishing": "A1",
+  "same_under_both": "A2",
+  "not_authorized": "A3",
+  "inputs": {
+    "cost_unit": "examiner hours",
+    "priors": [
+      {"hypothesis_id": "H1", "probability": 0.5},
+      {"hypothesis_id": "H2", "probability": 0.5}
+    ],
+    "candidates": [
+      {
+        "candidate_id": "A1",
+        "statement": "Timed reference scan at gate C in view of the camera (synchronization check T1).",
+        "authorized": true,
+        "cost": 2,
+        "test_id": "T1",
+        "outcomes": [
+          {"outcome_id": "R1", "label": "Controller clock about 98 s off", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.9},
+            {"hypothesis_id": "H2", "probability": 0.1}
+          ]},
+          {"outcome_id": "R2", "label": "Controller clock agrees with the reference", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.1},
+            {"hypothesis_id": "H2", "probability": 0.9}
+          ]}
+        ]
+      },
+      {
+        "candidate_id": "A2",
+        "statement": "Second copy of the door controller export.",
+        "authorized": true,
+        "cost": 2,
+        "outcomes": [
+          {"outcome_id": "R1", "label": "Same times as E8", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.95},
+            {"hypothesis_id": "H2", "probability": 0.95}
+          ]},
+          {"outcome_id": "R2", "label": "Times differ from E8", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.05},
+            {"hypothesis_id": "H2", "probability": 0.05}
+          ]}
+        ]
+      },
+      {
+        "candidate_id": "A3",
+        "statement": "Forensic image of the door controller hardware.",
+        "authorized": false,
+        "cost": 1,
+        "outcomes": [
+          {"outcome_id": "R1", "label": "Clock drift recorded", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.99},
+            {"hypothesis_id": "H2", "probability": 0.01}
+          ]},
+          {"outcome_id": "R2", "label": "No drift recorded", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0.01},
+            {"hypothesis_id": "H2", "probability": 0.99}
+          ]}
+        ]
+      }
+    ],
+    "sweep": {"prior_delta": 0.1, "likelihood_delta": 0.1}
+  }
+}
