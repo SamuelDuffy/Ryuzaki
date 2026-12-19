@@ -1,0 +1,62 @@
+{
+  "synthetic_only": true,
+  "about": "ER06 acceptance fixture 2: three hypotheses and two equal-cost candidates. A1 tells H1 apart from H2 and H3; A2 tells H2 apart from H1 and H3. Which one gains more depends only on the declared priors: A1 ranks first when H1 is favoured, A2 when H2 is, and the near-tie priors are flagged unstable by the sweep. Every probability and cost is invented for the test.",
+  "matrix": {
+    "question": "Which device sent the 21:40 dispatch message?",
+    "hypotheses": [
+      {"hypothesis_id": "H1", "statement": "The dispatch desk terminal."},
+      {"hypothesis_id": "H2", "statement": "The supervisor's phone."},
+      {"hypothesis_id": "H3", "statement": "The shared tablet."}
+    ]
+  },
+  "priors_favour_h1": [0.8, 0.1, 0.1],
+  "priors_favour_h2": [0.1, 0.8, 0.1],
+  "priors_near_tie": [0.5, 0.45, 0.05],
+  "inputs": {
+    "cost_unit": "examiner hours",
+    "priors": [
+      {"hypothesis_id": "H1", "probability": 0.8},
+      {"hypothesis_id": "H2", "probability": 0.1},
+      {"hypothesis_id": "H3", "probability": 0.1}
+    ],
+    "candidates": [
+      {
+        "candidate_id": "A1",
+        "statement": "Terminal session log for 21:30-21:50.",
+        "authorized": true,
+        "cost": 1,
+        "outcomes": [
+          {"outcome_id": "R1", "label": "Send recorded on the terminal", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 1},
+            {"hypothesis_id": "H2", "probability": 0},
+            {"hypothesis_id": "H3", "probability": 0}
+          ]},
+          {"outcome_id": "R2", "label": "No send recorded", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0},
+            {"hypothesis_id": "H2", "probability": 1},
+            {"hypothesis_id": "H3", "probability": 1}
+          ]}
+        ]
+      },
+      {
+        "candidate_id": "A2",
+        "statement": "Carrier record for the supervisor's phone.",
+        "authorized": true,
+        "cost": 1,
+        "outcomes": [
+          {"outcome_id": "R1", "label": "Message sent from the phone", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 0},
+            {"hypothesis_id": "H2", "probability": 1},
+            {"hypothesis_id": "H3", "probability": 0}
+          ]},
+          {"outcome_id": "R2", "label": "Nothing sent from the phone", "likelihoods": [
+            {"hypothesis_id": "H1", "probability": 1},
+            {"hypothesis_id": "H2", "probability": 0},
+            {"hypothesis_id": "H3", "probability": 1}
+          ]}
+        ]
+      }
+    ],
+    "sweep": {"prior_delta": 0.05, "likelihood_delta": 0.05}
+  }
+}

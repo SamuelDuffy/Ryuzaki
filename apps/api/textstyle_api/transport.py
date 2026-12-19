@@ -698,6 +698,8 @@ CaseEventName = Literal[
     # ER09: examiner-declared derived-from links.
     "dependency_declared",
     "dependency_withdrawn",
+    "acquisitions_saved",
+    "acquisitions_deleted",
 ]
 
 
@@ -838,6 +840,11 @@ class CaseEvent(_Out):
     holds, which examiner text the examiner opted in to (note_text, tag_labels, query_text),
     and whether an included original holds message text. `export_sha256` is the manifest's
     SHA-256 and `n_items` its item count."""
+    plan_revision: int | None = None
+    n_candidates: int | None = None
+    n_authorized: int | None = None
+    """acquisitions_saved / acquisitions_deleted (ER06): the matrix, the plan's revision and its
+    hypothesis, candidate and authorized-candidate counts (its SHA-256 stays in the trail)."""
 
 
 class CaseHistoryResponse(_Out):

@@ -187,6 +187,10 @@ export function describeEvent(e: CaseEvent): string {
       return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"}, ${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
     case "hypotheses_deleted":
       return "You deleted a set of hypotheses";
+    case "acquisitions_saved":
+      return `You declared acquisition inputs (save ${e.plan_revision ?? 1}: ${plural(e.n_candidates ?? 0, "candidate")}, ${(e.n_authorized ?? 0).toLocaleString("en-GB")} authorized)`;
+    case "acquisitions_deleted":
+      return "You deleted a set of acquisition inputs";
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);

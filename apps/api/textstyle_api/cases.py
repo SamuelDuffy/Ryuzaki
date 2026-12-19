@@ -129,6 +129,9 @@ _CASE_EVENTS = frozenset(
         # ER09: examiner-declared derived-from links.
         "dependency_declared",
         "dependency_withdrawn",
+        # ER06: the examiner's declared acquisition inputs (ids, counts and a hash only).
+        "acquisitions_saved",
+        "acquisitions_deleted",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

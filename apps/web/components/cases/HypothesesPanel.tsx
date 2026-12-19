@@ -8,6 +8,7 @@
 // edited, so a save from another tab is refused instead of overwritten. Sources are added from
 // the Evidence tab ("Link to hypothesis"); here they can be read and removed.
 import { useCallback, useEffect, useState } from "react";
+import { HYPOTHESES_CHANGED } from "@/lib/api/acquisitions";
 import { errorText } from "@/lib/api/client";
 import type { ArtifactRef } from "@/lib/api/artifacts";
 import { locatorKey } from "@/lib/api/artifacts";
@@ -634,6 +635,10 @@ export function HypothesesPanel({ caseId }: { caseId: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+  // ER06: the Acquisitions panel reads the current questions after each change here.
+  useEffect(() => {
+    if (list) window.dispatchEvent(new Event(HYPOTHESES_CHANGED));
+  }, [list]);
 
   const create = async () => {
     if (!question?.trim()) return;

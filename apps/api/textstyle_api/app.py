@@ -64,6 +64,7 @@ from .case_export import export_case as _export_case  # noqa: F401
 from .communications import case_communications as _comms  # noqa: F401  (on cases_router)
 
 # isort: split
+from .acquisitions import list_acquisitions as _acquisitions  # noqa: F401  (on cases_router)
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
