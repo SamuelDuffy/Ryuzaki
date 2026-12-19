@@ -1,0 +1,56 @@
+{
+ "corpus_id": "synthetic-method-failures",
+ "corpus_kind": "method_failures",
+ "records_file": "records.json",
+ "records_sha256": "22d83a0983ae7e14b3602ce46511cdf12dc9abf7f7dedac324001e85fad23e4e",
+ "sources": [
+  {
+   "citation": "Synthetic Authors (syn-src-a). Alpha study. Not a real publication.",
+   "rights": {
+    "basis": "Synthetic fixture: no real source.",
+    "status": "verified",
+    "stored_form": "excerpt",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   },
+   "source_id": "syn-src-a",
+   "title": "Alpha study"
+  },
+  {
+   "citation": "Synthetic Authors (syn-src-b). Beta replication. Not a real publication.",
+   "rights": {
+    "basis": "Synthetic fixture: no real source.",
+    "status": "verified",
+    "stored_form": "excerpt",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   },
+   "source_id": "syn-src-b",
+   "title": "Beta replication"
+  },
+  {
+   "citation": "Synthetic Authors (syn-src-c). Gamma reanalysis. Not a real publication.",
+   "rights": {
+    "basis": "Synthetic fixture: no real source.",
+    "status": "verified",
+    "stored_form": "excerpt",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   },
+   "source_id": "syn-src-c",
+   "title": "Gamma reanalysis"
+  },
+  {
+   "citation": "Synthetic Authors (syn-src-d). Delta report. Not a real publication.",
+   "rights": {
+    "basis": "Synthetic fixture: no real source.",
+    "status": "unverified",
+    "stored_form": "excerpt"
+   },
+   "source_id": "syn-src-d",
+   "title": "Delta report"
+  }
+ ],
+ "synthetic": true,
+ "version": "0.1.0"
+}

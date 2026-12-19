@@ -20,6 +20,7 @@ from textstyle_core.schemas.clocks import NativeTimeStatus
 from textstyle_core.schemas.evidence import AccountRef, Timestamp, digest_id
 
 from .transport import EvidenceMessageView, _In, _Out
+from .transport_search import ArtifactSearchInfo
 
 
 class ArtifactResolveRequest(_In):
@@ -172,8 +173,8 @@ class ArtifactsPage(_Out):
     message_coverage: AnalysisResult
     """`import_coverage` of the base scope's messages: the same result as `/evidence/events`
     gives for that scope (exportable by its id)."""
-    search: dict[str, Any] | None = None
-    """Reserved for RP04 (search facets)."""
+    search: ArtifactSearchInfo | None = None
+    """With `search_id=`: the run's counts and what matched in each row of this page (RP04)."""
     review: dict[str, Any] | None = None
     """Reserved for RP05 (review facets)."""
 

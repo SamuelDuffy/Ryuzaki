@@ -12,8 +12,8 @@
 
 Relations and their basis:
 - duplicates: equal intake SHA-256 (`identical_sha256`, observed fact);
-- derivatives: the RP04 derivative store when this build has it (`derivative_store`, observed
-  fact; revoked derivatives are left out), else `derivative_store: not_installed`;
+- derivatives: the RP04 derivative store (`derivative_store`, observed fact; revoked
+  derivatives and those of an older exhibit revision are left out);
 - copied content: verified Phase 03 reuse pairs across exhibits, templates excluded
   (`text_reuse` at its revision, algorithmic candidate); it never merges sources;
 - comparison inputs: the exhibits recorded with each comparison run from the case
@@ -27,7 +27,6 @@ name or account name is returned, logged or audited.
 
 from __future__ import annotations
 
-import importlib
 import json
 from collections import defaultdict
 from collections.abc import Sequence
@@ -85,6 +84,7 @@ from .cases import (
     artifact_entries,
     cases_router,
 )
+from .derivatives import records as derivative_records
 from .errors import ApiError, error_responses
 from .evidence_events import case_snapshot, load_scope, resolve_scope
 from .reuse import REUSE_PARAMS, _scoped_messages, reuse_config
@@ -123,13 +123,8 @@ class StoredDerivative:
     status: str
 
 
-def stored_derivatives(store: CaseStore, case_id: str) -> list[StoredDerivative] | None:
-    """The case's stored derivatives, or None when this build has no derivative store (RP04's
-    `derivatives` module, read through its `records` function only)."""
-    try:
-        mod = importlib.import_module(f"{__package__}.derivatives")
-    except ImportError:
-        return None
+def stored_derivatives(store: CaseStore, case_id: str) -> list[StoredDerivative]:
+    """The case's stored derivatives (RP04's store, read through its `records` only)."""
     return [
         StoredDerivative(
             r.derivative_id,
@@ -140,7 +135,7 @@ def stored_derivatives(store: CaseStore, case_id: str) -> list[StoredDerivative]
             r.parse_revision,
             r.status,
         )
-        for r in mod.records(store, case_id)
+        for r in derivative_records(store, case_id)
     ]
 
 
@@ -453,7 +448,7 @@ def build_dependencies(
     g.add_exhibits(snapshot)
     g.add_duplicates(snapshot)
     stored = stored_derivatives(store, case_id)
-    g.add_derivatives(stored or [])
+    g.add_derivatives(stored)
     declarations = [_declaration(e, g.current) for e in read_declarations(store, case_id)]
     shown = [x for x in declarations if x.state != "withdrawn"]
     active = [x for x in shown if x.state == "active"]
@@ -485,7 +480,6 @@ def build_dependencies(
         ),
         analyses=tuple(analyses),
         declarations=tuple(shown),
-        derivative_store="not_installed" if stored is None else "available",
         reuse_status=reuse.status,
         limits=LIMITS,
     )

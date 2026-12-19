@@ -1,0 +1,184 @@
+[
+ {
+  "claim": "Separates same-author from different-author pairs of short posts.",
+  "conditions": [
+   {
+    "factor": "message_length",
+    "value": "short"
+   },
+   {
+    "factor": "topic_control",
+    "value": "same_topic"
+   }
+  ],
+  "dataset": {
+   "n_authors": 40,
+   "name": "Synthetic Corpus Alpha",
+   "provenance": "Generated persona posts, fully synthetic."
+  },
+  "independence": {
+   "basis": "Reports its own experiment.",
+   "label": "original_study"
+  },
+  "kind": "failure",
+  "method": "Synthetic character n-gram verifier",
+  "outcome": "Separation collapsed when both texts were short and on the same topic.",
+  "passages": [
+   {
+    "locator": "Section 4.2",
+    "passage_id": "p1",
+    "text": "SYNTHETIC: with posts under fifty words and a shared topic, the verifier did not separate the pairs."
+   }
+  ],
+  "record_id": "syn-f-001",
+  "source_id": "syn-src-a"
+ },
+ {
+  "claim": "Separates same-author from different-author pairs of short posts.",
+  "conditions": [
+   {
+    "factor": "message_length",
+    "value": "short"
+   },
+   {
+    "factor": "topic_control",
+    "value": "same_topic"
+   }
+  ],
+  "dataset": {
+   "n_authors": 55,
+   "name": "Synthetic Corpus Beta",
+   "provenance": "Separately collected synthetic persona posts."
+  },
+  "independence": {
+   "basis": "Different data, different team, per the paper's acknowledgements.",
+   "label": "independent_replication",
+   "original_study_id": "syn-f-001",
+   "shares_data": false,
+   "shares_investigators": false
+  },
+  "kind": "failure",
+  "method": "Synthetic character n-gram verifier",
+  "outcome": "Independent team found the same collapse on short same-topic pairs.",
+  "passages": [
+   {
+    "locator": "Section 5",
+    "passage_id": "p1",
+    "text": "SYNTHETIC: we collected new posts and replicated the failure on short, same-topic pairs."
+   }
+  ],
+  "record_id": "syn-f-002",
+  "source_id": "syn-src-b"
+ },
+ {
+  "claim": "Separates same-author from different-author pairs of short posts.",
+  "conditions": [
+   {
+    "factor": "message_length",
+    "value": "short"
+   },
+   {
+    "factor": "topic_control",
+    "value": "same_topic"
+   }
+  ],
+  "dataset": {
+   "n_authors": 40,
+   "name": "Synthetic Corpus Alpha",
+   "provenance": "The original study's posts, re-analysed."
+  },
+  "independence": {
+   "basis": "Uses the data released with the original study.",
+   "label": "reused_data",
+   "original_study_id": "syn-f-001",
+   "shares_data": true,
+   "shares_investigators": false
+  },
+  "kind": "failure",
+  "method": "Synthetic character n-gram verifier",
+  "outcome": "Re-analysis of the original data reproduced the collapse.",
+  "passages": [
+   {
+    "locator": "Section 3",
+    "passage_id": "p1",
+    "text": "SYNTHETIC: we re-ran the analysis on the released Alpha posts and obtained the same result."
+   }
+  ],
+  "record_id": "syn-f-003",
+  "source_id": "syn-src-c"
+ },
+ {
+  "claim": "Separates same-author from different-author pairs of long posts.",
+  "conditions": [
+   {
+    "factor": "message_length",
+    "value": "long"
+   },
+   {
+    "factor": "topic_control",
+    "value": "cross_topic"
+   }
+  ],
+  "dataset": {
+   "n_authors": 30,
+   "name": "Synthetic Corpus Gamma",
+   "provenance": "Generated long-form synthetic posts."
+  },
+  "independence": {
+   "basis": "Independent group, own data.",
+   "label": "independent_replication",
+   "original_study_id": "syn-f-001",
+   "shares_data": false,
+   "shares_investigators": false
+  },
+  "kind": "null_result",
+  "method": "Synthetic character n-gram verifier",
+  "outcome": "No separation on long posts when topics differed.",
+  "passages": [
+   {
+    "locator": "Section 6",
+    "passage_id": "p2",
+    "text": "SYNTHETIC: on long posts across topics no separation was observed."
+   }
+  ],
+  "record_id": "syn-f-004",
+  "source_id": "syn-src-b"
+ },
+ {
+  "claim": "Attributes posts to authors.",
+  "conditions": [
+   {
+    "factor": "message_length",
+    "value": "short"
+   },
+   {
+    "factor": "topic_control",
+    "value": "same_topic"
+   }
+  ],
+  "dataset": {
+   "n_authors": null,
+   "name": "Synthetic Corpus Delta",
+   "provenance": "Generated posts."
+  },
+  "independence": {
+   "basis": "Paper does not state data origin.",
+   "label": "unknown",
+   "original_study_id": null,
+   "shares_data": null,
+   "shares_investigators": null
+  },
+  "kind": "failure",
+  "method": "Synthetic stylometric classifier",
+  "outcome": "Failed on short same-topic pairs; rights for this source are unverified.",
+  "passages": [
+   {
+    "locator": "Section 2",
+    "passage_id": "p1",
+    "text": "SYNTHETIC: unverified-rights passage that must never be served."
+   }
+  ],
+  "record_id": "syn-f-005",
+  "source_id": "syn-src-d"
+ }
+]

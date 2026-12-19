@@ -64,7 +64,7 @@ function Notes({ p }: { p: DependencyPayload }) {
           <li>Identical bytes are one source. A derivative counts as the exhibit it was made from.</li>
           <li>Copied passages are listed, but never merge sources: a quote does not make two exports one.</li>
           <li>Only recorded relations count. An unrecorded copy or a common origin outside the case is not detected.</li>
-          {p.derivative_store === "not_installed" && <li>This build keeps no derivative store, so stored previews and OCR are not read.</li>}
+          <li>Stored derivatives (approved or pending OCR) count as their image; revoked ones are left out.</li>
         </ul>
       </details>
     </>

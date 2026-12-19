@@ -53,8 +53,8 @@ def cc(make_client: Callable[..., TestClient], tmp_path: Path, clock: FakeClock)
 
 @pytest.fixture
 def no_store(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Pin the derivative store to absent, whichever build this is."""
-    monkeypatch.setattr(dependencies, "stored_derivatives", lambda _s, _c: None)
+    """Pin the derivative store to empty."""
+    monkeypatch.setattr(dependencies, "stored_derivatives", lambda _s, _c: [])
 
 
 @pytest.fixture
@@ -126,7 +126,7 @@ def test_seeded_case_has_one_source_per_exhibit_and_reuse_edges(
     assert res["snapshot_id"] == g["snapshot"]["snapshot_id"]
     assert res["status"] == "ready", res["reasons"]
     p = res["payload"]
-    assert p["derivative_store"] == "not_installed" and p["reuse_status"] == "searched"
+    assert p["reuse_status"] == "searched"
     ids = [f"E{i}" for i in range(1, 11)]
     assert [n["node_id"] for n in p["nodes"]] == ids
     assert all(n["sources"] == [n["node_id"]] for n in p["nodes"])
@@ -278,7 +278,6 @@ def test_stored_derivatives_resolve_to_their_exhibit(
     monkeypatch.setattr(dependencies, "stored_derivatives", fake)
     g = _graph(cc, case_id)
     p = g["result"]["payload"]
-    assert p["derivative_store"] == "available"
     derived = [n for n in p["nodes"] if n["kind"] == "derivative"]
     assert [n["node_id"] for n in derived] == [f"E7:d:{1:032x}", f"E7:d:{2:032x}"]
     assert {s for n in derived for s in n["sources"]} == {"E7"}  # one upstream source

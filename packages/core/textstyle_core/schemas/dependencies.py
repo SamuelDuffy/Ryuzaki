@@ -253,8 +253,6 @@ class DependencyPayload(_Frozen):
     analyses: tuple[AnalysisInputs, ...] = ()
     declarations: tuple[DependencyDeclaration, ...] = ()
     """Active and stale declarations (withdrawn ones stay in the audit trail)."""
-    derivative_store: Literal["available", "not_installed"]
-    """`not_installed`: this build keeps no derivative store, so no stored derivative is read."""
     reuse_status: Literal["searched", "partial", "no_message_exhibits", "unavailable"]
     limits: str
 
