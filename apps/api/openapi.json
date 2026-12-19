@@ -3563,6 +3563,479 @@
         }
       }
     },
+    "/v1/cases/{case_id}/writing-features": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Descriptive writing-feature profile of a scope (numbers only, no message text)",
+        "operationId": "case_writing_features_v1_cases__case_id__writing_features_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "eligibility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "scoring_eligible",
+                "all_messages"
+              ],
+              "type": "string",
+              "description": "Which messages are measured: those the style pipeline would score, or every parsed message.",
+              "default": "scoring_eligible",
+              "title": "Eligibility"
+            },
+            "description": "Which messages are measured: those the style pipeline would score, or every parsed message."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Let messages with an assumed time (zoneless, read as UTC) form halves.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Let messages with an assumed time (zoneless, read as UTC) form halves."
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z]{2,3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared language (ISO 639 code). Language-bound features need it; nothing is detected.",
+              "title": "Language"
+            },
+            "description": "Declared language (ISO 639 code). Language-bound features need it; nothing is detected."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseWritingFeaturesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/writing-features/records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The messages behind a writing-feature row, as metadata pages (never message text)",
+        "operationId": "case_writing_feature_records_v1_cases__case_id__writing_features_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the profile being drilled into (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the profile being drilled into (409 if it changed)."
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "A feature row's name.",
+              "title": "Feature"
+            },
+            "description": "A feature row's name."
+          },
+          {
+            "name": "applicability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "applicable",
+                "not_applicable",
+                "all"
+              ],
+              "type": "string",
+              "default": "applicable",
+              "title": "Applicability"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "eligibility",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "scoring_eligible",
+                "all_messages"
+              ],
+              "type": "string",
+              "description": "Which messages are measured: those the style pipeline would score, or every parsed message.",
+              "default": "scoring_eligible",
+              "title": "Eligibility"
+            },
+            "description": "Which messages are measured: those the style pipeline would score, or every parsed message."
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z]{2,3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared language (ISO 639 code). Language-bound features need it; nothing is detected.",
+              "title": "Language"
+            },
+            "description": "Declared language (ISO 639 code). Language-bound features need it; nothing is detected."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WritingFeatureRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -7204,6 +7677,32 @@
         "title": "CaseValidation",
         "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
       },
+      "CaseWritingFeaturesResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/WritingFeaturesResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseWritingFeaturesResponse",
+        "description": "Descriptive writing-feature profile for one scope of the case's current snapshot\n(Phase 09). `result` is a `writing_features` AnalysisResult; it states that it is\ndescriptive only and has no reference cohort. No message text is returned."
+      },
       "ComparisonReport": {
         "properties": {
           "schema_version": {
@@ -9823,6 +10322,178 @@
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
       },
+      "ExclusionCount": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "ExclusionCount"
+      },
+      "FeatureRow": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "group": {
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Group"
+          },
+          "definition": {
+            "type": "string",
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Definition"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Version"
+          },
+          "units": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Units"
+          },
+          "denominator_unit": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Denominator Unit"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "statistic": {
+            "type": "string",
+            "const": "pooled_ratio",
+            "title": "Statistic",
+            "default": "pooled_ratio"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_applicable_messages",
+                  "language_not_declared",
+                  "language_not_supported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "n_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Eligible"
+          },
+          "n_applicable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Applicable"
+          },
+          "n_not_applicable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Not Applicable"
+          },
+          "thin": {
+            "type": "boolean",
+            "title": "Thin"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "group",
+          "definition",
+          "version",
+          "units",
+          "denominator_unit",
+          "status",
+          "n_eligible",
+          "n_applicable",
+          "n_not_applicable",
+          "thin"
+        ],
+        "title": "FeatureRow",
+        "description": "One registry feature over the eligible messages."
+      },
       "FieldInfo": {
         "properties": {
           "path": {
@@ -10335,6 +11006,162 @@
           "sentences"
         ],
         "title": "GrammarViewResponse"
+      },
+      "HalfDifferenceUncertainty": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "estimated",
+              "cannot_estimate"
+            ],
+            "title": "State"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_few_blocks",
+                  "feature_unavailable",
+                  "undefined_in_resamples"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "lower": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lower"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upper"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "HalfDifferenceUncertainty",
+        "description": "Block-bootstrap interval of the (second minus first) difference, or why none exists."
+      },
+      "HalfSide": {
+        "properties": {
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "n_applicable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Applicable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_applicable"
+        ],
+        "title": "HalfSide",
+        "description": "One chronological half for one feature."
+      },
+      "HalfSpan": {
+        "properties": {
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "start_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_messages"
+        ],
+        "title": "HalfSpan"
       },
       "HealthResponse": {
         "properties": {
@@ -14244,6 +15071,165 @@
         "title": "SpecSource",
         "description": "One account of one case file, pinned to the file's exact bytes."
       },
+      "StabilityMethod": {
+        "properties": {
+          "split": {
+            "type": "string",
+            "const": "equal_halves_by_time_rank",
+            "title": "Split",
+            "default": "equal_halves_by_time_rank"
+          },
+          "min_messages_per_half": {
+            "type": "integer",
+            "title": "Min Messages Per Half"
+          },
+          "blocks_per_half": {
+            "type": "integer",
+            "title": "Blocks Per Half"
+          },
+          "min_messages_per_block": {
+            "type": "integer",
+            "title": "Min Messages Per Block"
+          },
+          "interval": {
+            "type": "string",
+            "const": "block_bootstrap_percentile",
+            "title": "Interval",
+            "default": "block_bootstrap_percentile"
+          },
+          "level": {
+            "type": "number",
+            "title": "Level"
+          },
+          "replicates": {
+            "type": "integer",
+            "title": "Replicates"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "min_messages_per_half",
+          "blocks_per_half",
+          "min_messages_per_block",
+          "level",
+          "replicates",
+          "seed"
+        ],
+        "title": "StabilityMethod",
+        "description": "The predeclared rules, echoed so the result is reproducible."
+      },
+      "StabilityRow": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "first": {
+            "$ref": "#/components/schemas/HalfSide"
+          },
+          "second": {
+            "$ref": "#/components/schemas/HalfSide"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/HalfDifferenceUncertainty"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "first",
+          "second",
+          "uncertainty"
+        ],
+        "title": "StabilityRow"
+      },
+      "StabilitySection": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "insufficient_dated_messages"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "method": {
+            "$ref": "#/components/schemas/StabilityMethod"
+          },
+          "n_dated_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Dated Used"
+          },
+          "n_undated_or_unusable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Undated Or Unusable"
+          },
+          "n_dropped_middle": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Dropped Middle"
+          },
+          "first_half": {
+            "$ref": "#/components/schemas/HalfSpan"
+          },
+          "second_half": {
+            "$ref": "#/components/schemas/HalfSpan"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StabilityRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "method",
+          "n_dated_used",
+          "n_undated_or_unusable",
+          "n_dropped_middle",
+          "first_half",
+          "second_half"
+        ],
+        "title": "StabilitySection"
+      },
       "StyleFeature": {
         "properties": {
           "name": {
@@ -15370,6 +16356,396 @@
         ],
         "title": "ValueShape",
         "description": "One value replaced by its shape. Never the value itself."
+      },
+      "WritingFeatureRecord": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "numerator": {
+            "type": "number",
+            "title": "Numerator"
+          },
+          "denominator": {
+            "type": "number",
+            "title": "Denominator"
+          },
+          "applicable": {
+            "type": "boolean",
+            "title": "Applicable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "account_ref",
+          "timestamp",
+          "numerator",
+          "denominator",
+          "applicable"
+        ],
+        "title": "WritingFeatureRecord",
+        "description": "One message's measurement for one feature: metadata and numbers, never text."
+      },
+      "WritingFeatureRecordsPage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "scoring_eligible",
+              "all_messages"
+            ],
+            "title": "Eligibility"
+          },
+          "applicability": {
+            "type": "string",
+            "enum": [
+              "applicable",
+              "not_applicable",
+              "all"
+            ],
+            "title": "Applicability"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/WritingFeatureRecord"
+            },
+            "type": "array",
+            "title": "Records"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "scope",
+          "feature",
+          "eligibility",
+          "applicability",
+          "sources",
+          "records",
+          "n_records"
+        ],
+        "title": "WritingFeatureRecordsPage",
+        "description": "One page of the messages behind a writing-feature row: references with their\nnumerator and denominator (metadata only, no text), in evidence order (UTC time, exhibit\nnumber, source ordinal). Text is read per message through the audited message view."
+      },
+      "WritingFeaturesPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "writing-features-v1",
+            "title": "Payload Version",
+            "default": "writing-features-v1"
+          },
+          "registry_version": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Registry Version"
+          },
+          "scope_of_claim": {
+            "type": "string",
+            "const": "descriptive_only",
+            "title": "Scope Of Claim",
+            "default": "descriptive_only"
+          },
+          "not_claimed": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "uniqueness",
+                "identification",
+                "authorship",
+                "likelihood_ratio"
+              ]
+            },
+            "type": "array",
+            "title": "Not Claimed",
+            "default": [
+              "uniqueness",
+              "identification",
+              "authorship",
+              "likelihood_ratio"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "Descriptive profile of observed writing habits in the selected messages. It does not show uniqueness, identify a person, support an authorship conclusion or give a likelihood ratio."
+          },
+          "reference": {
+            "type": "string",
+            "const": "no_comparable_reference",
+            "title": "Reference",
+            "default": "no_comparable_reference"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/WritingPolicy"
+          },
+          "thin_below": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Thin Below"
+          },
+          "volume": {
+            "$ref": "#/components/schemas/WritingVolume"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureRow"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "stability": {
+            "$ref": "#/components/schemas/StabilitySection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "registry_version",
+          "policy",
+          "thin_below",
+          "volume",
+          "features",
+          "stability"
+        ],
+        "title": "WritingFeaturesPayload"
+      },
+      "WritingFeaturesResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/WritingFeaturesPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "WritingFeaturesResult",
+        "description": "`AnalysisResult` with the writing-features payload typed (same JSON and `result_id`)."
+      },
+      "WritingPolicy": {
+        "properties": {
+          "eligibility": {
+            "type": "string",
+            "enum": [
+              "scoring_eligible",
+              "all_messages"
+            ],
+            "title": "Eligibility"
+          },
+          "include_assumed_times": {
+            "type": "boolean",
+            "title": "Include Assumed Times",
+            "default": false
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z]{2,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "eligibility"
+        ],
+        "title": "WritingPolicy",
+        "description": "What was measured: the message policy, the time policy and the declared language."
+      },
+      "WritingVolume": {
+        "properties": {
+          "n_parsed_in_scope": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Parsed In Scope"
+          },
+          "n_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Eligible"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Excluded"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/ExclusionCount"
+            },
+            "type": "array",
+            "title": "Exclusions",
+            "default": []
+          },
+          "n_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Tokens"
+          },
+          "n_accounts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Accounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_parsed_in_scope",
+          "n_eligible",
+          "n_excluded",
+          "n_tokens",
+          "n_accounts"
+        ],
+        "title": "WritingVolume",
+        "description": "What the rows are computed over."
       }
     }
   }

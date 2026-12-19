@@ -43,6 +43,7 @@ from .settings import API_VERSION as API_VERSION  # re-exported (scripts import 
 from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
+from .writing_features import case_writing_features as _case_writing_features  # noqa: F401  (on cases_router)
 
 log = logging.getLogger("textstyle_api.access")
 

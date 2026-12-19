@@ -604,6 +604,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/writing-features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descriptive writing-feature profile of a scope (numbers only, no message text) */
+        get: operations["case_writing_features_v1_cases__case_id__writing_features_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/writing-features/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The messages behind a writing-feature row, as metadata pages (never message text) */
+        get: operations["case_writing_feature_records_v1_cases__case_id__writing_features_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -1832,6 +1866,18 @@ export interface components {
             /** Note */
             note: string;
         };
+        /**
+         * CaseWritingFeaturesResponse
+         * @description Descriptive writing-feature profile for one scope of the case's current snapshot
+         *     (Phase 09). `result` is a `writing_features` AnalysisResult; it states that it is
+         *     descriptive only and has no reference cohort. No message text is returned.
+         */
+        CaseWritingFeaturesResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["WritingFeaturesResult"];
+        };
         /** ComparisonReport */
         ComparisonReport: {
             /**
@@ -2716,6 +2762,60 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /** ExclusionCount */
+        ExclusionCount: {
+            /** Reason */
+            reason: string;
+            /** Count */
+            count: number;
+        };
+        /**
+         * FeatureRow
+         * @description One registry feature over the eligible messages.
+         */
+        FeatureRow: {
+            /** Name */
+            name: string;
+            /** Group */
+            group: string;
+            /** Definition */
+            definition: string;
+            /** Version */
+            version: string;
+            /** Units */
+            units: string;
+            /** Denominator Unit */
+            denominator_unit: string;
+            /** Language */
+            language?: string | null;
+            /**
+             * Statistic
+             * @default pooled_ratio
+             * @constant
+             */
+            statistic: "pooled_ratio";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("no_applicable_messages" | "language_not_declared" | "language_not_supported") | null;
+            /** Numerator */
+            numerator?: number | null;
+            /** Denominator */
+            denominator?: number | null;
+            /** Rate */
+            rate?: number | null;
+            /** N Eligible */
+            n_eligible: number;
+            /** N Applicable */
+            n_applicable: number;
+            /** N Not Applicable */
+            n_not_applicable: number;
+            /** Thin */
+            thin: boolean;
+        };
         /** FieldInfo */
         FieldInfo: {
             /** Path */
@@ -2892,6 +2992,48 @@ export interface components {
             reference: components["schemas"]["GrammarReference"];
             /** Sentences */
             sentences: components["schemas"]["GrammarSentence"][];
+        };
+        /**
+         * HalfDifferenceUncertainty
+         * @description Block-bootstrap interval of the (second minus first) difference, or why none exists.
+         */
+        HalfDifferenceUncertainty: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "estimated" | "cannot_estimate";
+            /** Reason */
+            reason?: ("too_few_blocks" | "feature_unavailable" | "undefined_in_resamples") | null;
+            /** Level */
+            level?: number | null;
+            /** Lower */
+            lower?: number | null;
+            /** Upper */
+            upper?: number | null;
+        };
+        /**
+         * HalfSide
+         * @description One chronological half for one feature.
+         */
+        HalfSide: {
+            /** Numerator */
+            numerator?: number | null;
+            /** Denominator */
+            denominator?: number | null;
+            /** Rate */
+            rate?: number | null;
+            /** N Applicable */
+            n_applicable: number;
+        };
+        /** HalfSpan */
+        HalfSpan: {
+            /** N Messages */
+            n_messages: number;
+            /** Start Utc */
+            start_utc?: string | null;
+            /** End Utc */
+            end_utc?: string | null;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -4278,6 +4420,70 @@ export interface components {
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
         };
         /**
+         * StabilityMethod
+         * @description The predeclared rules, echoed so the result is reproducible.
+         */
+        StabilityMethod: {
+            /**
+             * Split
+             * @default equal_halves_by_time_rank
+             * @constant
+             */
+            split: "equal_halves_by_time_rank";
+            /** Min Messages Per Half */
+            min_messages_per_half: number;
+            /** Blocks Per Half */
+            blocks_per_half: number;
+            /** Min Messages Per Block */
+            min_messages_per_block: number;
+            /**
+             * Interval
+             * @default block_bootstrap_percentile
+             * @constant
+             */
+            interval: "block_bootstrap_percentile";
+            /** Level */
+            level: number;
+            /** Replicates */
+            replicates: number;
+            /** Seed */
+            seed: number;
+        };
+        /** StabilityRow */
+        StabilityRow: {
+            /** Name */
+            name: string;
+            first: components["schemas"]["HalfSide"];
+            second: components["schemas"]["HalfSide"];
+            /** Difference */
+            difference?: number | null;
+            uncertainty: components["schemas"]["HalfDifferenceUncertainty"];
+        };
+        /** StabilitySection */
+        StabilitySection: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "insufficient_dated_messages";
+            /** Reason */
+            reason?: string | null;
+            method: components["schemas"]["StabilityMethod"];
+            /** N Dated Used */
+            n_dated_used: number;
+            /** N Undated Or Unusable */
+            n_undated_or_unusable: number;
+            /** N Dropped Middle */
+            n_dropped_middle: number;
+            first_half: components["schemas"]["HalfSpan"];
+            second_half: components["schemas"]["HalfSpan"];
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["StabilityRow"][];
+        };
+        /**
          * StyleFeature
          * @description One readable style habit, compared between the two sides. Illustration for the examiner,
          *     not an input to the likelihood ratio.
@@ -4740,6 +4946,188 @@ export interface components {
             words?: number | null;
             /** Items */
             items?: number | null;
+        };
+        /**
+         * WritingFeatureRecord
+         * @description One message's measurement for one feature: metadata and numbers, never text.
+         */
+        WritingFeatureRecord: {
+            ref: components["schemas"]["MessageRef"];
+            /** Account Ref */
+            account_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Applicable */
+            applicable: boolean;
+        };
+        /**
+         * WritingFeatureRecordsPage
+         * @description One page of the messages behind a writing-feature row: references with their
+         *     numerator and denominator (metadata only, no text), in evidence order (UTC time, exhibit
+         *     number, source ordinal). Text is read per message through the audited message view.
+         */
+        WritingFeatureRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Feature */
+            feature: string;
+            /**
+             * Eligibility
+             * @enum {string}
+             */
+            eligibility: "scoring_eligible" | "all_messages";
+            /**
+             * Applicability
+             * @enum {string}
+             */
+            applicability: "applicable" | "not_applicable" | "all";
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Records */
+            records: components["schemas"]["WritingFeatureRecord"][];
+            /** N Records */
+            n_records: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** WritingFeaturesPayload */
+        WritingFeaturesPayload: {
+            /**
+             * Payload Version
+             * @default writing-features-v1
+             * @constant
+             */
+            payload_version: "writing-features-v1";
+            /** Registry Version */
+            registry_version: string;
+            /**
+             * Scope Of Claim
+             * @default descriptive_only
+             * @constant
+             */
+            scope_of_claim: "descriptive_only";
+            /**
+             * Not Claimed
+             * @default [
+             *       "uniqueness",
+             *       "identification",
+             *       "authorship",
+             *       "likelihood_ratio"
+             *     ]
+             */
+            not_claimed: ("uniqueness" | "identification" | "authorship" | "likelihood_ratio")[];
+            /**
+             * Statement
+             * @default Descriptive profile of observed writing habits in the selected messages. It does not show uniqueness, identify a person, support an authorship conclusion or give a likelihood ratio.
+             */
+            statement: string;
+            /**
+             * Reference
+             * @default no_comparable_reference
+             * @constant
+             */
+            reference: "no_comparable_reference";
+            policy: components["schemas"]["WritingPolicy"];
+            /** Thin Below */
+            thin_below: number;
+            volume: components["schemas"]["WritingVolume"];
+            /** Features */
+            features: components["schemas"]["FeatureRow"][];
+            stability: components["schemas"]["StabilitySection"];
+        };
+        /**
+         * WritingFeaturesResult
+         * @description `AnalysisResult` with the writing-features payload typed (same JSON and `result_id`).
+         */
+        WritingFeaturesResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["WritingFeaturesPayload"];
+        };
+        /**
+         * WritingPolicy
+         * @description What was measured: the message policy, the time policy and the declared language.
+         */
+        WritingPolicy: {
+            /**
+             * Eligibility
+             * @enum {string}
+             */
+            eligibility: "scoring_eligible" | "all_messages";
+            /**
+             * Include Assumed Times
+             * @default false
+             */
+            include_assumed_times: boolean;
+            /** Language */
+            language?: string | null;
+        };
+        /**
+         * WritingVolume
+         * @description What the rows are computed over.
+         */
+        WritingVolume: {
+            /** N Parsed In Scope */
+            n_parsed_in_scope: number;
+            /** N Eligible */
+            n_eligible: number;
+            /** N Excluded */
+            n_excluded: number;
+            /**
+             * Exclusions
+             * @default []
+             */
+            exclusions: components["schemas"]["ExclusionCount"][];
+            /** N Tokens */
+            n_tokens: number;
+            /** N Accounts */
+            n_accounts: number;
         };
     };
     responses: never;
@@ -6862,6 +7250,158 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_writing_features_v1_cases__case_id__writing_features_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Which messages are measured: those the style pipeline would score, or every parsed message. */
+                eligibility?: "scoring_eligible" | "all_messages";
+                /** @description Let messages with an assumed time (zoneless, read as UTC) form halves. */
+                include_assumed?: boolean;
+                /** @description Declared language (ISO 639 code). Language-bound features need it; nothing is detected. */
+                language?: string | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseWritingFeaturesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_writing_feature_records_v1_cases__case_id__writing_features_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the profile being drilled into (409 if it changed). */
+                snapshot_id: string;
+                /** @description A feature row's name. */
+                feature: string;
+                applicability?: "applicable" | "not_applicable" | "all";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Which messages are measured: those the style pipeline would score, or every parsed message. */
+                eligibility?: "scoring_eligible" | "all_messages";
+                /** @description Declared language (ISO 639 code). Language-bound features need it; nothing is detected. */
+                language?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WritingFeatureRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
