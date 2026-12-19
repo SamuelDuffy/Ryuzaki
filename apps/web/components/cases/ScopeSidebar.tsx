@@ -82,6 +82,7 @@ export const KIND_NAME: Record<ArtifactKind, string> = {
 const READER_NAME: Record<string, string> = {
   image_png: "PNG image",
   device_log_csv: "Device log",
+  location_csv: "Location points",
   unsupported: "Unsupported file",
 };
 
