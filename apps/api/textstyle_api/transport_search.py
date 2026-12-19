@@ -238,10 +238,13 @@ class ArtifactSearchInfo(_Out):
 
 class DerivativeRecord(_Out):
     """One uploaded text derivative (OCR words with polygons) of one image revision. Only an
-    approved one is indexed; a revoked one leaves the index at once and stays listed."""
+    approved one is indexed; a revoked one leaves the index at once and stays listed.
+    RP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it
+    is never indexed, `n_words` counts its instructions, and it is approved only when its
+    leakage checks pass."""
 
     derivative_id: str = Field(pattern=DIGEST_ID_PATTERN)
-    kind: Literal["text_ocr"]
+    kind: Literal["text_ocr", "redacted"]
     derivative_sha256: str = Field(pattern=SHA256_PATTERN)
     file_id: str
     file_sha256: str

@@ -24,6 +24,14 @@ function pooledText(side: string, refs: PooledRefs): string {
   return `. ${side.charAt(0).toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
 }
 
+/** RP10: a redacted copy made, approved or revoked (ids only; never what was redacted). */
+function redactedText(e: CaseEvent): string {
+  const of = e.file_id ? ` of an item in ${e.file_id}` : "";
+  if (e.event === "derivative_approved") return `Approved a redacted copy${of} after its leakage checks passed`;
+  if (e.event === "derivative_revoked") return `Revoked a redacted copy${of}; its file was deleted`;
+  return `Made a redacted copy${of}`;
+}
+
 function noteLength(n: number | null | undefined): string {
   if (n == null) return "";
   return n === 0 ? ", now empty" : `, ${plural(n, "character")}`;
@@ -166,10 +174,13 @@ export function describeEvent(e: CaseEvent): string {
     case "search_saved":
       return `Saved a search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"})`;
     case "derivative_added":
+      if (e.derivative_kind === "redacted") return redactedText(e);
       return e.derivative_kind === "preview" ? `Made a preview of an image${e.file_id ? ` in ${e.file_id}` : ""}` : `Added ${e.derivative_kind === "text_ocr" ? "an OCR text" : "a derived copy"} for ${e.file_id ?? "an exhibit"}, not yet approved`;
     case "derivative_approved":
+      if (e.derivative_kind === "redacted") return redactedText(e);
       return `Approved ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"} for search`;
     case "derivative_revoked":
+      if (e.derivative_kind === "redacted") return redactedText(e);
       return `Revoked ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"}`;
     // ER04: counts and revision only; the hypotheses' text stays with the case.
     case "hypotheses_saved":
@@ -222,6 +233,7 @@ export function describeEvent(e: CaseEvent): string {
     case "content_viewed": {
       const where = e.file_id ? ` in ${e.file_id}` : "";
       const n = e.n_shown ?? 0;
+      if (e.derivative_kind === "redacted") return `Viewed a redacted copy of an item${where}`;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
       if (e.kind === "artifact_locations") return `Viewed ${plural(n, "location point")} on the map${where}`;
@@ -255,6 +267,8 @@ export function describeEvent(e: CaseEvent): string {
     case "comparison_specified":
       return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
     case "case_exported":
+      if (e.derivative_kind === "redacted")
+        return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
     case "exhibit_package_created":
       return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
