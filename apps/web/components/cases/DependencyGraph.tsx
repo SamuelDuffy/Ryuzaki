@@ -171,6 +171,34 @@ const LEGEND:[string, Record<string, string>][] = [
   ["comparison input", { "data-kind": "input_to" }],
 ];
 
+/** Exhibits with no recorded relation, as one line of links (each opens its exhibit). */
+function Loose({
+  nodes,
+  all,
+  go,
+  active,
+  onActive,
+}: {
+  nodes: DependencyNode[];
+  all?: boolean;
+  go: Workspace["go"];
+  active: string | null;
+  onActive: (id: string | null) => void;
+}) {
+  if (!nodes.length) return null;
+  return (
+    <p className={d.loose} data-testid="dependency-unrelated">
+      {all ? "No exhibit has a recorded relation" : "No recorded relation"} ({nodes.length}):{" "}
+      {nodes.map((n, i) => (
+        <span key={n.node_id}>
+          {i > 0 && ", "}
+          <NodeLink n={n} label={n.node_id} go={go} active={active === n.node_id} onActive={onActive} />
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export function DependencyGraph({
   nodes,
   relations,
@@ -184,7 +212,11 @@ export function DependencyGraph({
   onActive: (id: string | null) => void;
   go: Workspace["go"];
 }) {
-  const { placed, nRows } = layout(nodes.slice(0, GRAPH_MAX), relations);
+  // Full-site review: an exhibit with no relation is listed in one line, not drawn as a box.
+  const related = new Set(relations.flatMap((r) => [r.from_node, r.to_node]));
+  const loose = nodes.filter((n) => n.kind === "exhibit" && !related.has(n.node_id));
+  const drawn = nodes.filter((n) => n.kind !== "exhibit" || related.has(n.node_id));
+  const { placed, nRows } = layout(drawn.slice(0, GRAPH_MAX), relations);
   const pos = new Map(placed.map(({ n, p }) => [n.node_id, p]));
   const edges = relations.flatMap((r) => {
     const a = pos.get(r.from_node);
@@ -192,6 +224,7 @@ export function DependencyGraph({
     return a && b ? [{ r, path: edgePath(a, b) }] : [];
   });
   const height = Math.max(nRows, 1) * ROW + 10;
+  if (!drawn.length) return <Loose nodes={loose} all go={go} active={active} onActive={onActive} />;
   return (
     <div className={d.graphWrap}>
       <svg
@@ -224,11 +257,12 @@ export function DependencyGraph({
           );
         })}
       </svg>
-      {nodes.length > GRAPH_MAX && (
+      {drawn.length > GRAPH_MAX && (
         <p className={v.panelNote}>
-          The graph shows the first {GRAPH_MAX} nodes; the table lists all {nodes.length}.
+          The graph shows the first {GRAPH_MAX} related nodes; the table lists all {nodes.length}.
         </p>
       )}
+      <Loose nodes={loose} go={go} active={active} onActive={onActive} />
       <ul className={d.legend} aria-label="Line styles">
         {LEGEND.map(([text, attrs]) => (
           <li key={text}>

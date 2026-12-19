@@ -59,6 +59,7 @@ SESSION_READS = frozenset(
         "/v1/cases/{case_id}/exports",
         "/v1/cases/{case_id}/cross-compare",
         "/v1/cases/{case_id}/clocks/reconcile",
+        "/v1/cases/{case_id}/clocks/fit",
         "/v1/cases/{case_id}/context/thread",
         "/v1/cases/{case_id}/locations",
         "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare",
@@ -202,7 +203,13 @@ def is_released(case: dict[str, Any], file_id: str) -> bool:
 # -- history ----------------------------------------------------------------------------------
 
 _EXHIBIT_EVENTS = frozenset(
-    {"case_file_added", "case_device_log_added", "content_viewed", "case_file_deleted"}
+    {
+        "case_file_added",
+        "case_device_log_added",
+        "case_clock_declaration_saved",
+        "content_viewed",
+        "case_file_deleted",
+    }
 )
 _CONTEXT_EVENTS: dict[str, ContextItem] = {
     "note_saved": "case_notes",
