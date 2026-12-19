@@ -10,7 +10,9 @@ messages of one scope of the case's current snapshot, as an `AnalysisResult`
   `MessageRef`s with token-aligned spans into the parsed view. Reading a span's text goes
   through the audited message-view route.
 - Reuse never feeds scoring: this route reads the case and writes nothing.
-- `anchor_file_id` + `anchor_row_index` ask "find matches for this message".
+- `anchor_file_id` + `anchor_row_index` ask "find matches for this message": only pairs that
+  involve that message are listed (same verification, versioning and labels as the full search).
+  An anchor under the token floor gives `insufficient` (`anchor_below_index_floor`).
 
 Errors use the repository envelope; no label, text or query value is echoed.
 """
@@ -363,6 +365,10 @@ def case_reuse(
     )
     anchor_index, anchor_ref = _anchor(events, anchor_file_id, anchor_row_index)
     findings = find_reuse(texts, REUSE_PARAMS, anchor_index)
+    anchor_short = (
+        anchor_index is not None
+        and len(findings.views[anchor_index].tokens) < REUSE_PARAMS.min_index_tokens
+    )
     del texts  # text stays inside the request; only spans and refs leave
     classes = tuple(c for c in _ALL_CLASSES if match_class is None or c in match_class)
     filters = ReuseFilters(match_classes=classes, templates=templates, anchor=anchor_ref)
@@ -374,6 +380,10 @@ def case_reuse(
     status: Any = "partial" if reasons else "ready"
     if payload.work.n_indexed < 2:
         status, reasons = "insufficient", [*reasons, "fewer_than_two_indexed_messages"]
+    elif anchor_short:
+        # The anchor is under the token floor: it is not searched, so "no matches" would be a
+        # guess. Say so instead.
+        status, reasons = "insufficient", [*reasons, "anchor_below_index_floor"]
     result = ReuseResult.seal(
         feature=REUSE_FEATURE,
         feature_revision=REUSE_REVISION,

@@ -158,6 +158,9 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pairSide { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid var(--rule-soft); border-radius: 10px; min-width: 0; }
 .pairSide > p { margin: 0; }
 .pairSide > button { justify-self: start; }
+.sideLinks { display: inline-flex; flex-wrap: wrap; gap: 4px 16px; }
+.anchorRow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0; padding: 8px 12px; border: 1px solid var(--rule-soft); border-radius: 8px; font-size: 14px; }
+.computed { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; font-size: 13px; color: var(--muted); }
 .reuseText { margin: 6px 0 2px !important; padding-top: 8px; border-top: 1px solid var(--rule-soft); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
 .reuseText mark { background: var(--blue-tint); color: var(--ink); box-shadow: 0 0 0 1px var(--blue); border-radius: 2px; }
 @media (max-width: 900px) { .pairCols { grid-template-columns: minmax(0, 1fr); } }
