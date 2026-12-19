@@ -1,0 +1,50 @@
+12/03/2026, 21:00 - Messages and calls are end-to-end encrypted.
+12/03/2026, 21:45 - quay-watch: Heads up on the crane, the tug team asked for another look (ref 166).
+12/03/2026, 22:27 - night-gate: Thanks, the berth numbers match what we have for the pilot (ref 400).
+12/03/2026, 23:15 - quay-watch: Checked the tide again this morning and the ferry looks fine (ref 381).
+13/03/2026, 21:41 - quay-watch: Can someone confirm the crane schedule before the pilot crew arrives (ref 578).
+13/03/2026, 22:00 - night-gate: Agreed, leave the pilot as it is until the anchorage is cleared (ref 779).
+13/03/2026, 23:53 - quay-watch: Can someone confirm the dredger schedule before the gate crew arrives (ref 288).
+14/03/2026, 21:00 - quay-watch: Checked the gate again this morning and the berth looks fine (ref 861).
+14/03/2026, 22:58 - night-gate: Reminder to each watch: the north quay crane is out of service, route all loading through gate C and log each pallet by hand..
+14/03/2026, 23:55 - quay-watch: Checked the pilot again this morning and the tide looks fine (ref 415).
+15/03/2026, 21:07 - quay-watch: Reminder to every watch: the north quay crane is out of service, route all loading through gate C and log each pallet by hand.
+15/03/2026, 22:58 - night-gate: Noted, will recheck the pilot after the tug handover (ref 588).
+15/03/2026, 23:59 - quay-watch: Checked the tug again this morning and the dredger looks fine (ref 403).
+16/03/2026, 21:30 - quay-watch: Heads up on the crane, the ferry team asked for another look (ref 991).
+16/03/2026, 22:55 - night-gate: Agreed, leave the ferry as it is until the tug is cleared (ref 258).
+16/03/2026, 23:06 - quay-watch: Quick note about the gate and the buoy paperwork for tomorrow (ref 429).
+Second line of the same note, carried on below.
+17/03/2026, 21:30 - quay-watch: Logging the tug readings now, the buoy figures are slightly off (ref 190).
+17/03/2026, 22:53 - night-gate: Noted, will recheck the buoy after the pilot handover (ref 682).
+17/03/2026, 23:46 - quay-watch: Checked the dredger again this morning and the buoy looks fine (ref 897).
+18/03/2026, 21:59 - quay-watch: Heads up on the crane, the anchorage team asked for another look (ref 239).
+18/03/2026, 22:13 - night-gate: Understood, I will pass the ferry update to the gate crew shortly (ref 852).
+18/03/2026, 23:39 - quay-watch: Heads up on the berth, the ferry team asked for another look (ref 132).
+19/03/2026, 21:42 - quay-watch: Can someone confirm the tide schedule before the dredger crew arrives (ref 783).
+19/03/2026, 22:55 - night-gate: Noted, will recheck the tide after the dredger handover (ref 741).
+19/03/2026, 23:17 - quay-watch: Still waiting on the tug report, the ferry side has not replied (ref 845).
+20/03/2026, 21:09 - quay-watch: Still waiting on the crane report, the buoy side has not replied (ref 671).
+20/03/2026, 22:44 - night-gate: Noted, will recheck the berth after the buoy handover (ref 436).
+20/03/2026, 23:19 - quay-watch: Still waiting on the dredger report, the ferry side has not replied (ref 669).
+21/03/2026, 21:16 - quay-watch: Logging the gate readings now, the tide figures are slightly off (ref 808).
+21/03/2026, 22:59 - night-gate: Noted, will recheck the anchorage after the crane handover (ref 440).
+21/03/2026, 23:56 - quay-watch: Logging the buoy readings now, the anchorage figures are slightly off (ref 467).
+22/03/2026, 21:02 - quay-watch: Checked the gate again this morning and the berth looks fine (ref 908).
+22/03/2026, 22:44 - night-gate: Understood, I will pass the anchorage update to the berth crew shortly (ref 911).
+22/03/2026, 23:04 - quay-watch: Can someone confirm the buoy schedule before the gate crew arrives (ref 205).
+23/03/2026, 21:23 - quay-watch: Heads up on the gate, the buoy team asked for another look (ref 672).
+23/03/2026, 22:47 - night-gate: Understood, I will pass the tug update to the crane crew shortly (ref 771).
+23/03/2026, 23:05 - quay-watch: Heads up on the berth, the buoy team asked for another look (ref 935).
+24/03/2026, 21:25 - quay-watch: Heads up on the buoy, the tug team asked for another look (ref 758).
+24/03/2026, 22:08 - night-gate: Noted, will recheck the dredger after the gate handover (ref 510).
+24/03/2026, 23:23 - quay-watch: Quick note about the buoy and the crane paperwork for tomorrow (ref 564).
+25/03/2026, 21:41 - quay-watch: Logging the anchorage readings now, the tide figures are slightly off (ref 248).
+25/03/2026, 22:58 - night-gate: Agreed, leave the tug as it is until the ferry is cleared (ref 681).
+25/03/2026, 23:07 - quay-watch: Quick note about the ferry and the tug paperwork for tomorrow (ref 282).
+26/03/2026, 21:56 - quay-watch: Can someone confirm the gate schedule before the anchorage crew arrives (ref 333).
+26/03/2026, 22:06 - night-gate: Thanks, the dredger numbers match what we have for the crane (ref 400).
+26/03/2026, 23:19 - quay-watch: Still waiting on the ferry report, the gate side has not replied (ref 924).
+27/03/2026, 21:53 - quay-watch: Checked the tug again this morning and the ferry looks fine (ref 906).
+27/03/2026, 22:47 - night-gate: Thanks, the ferry numbers match what we have for the tide (ref 473).
+27/03/2026, 23:03 - quay-watch: Heads up on the gate, the crane team asked for another look (ref 160).

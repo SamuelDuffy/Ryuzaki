@@ -1,0 +1,202 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_harbour_demo.py",
+ "case_name": "Harbour Dispatch demo (synthetic)",
+ "exhibits": {
+  "E1": {
+   "filename": "E1-ops-room-discord.json",
+   "media_type": "application/json",
+   "importer": "discord",
+   "mapping": null,
+   "sha256": "46d0aafbcb8c20bc84e7ecf8f877d8892455328aa325cda074d07ee1bfd09c83"
+  },
+  "E2": {
+   "filename": "E2-pilot-dm-telegram.json",
+   "media_type": "application/json",
+   "importer": "telegram",
+   "mapping": null,
+   "sha256": "bc457e50cbb4ab4e359ad6b43217c1e9e00992f56d35c0ecf340f3ac226f394c"
+  },
+  "E3": {
+   "filename": "E3-ops-mail.mbox",
+   "media_type": "application/mbox",
+   "importer": "email",
+   "mapping": null,
+   "sha256": "6c56cf2fd9f2d507efbdfbb28ca3a748ad1635ab99e5142afb7deae1ae689bb8"
+  },
+  "E4": {
+   "filename": "E4-night-watch.txt",
+   "media_type": "text/plain",
+   "importer": "whatsapp",
+   "mapping": null,
+   "sha256": "8acd7e0fe9e1252162bf48be8ed06f51d63ff04146e0b9736f36917853ae824d"
+  },
+  "E5": {
+   "filename": "E5-gate-log.csv",
+   "media_type": "text/csv",
+   "importer": "mapped",
+   "mapping": {
+    "speaker": "posted_by",
+    "text": "body",
+    "timestamp": "posted_at",
+    "conversation_id": "thread"
+   },
+   "sha256": "9b445197be324d0e7a41a04791768d0ae384f9d647dcb675d6a028cdd674186a"
+  },
+  "E6": {
+   "filename": "E6-dispatch-stream.json",
+   "media_type": "application/json",
+   "importer": "discord",
+   "mapping": null,
+   "sha256": "0ac8590a98d393d6a6de09a4ca80cfe1e6a43119198fbebb44c24be3a20e8514"
+  }
+ },
+ "d1": {
+  "n_events": 131,
+  "by_account": {
+   "harbour-desk": 44,
+   "pilot-line": 25,
+   "quay-watch": 28,
+   "tide-replies": 34
+  },
+  "n_explicit": 126,
+  "n_assumed": 2,
+  "n_missing": 2,
+  "n_unreadable": 1,
+  "replies": {
+   "resolved": 44,
+   "ambiguous": 1,
+   "target_missing": 1
+  },
+  "dst_pair_local": [
+   "2026-03-08T01:50:00-05:00",
+   "2026-03-08T03:05:00-04:00"
+  ],
+  "first_dated_utc": "2026-03-02T16:27:00+00:00",
+  "last_dated_utc": "2026-03-31T20:33:00+00:00"
+ },
+ "d2": {
+  "n_events": 40,
+  "by_account": {
+   "harbour-desk": 20,
+   "pilot-line": 20
+  },
+  "n_replies": 20,
+  "kind": "direct"
+ },
+ "d3": {
+  "n_events": 14,
+  "by_account": {
+   "desk@harbour-demo.example": 5,
+   "pilots@harbour-demo.example": 5,
+   "tides@harbour-demo.example": 4
+  },
+  "n_missing_time": 1,
+  "replies": {
+   "resolved": 4,
+   "target_missing": 1
+  }
+ },
+ "d4": {
+  "n_events": 48,
+  "by_account": {
+   "night-gate": 16,
+   "quay-watch": 32
+  }
+ },
+ "d5": {
+  "n_events": 36,
+  "by_account": {
+   "gate-clerk": 12,
+   "harbour-desk": 12,
+   "quay-watch": 12
+  },
+  "n_explicit": 24,
+  "n_assumed": 6,
+  "n_missing": 3,
+  "n_media": 1,
+  "n_unreadable": 3
+ },
+ "stream": {
+  "exhibit": "E6",
+  "account_label": "dispatch-lead",
+  "start": "2026-03-06T11:00:00+00:00",
+  "reference_end": "2026-03-08T12:08:00+00:00",
+  "end": "2026-03-12T17:24:00+00:00",
+  "n_account_messages": 194,
+  "excluded": {
+   "media": 1,
+   "repeated": 1
+  },
+  "n_reference_windows": 8,
+  "n_windows": 24,
+  "shift_boundary": 15,
+  "media_source_row": 33,
+  "repeat_source_row": 97
+ },
+ "reuse": {
+  "passages": {
+   "P1": [
+    [
+     "E1",
+     "harbour-desk",
+     "exact"
+    ],
+    [
+     "E3",
+     "pilots@harbour-demo.example",
+     "exact"
+    ],
+    [
+     "E5",
+     "gate-clerk",
+     "exact"
+    ]
+   ],
+   "P2": [
+    [
+     "E1",
+     "quay-watch",
+     "exact"
+    ],
+    [
+     "E3",
+     "tides@harbour-demo.example",
+     "edited"
+    ],
+    [
+     "E4",
+     "quay-watch",
+     "exact"
+    ],
+    [
+     "E4",
+     "night-gate",
+     "edited"
+    ]
+   ],
+   "P3": [
+    [
+     "E1",
+     "pilot-line",
+     "edited"
+    ],
+    [
+     "E2",
+     "pilot-line",
+     "exact"
+    ],
+    [
+     "E5",
+     "gate-clerk",
+     "edited"
+    ]
+   ]
+  },
+  "note": "Listed by exhibit and account label; text reuse lands separately."
+ },
+ "dst": {
+  "us_spring_forward_utc": "2026-03-08T07:00:00+00:00",
+  "uk_summer_time_utc": "2026-03-29T01:00:00+00:00"
+ }
+}
