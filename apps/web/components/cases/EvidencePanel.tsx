@@ -710,6 +710,11 @@ export function EvidencePanel() {
                 onOpen={() => sel.message && void open(sel.message)}
                 onPivot={pivot}
                 onClear={clearFilters}
+                onFindMatches={
+                  sel.message
+                    ? () => sel.message && go({ tab: "reuse", merge: { rr: "1", ra: `${sel.message.fileId}.${sel.message.rowIndex}`, rp: undefined } }, true)
+                    : undefined
+                }
                 messagesOnly={!mixed}
               />
             </div>

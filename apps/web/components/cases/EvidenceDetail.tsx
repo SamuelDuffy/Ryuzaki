@@ -7,6 +7,7 @@ import type { CaseFileOut, EvidenceEvent, EvidenceMessageView } from "@/lib/api/
 import type { SelectedRef } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
+import m from "./modules.module.css";
 import { EXCLUDED, REPLY, timeBasis, timeText } from "./evidenceText";
 
 export type Opened =
@@ -60,6 +61,7 @@ export function EvidenceDetail({
   opened,
   onOpen,
   footer,
+  onFindMatches,
 }: {
   files: CaseFileOut[];
   tz: string;
@@ -69,6 +71,8 @@ export function EvidenceDetail({
   onOpen: () => void;
   /** Below the message (RP03: the source pivot). */
   footer?: ReactNode;
+  /** "Find matches for this message": the Reuse search anchored on it (refs only). */
+  onFindMatches?: () => void;
 }) {
   if (!message)
     return (
@@ -107,6 +111,14 @@ export function EvidenceDetail({
         <p className={e.warn} role="alert">
           {opened.message}
         </p>
+      )}
+      {onFindMatches && (
+        <div className={e.openRow}>
+          <button type="button" className={m.link} onClick={onFindMatches}>
+            Find matches for this message
+          </button>
+          <span className={e.sub}>Reuse search for this message across the scope. Algorithmic candidate.</span>
+        </div>
       )}
       {footer}
     </aside>

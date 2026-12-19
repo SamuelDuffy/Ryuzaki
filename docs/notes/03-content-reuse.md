@@ -286,3 +286,48 @@ Source: `artifacts/runs/reuse_scale-854e5e9a/timings.json`.
   searched. The payload says so (`view_notes`).
 - **Not built:** semantic paraphrase, identity inference and external corpus lookup (out of
   scope for v1); handoff 3 (UI, drilldown, Playwright, accessibility).
+
+## Find matches for this message, and the kept last result (follow-up)
+
+- **Anchored search.** The route already took `anchor_file_id` + `anchor_row_index`, so the
+  wire contract is unchanged (OpenAPI and `schema.d.ts` regenerated with no difference). The
+  anchor restricts candidate pairs to those that involve it. Verification, versioning, labels
+  (`algorithmic_candidate`) and the snapshot binding are those of the full search.
+  - New: an anchor under the 8-token floor is not searched. The result is `insufficient` with
+    the reason `anchor_below_index_floor`, not an empty "no matches".
+  - Tests:
+    - `tests/w1_g_api/test_reuse.py`: the anchored pairs equal the full pairs that involve the
+      anchor, and a short anchor is `insufficient`.
+    - `tests/w1_g_api/test_harbour_demo.py`: for each planted passage (P1–P3) and each of its
+      occurrences, the anchored search over the passage's accounts reaches every other
+      occurrence, including the edited ones. Its pairs (ids, spans, class, edits) are a subset
+      of the full search's pairs for the same scope and snapshot.
+    - The scope is the passage's accounts because the whole demo case has 2,736 verified pairs,
+      which is over the 500-pair list cap. A subset check against a truncated list would prove
+      nothing.
+- **UI.**
+  - The Evidence tab's selected message has "Find matches for this message". It opens Reuse
+    with `ra=<exhibit>.<row>` (plus `rr=1`) in the URL hash.
+  - Each side of a pair has the same action.
+  - The anchor is shown in one labelled row with "Open in Evidence" and "Search the whole scope".
+  - Like a pair selection, `ra` is dropped when the exhibit or account scope moves.
+- **Kept last result.** Nothing is cached on the server.
+  - The browser tab keeps up to 6 recent answers in JavaScript memory. They are refs, spans
+    and counts only, never text.
+  - Each answer is keyed by case, scope, classes, templates and anchor, and is shown only when
+    its snapshot is the one the workspace has pinned.
+  - Returning to the tab or using Back shows the kept answer at once, with "Computed <time> for
+    this snapshot" and "Run again".
+  - A reload forgets it. After "Read the current exhibits" the pinned snapshot is cleared, so
+    the kept answer is not shown and the search runs again.
+- **Playwright:** `apps/web/e2e/case-reuse-anchor.spec.ts`.
+  - It anchors from Evidence (E1 row 4, one exact pair).
+  - Returning to the tab makes no new request. "Run again" makes exactly one.
+  - It anchors from a pair (E2 row 0), searches the whole scope, and goes Back from memory.
+  - After a reload it searches again.
+  - No message view is requested.
+- **Limits.**
+  - The kept answer can be older than the case if another window changed it. It is bound to
+    the snapshot the workspace pinned, and "Run again" then gives the stale state.
+  - A kept answer at 100k messages is about 1.7 MB, the response size in the timings above. Six
+    kept answers are therefore about 10 MB of browser memory.

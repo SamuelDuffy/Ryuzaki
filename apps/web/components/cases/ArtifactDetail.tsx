@@ -74,6 +74,7 @@ export function ArtifactDetail({
   onOpen,
   onPivot,
   onClear,
+  onFindMatches,
   messagesOnly,
 }: {
   caseId: string;
@@ -95,6 +96,8 @@ export function ArtifactDetail({
   onOpen: () => void;
   onPivot: (p: Pivot) => void;
   onClear: () => void;
+  /** Messages: the Reuse search anchored on this message. */
+  onFindMatches?: () => void;
 }) {
   if (message)
     return (
@@ -105,6 +108,7 @@ export function ArtifactDetail({
         event={row?.event ?? null}
         opened={opened}
         onOpen={onOpen}
+        onFindMatches={onFindMatches}
         footer={
           <>
             {outside && <Outside onClear={onClear} />}

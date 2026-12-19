@@ -431,7 +431,7 @@ export function CaseView({ caseId }: { caseId: string }) {
       (scope.from !== cur.scope.from || scope.to !== cur.scope.to || scope.tz !== cur.scope.tz || scope.assumed !== cur.scope.assumed);
     // A selection made inside the old scope (a message, an edge, a window, a bucket or cell) is
     // dropped when the scope moves, unless the same change names it again.
-    const drop = [...(scopeMoved ? ["m", "x", "edge", "sw", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
+    const drop = [...(scopeMoved ? ["m", "x", "edge", "sw", "ra", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
     const params: CaseParams =
       to.params ?? { ...Object.fromEntries(Object.entries(cur.params).filter(([key]) => !drop.includes(key))), ...to.merge };
     const next: CaseLocation = { tab, scope, params };
