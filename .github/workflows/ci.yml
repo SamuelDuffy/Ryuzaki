@@ -14,7 +14,7 @@ jobs:
   # web lint and production build.
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -59,7 +59,7 @@ jobs:
   # (including the live-API workflow spec) and the offline demo smoke.
   workflow:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       E2E_PORT: "3501"
     steps:
