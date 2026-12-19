@@ -7076,6 +7076,399 @@
         }
       }
     },
+    "/v1/cases/{case_id}/review-sessions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Start a review session: declare its release stages; the first is released now",
+        "operationId": "start_review_session_v1_cases__case_id__review_sessions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's review sessions (while one is active: that session only)",
+        "operationId": "list_review_sessions_v1_cases__case_id__review_sessions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One review session, its released stages and its recorded decisions",
+        "operationId": "get_review_session_v1_cases__case_id__review_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}/decisions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Record the decision on the current stage, then release the next stage",
+        "operationId": "record_review_decision_v1_cases__case_id__review_sessions__session_id__decisions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}/end": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "End the review session early (recorded; earlier decisions are kept)",
+        "operationId": "end_review_session_v1_cases__case_id__review_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts/derivatives": {
       "post": {
         "tags": [
@@ -9124,6 +9517,50 @@
   },
   "components": {
     "schemas": {
+      "AccessRecord": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "n_withheld_exhibits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Withheld Exhibits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "snapshot",
+          "context",
+          "n_withheld_exhibits"
+        ],
+        "title": "AccessRecord",
+        "description": "What the reviewer could read when a decision was recorded: the released exhibits as a\nsnapshot (ids, hashes, readers and parse revisions) and the released context items."
+      },
       "AccountMessagesResponse": {
         "properties": {
           "n_messages": {
@@ -11845,7 +12282,11 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "review_session_started",
+              "review_stage_released",
+              "review_decision_recorded",
+              "review_session_ended"
             ],
             "title": "Event"
           },
@@ -12525,6 +12966,115 @@
               }
             ],
             "title": "Note Id"
+          },
+          "review_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Session Id"
+          },
+          "stage_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Index"
+          },
+          "n_stages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Stages"
+          },
+          "declaration_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Sha256"
+          },
+          "released_file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released File Ids"
+          },
+          "released_context": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released Context"
+          },
+          "access_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Sha256"
+          },
+          "statement_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Length"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "ended_early"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
           }
         },
         "additionalProperties": false,
@@ -23448,6 +23998,50 @@
         "title": "RegisterVerdict",
         "description": "The deployed register gate's reading of one message collection (a whole file, or one\nspeaker in it). No text is returned. A comparison runs the gate again on the chosen\nspeaker of each side and also checks that both sides are the same kind of writing."
       },
+      "ReleaseStage": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids",
+            "default": []
+          },
+          "context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Context",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "ReleaseStage",
+        "description": "One declared release: the exhibits and context items it makes readable."
+      },
       "RemovedExample": {
         "properties": {
           "position": {
@@ -24917,6 +25511,72 @@
         "title": "ReuseWork",
         "description": "What the search looked at and what it skipped (no text)."
       },
+      "ReviewDecision": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "statement_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Statement Sha256"
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessRecord"
+          },
+          "access_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Access Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "recorded_at",
+          "statement",
+          "statement_sha256",
+          "access",
+          "access_sha256"
+        ],
+        "title": "ReviewDecision"
+      },
+      "ReviewDecisionCreate": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "statement"
+        ],
+        "title": "ReviewDecisionCreate"
+      },
       "ReviewLink": {
         "properties": {
           "a": {
@@ -24973,6 +25633,181 @@
           "account"
         ],
         "title": "ReviewRef"
+      },
+      "ReviewSessionCreate": {
+        "properties": {
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseStage"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Stages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stages"
+        ],
+        "title": "ReviewSessionCreate"
+      },
+      "ReviewSessionView": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "ended_early"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "declaration_sha256": {
+            "type": "string",
+            "title": "Declaration Sha256"
+          },
+          "n_stages": {
+            "type": "integer",
+            "title": "N Stages"
+          },
+          "current_stage": {
+            "type": "integer",
+            "title": "Current Stage"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewStageView"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "released_file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Released File Ids"
+          },
+          "released_context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Released Context"
+          },
+          "withheld_context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Withheld Context"
+          },
+          "n_withheld_exhibits": {
+            "type": "integer",
+            "title": "N Withheld Exhibits"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecision"
+            },
+            "type": "array",
+            "title": "Decisions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "case_id",
+          "status",
+          "created_at",
+          "ended_at",
+          "declaration_sha256",
+          "n_stages",
+          "current_stage",
+          "stages",
+          "released_file_ids",
+          "released_context",
+          "withheld_context",
+          "n_withheld_exhibits",
+          "decisions"
+        ],
+        "title": "ReviewSessionView"
+      },
+      "ReviewSessionsResponse": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSessionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSessionView"
+            },
+            "type": "array",
+            "title": "Sessions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "active",
+          "sessions"
+        ],
+        "title": "ReviewSessionsResponse"
       },
       "ReviewSide": {
         "properties": {
@@ -25091,6 +25926,70 @@
         ],
         "title": "ReviewSide",
         "description": "One side of the pair, as the workspace shows it. Structure only, never message text."
+      },
+      "ReviewStageView": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "title": "Stage Index"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "released": {
+            "type": "boolean",
+            "title": "Released"
+          },
+          "file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Ids"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "case_name",
+                    "case_description",
+                    "case_notes",
+                    "exhibit_filenames",
+                    "exhibit_tags",
+                    "account_links",
+                    "known_questioned",
+                    "prior_analyses"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "label",
+          "released",
+          "file_ids",
+          "context"
+        ],
+        "title": "ReviewStageView"
       },
       "ReviewWarning": {
         "properties": {

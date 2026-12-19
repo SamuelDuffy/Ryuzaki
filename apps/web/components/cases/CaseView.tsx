@@ -26,6 +26,7 @@ import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
 import { ReusePanel } from "./ReusePanel";
+import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "./ReviewSession";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
 import { SearchFacets } from "./SearchFacets";
@@ -489,6 +490,14 @@ export function CaseView({ caseId }: { caseId: string }) {
   }, [caseId, epoch, nFiles]);
 
   const adder = useAddExhibit(caseId, refresh);
+  // ER07: a review session limits the whole case to released material (enforced by the API).
+  const review = useReviewSessions(caseId, epoch);
+  const [planning, setPlanning] = useState(false);
+  const onReview = useCallback(async () => {
+    setPlanning(false);
+    go({ scope: { fileIds: [], accountRefs: [], coverage: [] }, params: {} });
+    await refresh();
+  }, [go, refresh]);
   const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
   const records = useMemo(() => recordsByFile(accounts), [accounts]);
   const [sideOpen, setSideOpen] = useState(true);
@@ -606,6 +615,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               <h1>{k.name}</h1>
               <p className={c.sub}>
                 {k.description || "No description."}{" "}
+                {!review.active && (
                 <button
                   type="button"
                   className={v.edit}
@@ -619,16 +629,28 @@ export function CaseView({ caseId }: { caseId: string }) {
                 >
                   Edit
                 </button>
+                )}
               </p>
             </div>
           )}
-          <Link
-            href={`/?case=${caseId}`}
-            className={`${c.primary} ${v.openBtn}`}
-          >
-            Compare in this case
-          </Link>
+          {!review.active && review.loaded && (
+            <div className={v.headActions}>
+              <button type="button" className={c.ghost} aria-expanded={planning} onClick={() => setPlanning((x) => !x)}>
+                Review session
+              </button>
+              <Link
+                href={`/?case=${caseId}`}
+                className={`${c.primary} ${v.openBtn}`}
+              >
+                Compare in this case
+              </Link>
+            </div>
+          )}
         </div>
+        {review.active && <ReviewSessionBar caseId={caseId} session={review.active} onChange={onReview} />}
+        {!review.active && planning && (
+          <ReviewSessionPlan caseId={caseId} manifest={manifest} sessions={review.sessions} onStarted={onReview} onCancel={() => setPlanning(false)} />
+        )}
 
         <ol className={v.steps} aria-label="Work done on this case">
           {steps.map(([name, n]) => (
@@ -666,7 +688,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         {tab !== "overview" && workspace && (
           <WorkspaceContext.Provider value={workspace}>
             <div className={sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
-              <ScopeSidebar add={adder.control} sections={<SearchFacets />} open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
+              <ScopeSidebar add={review.active ? undefined : adder.control} sections={<SearchFacets />} open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
               <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className={v.tabPanel}>
               {adder.panel}
               <p className={m.live} role="status" aria-live="polite">

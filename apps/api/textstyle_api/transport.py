@@ -684,6 +684,11 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    # ER07 sequential disclosure.
+    "review_session_started",
+    "review_stage_released",
+    "review_decision_recorded",
+    "review_session_ended",
 ]
 
 
@@ -806,6 +811,23 @@ class CaseEvent(_Out):
     counts."""
     note_id: str | None = None
     """review_note_saved / review_note_deleted (RP05)."""
+    review_session_id: str | None = None
+    """review_* (ER07): the review session."""
+    stage_index: int | None = None
+    """review_stage_released / review_decision_recorded (ER07): the stage (0 = the first)."""
+    n_stages: int | None = None
+    declaration_sha256: str | None = None
+    """review_session_started (ER07): the declared stage plan's count and SHA-256."""
+    released_file_ids: list[str] | None = None
+    released_context: list[str] | None = None
+    """review_stage_released (ER07): what the stage released (exhibit labels and context item
+    names, never their content)."""
+    access_sha256: str | None = None
+    statement_length: int | None = None
+    """review_decision_recorded (ER07): SHA-256 of the access record (what could be read at
+    decision time) and the decision's length (its SHA-256 stays in the trail)."""
+    end_reason: Literal["completed", "ended_early"] | None = None
+    """review_session_ended (ER07)."""
 
 
 class CaseHistoryResponse(_Out):

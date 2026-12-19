@@ -1013,6 +1013,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/review-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's review sessions (while one is active: that session only) */
+        get: operations["list_review_sessions_v1_cases__case_id__review_sessions_get"];
+        put?: never;
+        /** Start a review session: declare its release stages; the first is released now */
+        post: operations["start_review_session_v1_cases__case_id__review_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One review session, its released stages and its recorded decisions */
+        get: operations["get_review_session_v1_cases__case_id__review_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review-sessions/{session_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the decision on the current stage, then release the next stage */
+        post: operations["record_review_decision_v1_cases__case_id__review_sessions__session_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/review-sessions/{session_id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the review session early (recorded; earlier decisions are kept) */
+        post: operations["end_review_session_v1_cases__case_id__review_sessions__session_id__end_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts/derivatives": {
         parameters: {
             query?: never;
@@ -1529,6 +1598,20 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccessRecord
+         * @description What the reviewer could read when a decision was recorded: the released exhibits as a
+         *     snapshot (ids, hashes, readers and parse revisions) and the released context items.
+         */
+        AccessRecord: {
+            /** Stage Index */
+            stage_index: number;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Context */
+            context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[];
+            /** N Withheld Exhibits */
+            n_withheld_exhibits: number;
+        };
         /** AccountMessagesResponse */
         AccountMessagesResponse: {
             /** N Messages */
@@ -2492,7 +2575,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -2610,6 +2693,24 @@ export interface components {
             n_conflict?: number | null;
             /** Note Id */
             note_id?: string | null;
+            /** Review Session Id */
+            review_session_id?: string | null;
+            /** Stage Index */
+            stage_index?: number | null;
+            /** N Stages */
+            n_stages?: number | null;
+            /** Declaration Sha256 */
+            declaration_sha256?: string | null;
+            /** Released File Ids */
+            released_file_ids?: string[] | null;
+            /** Released Context */
+            released_context?: string[] | null;
+            /** Access Sha256 */
+            access_sha256?: string | null;
+            /** Statement Length */
+            statement_length?: number | null;
+            /** End Reason */
+            end_reason?: ("completed" | "ended_early") | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -6617,6 +6718,24 @@ export interface components {
             /** Gate Version */
             gate_version: string | null;
         };
+        /**
+         * ReleaseStage
+         * @description One declared release: the exhibits and context items it makes readable.
+         */
+        ReleaseStage: {
+            /** Label */
+            label: string;
+            /**
+             * File Ids
+             * @default []
+             */
+            file_ids: string[];
+            /**
+             * Context
+             * @default []
+             */
+            context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[];
+        };
         /** RemovedExample */
         RemovedExample: {
             /** Position */
@@ -7152,6 +7271,30 @@ export interface components {
              */
             partial_reasons: string[];
         };
+        /** ReviewDecision */
+        ReviewDecision: {
+            /** Stage Index */
+            stage_index: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Statement */
+            statement: string;
+            /** Statement Sha256 */
+            statement_sha256: string;
+            access: components["schemas"]["AccessRecord"];
+            /** Access Sha256 */
+            access_sha256: string;
+        };
+        /** ReviewDecisionCreate */
+        ReviewDecisionCreate: {
+            /** Stage Index */
+            stage_index: number;
+            /** Statement */
+            statement: string;
+        };
         /** ReviewLink */
         ReviewLink: {
             a: components["schemas"]["ReviewRef"];
@@ -7168,6 +7311,54 @@ export interface components {
             file_id: string;
             /** Account */
             account: string;
+        };
+        /** ReviewSessionCreate */
+        ReviewSessionCreate: {
+            /** Stages */
+            stages: components["schemas"]["ReleaseStage"][];
+        };
+        /** ReviewSessionView */
+        ReviewSessionView: {
+            /** Session Id */
+            session_id: string;
+            /** Case Id */
+            case_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "completed" | "ended_early";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Ended At */
+            ended_at: string | null;
+            /** Declaration Sha256 */
+            declaration_sha256: string;
+            /** N Stages */
+            n_stages: number;
+            /** Current Stage */
+            current_stage: number;
+            /** Stages */
+            stages: components["schemas"]["ReviewStageView"][];
+            /** Released File Ids */
+            released_file_ids: string[];
+            /** Released Context */
+            released_context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[];
+            /** Withheld Context */
+            withheld_context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[];
+            /** N Withheld Exhibits */
+            n_withheld_exhibits: number;
+            /** Decisions */
+            decisions: components["schemas"]["ReviewDecision"][];
+        };
+        /** ReviewSessionsResponse */
+        ReviewSessionsResponse: {
+            active: components["schemas"]["ReviewSessionView"] | null;
+            /** Sessions */
+            sessions: components["schemas"]["ReviewSessionView"][];
         };
         /**
          * ReviewSide
@@ -7213,6 +7404,19 @@ export interface components {
              * @description Every account name in the file.
              */
             file_accounts?: string[];
+        };
+        /** ReviewStageView */
+        ReviewStageView: {
+            /** Stage Index */
+            stage_index: number;
+            /** Label */
+            label: string;
+            /** Released */
+            released: boolean;
+            /** File Ids */
+            file_ids: string[] | null;
+            /** Context */
+            context: ("case_name" | "case_description" | "case_notes" | "exhibit_filenames" | "exhibit_tags" | "account_links" | "known_questioned" | "prior_analyses")[] | null;
         };
         /** ReviewWarning */
         ReviewWarning: {
@@ -12801,6 +13005,289 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_review_sessions_v1_cases__case_id__review_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSessionsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_review_session_v1_cases__case_id__review_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSessionView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_review_session_v1_cases__case_id__review_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSessionView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    record_review_decision_v1_cases__case_id__review_sessions__session_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecisionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSessionView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    end_review_session_v1_cases__case_id__review_sessions__session_id__end_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewSessionView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

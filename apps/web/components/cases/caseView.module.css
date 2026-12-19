@@ -77,3 +77,4 @@
 .tab:hover { color: var(--ink) !important; }
 .tab[aria-selected="true"] { background: var(--surface); border-color: var(--rule); color: var(--ink) !important; }
 .tabPanel { display: grid; gap: 20px; min-width: 0; }
+.headActions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
