@@ -27,7 +27,7 @@ from typing import Annotated, Any, cast, get_args
 
 from fastapi import Query, Response
 from pydantic import ValidationError
-from textstyle_core.ingest import PARSER_VERSION, ParseResult
+from textstyle_core.ingest import PARSER_VERSION, ParseResult, artifact_readers
 from textstyle_core.ingest.parsers import MessageRecipients
 from textstyle_core.ingest.projection import (
     PROJECTION_REVISION,
@@ -52,7 +52,7 @@ from textstyle_core.schemas.evidence import (
 from textstyle_core.schemas.relationships import ConversationKind
 
 from .audit import canonical, sha256_hex
-from .cases import CaseIdPath, CaseStore, Store, _get, cases_router
+from .cases import CaseIdPath, CaseStore, Store, _get, artifact_entries, cases_router
 from .errors import ApiError, error_responses
 from .routes import Services, Svc, _parse
 from .transport import (
@@ -94,10 +94,30 @@ def snapshot_source(f: dict[str, Any]) -> SnapshotSource:
     )
 
 
+def artifact_source(entry: dict[str, Any]) -> SnapshotSource:
+    """A non-message exhibit (RP01): `importer` is the reader, `mapping_sha256` the digest of
+    the examiner's declaration (its field mapping), and the revision the reader's."""
+    reader = artifact_readers.READERS[entry["reader"]]
+    raw = entry.get("declaration")
+    declaration_sha256 = None if raw is None else sha256_hex(canonical(raw))
+    return SnapshotSource(
+        file_id=entry["file_id"],
+        file_sha256=entry["sha256"],
+        importer=reader.name,
+        parse_revision=artifact_readers.parse_revision(reader, declaration_sha256),
+        mapping_sha256=declaration_sha256,
+    )
+
+
 def case_snapshot(case: dict[str, Any]) -> CaseSnapshot:
-    """The base snapshot: the exhibits as the case recorded them. Notes, tags, names, links and
-    comparisons are not consumed, so editing them keeps the snapshot."""
-    return CaseSnapshot.build(case["case_id"], [snapshot_source(f) for f in case["files"]])
+    """The base snapshot: every exhibit as the case recorded it, message or not (RP01: one
+    snapshot). A message-only case has the same snapshot as before RP01. Notes, tags, names,
+    links and comparisons are not consumed, so editing them keeps the snapshot."""
+    return CaseSnapshot.build(
+        case["case_id"],
+        [snapshot_source(f) for f in case["files"]]
+        + [artifact_source(a) for a in artifact_entries(case)],
+    )
 
 
 # -- loading one exhibit ----------------------------------------------------------------------
@@ -311,8 +331,10 @@ def load_scope(
     scope: EvidenceScope,
     loader: Loader | None = None,
 ) -> tuple[list[_Loaded], list[_Loaded]]:
-    """The scoped exhibits (all, then the readable ones), in exhibit order. 409 when none can
-    be read; 422 when a selected account is not in the (fully readable) exhibits."""
+    """The scoped message exhibits (all, then the readable ones), in exhibit order. 409 when
+    none can be read; 422 when a selected account is not in the (fully readable) exhibits.
+    Non-message exhibits (RP01) are never loaded here: a scope naming one is valid and it
+    contributes no events, so an image never makes a message module partial."""
     load = loader or _load
     scoped_files = [
         f for f in case["files"] if not scope.file_ids or f["file_id"] in scope.file_ids

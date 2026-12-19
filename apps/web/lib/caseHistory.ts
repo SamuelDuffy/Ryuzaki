@@ -117,7 +117,26 @@ export function describeEvent(e: CaseEvent): string {
         e.format ? `${e.file_bytes != null ? `, ${plural(e.file_bytes, "byte")}` : ""})` : ""
       }${e.mapping ? `, read with a field mapping (${MAPPING_SOURCE[e.mapping_source ?? ""] ?? "approved"}): ${Object.entries(e.mapping).map(([k, v]) => `${k} = ${v}`).join(", ")}` : ""}${
         e.mapping && e.mapping_proposal ? `. ${proposalShown(e.mapping_proposal, e.mapping)}` : ""
-      }`;
+      }${e.reader ? ` (${e.artifact_kind ?? "exhibit"}, read as ${e.reader})` : ""}`;
+    case "case_device_log_added":
+      return `Added ${e.file_id ?? "a file"} (device log)`;
+    // Reserved for the review platform lanes (RP02 intake, RP04 search, RP05 review), which
+    // give them their own sentences.
+    case "intake_batch_opened":
+    case "intake_item_stored":
+    case "intake_item_failed":
+    case "intake_item_duplicate":
+    case "intake_batch_cancelled":
+    case "intake_batch_abandoned":
+    case "search_run":
+    case "search_saved":
+    case "derivative_added":
+    case "derivative_approved":
+    case "derivative_revoked":
+    case "review_bulk_applied":
+    case "review_note_saved":
+    case "review_note_deleted":
+      return "Recorded event";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

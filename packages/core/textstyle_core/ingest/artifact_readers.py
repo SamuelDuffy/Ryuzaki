@@ -1,0 +1,261 @@
+"""Readers for non-message exhibits (review platform RP01): read-only, metadata only.
+
+Each reader has a name, a version and a probe. Its content revision (`parse_revision`) is the
+digest of reader, reader version, declaration digest and `ARTIFACT_PROJECTION_REVISION`, the
+same recipe as `projection.parse_revision`: other bytes, another reader version or another
+declaration give another revision, so refs to the old one stop resolving.
+
+- `image_png`: the PNG signature and IHDR chunk (width, height, CRC), stdlib only. No pixel
+  is decoded. A ref names the image or a polygon on its original pixel grid.
+- `device_log_csv`: a device-log CSV read with the examiner's declaration (which header
+  columns hold the native time and record id, how the time is written). Each record keeps its
+  ordinal, the line where it starts and its native time and id exactly as written; nothing is
+  converted to UTC. The reading is BT01's `read_device_log` (`ingest.device_records`).
+- `unsupported`: any other file. Only the whole exhibit can be named; its hash and size are
+  kept.
+
+Nothing a reader reads is logged or put in an error: codes are fixed text.
+"""
+
+from __future__ import annotations
+
+import struct
+import zlib
+from collections import Counter
+from dataclasses import dataclass
+from typing import Any, Literal
+
+from pydantic import ValidationError
+
+from ..schemas.artifacts import (
+    ArtifactKind,
+    FieldCapability,
+    FieldName,
+    FieldStatus,
+    ImageDimensions,
+    LocatorKind,
+    ReaderCapabilities,
+)
+from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
+from ..schemas.evidence import digest_id
+from .device_records import DeviceLogError, read_device_log
+
+ARTIFACT_PROJECTION_REVISION = "1"
+"""Bump when what a reader derives from the same bytes changes (ordinals, locators)."""
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_MAX_SIDE = 1 << 31
+
+ReaderName = Literal["image_png", "device_log_csv", "unsupported"]
+
+
+class ArtifactReadError(ValueError):
+    """The bytes can't be read with this reader (and declaration). `code` is fixed text."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+
+
+# -- read results -----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RecordEntry:
+    """One record's locator facts. The label cell is content and is not kept here."""
+
+    record_index: int
+    source_line: int
+    native_record_id: str | None
+    native_time: str
+    time_status: NativeTimeStatus
+
+
+@dataclass(frozen=True)
+class ArtifactRead:
+    n_artifacts: int
+    fields: tuple[FieldCapability, ...]
+    dimensions: ImageDimensions | None = None
+    records: tuple[RecordEntry, ...] = ()
+
+
+@dataclass(frozen=True)
+class Reader:
+    name: ReaderName
+    version: str
+    artifact_kind: ArtifactKind
+    locator_kinds: tuple[LocatorKind, ...]
+    needs_declaration: bool
+
+    def capabilities(self, fields: tuple[FieldCapability, ...]) -> ReaderCapabilities:
+        return ReaderCapabilities(
+            reader=self.name,
+            reader_version=self.version,
+            locator_kinds=self.locator_kinds,
+            fields=fields,
+        )
+
+
+READERS: dict[ReaderName, Reader] = {
+    "image_png": Reader("image_png", "1", "image", ("whole", "image"), False),
+    "device_log_csv": Reader("device_log_csv", "1", "record", ("whole", "record"), True),
+    "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
+}
+MEDIA_TYPES: dict[ReaderName, str | None] = {
+    "image_png": "image/png",
+    "device_log_csv": "text/csv",
+    "unsupported": None,
+}
+
+_ALL_FIELDS: tuple[FieldName, ...] = (
+    "time",
+    "account",
+    "conversation",
+    "native_id",
+    "reply",
+    "text",
+    "dimensions",
+    "location",
+    "pages",
+    "streams",
+)
+
+
+def field_table(**known: FieldStatus) -> tuple[FieldCapability, ...]:
+    """Every field, `unsupported_by_reader` unless given."""
+    return tuple(
+        FieldCapability(name=n, status=known.get(n, "unsupported_by_reader")) for n in _ALL_FIELDS
+    )
+
+
+def unknown_fields(reader: Reader) -> tuple[FieldCapability, ...]:
+    """The fields of an exhibit that could not be read: what the reader can read is unknown."""
+    readable = {f.name for f in _static_fields(reader) if f.status != "unsupported_by_reader"}
+    known: dict[str, FieldStatus] = {n: "unknown" for n in readable}
+    return field_table(**known)
+
+
+def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
+    if reader.name == "image_png":
+        return field_table(dimensions="provided")
+    if reader.name == "device_log_csv":
+        return field_table(time="unknown", native_id="unknown")
+    return field_table()
+
+
+def parse_revision(reader: Reader, declaration_sha256: str | None) -> str:
+    return digest_id(
+        {
+            "reader": reader.name,
+            "reader_version": reader.version,
+            "declaration_sha256": declaration_sha256,
+            "artifact_projection_revision": ARTIFACT_PROJECTION_REVISION,
+        }
+    )
+
+
+def detect_reader(data: bytes) -> Reader:
+    """The reader a file gets with no reader named: magic bytes only (never the filename).
+    A device log needs a declaration, so it is never detected."""
+    return READERS["image_png" if data.startswith(PNG_SIGNATURE) else "unsupported"]
+
+
+def check_declaration(reader: Reader, declaration: Any) -> dict[str, Any] | None:
+    """The declaration as kept (canonical model dump), or ArtifactReadError."""
+    if not reader.needs_declaration:
+        if declaration is not None:
+            raise ArtifactReadError(
+                "declaration_not_applicable", "This reader does not take a declaration."
+            )
+        return None
+    if declaration is None:
+        raise ArtifactReadError("declaration_required", "This reader needs a declaration.")
+    try:
+        return DeviceLogDeclaration.model_validate(declaration).model_dump(mode="json")
+    except ValidationError:
+        raise ArtifactReadError(
+            "invalid_declaration", "The declaration is not a valid device-log declaration."
+        ) from None
+
+
+def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> ArtifactRead:
+    if reader.name == "image_png":
+        dims = png_dimensions(data)
+        return ArtifactRead(1, _static_fields(reader), dimensions=dims)
+    if reader.name == "device_log_csv":
+        decl = DeviceLogDeclaration.model_validate(declaration)
+        records = read_device_records(data, decl)
+        return ArtifactRead(len(records), _record_fields(records, decl), records=records)
+    return ArtifactRead(1, _static_fields(reader))
+
+
+# -- image_png --------------------------------------------------------------------------------
+
+
+def png_dimensions(data: bytes) -> ImageDimensions:
+    """Width and height from the IHDR chunk, which must be the first chunk and pass its CRC."""
+    if not data.startswith(PNG_SIGNATURE) or len(data) < 33:
+        raise ArtifactReadError("unusable_content", "The file is not a PNG image.")
+    length, ctype = struct.unpack(">I4s", data[8:16])
+    body = data[16:29]
+    (crc,) = struct.unpack(">I", data[29:33])
+    if length != 13 or ctype != b"IHDR" or zlib.crc32(ctype + body) != crc:
+        raise ArtifactReadError("unusable_content", "The PNG header chunk is not valid.")
+    width, height = struct.unpack(">II", body[:8])
+    if not (0 < width < PNG_MAX_SIDE and 0 < height < PNG_MAX_SIDE):
+        raise ArtifactReadError("unusable_content", "The PNG dimensions are not valid.")
+    return ImageDimensions(width=width, height=height)
+
+
+# -- device_log_csv ---------------------------------------------------------------------------
+
+_PLACEHOLDER = {
+    "case_id": "0" * 32,
+    "file_id": "E1",
+    "file_sha256": "0" * 64,
+    "parse_revision": "0" * 32,
+}
+"""`read_device_log` builds BT01 refs; the reader keeps only their positions (the caller binds
+case, exhibit and revision through `ArtifactRef`), so its identity fields are placeholders."""
+
+
+def read_device_records(data: bytes, decl: DeviceLogDeclaration) -> tuple[RecordEntry, ...]:
+    """Every record of a device-log CSV in file order (BT01's `read_device_log`): ordinal, the
+    1-based line where it starts, native id and native time as written, time status."""
+    try:
+        log = read_device_log(data, decl, **_PLACEHOLDER)
+    except DeviceLogError as e:
+        raise ArtifactReadError(e.code, e.message) from None
+    except ValidationError:
+        raise ArtifactReadError("unusable_content", "A record could not be read.") from None
+    return tuple(
+        RecordEntry(
+            r.ref.record_index,
+            r.ref.source_row,
+            r.ref.native_record_id,
+            r.ref.native_time,
+            r.native_time_status,
+        )
+        for r in log.records
+    )
+
+
+def duplicate_native_ids(records: tuple[RecordEntry, ...]) -> int:
+    """How many records share their native id with another record of the exhibit."""
+    n = Counter(r.native_record_id for r in records if r.native_record_id is not None)
+    return sum(c for c in n.values() if c > 1)
+
+
+def _record_fields(
+    records: tuple[RecordEntry, ...], decl: DeviceLogDeclaration
+) -> tuple[FieldCapability, ...]:
+    any_time = any(r.time_status != "absent" for r in records)
+    any_id = any(r.native_record_id is not None for r in records)
+    return field_table(
+        time="provided" if any_time else "absent_in_source",
+        native_id="unknown"
+        if decl.record_id_column is None
+        else "provided"
+        if any_id
+        else "absent_in_source",
+    )

@@ -24,6 +24,7 @@ from .agent_plan import Extractor, extractor_from_env, plan_router
 from .agent_review import Phraser, phraser_from_env, review_router
 from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
+from .case_manifest import case_manifest as _case_manifest  # noqa: F401  (on cases_router)
 from .cases import CaseStore, cases_router
 from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
