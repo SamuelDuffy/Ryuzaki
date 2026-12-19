@@ -1,0 +1,2257 @@
+{
+ "guild": {
+  "id": "guild-harbour-demo",
+  "name": "Harbour Ops demo (synthetic)"
+ },
+ "channel": {
+  "id": "chan-dispatch-stream",
+  "type": "GuildTextChat",
+  "name": "dispatch-stream"
+ },
+ "messages": [
+  {
+   "id": "9001",
+   "type": "Default",
+   "timestamp": "2026-03-06T06:00:00-05:00",
+   "content": "cable gonna lol buoy gauge ok swell pilot gauge berth slip pilot swell fog gonna rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9002",
+   "type": "Default",
+   "timestamp": "2026-03-06T06:47:00-05:00",
+   "content": "breakwater tug channel ferry mooring crane yeah cable vessel anchorage dredger tbh ok tbh anchorage lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9003",
+   "type": "Default",
+   "timestamp": "2026-03-06T07:34:00-05:00",
+   "content": "quay pilot pls slip crane fog fog pilot ok u gauge dredger u fog tbh 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9004",
+   "type": "Default",
+   "timestamp": "2026-03-06T08:21:00-05:00",
+   "content": "pilot pilot u tbh tug berth u u crane gonna ur rn ur u slip lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9005",
+   "type": "Default",
+   "timestamp": "2026-03-06T09:08:00-05:00",
+   "content": "ok fog channel ok pls lol gauge anchorage quay slip berth buoy yeah rn ok 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9006",
+   "type": "Default",
+   "timestamp": "2026-03-06T09:55:00-05:00",
+   "content": "tug anchorage berth slip ferry u cable rn ok swell tug ok crane rn lol rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9007",
+   "type": "Default",
+   "timestamp": "2026-03-06T10:00:00-05:00",
+   "content": "The by of at, in at from of; for to, the cable.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9008",
+   "type": "Default",
+   "timestamp": "2026-03-06T10:42:00-05:00",
+   "content": "mooring pls gauge ferry mooring pilot ferry ferry slip tbh yeah pls rn anchorage channel 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9009",
+   "type": "Default",
+   "timestamp": "2026-03-06T11:29:00-05:00",
+   "content": "lol buoy gonna vessel rn swell pilot ok thx channel crane crane vessel fog ur 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9010",
+   "type": "Default",
+   "timestamp": "2026-03-06T12:16:00-05:00",
+   "content": "tug gauge crane berth ok anchorage breakwater tug ur dredger vessel ok yeah ok thx 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9011",
+   "type": "Default",
+   "timestamp": "2026-03-06T13:03:00-05:00",
+   "content": "cable anchorage thx yeah mooring tbh gonna crane rn tide berth pls u gauge crane 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9012",
+   "type": "Default",
+   "timestamp": "2026-03-06T13:50:00-05:00",
+   "content": "mooring tbh pilot pilot tbh slip mooring lol crane lol channel cable pilot tbh ok rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9013",
+   "type": "Default",
+   "timestamp": "2026-03-06T14:37:00-05:00",
+   "content": "lol fog thx u gonna vessel ur ferry rn mooring quay ur gauge quay ok rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9014",
+   "type": "Default",
+   "timestamp": "2026-03-06T15:24:00-05:00",
+   "content": "swell cable tug pilot quay thx thx channel pls tug u swell gonna swell anchorage lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9015",
+   "type": "Default",
+   "timestamp": "2026-03-06T16:11:00-05:00",
+   "content": "cable rn tide crane breakwater dredger crane lol tug swell rn channel pls cable rn 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9016",
+   "type": "Default",
+   "timestamp": "2026-03-06T16:58:00-05:00",
+   "content": "crane vessel dredger thx gauge mooring quay dredger dredger breakwater breakwater pilot ur ok u 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9017",
+   "type": "Default",
+   "timestamp": "2026-03-06T17:45:00-05:00",
+   "content": "anchorage ur cable slip channel u pilot mooring tbh ok pls rn u thx ferry 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9018",
+   "type": "Default",
+   "timestamp": "2026-03-06T18:32:00-05:00",
+   "content": "pls fog pilot fog yeah crane ok u swell u pilot vessel lol tide channel 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9019",
+   "type": "Default",
+   "timestamp": "2026-03-06T19:19:00-05:00",
+   "content": "yeah rn buoy lol tbh crane thx breakwater tbh ok tug u yeah tbh tbh lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9020",
+   "type": "Default",
+   "timestamp": "2026-03-06T20:06:00-05:00",
+   "content": "lol buoy tide swell gonna lol ok pilot crane dredger mooring ur ur vessel tide rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9021",
+   "type": "Default",
+   "timestamp": "2026-03-06T20:53:00-05:00",
+   "content": "thx tbh mooring gonna gauge channel ur mooring rn tbh rn vessel gauge ferry pilot 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9022",
+   "type": "Default",
+   "timestamp": "2026-03-06T21:40:00-05:00",
+   "content": "tug tide pls dredger ok u fog dredger ur lol yeah u anchorage dredger berth lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9023",
+   "type": "Default",
+   "timestamp": "2026-03-06T22:27:00-05:00",
+   "content": "ok gonna slip ur tbh breakwater tug channel lol breakwater tide ferry vessel slip slip 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9024",
+   "type": "Default",
+   "timestamp": "2026-03-06T23:14:00-05:00",
+   "content": "berth anchorage pls fog ferry tbh dredger buoy rn anchorage ur u dredger channel u lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9025",
+   "type": "Default",
+   "timestamp": "2026-03-07T00:01:00-05:00",
+   "content": "thx tug tug yeah mooring vessel u pilot gonna ur buoy dredger swell tug anchorage 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9026",
+   "type": "Default",
+   "timestamp": "2026-03-07T00:48:00-05:00",
+   "content": "cable ferry lol ferry cable dredger ok gonna rn gonna cable buoy tug swell thx lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9027",
+   "type": "Default",
+   "timestamp": "2026-03-07T01:35:00-05:00",
+   "content": "vessel mooring ok cable crane u ur thx yeah slip pilot tbh tbh swell pls 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9028",
+   "type": "Default",
+   "timestamp": "2026-03-07T01:40:00-05:00",
+   "content": "From pilot swell from, buoy cable gauge the; dredger from, channel anchorage.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9029",
+   "type": "Default",
+   "timestamp": "2026-03-07T02:22:00-05:00",
+   "content": "gonna tbh swell tide crane ur ferry u ok swell buoy pls pls channel rn 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9030",
+   "type": "Default",
+   "timestamp": "2026-03-07T03:09:00-05:00",
+   "content": "yeah slip ur u tbh lol tbh pilot thx thx pilot mooring lol channel u 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9031",
+   "type": "Default",
+   "timestamp": "2026-03-07T03:56:00-05:00",
+   "content": "pls berth breakwater tbh ferry swell slip cable pilot gonna anchorage pls lol cable dredger rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9032",
+   "type": "Default",
+   "timestamp": "2026-03-07T04:43:00-05:00",
+   "content": "swell anchorage buoy anchorage tide gonna u fog gauge ur lol swell ur tide swell rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9033",
+   "type": "Default",
+   "timestamp": "2026-03-07T05:30:00-05:00",
+   "content": "tug ferry u u gonna crane gonna pls channel cable swell thx rn swell crane 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9034",
+   "type": "Default",
+   "timestamp": "2026-03-07T05:39:00-05:00",
+   "content": "<attachment>",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9035",
+   "type": "Default",
+   "timestamp": "2026-03-07T06:17:00-05:00",
+   "content": "u crane gonna yeah gonna ferry pls tbh u crane cable ferry slip buoy yeah 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9036",
+   "type": "Default",
+   "timestamp": "2026-03-07T07:04:00-05:00",
+   "content": "pilot tug pilot cable pls channel rn breakwater ok channel gonna quay breakwater ur thx lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9037",
+   "type": "Default",
+   "timestamp": "2026-03-07T07:51:00-05:00",
+   "content": "dredger ur dredger tbh fog dredger fog quay quay buoy tide lol vessel slip u rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9038",
+   "type": "Default",
+   "timestamp": "2026-03-07T08:38:00-05:00",
+   "content": "berth ok vessel rn yeah ferry anchorage lol thx ur lol ur thx gonna crane 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9039",
+   "type": "Default",
+   "timestamp": "2026-03-07T09:25:00-05:00",
+   "content": "mooring ok channel fog gauge yeah berth thx swell channel fog u ur buoy anchorage lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9040",
+   "type": "Default",
+   "timestamp": "2026-03-07T10:12:00-05:00",
+   "content": "quay yeah breakwater buoy swell anchorage crane vessel u tbh breakwater buoy berth ferry mooring 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9041",
+   "type": "Default",
+   "timestamp": "2026-03-07T10:59:00-05:00",
+   "content": "gonna buoy tbh pls yeah mooring swell ur pilot ur rn vessel thx yeah pilot 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9042",
+   "type": "Default",
+   "timestamp": "2026-03-07T11:46:00-05:00",
+   "content": "pilot channel rn anchorage u thx mooring lol rn tbh ok pls gonna gonna slip rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9043",
+   "type": "Default",
+   "timestamp": "2026-03-07T12:33:00-05:00",
+   "content": "rn thx crane u vessel dredger fog gonna swell gonna lol pls ok pls yeah rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9044",
+   "type": "Default",
+   "timestamp": "2026-03-07T13:20:00-05:00",
+   "content": "pls pilot breakwater thx yeah quay ok tbh breakwater gauge gonna pls crane pls mooring rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9045",
+   "type": "Default",
+   "timestamp": "2026-03-07T14:07:00-05:00",
+   "content": "yeah ferry rn vessel gauge vessel yeah cable tide dredger tbh thx yeah thx channel 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9046",
+   "type": "Default",
+   "timestamp": "2026-03-07T14:54:00-05:00",
+   "content": "rn tbh thx fog thx yeah tbh crane tug mooring dredger swell ok breakwater buoy 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9047",
+   "type": "Default",
+   "timestamp": "2026-03-07T15:41:00-05:00",
+   "content": "tbh berth yeah vessel tug gonna mooring pls channel ferry ur breakwater berth buoy fog lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9048",
+   "type": "Default",
+   "timestamp": "2026-03-07T16:28:00-05:00",
+   "content": "channel gauge anchorage lol gonna buoy rn yeah tide lol quay ok quay cable ok rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9049",
+   "type": "Default",
+   "timestamp": "2026-03-07T17:15:00-05:00",
+   "content": "pilot slip rn anchorage swell quay u thx fog dredger tide ur crane mooring anchorage 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9050",
+   "type": "Default",
+   "timestamp": "2026-03-07T17:20:00-05:00",
+   "content": "Swell by to fog, pilot in breakwater of; to tug, tug from.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9051",
+   "type": "Default",
+   "timestamp": "2026-03-07T18:02:00-05:00",
+   "content": "ok ur gonna thx ferry ur fog u buoy u thx buoy cable swell pls 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9052",
+   "type": "Default",
+   "timestamp": "2026-03-07T18:49:00-05:00",
+   "content": "dredger breakwater crane tbh channel buoy quay ferry mooring ur buoy gonna vessel ferry thx lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9053",
+   "type": "Default",
+   "timestamp": "2026-03-07T19:36:00-05:00",
+   "content": "yeah ur channel anchorage rn ur gonna gonna slip pilot gonna quay cable pilot swell 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9054",
+   "type": "Default",
+   "timestamp": "2026-03-07T20:23:00-05:00",
+   "content": "slip tug lol channel pls u dredger quay anchorage channel slip tbh tbh anchorage ur 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9055",
+   "type": "Default",
+   "timestamp": "2026-03-07T21:10:00-05:00",
+   "content": "gonna dredger cable slip berth fog quay slip vessel vessel pls tug vessel u tbh rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9056",
+   "type": "Default",
+   "timestamp": "2026-03-07T21:57:00-05:00",
+   "content": "u pls slip ferry ok channel dredger u vessel ur ur fog u mooring u lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9057",
+   "type": "Default",
+   "timestamp": "2026-03-07T22:44:00-05:00",
+   "content": "dredger berth yeah quay breakwater buoy pilot thx tide tide gonna tug rn buoy crane rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9058",
+   "type": "Default",
+   "timestamp": "2026-03-07T23:31:00-05:00",
+   "content": "yeah lol breakwater ok gonna breakwater thx slip buoy tide tug pls channel tide gauge 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9059",
+   "type": "Default",
+   "timestamp": "2026-03-08T00:18:00-05:00",
+   "content": "gauge pilot rn quay swell tbh lol u rn rn mooring gauge gonna u pls 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9060",
+   "type": "Default",
+   "timestamp": "2026-03-08T01:05:00-05:00",
+   "content": "pls berth u yeah vessel pilot mooring slip channel quay gauge lol gauge channel cable 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9061",
+   "type": "Default",
+   "timestamp": "2026-03-08T01:52:00-05:00",
+   "content": "slip ferry pilot channel lol berth anchorage u rn u pls u tug yeah ferry 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9062",
+   "type": "Default",
+   "timestamp": "2026-03-08T03:39:00-04:00",
+   "content": "pilot berth tbh thx yeah pls thx slip gonna quay u quay slip berth buoy 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9063",
+   "type": "Default",
+   "timestamp": "2026-03-08T04:26:00-04:00",
+   "content": "tug yeah ur thx gonna yeah swell dredger thx pilot crane gauge mooring pls crane lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9064",
+   "type": "Default",
+   "timestamp": "2026-03-08T05:13:00-04:00",
+   "content": "gauge ferry tide u cable lol berth cable yeah ok gonna vessel thx rn mooring lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9065",
+   "type": "Default",
+   "timestamp": "2026-03-08T06:00:00-04:00",
+   "content": "rn tbh breakwater dredger u thx fog ur gonna swell vessel lol vessel yeah gonna rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9066",
+   "type": "Default",
+   "timestamp": "2026-03-08T06:47:00-04:00",
+   "content": "tbh berth quay ok crane ok u yeah ok ur pls mooring thx ok tide rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9067",
+   "type": "Default",
+   "timestamp": "2026-03-08T07:34:00-04:00",
+   "content": "ok thx fog pls slip rn dredger u rn gonna breakwater lol channel crane tbh 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9068",
+   "type": "Default",
+   "timestamp": "2026-03-08T08:21:00-04:00",
+   "content": "ur tbh rn swell slip lol vessel pilot yeah pilot cable vessel breakwater rn yeah lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9069",
+   "type": "Default",
+   "timestamp": "2026-03-08T09:08:00-04:00",
+   "content": "rn yeah yeah mooring gonna thx quay pls breakwater fog tug ok fog mooring tbh 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9070",
+   "type": "Default",
+   "timestamp": "2026-03-08T09:55:00-04:00",
+   "content": "gauge thx tbh cable pls fog u u anchorage anchorage fog swell u ur slip 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9071",
+   "type": "Default",
+   "timestamp": "2026-03-08T10:00:00-04:00",
+   "content": "To to for swell, tide with slip at; by to, from of.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9072",
+   "type": "Default",
+   "timestamp": "2026-03-08T10:42:00-04:00",
+   "content": "gauge buoy u u ok anchorage swell rn u gauge lol pls anchorage lol lol 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9073",
+   "type": "Default",
+   "timestamp": "2026-03-08T11:29:00-04:00",
+   "content": "u mooring tbh berth thx crane thx ur tide rn ur ur vessel ferry swell lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9074",
+   "type": "Default",
+   "timestamp": "2026-03-08T12:16:00-04:00",
+   "content": "gonna rn swell pls berth yeah berth gauge swell berth ferry anchorage vessel slip swell 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9075",
+   "type": "Default",
+   "timestamp": "2026-03-08T13:03:00-04:00",
+   "content": "ur tug gauge dredger quay vessel u pls anchorage rn buoy channel gonna anchorage lol 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9076",
+   "type": "Default",
+   "timestamp": "2026-03-08T13:50:00-04:00",
+   "content": "thx cable yeah cable anchorage crane u rn gauge breakwater ok crane breakwater gonna ur lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9077",
+   "type": "Default",
+   "timestamp": "2026-03-08T14:37:00-04:00",
+   "content": "u berth lol yeah rn mooring channel rn ferry gonna mooring tug ok ferry anchorage 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9078",
+   "type": "Default",
+   "timestamp": "2026-03-08T15:24:00-04:00",
+   "content": "cable gonna tug tug pilot tug ok lol lol buoy ok swell ok ok breakwater lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9079",
+   "type": "Default",
+   "timestamp": "2026-03-08T16:11:00-04:00",
+   "content": "ferry mooring dredger lol ok mooring tide anchorage berth pls slip swell breakwater rn rn lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9080",
+   "type": "Default",
+   "timestamp": "2026-03-08T16:58:00-04:00",
+   "content": "gauge ferry tug slip pilot ok mooring lol pilot thx rn breakwater gauge breakwater fog rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9081",
+   "type": "Default",
+   "timestamp": "2026-03-08T17:45:00-04:00",
+   "content": "dredger tbh thx pilot pls pilot swell swell rn tug pilot breakwater tug fog lol rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9082",
+   "type": "Default",
+   "timestamp": "2026-03-08T18:32:00-04:00",
+   "content": "breakwater gonna gonna lol mooring breakwater tug tide slip quay ferry lol pilot swell gauge rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9083",
+   "type": "Default",
+   "timestamp": "2026-03-08T19:19:00-04:00",
+   "content": "tbh quay quay channel channel thx lol u swell u quay tide buoy anchorage pls 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9084",
+   "type": "Default",
+   "timestamp": "2026-03-08T20:06:00-04:00",
+   "content": "ur gonna rn pilot fog yeah crane rn slip berth gonna channel channel anchorage cable 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9085",
+   "type": "Default",
+   "timestamp": "2026-03-08T20:53:00-04:00",
+   "content": "rn channel crane ok buoy tide cable mooring slip vessel gauge slip rn dredger tide rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9086",
+   "type": "Default",
+   "timestamp": "2026-03-08T21:40:00-04:00",
+   "content": "swell cable ok ur fog vessel anchorage gonna gonna gonna mooring cable dredger lol thx rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9087",
+   "type": "Default",
+   "timestamp": "2026-03-08T22:27:00-04:00",
+   "content": "pilot rn dredger ur slip tbh slip swell u u slip quay ur pls dredger 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9088",
+   "type": "Default",
+   "timestamp": "2026-03-08T23:14:00-04:00",
+   "content": "ok dredger fog berth ur pls channel thx ok vessel breakwater gonna channel tug slip 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9089",
+   "type": "Default",
+   "timestamp": "2026-03-09T00:01:00-04:00",
+   "content": "ferry slip vessel lol thx ur lol ok vessel tug mooring ok u gonna pilot 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9090",
+   "type": "Default",
+   "timestamp": "2026-03-09T00:48:00-04:00",
+   "content": "channel fog fog u gonna u crane ferry gonna lol mooring quay lol yeah pls 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9091",
+   "type": "Default",
+   "timestamp": "2026-03-09T01:35:00-04:00",
+   "content": "rn cable tbh slip u gonna u tbh berth channel tug gonna pls quay anchorage 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9092",
+   "type": "Default",
+   "timestamp": "2026-03-09T01:40:00-04:00",
+   "content": "Dredger for buoy berth, for ferry to at; vessel at, to vessel.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9093",
+   "type": "Default",
+   "timestamp": "2026-03-09T02:22:00-04:00",
+   "content": "tbh tide tbh rn tug ok yeah lol ferry u lol thx pls channel u 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9094",
+   "type": "Default",
+   "timestamp": "2026-03-09T03:09:00-04:00",
+   "content": "lol channel u tug rn crane vessel fog quay u mooring tide mooring ur lol rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9095",
+   "type": "Default",
+   "timestamp": "2026-03-09T03:56:00-04:00",
+   "content": "breakwater yeah tug gonna cable anchorage breakwater tug pilot pilot tug buoy dredger channel pls rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9096",
+   "type": "Default",
+   "timestamp": "2026-03-09T04:43:00-04:00",
+   "content": "buoy buoy yeah ur anchorage ur pls thx gauge mooring rn gonna thx quay lol lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9097",
+   "type": "Default",
+   "timestamp": "2026-03-09T05:30:00-04:00",
+   "content": "channel thx thx rn tide thx u swell thx quay crane rn channel thx anchorage rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9098",
+   "type": "Default",
+   "timestamp": "2026-03-09T05:41:00-04:00",
+   "content": "swell cable tug pilot quay thx thx channel pls tug u swell gonna swell anchorage lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9099",
+   "type": "Default",
+   "timestamp": "2026-03-09T06:17:00-04:00",
+   "content": "slip rn thx tbh yeah ferry thx breakwater yeah quay gauge u tide buoy rn 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9100",
+   "type": "Default",
+   "timestamp": "2026-03-09T07:04:00-04:00",
+   "content": "thx pilot gauge vessel gonna tide lol tide thx ok crane channel tide buoy slip 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9101",
+   "type": "Default",
+   "timestamp": "2026-03-09T07:51:00-04:00",
+   "content": "rn slip buoy ok swell thx vessel fog pls rn anchorage berth channel gonna ok lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9102",
+   "type": "Default",
+   "timestamp": "2026-03-09T08:38:00-04:00",
+   "content": "tide ur ok gauge vessel slip lol ok pls gauge dredger dredger thx rn lol 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9103",
+   "type": "Default",
+   "timestamp": "2026-03-09T09:25:00-04:00",
+   "content": "pilot thx gauge u ok tug vessel tide gonna u anchorage ferry fog ok tide lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9104",
+   "type": "Default",
+   "timestamp": "2026-03-09T10:12:00-04:00",
+   "content": "lol ur ur ok thx vessel mooring ferry swell ok yeah thx gonna berth gonna 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9105",
+   "type": "Default",
+   "timestamp": "2026-03-09T10:59:00-04:00",
+   "content": "berth vessel slip pls lol cable berth thx slip vessel mooring ur lol channel tbh 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9106",
+   "type": "Default",
+   "timestamp": "2026-03-09T11:46:00-04:00",
+   "content": "tide berth tbh ur cable lol gauge ok tbh mooring dredger lol gauge ferry pilot rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9107",
+   "type": "Default",
+   "timestamp": "2026-03-09T12:33:00-04:00",
+   "content": "quay u yeah tug slip ok gonna u lol buoy tug tide ferry ur fog rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9108",
+   "type": "Default",
+   "timestamp": "2026-03-09T13:20:00-04:00",
+   "content": "u ur ferry anchorage yeah cable slip dredger crane tbh rn vessel channel slip gauge lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9109",
+   "type": "Default",
+   "timestamp": "2026-03-09T14:07:00-04:00",
+   "content": "mooring quay cable rn pls ok cable anchorage ur crane thx gauge channel u ur 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9110",
+   "type": "Default",
+   "timestamp": "2026-03-09T14:54:00-04:00",
+   "content": "fog swell mooring ur dredger gauge quay tide anchorage gonna breakwater pls cable berth tug 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9111",
+   "type": "Default",
+   "timestamp": "2026-03-09T15:41:00-04:00",
+   "content": "gonna yeah swell quay lol breakwater yeah cable ferry dredger quay rn quay slip tbh 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9112",
+   "type": "Default",
+   "timestamp": "2026-03-09T16:28:00-04:00",
+   "content": "ur breakwater pilot lol tbh pls yeah tug tug tug ur ur berth pls dredger rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9113",
+   "type": "Default",
+   "timestamp": "2026-03-09T17:15:00-04:00",
+   "content": "pls ok tide tbh lol cable anchorage berth quay tug gonna tbh u fog berth 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9114",
+   "type": "Default",
+   "timestamp": "2026-03-09T17:20:00-04:00",
+   "content": "From with from mooring, at by at fog; cable tide, by mooring.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9115",
+   "type": "Default",
+   "timestamp": "2026-03-09T18:02:00-04:00",
+   "content": "mooring yeah ur tbh tbh pilot anchorage tide pls ok lol tug tbh pls ur 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9116",
+   "type": "Default",
+   "timestamp": "2026-03-09T18:49:00-04:00",
+   "content": "thx cable buoy thx gauge dredger crane swell ok gonna ok channel tug buoy cable 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9117",
+   "type": "Default",
+   "timestamp": "2026-03-09T19:36:00-04:00",
+   "content": "pilot swell u yeah lol thx rn tbh lol gonna ferry pls gonna pls tbh 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9118",
+   "type": "Default",
+   "timestamp": "2026-03-09T20:23:00-04:00",
+   "content": "pilot ferry lol buoy berth tide tbh quay ur breakwater rn berth ferry crane yeah lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9119",
+   "type": "Default",
+   "timestamp": "2026-03-09T21:10:00-04:00",
+   "content": "buoy slip mooring tug swell pls rn tbh tbh channel dredger mooring ok dredger ferry 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9120",
+   "type": "Default",
+   "timestamp": "2026-03-09T21:57:00-04:00",
+   "content": "channel anchorage slip thx gonna u thx tug gauge crane pilot yeah mooring rn pls lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9121",
+   "type": "Default",
+   "timestamp": "2026-03-09T22:44:00-04:00",
+   "content": "ok rn lol thx tbh u quay buoy anchorage tbh u breakwater lol dredger pls 👍",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9122",
+   "type": "Default",
+   "timestamp": "2026-03-09T23:31:00-04:00",
+   "content": "pls lol dredger gauge ok thx cable fog slip breakwater ok tide gauge swell berth rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9123",
+   "type": "Default",
+   "timestamp": "2026-03-10T00:18:00-04:00",
+   "content": "yeah yeah yeah breakwater pilot gonna cable tide buoy slip mooring berth ok ur fog lol",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9124",
+   "type": "Default",
+   "timestamp": "2026-03-10T01:05:00-04:00",
+   "content": "fog swell berth breakwater vessel tide mooring vessel tug fog slip quay lol swell dredger rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9125",
+   "type": "Default",
+   "timestamp": "2026-03-10T01:52:00-04:00",
+   "content": "swell gonna tbh swell gauge lol cable fog yeah rn u ok cable rn swell rn",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9126",
+   "type": "Default",
+   "timestamp": "2026-03-10T02:39:00-04:00",
+   "content": "channel ferry swell gonna lol lol crane thx fog vessel u cable gauge mooring swell 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9127",
+   "type": "Default",
+   "timestamp": "2026-03-10T03:26:00-04:00",
+   "content": "dredger pls u buoy anchorage ur u rn anchorage lol ferry pls thx pilot thx 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9128",
+   "type": "Default",
+   "timestamp": "2026-03-10T04:13:00-04:00",
+   "content": "thx gonna swell lol ferry crane slip slip breakwater ur swell rn berth channel vessel 😀",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9129",
+   "type": "Default",
+   "timestamp": "2026-03-10T05:00:00-04:00",
+   "content": "Quay slip of from, to tide with of; with for, in slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9130",
+   "type": "Default",
+   "timestamp": "2026-03-10T05:47:00-04:00",
+   "content": "With buoy at with, tug buoy tug the; pilot by, buoy at.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9131",
+   "type": "Default",
+   "timestamp": "2026-03-10T06:34:00-04:00",
+   "content": "Cable tide pilot the, for swell from gauge; berth with, pilot slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9132",
+   "type": "Default",
+   "timestamp": "2026-03-10T07:21:00-04:00",
+   "content": "For with anchorage gauge, the with in by; of quay, the channel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9133",
+   "type": "Default",
+   "timestamp": "2026-03-10T08:08:00-04:00",
+   "content": "Channel for from ferry, to at anchorage tide; quay cable, to crane.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9134",
+   "type": "Default",
+   "timestamp": "2026-03-10T08:55:00-04:00",
+   "content": "Berth ferry the dredger, to of with from; tug quay, swell with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9135",
+   "type": "Default",
+   "timestamp": "2026-03-10T09:00:00-04:00",
+   "content": "By breakwater tide gauge, mooring anchorage cable by; of swell, gauge the.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9136",
+   "type": "Default",
+   "timestamp": "2026-03-10T09:42:00-04:00",
+   "content": "Gauge to buoy dredger, vessel with pilot from; for mooring, the berth.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9137",
+   "type": "Default",
+   "timestamp": "2026-03-10T10:29:00-04:00",
+   "content": "To tug with with, to anchorage breakwater with; dredger at, the for.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9138",
+   "type": "Default",
+   "timestamp": "2026-03-10T11:16:00-04:00",
+   "content": "Buoy from ferry tug, pilot in tug dredger; by in, at buoy.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9139",
+   "type": "Default",
+   "timestamp": "2026-03-10T12:03:00-04:00",
+   "content": "Of slip to the, the channel ferry of; fog fog, vessel tug.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9140",
+   "type": "Default",
+   "timestamp": "2026-03-10T12:50:00-04:00",
+   "content": "Anchorage buoy for for, swell gauge ferry by; to dredger, dredger to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9141",
+   "type": "Default",
+   "timestamp": "2026-03-10T13:37:00-04:00",
+   "content": "To the in of, buoy at in to; to from, breakwater slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9142",
+   "type": "Default",
+   "timestamp": "2026-03-10T14:24:00-04:00",
+   "content": "Pilot anchorage mooring from, by at breakwater ferry; with swell, in channel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9143",
+   "type": "Default",
+   "timestamp": "2026-03-10T15:11:00-04:00",
+   "content": "Berth gauge by at, slip with anchorage dredger; berth breakwater, the with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9144",
+   "type": "Default",
+   "timestamp": "2026-03-10T15:58:00-04:00",
+   "content": "By berth at quay, with gauge dredger breakwater; in anchorage, by fog.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9145",
+   "type": "Default",
+   "timestamp": "2026-03-10T16:45:00-04:00",
+   "content": "Of in dredger dredger, cable anchorage berth slip; fog ferry, dredger to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9146",
+   "type": "Default",
+   "timestamp": "2026-03-10T17:32:00-04:00",
+   "content": "From for the the, in the buoy pilot; buoy in, quay slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9147",
+   "type": "Default",
+   "timestamp": "2026-03-10T18:19:00-04:00",
+   "content": "Anchorage for to slip, with from buoy vessel; from anchorage, tide at.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9148",
+   "type": "Default",
+   "timestamp": "2026-03-10T19:06:00-04:00",
+   "content": "Channel anchorage by buoy, from dredger slip channel; dredger cable, mooring crane.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9149",
+   "type": "Default",
+   "timestamp": "2026-03-10T19:53:00-04:00",
+   "content": "At for by from, mooring at anchorage pilot; from cable, fog to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9150",
+   "type": "Default",
+   "timestamp": "2026-03-10T20:40:00-04:00",
+   "content": "Berth pilot tide from, ferry to from with; with vessel, swell in.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9151",
+   "type": "Default",
+   "timestamp": "2026-03-10T21:27:00-04:00",
+   "content": "To vessel pilot the, from pilot for of; by crane, fog with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9152",
+   "type": "Default",
+   "timestamp": "2026-03-10T22:14:00-04:00",
+   "content": "Pilot at crane crane, in in for from; of quay, pilot mooring.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9153",
+   "type": "Default",
+   "timestamp": "2026-03-10T23:01:00-04:00",
+   "content": "With vessel anchorage ferry, at by for by; ferry buoy, buoy dredger.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9154",
+   "type": "Default",
+   "timestamp": "2026-03-10T23:48:00-04:00",
+   "content": "For to from for, channel fog quay pilot; swell the, with vessel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9155",
+   "type": "Default",
+   "timestamp": "2026-03-11T00:35:00-04:00",
+   "content": "Of gauge slip gauge, pilot with swell vessel; for buoy, berth for.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9156",
+   "type": "Default",
+   "timestamp": "2026-03-11T00:40:00-04:00",
+   "content": "Buoy mooring the anchorage, cable buoy dredger gauge; cable fog, ferry tug.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9157",
+   "type": "Default",
+   "timestamp": "2026-03-11T01:22:00-04:00",
+   "content": "From in dredger berth, in with at at; berth crane, slip slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9158",
+   "type": "Default",
+   "timestamp": "2026-03-11T02:09:00-04:00",
+   "content": "Gauge fog channel gauge, anchorage for anchorage cable; the to, berth from.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9159",
+   "type": "Default",
+   "timestamp": "2026-03-11T02:56:00-04:00",
+   "content": "By anchorage at slip, by swell quay anchorage; fog gauge, cable ferry.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9160",
+   "type": "Default",
+   "timestamp": "2026-03-11T03:43:00-04:00",
+   "content": "In slip slip vessel, to dredger gauge buoy; at cable, buoy the.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9161",
+   "type": "Default",
+   "timestamp": "2026-03-11T04:30:00-04:00",
+   "content": "At anchorage for from, gauge of cable dredger; crane quay, breakwater with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9162",
+   "type": "Default",
+   "timestamp": "2026-03-11T05:17:00-04:00",
+   "content": "Dredger ferry for berth, mooring of for in; in by, pilot crane.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9163",
+   "type": "Default",
+   "timestamp": "2026-03-11T06:04:00-04:00",
+   "content": "Fog gauge swell the, for ferry breakwater channel; for by, ferry crane.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9164",
+   "type": "Default",
+   "timestamp": "2026-03-11T06:51:00-04:00",
+   "content": "At berth of tide, the at ferry the; the at, swell to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9165",
+   "type": "Default",
+   "timestamp": "2026-03-11T07:38:00-04:00",
+   "content": "Pilot by buoy the, breakwater breakwater mooring anchorage; for gauge, at quay.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9166",
+   "type": "Default",
+   "timestamp": "2026-03-11T08:25:00-04:00",
+   "content": "From quay cable channel, in to the crane; ferry breakwater, dredger vessel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9167",
+   "type": "Default",
+   "timestamp": "2026-03-11T09:12:00-04:00",
+   "content": "At from tide channel, crane from in the; buoy berth, mooring channel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9168",
+   "type": "Default",
+   "timestamp": "2026-03-11T09:59:00-04:00",
+   "content": "Gauge of with gauge, from crane of channel; with ferry, mooring anchorage.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9169",
+   "type": "Default",
+   "timestamp": "2026-03-11T10:46:00-04:00",
+   "content": "To crane crane pilot, gauge gauge by by; in cable, of ferry.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9170",
+   "type": "Default",
+   "timestamp": "2026-03-11T11:33:00-04:00",
+   "content": "Mooring to pilot to, by for channel dredger; slip swell, mooring tide.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9171",
+   "type": "Default",
+   "timestamp": "2026-03-11T12:20:00-04:00",
+   "content": "Mooring with for at, mooring crane for at; tide pilot, channel of.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9172",
+   "type": "Default",
+   "timestamp": "2026-03-11T13:07:00-04:00",
+   "content": "Crane gauge in in, with ferry crane crane; dredger buoy, for anchorage.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9173",
+   "type": "Default",
+   "timestamp": "2026-03-11T13:54:00-04:00",
+   "content": "Ferry of ferry the, by gauge vessel dredger; of of, buoy tug.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9174",
+   "type": "Default",
+   "timestamp": "2026-03-11T14:41:00-04:00",
+   "content": "In anchorage for from, the with with by; fog from, pilot in.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9175",
+   "type": "Default",
+   "timestamp": "2026-03-11T15:28:00-04:00",
+   "content": "Ferry tug to with, with in for pilot; breakwater channel, mooring pilot.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9176",
+   "type": "Default",
+   "timestamp": "2026-03-11T16:15:00-04:00",
+   "content": "The for from swell, of breakwater to breakwater; fog pilot, from from.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9177",
+   "type": "Default",
+   "timestamp": "2026-03-11T16:20:00-04:00",
+   "content": "To tug gauge dredger, from cable mooring breakwater; fog at, crane quay.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9178",
+   "type": "Default",
+   "timestamp": "2026-03-11T17:02:00-04:00",
+   "content": "Slip from at dredger, mooring slip crane pilot; slip by, crane pilot.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9179",
+   "type": "Default",
+   "timestamp": "2026-03-11T17:49:00-04:00",
+   "content": "Swell at cable in, gauge anchorage buoy swell; to anchorage, dredger dredger.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9180",
+   "type": "Default",
+   "timestamp": "2026-03-11T18:36:00-04:00",
+   "content": "Buoy tug dredger from, channel swell in at; tide pilot, quay quay.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9181",
+   "type": "Default",
+   "timestamp": "2026-03-11T19:23:00-04:00",
+   "content": "From at anchorage of, dredger gauge from for; buoy crane, vessel slip.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9182",
+   "type": "Default",
+   "timestamp": "2026-03-11T20:10:00-04:00",
+   "content": "Fog at fog slip, for at channel cable; by pilot, berth to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9183",
+   "type": "Default",
+   "timestamp": "2026-03-11T20:57:00-04:00",
+   "content": "Pilot tide in from, by by cable for; cable ferry, channel to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9184",
+   "type": "Default",
+   "timestamp": "2026-03-11T21:44:00-04:00",
+   "content": "Anchorage to cable ferry, the tide swell by; at the, for of.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9185",
+   "type": "Default",
+   "timestamp": "2026-03-11T22:31:00-04:00",
+   "content": "Crane of with mooring, of by dredger cable; berth ferry, pilot with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9186",
+   "type": "Default",
+   "timestamp": "2026-03-11T23:18:00-04:00",
+   "content": "Of from ferry dredger, fog buoy at for; from mooring, in with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9187",
+   "type": "Default",
+   "timestamp": "2026-03-12T00:05:00-04:00",
+   "content": "Of for by of, fog in slip gauge; of mooring, anchorage vessel.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9188",
+   "type": "Default",
+   "timestamp": "2026-03-12T00:52:00-04:00",
+   "content": "Slip the ferry from, mooring berth in of; vessel buoy, the for.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9189",
+   "type": "Default",
+   "timestamp": "2026-03-12T01:39:00-04:00",
+   "content": "Mooring at channel fog, the anchorage of to; mooring tug, cable to.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9190",
+   "type": "Default",
+   "timestamp": "2026-03-12T02:26:00-04:00",
+   "content": "From by berth in, tide to breakwater slip; gauge channel, fog from.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9191",
+   "type": "Default",
+   "timestamp": "2026-03-12T03:13:00-04:00",
+   "content": "Dredger gauge ferry breakwater, dredger to pilot quay; of dredger, quay dredger.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9192",
+   "type": "Default",
+   "timestamp": "2026-03-12T04:00:00-04:00",
+   "content": "Mooring tide crane quay, with buoy the to; slip breakwater, at breakwater.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9193",
+   "type": "Default",
+   "timestamp": "2026-03-12T04:47:00-04:00",
+   "content": "Tug the tug in, pilot from vessel of; breakwater for, to crane.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9194",
+   "type": "Default",
+   "timestamp": "2026-03-12T05:34:00-04:00",
+   "content": "With of berth from, fog slip mooring to; from fog, anchorage for.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9195",
+   "type": "Default",
+   "timestamp": "2026-03-12T06:21:00-04:00",
+   "content": "In by the cable, to with tide for; fog tug, to anchorage.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9196",
+   "type": "Default",
+   "timestamp": "2026-03-12T07:08:00-04:00",
+   "content": "To berth slip tide, fog with from by; at channel, in ferry.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9197",
+   "type": "Default",
+   "timestamp": "2026-03-12T07:55:00-04:00",
+   "content": "Channel pilot cable ferry, to channel quay of; the quay, slip for.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9198",
+   "type": "Default",
+   "timestamp": "2026-03-12T08:00:00-04:00",
+   "content": "Ferry from at at, the tug by at; for slip, the at.",
+   "author": {
+    "id": "user-relay-desk",
+    "name": "relay-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9199",
+   "type": "Default",
+   "timestamp": "2026-03-12T08:42:00-04:00",
+   "content": "Fog gauge pilot the, mooring quay mooring breakwater; vessel mooring, by quay.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9200",
+   "type": "Default",
+   "timestamp": "2026-03-12T09:29:00-04:00",
+   "content": "Buoy dredger dredger swell, breakwater quay berth for; fog channel, pilot with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9201",
+   "type": "Default",
+   "timestamp": "2026-03-12T10:16:00-04:00",
+   "content": "Swell to of pilot, mooring cable channel anchorage; fog with, slip breakwater.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9202",
+   "type": "Default",
+   "timestamp": "2026-03-12T11:03:00-04:00",
+   "content": "Mooring quay from quay, tide vessel quay with; vessel tug, dredger quay.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9203",
+   "type": "Default",
+   "timestamp": "2026-03-12T11:50:00-04:00",
+   "content": "Cable tug cable crane, at quay to ferry; for at, berth with.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  },
+  {
+   "id": "9204",
+   "type": "Default",
+   "timestamp": "2026-03-12T12:37:00-04:00",
+   "content": "Ferry dredger channel pilot, ferry tide crane breakwater; slip with, ferry from.",
+   "author": {
+    "id": "user-dispatch-lead",
+    "name": "dispatch-lead",
+    "isBot": false
+   }
+  }
+ ]
+}
