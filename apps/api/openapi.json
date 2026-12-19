@@ -13755,6 +13755,277 @@
         }
       }
     },
+    "/v1/cases/{case_id}/correlation-pool": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's correlation pool and the other cases in it (ids only)",
+        "operationId": "get_correlation_pool_v1_cases__case_id__correlation_pool_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationPoolState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Opt the case in to a named correlation pool (audited)",
+        "operationId": "join_correlation_pool_v1_cases__case_id__correlation_pool_put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationPoolRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationPoolState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Take the case out of its correlation pool (audited)",
+        "operationId": "leave_correlation_pool_v1_cases__case_id__correlation_pool_delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/correlations": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Where this artifact's identifiers recur in the other cases of its pool (audited)",
+        "operationId": "correlate_artifact_v1_cases__case_id__correlations_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrelationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrelationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -18930,7 +19201,11 @@
               "lead_review_invalidated",
               "case_clock_declaration_saved",
               "investigation_job_created",
-              "investigation_job_run"
+              "investigation_job_run",
+              "correlation_pool_joined",
+              "correlation_pool_left",
+              "correlation_queried",
+              "correlation_searched"
             ],
             "title": "Event"
           },
@@ -20121,6 +20396,72 @@
               }
             ],
             "title": "Changed Artifact Ids"
+          },
+          "pool_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Sha256"
+          },
+          "query_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Id"
+          },
+          "peer_case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peer Case Id"
+          },
+          "n_cases": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Cases"
+          },
+          "n_matches": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Matches"
+          },
+          "n_collisions": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Collisions"
           }
         },
         "additionalProperties": false,
@@ -24352,6 +24693,312 @@
         ],
         "title": "ConversationRef",
         "description": "A case-local opaque conversation reference (same namespace rule as AccountRef)."
+      },
+      "CorrelationHit": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "match",
+              "collision"
+            ],
+            "title": "Relation"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "identical_value",
+              "same_display_name_different_native_id",
+              "same_display_name_no_native_id"
+            ],
+            "title": "Reason"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "exhibit_sha256",
+              "sender_native_id",
+              "sender_address",
+              "recipient_address",
+              "sender_display_name"
+            ],
+            "title": "Field"
+          },
+          "other_namespace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Namespace"
+          },
+          "other_value": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 320
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Value"
+          },
+          "exhibit": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "title": "Refs",
+            "default": []
+          },
+          "n_refs": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Refs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "relation",
+          "reason",
+          "field",
+          "exhibit",
+          "n_refs"
+        ],
+        "title": "CorrelationHit",
+        "description": "One exhibit of one other pool case where the identifier (or, for a collision, the\ndisplay name only) recurs, with the field there and up to `CORRELATION_REFS_MAX`\nsupporting artifacts."
+      },
+      "CorrelationIdentifier": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file_sha256",
+              "native_account",
+              "email_address",
+              "phone_number",
+              "device_id"
+            ],
+            "title": "Kind"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Namespace"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "exhibit_sha256",
+              "sender_native_id",
+              "sender_address",
+              "recipient_address",
+              "sender_display_name"
+            ],
+            "title": "Field"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "namespace",
+          "value",
+          "field"
+        ],
+        "title": "CorrelationIdentifier"
+      },
+      "CorrelationPoolRequest": {
+        "properties": {
+          "pool": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$",
+            "title": "Pool"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "pool"
+        ],
+        "title": "CorrelationPoolRequest"
+      },
+      "CorrelationPoolState": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "pool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool"
+          },
+          "joined_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined At"
+          },
+          "member_case_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Member Case Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id"
+        ],
+        "title": "CorrelationPoolState",
+        "description": "A case's pool membership. `member_case_ids` lists the other cases in the same pool."
+      },
+      "CorrelationRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "CorrelationRequest"
+      },
+      "CorrelationResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "xcase-v1",
+            "title": "Schema Version",
+            "default": "xcase-v1"
+          },
+          "query_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Query Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "pool": {
+            "type": "string",
+            "title": "Pool"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "searched",
+              "partial",
+              "no_other_members"
+            ],
+            "title": "Status"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/PoolMemberStatus"
+            },
+            "type": "array",
+            "title": "Members"
+          },
+          "identifiers": {
+            "items": {
+              "$ref": "#/components/schemas/IdentifierCorrelation"
+            },
+            "type": "array",
+            "title": "Identifiers"
+          },
+          "uncorrelated": {
+            "items": {
+              "$ref": "#/components/schemas/UncorrelatedField"
+            },
+            "type": "array",
+            "title": "Uncorrelated",
+            "default": []
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/KindSupport"
+            },
+            "type": "array",
+            "title": "Kinds"
+          },
+          "basis": {
+            "type": "string",
+            "const": "exact_identifier_equality",
+            "title": "Basis",
+            "default": "exact_identifier_equality"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query_id",
+          "case_id",
+          "snapshot_id",
+          "ref",
+          "pool",
+          "status",
+          "members",
+          "identifiers",
+          "kinds",
+          "limits"
+        ],
+        "title": "CorrelationResponse"
       },
       "Correspondence": {
         "properties": {
@@ -31757,6 +32404,33 @@
         "title": "HypothesisSourceStatus",
         "description": "Whether one source reference of a hypothesis matrix still resolves in the case (RP01\n`resolve_ref`; ER04)."
       },
+      "IdentifierCorrelation": {
+        "properties": {
+          "identifier": {
+            "$ref": "#/components/schemas/CorrelationIdentifier"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/CorrelationHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "n_match_cases": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Match Cases"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identifier",
+          "hits",
+          "n_match_cases"
+        ],
+        "title": "IdentifierCorrelation"
+      },
       "ImageDimensions": {
         "properties": {
           "width": {
@@ -33039,6 +33713,37 @@
           "count"
         ],
         "title": "KindCount"
+      },
+      "KindSupport": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "file_sha256",
+              "native_account",
+              "email_address",
+              "phone_number",
+              "device_id"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "extracted",
+              "not_in_artifact",
+              "not_parsed"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "status"
+        ],
+        "title": "KindSupport"
       },
       "LatencySkip": {
         "properties": {
@@ -38321,6 +39026,39 @@
         ],
         "title": "Polygon",
         "description": "A region in original pixels. Its bounds are checked against the exhibit's dimensions\nwhen a ref resolves (the contract alone does not know them)."
+      },
+      "PoolMemberStatus": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "n_exhibits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Exhibits"
+          },
+          "n_unreadable": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unreadable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot_id",
+          "n_exhibits",
+          "n_unreadable"
+        ],
+        "title": "PoolMemberStatus"
       },
       "PooledAccount": {
         "properties": {
@@ -48287,6 +49025,36 @@
         ],
         "title": "UncertaintyBudget",
         "description": "Standard uncertainty of a length from each random source alone (same unit), by\nsimulation, and the systematic distortion bound added linearly to the interval."
+      },
+      "UncorrelatedField": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "const": "sender",
+            "title": "Field",
+            "default": "sender"
+          },
+          "reason": {
+            "type": "string",
+            "const": "display_name_only",
+            "title": "Reason",
+            "default": "display_name_only"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/CorrelationHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hits"
+        ],
+        "title": "UncorrelatedField",
+        "description": "A field of the artifact that is not an identifier (a sender known by display name only).\n`hits` lists same-named accounts in other pool cases: collisions, never matches."
       },
       "UnsupportedField": {
         "properties": {

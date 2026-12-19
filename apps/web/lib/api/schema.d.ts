@@ -2096,6 +2096,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/correlation-pool": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's correlation pool and the other cases in it (ids only) */
+        get: operations["get_correlation_pool_v1_cases__case_id__correlation_pool_get"];
+        /** Opt the case in to a named correlation pool (audited) */
+        put: operations["join_correlation_pool_v1_cases__case_id__correlation_pool_put"];
+        post?: never;
+        /** Take the case out of its correlation pool (audited) */
+        delete: operations["leave_correlation_pool_v1_cases__case_id__correlation_pool_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/correlations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Where this artifact's identifiers recur in the other cases of its pool (audited) */
+        post: operations["correlate_artifact_v1_cases__case_id__correlations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -3903,7 +3939,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated" | "case_clock_declaration_saved" | "investigation_job_created" | "investigation_job_run" | "correlation_pool_joined" | "correlation_pool_left" | "correlation_queried" | "correlation_searched";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -4109,6 +4145,18 @@ export interface components {
             invalidation_reason?: ("snapshot_changed" | "cited_artifact_changed" | "draft_changed") | null;
             /** Changed Artifact Ids */
             changed_artifact_ids?: string[] | null;
+            /** Pool Sha256 */
+            pool_sha256?: string | null;
+            /** Query Id */
+            query_id?: string | null;
+            /** Peer Case Id */
+            peer_case_id?: string | null;
+            /** N Cases */
+            n_cases?: number | null;
+            /** N Matches */
+            n_matches?: number | null;
+            /** N Collisions */
+            n_collisions?: number | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -5725,6 +5773,128 @@ export interface components {
             namespace_kind: "exhibit" | "platform";
             /** Namespace */
             namespace: string;
+        };
+        /**
+         * CorrelationHit
+         * @description One exhibit of one other pool case where the identifier (or, for a collision, the
+         *     display name only) recurs, with the field there and up to `CORRELATION_REFS_MAX`
+         *     supporting artifacts.
+         */
+        CorrelationHit: {
+            /** Case Id */
+            case_id: string;
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "match" | "collision";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "identical_value" | "same_display_name_different_native_id" | "same_display_name_no_native_id";
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name";
+            /** Other Namespace */
+            other_namespace?: string | null;
+            /** Other Value */
+            other_value?: string | null;
+            exhibit: components["schemas"]["ArtifactRef"];
+            /**
+             * Refs
+             * @default []
+             */
+            refs: components["schemas"]["ArtifactRef"][];
+            /** N Refs */
+            n_refs: number;
+        };
+        /** CorrelationIdentifier */
+        CorrelationIdentifier: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file_sha256" | "native_account" | "email_address" | "phone_number" | "device_id";
+            /** Namespace */
+            namespace: string;
+            /** Value */
+            value: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "exhibit_sha256" | "sender_native_id" | "sender_address" | "recipient_address" | "sender_display_name";
+        };
+        /** CorrelationPoolRequest */
+        CorrelationPoolRequest: {
+            /** Pool */
+            pool: string;
+        };
+        /**
+         * CorrelationPoolState
+         * @description A case's pool membership. `member_case_ids` lists the other cases in the same pool.
+         */
+        CorrelationPoolState: {
+            /** Case Id */
+            case_id: string;
+            /** Pool */
+            pool?: string | null;
+            /** Joined At */
+            joined_at?: string | null;
+            /**
+             * Member Case Ids
+             * @default []
+             */
+            member_case_ids: string[];
+        };
+        /** CorrelationRequest */
+        CorrelationRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /** CorrelationResponse */
+        CorrelationResponse: {
+            /**
+             * Schema Version
+             * @default xcase-v1
+             * @constant
+             */
+            schema_version: "xcase-v1";
+            /** Query Id */
+            query_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /** Pool */
+            pool: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "searched" | "partial" | "no_other_members";
+            /** Members */
+            members: components["schemas"]["PoolMemberStatus"][];
+            /** Identifiers */
+            identifiers: components["schemas"]["IdentifierCorrelation"][];
+            /**
+             * Uncorrelated
+             * @default []
+             */
+            uncorrelated: components["schemas"]["UncorrelatedField"][];
+            /** Kinds */
+            kinds: components["schemas"]["KindSupport"][];
+            /**
+             * Basis
+             * @default exact_identifier_equality
+             * @constant
+             */
+            basis: "exact_identifier_equality";
+            /** Limits */
+            limits: string;
         };
         /**
          * Correspondence
@@ -8422,6 +8592,14 @@ export interface components {
              */
             status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
         };
+        /** IdentifierCorrelation */
+        IdentifierCorrelation: {
+            identifier: components["schemas"]["CorrelationIdentifier"];
+            /** Hits */
+            hits: components["schemas"]["CorrelationHit"][];
+            /** N Match Cases */
+            n_match_cases: number;
+        };
         /** ImageDimensions */
         ImageDimensions: {
             /** Width */
@@ -8896,6 +9074,19 @@ export interface components {
             parser?: ("stream" | "dom") | "both" | null;
             /** Count */
             count: number;
+        };
+        /** KindSupport */
+        KindSupport: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file_sha256" | "native_account" | "email_address" | "phone_number" | "device_id";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "extracted" | "not_in_artifact" | "not_parsed";
         };
         /** LatencySkip */
         LatencySkip: {
@@ -10898,6 +11089,17 @@ export interface components {
         Polygon: {
             /** Points */
             points: components["schemas"]["Point"][];
+        };
+        /** PoolMemberStatus */
+        PoolMemberStatus: {
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Unreadable */
+            n_unreadable: number;
         };
         /**
          * PooledAccount
@@ -14663,6 +14865,27 @@ export interface components {
             control_coordinates: number;
             /** Distortion Bound */
             distortion_bound?: number | null;
+        };
+        /**
+         * UncorrelatedField
+         * @description A field of the artifact that is not an identifier (a sender known by display name only).
+         *     `hits` lists same-named accounts in other pool cases: collisions, never matches.
+         */
+        UncorrelatedField: {
+            /**
+             * Field
+             * @default sender
+             * @constant
+             */
+            field: "sender";
+            /**
+             * Reason
+             * @default display_name_only
+             * @constant
+             */
+            reason: "display_name_only";
+            /** Hits */
+            hits: components["schemas"]["CorrelationHit"][];
         };
         /**
          * UnsupportedField
@@ -23329,6 +23552,217 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_correlation_pool_v1_cases__case_id__correlation_pool_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationPoolState"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    join_correlation_pool_v1_cases__case_id__correlation_pool_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrelationPoolRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationPoolState"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    leave_correlation_pool_v1_cases__case_id__correlation_pool_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    correlate_artifact_v1_cases__case_id__correlations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrelationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrelationResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

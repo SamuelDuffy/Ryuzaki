@@ -162,6 +162,11 @@ _CASE_EVENTS = frozenset(
         # AI-1: investigation jobs (ids, counts, versions and hashes only).
         "investigation_job_created",
         "investigation_job_run",
+        # XCASE: correlation pool membership and cross-case queries (correlation.py).
+        "correlation_pool_joined",
+        "correlation_pool_left",
+        "correlation_queried",
+        "correlation_searched",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
