@@ -7,9 +7,9 @@ from collections.abc import Callable
 
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from textstyle_core.schemas import Message
-from textstyle_eval.pairs import PairManifest, PairSamplerConfig, materialize_pair, sample_pairs
-from textstyle_eval.splits import SplitManifest, apply_split, assign_authors
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.pairs import PairManifest, PairSamplerConfig, materialize_pair, sample_pairs
+from ryuzaki_eval.splits import SplitManifest, apply_split, assign_authors
 
 MessageFactory = Callable[..., list[Message]]
 

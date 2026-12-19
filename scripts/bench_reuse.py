@@ -36,8 +36,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
-from textstyle_core.reuse import ReuseParams, find_reuse
-from textstyle_eval import reuse_bench as rb
+from ryuzaki_core.reuse import ReuseParams, find_reuse
+from ryuzaki_eval import reuse_bench as rb
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "artifacts" / "runs"
@@ -304,8 +304,8 @@ def _core_scale(n: int) -> dict[str, Any]:
 
 def _route_scale(n: int, samples: int) -> dict[str, Any]:
     from fastapi.testclient import TestClient
-    from textstyle_api.app import create_app
-    from textstyle_api.settings import Settings
+    from ryuzaki_api.app import create_app
+    from ryuzaki_api.settings import Settings
 
     texts = scale_texts(n, seed=7)
     mapping = {"speaker": "who", "text": "body", "timestamp": "at", "conversation_id": "thread"}

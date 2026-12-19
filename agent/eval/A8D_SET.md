@@ -7,7 +7,7 @@ held out and a new set is needed.
 
     uv run python scripts/a8d_build_set.py                                          # regenerate
     uv run python scripts/a8_eval.py --set agent/eval/a8d_heldout.jsonl --dry-run   # validate
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 \
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765 \
       uv run python scripts/a8_eval.py --set agent/eval/a8d_heldout.jsonl         # score
     uv run pytest tests/a8/test_a8d_set.py                                          # set checks
 
@@ -114,7 +114,7 @@ section of `pyproject.toml`. A grep for format-name literals in `packages`/`apps
 (shell glob error) and returned nothing; format names were invented and are not sent to the
 plan endpoint anyway. `docs/forensic-scope.md` does not exist.
 
-Not opened, grepped or diffed: `apps/api/textstyle_api/agent_tools.py` (nor any
+Not opened, grepped or diffed: `apps/api/ryuzaki_api/agent_tools.py` (nor any
 `agent_*.py`), `agent/server.py`, any agent prompt, `agent/eval/*.jsonl`, `agent/*.jsonl`,
 `scripts/a8_build_set.py`, `scripts/a8b_build_set.py`, `scripts/a8c_build_set.py`,
 `docs/notes/A8.md`, `docs/notes/agent-*.md`, `artifacts/analyses/a8_eval-*`, and the git

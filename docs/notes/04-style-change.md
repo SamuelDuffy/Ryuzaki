@@ -12,7 +12,7 @@ experimental and the claim stays off.**
 
 ## What was built
 
-- **Contracts** in `packages/core/textstyle_core/schemas/style_change.py` (new; no existing
+- **Contracts** in `packages/core/ryuzaki_core/schemas/style_change.py` (new; no existing
   contract changed).
   - `StyleChangeResult` is an `AnalysisResult` with the payload typed. It uses feature
     `style_change_scan`, class `algorithmic_candidate` and payload version `style-change-v1`.
@@ -44,7 +44,7 @@ experimental and the claim stays off.**
   - `StyleChangeNull` and `StyleChangeNullStratum` hold a calibration. It has sorted stable
     maxima per length band and boundary-count stratum, a cutoff, a localization margin, and
     the config digest it was computed under.
-- **Computation** in `packages/core/textstyle_core/style_change.py`, `scan()`. It is
+- **Computation** in `packages/core/ryuzaki_core/style_change.py`, `scan()`. It is
   deterministic and its only output is the payload (no I/O, no logging).
   1. Partition the account's messages. Undated messages are omitted and disclosed. Assumed
      times are used only with opt-in. Out-of-range messages are counted. Scoring-ineligible
@@ -72,7 +72,7 @@ experimental and the claim stays off.**
   6. A null is matched by length band, eligible-boundary count and reference support, and only
      under the same config digest. **The case route passes no null, so every case result
      abstains with `null_not_calibrated`.**
-- **Case route** in `apps/api/textstyle_api/style_change.py`:
+- **Case route** in `apps/api/ryuzaki_api/style_change.py`:
   `GET /v1/cases/{id}/style-change?account_ref=&start=&reference_end=&end=&include_assumed=&snapshot_id=`
   returns `CaseStyleChangeResponse {snapshot, sources, result}` with `Cache-Control: no-store`.
   - The scope is narrowed to the account's own exhibit. Account refs are exhibit-scoped, so
@@ -95,7 +95,7 @@ experimental and the claim stays off.**
   - The profile changes from A to B after window 14 (rows 127/128). Windows 0–7 are the
     reference.
   - It also has a second account, a media placeholder, an exact repeat and a bot message.
-- **Protocol helpers** in `packages/eval/textstyle_eval/style_change.py`: `fit_null`,
+- **Protocol helpers** in `packages/eval/ryuzaki_eval/style_change.py`: `fit_null`,
   `fit_margin`, `evaluate`, `gate_status`, `cluster_bootstrap` and the exact one-sided
   Clopper–Pearson bound.
 - **Smoke run**: `scripts/style_change_smoke.py`.
@@ -176,17 +176,17 @@ allowlist and holds aggregates, hashes, versions, seed and the command. It conta
 
 **Interface.** Call these and do not re-implement them:
 
-- `textstyle_core.style_change.scan(items, selection, *, importer, file_sha256, parse_revision, config=None, null=None) -> StyleChangePayload`
+- `ryuzaki_core.style_change.scan(items, selection, *, importer, file_sha256, parse_revision, config=None, null=None) -> StyleChangePayload`
   - `items` is a sequence of `(EvidenceEvent, parsed_text)` for one account.
   - `selection` is a `StyleChangeSelection`.
   - Text never leaves the call.
-- `textstyle_core.style_change.config_sha256(config)` gives the digest a null must carry.
-- `textstyle_eval.style_change.ScannedHistory(history_id, authors, true_boundary, strata, payload)`
-- `textstyle_eval.style_change.fit_null(stable, *, run_id, population, config, quantile=0.95, margin_windows=None, min_histories=20) -> StyleChangeNull | None`
+- `ryuzaki_core.style_change.config_sha256(config)` gives the digest a null must carry.
+- `ryuzaki_eval.style_change.ScannedHistory(history_id, authors, true_boundary, strata, payload)`
+- `ryuzaki_eval.style_change.fit_null(stable, *, run_id, population, config, quantile=0.95, margin_windows=None, min_histories=20) -> StyleChangeNull | None`
   (calibration stable histories only).
-- `textstyle_eval.style_change.fit_margin(switches, *, target=0.9, max_margin=8) -> int | None`
+- `ryuzaki_eval.style_change.fit_margin(switches, *, target=0.9, max_margin=8) -> int | None`
   (a separate labeled calibration subset).
-- `textstyle_eval.style_change.evaluate(stable, switches, *, n_resamples=1000, seed) -> dict`
+- `ryuzaki_eval.style_change.evaluate(stable, switches, *, n_resamples=1000, seed) -> dict`
   (metrics, denominators, authors and clusters, plus `gates`).
 - Reference CLI: `uv run python scripts/style_change_smoke.py --seed 4 --writers 100 --bootstrap 1000`.
   A real-data driver should keep its structure: split, build, scan the calibration cohort
@@ -194,7 +194,7 @@ allowlist and holds aggregates, hashes, versions, seed and the command. It conta
   `evaluate`, and write `artifacts/runs/<run_id>/report.json`.
 - Enabling the case route needs these changes:
   1. Load a passed `StyleChangeNull` from that run.
-  2. Pass it as `null=` in `apps/api/textstyle_api/style_change.py`.
+  2. Pass it as `null=` in `apps/api/ryuzaki_api/style_change.py`.
   3. Change the contract's `claim_enabled` literal, which is a shared-contract change for the
      owner.
   4. Name `null_population` wherever the score is shown.
@@ -248,7 +248,7 @@ A failed gate, wide intervals or missing independent positives keep the feature 
 - `uv run ruff check .` and `uv run ruff format --check .` passed.
 - `uv run mypy` reported no issues in 369 files.
 - `uv run pytest -m "not slow"`: 1348 passed, 1 skipped (torch).
-- `uv run python -m textstyle_api.openapi_export` and `(cd apps/web && npm run gen:api)`
+- `uv run python -m ryuzaki_api.openapi_export` and `(cd apps/web && npm run gen:api)`
   regenerated the API schema and the web types.
 - `npm run lint` gave 0 errors. The 68 warnings were already there.
 - New tests:

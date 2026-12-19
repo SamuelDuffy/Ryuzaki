@@ -30,10 +30,10 @@ from typing import Any
 
 import pandas as pd
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_api.app import create_app
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
 
-PROFILE_ENV = "TEXTSTYLE_PROFILE_BUNDLE"
+PROFILE_ENV = "RYUZAKI_PROFILE_BUNDLE"
 RUNS = Path("artifacts/runs")
 
 _OPEN = ["Hi all,", "Hey folks,", "Thanks for the review.", "Quick update:", "Following up:"]

@@ -25,11 +25,11 @@ COPY scripts/verify_audit_log.py scripts/verify_audit_log.py
 RUN uv sync --frozen --no-dev --all-packages --all-extras --inexact \
       $(for p in $GPU_PACKAGES; do printf -- '--no-install-package %s ' "$p"; done)
 # Bake the pinned LUAR revision into the image; at runtime the hub is forced offline.
-RUN uv run --no-sync python -c "from textstyle_core.encoders import LuarEncoder; e = LuarEncoder(); e._load(); print('LUAR', e.revision, e.dim)"
+RUN uv run --no-sync python -c "from ryuzaki_core.encoders import LuarEncoder; e = LuarEncoder(); e._load(); print('LUAR', e.revision, e.dim)"
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-    TEXTSTYLE_PROFILE_BUNDLE=/app/data/models/profile.pkl \
-    TEXTSTYLE_AUDIT_LOG=/audit/audit.jsonl
-RUN useradd --create-home --uid 10001 textstyle && mkdir -p /audit && chown textstyle /audit
-USER textstyle
+    RYUZAKI_PROFILE_BUNDLE=/app/data/models/profile.pkl \
+    RYUZAKI_AUDIT_LOG=/audit/audit.jsonl
+RUN useradd --create-home --uid 10001 ryuzaki && mkdir -p /audit && chown ryuzaki /audit
+USER ryuzaki
 EXPOSE 8000
-CMD ["uv", "run", "--no-sync", "uvicorn", "textstyle_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uv", "run", "--no-sync", "uvicorn", "ryuzaki_api.main:app", "--host", "0.0.0.0", "--port", "8000"]

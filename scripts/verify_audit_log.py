@@ -1,4 +1,4 @@
-"""Verify a Ryuzaki audit trail (apps/api/textstyle_api/audit.py).
+"""Verify a Ryuzaki audit trail (apps/api/ryuzaki_api/audit.py).
 
     uv run python scripts/verify_audit_log.py path/to/audit.jsonl [--job JOB_ID]
 
@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from textstyle_api.audit import verify
+from ryuzaki_api.audit import verify
 
 
 def main() -> int:

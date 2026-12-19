@@ -24,14 +24,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.r7_cells import cell
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.r7_cells import cell
+from ryuzaki_eval.runner.run import _build_dataset
 
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
 RUNS = Path("artifacts/runs")
-C = Path("packages/eval/textstyle_eval/datasets/configs")
+C = Path("packages/eval/ryuzaki_eval/datasets/configs")
 SPECS: list[dict[str, Any]] = [
     {
         "register": "forum",

@@ -6,15 +6,15 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 
-from textstyle_core.ingest import ParseResult, RawMessage, parse
-from textstyle_core.ingest.importers import (
+from ryuzaki_core.ingest import ParseResult, RawMessage, parse
+from ryuzaki_core.ingest.importers import (
     import_discord,
     import_email_bytes,
     import_mapped,
     import_telegram,
     import_whatsapp,
 )
-from textstyle_core.ingest.projection import (
+from ryuzaki_core.ingest.projection import (
     coverage_counts,
     parse_revision,
     project_events,

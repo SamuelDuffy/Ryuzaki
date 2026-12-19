@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.precedents import Bundle, build_bundle
-from textstyle_api.settings import Settings
-from textstyle_core.reference_corpus import CorpusError
+from ryuzaki_api.app import create_app
+from ryuzaki_api.precedents import Bundle, build_bundle
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.reference_corpus import CorpusError
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "precedents_fictional"
 BASE = "/v1/research/precedents"
@@ -139,6 +139,6 @@ def test_rp04_grammar_and_errors(client: TestClient) -> None:
 
 
 def test_no_corpus_configured(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("TEXTSTYLE_PRECEDENTS_DIR", raising=False)
+    monkeypatch.delenv("RYUZAKI_PRECEDENTS_DIR", raising=False)
     c = TestClient(create_app(Settings(cases_dir=tmp_path / "cases")))
     assert c.get(f"{BASE}/collection").status_code == 404

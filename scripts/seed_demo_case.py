@@ -1,7 +1,7 @@
 """Create the Harbour Dispatch demonstration case through the API (SYNTHETIC ONLY).
 
     # terminal 1: a local API with a scratch case directory (no model needed for case routes)
-    TEXTSTYLE_CASES_DIR=/tmp/harbour-demo-cases uv run uvicorn textstyle_api.main:app
+    RYUZAKI_CASES_DIR=/tmp/harbour-demo-cases uv run uvicorn ryuzaki_api.main:app
     # terminal 2:
     uv run python scripts/seed_demo_case.py                    # http://127.0.0.1:8000
     uv run python scripts/seed_demo_case.py --api http://127.0.0.1:8000 --name "Harbour demo"

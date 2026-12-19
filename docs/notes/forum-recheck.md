@@ -5,7 +5,7 @@ Date: 2026-12-13. Research only, owner-approved. Brief: `docs/notes/convokit-thr
 - Results and verdict: `experiments/notes/forum-recheck.md`.
 
 ## What was built
-- **Adapter** (`packages/eval/textstyle_eval/datasets/convokit_subreddit.py`). Two opt-in
+- **Adapter** (`packages/eval/ryuzaki_eval/datasets/convokit_subreddit.py`). Two opt-in
   options; the defaults are unchanged, so every recorded build stays byte-identical:
   - `thread_ids: conversation_id_or_root` uses `conversation_id`, and falls back to the
     utterance's `root` when that is missing.

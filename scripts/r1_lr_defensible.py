@@ -19,13 +19,13 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.calibration import _EPS_FLOOR, cllr, cllr_min
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import canonical_json, sha256_file, write_checksums, write_json
-from textstyle_eval.fusion_run import _features, _sizes, fit_policy
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, paired_bootstrap
-from textstyle_eval.metrics._pairs import make_record
-from textstyle_eval.r1_elub import cllr_min_exact, elub, eps_floor_bounds, tippett
+from ryuzaki_core.calibration import _EPS_FLOOR, cllr, cllr_min
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import canonical_json, sha256_file, write_checksums, write_json
+from ryuzaki_eval.fusion_run import _features, _sizes, fit_policy
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, paired_bootstrap
+from ryuzaki_eval.metrics._pairs import make_record
+from ryuzaki_eval.r1_elub import cllr_min_exact, elub, eps_floor_bounds, tippett
 
 RUNS = Path("artifacts/runs")
 POLICY_KW: dict[str, Any] = {

@@ -57,6 +57,6 @@ features (chance-adjusted Jaccard difference CI excludes 0 in its favour). Other
 registry (rule 8).
 
 ## Outputs
-`scripts/r4_gram2vec_eval.py`, `packages/eval/textstyle_eval/r4_gram2vec.py`,
+`scripts/r4_gram2vec_eval.py`, `packages/eval/ryuzaki_eval/r4_gram2vec.py`,
 `artifacts/analyses/r4_gram2vec-<hash>/` (report.json + cached per-message feature matrices
 keyed by salted hashed message ids; no text). Note: `docs/notes/R4.md`.

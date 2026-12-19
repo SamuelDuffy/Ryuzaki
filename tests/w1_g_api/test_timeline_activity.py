@@ -18,17 +18,17 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.activity import heatmap
-from textstyle_core.schemas import EvidenceEvent
-from textstyle_core.schemas.activity import (
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.activity import heatmap
+from ryuzaki_core.schemas import EvidenceEvent
+from ryuzaki_core.schemas.activity import (
     CoverageInterval,
     EventWindowsResult,
     HeatmapResult,
     TurnLatencyResult,
 )
-from textstyle_core.timeline import zone
+from ryuzaki_core.timeline import zone
 
 from .conftest import FakeClock
 from .test_evidence_foundation import HARBOUR, TEXTS, _case

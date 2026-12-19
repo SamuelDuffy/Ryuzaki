@@ -28,7 +28,7 @@ from aws_cdk.assertions import Match, Template  # noqa: E402
 def _load_stack_module() -> Any:
     sys.path.insert(0, str(CDK_DIR))
     spec = importlib.util.spec_from_file_location(
-        "textstyle_cdk.stack", CDK_DIR / "textstyle_cdk" / "stack.py"
+        "ryuzaki_cdk.stack", CDK_DIR / "ryuzaki_cdk" / "stack.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

@@ -22,10 +22,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.compute import PREDICTION_COLUMNS, compute_all
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.artifacts.verify import verify_run
-from textstyle_eval.llm_comparator import (
+from ryuzaki_eval.artifacts.compute import PREDICTION_COLUMNS, compute_all
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.artifacts.verify import verify_run
+from ryuzaki_eval.llm_comparator import (
     MODEL,
     PRICE_PER_MTOK,
     batch_params,
@@ -33,11 +33,11 @@ from textstyle_eval.llm_comparator import (
     parse_reply,
     worst_case_usd,
 )
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.runner.run import _build_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 X8 = ROOT / "artifacts/runs/x8_rj_adversarial-392e7e97-ef5ba6b8"
-DATASET = ROOT / "packages/eval/textstyle_eval/datasets/configs/rj_adversarial.yaml"
+DATASET = ROOT / "packages/eval/ryuzaki_eval/datasets/configs/rj_adversarial.yaml"
 WORK = ROOT / "data/derived/w3b"
 K, Q, NEG_PER_AUTHOR, SEED = 25, 20, 6, 0
 COMPARATOR = "L1"

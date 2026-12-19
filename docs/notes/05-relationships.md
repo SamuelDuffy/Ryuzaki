@@ -8,7 +8,7 @@ Communications case view, its Playwright spec and export are not part of this ch
 ## What was built
 
 - **Importer capability inventory.** `IMPORTER_CAPABILITIES` in
-  `packages/core/textstyle_core/relationships.py` records it in code, and each payload repeats it
+  `packages/core/ryuzaki_core/relationships.py` records it in code, and each payload repeats it
   per exhibit. I checked each adapter in `ingest/importers.py` and `ingest/parsers.py`:
 
   | Importer | Native reply ids | Explicit recipient | Conversation kind (direct / group) |
@@ -34,7 +34,7 @@ Communications case view, its Playwright spec and export are not part of this ch
     guessed. The reasons are `importer_has_no_reply_ids`, `importer_has_no_conversation_kind`,
     `conversation_kind_unknown`, `not_a_direct_conversation`, `not_a_group_conversation` and
     `source_unavailable`.
-- **Contracts** (`packages/core/textstyle_core/schemas/relationships.py`, new):
+- **Contracts** (`packages/core/ryuzaki_core/schemas/relationships.py`, new):
   - `CommunicationsPayload` and `CommunicationsResult`: an `AnalysisResult` with feature
     `communication_edges` and class `observed_fact`, using the same typed-payload pattern as
     `TimelineResult`.
@@ -54,7 +54,7 @@ Communications case view, its Playwright spec and export are not part of this ch
     `CoPostConversation` and `CommunicationAccountSummary`.
   - Validators enforce the invariants: units, directions, partitions, graph ranks, and
     omitted = neighbours − shown.
-- **Algorithm** (`packages/core/textstyle_core/relationships.py`, pure functions over
+- **Algorithm** (`packages/core/ryuzaki_core/relationships.py`, pure functions over
   `EvidenceEvent`s and the stated conversation kinds):
   - **Direct.** The conversation's kind must be `direct` and it must have exactly two observed
     posters (counted over the whole exhibit, at any time). Each admitted message counts in its
@@ -79,7 +79,7 @@ Communications case view, its Playwright spec and export are not part of this ch
     shared conversations, then the most recent observation, then exhibit number, label and ref.
   - **Table sorts.** `evidence` (type, then direction), `count` and `recent`, each with the same
     canonical tie-break, so the order is total and stable.
-- **API** (`apps/api/textstyle_api/communications.py`, on `cases_router`; the wire types are in
+- **API** (`apps/api/ryuzaki_api/communications.py`, on `cases_router`; the wire types are in
   `transport.py`):
   - `GET /v1/cases/{id}/communications`:
     - Query: `focus`*, `file_id`*, `start`/`end`, `edge_type`* (default `direct`, `reply`;
@@ -215,7 +215,7 @@ Communications case view, its Playwright spec and export are not part of this ch
     `test_committed_openapi_matches_app`, because the run started before `openapi.json` was
     regenerated.
   - `tests/w1_g_api` re-run after regeneration: 930 passed.
-- `uv run python -m textstyle_api.openapi_export`, then `cd apps/web && npm run gen:api`.
+- `uv run python -m ryuzaki_api.openapi_export`, then `cd apps/web && npm run gen:api`.
 - `cd apps/web && npm run lint`: 0 errors. The 68 warnings were already there.
 
 ## Known limits

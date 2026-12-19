@@ -21,19 +21,19 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas import Message
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.r7_cells import cell
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.r7_cells import cell
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset
 
 sys.path.insert(0, str(Path(__file__).parent))
 import x21_time_gap as x
 
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
 REF = Path("artifacts/runs/w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16/predictions.parquet")
-CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/ubuntu_irc.yaml")
+CONFIG = Path("packages/eval/ryuzaki_eval/datasets/configs/ubuntu_irc.yaml")
 SCRATCH_CACHE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/cache/r7_embeddings")
 x.K_KNOWN, x.K_Q = 25, 10
 

@@ -24,16 +24,16 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas.provenance import MetricRecord
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.metrics import (
+from ryuzaki_core.schemas.provenance import MetricRecord
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.metrics import (
     PairSet,
     author_grouped_bootstrap,
     roc_auc,
     select_threshold_at_fpr,
     tpr_at_fpr,
 )
-from textstyle_eval.metrics._pairs import make_record
+from ryuzaki_eval.metrics._pairs import make_record
 
 MAX_FPR = 0.05
 MIN_NEG_AUTHORS = 20
@@ -409,7 +409,7 @@ def main() -> None:
         "ones (topic held as constant as metadata allows)?",
         "score_semantics": SEMANTICS,
         "bootstrap": {
-            "method": "author-grouped vertex bootstrap (textstyle_eval.metrics)",
+            "method": "author-grouped vertex bootstrap (ryuzaki_eval.metrics)",
             "n_resamples": N_RESAMPLES,
             "seed": SEED,
             "ci_level": 0.95,

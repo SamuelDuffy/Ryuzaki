@@ -20,8 +20,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from textstyle_core.ingest import ParseError, ParseResult, parse
-from textstyle_core.ingest.importers import (
+from ryuzaki_core.ingest import ParseError, ParseResult, parse
+from ryuzaki_core.ingest.importers import (
     detect_format,
     import_discord,
     import_email,

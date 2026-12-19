@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.photogrammetry_sim import Camera, on_plane, png_1bit, render_checkerboard
+from ryuzaki_core.photogrammetry_sim import Camera, on_plane, png_1bit, render_checkerboard
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures" / "synthetic_only" / "fragility"

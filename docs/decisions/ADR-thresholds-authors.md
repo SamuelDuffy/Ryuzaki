@@ -13,7 +13,7 @@ Status: ACCEPTED by the owner, 2026-11-26. Supersedes the threshold rank in ADR-
   SUPPORTS on 5/42 evaluation-half different-author pairs (12%), above the 5% target.
 
 ## Decision
-- `textstyle_core.decision`, rank `conformal_authors`:
+- `ryuzaki_core.decision`, rank `conformal_authors`:
   - the allowed number of calibration errors comes from the conformal count over distinct
     authors, a = max(floor(0.05 · (n_authors + 1)) − 1, 0);
   - it is then scaled to pairs: floor(a · n_pairs / n_authors).

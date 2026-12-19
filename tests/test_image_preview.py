@@ -14,8 +14,8 @@ import zlib
 from pathlib import Path
 
 import pytest
-from textstyle_core.ingest.image_metadata import CaptureTime, read_image_metadata
-from textstyle_core.ingest.image_preview import (
+from ryuzaki_core.ingest.image_metadata import CaptureTime, read_image_metadata
+from ryuzaki_core.ingest.image_preview import (
     DECODE_MAX_PIXELS,
     DECODE_MAX_SIDE,
     PNG_SIGNATURE,

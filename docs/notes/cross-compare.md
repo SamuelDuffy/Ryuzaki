@@ -1,7 +1,7 @@
 # Cross-compare (find closest matches inside a case)
 
 ## Built
-- `POST /v1/cases/{case_id}/cross-compare` (`apps/api/textstyle_api/cross.py`): one questioned
+- `POST /v1/cases/{case_id}/cross-compare` (`apps/api/ryuzaki_api/cross.py`): one questioned
   account (or every account) of a case file against every account of another (or the same) file.
   Each pair runs the unchanged single-comparison pipeline (`scoring.compare`: quality, register
   and AI-text gates, calibrated LR, decision policy). Accounts below the quality gate are listed

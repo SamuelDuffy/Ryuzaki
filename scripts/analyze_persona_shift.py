@@ -24,9 +24,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas import MetricRecord
-from textstyle_eval.artifacts.io import sha256_file
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
+from ryuzaki_core.schemas import MetricRecord
+from ryuzaki_eval.artifacts.io import sha256_file
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
 
 NEGS = (
     "negative_same_topic",

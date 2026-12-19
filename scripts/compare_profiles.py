@@ -22,7 +22,7 @@ import pickle
 from pathlib import Path
 from typing import Any
 
-from textstyle_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
 
 SHARED_KEYS = ("profile", "comparator", "register_gate", "register_gate_threshold", "ai_gate")
 

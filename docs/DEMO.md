@@ -23,7 +23,7 @@ check, a manifest replay, the tamper check or a case outcome does not match.
 
 Manifest verification and replay (T05): each case's manifest is exported from the API
 (`GET /v1/comparisons/{job}/manifest`, saved as `cases/<case>.manifest.json`) and checked
-offline by `verify_paths` (`apps/api/textstyle_api/replay.py`) against the committed inputs,
+offline by `verify_paths` (`apps/api/ryuzaki_api/replay.py`) against the committed inputs,
 the exported report and `audit.jsonl`. It is then replayed through the service's scoring path
 with a smoke profile rebuilt from scratch; the replay must give the same report hash. The demo
 passes only if all three cases are `verified`. A tamper self-check then flips one bit of one
@@ -47,7 +47,7 @@ thresholds on an author-disjoint validation half; the bench-demo writers are nev
 it). Its likelihood ratios describe a synthetic population, not real-world accuracy. The demo
 also re-verifies the synthetic benchmark smoke run (`DEMO_FIXTURE`, metrics recomputed from
 predictions) and lists the committed sealed-test results with their source files (checksum
-check only: PARTIAL, as in step 1). No TEXTSTYLE_* variable, API key, model download or network
+check only: PARTIAL, as in step 1). No RYUZAKI_* variable, API key, model download or network
 connection is used; outgoing connections raise while it runs.
 
 ## 1. A published run, its authors and exact source (1 min)
@@ -81,7 +81,7 @@ CI (rule 8), so the deployed profile is LUAR only. Latency: `timings.json` in ea
 Not the planned error explorer. Instead, run a held-out validation pair through the API and
 open the printable report:
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-bac18e3a.pkl \
+RYUZAKI_PROFILE_BUNDLE=data/models/profile-luar-bac18e3a.pkl \
   uv run python scripts/acceptance_api.py --register sms --n 6
 ```
 Then, in the web app's Compare page (`/`), add two files, compare, open the full report and
@@ -108,9 +108,9 @@ and accounts) with the pre-comparison checks. Nothing is scored. (The older in-b
 
 ## 7b. Real service (needs local data)
 ```bash
-TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-bac18e3a.pkl \
-TEXTSTYLE_AUDIT_LOG=/tmp/textstyle-audit.jsonl \
-  uv run uvicorn textstyle_api.main:app &
+RYUZAKI_PROFILE_BUNDLE=data/models/profile-luar-bac18e3a.pkl \
+RYUZAKI_AUDIT_LOG=/tmp/ryuzaki-audit.jsonl \
+  uv run uvicorn ryuzaki_api.main:app &
 cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev   # / (Compare)
-uv run python scripts/verify_audit_log.py /tmp/textstyle-audit.jsonl
+uv run python scripts/verify_audit_log.py /tmp/ryuzaki-audit.jsonl
 ```

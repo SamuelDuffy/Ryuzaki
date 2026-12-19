@@ -21,11 +21,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.schemas.artifacts import ArtifactRef, WholeLocator
-from textstyle_core.schemas.objections import MethodLimitation, Objection, ObjectionBasis
-from textstyle_eval.simulator import SimulatorSettings, build_case
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.schemas.artifacts import ArtifactRef, WholeLocator
+from ryuzaki_core.schemas.objections import MethodLimitation, Objection, ObjectionBasis
+from ryuzaki_eval.simulator import SimulatorSettings, build_case
 
 from .conftest import FakeClock
 from .test_comparison_workflow import KNOWN, T0, _chat, _stub_flow

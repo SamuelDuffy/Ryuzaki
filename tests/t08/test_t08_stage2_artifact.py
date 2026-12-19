@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 import pytest
-import textstyle_eval.t08_screening as t8
+import ryuzaki_eval.t08_screening as t8
 
 REPO = Path(__file__).resolve().parents[2]
 RUN = REPO / "artifacts/analyses/t08_screening_forum-dfd9b4bb"

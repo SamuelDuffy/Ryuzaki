@@ -11,14 +11,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from textstyle_core.ingest.device_records import native_seconds, read_device_log
-from textstyle_core.schemas.clocks import DeviceLogDeclaration
-from textstyle_core.schemas.sectors import (
+from ryuzaki_core.ingest.device_records import native_seconds, read_device_log
+from ryuzaki_core.schemas.clocks import DeviceLogDeclaration
+from ryuzaki_core.schemas.sectors import (
     SectorEventDeclaration,
     SectorInventoryDeclaration,
     SectorsPayload,
 )
-from textstyle_core.sectors import SectorError, check_sectors, load_zone, read_columns
+from ryuzaki_core.sectors import SectorError, check_sectors, load_zone, read_columns
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "fixtures" / "synthetic_only" / "sectors_harbour"

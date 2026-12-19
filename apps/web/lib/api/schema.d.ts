@@ -14267,7 +14267,7 @@ export interface operations {
             header?: never;
             path?: never;
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody: {
@@ -14349,7 +14349,7 @@ export interface operations {
                 job_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody?: never;
@@ -14391,7 +14391,7 @@ export interface operations {
                 job_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody?: never;
@@ -14431,7 +14431,7 @@ export interface operations {
                 job_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody?: never;
@@ -14473,7 +14473,7 @@ export interface operations {
                 job_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody?: never;
@@ -14575,7 +14575,7 @@ export interface operations {
                 job_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody?: never;
@@ -16614,7 +16614,7 @@ export interface operations {
                 spec_id: string;
             };
             cookie?: {
-                textstyle_session?: string | null;
+                ryuzaki_session?: string | null;
             };
         };
         requestBody: {

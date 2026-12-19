@@ -16,8 +16,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.r7_cells import CEILING, MIN_AUTHORS, unavailable
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.r7_cells import CEILING, MIN_AUTHORS, unavailable
 
 GATE_REPORT = Path("artifacts/analyses/register_gate-a058bfd7/report.json")
 

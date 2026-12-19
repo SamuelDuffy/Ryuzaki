@@ -1,6 +1,6 @@
 """R4: Gram2vec vs the 41-feature registry vs LUAR on the same validation pairs.
 
-Stage `extract` (needs gram2vec + spaCy, see packages/eval/textstyle_eval/r4_gram2vec.py):
+Stage `extract` (needs gram2vec + spaCy, see packages/eval/ryuzaki_eval/r4_gram2vec.py):
     rebuilds the dataset, picks the val pairs of the reference run in the chosen conditions,
     the val messages of a sample of authors (explanation stability) and the TRAIN messages of a
     sample of authors (background), and caches raw per-message features keyed by hashed message
@@ -28,10 +28,10 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
-from textstyle_eval.metrics.bootstrap import paired_bootstrap
-from textstyle_eval.metrics.ranking import tpr_at_fpr
-from textstyle_eval.r4_gram2vec import (
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
+from ryuzaki_eval.metrics.bootstrap import paired_bootstrap
+from ryuzaki_eval.metrics.ranking import tpr_at_fpr
+from ryuzaki_eval.r4_gram2vec import (
     REG_GROUP,
     REG_NAMES,
     Background,
@@ -44,7 +44,7 @@ from textstyle_eval.r4_gram2vec import (
     top_shared,
 )
 
-CFG = "packages/eval/textstyle_eval/datasets/configs/"
+CFG = "packages/eval/ryuzaki_eval/datasets/configs/"
 DATASETS: dict[str, dict[str, Any]] = {
     "email": {
         "config": CFG + "enron_email_adapt_q_v2.yaml",
@@ -76,8 +76,8 @@ def _cond_key(k: int, q: int | None) -> str:
 
 # ---------------------------------------------------------------- extract
 def extract(name: str, bg_authors: int, max_msgs: int, stab_authors: int) -> None:
-    from textstyle_eval.r4_gram2vec import extract_messages, g2v_columns
-    from textstyle_eval.runner.run import _build_dataset
+    from ryuzaki_eval.r4_gram2vec import extract_messages, g2v_columns
+    from ryuzaki_eval.runner.run import _build_dataset
 
     spec = DATASETS[name]
     t0 = time.perf_counter()

@@ -119,7 +119,7 @@ export async function request<T>(method: string, path: string, body?: FormData |
   let res: Response;
   const json = body !== undefined && !(body instanceof FormData);
   try {
-    // The session is an HttpOnly cookie (textstyle_session), so every call sends credentials.
+    // The session is an HttpOnly cookie (ryuzaki_session), so every call sends credentials.
     res = await fetch(`${BASE}${path}`, {
       method,
       body: json ? JSON.stringify(body) : (body as FormData | undefined),

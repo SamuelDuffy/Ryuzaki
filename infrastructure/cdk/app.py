@@ -12,7 +12,7 @@ import aws_cdk as cdk
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from textstyle_cdk.stack import RyuzakiStack
+from ryuzaki_cdk.stack import RyuzakiStack
 
 
 def main() -> None:

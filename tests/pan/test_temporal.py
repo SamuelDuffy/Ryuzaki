@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from textstyle_core.behaviour import temporal_features, within_case_percentile
+from ryuzaki_core.behaviour import temporal_features, within_case_percentile
 
 T0 = datetime(2024, 3, 4, 20, 0, tzinfo=UTC)
 

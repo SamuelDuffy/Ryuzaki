@@ -18,10 +18,10 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from textstyle_core.ingest import artifact_readers as ar
-from textstyle_core.ingest.artifact_readers import ArtifactReadError
-from textstyle_core.ingest.mp4_timing import Mp4Error, read_timing, seconds_text
-from textstyle_core.ingest.video_correspondence import correspond
+from ryuzaki_core.ingest import artifact_readers as ar
+from ryuzaki_core.ingest.artifact_readers import ArtifactReadError
+from ryuzaki_core.ingest.mp4_timing import Mp4Error, read_timing, seconds_text
+from ryuzaki_core.ingest.video_correspondence import correspond
 
 ROOT = Path(__file__).resolve().parents[2]
 FIX = ROOT / "tests" / "fixtures" / "synthetic_only" / "video_timing"

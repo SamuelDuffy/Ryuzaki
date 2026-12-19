@@ -1,4 +1,4 @@
-# Ryuzaki pipeline worker (ECS task: python -m textstyle_workers). No model stack: the
+# Ryuzaki pipeline worker (ECS task: python -m ryuzaki_workers). No model stack: the
 # worker still runs the sleeping mock scorer (docs/notes/W1-I.md), so no torch here.
 #   docker buildx build --platform linux/arm64 -f docker/worker.Dockerfile -t ryuzaki-worker .
 FROM python:3.11-slim
@@ -12,11 +12,11 @@ COPY packages/core/pyproject.toml packages/core/
 COPY packages/eval/pyproject.toml packages/eval/
 COPY packages/workers/pyproject.toml packages/workers/
 COPY apps/api/pyproject.toml apps/api/
-RUN uv sync --frozen --no-dev --package textstyle-workers --no-install-workspace
+RUN uv sync --frozen --no-dev --package ryuzaki-workers --no-install-workspace
 COPY packages/core packages/core
 COPY packages/workers packages/workers
-RUN uv sync --frozen --no-dev --package textstyle-workers
-RUN useradd --create-home --uid 10001 textstyle
-USER textstyle
+RUN uv sync --frozen --no-dev --package ryuzaki-workers
+RUN useradd --create-home --uid 10001 ryuzaki
+USER ryuzaki
 ENV PATH=/app/.venv/bin:$PATH
-CMD ["python", "-m", "textstyle_workers"]
+CMD ["python", "-m", "ryuzaki_workers"]

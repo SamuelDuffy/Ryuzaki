@@ -25,7 +25,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
-    "agent_tools", ROOT / "apps" / "api" / "textstyle_api" / "agent_tools.py"
+    "agent_tools", ROOT / "apps" / "api" / "ryuzaki_api" / "agent_tools.py"
 )
 assert _spec is not None and _spec.loader is not None
 tools = importlib.util.module_from_spec(_spec)
@@ -204,7 +204,7 @@ def main() -> None:
         "eval_set": a.cases,
         "eval_set_sha256": hashlib.sha256((ROOT / a.cases).read_bytes()).hexdigest(),
         "tools_sha256": hashlib.sha256(
-            (ROOT / "apps" / "api" / "textstyle_api" / "agent_tools.py").read_bytes()
+            (ROOT / "apps" / "api" / "ryuzaki_api" / "agent_tools.py").read_bytes()
         ).hexdigest(),
         "decoding": "greedy, max_tokens 200 (v2 first try 300, as agent/server.py), one retry with validator feedback",
         "versions": {

@@ -11,14 +11,14 @@ from typing import Any
 import boto3
 import pytest
 from botocore.stub import ANY, Stubber
-from textstyle_workers.errors import (
+from ryuzaki_workers.errors import (
     IdempotencyConflictError,
     JobTerminalError,
     LeaseHeldError,
     StaleLeaseError,
 )
-from textstyle_workers.jobs import JobStore, Lease, idempotency_record_id, request_fingerprint
-from textstyle_workers.states import JobStatus
+from ryuzaki_workers.jobs import JobStore, Lease, idempotency_record_id, request_fingerprint
+from ryuzaki_workers.states import JobStatus
 
 NOW = 1_000_000.0
 

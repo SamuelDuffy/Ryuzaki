@@ -5,7 +5,7 @@
   rights tables (outline 05A.9), author-ID semantics, known issues and the
   LUAR/STAR Reddit-contamination risk. Both are **PENDING USER APPROVAL**. No
   real data has been downloaded.
-- `textstyle_eval.datasets`
+- `ryuzaki_eval.datasets`
   - `audit.py`: drops bot/[deleted] authors (explicit list + `_bot`/`Bot` suffix
     heuristic) and placeholder texts, then drops exact duplicates (normalized
     text sha256) and near duplicates (datasketch MinHash LSH, char 5-shingles,
@@ -20,14 +20,14 @@
     supports the legacy `user` key, skips repeated IDs), and `style_embedding_data` (flattens
     the upstream A/U1/U2 TSV rows into unique utterances and warns on authors
     found in more than one published split and on IDs reused with different text).
-  - `build.py` / `python -m textstyle_eval.datasets <config.yaml>`: refuses the gated
+  - `build.py` / `python -m ryuzaki_eval.datasets <config.yaml>`: refuses the gated
     datasets unless the config sets `source_rights_decision_id`.
   - `configs/*.yaml`: synthetic (runnable) and the two gated real-data configs.
-- `textstyle_eval.splits`: seeded author → train/val/test assignment with a
+- `ryuzaki_eval.splits`: seeded author → train/val/test assignment with a
   sha256-hashed `SplitManifest`. The manifest validator rejects any author listed
   twice and any hash mismatch. `apply_split` fails on unassigned authors.
   `check_no_cross_split_duplicates` fails if an exact or near-duplicate text spans two splits.
-- `textstyle_eval.pairs`: within-split sampler. Strata are `positive_same_topic`,
+- `ryuzaki_eval.pairs`: within-split sampler. Strata are `positive_same_topic`,
   `positive_cross_topic` (the topic sets of A and B are disjoint), `negative_random`,
   `negative_same_topic` (same subreddit/topic) and `negative_length_matched` (total
   chars within ±15%). Side B of a positive prefers conversations side A doesn't
@@ -37,7 +37,7 @@
   shortfalls. `materialize_pair` builds the shared `Pair` (which checks again).
 
 ## Synthetic manifest
-`uv run python -m textstyle_eval.datasets packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml`
+`uv run python -m ryuzaki_eval.datasets packages/eval/ryuzaki_eval/datasets/configs/synthetic_fixture.yaml`
 writes `data/derived/synthetic_fixture/seed-13/` (gitignored). At seed 13 it has:
 authors train/val/test 28/6/6, messages 1171/244/222, pairs 221/48/47.
 The audit dropped 53 exact and 230 near-duplicate messages, because the fixture
@@ -69,7 +69,7 @@ and a no-text-in-outputs check.
 ## Schema requests (not applied)
 1. Add `"length_matched"` to `PairDifficulty`, or add a `stratum` field to `Pair`.
 2. Clarify what `CorporaIndex.corpora` should hold (pair sides vs. per-author corpora).
-3. Consider promoting `SplitManifest`/`PairManifest` to `textstyle_core.schemas`, since W2-A consumes them.
+3. Consider promoting `SplitManifest`/`PairManifest` to `ryuzaki_core.schemas`, since W2-A consumes them.
 
 ## Known limits
 - The audit loads all messages into memory (fine for 6–10 small subreddits; not streaming).

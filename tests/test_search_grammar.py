@@ -8,7 +8,7 @@ import sqlite3
 import time
 
 import pytest
-from textstyle_core.search import (
+from ryuzaki_core.search import (
     QueryError,
     compile_glob,
     compile_sql,
@@ -17,7 +17,7 @@ from textstyle_core.search import (
     tokenize,
     utf16_offsets,
 )
-from textstyle_core.search.glob import GlobRefused
+from ryuzaki_core.search.glob import GlobRefused
 
 FIELDS = frozenset({"text", "note", "text_ocr"})
 

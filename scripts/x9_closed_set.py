@@ -43,15 +43,15 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 from sklearn.feature_extraction.text import TfidfVectorizer  # type: ignore[import-untyped]
 from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import sha256_file, write_json
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, hash_author
 
-DATASET_CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/mac_en_local23.yaml")
+DATASET_CONFIG = Path("packages/eval/ryuzaki_eval/datasets/configs/mac_en_local23.yaml")
 COMPARATORS: list[dict[str, Any]] = [
     {
         "id": "E0",

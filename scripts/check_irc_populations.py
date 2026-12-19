@@ -14,9 +14,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.runner.run import _build_dataset
 
-C = Path("packages/eval/textstyle_eval/datasets/configs")
+C = Path("packages/eval/ryuzaki_eval/datasets/configs")
 
 
 def _split(cfg: str) -> dict[str, str]:

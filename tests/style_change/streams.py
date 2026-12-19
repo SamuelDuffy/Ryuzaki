@@ -9,15 +9,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
 
-from textstyle_core.schemas import (
+from ryuzaki_core.schemas import (
     AccountRef,
     EvidenceEvent,
     MessageRef,
     TextEligibility,
     Timestamp,
 )
-from textstyle_core.schemas.evidence import TimestampStatus
-from textstyle_core.schemas.style_change import StyleChangeSelection
+from ryuzaki_core.schemas.evidence import TimestampStatus
+from ryuzaki_core.schemas.style_change import StyleChangeSelection
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE = "c" * 32

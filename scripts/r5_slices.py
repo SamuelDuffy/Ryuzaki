@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-from textstyle_core.schemas.provenance import MetricRecord
-from textstyle_eval.artifacts.io import write_checksums, write_json
-from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
-from textstyle_eval.metrics.ranking import roc_auc
+from ryuzaki_core.schemas.provenance import MetricRecord
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
+from ryuzaki_eval.metrics.ranking import roc_auc
 
 sys.path.insert(0, str(Path(__file__).parent))
 from r5_residualized import N_BOOT, pairset, rec

@@ -20,15 +20,15 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.datasets.asf_lists import display_names
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, hash_author
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.datasets.asf_lists import display_names
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 
-CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml")
+CONFIG = Path("packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml")
 SPLIT = Path("data/derived/asf_mailing_lists/seed-13/split_manifest.json")
 RAW = Path("data/raw/asf_lists")
 CACHE = Path("data/cache/embeddings")

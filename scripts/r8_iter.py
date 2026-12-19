@@ -30,14 +30,14 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import numpy as np
-from textstyle_core.quality.report import assess_quality
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.runner.run import _build_dataset, hash_author
+from ryuzaki_core.quality.report import assess_quality
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 
 X20 = Path("data/derived/x20")
 WORK = Path("data/derived/r8_iter")
-CONFIG = Path("packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml")
+CONFIG = Path("packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit_q.yaml")
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")  # deployed (API env), forum == 2c424d74
 PROFILE_META = Path("artifacts/models/profile-luar-1668bbdc.json")
 ROUNDS, N_REWRITE, N_CAND, N_EXAMPLES = 5, 3, 2, 8
@@ -88,8 +88,8 @@ class Judge:
 
     def __init__(self) -> None:
         import torch
-        from textstyle_api.scoring_wiring import LuarPipeline
-        from textstyle_api.settings import Settings
+        from ryuzaki_api.scoring_wiring import LuarPipeline
+        from ryuzaki_api.settings import Settings
 
         torch.set_num_threads(2)
         self.quality = Settings().quality
@@ -108,7 +108,7 @@ class Judge:
         return self.pipe(ca, self._q(known, kkey), cb, self._q(q, qkey), declared_register="forum")
 
     def ai_flag(self, q: list[Message]) -> bool:
-        from textstyle_api.scoring_wiring import _ai_score
+        from ryuzaki_api.scoring_wiring import _ai_score
 
         b = self.pipe.bundle
         s, t = _ai_score(b["ai_gate"], [m.text for m in q], b["ai_gate_thresholds"]["forum"])

@@ -25,10 +25,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import intake as intake_mod
-from textstyle_api.audit import AuditLog
-from textstyle_api.intake import IntakeRunner
-from textstyle_api.settings import Settings
+from ryuzaki_api import intake as intake_mod
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.intake import IntakeRunner
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 

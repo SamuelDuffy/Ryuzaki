@@ -1,7 +1,7 @@
 """Real local-model trial for the assistant features built with a stand-in model (A3-A5, A7).
 
 Runs synthetic cases through the product's own code paths, with the local agent server
-(agent/server.py, default Qwen2.5-7B-Instruct-4bit) behind TEXTSTYLE_AGENT_URL:
+(agent/server.py, default Qwen2.5-7B-Instruct-4bit) behind RYUZAKI_AGENT_URL:
 - A3 file descriptions: agent_describe.check_sentence decides assistant vs template.
 - A4 field mapping: agent_mapping.propose (validator + fallback); correctness against the
   known author/text fields of each synthetic layout.
@@ -12,7 +12,7 @@ Runs synthetic cases through the product's own code paths, with the local agent 
 All inputs are generated here (fictional, synthetic). The report holds counts, reason codes,
 latencies and battery readings only: no model text, no record values.
 
-    TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765/extract \
+    RYUZAKI_AGENT_URL=http://127.0.0.1:8765/extract \
         uv run python scripts/agent_real_model_trial.py
 """
 
@@ -32,19 +32,19 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from textstyle_api.agent_alternatives import (
+from ryuzaki_api.agent_alternatives import (
     AlternativeLine,
     alternatives_phraser_from_env,
     apply_alternatives_phrasing,
 )
-from textstyle_api.agent_describe import (
+from ryuzaki_api.agent_describe import (
     FileFacts,
     check_sentence,
     clean_sentence,
     describer_from_env,
 )
-from textstyle_api.agent_mapping import mapper_from_env, propose, read_proposal, reason_problem
-from textstyle_api.agent_review import (
+from ryuzaki_api.agent_mapping import mapper_from_env, propose, read_proposal, reason_problem
+from ryuzaki_api.agent_review import (
     PlanReviewRequest,
     ReviewLink,
     ReviewRef,
@@ -53,7 +53,7 @@ from textstyle_api.agent_review import (
     phraser_from_env,
     review,
 )
-from textstyle_api.field_mapping import ROLES, file_structure
+from ryuzaki_api.field_mapping import ROLES, file_structure
 
 ROOT = Path(__file__).resolve().parents[1]
 RNG = random.Random(20261130)
@@ -549,9 +549,9 @@ def lat(xs: list[float]) -> dict[str, float | None]:
 
 
 def main() -> None:
-    url = os.environ.get("TEXTSTYLE_AGENT_URL")
+    url = os.environ.get("RYUZAKI_AGENT_URL")
     if not url:
-        raise SystemExit("set TEXTSTYLE_AGENT_URL (the agent server's /extract URL)")
+        raise SystemExit("set RYUZAKI_AGENT_URL (the agent server's /extract URL)")
     describer, mapper, phraser = describer_from_env(), mapper_from_env(), phraser_from_env()
     alt_phraser = alternatives_phraser_from_env()
     assert describer and mapper and phraser and alt_phraser

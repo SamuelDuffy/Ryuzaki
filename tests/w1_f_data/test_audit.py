@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from textstyle_core.schemas import Message
-from textstyle_eval.datasets import AuditConfig, audit_messages, find_near_duplicate_pairs
-from textstyle_eval.datasets.audit import is_bot_or_deleted
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.datasets import AuditConfig, audit_messages, find_near_duplicate_pairs
+from ryuzaki_eval.datasets.audit import is_bot_or_deleted
 
 
 def _m(mid: str, author: str, text: str) -> Message:

@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.settings import Settings
-from textstyle_eval.simulator import (
+from ryuzaki_api.settings import Settings
+from ryuzaki_eval.simulator import (
     MANIFEST_PATH,
     SimulatorSettings,
     build_case,

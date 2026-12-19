@@ -20,6 +20,6 @@ Target: the commands CI runs (`make check` after `uv sync --locked` and `npm ci`
   optional `anthropic` import). No config loosened, no file excluded.
 
 ## Known limits
-- `apps/api/textstyle_api/scoring_wiring.py:171` (`no-any-return` in `max_upper`) is left for the
+- `apps/api/ryuzaki_api/scoring_wiring.py:171` (`no-any-return` in `max_upper`) is left for the
   task that owns that file; `make typecheck` stays red on that one line until it is fixed there.
 - Web lint reports 63 warnings, 0 errors; build passes.

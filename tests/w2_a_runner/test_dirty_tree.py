@@ -5,7 +5,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from textstyle_eval.runner.run import _dirty_tree
+from ryuzaki_eval.runner.run import _dirty_tree
 
 
 def _git(repo: Path, *args: str) -> None:

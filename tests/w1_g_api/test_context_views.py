@@ -12,16 +12,16 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.ingest.context_readers import read_context
-from textstyle_core.schemas.context import (
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest.context_readers import read_context
+from ryuzaki_core.schemas.context import (
     AttachmentEntry,
     ContactsResult,
     ThreadItem,
     ThreadResult,
 )
-from textstyle_core.schemas.evidence import MessageRef
+from ryuzaki_core.schemas.evidence import MessageRef
 
 from .conftest import FakeClock
 

@@ -1,8 +1,8 @@
 # W3-A: fusion, calibration and decision policy (task note)
 
 - **Built:**
-  - `textstyle_core/{fusion,calibration,decision}`
-  - `textstyle_eval/fusion_run.py`, `scripts/run_fusion.py`
+  - `ryuzaki_core/{fusion,calibration,decision}`
+  - `ryuzaki_eval/fusion_run.py`, `scripts/run_fusion.py`
   - paired tests in `scripts/w3a_paired_cllr.py` (`--metric cllr|tpr5`)
 - **Decisions:** `docs/decisions/ADR-fusion.md`.
   - LUAR-only is the default.

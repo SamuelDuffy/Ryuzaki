@@ -1,7 +1,7 @@
 # F7a: Review removed text
 
 ## What was built
-- **API.** `POST /v1/removed-sample` (new `apps/api/textstyle_api/removed_sample.py`, mounted in
+- **API.** `POST /v1/removed-sample` (new `apps/api/ryuzaki_api/removed_sample.py`, mounted in
   `app.py`; models in `transport.py`). Multipart `file`, optional `speaker` (exact name) and
   optional `n` (1..5, default 3). Returns `RemovedSampleResponse {groups}`. There is one group per
   reason that occurred, in a fixed order. Each group has `reason`, a plain-words `label`, `scope`,
@@ -112,7 +112,7 @@ other change.
   edits additive.
 - The shared generated files (`apps/api/openapi.json`, `apps/web/lib/api/schema.d.ts`) will
   conflict with other lanes on merge. Regenerate them after merging:
-  `uv run python -m textstyle_api.openapi_export`, then `npm run gen:api`.
+  `uv run python -m ryuzaki_api.openapi_export`, then `npm run gen:api`.
 
 ## Blind review fixes
 - **Viewing removed text is audited when a case is open.** `POST /v1/removed-sample` takes

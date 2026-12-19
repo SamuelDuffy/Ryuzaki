@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.features.registry import FEATURES
-from textstyle_core.schemas.writing_features import WritingFeaturesResult, WritingSensitivity
-from textstyle_core.writing_features import ENABLED_NAMES
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.features.registry import FEATURES
+from ryuzaki_core.schemas.writing_features import WritingFeaturesResult, WritingSensitivity
+from ryuzaki_core.writing_features import ENABLED_NAMES
 
 from .conftest import FakeClock, comparison_files, make_chat
 from .test_evidence_foundation import HARBOUR, TEXTS, _case

@@ -1,4 +1,4 @@
-from textstyle_core.behaviour import INTERACTION_FEATURES, interaction_features
+from ryuzaki_core.behaviour import INTERACTION_FEATURES, interaction_features
 
 
 def test_shared_partners_score_high_and_own_identities_are_excluded() -> None:

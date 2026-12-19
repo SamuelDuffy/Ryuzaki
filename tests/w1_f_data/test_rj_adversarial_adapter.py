@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.rj_adversarial import RjAdversarialAdapter, chunk_text
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.datasets.rj_adversarial import RjAdversarialAdapter, chunk_text
 
 WORDS = ("tok",)  # every synthetic word starts with this
 

@@ -27,11 +27,11 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.features import FEATURES, REGISTRY_VERSION, aggregate_corpus
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.features import FEATURES, REGISTRY_VERSION, aggregate_corpus
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.runner.run import _build_dataset
 
 _spec = importlib.util.spec_from_file_location(
     "acceptance_api", Path(__file__).with_name("acceptance_api.py")

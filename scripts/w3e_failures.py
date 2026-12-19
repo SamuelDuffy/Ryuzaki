@@ -30,21 +30,21 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.schemas import Corpus
-from textstyle_core.windows import count_tokens
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.schemas import Corpus
+from ryuzaki_core.windows import count_tokens
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.runner.run import _build_dataset
 
 ROOT = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location(
-    "explain", ROOT / "apps" / "api" / "textstyle_api" / "explain.py"
+    "explain", ROOT / "apps" / "api" / "ryuzaki_api" / "explain.py"
 )
 assert _spec is not None and _spec.loader is not None
 explain = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(explain)
 
-C = "packages/eval/textstyle_eval/datasets/configs/"
+C = "packages/eval/ryuzaki_eval/datasets/configs/"
 CFG = {
     "forum": C + "convokit_subreddit_q.yaml",
     "irc": C + "ubuntu_irc.yaml",

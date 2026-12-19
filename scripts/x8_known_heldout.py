@@ -2,7 +2,7 @@
 disguise), same chunking, same k/q sizes and same authors as the X8 run.
 
 uv run python scripts/x8_known_heldout.py \
-    packages/eval/textstyle_eval/datasets/configs/rj_adversarial.yaml
+    packages/eval/ryuzaki_eval/datasets/configs/rj_adversarial.yaml
 
 Side A = k chunks from the author's known documents except the last; side B = q chunks of the
 last known document. Positives: same author; negatives: every other author's side B.
@@ -21,12 +21,12 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import yaml
-from textstyle_core.schemas import Corpus, Message
-from textstyle_eval.artifacts.io import write_checksums, write_json
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, eer, roc_auc, tpr_at_fpr
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
 
 LUAR = ComparatorConfig(
     id="E2", kind="luar", params={"window_tokens": 1_000_000, "min_window_fraction": 0.0}

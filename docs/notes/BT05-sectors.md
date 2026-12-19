@@ -7,17 +7,17 @@ coverage or propagation claim, no attribution to a person (stated in the payload
 
 ## What was built
 
-- **Contracts** (`packages/core/textstyle_core/schemas/sectors.py`, new module; no existing
+- **Contracts** (`packages/core/ryuzaki_core/schemas/sectors.py`, new module; no existing
   contract changed): `SectorEventDeclaration`, `SectorInventoryDeclaration` (examiner
   declarations: columns and time zone), `SectorCheckRow`, `SectorInventoryRow`,
   `InventoryLink`, `SectorCoverage`, `SectorsPayload`, `SectorsResult` (`feature`
   `sector_record_consistency`, `derived_measurement`, payload status `experimental`).
-- **Method** (`packages/core/textstyle_core/sectors.py`). Three-valued interval logic: an event
+- **Method** (`packages/core/ryuzaki_core/sectors.py`). Three-valued interval logic: an event
   time is an interval (declared resolution and rounding; one interval per UTC instant a local
   time can mean), an inventory boundary is an interval (instants its local time can mean), a row
   holds only when the whole event interval is inside the whole period. Verdicts per record:
   `agrees`, `disagrees`, `ambiguous`, `abstained`, each with fixed reason codes (see the schema).
-- **API** (`apps/api/textstyle_api/sectors.py`): `POST /v1/cases/{id}/sectors/check`
+- **API** (`apps/api/ryuzaki_api/sectors.py`): `POST /v1/cases/{id}/sectors/check`
   (`snapshot_id` optional pin, `events`, `inventory` declarations). Returns the result with the
   one case snapshot and source status; `no-store`; fixed error codes, nothing echoed
   (`unknown_file`, `same_exhibit`, `declaration_mismatch`, `invalid_time_zone`,

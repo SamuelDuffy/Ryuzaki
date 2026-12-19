@@ -7,14 +7,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from textstyle_core.calibration import ScoreCalibrator, cllr, cllr_min
-from textstyle_core.decision import (
+from ryuzaki_core.calibration import ScoreCalibrator, cllr, cllr_min
+from ryuzaki_core.decision import (
     DecisionPolicy,
     _allowed_errors,
     choose_thresholds,
     choose_thresholds_by_slice,
 )
-from textstyle_core.fusion import LogisticFusion
+from ryuzaki_core.fusion import LogisticFusion
 
 
 def _gauss(n: int = 4000, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -111,14 +111,14 @@ def test_overlapping_classes_collapse_band_safely() -> None:
 def test_fusion_run_end_to_end(tmp_path: Path) -> None:
     import json
 
-    from textstyle_eval.artifacts import verify_run
-    from textstyle_eval.fusion_run import run_fusion
-    from textstyle_eval.runner import RunConfig, run_benchmark
+    from ryuzaki_eval.artifacts import verify_run
+    from ryuzaki_eval.fusion_run import run_fusion
+    from ryuzaki_eval.runner import RunConfig, run_benchmark
 
     root = Path(__file__).resolve().parents[2]
     base = {
         "run_category": "DEMO_FIXTURE",
-        "dataset_config": "packages/eval/textstyle_eval/datasets/configs/synthetic_fixture.yaml",
+        "dataset_config": "packages/eval/ryuzaki_eval/datasets/configs/synthetic_fixture.yaml",
         "comparators": [
             {"id": "E0", "kind": "char_ngram", "params": {"ngram_range": [2, 3]}},
             {"id": "E1", "kind": "stylometry"},
@@ -192,7 +192,7 @@ def test_fusion_run_end_to_end(tmp_path: Path) -> None:
         )
     # size band (W5): only that known size is fitted and evaluated, and the author halves are
     # the same as the unfiltered fit's (the salt comes from the full val predictions)
-    from textstyle_eval.fusion_run import fit_policy
+    from ryuzaki_eval.fusion_run import fit_policy
 
     vpred = pd.read_parquet(runs["val"] / "predictions.parquet")
     k = int(vpred["messages_per_side"].astype(int).mode()[0])  # the best-populated size
@@ -301,7 +301,7 @@ def test_conformal_rank_is_never_less_conservative() -> None:
 
 def test_conformal_authors_counts_authors_not_pairs() -> None:
     import numpy as np
-    from textstyle_core.decision import choose_thresholds
+    from ryuzaki_core.decision import choose_thresholds
 
     rng = np.random.default_rng(0)
     # 18 different-author "authors" contributing 40 negative pairs, 30 positives

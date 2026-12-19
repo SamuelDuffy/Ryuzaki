@@ -16,11 +16,11 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from textstyle_core.calibration import cllr
-from textstyle_core.schemas import MetricRecord
-from textstyle_eval.artifacts.io import canonical_json, sha256_file, write_checksums, write_json
-from textstyle_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
-from textstyle_eval.metrics._pairs import make_record
+from ryuzaki_core.calibration import cllr
+from ryuzaki_core.schemas import MetricRecord
+from ryuzaki_eval.artifacts.io import canonical_json, sha256_file, write_checksums, write_json
+from ryuzaki_eval.metrics import PairSet, paired_bootstrap, tpr_at_fpr
+from ryuzaki_eval.metrics._pairs import make_record
 
 
 def cllr_metric(p: PairSet) -> MetricRecord:

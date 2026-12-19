@@ -13,8 +13,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from textstyle_eval.artifacts import verify_run
-from textstyle_eval.artifacts.verify import PREDICTIONS, verify_without_predictions
+from ryuzaki_eval.artifacts import verify_run
+from ryuzaki_eval.artifacts.verify import PREDICTIONS, verify_without_predictions
 
 
 def main() -> int:

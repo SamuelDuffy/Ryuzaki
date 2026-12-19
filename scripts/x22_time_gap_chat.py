@@ -17,13 +17,13 @@ from pathlib import Path
 from typing import Any
 
 import x21_time_gap as x
-from textstyle_core.schemas import Message
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset, hash_author
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset, hash_author
 
-CONFIGS = Path("packages/eval/textstyle_eval/datasets/configs")
+CONFIGS = Path("packages/eval/ryuzaki_eval/datasets/configs")
 DATASETS: dict[str, dict[str, Any]] = {
     "irc": {"config": CONFIGS / "ubuntu_irc_big.yaml", "split": "train", "name": "ubuntu_irc"},
     "sms": {"config": CONFIGS / "nus_sms.yaml", "split": "val", "name": "nus_sms_corpus"},

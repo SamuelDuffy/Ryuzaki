@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from textstyle_core.schemas import Message
-from textstyle_eval.runner.comparators import _train_corpora_by_author_topic, build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.runner.comparators import _train_corpora_by_author_topic, build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
 
 
 def _msgs(

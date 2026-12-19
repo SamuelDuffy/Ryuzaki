@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from textstyle_eval.simulator import SimulatorSettings, write_case
+from ryuzaki_eval.simulator import SimulatorSettings, write_case
 
 
 def main() -> int:

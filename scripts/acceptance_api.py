@@ -1,6 +1,6 @@
 """Deployment acceptance test (W3-F): real evaluation-half pairs through the full HTTP API.
 
-    TEXTSTYLE_PROFILE_BUNDLE=data/models/profile-luar-<h>.pkl \
+    RYUZAKI_PROFILE_BUNDLE=data/models/profile-luar-<h>.pkl \
         uv run python scripts/acceptance_api.py --register irc --n 60
 
 For a sample of gated-in (>= 5 questioned messages) evaluation-half pairs of the register's
@@ -25,12 +25,12 @@ from typing import Any
 
 import pandas as pd
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_api.app import create_app
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.runner.run import _build_dataset
 
-CFG = "packages/eval/textstyle_eval/datasets/configs/"
+CFG = "packages/eval/ryuzaki_eval/datasets/configs/"
 REGISTERS = {
     "irc": (CFG + "ubuntu_irc.yaml", "w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16"),
     "sms": (CFG + "nus_sms.yaml", "w3a_nus_luar_q5_slicemax_auth-c4c80bad"),
@@ -64,9 +64,9 @@ def main() -> None:
     )
     ap.add_argument("--out", type=Path, default=Path("artifacts/analyses"))
     a = ap.parse_args()
-    bundle = os.environ.get("TEXTSTYLE_PROFILE_BUNDLE")
+    bundle = os.environ.get("RYUZAKI_PROFILE_BUNDLE")
     if not bundle:
-        raise SystemExit("set TEXTSTYLE_PROFILE_BUNDLE")
+        raise SystemExit("set RYUZAKI_PROFILE_BUNDLE")
     cfg, run = REGISTERS[a.register]
     adapter, built = _build_dataset(Path(cfg), Path("."))
     by = {m.message_id: m for m in built.messages}

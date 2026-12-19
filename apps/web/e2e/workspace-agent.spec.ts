@@ -113,7 +113,7 @@ test("agent panel: scope-guard refusal is shown plainly with no Approve", async 
 test("agent panel: local assistant off (503 agent_unavailable)", async ({ page }) => {
   await mockApi(page, {
     status: 503,
-    body: { code: "agent_unavailable", message: "No local agent is configured (TEXTSTYLE_AGENT_URL).", request_id: "r-1" },
+    body: { code: "agent_unavailable", message: "No local agent is configured (RYUZAKI_AGENT_URL).", request_id: "r-1" },
   });
   await ask(page, "is k_osei the same writer as wrenfield?");
   const result = page.getByTestId("agent-result");

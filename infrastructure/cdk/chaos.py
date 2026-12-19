@@ -5,7 +5,7 @@
 
 AWS mode drives the real worker service: it scales ECS to 1 or 0 and stops tasks (ECS sends
 SIGTERM, then SIGKILL after the 120 s stop timeout). Local mode runs the same worker entry
-point (`python -m textstyle_workers`) as a subprocess, so it can also SIGKILL it.
+point (`python -m ryuzaki_workers`) as a subprocess, so it can also SIGKILL it.
 Every corpus is synthetic. Results record only statuses and codes, never text, and go to
 artifacts/aws_trial/<mode>-<utc>/results.json. The worker service is left at 0 tasks.
 """
@@ -29,12 +29,12 @@ from urllib.parse import urlparse
 
 import boto3
 from botocore.exceptions import ClientError
-from textstyle_core.schemas import Corpus
-from textstyle_workers.consumer import encode_message
-from textstyle_workers.jobs import Job, JobStore
-from textstyle_workers.states import IN_PROGRESS, TERMINAL, JobStatus
-from textstyle_workers.storage import BlobStore, report_key
-from textstyle_workers.submit import submit_job
+from ryuzaki_core.schemas import Corpus
+from ryuzaki_workers.consumer import encode_message
+from ryuzaki_workers.jobs import Job, JobStore
+from ryuzaki_workers.states import IN_PROGRESS, TERMINAL, JobStatus
+from ryuzaki_workers.storage import BlobStore, report_key
+from ryuzaki_workers.submit import submit_job
 
 ROOT = Path(__file__).resolve().parents[2]
 OWNER = "chaos"
@@ -102,7 +102,7 @@ class LocalWorkers:
     def start(self) -> None:
         if self.proc is None or self.proc.poll() is not None:
             self.proc = subprocess.Popen(
-                [sys.executable, "-m", "textstyle_workers"],
+                [sys.executable, "-m", "ryuzaki_workers"],
                 env=self.env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

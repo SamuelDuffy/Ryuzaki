@@ -1,7 +1,7 @@
 # F7b + A4: field mapping for unknown record formats, with assistant proposals
 
 ## What was built
-- `apps/api/textstyle_api/field_mapping.py` (deterministic, no model):
+- `apps/api/ryuzaki_api/field_mapping.py` (deterministic, no model):
   - `load_records` reads a CSV (with header), JSON array or JSON Lines file exactly as core
     `import_mapped` does.
   - `inspect` returns the file's structure: field paths (dotted for nested JSON, up to 4 levels),
@@ -16,11 +16,11 @@
     the statistics: text = most words among text fields filled ≥ 50% (name hints first);
     account = name hint or repeated short values (distinct ≤ 50%, ≤ 3 words); time = an ISO
     field, or a number field named like a time; conversation = only by name hint.
-- `apps/api/textstyle_api/agent_mapping.py`:
+- `apps/api/ryuzaki_api/agent_mapping.py`:
   - `POST /v1/file-structure` (multipart `file`): the structure. 422 `not_mappable` for a
     headerless CSV, a lone JSON object, a non-record array, or a non-CSV/JSON file.
   - `POST /v1/mapping-proposal` (multipart `file`): sends ONLY the structure to the local model
-    (`TEXTSTYLE_AGENT_URL` with its last path part changed to `/map`, same plumbing as A3) and
+    (`RYUZAKI_AGENT_URL` with its last path part changed to `/map`, same plumbing as A3) and
     returns `{source, assistant, mapping, reasons, rejected_because}`. A proposal that fails
     `check_mapping` is replaced by the heuristic (`source: "heuristic"`, `assistant:
     "rejected"`, codes listed). A reason that is empty, longer than 160 characters, multi-line
@@ -101,7 +101,7 @@ ones:
 `applyMapping`, the panel, a "Fields" fact, the tile status line, `.csv,.jsonl` in `accept`),
 `lib/api/client.ts`, `lib/api/types.ts`, `lib/demo/client.ts` (501 stubs),
 `lib/demo/caseWorkspace.ts`, `lib/caseHistory.ts`, `openapi.json`, `schema.d.ts`. No change to
-`packages/core/textstyle_core/schemas`.
+`packages/core/ryuzaki_core/schemas`.
 
 ## Tests
 - `tests/w1_g_api/test_field_mapping.py` (23, synthetic records with a marker in every message):

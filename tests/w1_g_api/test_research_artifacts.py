@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.research import RUN_FILES
+from ryuzaki_api.app import create_app
+from ryuzaki_api.research import RUN_FILES
 
 
 @pytest.fixture(name="tree")

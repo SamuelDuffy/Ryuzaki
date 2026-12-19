@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
-from textstyle_api.scoring import MockScorer, ModelProfile
-from textstyle_api.scoring_wiring import LuarPipeline
+from ryuzaki_api.scoring import MockScorer, ModelProfile
+from ryuzaki_api.scoring_wiring import LuarPipeline
 
 from .test_scoring_wiring import _bundle, _forum, _irc, _StubScorer
 

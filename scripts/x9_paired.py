@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
 
 
 def main() -> None:

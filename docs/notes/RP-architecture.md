@@ -7,14 +7,14 @@ I read everything on origin/main without writing to the repo. I also read the in
 - **Base snapshot.** `CaseSnapshot.sources` is built from `case["files"]` only (`evidence_events.case_snapshot`). `snapshot_id` is the digest of the `SnapshotSource` dumps. If a field is added to `SnapshotSource`, `EvidenceScope` or `AnalysisResult`, every existing snapshot_id and result_id changes, and exports then read `result_changed`. **Rule for all lanes: add no fields to the hashed Phase 01 contracts.** Wrap them in new contracts instead.
 - **Message routes and `ChatFormat`.** `_load` marks any importer outside `ChatFormat` as `source_unreadable`. If a non-message exhibit is put in `case["files"]`, every message module turns `partial`. `CaseFileOut.preview` (`ParsePreviewResponse`, which includes speakers) is also mandatory there.
 - **BT01's current shape (uncommitted).** It stores `case["device_logs"]` (separate from `files`) and adds `exhibit_ids(case)` as a shared label space. Its routes are `POST /device-logs` and `GET /device-records`. It builds a **separate** `device_snapshot()` and has `DeviceRecordRef{case_id, file_id, file_sha256, parse_revision, source_row≥2, native_record_id?, native_time}`. Its docstring already plans to "be absorbed as the record kind". RP01 must replace the second snapshot with the single manifest snapshot.
-- **Search terms in URLs.** Uvicorn access logs are not redacted for non-`textstyle_api` loggers. A search term in a URL query string would reach the logs, so **search must be POST with a JSON body**.
+- **Search terms in URLs.** Uvicorn access logs are not redacted for non-`ryuzaki_api` loggers. A search term in a URL query string would reach the logs, so **search must be POST with a JSON body**.
 - **Storage limits today.** Per-file limit is 2 MiB. Request limit is `2*max_file_bytes+64KiB`. `max_case_files` is 100. There is no background job framework. `_write_atomic` replaces the target, so it does not refuse to overwrite.
 - **Local SQLite.** uv's Python 3.11.16 ships SQLite 3.53.1, with FTS5, the trigram tokenizer and `contentless_delete` (≥3.43) available.
 - **No API helper exported.** `lib/api/client.ts` keeps `request()` private, and `api` is one object literal, which makes it a merge hotspot.
 
 ## 1. RP01: artifact contract
 
-**New shared contract file:** `packages/core/textstyle_core/schemas/artifacts.py`, exported from `schemas/__init__.py`. RP01 is the only owner of this file and of `evidence.py`. `evidence.py` is not changed. `EvidenceEvent.source_locator: str|None` stays, documented as superseded.
+**New shared contract file:** `packages/core/ryuzaki_core/schemas/artifacts.py`, exported from `schemas/__init__.py`. RP01 is the only owner of this file and of `evidence.py`. `evidence.py` is not changed. `EvidenceEvent.source_locator: str|None` stays, documented as superseded.
 
 ```text
 ARTIFACT_SCHEMA_VERSION = "artifact-v1"
@@ -80,7 +80,7 @@ ResolveStatus = Literal["ok","ref_other_case","source_deleted","source_unavailab
                         "revision_incompatible","locator_unsupported","locator_out_of_range"]
 ```
 
-**Readers.** New file `packages/core/textstyle_core/ingest/artifact_readers.py`. Each reader has a name, a version and a probe. Its `parse_revision` is `digest_id({reader, reader_version, declaration_sha256, ARTIFACT_PROJECTION_REVISION})`, the same recipe as `projection.parse_revision`. Message exhibits keep the existing `parse_revision()` exactly, so every existing MessageRef and snapshot_id is unchanged.
+**Readers.** New file `packages/core/ryuzaki_core/ingest/artifact_readers.py`. Each reader has a name, a version and a probe. Its `parse_revision` is `digest_id({reader, reader_version, declaration_sha256, ARTIFACT_PROJECTION_REVISION})`, the same recipe as `projection.parse_revision`. Message exhibits keep the existing `parse_revision()` exactly, so every existing MessageRef and snapshot_id is unchanged.
 
 | Reader | What it covers |
 | --- | --- |
@@ -92,7 +92,7 @@ ResolveStatus = Literal["ok","ref_other_case","source_deleted","source_unavailab
 
 **One snapshot.** `case_snapshot()` = files plus artifacts, sorted by exhibit number. A message-only case gives the same snapshot_id as today. Message routes (`load_scope`) load only message exhibits: non-message exhibits are not listed in `sources`, are not unreadable, and contribute zero events. A scope `file_id` that names a non-message exhibit is allowed and contributes nothing (not a 422). Adding an image correctly makes every pinned module stale (409), which is the existing "exhibit added" rule. BT01's `device_snapshot`/`check_pin` are replaced by `case_snapshot`.
 
-**Invalidation and case-crossing.** One function in `apps/api/textstyle_api/case_manifest.py` resolves a ref. Every route that takes a ref uses it, in this order:
+**Invalidation and case-crossing.** One function in `apps/api/ryuzaki_api/case_manifest.py` resolves a ref. Every route that takes a ref uses it, in this order:
 1. `case_id` mismatch → 422 `ref_other_case`, without looking the other case up.
 2. Exhibit gone → 409 `source_deleted`.
 3. `(file_sha256, parse_revision)` ≠ current → 409 `revision_incompatible`.
@@ -323,7 +323,7 @@ atom := term | "\"phrase\"" | "(" or ")" | field ":" atom | "~" glob
 | RP01 | `schemas/artifacts.py`, `schemas/__init__.py`, `ingest/artifact_readers.py`, `api/case_manifest.py`, `api/transport_artifacts.py` (manifest wire), `scripts/make_harbour_mixed.py`, `fixtures/synthetic_only/harbour_mixed/*` (except `search_expected.json`), tests listed above, `docs/notes/RP01.md` | `cases.py`: `artifacts` storage, `exhibit_ids`, `_write_new`, delete covers artifacts, `_CASE_EVENTS` plus **all RP02/RP04/RP05 audit event names and `CaseEvent` fields reserved now**. `evidence_events.py`: `case_snapshot`/`load_scope` only. `app.py`: one import. `seed_demo_case.py`: `--mixed`. `client.ts`: `export` on `request`. BT01 `device_logs.py`: swap `device_snapshot` for `case_snapshot` (coordinate with the BT01 owner; if BT01 merges first, RP01 does it, otherwise BT01 rebases). |
 | RP02 | `api/intake.py`, `api/transport_intake.py`, `web/components/cases/IntakeQueue.tsx`, `intake.module.css`, `web/lib/api/intake.ts`, `AddExhibit.tsx`, `tests/w1_g_api/test_intake*.py`, `e2e/case-intake.spec.ts` | `settings.py`: `max_artifact_bytes`, batch limits. `body_limit.py`: per-route limit. `app.py`: one import and `recover()` at startup. `ScopeSidebar.tsx`: the existing `add` slot only, no layout edits. |
 | RP03 | `api/artifacts_routes.py`, `transport_artifacts.py` (pages and facets), `web/components/cases/ArtifactTable.tsx`, `ArtifactDetail.tsx`, `ImageView.tsx`, `RecordView.tsx`, `EvidencePanel.tsx`, `EvidenceDetail.tsx`, `ScopeSidebar.tsx`, `workspace.ts`, `lib/caseScope.ts`, `lib/evidenceView.ts`, `web/lib/api/artifacts.ts`, `e2e/case-artifacts.spec.ts`, `case-evidence.spec.ts` (selector updates) | `CaseView.tsx`: manifest load into the workspace. `caseScope.ts`: also lands the reserved keys `s`, `sq`, `rv`, `bm`, `tg`, `op` with the patterns above, so RP04 and RP05 never touch it. `ScopeSidebar` exposes a `sections` slot. `ArtifactsPage` gets `search: SearchFacets \| None` and `review: ReviewFacets \| None`, typed as `dict \| None` placeholders replaced by RP04 and RP05. |
-| RP04 | `api/search.py`, `api/search_index.py` (or `packages/core/textstyle_core/search/{grammar,glob,index}.py` for the pure parts), `api/derivatives.py`, `transport_search.py`, `web/components/cases/CaseSearchBar.tsx`, `SearchFacets.tsx`, `searchColumns.tsx`, `web/lib/api/search.ts`, `fixtures/.../harbour_mixed/search_expected.json`, `E7-ocr.json`, `E10-*.json`, tests, `e2e/case-search.spec.ts` | `artifacts_routes.py`: the `search_id` filter, one block. `cases.py` `delete_file`: one index-drop call. `CaseView.tsx`: one line for `<CaseSearchBar/>`. `EvidencePanel.tsx`: add `searchColumns`. `ScopeSidebar` `sections`: one line. |
+| RP04 | `api/search.py`, `api/search_index.py` (or `packages/core/ryuzaki_core/search/{grammar,glob,index}.py` for the pure parts), `api/derivatives.py`, `transport_search.py`, `web/components/cases/CaseSearchBar.tsx`, `SearchFacets.tsx`, `searchColumns.tsx`, `web/lib/api/search.ts`, `fixtures/.../harbour_mixed/search_expected.json`, `E7-ocr.json`, `E10-*.json`, tests, `e2e/case-search.spec.ts` | `artifacts_routes.py`: the `search_id` filter, one block. `cases.py` `delete_file`: one index-drop call. `CaseView.tsx`: one line for `<CaseSearchBar/>`. `EvidencePanel.tsx`: add `searchColumns`. `ScopeSidebar` `sections`: one line. |
 | RP05 | `api/review.py`, `transport_review.py`, `web/components/cases/ReviewToolbar.tsx`, `ReviewFacets.tsx`, `ReviewDetail.tsx`, `useRangeSelection.ts`, `reviewColumns.tsx`, `web/lib/api/review.ts`, tests, `e2e/case-review.spec.ts` | `artifacts_routes.py`: the review-filter block. `ArtifactDetail.tsx`: one `<ReviewDetail/>` mount. `EvidencePanel.tsx`: the toolbar and `reviewColumns`. `ScopeSidebar` `sections`: one line. |
 
 - **Conflict spots for RP04 and RP05** are the one-line blocks in `artifacts_routes.py`, `EvidencePanel.tsx` and `ScopeSidebar.tsx`. The second lane to merge resolves them.
@@ -383,8 +383,8 @@ Live API, synthetic data only, terms read from the fixtures.
 
 ## Critical files for implementation
 
-- /Users/samduffy/Ryuzaki (origin/main) packages/core/textstyle_core/schemas/evidence.py: the hashed contracts; do not add fields.
-- origin/main apps/api/textstyle_api/evidence_events.py: `case_snapshot`, `load_scope`, cursor helpers to reuse.
-- origin/main apps/api/textstyle_api/cases.py: storage layout, `add_file`, `_write_atomic`, `_CASE_EVENTS`, `record_view`, `delete_file`.
+- /Users/samduffy/Ryuzaki (origin/main) packages/core/ryuzaki_core/schemas/evidence.py: the hashed contracts; do not add fields.
+- origin/main apps/api/ryuzaki_api/evidence_events.py: `case_snapshot`, `load_scope`, cursor helpers to reuse.
+- origin/main apps/api/ryuzaki_api/cases.py: storage layout, `add_file`, `_write_atomic`, `_CASE_EVENTS`, `record_view`, `delete_file`.
 - origin/main apps/web/components/cases/EvidencePanel.tsx, ScopeSidebar.tsx, workspace.ts, apps/web/lib/caseScope.ts: the shared table, sidebar, URL keys and `useLoad`.
-- /Users/samduffy/Ryuzaki/.claude/worktrees/agent-ace4c7003a47d4c3c/packages/core/textstyle_core/schemas/clocks.py and apps/api/textstyle_api/device_logs.py: BT01's `DeviceRecordRef` and the separate snapshot RP01 must absorb.
+- /Users/samduffy/Ryuzaki/.claude/worktrees/agent-ace4c7003a47d4c3c/packages/core/ryuzaki_core/schemas/clocks.py and apps/api/ryuzaki_api/device_logs.py: BT01's `DeviceRecordRef` and the separate snapshot RP01 must absorb.

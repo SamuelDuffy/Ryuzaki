@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 from pydantic import ValidationError
-from textstyle_core.dependencies import upstream_sources
-from textstyle_core.schemas.dependencies import RelationBasis, SourceCount
+from ryuzaki_core.dependencies import upstream_sources
+from ryuzaki_core.schemas.dependencies import RelationBasis, SourceCount
 
 
 def _key(n: str) -> tuple[int, str]:

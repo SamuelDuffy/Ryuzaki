@@ -114,7 +114,7 @@ Safety, from running `uv run --frozen --offline pytest -m "not slow"` in the spa
 `tests/x20/test_x20b_selection.py` (2 tests). They read committed files under
 `artifacts/analyses/` and `artifacts/runs/` (and `t08_stage2_artifact` skips). Also
 `apps/web/e2e/research-errors.spec.ts` reads `artifacts/runs` and `artifacts/analyses`,
-and `apps/api/textstyle_api/research.py` serves them. Excluding them breaks the committed
+and `apps/api/ryuzaki_api/research.py` serves them. Excluding them breaks the committed
 verification and research-page checks, which agents are expected to run.
 
 Verdict: not safe as a default. Safe only for a worktree that will not run those tests

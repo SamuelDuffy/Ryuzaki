@@ -5,8 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.enron_email import EnronEmailAdapter, authored_text, thread_id
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.datasets.enron_email import EnronEmailAdapter, authored_text, thread_id
 
 
 def _mail(
@@ -83,7 +83,7 @@ def test_enron_is_gated(tmp_path: Path) -> None:
 
 
 def test_repeated_signature_blocks_are_stripped() -> None:
-    from textstyle_eval.datasets.enron_email import repeated_suffix_lengths
+    from ryuzaki_eval.datasets.enron_email import repeated_suffix_lengths
 
     sig = "Thanks,\nPat Smith\nVP Trading x123"
     texts = [f"note number {i} about things\n\n{sig}" for i in range(9)] + [
@@ -98,7 +98,7 @@ def test_repeated_signature_blocks_are_stripped() -> None:
 
 
 def test_signature_needs_minimum_repeats() -> None:
-    from textstyle_eval.datasets.enron_email import repeated_suffix_lengths
+    from ryuzaki_eval.datasets.enron_email import repeated_suffix_lengths
 
     texts = ["a\nBest,\nJo", "b\nBest,\nJo", "c\ncheers"]  # only 2 repeats < min count 3
     assert repeated_suffix_lengths(texts) == [0, 0, 0]

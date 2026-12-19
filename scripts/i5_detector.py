@@ -4,7 +4,7 @@ Plan: docs/notes/I5-plan.md (written before any I5 score). Internal red-team eva
 
     uv run python scripts/i5_detector.py      # -> artifacts/analyses/i5_detector-<h>/
 
-The recorded run used a clean `git archive HEAD` (0b51b2c) export of textstyle_core/eval/api on
+The recorded run used a clean `git archive HEAD` (0b51b2c) export of ryuzaki_core/eval/api on
 PYTHONPATH, because the working tree held another lane's half-finished edits; the script's
 reproduction checks (X20 flags, X20 E2/E3, R8's 26/3160) guard against any code drift.
 
@@ -239,8 +239,8 @@ def decide(per_target: dict[str, dict[str, dict[str, Any]]], pids: list[str]) ->
 
 def main() -> None:
     import torch
-    from textstyle_eval.runner.comparators import build_comparator
-    from textstyle_eval.runner.config import ComparatorConfig
+    from ryuzaki_eval.runner.comparators import build_comparator
+    from ryuzaki_eval.runner.config import ComparatorConfig
 
     torch.set_num_threads(2)
     r8 = _mod("r8_iter", "scripts/r8_iter.py")
@@ -346,7 +346,7 @@ def main() -> None:
 
 
 def hash_author(a: str, salt: str) -> str:
-    from textstyle_eval.runner.run import hash_author as h
+    from ryuzaki_eval.runner.run import hash_author as h
 
     out: str = h(a, salt)
     return out

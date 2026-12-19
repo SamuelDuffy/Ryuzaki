@@ -22,15 +22,15 @@ from urllib.parse import urlparse
 import boto3
 import pytest
 from botocore.exceptions import ClientError, ReadTimeoutError
-from textstyle_core.schemas import ComponentScore, Corpus
-from textstyle_workers.consumer import SqsConsumer, encode_message
-from textstyle_workers.errors import StaleLeaseError, TransientError
-from textstyle_workers.jobs import Job, JobStore
-from textstyle_workers.mock_scorer import SleepingMockScorer
-from textstyle_workers.processor import Action, DeliveryContext, JobProcessor
-from textstyle_workers.states import JobStatus
-from textstyle_workers.storage import BlobStore, report_key
-from textstyle_workers.submit import submit_job
+from ryuzaki_core.schemas import ComponentScore, Corpus
+from ryuzaki_workers.consumer import SqsConsumer, encode_message
+from ryuzaki_workers.errors import StaleLeaseError, TransientError
+from ryuzaki_workers.jobs import Job, JobStore
+from ryuzaki_workers.mock_scorer import SleepingMockScorer
+from ryuzaki_workers.processor import Action, DeliveryContext, JobProcessor
+from ryuzaki_workers.states import JobStatus
+from ryuzaki_workers.storage import BlobStore, report_key
+from ryuzaki_workers.submit import submit_job
 
 LOCALSTACK_URL = os.environ.get("LOCALSTACK_URL", "")
 

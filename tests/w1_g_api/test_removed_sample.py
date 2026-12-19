@@ -14,8 +14,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock, make_chat
 
@@ -92,7 +92,7 @@ def test_spread_takes_examples_across_the_file(client: TestClient) -> None:
 
 
 def test_spread_pick_is_even_and_ordered() -> None:
-    from textstyle_api.removed_sample import spread_pick
+    from ryuzaki_api.removed_sample import spread_pick
 
     items = list(range(100))
     assert spread_pick(items, 5) == [0, 25, 50, 74, 99]  # round(24.75)=25, round(74.25)=74

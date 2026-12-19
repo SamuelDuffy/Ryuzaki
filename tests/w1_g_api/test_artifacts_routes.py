@@ -18,8 +18,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 
@@ -401,7 +401,7 @@ def test_content_is_not_returned_when_the_audit_fails(
     cc: TestClient, case_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ref = _row(cc, case_id, "E7")["ref"]
-    from textstyle_api.cases import CaseStore
+    from ryuzaki_api.cases import CaseStore
 
     def fail(*_a: Any, **_k: Any) -> None:
         raise OSError("disk full")

@@ -5,8 +5,8 @@ from __future__ import annotations
 import statistics
 
 import pytest
-from textstyle_core.schemas import Message, Scorer
-from textstyle_core.scoring import CharNgramTfidf, NotFittedError
+from ryuzaki_core.schemas import Message, Scorer
+from ryuzaki_core.scoring import CharNgramTfidf, NotFittedError
 
 from .w1d_helpers import make_corpus, with_split
 

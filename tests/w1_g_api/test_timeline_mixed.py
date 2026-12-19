@@ -21,10 +21,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.settings import Settings
-from textstyle_core.artifact_times import image_time, record_time
-from textstyle_core.ingest.image_metadata import read_image_metadata
-from textstyle_core.schemas import Timestamp
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.artifact_times import image_time, record_time
+from ryuzaki_core.ingest.image_metadata import read_image_metadata
+from ryuzaki_core.schemas import Timestamp
 
 from .test_artifacts_routes import E7, E8, MIXED, N_RECORDS, ROOT, SEED
 

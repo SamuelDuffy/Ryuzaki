@@ -19,17 +19,17 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.schemas import AnalysisResult, EvidenceEvent, Timestamp
-from textstyle_core.schemas.timeline import (
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.schemas import AnalysisResult, EvidenceEvent, Timestamp
+from ryuzaki_core.schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
     TimelineGranularity,
     TimelineResult,
     TimelineSelection,
 )
-from textstyle_core.timeline import TooManyBuckets, aggregate, bins, select, select_by, zone
-from textstyle_core.timeline_mixed import TimedRecord, aggregate_mixed
+from ryuzaki_core.timeline import TooManyBuckets, aggregate, bins, select, select_by, zone
+from ryuzaki_core.timeline_mixed import TimedRecord, aggregate_mixed
 
 from .conftest import FakeClock
 from .test_evidence_foundation import EXP, HARBOUR, TEXTS, _case, _view

@@ -5,7 +5,7 @@ The comparison explanation (`explain.py`) and the scoring path are untouched.
 
 ## What was built
 
-- **Contracts** (`packages/core/textstyle_core/schemas/writing_features.py`):
+- **Contracts** (`packages/core/ryuzaki_core/schemas/writing_features.py`):
   `WritingFeaturesPayload` inside an `AnalysisResult` (`writing_features`,
   `derived_measurement`, payload `writing-features-v1`); `WritingFeaturesResult` narrows the payload.
   - Rows carry the registry definition, per-feature version, units, the denominator unit,
@@ -19,11 +19,11 @@ The comparison explanation (`explain.py`) and the scoring path are untouched.
     fixed statement and `not_claimed` list (uniqueness, identification, authorship, likelihood ratio)
     are validated.
   - `WritingFeatureRecord`: ref, account ref, timestamp, numerator, denominator, applicable. No text.
-- **Computation** (`packages/core/textstyle_core/writing_features.py`): calls the registry
+- **Computation** (`packages/core/ryuzaki_core/writing_features.py`): calls the registry
   extractors unchanged. Enabled, in registry order: `char_count`, `token_count`, the five
   `terminal_*` classes, `uppercase_ratio`, `lowercase_only_message`, `all_caps_message`,
   `initial_capital_message`, `emoji_count`, `emoji_message`, and the seven English `fw_*` rows.
-- **Routes** (`apps/api/textstyle_api/writing_features.py`, on `cases_router`):
+- **Routes** (`apps/api/ryuzaki_api/writing_features.py`, on `cases_router`):
   - `GET /v1/cases/{id}/writing-features`: `file_id`*, `account_ref`*, `start`/`end`,
     `eligibility` (`scoring_eligible` default, or `all_messages`), `include_assumed`, `language`,
     optional `snapshot_id`. Returns `CaseWritingFeaturesResponse`. `no-store`.

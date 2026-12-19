@@ -3,9 +3,9 @@
     uv run python scripts/validate_normalizer.py [--users 40] [--out artifacts/analyses]
 
 For every sent message of a seeded sample of Enron mailboxes it cleans the body two ways:
-  importer: textstyle_core.ingest.importers (the case-upload normalizer, incl. per-sender
+  importer: ryuzaki_core.ingest.importers (the case-upload normalizer, incl. per-sender
             repeated-signature removal),
-  adapter:  textstyle_eval.datasets.enron_email (the benchmark adapter's rules + signature
+  adapter:  ryuzaki_eval.datasets.enron_email (the benchmark adapter's rules + signature
             removal), the reference that the published Enron results used,
 and reports what each leaves behind: residual quote/forward markers, residual repeated
 signature blocks, empty outputs, length, and agreement between the two.
@@ -27,10 +27,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_core.ingest.importers import clean_sender_bodies, strip_email_body
-from textstyle_core.normalize import style_view
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.datasets.enron_email import (
+from ryuzaki_core.ingest.importers import clean_sender_bodies, strip_email_body
+from ryuzaki_core.normalize import style_view
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.datasets.enron_email import (
     SENT_FOLDERS,
     _plain_body,
     authored_text,

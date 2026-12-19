@@ -21,9 +21,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api import exhibit_verify
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
+from ryuzaki_api import exhibit_verify
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 
@@ -615,7 +615,7 @@ def test_refusals(cc: TestClient, case_id: str, app: Callable[[], TestClient]) -
 def test_audit_failure_returns_no_package(
     cc: TestClient, case_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from textstyle_api.cases import CaseStore
+    from ryuzaki_api.cases import CaseStore
 
     real = CaseStore.record
 

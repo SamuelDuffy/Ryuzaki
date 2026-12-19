@@ -23,17 +23,17 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.r7_cells import cell
-from textstyle_eval.runner.comparators import build_comparator
-from textstyle_eval.runner.config import ComparatorConfig
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.r7_cells import cell
+from ryuzaki_eval.runner.comparators import build_comparator
+from ryuzaki_eval.runner.config import ComparatorConfig
+from ryuzaki_eval.runner.run import _build_dataset
 
 PROFILE = Path("data/models/profile-luar-1668bbdc.pkl")
 RUNS = Path("artifacts/runs")
 CACHE = Path("data/cache/embeddings")  # read-only here: save() is never called
-C = Path("packages/eval/textstyle_eval/datasets/configs")
+C = Path("packages/eval/ryuzaki_eval/datasets/configs")
 REGS = {
     "forum": ("w3a_reddit_luar_q5_slicemax_auth-621179ac", C / "convokit_subreddit_q.yaml"),
     "irc": ("w3a_ubuntu_luar_q5_slicemax_auth-2c2ccc16", C / "ubuntu_irc.yaml"),

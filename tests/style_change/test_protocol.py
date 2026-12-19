@@ -1,11 +1,11 @@
-"""The offline style-change protocol helpers (textstyle_eval.style_change) on synthetic scans."""
+"""The offline style-change protocol helpers (ryuzaki_eval.style_change) on synthetic scans."""
 
 from __future__ import annotations
 
 import pytest
-from textstyle_core.schemas.style_change import StyleChangeConfig
-from textstyle_core.style_change import scan
-from textstyle_eval.style_change import (
+from ryuzaki_core.schemas.style_change import StyleChangeConfig
+from ryuzaki_core.style_change import scan
+from ryuzaki_eval.style_change import (
     ScannedHistory,
     _components,
     _exact_upper,

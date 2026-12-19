@@ -6,7 +6,7 @@
   - Report schema 1.1; `apps/api/openapi.json` and `apps/web/lib/api/schema.d.ts` regenerated.
   - The web report view shows the LR on an ENFSI-style verbal scale, with its direction and
     population.
-- **`textstyle_eval.fusion_run.fit_policy`:** the fitting part of `run_fusion`, shared by
+- **`ryuzaki_eval.fusion_run.fit_policy`:** the fitting part of `run_fusion`, shared by
   validation and deployment.
   - The refactor reproduces `w3a_nus_fusion_q5_slicemax-cdee406a` byte for byte
     (predictions, fusion.json, metrics.json, run ID).
@@ -16,8 +16,8 @@
     register: forum (Reddit), email (Enron v2), sms (NUS, fusion from Reddit train).
   - It also bundles the register gate (τ = 0.5) and the AI gate with per-genre thresholds.
   - It refuses to build if a refit threshold differs from its validated run.
-- **`apps/api/textstyle_api/scoring_wiring.py` (`LuarPipeline`):** enabled with
-  `TEXTSTYLE_PROFILE_BUNDLE=<pkl>`, which adds the `luar` model profile. Pipeline order:
+- **`apps/api/ryuzaki_api/scoring_wiring.py` (`LuarPipeline`):** enabled with
+  `RYUZAKI_PROFILE_BUNDLE=<pkl>`, which adds the `luar` model profile. Pipeline order:
   1. quality gate;
   2. register gate;
   3. a calibrated register is required;

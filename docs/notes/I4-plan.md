@@ -12,7 +12,7 @@ the paired author-grouped CI. H0: it does not (CI includes 0 or is below it).
 
 ## Data and authors
 - Dataset: ASF technical mailing lists, the project adapter and config
-  (`packages/eval/textstyle_eval/datasets/configs/asf_mailing_lists.yaml`, seed 13). The author
+  (`packages/eval/ryuzaki_eval/datasets/configs/asf_mailing_lists.yaml`, seed 13). The author
   split is checked against the W6 split manifest hash (`c6ec17d8…`); any difference stops the run.
 - Only VALIDATION authors (287 addresses; split units = people) are paired. Train authors only
   supply the LambdaG reference population. Test messages are never passed to the sampler.

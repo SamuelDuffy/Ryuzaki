@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import numpy as np
-from textstyle_core.schemas import Corpus, Message
-from textstyle_core.scoring.diff_lr import StyleDiffLR
+from ryuzaki_core.schemas import Corpus, Message
+from ryuzaki_core.scoring.diff_lr import StyleDiffLR
 
 STYLES: dict[str, Callable[[int], str]] = {
     "a": lambda i: f"hey!! so i think item {i} is fine lol",

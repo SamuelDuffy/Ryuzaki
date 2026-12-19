@@ -6,7 +6,7 @@ import bz2
 from collections import Counter
 from pathlib import Path
 
-from textstyle_eval.datasets.ubuntu_irc import (
+from ryuzaki_eval.datasets.ubuntu_irc import (
     ARCHIVE,
     UbuntuIrcAdapter,
     clean_text,

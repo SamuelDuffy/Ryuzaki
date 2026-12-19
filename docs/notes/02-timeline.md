@@ -6,7 +6,7 @@ comparison are not part of this change.
 
 ## What was built
 
-- **Contracts** (`packages/core/textstyle_core/schemas/timeline.py`, new; nothing in Phase 01
+- **Contracts** (`packages/core/ryuzaki_core/schemas/timeline.py`, new; nothing in Phase 01
   was redefined):
   - `TimelinePayload` is the typed payload of an `AnalysisResult`. It sets feature
     `timeline_counts`, `observation_class="derived_measurement"` and `payload_version`
@@ -28,7 +28,7 @@ comparison are not part of this change.
   - The payload also states `count_unit="parsed_record"`,
     `duplicate_policy="each_ref_counted"`, `range_source`, the IANA zone and the tz database
     version (`2026c` on this host).
-- **Bucketing** (`packages/core/textstyle_core/timeline.py`):
+- **Bucketing** (`packages/core/ryuzaki_core/timeline.py`):
   - A bucket is a maximal run of instants with the same local key. For hours the key is the
     wall hour plus the UTC offset; for days the local date; for weeks the local Monday; for
     months the local year and month.
@@ -42,7 +42,7 @@ comparison are not part of this change.
     most 400 buckets, and the size is checked before any large enumeration.
   - `aggregate()` counts with bisect over sorted UTC instants. `select()` returns the records
     behind a selection.
-- **API** (`apps/api/textstyle_api/timeline.py`, on `cases_router`, next to the evidence
+- **API** (`apps/api/ryuzaki_api/timeline.py`, on `cases_router`, next to the evidence
   routes):
   - `GET /v1/cases/{id}/timeline` takes `file_id`*, `account_ref`*, `start`/`end` (UTC with an
     offset, half-open), `tz` (IANA, default `UTC`), `granularity` (`hour`/`day`/`week`/`month`,
@@ -158,7 +158,7 @@ Harbour Dispatch walkthrough (API level):
 - `uv run ruff check .` and `uv run ruff format --check .` passed.
 - `uv run mypy` reported no issues in 355 files.
 - `uv run pytest -m "not slow"`: 1303 passed, 1 skipped.
-- `uv run python -m textstyle_api.openapi_export` regenerated `apps/api/openapi.json`.
+- `uv run python -m ryuzaki_api.openapi_export` regenerated `apps/api/openapi.json`.
 - `cd apps/web && npm ci && npm run gen:api && npm run lint && npm run build`: lint gave
   0 errors (the 68 warnings were already there) and the build succeeded.
 - New tests: `tests/w1_g_api/test_timeline.py` (13).

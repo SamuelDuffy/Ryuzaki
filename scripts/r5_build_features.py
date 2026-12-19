@@ -7,7 +7,7 @@ Writes an .npz of numbers + hashed IDs to --out (a gitignored / scratch location
 never leaves this process.
 
 uv run python scripts/r5_build_features.py \
-    packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml --out <dir>
+    packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit_q.yaml --out <dir>
 """
 
 from __future__ import annotations
@@ -25,13 +25,13 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 
 import numpy as np
 import yaml
-from textstyle_core.encoders.luar import LuarEncoder
-from textstyle_core.features.aggregate import aggregate_corpus, stat_names
-from textstyle_core.windows import WindowConfig, build_windows
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.pairs import materialize_pair
-from textstyle_eval.runner.cache import window_key
-from textstyle_eval.runner.run import hash_author
+from ryuzaki_core.encoders.luar import LuarEncoder
+from ryuzaki_core.features.aggregate import aggregate_corpus, stat_names
+from ryuzaki_core.windows import WindowConfig, build_windows
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.pairs import materialize_pair
+from ryuzaki_eval.runner.cache import window_key
+from ryuzaki_eval.runner.run import hash_author
 
 WIN = WindowConfig(target_tokens=1_000_000, min_window_fraction=0.0)
 
@@ -118,7 +118,7 @@ def main() -> int:
     for m in built.messages:
         if m.split == "train":
             train_by_author.setdefault(m.author_id, []).append(m)
-    from textstyle_core.schemas import Corpus
+    from ryuzaki_core.schemas import Corpus
 
     train_aggs = []
     for a, ms in sorted(train_by_author.items()):

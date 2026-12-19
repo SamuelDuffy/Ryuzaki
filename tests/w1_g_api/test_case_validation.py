@@ -1,4 +1,4 @@
-"""Schema 1.2 case-condition validation: tables (textstyle_eval) + per-case lookup (API)."""
+"""Schema 1.2 case-condition validation: tables (ryuzaki_eval) + per-case lookup (API)."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from textstyle_api.scoring_wiring import LuarPipeline, lookup
-from textstyle_core.schemas import CaseValidation
-from textstyle_eval.case_validation import condition_tables
+from ryuzaki_api.scoring_wiring import LuarPipeline, lookup
+from ryuzaki_core.schemas import CaseValidation
+from ryuzaki_eval.case_validation import condition_tables
 
 from .test_scoring_wiring import _bundle, _forum, _side, _StubScorer
 
@@ -127,10 +127,10 @@ def _r7() -> dict[str, object]:
 
 
 def test_eligibility_rule_reproduces_r7_per_error_verdicts() -> None:
-    """The API's per-error-type check (textstyle_api.eligibility) gives the verdicts R7 itself
+    """The API's per-error-type check (ryuzaki_api.eligibility) gives the verdicts R7 itself
     recorded for every cell that has them: the rule is copied, not re-tuned."""
-    from textstyle_api import eligibility as elig
-    from textstyle_eval.case_validation import decision_rule
+    from ryuzaki_api import eligibility as elig
+    from ryuzaki_eval.case_validation import decision_rule
 
     m = _r7()
     rule = decision_rule(m)
@@ -216,8 +216,8 @@ def test_committed_forum_25_25_table_withholds_supports() -> None:
     """The committed profile's forum 25-known/25-questioned table measures false SUPPORTS with
     an upper 95% CI above the 10% ceiling: SUPPORTS is withheld there, INCONSISTENT is not, and
     the table's run stays the cited source."""
-    from textstyle_api import eligibility as elig
-    from textstyle_api.scoring_wiring import _counts_entry
+    from ryuzaki_api import eligibility as elig
+    from ryuzaki_api.scoring_wiring import _counts_entry
 
     prof = _committed_profile()
     rule = prof["conditions"]["decision_rule"]
@@ -246,7 +246,7 @@ def test_committed_forum_25_25_table_withholds_supports() -> None:
 def test_underpowered_case_validation_table_withholds_both_decisions() -> None:
     """A table whose classes have fewer than 30 distinct authors validates neither decision,
     however low its measured rates."""
-    from textstyle_api.scoring_wiring import _counts_entry
+    from ryuzaki_api.scoring_wiring import _counts_entry
 
     rule = _committed_profile()["conditions"]["decision_rule"]
     cv = next(t for t in _tables() if t["condition_questioned_messages"] == 10)

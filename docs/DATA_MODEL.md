@@ -4,13 +4,13 @@
 raw source ──adapter──► Message records ──cleaning/windows──► Corpus A, Corpus B ──Scorer──► ComponentScore
 (per platform)          (same for all)                          (models only see these)
 ```
-- **Adding a platform** = one adapter (`packages/eval/textstyle_eval/datasets/`, or
-  `textstyle_core/ingest` for user uploads).
+- **Adding a platform** = one adapter (`packages/eval/ryuzaki_eval/datasets/`, or
+  `ryuzaki_core/ingest` for user uploads).
 - **Adding a model** = one class implementing `Scorer.score(corpus_a, corpus_b)`, registered
   as a runner comparator kind.
 - Nothing else changes. The same models ran unchanged on Reddit and Enron.
 
-## Canonical `Message` (`packages/core/textstyle_core/schemas/data.py`)
+## Canonical `Message` (`packages/core/ryuzaki_core/schemas/data.py`)
 | field | meaning | notes |
 |---|---|---|
 | `message_id` | unique within the dataset | |

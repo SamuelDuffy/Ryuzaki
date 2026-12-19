@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from textstyle_eval.artifacts.io import write_json
+from ryuzaki_eval.artifacts.io import write_json
 
 HERE = Path(__file__).parent
 

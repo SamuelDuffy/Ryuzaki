@@ -26,10 +26,10 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from textstyle_api.scoring_wiring import choose_route
-from textstyle_eval.artifacts.io import sha256_file, write_checksums, write_json
-from textstyle_eval.case_validation import _outcomes
-from textstyle_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
+from ryuzaki_api.scoring_wiring import choose_route
+from ryuzaki_eval.artifacts.io import sha256_file, write_checksums, write_json
+from ryuzaki_eval.case_validation import _outcomes
+from ryuzaki_eval.metrics import PairSet, author_grouped_bootstrap, roc_auc, tpr_at_fpr
 
 REGISTER = "forum"
 CONDITIONS = ((10, 5), (10, 10), (25, 5), (25, 25))

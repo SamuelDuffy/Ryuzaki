@@ -23,7 +23,7 @@ Date: 2026-12-13. Read-only investigation; nothing was refitted, rethresholded o
 
 ## 1. Where the thread ID is lost, and who used it
 
-`packages/eval/textstyle_eval/datasets/convokit_subreddit.py`,
+`packages/eval/ryuzaki_eval/datasets/convokit_subreddit.py`,
 `ConvoKitSubredditAdapter._read_raw`, lines 110-114:
 `conv = rec.get("conversation_id")` -> `conversation_id=str(conv) if conv else None`.
 The local files under `data/raw/convokit/subreddit-*/utterances.jsonl` have the keys
@@ -32,7 +32,7 @@ The local files under `data/raw/convokit/subreddit-*/utterances.jsonl` have the 
 have a `conversation_id`, while all 136,175 map to a `root` (command in the appendix).
 
 Every pipeline that builds the Reddit population through this adapter is affected. All of
-them use `packages/eval/textstyle_eval/datasets/configs/convokit_subreddit_q.yaml` (pair
+them use `packages/eval/ryuzaki_eval/datasets/configs/convokit_subreddit_q.yaml` (pair
 manifest `728df6a3...`) or `convokit_subreddit.yaml` (`a64970ba...`):
 - W3-A forum train/val: `w3a_reddit_train-833970de-728df6a3`, `w3a_reddit_val-6999bac0-728df6a3`
   (plus the `_e1d` variants).
@@ -58,7 +58,7 @@ manifest `728df6a3...`) or `convokit_subreddit.yaml` (`a64970ba...`):
   -> `assign_authors`). Splits do not use threads, so rule 1 (author-disjoint) holds.
 - **Topic matching: no.** It uses the subreddit as the topic (`Message.topic`), not the thread.
 - **Audit and duplicate checks: no.** Neither reads `conversation_id`.
-- **Pair sampler: yes, in two places** (`packages/eval/textstyle_eval/pairs/sampler.py`):
+- **Pair sampler: yes, in two places** (`packages/eval/ryuzaki_eval/pairs/sampler.py`):
   1. `_sample_avoiding` (lines 265-276) is used by every positive stratum. It makes side B
      prefer messages from threads side A did not use. With no thread IDs, the preference
      does nothing, so positives freely drew both sides from the same threads.

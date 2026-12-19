@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.settings import CASES_DIR_ENV, Settings
+from ryuzaki_api.app import create_app
+from ryuzaki_api.settings import CASES_DIR_ENV, Settings
 
 
 @dataclass

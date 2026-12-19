@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.artifacts.io import write_checksums, write_json
 
 PLACEHOLDERS = set("#§Ø@©µ$¥")
 SEED = 0

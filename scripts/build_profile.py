@@ -3,7 +3,7 @@
     uv run python scripts/build_profile.py [--out data/models] [--with-candidate email_technical]
 
 For each register with a validated W3-A run it refits, through the SAME code path as the
-validation runs (textstyle_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
+validation runs (ryuzaki_eval.fusion_run.fit_policy), the LUAR-only size-conditioned fusion,
 Platt calibration and thresholds (slice_max + conformal_authors, >= 5 questioned messages;
 author-counted rule adopted by the owner 2026-11-26):
 
@@ -17,7 +17,7 @@ default build leaves them out and reproduces the deployed profile): email_techni
 train -> ASF val calibration half, reachable only when the examiner declares writing_register
 "email_technical"; it uses the email AI-gate thresholds and carries its own report labels.
 
-Each register also carries case-condition validation tables (textstyle_eval.case_validation:
+Each register also carries case-condition validation tables (ryuzaki_eval.case_validation:
 decision and misleading-LR rates per known x questioned size, from the reference run's eval
 half under these thresholds; report schema 1.2), and the profile bundles the register gate
 (threshold 0.7: <=1% same-register false alarms in X13) and the
@@ -51,10 +51,10 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from textstyle_api.scoring_wiring import max_upper
-from textstyle_eval.artifacts.compute import by_unit
-from textstyle_eval.artifacts.io import sha256_file, write_json
-from textstyle_eval.case_validation import (
+from ryuzaki_api.scoring_wiring import max_upper
+from ryuzaki_eval.artifacts.compute import by_unit
+from ryuzaki_eval.artifacts.io import sha256_file, write_json
+from ryuzaki_eval.case_validation import (
     LONG_GAP_DAYS,
     condition_tables,
     decision_rule,
@@ -63,7 +63,7 @@ from textstyle_eval.case_validation import (
     lr_bounds,
     mismatch_cells,
 )
-from textstyle_eval.fusion_run import _features, _sizes, fit_policy
+from ryuzaki_eval.fusion_run import _features, _sizes, fit_policy
 
 RUNS = Path("artifacts/runs")
 LUAR_PARAMS = {"window_tokens": 1000000, "min_window_fraction": 0.0}

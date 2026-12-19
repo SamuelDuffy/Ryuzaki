@@ -19,7 +19,7 @@ placed it.
 
 ## What was built
 
-- **`packages/core/textstyle_core/ingest/image_metadata.py`** is the only EXIF/eXIf parser.
+- **`packages/core/ryuzaki_core/ingest/image_metadata.py`** is the only EXIF/eXIf parser.
   - `read_image_metadata(data)` returns `ImageMetadata(time, gps)`.
   - **Chunk walk.** Every chunk up to the first `eXIf`, or up to IEND, must pass its CRC.
     `eXIf` is at most 64 KiB, and nothing is inflated.

@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from textstyle_api.audit import canonical, sha256_hex
-from textstyle_core.schemas import (
+from ryuzaki_api.audit import canonical, sha256_hex
+from ryuzaki_core.schemas import (
     AnalysisResult,
     CaseSnapshot,
     CoverageCount,
@@ -19,7 +19,7 @@ from textstyle_core.schemas import (
     TextEligibility,
     Timestamp,
 )
-from textstyle_core.schemas.evidence import canonical_json, digest_id
+from ryuzaki_core.schemas.evidence import canonical_json, digest_id
 
 CASE = "a" * 32
 T = datetime(2026, 3, 1, 7, 30, tzinfo=UTC)

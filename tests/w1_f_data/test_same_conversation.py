@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from textstyle_core.schemas import Message
-from textstyle_eval.pairs import PairSamplerConfig, sample_pairs
-from textstyle_eval.splits import assign_authors
+from ryuzaki_core.schemas import Message
+from ryuzaki_eval.pairs import PairSamplerConfig, sample_pairs
+from ryuzaki_eval.splits import assign_authors
 
 
 def _msgs() -> list[Message]:
@@ -73,7 +73,7 @@ def test_splitter_unchanged_for_normal_fractions() -> None:
 
 
 def test_positive_random_is_opt_in_and_disjoint() -> None:
-    from textstyle_eval.pairs import STRATA
+    from ryuzaki_eval.pairs import STRATA
 
     assert "positive_random" not in STRATA  # default manifests (e.g. R0) unchanged
     msgs = _msgs()
@@ -115,7 +115,7 @@ def test_questioned_pairs_are_subsets_and_opt_in() -> None:
 def test_questioned_size_must_be_smaller_than_k() -> None:
     import pytest
     from pydantic import ValidationError
-    from textstyle_eval.pairs import PairRecord
+    from ryuzaki_eval.pairs import PairRecord
 
     with pytest.raises(ValidationError, match="questioned_size"):
         PairRecord(

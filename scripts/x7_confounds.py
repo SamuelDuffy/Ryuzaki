@@ -2,7 +2,7 @@
 tool-assisted edits, per pair stratum and register. Aggregates only (no text, no IDs).
 
     uv run python scripts/x7_confounds.py \
-        packages/eval/textstyle_eval/datasets/configs/mac_en_local23.yaml \
+        packages/eval/ryuzaki_eval/datasets/configs/mac_en_local23.yaml \
         --pairs data/derived/million_authors_corpus/seed-13/pair_manifest.json
 
 Reads the raw shards through the adapter's own cleaning (no audit needed: pairs carry
@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 import yaml
-from textstyle_eval.datasets.million_authors import (
+from ryuzaki_eval.datasets.million_authors import (
     MillionAuthorsAdapter,
     _conversation,
     _text,

@@ -13,9 +13,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from textstyle_eval.datasets.audit import AuditConfig
-from textstyle_eval.datasets.build import make_adapter
-from textstyle_eval.datasets.convokit_subreddit import AuthorExclusion, ConvoKitSubredditAdapter
+from ryuzaki_eval.datasets.audit import AuditConfig
+from ryuzaki_eval.datasets.build import make_adapter
+from ryuzaki_eval.datasets.convokit_subreddit import AuthorExclusion, ConvoKitSubredditAdapter
 
 _SYL = ["ka", "lo", "mi", "ne", "su", "ta", "ri", "vo", "ze", "pa", "qu", "fi", "do", "ge"]
 T0 = int(datetime(2016, 3, 1, tzinfo=UTC).timestamp())

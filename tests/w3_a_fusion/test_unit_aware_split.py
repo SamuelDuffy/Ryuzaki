@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from textstyle_eval.artifacts.compute import by_unit, compute_all
-from textstyle_eval.fusion_run import _split_val
+from ryuzaki_eval.artifacts.compute import by_unit, compute_all
+from ryuzaki_eval.fusion_run import _split_val
 
 
 def _wide(with_units: bool) -> pd.DataFrame:

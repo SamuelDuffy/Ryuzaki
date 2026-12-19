@@ -5,7 +5,7 @@ Built on `742baf1` (main, with handoff 1). This change has no UI. The Timeline v
 and the display of these results need the owner's visual approval first.
 
 ## What was built
-- **Contracts** (`packages/core/textstyle_core/schemas/activity.py`, new):
+- **Contracts** (`packages/core/ryuzaki_core/schemas/activity.py`, new):
   - `HeatmapResult`, `EventWindowsResult` and `TurnLatencyResult` are `AnalysisResult`s with
     typed payloads. Their features are `activity_heatmap`, `event_windows` and `turn_latency`,
     all `derived_measurement`.
@@ -17,7 +17,7 @@ and the display of these results need the owner's visual approval first.
   zone, weekday, hour). The records route takes `tz`, `local_weekday` and `local_hour`
   together, so a heatmap cell drills into exactly its records. Every selection now dumps
   `local_cell: null`, so timeline `result_id`s differ from before. Nothing stores them.
-- **Computation** (`packages/core/textstyle_core/activity.py`). It reads metadata only:
+- **Computation** (`packages/core/ryuzaki_core/activity.py`). It reads metadata only:
   - **Heatmap:** weekday × local hour, all 168 cells, in an IANA zone.
     - `elapsed_seconds` is the time in the range that reads as that cell on the local clock.
       Both instances of a repeated hour are added; a skipped hour adds 0.
@@ -44,7 +44,7 @@ and the display of these results need the owner's visual approval first.
     - The account filter keeps transitions *opened* by a selected account and counts the rest
       as `n_other_responders`. It cannot create adjacency.
     - Per conversation: n, median, min, max, and up to 50 transitions with both refs.
-- **API** (`apps/api/textstyle_api/activity.py`, on `cases_router`):
+- **API** (`apps/api/ryuzaki_api/activity.py`, on `cases_router`):
   - `GET /v1/cases/{id}/timeline/heatmap`, `/timeline/event` and `/timeline/latency`.
   - Same scope, snapshot, cache, `no-store` and partial-source handling as the timeline route.
   - `coverage=E1/<start>/<end>` (repeatable). New errors: `invalid_coverage`,

@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from textstyle_core.schemas import Message
-from textstyle_core.windows import (
+from ryuzaki_core.schemas import Message
+from ryuzaki_core.windows import (
     TOKENIZER_NAME,
     WindowConfig,
     build_windows,

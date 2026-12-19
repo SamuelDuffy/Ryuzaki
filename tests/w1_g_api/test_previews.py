@@ -20,9 +20,9 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.settings import Settings
-from textstyle_core.ingest.image_preview import DECODE_MAX_PIXELS, PNG_SIGNATURE
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.ingest.image_preview import DECODE_MAX_PIXELS, PNG_SIGNATURE
 
 from .conftest import FakeClock
 
@@ -283,7 +283,7 @@ def test_no_bytes_when_the_audit_fails(
     cc: TestClient, case_id: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (p,) = _previews(cc, case_id, [_ref(cc, case_id, "E7")])
-    from textstyle_api.cases import CaseStore
+    from ryuzaki_api.cases import CaseStore
 
     def fail(*_a: Any, **_k: Any) -> None:
         raise OSError("disk full")

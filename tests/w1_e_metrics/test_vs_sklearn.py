@@ -6,9 +6,7 @@ import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from sklearn import metrics as skm  # type: ignore[import-untyped]
-from sklearn.calibration import calibration_curve  # type: ignore[import-untyped]
-from textstyle_eval.metrics import (
+from ryuzaki_eval.metrics import (
     MinCounts,
     PairSet,
     adaptive_ece,
@@ -24,6 +22,8 @@ from textstyle_eval.metrics import (
     select_threshold_at_fpr,
     tpr_at_fpr,
 )
+from sklearn import metrics as skm  # type: ignore[import-untyped]
+from sklearn.calibration import calibration_curve  # type: ignore[import-untyped]
 
 
 def random_pairs(

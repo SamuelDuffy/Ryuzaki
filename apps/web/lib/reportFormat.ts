@@ -1,5 +1,5 @@
 // Report wording and number formatting for the web views (T04). This mirrors
-// apps/api/textstyle_api/report_format.py line for line, which the printable report uses.
+// apps/api/ryuzaki_api/report_format.py line for line, which the printable report uses.
 // `materialFacts` lists each piece of material information as [key, text]; the views mark the
 // element holding a fact with data-fact="<key>". The parity tests check this module and the pages
 // against tests/fixtures/synthetic_only/report_parity/ (generated from the Python side).

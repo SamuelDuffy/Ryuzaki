@@ -6,8 +6,8 @@ from collections.abc import Callable
 
 import numpy as np
 import pytest
-from textstyle_core.schemas.provenance import MetricRecord
-from textstyle_eval.metrics import (
+from ryuzaki_core.schemas.provenance import MetricRecord
+from ryuzaki_eval.metrics import (
     MinCounts,
     PairSet,
     adaptive_ece,

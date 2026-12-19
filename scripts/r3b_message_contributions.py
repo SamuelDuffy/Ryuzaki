@@ -30,12 +30,12 @@ os.environ.setdefault("OMP_NUM_THREADS", "2")
 import numpy as np
 import pandas as pd
 import torch
-from textstyle_core.encoders import LuarEncoder
-from textstyle_core.scoring import EmbeddingCosineScorer
-from textstyle_core.windows import WindowConfig, build_windows
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.r3_loo import LooLuar, loo_cosines
-from textstyle_eval.runner.run import _build_dataset
+from ryuzaki_core.encoders import LuarEncoder
+from ryuzaki_core.scoring import EmbeddingCosineScorer
+from ryuzaki_core.windows import WindowConfig, build_windows
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.r3_loo import LooLuar, loo_cosines
+from ryuzaki_eval.runner.run import _build_dataset
 
 torch.set_num_threads(2)
 

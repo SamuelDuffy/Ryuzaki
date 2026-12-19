@@ -23,9 +23,9 @@ import time
 from pathlib import Path
 
 import numpy as np
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_core.schemas import Corpus, Message, QualityReport
-from textstyle_eval.artifacts.io import write_json
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_core.schemas import Corpus, Message, QualityReport
+from ryuzaki_eval.artifacts.io import write_json
 
 WORDS = [
     "ok",

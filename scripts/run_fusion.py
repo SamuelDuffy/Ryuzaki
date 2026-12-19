@@ -11,8 +11,8 @@ import argparse
 import json
 from pathlib import Path
 
-from textstyle_eval.artifacts import verify_run
-from textstyle_eval.fusion_run import run_fusion
+from ryuzaki_eval.artifacts import verify_run
+from ryuzaki_eval.fusion_run import run_fusion
 
 
 def main() -> int:

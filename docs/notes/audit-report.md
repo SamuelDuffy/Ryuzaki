@@ -8,22 +8,22 @@ Built 2026-11-25 for the forensic-linguist / lawyer audience (owner's priority l
   - The report response (`ReportResponse.evidence`) and the document print these, so anyone
     can confirm which files were analysed.
   - New optional form fields `case_reference` and `examiner`.
-- **Audit trail** (`apps/api/textstyle_api/audit.py`). One JSON line per event:
+- **Audit trail** (`apps/api/ryuzaki_api/audit.py`). One JSON line per event:
   `comparison_created`, `report_exported`, `comparison_deleted`.
   - Hash-chained: each entry holds the previous entry's SHA-256 and its own, so editing,
     removing or reordering a line is detected.
-  - Written with fsync to `TEXTSTYLE_AUDIT_LOG`. A service that starts on a broken log
+  - Written with fsync to `RYUZAKI_AUDIT_LOG`. A service that starts on a broken log
     refuses to extend it. If the trail can't be written, the comparison fails (no unaudited
     results).
   - **Never written:** message text. Subjects' speaker names appear only as SHA-256.
   - **Written:** file hashes, counts, versions, declared genre, decision, LR, report hash,
     case reference, examiner.
   - Entries outlive the auto-deleted jobs.
-  - Without `TEXTSTYLE_AUDIT_LOG` the trail is in memory only, and the document says so in a
+  - Without `RYUZAKI_AUDIT_LOG` the trail is in memory only, and the document says so in a
     banner.
 - **Verifier:** `uv run python scripts/verify_audit_log.py <log> [--job ID]`.
 - **Printable report**, at `GET /v1/comparisons/{id}/report/document`
-  (`apps/api/textstyle_api/document.py`): self-contained HTML that the examiner saves as PDF.
+  (`apps/api/ryuzaki_api/document.py`): self-contained HTML that the examiner saves as PDF.
   Sections:
   1. propositions H1/H2, with the reference population named;
   2. evidence (hashes, speakers, sizes, messages used, input quality, declared genre);
@@ -51,6 +51,6 @@ Built 2026-11-25 for the forensic-linguist / lawyer audience (owner's priority l
 - The audit log is a local file: tamper-evident, not tamper-proof. Someone with write access
   could rewrite the whole chain. Countermeasure: periodically anchor the latest
   `entry_sha256` somewhere independent (e.g. the case file).
-- `code_version` is `textstyle-api <version>` unless `TEXTSTYLE_BUILD_COMMIT` is set; set it
+- `code_version` is `textstyle-api <version>` unless `RYUZAKI_BUILD_COMMIT` is set; set it
   in deployment so a result can be tied to an exact commit.
 - The document is HTML-to-PDF via the browser, not a signed PDF (no digital signature).

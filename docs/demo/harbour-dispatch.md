@@ -8,7 +8,7 @@ account, message and file is invented (`tests/fixtures/synthetic_only/harbour_de
 
 ```bash
 # terminal 1: the API with a scratch case directory (case routes need no model or dataset)
-TEXTSTYLE_CASES_DIR=/tmp/harbour-demo-cases uv run uvicorn textstyle_api.main:app
+RYUZAKI_CASES_DIR=/tmp/harbour-demo-cases uv run uvicorn ryuzaki_api.main:app
 # terminal 2: create the case through the API; prints the case id
 uv run python scripts/seed_demo_case.py            # --api http://127.0.0.1:8000 by default
 ```

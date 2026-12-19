@@ -37,15 +37,15 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from textstyle_core.encoders import LuarEncoder
-from textstyle_core.encoders.luar import REPO_ID, REVISION, WEIGHTS_SHA256
-from textstyle_core.encoders.pooling import cosine, pool
-from textstyle_core.schemas import Message
-from textstyle_core.windows import WindowConfig, build_windows
-from textstyle_eval.artifacts.io import sha256_file
-from textstyle_eval.datasets.audit import AuditConfig
-from textstyle_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
-from textstyle_eval.t08_screening import (
+from ryuzaki_core.encoders import LuarEncoder
+from ryuzaki_core.encoders.luar import REPO_ID, REVISION, WEIGHTS_SHA256
+from ryuzaki_core.encoders.pooling import cosine, pool
+from ryuzaki_core.schemas import Message
+from ryuzaki_core.windows import WindowConfig, build_windows
+from ryuzaki_eval.artifacts.io import sha256_file
+from ryuzaki_eval.datasets.audit import AuditConfig
+from ryuzaki_eval.datasets.convokit_subreddit import ConvoKitSubredditAdapter
+from ryuzaki_eval.t08_screening import (
     build_design,
     convokit_prior_use,
     load_config,
@@ -57,7 +57,7 @@ from textstyle_eval.t08_screening import (
 
 CONFIG = Path("experiments/configs/t08_screening_forum.yaml")
 # The checkpoint's trust_remote_code files, read and hashed in W1-D (docs/notes/W1-D.md). The
-# native port in textstyle_core.encoders.luar never executes them; their hashes are checked
+# native port in ryuzaki_core.encoders.luar never executes them; their hashes are checked
 # and recorded so the snapshot is the one that was reviewed.
 REMOTE_CODE_SHA256 = {
     "model.py": "02a9778526e9119c4a083e0f440c419cf793f2cffa97b0041e556b9488a259fd",

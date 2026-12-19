@@ -18,10 +18,10 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.evidence_events import case_snapshot
-from textstyle_api.settings import Settings
-from textstyle_core.schemas.artifacts import ArtifactRef
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.evidence_events import case_snapshot
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.schemas.artifacts import ArtifactRef
 
 from .conftest import FakeClock
 
@@ -244,7 +244,7 @@ def test_reopening_gives_identical_refs_and_manifest(
 
 
 def _msg(raw: dict[str, Any]) -> Any:
-    from textstyle_core.schemas import MessageRef
+    from ryuzaki_core.schemas import MessageRef
 
     return MessageRef.model_validate(raw)
 
@@ -534,7 +534,7 @@ def test_no_record_value_or_filename_in_logs_or_metadata(
 def test_bt01_device_records_resolve_as_record_artifacts(cc: TestClient) -> None:
     """A device log added through BT01's route pins the one case snapshot, and each of its
     `DeviceRecordRef`s resolves as an `ArtifactRef` with a record locator."""
-    from textstyle_core.schemas.clocks import DeviceRecordRef
+    from ryuzaki_core.schemas.clocks import DeviceRecordRef
 
     cid: str = SEED.seed_case(cc)
     raw = (MIXED / E8["filename"]).read_bytes()

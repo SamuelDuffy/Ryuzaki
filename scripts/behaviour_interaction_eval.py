@@ -27,23 +27,23 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
-from textstyle_core.behaviour import (
+from ryuzaki_core.behaviour import (
     INTERACTION_FEATURES,
     INTERACTION_VERSION,
     TEMPORAL_FEATURES,
     interaction_features,
     temporal_features,
 )
-from textstyle_eval.artifacts.io import write_json
-from textstyle_eval.datasets.ubuntu_irc import _ADDRESSEE, _BOT, _LINE, ARCHIVE, norm_nick
-from textstyle_eval.metrics import (
+from ryuzaki_eval.artifacts.io import write_json
+from ryuzaki_eval.datasets.ubuntu_irc import _ADDRESSEE, _BOT, _LINE, ARCHIVE, norm_nick
+from ryuzaki_eval.metrics import (
     PairSet,
     author_grouped_bootstrap,
     paired_bootstrap,
     roc_auc,
     tpr_at_fpr,
 )
+from sklearn.linear_model import LogisticRegression  # type: ignore[import-untyped]
 
 _spec = importlib.util.spec_from_file_location(
     "behaviour_temporal_eval", Path(__file__).with_name("behaviour_temporal_eval.py")

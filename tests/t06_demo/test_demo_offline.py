@@ -82,15 +82,15 @@ def test_excerpt_is_too_short_for_the_profile() -> None:
 
 
 def test_offline_guard_refuses_connections_and_restores(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("TEXTSTYLE_PROFILE_BUNDLE", "/nonexistent.pkl")
-    monkeypatch.setenv("TEXTSTYLE_BUILD_COMMIT", "caller-value")
+    monkeypatch.setenv("RYUZAKI_PROFILE_BUNDLE", "/nonexistent.pkl")
+    monkeypatch.setenv("RYUZAKI_BUILD_COMMIT", "caller-value")
     original = socket.socket.connect
     with DEMO.offline():
-        assert "TEXTSTYLE_PROFILE_BUNDLE" not in __import__("os").environ
+        assert "RYUZAKI_PROFILE_BUNDLE" not in __import__("os").environ
         # the manifests record this checkout's commit, so the replay checks a pinned build
         head = DEMO.git_head()
         assert head is not None and len(head) == 40
-        assert __import__("os").environ["TEXTSTYLE_BUILD_COMMIT"] == head
+        assert __import__("os").environ["RYUZAKI_BUILD_COMMIT"] == head
         with pytest.raises(OSError, match="offline demo"):
             socket.create_connection(("127.0.0.1", 9))
         s = socket.socket()
@@ -100,8 +100,8 @@ def test_offline_guard_refuses_connections_and_restores(monkeypatch: pytest.Monk
         finally:
             s.close()
     assert socket.socket.connect is original
-    assert __import__("os").environ["TEXTSTYLE_PROFILE_BUNDLE"] == "/nonexistent.pkl"
-    assert __import__("os").environ["TEXTSTYLE_BUILD_COMMIT"] == "caller-value"
+    assert __import__("os").environ["RYUZAKI_PROFILE_BUNDLE"] == "/nonexistent.pkl"
+    assert __import__("os").environ["RYUZAKI_BUILD_COMMIT"] == "caller-value"
 
 
 def _published_copy(root: Path) -> Path:

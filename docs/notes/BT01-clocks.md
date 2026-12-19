@@ -6,7 +6,7 @@ only, not changed). Everything here is experimental and runs on synthetic device
 
 ## What was built
 
-- **Contracts** (`packages/core/textstyle_core/schemas/clocks.py`, new module; no existing
+- **Contracts** (`packages/core/ryuzaki_core/schemas/clocks.py`, new module; no existing
   contract changed).
   - `DeviceRecordRef`: one record of one exact device-log revision. Fields: `case_id`,
     `file_id`, `file_sha256`, `parse_revision`, `record_index` (reader ordinal), `source_row`
@@ -20,10 +20,10 @@ only, not changed). Everything here is experimental and runs on synthetic device
     `ClockResetDeclaration`, and the result payload (`ClocksPayload`, `ClocksResult`).
   - Future locators are documented in the module docstring only (video stream + frame PTS in
     its time base; audio stream + half-open sample range). No code for them.
-- **Read-only ingestion** (`packages/core/textstyle_core/ingest/device_records.py`). CSV with a
+- **Read-only ingestion** (`packages/core/ryuzaki_core/ingest/device_records.py`). CSV with a
   header, only the declared columns read, native times never converted or trimmed; a cell that
   does not match the declared format is `unreadable`, an empty one `absent`.
-- **Method** (`packages/core/textstyle_core/clocks.py`). `bounds` and `order` are a port of
+- **Method** (`packages/core/ryuzaki_core/clocks.py`). `bounds` and `order` are a port of
   `proof.py` (same LP via `scipy.optimize.linprog`, same statuses). `reconcile` is the product
   layer: segments at declared resets, builds anchors against one reference clock (exactly one
   record per anchor on the reference log's segment 0; reference radius = its quantization plus
@@ -32,7 +32,7 @@ only, not changed). Everything here is experimental and runs on synthetic device
   reference record, and states `before`/`after` only for strictly separated intervals (product
   tolerance 1 ms, see Decisions). Reference values are fitted relative to the earliest anchor
   reference so the solver never sees values near 1e9.
-- **API** (`apps/api/textstyle_api/device_logs.py`, `apps/api/textstyle_api/clocks.py`; wire
+- **API** (`apps/api/ryuzaki_api/device_logs.py`, `apps/api/ryuzaki_api/clocks.py`; wire
   types in `transport.py`; store in `cases.py`).
   - `POST /v1/cases/{id}/device-logs` (multipart `file` .csv, `declaration` JSON, optional
     `file_id`). Bytes kept unchanged; audit `case_device_log_added` records ids, hash, size and
@@ -81,7 +81,7 @@ only, not changed). Everything here is experimental and runs on synthetic device
    UI shows milliseconds rounded outward, so closer intervals are reported ambiguous.
 5. **Device-log snapshot** (`device_snapshot`) lists only device-log sources, because that is
    what these results consume. RP01 replaces it with the single case snapshot.
-6. **scipy** became an explicit `textstyle-core` dependency (already in the lock through
+6. **scipy** became an explicit `ryuzaki-core` dependency (already in the lock through
    scikit-learn).
 7. Reconciliation is not audited (no text; same as the timeline). The result binds every
    declaration through `config_sha256`.

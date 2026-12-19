@@ -1,8 +1,8 @@
 # W3-E UI: error explorer (Wave 9, Phase 1 remainder)
 
 ## What was built
-- **API** `apps/api/textstyle_api/research.py`, mounted in `create_app` (`artifacts_dir`
-  injectable; env `TEXTSTYLE_ARTIFACTS_DIR`, default `<repo>/artifacts`). Read-only:
+- **API** `apps/api/ryuzaki_api/research.py`, mounted in `create_app` (`artifacts_dir`
+  injectable; env `RYUZAKI_ARTIFACTS_DIR`, default `<repo>/artifacts`). Read-only:
   - `GET /v1/research/runs`: run directories under `artifacts/runs/`, the allowlisted files
     each one has, and four manifest strings (experiment id, category, dataset, generated at).
   - `GET /v1/research/analyses`: directories under `artifacts/analyses/` with `report.json`.

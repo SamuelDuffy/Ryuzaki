@@ -1,6 +1,6 @@
 // Friendly aliases over the generated OpenAPI types (lib/api/schema.d.ts).
 // Regenerate with `npm run gen:api` (reads apps/api/openapi.json); never edit schema.d.ts by hand.
-// Report shapes mirror packages/core/textstyle_core/schemas/reports.py via the API spec.
+// Report shapes mirror packages/core/ryuzaki_core/schemas/reports.py via the API spec.
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];

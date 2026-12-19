@@ -24,7 +24,7 @@
   falling back to `lib/api/openapi.provisional.json` when that file is absent. Output:
   `lib/api/schema.d.ts` (generated, committed); `lib/api/types.ts` aliases it.
 - The provisional spec is hand-written from outline 12.1-12.5 and mirrors
-  `textstyle_core/schemas/reports.py` (QualityReport, ComponentScore, ComparisonReport).
+  `ryuzaki_core/schemas/reports.py` (QualityReport, ComponentScore, ComparisonReport).
   Request/response shapes for parse-preview, comparisons and status are W1-H's guesses.
 
 ## MUST change at merge with W1-G
@@ -59,7 +59,7 @@ Web client switched from the provisional spec to the real API (`apps/api/openapi
   the spec, so `Decision`/`ScoreSemantics`/`JobState`/`InputFormat` are derived from fields).
 - `HttpApiClient`: multipart bodies (`file` for parse-preview; `file_a`, `file_b`, `speaker_a`,
   `speaker_b` for comparisons; `model_profile` left at the API default), `credentials: "include"` for
-  the `textstyle_session` cookie, `ErrorResponse` parsing. Errors show `message` plus
+  the `ryuzaki_session` cookie, `ErrorResponse` parsing. Errors show `message` plus
   `(request ID: …)` (falls back to the `X-Request-ID` header when the body is not an ErrorResponse).
   Reports are read from `ReportResponse.report`; job id, generated time and deletion deadline are shown.
 - Flow is now: input (paste/upload, pasted text sent as `collection_a.txt|json`) -> speaker selection

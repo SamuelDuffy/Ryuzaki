@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.app import create_app
-from textstyle_api.audit import AuditLog, verify
-from textstyle_api.sessions import Job
-from textstyle_api.settings import utc_now
+from ryuzaki_api.app import create_app
+from ryuzaki_api.audit import AuditLog, verify
+from ryuzaki_api.sessions import Job
+from ryuzaki_api.settings import utc_now
 
 KNOWN = "\n".join(f"[2026-01-01 10:{i:02d}:00] Ava: synthetic known line {i} ok" for i in range(12))
 QUEST = "\n".join(
@@ -102,10 +102,10 @@ def test_tampering_is_detected_and_a_broken_log_is_not_extended(tmp_path: Path) 
 def test_document_renders_full_schema_13_report() -> None:
     from datetime import UTC, datetime
 
-    from textstyle_api.document import render_document
-    from textstyle_api.sessions import Job
-    from textstyle_api.transport import Evidence, EvidenceFile
-    from textstyle_core.schemas import (
+    from ryuzaki_api.document import render_document
+    from ryuzaki_api.sessions import Job
+    from ryuzaki_api.transport import Evidence, EvidenceFile
+    from ryuzaki_core.schemas import (
         CaseValidation,
         ComparisonReport,
         QualityReport,
@@ -218,7 +218,7 @@ def test_manifest_binds_report_audit_and_document(tmp_path: Path) -> None:
     """T05: the exported manifest names the report and audit hashes the document prints, its own
     hash is printed on the document, its export is in the audit chain, and it holds no text or
     names. A changed report or audit entry fails against it."""
-    from textstyle_api.replay import verify_manifest
+    from ryuzaki_api.replay import verify_manifest
 
     log = tmp_path / "audit.jsonl"
     c = _client(AuditLog(utc_now, log))
@@ -266,7 +266,7 @@ PARITY = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic_only" / "
 def _parity_job(name: str) -> Job:
     from datetime import UTC, datetime
 
-    from textstyle_api.transport import ReportResponse
+    from ryuzaki_api.transport import ReportResponse
 
     body = ReportResponse.model_validate_json((PARITY / f"{name}_report.json").read_text())
     now = datetime(2026, 1, 1, tzinfo=UTC)
@@ -316,7 +316,7 @@ class _FactParser(HTMLParser):
 
 
 def _printed_facts(job: Job) -> list[tuple[str, str]]:
-    from textstyle_api.document import render_document
+    from ryuzaki_api.document import render_document
 
     html = render_document(job, code_version="v", exported_at="t", audit_persistent=True)
     p = _FactParser()
@@ -333,7 +333,7 @@ def _golden(name: str, value: object) -> object:
 
 @pytest.mark.parametrize("name", ["t04", "old"])
 def test_printable_report_shows_exactly_the_material_facts(name: str) -> None:
-    from textstyle_api.report_format import material_facts
+    from ryuzaki_api.report_format import material_facts
 
     job = _parity_job(name)
     facts = [list(f) for f in material_facts(job.report, job.evidence)]
@@ -343,7 +343,7 @@ def test_printable_report_shows_exactly_the_material_facts(name: str) -> None:
 
 
 def test_wording_tables_match_the_web() -> None:
-    from textstyle_api import report_format as rf
+    from ryuzaki_api import report_format as rf
 
     labels = {
         **rf.LABEL_TABLES,
@@ -356,7 +356,7 @@ def test_wording_tables_match_the_web() -> None:
 def test_parity_fixture_states_bound_mismatch_and_asymmetric_rates() -> None:
     """The acceptance fixture: an LR beyond its empirical bound, a mismatch warning and
     asymmetric error rates, each stated with its population, interval and distinct authors."""
-    from textstyle_api.report_format import material_facts
+    from ryuzaki_api.report_format import material_facts
 
     job = _parity_job("t04")
     f = dict(material_facts(job.report, job.evidence))
@@ -386,7 +386,7 @@ def test_parity_fixture_states_bound_mismatch_and_asymmetric_rates() -> None:
 
 
 def test_old_report_states_what_is_unavailable() -> None:
-    from textstyle_api.report_format import material_facts
+    from ryuzaki_api.report_format import material_facts
 
     job = _parity_job("old")
     f = dict(material_facts(job.report, job.evidence))
@@ -402,7 +402,7 @@ def test_old_report_states_what_is_unavailable() -> None:
 
 
 def test_number_formatting_matches_javascript_tofixed() -> None:
-    from textstyle_api.report_format import fixed, signed, times
+    from ryuzaki_api.report_format import fixed, signed, times
 
     assert fixed(12.5, 0) == "13" and fixed(0.125, 2) == "0.13"  # exact ties round up
     assert fixed(2.675, 2) == "2.67"  # 2.675 is just below the tie in binary, as in JS
@@ -419,7 +419,7 @@ def test_large_finite_lrs_format_without_overflow() -> None:
     formatter is checked against the same golden file (workspace-report.spec.ts)."""
     import dataclasses
 
-    from textstyle_api.report_format import fixed, material_facts, times
+    from ryuzaki_api.report_format import fixed, material_facts, times
 
     shown = [[v, times(v)] for v in LARGE_LRS]
     assert shown == _golden("times.json", shown)

@@ -14,14 +14,14 @@ from typing import Any
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog
-from textstyle_api.explain_messages import leave_one_out
-from textstyle_api.scoring import ModelProfile
-from textstyle_api.scoring_wiring import LuarPipeline
-from textstyle_api.settings import Settings
-from textstyle_core.schemas import Message, Window
-from textstyle_core.scoring import EmbeddingCosineScorer
-from textstyle_core.windows import WindowConfig, build_windows
+from ryuzaki_api.audit import AuditLog
+from ryuzaki_api.explain_messages import leave_one_out
+from ryuzaki_api.scoring import ModelProfile
+from ryuzaki_api.scoring_wiring import LuarPipeline
+from ryuzaki_api.settings import Settings
+from ryuzaki_core.schemas import Message, Window
+from ryuzaki_core.scoring import EmbeddingCosineScorer
+from ryuzaki_core.windows import WindowConfig, build_windows
 
 from .conftest import FakeClock, make_chat
 from .test_scoring_wiring import _bundle

@@ -9,8 +9,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from textstyle_core.activity import event_windows, heatmap, turn_latency
-from textstyle_core.schemas import EvidenceEvent
+from ryuzaki_core.activity import event_windows, heatmap, turn_latency
+from ryuzaki_core.schemas import EvidenceEvent
 
 
 def ev(i: int, t: datetime, acct: str, conv: str) -> EvidenceEvent:

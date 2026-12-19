@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from textstyle_core.decision import DecisionPolicy
+from ryuzaki_core.decision import DecisionPolicy
 
 POLICY = DecisionPolicy(
     support_log10_lr=1.0,

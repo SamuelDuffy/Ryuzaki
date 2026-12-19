@@ -1,7 +1,7 @@
 # W3-C / W3-D: research workbench (Wave 9, Phase 1 remainder)
 
 ## What was built
-- **W3-C backend** (`apps/api/textstyle_api/research.py`, extends the W3-E routes, read-only):
+- **W3-C backend** (`apps/api/ryuzaki_api/research.py`, extends the W3-E routes, read-only):
   - `GET /v1/research/runs` now also carries `split`, `n_authors` (distinct), `n_pairs` from
     `eval_population.json` and provenance (`pair_manifest_hash`, `git_sha`, `dirty_tree`) from
     `manifest.json`. Missing → null.

@@ -18,4 +18,4 @@ Known limits: one LLM author, non-English text not checked by native speakers, s
 per-language n, no real-model run yet (not run here by instruction). Use A8b once, to confirm
 changes; tuning on it spends it.
 
-Evaluate: `TEXTSTYLE_AGENT_URL=http://127.0.0.1:8765 uv run python scripts/a8_eval.py --set agent/eval/a8b_heldout.jsonl`
+Evaluate: `RYUZAKI_AGENT_URL=http://127.0.0.1:8765 uv run python scripts/a8_eval.py --set agent/eval/a8b_heldout.jsonl`

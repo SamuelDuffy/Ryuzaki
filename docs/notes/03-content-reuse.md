@@ -6,7 +6,7 @@ drilldown UI, Playwright and accessibility work are handoff 3 and are not part o
 
 ## What was built
 
-- **Versioned views** (`packages/core/textstyle_core/reuse/text.py`).
+- **Versioned views** (`packages/core/ryuzaki_core/reuse/text.py`).
   - Tokens (`unicode-nonspace-runs-v1`) are maximal runs of non-whitespace code points. Each
     token records its half-open code-point interval in the display text.
   - Normalized view (`nfc-casefold-nfc-wscollapse-v1`): each token is NFC-normalized,
@@ -49,7 +49,7 @@ drilldown UI, Playwright and accessibility work are handoff 3 and are not part o
        hundreds of messages therefore stays recoverable although its pairs were never
        expanded.
   - "Find matches for this message" is the `anchor` argument.
-- **Contracts** (`packages/core/textstyle_core/schemas/reuse.py`, new; nothing in Phase 01
+- **Contracts** (`packages/core/ryuzaki_core/schemas/reuse.py`, new; nothing in Phase 01
   or 02 was changed):
   - `ReuseResult` is an `AnalysisResult` (`text_reuse`, `algorithmic_candidate`) whose payload
     is `ReusePayload`. That payload holds the config, filters, work counters, `groups`,
@@ -62,7 +62,7 @@ drilldown UI, Playwright and accessibility work are handoff 3 and are not part o
     explicit, assumed and undated counts.
   - Validators enforce that only near copies have edits, that a non-`ready` status gives
     reasons, and that every message is either indexed or below the floor.
-- **API** (`apps/api/textstyle_api/reuse.py`; wire type `CaseReuseResponse` in
+- **API** (`apps/api/ryuzaki_api/reuse.py`; wire type `CaseReuseResponse` in
   `transport.py`):
   - `GET /v1/cases/{id}/reuse` takes `file_id`*, `account_ref`*, `start`/`end`, `undated`,
     `match_class`*, `templates` (`include`/`exclude`/`only`), `anchor_file_id` +
@@ -83,7 +83,7 @@ drilldown UI, Playwright and accessibility work are handoff 3 and are not part o
     `truncated`.
   - When an email exhibit is in scope, `view_notes` carries
     `email_quotes_and_signatures_trimmed`.
-- **Benchmark** (`packages/eval/textstyle_eval/reuse_bench.py`, driver
+- **Benchmark** (`packages/eval/ryuzaki_eval/reuse_bench.py`, driver
   `scripts/bench_reuse.py`). Everything is generated from seeds: syllable pseudo-words,
   function words, and multilingual and Unicode tokens.
   - **Families:** an original passage of 8–40 tokens plus 1–3 copies. Each copy has one edit
@@ -237,7 +237,7 @@ Source: `artifacts/runs/reuse_scale-854e5e9a/timings.json`.
   then `uv run python scripts/bench_reuse.py scale --messages 10000 100000 --samples 3`.
   The run configs record `git_commit` as the base commit `1c844b0`, because the runs used this
   change's working tree before it was committed.
-- `uv run python -m textstyle_api.openapi_export` and `cd apps/web && npm run gen:api`
+- `uv run python -m ryuzaki_api.openapi_export` and `cd apps/web && npm run gen:api`
   regenerated `apps/api/openapi.json` and `apps/web/lib/api/schema.d.ts`.
 - `uv run ruff check .` and `uv run ruff format --check .` passed.
 - `uv run mypy` reported no issues in 376 files (after merging main at `74a4f27`).

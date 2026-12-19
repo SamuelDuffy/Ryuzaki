@@ -2,7 +2,7 @@
 
 ## Question
 For the DEPLOYED scoring path (`data/models/profile-luar-1668bbdc.pkl`, as used by
-`apps/api/textstyle_api/scoring_wiring.py`: LUAR E2 cosine -> size-conditioned fusion -> Platt
+`apps/api/ryuzaki_api/scoring_wiring.py`: LUAR E2 cosine -> size-conditioned fusion -> Platt
 log10 LR -> `DecisionPolicy.decide`), how does the method behave on validation authors when the
 case departs from the calibration conditions along five axes (roadmap-forensic section 2):
 cross-topic, cross-platform/genre, known/questioned time gap, very short questioned

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from textstyle_eval.datasets.asf_lists import AsfListsAdapter, is_automated, mostly_code
+from ryuzaki_eval.datasets.asf_lists import AsfListsAdapter, is_automated, mostly_code
 
 
 def _mbox(path: Path, msgs: list[tuple[str, str, str]]) -> None:
@@ -70,7 +70,7 @@ def test_repeated_message_id_kept_once(tmp_path: Path) -> None:
 
 
 def test_display_name_normalisation_is_conservative() -> None:
-    from textstyle_eval.datasets.asf_lists import normalise_display_name as norm
+    from ryuzaki_eval.datasets.asf_lists import normalise_display_name as norm
 
     assert norm('"Ana Vale"') == norm("ana  vale (JIRA)") == norm("Ana Vale via dev") == "ana vale"
     assert norm("Ana") is None  # a bare first name never groups strangers
@@ -78,7 +78,7 @@ def test_display_name_normalisation_is_conservative() -> None:
 
 
 def test_split_units_group_one_persons_addresses(tmp_path: Path) -> None:
-    from textstyle_eval.datasets.asf_lists import display_names
+    from ryuzaki_eval.datasets.asf_lists import display_names
 
     box = tmp_path / "dev@kafka.apache.org" / "2018-01.mbox"
     box.parent.mkdir(parents=True)

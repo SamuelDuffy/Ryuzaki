@@ -7,14 +7,14 @@ Runs the product's HTTP API in memory (FastAPI test client) on the synthetic ben
 (tests/fixtures/synthetic_only/bench_demo/, ground truth in ground_truth.json) for three known
 cases: same writer, different writer, and an inconclusive one (too little questioned text).
 
-No private corpus, API key, model download or network connection is used: the TEXTSTYLE_*
+No private corpus, API key, model download or network connection is used: the RYUZAKI_*
 variables are cleared (so no profile bundle or local agent is loaded), the Hugging Face hub is
 forced offline, and outgoing socket connections raise for the duration of the demo.
 
 The deployed "luar" profile needs a private profile bundle and pinned LUAR weights, so it cannot
 run here. The cases are scored by a FIXTURE SMOKE PROFILE built at demo time, entirely from
-synthetic data, through core code: StyleDiffLR (textstyle_core.scoring.diff_lr) fit on the train
-half of generated synthetic personas (textstyle_core.fixtures), Platt calibration
+synthetic data, through core code: StyleDiffLR (ryuzaki_core.scoring.diff_lr) fit on the train
+half of generated synthetic personas (ryuzaki_core.fixtures), Platt calibration
 (ScoreCalibrator) and decision thresholds (choose_thresholds, conformal_authors) on the
 author-disjoint validation half. The bench-demo writers come from a different generator
 (scripts/make_bench_demo.py) and are never used to fit anything. Its likelihood ratios describe
@@ -58,29 +58,29 @@ from typing import Any
 
 import numpy as np
 from fastapi.testclient import TestClient
-from textstyle_api.app import API_VERSION, create_app
-from textstyle_api.audit import AUDIT_VERSION, AuditLog
-from textstyle_api.audit import verify as verify_audit
-from textstyle_api.replay import ReplayEnv, verify_paths
-from textstyle_api.scoring import ModelProfile, default_profiles
-from textstyle_api.scoring_wiring import _even_sample
-from textstyle_api.settings import Settings, default_code_version, utc_now
-from textstyle_api.transport import ManifestVerification
-from textstyle_core.calibration import ScoreCalibrator
-from textstyle_core.decision import DecisionPolicy, choose_thresholds
-from textstyle_core.fixtures.generator import (
+from ryuzaki_api.app import API_VERSION, create_app
+from ryuzaki_api.audit import AUDIT_VERSION, AuditLog
+from ryuzaki_api.audit import verify as verify_audit
+from ryuzaki_api.replay import ReplayEnv, verify_paths
+from ryuzaki_api.scoring import ModelProfile, default_profiles
+from ryuzaki_api.scoring_wiring import _even_sample
+from ryuzaki_api.settings import Settings, default_code_version, utc_now
+from ryuzaki_api.transport import ManifestVerification
+from ryuzaki_core.calibration import ScoreCalibrator
+from ryuzaki_core.decision import DecisionPolicy, choose_thresholds
+from ryuzaki_core.fixtures.generator import (
     GENERATOR_VERSION,
     generate_messages,
     make_personas,
 )
-from textstyle_core.ingest import PARSER_VERSION
-from textstyle_core.schemas import ComparisonReport, Corpus, Message, QualityReport
-from textstyle_core.schemas.reports import REPORT_SCHEMA_VERSION
-from textstyle_core.scoring.diff_lr import DIFF_LR_VERSION, StyleDiffLR
-from textstyle_eval.artifacts import verify_run
-from textstyle_eval.artifacts.verify import verify_without_predictions
-from textstyle_eval.runner import load_run_config, run_benchmark
-from textstyle_eval.splits.splitter import assign_authors
+from ryuzaki_core.ingest import PARSER_VERSION
+from ryuzaki_core.schemas import ComparisonReport, Corpus, Message, QualityReport
+from ryuzaki_core.schemas.reports import REPORT_SCHEMA_VERSION
+from ryuzaki_core.scoring.diff_lr import DIFF_LR_VERSION, StyleDiffLR
+from ryuzaki_eval.artifacts import verify_run
+from ryuzaki_eval.artifacts.verify import verify_without_predictions
+from ryuzaki_eval.runner import load_run_config, run_benchmark
+from ryuzaki_eval.splits.splitter import assign_authors
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCH = ROOT / "tests" / "fixtures" / "synthetic_only" / "bench_demo"
@@ -110,14 +110,14 @@ def git_head() -> str | None:
 @contextmanager
 def offline() -> Iterator[None]:
     """No profile bundle, agent or model hub, and no outgoing connections, while the demo runs.
-    The one TEXTSTYLE_* variable set is TEXTSTYLE_BUILD_COMMIT (this checkout's commit), so the
+    The one RYUZAKI_* variable set is RYUZAKI_BUILD_COMMIT (this checkout's commit), so the
     manifests record a pinned build; without a commit the replay ends `build_unpinned`."""
     saved_env = dict(os.environ)
-    for k in [k for k in os.environ if k.startswith("TEXTSTYLE_")]:
+    for k in [k for k in os.environ if k.startswith("RYUZAKI_")]:
         del os.environ[k]
     commit = git_head()
     if commit is not None:
-        os.environ["TEXTSTYLE_BUILD_COMMIT"] = commit
+        os.environ["RYUZAKI_BUILD_COMMIT"] = commit
     os.environ.update({"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"})
 
     def refuse(*_: object, **__: object) -> Any:
@@ -152,7 +152,7 @@ class SmokeConfig:
 
 SMOKE_LIMITATIONS = [
     LABEL,
-    "Calibration population: generated synthetic personas (textstyle_core.fixtures), not people.",
+    "Calibration population: generated synthetic personas (ryuzaki_core.fixtures), not people.",
     "The deployed 'luar' profile was not used: it needs a private profile bundle and model "
     "weights, which an offline fresh clone does not have.",
     "Writing-style consistency is not identity: a result never establishes who wrote a text.",
@@ -462,7 +462,7 @@ BANNER = (
 
 
 def smoke_profiles(profile: FixtureSmokeProfile) -> dict[str, ModelProfile]:
-    """The service's profiles (TEXTSTYLE_PROFILE_BUNDLE is cleared: mock only) plus the smoke
+    """The service's profiles (RYUZAKI_PROFILE_BUNDLE is cleared: mock only) plus the smoke
     profile, pinned by its metadata hash so a manifest replay can check it is the same one."""
     profiles = default_profiles()
     profiles[PROFILE_NAME] = ModelProfile(
@@ -643,7 +643,7 @@ def manifest_replay_step(out: Path, truth: dict[str, Any]) -> dict[str, Any]:
     ok = bool(rows) and all(r["status"] == "verified" for r in rows)
     return {
         "status": "verified" if ok and tamper is not None and tamper["ok"] else "failed",
-        "verifier": "apps/api/textstyle_api/replay.py:verify_paths",
+        "verifier": "apps/api/ryuzaki_api/replay.py:verify_paths",
         "cases": rows,
         "tamper_check": tamper,
     }
@@ -855,7 +855,7 @@ def run_demo(out: Path, artifacts_root: Path) -> dict[str, Any]:
     report = {
         "label": LABEL,
         "generated_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "offline": "TEXTSTYLE_* cleared (TEXTSTYLE_BUILD_COMMIT set to the git commit), HF hub "
+        "offline": "RYUZAKI_* cleared (RYUZAKI_BUILD_COMMIT set to the git commit), HF hub "
         "offline, outgoing socket connections refused",
         "cases": cases,
         "smoke_profile": {**meta, "source": rel(out / "smoke_profile.json")},

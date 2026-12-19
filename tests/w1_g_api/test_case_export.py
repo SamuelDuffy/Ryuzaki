@@ -17,8 +17,8 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from textstyle_api.audit import AuditLog, canonical, sha256_hex
-from textstyle_api.settings import Settings
+from ryuzaki_api.audit import AuditLog, canonical, sha256_hex
+from ryuzaki_api.settings import Settings
 
 from .conftest import FakeClock
 from .test_evidence_foundation import HARBOUR, OTHER, TEXTS, _case, _ok, _view

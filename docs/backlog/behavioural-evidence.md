@@ -78,7 +78,7 @@ combined, with author-grouped bootstrap (as everywhere else).
 | phase | deliverable | acceptance | effort |
 |---|---|---|---|
 | **P0** | Literature digests; importers keep `reply_to_id` (Discord `reference`, Slack `thread_ts`/parent, Telegram `reply_to_message_id`, email In-Reply-To); dataset cards for Ubuntu alts and Wikipedia SPI | reply links present in normalized output; tests | 1–2 days |
-| **P1 temporal** | `textstyle_core/behaviour/temporal.py`: activity profiles, co-activity, switch latency; within-case percentile | validated on Ubuntu alts and synthetic splits; reported per family with CIs | 2–3 days |
+| **P1 temporal** | `ryuzaki_core/behaviour/temporal.py`: activity profiles, co-activity, switch latency; within-case percentile | validated on Ubuntu alts and synthetic splits; reported per family with CIs | 2–3 days |
 | **P2 interaction** | reply graph between A, B and others: support/agree vs argue, shared interlocutors, thread co-presence | as P1, plus Wikipedia SPI if approved | 3–4 days |
 | **P3 response-conditioned style** | match A's and B's replies to *similar prompts* (prompt similarity via embeddings); compare responses with LUAR or E1d; weigh by how common the response is in the case | must beat whole-corpus style on the same pairs beyond the CI (rule 8), or it is dropped | 4–6 days |
 | **P4 report** | a separate "Behavioural evidence" section in the report: per-family LR + percentile + background size + the caveat in §2 | no fused number until P5 | 1–2 days |
