@@ -32,6 +32,28 @@ jobs:
         working-directory: apps/web
       - run: make check
 
+  # RP12: the mixed-evidence path (intake, table, search, review, export) on the Harbour fixture
+  # and a seeded synthetic workload, plus a small benchmark smoke whose run directory is kept.
+  mixed-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - run: make mixed-smoke
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixed-bench-smoke
+          path: artifacts/runs/mixed_bench-*/
+          if-no-files-found: ignore
+          retention-days: 7
+
   # T10: the comparison workflow, end to end, on synthetic fixtures with no network model or
   # private data: the API workflow on the smoke profile, every Playwright spec in Chromium
   # (including the live-API workflow spec) and the offline demo smoke.
