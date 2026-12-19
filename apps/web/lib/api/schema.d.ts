@@ -536,6 +536,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/manifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every exhibit of the case (message or not) in one snapshot (metadata only) */
+        get: operations["case_manifest_v1_cases__case_id__manifest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check an artifact reference against this case and its exhibit's current revision */
+        post: operations["resolve_artifact_v1_cases__case_id__artifacts_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add one non-message exhibit (image, device log or unsupported file), kept unchanged */
+        post: operations["add_case_exhibit_v1_cases__case_id__exhibits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -1241,6 +1292,61 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /**
+         * ArtifactRef
+         * @description One artifact of one exact exhibit revision in one case.
+         */
+        ArtifactRef: {
+            /** Case Id */
+            case_id: string;
+            /** File Id */
+            file_id: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** Parse Revision */
+            parse_revision: string;
+            /** Locator */
+            locator: components["schemas"]["WholeLocator"] | components["schemas"]["MessageLocator"] | components["schemas"]["RecordLocator"] | components["schemas"]["PageLocator"] | components["schemas"]["ImageLocator"] | components["schemas"]["VideoFrameLocator"] | components["schemas"]["AudioRangeLocator"];
+            derivative?: components["schemas"]["DerivativeRef"] | null;
+        };
+        /** ArtifactResolveRequest */
+        ArtifactResolveRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /**
+         * ArtifactResolveResponse
+         * @description A ref that resolved in this case against the exhibit's current revision. Metadata only:
+         *     no content is returned, so nothing is audited as viewed.
+         */
+        ArtifactResolveResponse: {
+            /**
+             * Status
+             * @constant
+             */
+            status: "ok";
+            exhibit: components["schemas"]["ManifestExhibit"];
+            /** Artifact Id */
+            artifact_id: string;
+        };
+        /**
+         * AudioRangeLocator
+         * @description A half-open sample range `[sample_start, sample_end)` of one stream.
+         */
+        AudioRangeLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "audio_range";
+            /** Stream Index */
+            stream_index: number;
+            /** Sample Start */
+            sample_start: number;
+            /** Sample End */
+            sample_end: number;
+            /** Sample Rate */
+            sample_rate: number;
+        };
         /** Body_account_messages_v1_account_messages_post */
         Body_account_messages_v1_account_messages_post: {
             /** File */
@@ -1312,6 +1418,26 @@ export interface components {
              * @description The file's exhibit id in that case.
              */
             file_id?: string | null;
+        };
+        /** Body_add_case_exhibit_v1_cases__case_id__exhibits_post */
+        Body_add_case_exhibit_v1_cases__case_id__exhibits_post: {
+            /** File */
+            file: string;
+            /**
+             * File Id
+             * @description Exhibit label (E1, E2, ...). Omitted = the next free label.
+             */
+            file_id?: string | null;
+            /**
+             * Reader
+             * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
+             */
+            reader?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            /**
+             * Declaration
+             * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
+             */
+            declaration?: string | null;
         };
         /** Body_add_case_file_v1_cases__case_id__files_post */
         Body_add_case_file_v1_cases__case_id__files_post: {
@@ -1716,7 +1842,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -1754,7 +1880,7 @@ export interface components {
             /** Review Phrasing */
             review_phrasing?: ("deterministic" | "assistant") | null;
             /** Kind */
-            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message") | null;
+            kind?: ("removed_text" | "account_messages" | "chat_messages" | "message_contributions" | "evidence_message" | "artifact_image" | "artifact_record" | "search_context") | null;
             /** Row Index */
             row_index?: number | null;
             /** Parse Revision */
@@ -1792,6 +1918,48 @@ export interface components {
             export_sha256?: string | null;
             /** N Items */
             n_items?: number | null;
+            /** Reader */
+            reader?: string | null;
+            /** Artifact Kind */
+            artifact_kind?: string | null;
+            /** Artifact Id */
+            artifact_id?: string | null;
+            /** Intake Batch Id */
+            intake_batch_id?: string | null;
+            /** Intake Item Id */
+            intake_item_id?: string | null;
+            /** Detected Type */
+            detected_type?: string | null;
+            /** Failure Code */
+            failure_code?: string | null;
+            /** Duplicate Of */
+            duplicate_of?: string | null;
+            /** Search Id */
+            search_id?: string | null;
+            /** Query Sha256 */
+            query_sha256?: string | null;
+            /** Query Length */
+            query_length?: number | null;
+            /** N Hits */
+            n_hits?: number | null;
+            /** Derivative Id */
+            derivative_id?: string | null;
+            /** Derivative Kind */
+            derivative_kind?: string | null;
+            /** Op Id */
+            op_id?: string | null;
+            /** Action */
+            action?: string | null;
+            /** Selection Sha256 */
+            selection_sha256?: string | null;
+            /** N Requested */
+            n_requested?: number | null;
+            /** N Applied */
+            n_applied?: number | null;
+            /** N Conflict */
+            n_conflict?: number | null;
+            /** Note Id */
+            note_id?: string | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -1933,6 +2101,23 @@ export interface components {
         CaseListResponse: {
             /** Cases */
             cases: components["schemas"]["CaseSummary"][];
+        };
+        /**
+         * CaseManifest
+         * @description Every exhibit of one case, message or not, in one snapshot.
+         */
+        CaseManifest: {
+            /**
+             * Schema Version
+             * @default manifest-v1
+             * @constant
+             */
+            schema_version: "manifest-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Exhibits */
+            exhibits: components["schemas"]["ManifestExhibit"][];
         };
         /** CaseResponse */
         CaseResponse: {
@@ -3076,6 +3261,22 @@ export interface components {
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
         };
+        /**
+         * DerivativeRef
+         * @description A derivative of the original (OCR text, transcript, preview, redaction). A ref with a
+         *     derivative names a position inside the derivative, never inside the original.
+         */
+        DerivativeRef: {
+            /** Derivative Id */
+            derivative_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "text_ocr" | "text_transcript" | "preview" | "redacted";
+            /** Derivative Sha256 */
+            derivative_sha256: string;
+        };
         /** DescribeRequest */
         DescribeRequest: {
             facts: components["schemas"]["FileFacts"];
@@ -3990,6 +4191,19 @@ export interface components {
             /** Thin */
             thin: boolean;
         };
+        /** FieldCapability */
+        FieldCapability: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "provided" | "absent_in_source" | "unsupported_by_reader" | "unknown";
+        };
         /** FieldInfo */
         FieldInfo: {
             /** Path */
@@ -4395,6 +4609,25 @@ export interface components {
             /** N Unscored */
             n_unscored: number;
         };
+        /** ImageDimensions */
+        ImageDimensions: {
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
+        };
+        /**
+         * ImageLocator
+         * @description An image, or a region of it (`region=None`: the whole image).
+         */
+        ImageLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "image";
+            region?: components["schemas"]["Polygon"] | null;
+        };
         /**
          * ImporterCapability
          * @description What one importer reads that relationship edges need. A field the importer does not read
@@ -4553,6 +4786,34 @@ export interface components {
             code?: ("manifest_invalid" | "manifest_altered" | "input_changed" | "account_not_found" | "spec_altered" | "report_changed" | "report_mismatch" | "audit_chain_broken" | "audit_entry_mismatch" | "profile_changed" | "evidence_checks_changed" | "replay_mismatch" | "input_missing" | "report_missing" | "audit_missing" | "audit_entry_not_found" | "profile_missing" | "profile_unhashed" | "dependency_missing" | "dependencies_unpinned" | "build_unpinned" | "dependencies_differ" | "selection_rules_differ" | "replay_not_run" | "replay_platform_differs") | null;
             /** Detail */
             detail: string;
+        };
+        /**
+         * ManifestExhibit
+         * @description One exhibit as the manifest reads it. `source` is the exhibit's snapshot entry
+         *     (`importer` = the reader name); `n_artifacts` is None unless the exhibit is readable.
+         */
+        ManifestExhibit: {
+            source: components["schemas"]["SnapshotSource"];
+            /**
+             * Artifact Kind
+             * @enum {string}
+             */
+            artifact_kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** Media Type */
+            media_type?: string | null;
+            /** N Bytes */
+            n_bytes: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "readable" | "unsupported" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable";
+            capabilities: components["schemas"]["ReaderCapabilities"];
+            /** N Artifacts */
+            n_artifacts?: number | null;
+            dimensions?: components["schemas"]["ImageDimensions"] | null;
+            /** Native Namespace */
+            native_namespace: string;
         };
         /**
          * ManifestInput
@@ -4784,6 +5045,19 @@ export interface components {
             note: string;
         };
         /**
+         * MessageLocator
+         * @description One parsed message: `row_index` is `MessageRef.row_index` (the importer's ordinal).
+         */
+        MessageLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "message";
+            /** Row Index */
+            row_index: number;
+        };
+        /**
          * MessageRef
          * @description One parsed message of one exact source revision. `row_index` is `RawMessage.index` (the
          *     importer's message ordinal), not a byte offset: stable for the same bytes and parse
@@ -4884,6 +5158,17 @@ export interface components {
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
             misleading_lr: components["schemas"]["ValidatedRate"];
+        };
+        /** PageLocator */
+        PageLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "page";
+            /** Page Index */
+            page_index: number;
+            region?: components["schemas"]["Polygon"] | null;
         };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
@@ -5019,6 +5304,26 @@ export interface components {
             note: string;
         };
         /**
+         * Point
+         * @description A vertex on the original pixel grid (origin top-left, x right, y down). A vertex may lie
+         *     on the far edge (`x == width`), so a polygon can cover the whole image.
+         */
+        Point: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /**
+         * Polygon
+         * @description A region in original pixels. Its bounds are checked against the exhibit's dimensions
+         *     when a ref resolves (the contract alone does not know them).
+         */
+        Polygon: {
+            /** Points */
+            points: components["schemas"]["Point"][];
+        };
+        /**
          * PooledAccount
          * @description A linked account whose messages were pooled into a side (F6b). The link is the
          *     examiner's assumption that the accounts are one person; Ryuzaki did not establish it.
@@ -5102,6 +5407,17 @@ export interface components {
             /** Time Span Seconds */
             time_span_seconds?: number | null;
         };
+        /** ReaderCapabilities */
+        ReaderCapabilities: {
+            /** Reader */
+            reader: string;
+            /** Reader Version */
+            reader_version: string;
+            /** Locator Kinds */
+            locator_kinds: ("whole" | "message" | "record" | "page" | "image" | "video_frame" | "audio_range")[];
+            /** Fields */
+            fields: components["schemas"]["FieldCapability"][];
+        };
         /** ReaderMessage */
         ReaderMessage: {
             /** Index */
@@ -5116,6 +5432,27 @@ export interface components {
             text: string;
             /** Truncated */
             truncated: boolean;
+        };
+        /**
+         * RecordLocator
+         * @description One record of a record-reading exhibit (a device log). `record_index` (the reader's
+         *     0-based ordinal) is the identity; the other fields are what the source says about the
+         *     record and must match it when the ref resolves.
+         */
+        RecordLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "record";
+            /** Record Index */
+            record_index: number;
+            /** Source Line */
+            source_line?: number | null;
+            /** Native Record Id */
+            native_record_id?: string | null;
+            /** Native Time */
+            native_time?: string | null;
         };
         /** RegisterRules */
         RegisterRules: {
@@ -7050,6 +7387,37 @@ export interface components {
             words?: number | null;
             /** Items */
             items?: number | null;
+        };
+        /**
+         * VideoFrameLocator
+         * @description One frame by its presentation timestamp in its stream's time base.
+         */
+        VideoFrameLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "video_frame";
+            /** Stream Index */
+            stream_index: number;
+            /** Pts */
+            pts: number;
+            /** Time Base Num */
+            time_base_num: number;
+            /** Time Base Den */
+            time_base_den: number;
+            region?: components["schemas"]["Polygon"] | null;
+        };
+        /**
+         * WholeLocator
+         * @description The exhibit itself (an unsupported file, a file-level note).
+         */
+        WholeLocator: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "whole";
         };
         /**
          * WritingFeatureRecord
@@ -9110,6 +9478,188 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_manifest_v1_cases__case_id__manifest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseManifest"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resolve_artifact_v1_cases__case_id__artifacts_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactResolveResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_case_exhibit_v1_cases__case_id__exhibits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_case_exhibit_v1_cases__case_id__exhibits_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManifestExhibit"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

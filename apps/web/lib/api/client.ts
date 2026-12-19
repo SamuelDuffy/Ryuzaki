@@ -115,7 +115,7 @@ function isErrorResponse(x: unknown): x is ErrorResponse {
 
 const BASE = apiBaseUrl();
 
-async function request<T>(method: string, path: string, body?: FormData | object, raw = false): Promise<T> {
+export async function request<T>(method: string, path: string, body?: FormData | object, raw = false): Promise<T> {
   let res: Response;
   const json = body !== undefined && !(body instanceof FormData);
   try {

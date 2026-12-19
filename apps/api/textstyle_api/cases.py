@@ -5,6 +5,10 @@ Layout under `Settings.cases_dir` (default data/cases/, gitignored):
     <case_id>/case.json        metadata, choices, notes, per-file parse-preview facts
     <case_id>/files/<E7>.bin   the uploaded bytes, exactly as received
 
+Message exhibits (chat, email, mapped records) are `case["files"]`; every other exhibit (an
+image, a device log, a file no reader supports: RP01) is `case["artifacts"]`. Both share one
+exhibit label space (`exhibit_ids`) and one snapshot.
+
 Ids are validated strictly (case id = 32 lowercase hex chars issued here; file id = exhibit
 label E1..E9999) and are the only thing ever joined into a path; the uploaded filename is kept
 as metadata only. A case is deleted, bytes and all, at `delete_after` (created_at +
@@ -98,6 +102,23 @@ _CASE_EVENTS = frozenset(
         "file_untagged",
         "comparison_specified",
         "case_exported",
+        "case_device_log_added",
+        # Reserved for the review platform lanes (RP02 intake, RP03 views, RP04 search, RP05
+        # review) so their events show in the history without another edit here.
+        "intake_batch_opened",
+        "intake_item_stored",
+        "intake_item_failed",
+        "intake_item_duplicate",
+        "intake_batch_cancelled",
+        "intake_batch_abandoned",
+        "search_run",
+        "search_saved",
+        "derivative_added",
+        "derivative_approved",
+        "derivative_revoked",
+        "review_bulk_applied",
+        "review_note_saved",
+        "review_note_deleted",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -119,6 +140,44 @@ def _write_atomic(path: Path, data: bytes) -> None:
     finally:
         os.close(fd)
     os.replace(tmp, path)
+
+
+def _write_new(path: Path, data: bytes) -> None:
+    """Write a file that must not exist yet (O_EXCL): an original is never overwritten.
+    Raises FileExistsError if it does."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        os.write(fd, data)
+        os.fsync(fd)
+    except BaseException:
+        os.close(fd)
+        path.unlink(missing_ok=True)
+        raise
+    os.close(fd)
+
+
+def exhibit_ids(case: dict[str, Any]) -> set[str]:
+    """Every exhibit label in the case: message and non-message exhibits share one space."""
+    return {f["file_id"] for f in case["files"]} | {f["file_id"] for f in artifact_entries(case)}
+
+
+def artifact_entries(case: dict[str, Any]) -> list[dict[str, Any]]:
+    """The non-message exhibits (`case["artifacts"]`). A `device_logs` entry written by the
+    BT01 prototype is read as a `device_log_csv` exhibit (read compatibility, never rewritten)."""
+    legacy = [
+        {
+            "file_id": f["file_id"],
+            "filename": f.get("filename", ""),
+            "added_at": f.get("added_at", ""),
+            "reader": "device_log_csv",
+            "sha256": f["sha256"],
+            "n_bytes": f.get("n_bytes", 0),
+            "media_type": "text/csv",
+            "declaration": f.get("declaration"),
+        }
+        for f in case.get("device_logs", [])
+    ]
+    return [*case.get("artifacts", []), *legacy]
 
 
 def _link_key(link: dict[str, Any]) -> frozenset[tuple[str, str]]:
@@ -340,6 +399,61 @@ class CaseStore:
             log.info("case file added case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id))
             return entry
 
+    def add_artifact(
+        self,
+        case: dict[str, Any],
+        file_id: str,
+        filename: str,
+        data: bytes,
+        reader: str,
+        artifact_kind: str,
+        media_type: str | None,
+        declaration: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Keep a non-message exhibit (RP01). The bytes are written once (never over an
+        existing file); the audit records the reader and kind, never the filename or content.
+        A declaration is examiner configuration (column names) and stays in the case."""
+        with self._lock:
+            self._fresh(case)
+            if file_id in exhibit_ids(case):
+                raise FileExistsError(file_id)
+            path = self._file_path(case["case_id"], file_id)
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            _write_new(path, data)
+            entry: dict[str, Any] = {
+                "file_id": file_id,
+                "filename": filename,
+                "added_at": _iso(self._clock()),
+                "reader": reader,
+                "sha256": sha256_hex(data),
+                "n_bytes": len(data),
+                "media_type": media_type,
+            }
+            if declaration is not None:
+                entry["declaration"] = declaration
+            case.setdefault("artifacts", []).append(entry)
+            case["updated_at"] = entry["added_at"]
+            self._write(case)
+            try:
+                self._audit.append(
+                    "case_file_added",
+                    case_id=case["case_id"],
+                    file_id=file_id,
+                    file_sha256=entry["sha256"],
+                    file_bytes=len(data),
+                    reader=reader,
+                    artifact_kind=artifact_kind,
+                )
+            except OSError:
+                case["artifacts"].pop()
+                self._write(case)
+                path.unlink(missing_ok=True)
+                raise
+            log.info(
+                "case exhibit added case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id)
+            )
+            return entry
+
     def add_device_log(
         self,
         case: dict[str, Any],
@@ -407,12 +521,12 @@ class CaseStore:
     def delete_file(self, case: dict[str, Any], file_id: str) -> bool:
         with self._lock:
             self._fresh(case)
-            logs = case.get("device_logs", [])
-            if any(f["file_id"] == file_id for f in logs):
-                case["device_logs"] = [f for f in logs if f["file_id"] != file_id]
-            elif not any(f["file_id"] == file_id for f in case["files"]):
+            if file_id not in exhibit_ids(case):
                 return False
             case["files"] = [f for f in case["files"] if f["file_id"] != file_id]
+            for key in ("artifacts", "device_logs"):
+                if key in case:
+                    case[key] = [f for f in case[key] if f["file_id"] != file_id]
             for side in _SIDES:
                 choice = case["choices"].get(side)
                 if choice is not None and choice["file_id"] == file_id:
@@ -735,13 +849,6 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
         files=[await _file_out(svc, store, case, f) for f in case["files"]],
         comparisons=[CaseComparison.model_validate(c) for c in case.get("comparisons", [])],
     )
-
-
-def exhibit_ids(case: dict[str, Any]) -> set[str]:
-    """Every exhibit label in the case: message exhibits and device logs share one space."""
-    return {f["file_id"] for f in case["files"]} | {
-        f["file_id"] for f in case.get("device_logs", [])
-    }
 
 
 def _get(store: CaseStore, case_id: str) -> dict[str, Any]:
