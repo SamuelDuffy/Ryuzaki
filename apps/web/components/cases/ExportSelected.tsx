@@ -29,7 +29,8 @@ export function ExportSelected({
   onDone,
 }: {
   caseId: string;
-  snapshotId: string;
+  /** The snapshot the results were computed on (omitted for hypothesis matrices: ER04). */
+  snapshotId?: string;
   choices: ExportChoice[];
   onDone: (note: string) => void;
 }) {
@@ -44,7 +45,7 @@ export function ExportSelected({
     setBusy(true);
     setError("");
     try {
-      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId, items: chosen.map((c) => c.item) });
+      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId ?? null, items: chosen.map((c) => c.item) });
       const sha = (JSON.parse(await blob.text()) as { document_sha256: string }).document_sha256;
       save(`ryuzaki-export-${caseId.slice(0, 8)}-${sha.slice(0, 12)}.json`, blob);
       setOpen(false);

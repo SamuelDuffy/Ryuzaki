@@ -17,6 +17,7 @@ from textstyle_core.schemas import (
     SnapshotSource,
 )
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
+from textstyle_core.schemas.artifacts import ResolveStatus
 from textstyle_core.schemas.clocks import (
     CLOCK_ANCHORS_MAX,
     CLOCK_RESETS_MAX,
@@ -28,6 +29,7 @@ from textstyle_core.schemas.clocks import (
     DeviceRecord,
     DeviceRecordRef,
 )
+from textstyle_core.schemas.hypotheses import HypothesisMatrix
 from textstyle_core.schemas.relationships import (
     CommunicationAccount,
     CommunicationAccountSummary,
@@ -684,6 +686,8 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    "hypotheses_saved",
+    "hypotheses_deleted",
 ]
 
 
@@ -806,6 +810,15 @@ class CaseEvent(_Out):
     counts."""
     note_id: str | None = None
     """review_note_saved / review_note_deleted (RP05)."""
+    matrix_id: str | None = None
+    matrix_revision: int | None = None
+    n_hypotheses: int | None = None
+    n_observations: int | None = None
+    n_tests: int | None = None
+    n_uncertainties: int | None = None
+    n_sources: int | None = None
+    """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
+    distinct source counts (its SHA-256 stays in the trail; never its text)."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1504,11 +1517,14 @@ ExportItemReason = Literal[
     "revision_incompatible",
     "ref_not_found",
     "ref_other_case",
+    "hypotheses_deleted",
+    "hypotheses_changed",
 ]
 """Why a selected result is exported as unavailable: the case's sources changed since it was
 selected (or it would compute to another result), its exhibit was deleted (recorded in the
 trail) or its bytes are gone, unreadable or changed, or a message ref names another revision,
-row or case. A case that was deleted or expired as a whole is a 404, not an export."""
+row or case, or a hypothesis matrix was deleted or saved again since it was selected (ER04).
+A case that was deleted or expired as a whole is a 404, not an export."""
 
 
 class ExportScopeIn(_In):
@@ -1544,8 +1560,18 @@ class ExportMessageIn(_In):
     ref: MessageRef
 
 
+class ExportHypothesesIn(_In):
+    """One hypothesis matrix of the case (ER04), at the revision the examiner saw."""
+
+    kind: Literal["hypotheses"]
+    matrix_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    revision: int | None = Field(default=None, ge=1)
+    """Exported only if the matrix is still at this revision (None: its current one)."""
+
+
 ExportItemIn = Annotated[
-    ExportCoverageIn | ExportTimelineIn | ExportMessageIn, Field(discriminator="kind")
+    ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn,
+    Field(discriminator="kind"),
 ]
 
 
@@ -1577,17 +1603,26 @@ class ExportSource(_Out):
     deleted: list[ExportAuditRef]
 
 
+class HypothesisSourceStatus(_Out):
+    """Whether one source reference of a hypothesis matrix still resolves in the case (RP01
+    `resolve_ref`; ER04)."""
+
+    artifact_id: str
+    file_id: str
+    status: ResolveStatus
+
+
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message"]
+    kind: Literal["coverage", "timeline", "message", "hypotheses"]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
     reason: ExportItemReason | None = None
-    observation_class: Literal["observed_fact", "derived_measurement"]
-    """coverage and message: source facts; timeline: a measurement. No hypotheses or
-    calibrated authorship results are exported here."""
+    observation_class: Literal["observed_fact", "derived_measurement", "examiner_assertion"]
+    """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
+    assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
     """coverage / timeline: the sealed result (None when unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
@@ -1597,6 +1632,14 @@ class ExportItem(_Out):
     conversation name, never text). None when unavailable."""
     views: list[ExportAuditRef] = Field(default_factory=list)
     """message: the trail entries recording that its text was shown to the examiner."""
+    hypotheses: HypothesisMatrix | None = None
+    """hypotheses: the matrix as saved, with every entry and source ref (None when
+    unavailable). Its statements are the examiner's text, not message text."""
+    hypothesis_revision: int | None = None
+    hypothesis_sources: list[HypothesisSourceStatus] | None = None
+    """hypotheses: each distinct source ref once, with whether it still resolves."""
+    saved: list[ExportAuditRef] = Field(default_factory=list)
+    """hypotheses: the trail entries that saved this matrix (positions and hashes)."""
 
 
 class ExportMethod(_Out):

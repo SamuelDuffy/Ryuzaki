@@ -7194,6 +7194,337 @@
         }
       }
     },
+    "/v1/cases/{case_id}/hypotheses": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's competing hypothesis matrices (examiner assertions, never computed)",
+        "operationId": "list_hypotheses_v1_cases__case_id__hypotheses_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatricesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create a hypothesis matrix (recorded as counts and a hash, never its text)",
+        "operationId": "create_hypotheses_v1_cases__case_id__hypotheses_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HypothesisMatrixIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace a hypothesis matrix's entries (refused if saved elsewhere since)",
+        "operationId": "update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "matrix_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Matrix Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HypothesisMatrixUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Delete a hypothesis matrix (refused if saved elsewhere since)",
+        "operationId": "delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "matrix_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Matrix Id"
+            }
+          },
+          {
+            "name": "base_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Base Revision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exports": {
       "post": {
         "tags": [
@@ -13280,7 +13611,9 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "hypotheses_saved",
+              "hypotheses_deleted"
             ],
             "title": "Event"
           },
@@ -13960,6 +14293,83 @@
               }
             ],
             "title": "Note Id"
+          },
+          "matrix_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix Id"
+          },
+          "matrix_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix Revision"
+          },
+          "n_hypotheses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Hypotheses"
+          },
+          "n_observations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Observations"
+          },
+          "n_tests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Tests"
+          },
+          "n_uncertainties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Uncertainties"
+          },
+          "n_sources": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Sources"
           }
         },
         "additionalProperties": false,
@@ -14091,12 +14501,16 @@
                 },
                 {
                   "$ref": "#/components/schemas/ExportMessageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportHypothesesIn"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
                   "coverage": "#/components/schemas/ExportCoverageIn",
+                  "hypotheses": "#/components/schemas/ExportHypothesesIn",
                   "message": "#/components/schemas/ExportMessageIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
@@ -20190,6 +20604,29 @@
         "title": "ExifCaptureTime",
         "description": "The capture time an image's EXIF metadata records: device metadata as written, never\nplaced on the case clock. `utc` is derived only when the file records the offset\n(`offset_status: recorded`); without one the time is local to an unknown zone."
       },
+      "ExpectedOutcome": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "outcome": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "outcome"
+        ],
+        "title": "ExpectedOutcome",
+        "description": "What a hypothesis predicts a test will show (examiner text)."
+      },
       "ExportAuditRef": {
         "properties": {
           "event": {
@@ -20255,6 +20692,40 @@
         ],
         "title": "ExportCoverageIn"
       },
+      "ExportHypothesesIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "hypotheses",
+            "title": "Kind"
+          },
+          "matrix_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Matrix Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "matrix_id"
+        ],
+        "title": "ExportHypothesesIn",
+        "description": "One hypothesis matrix of the case (ER04), at the revision the examiner saw."
+      },
       "ExportItem": {
         "properties": {
           "index": {
@@ -20266,7 +20737,8 @@
             "enum": [
               "coverage",
               "timeline",
-              "message"
+              "message",
+              "hypotheses"
             ],
             "title": "Kind"
           },
@@ -20297,7 +20769,9 @@
                   "source_unreadable",
                   "revision_incompatible",
                   "ref_not_found",
-                  "ref_other_case"
+                  "ref_other_case",
+                  "hypotheses_deleted",
+                  "hypotheses_changed"
                 ]
               },
               {
@@ -20310,7 +20784,8 @@
             "type": "string",
             "enum": [
               "observed_fact",
-              "derived_measurement"
+              "derived_measurement",
+              "examiner_assertion"
             ],
             "title": "Observation Class"
           },
@@ -20356,6 +20831,48 @@
             },
             "type": "array",
             "title": "Views"
+          },
+          "hypotheses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HypothesisMatrix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hypothesis_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis Revision"
+          },
+          "hypothesis_sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HypothesisSourceStatus"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis Sources"
+          },
+          "saved": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Saved"
           }
         },
         "additionalProperties": false,
@@ -22087,6 +22604,292 @@
           "n_unscored"
         ],
         "title": "HistogramGroup"
+      },
+      "Hypothesis": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "statement"
+        ],
+        "title": "Hypothesis"
+      },
+      "HypothesisExpectation": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "expectation": {
+            "type": "string",
+            "enum": [
+              "expected",
+              "not_expected",
+              "indifferent"
+            ],
+            "title": "Expectation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "expectation"
+        ],
+        "title": "HypothesisExpectation"
+      },
+      "HypothesisMatricesResponse": {
+        "properties": {
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "matrices": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisMatrixOut"
+            },
+            "type": "array",
+            "title": "Matrices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matrices"
+        ],
+        "title": "HypothesisMatricesResponse"
+      },
+      "HypothesisMatrix": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "hypothesis-matrix-v1",
+            "title": "Schema Version",
+            "default": "hypothesis-matrix-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "matrix_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Matrix Id"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypotheses",
+            "default": []
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observations",
+            "default": []
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/MissingTest"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tests",
+            "default": []
+          },
+          "uncertainties": {
+            "items": {
+              "$ref": "#/components/schemas/Uncertainty"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Uncertainties",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "matrix_id",
+          "question"
+        ],
+        "title": "HypothesisMatrix"
+      },
+      "HypothesisMatrixIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypotheses"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observations"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/MissingTest"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tests"
+          },
+          "uncertainties": {
+            "items": {
+              "$ref": "#/components/schemas/Uncertainty"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Uncertainties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "HypothesisMatrixIn",
+        "description": "The examiner's entries; the server adds the case and matrix ids and validates the\nwhole matrix (`HypothesisMatrix`) before it is kept."
+      },
+      "HypothesisMatrixOut": {
+        "properties": {
+          "matrix": {
+            "$ref": "#/components/schemas/HypothesisMatrix"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matrix",
+          "revision",
+          "created_at",
+          "saved_at",
+          "sources"
+        ],
+        "title": "HypothesisMatrixOut"
+      },
+      "HypothesisMatrixUpdate": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision"
+          },
+          "matrix": {
+            "$ref": "#/components/schemas/HypothesisMatrixIn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "matrix"
+        ],
+        "title": "HypothesisMatrixUpdate"
+      },
+      "HypothesisSourceStatus": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ref_other_case",
+              "source_deleted",
+              "revision_incompatible",
+              "source_unavailable",
+              "locator_unsupported",
+              "locator_out_of_range"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "file_id",
+          "status"
+        ],
+        "title": "HypothesisSourceStatus",
+        "description": "Whether one source reference of a hypothesis matrix still resolves in the case (RP01\n`resolve_ref`; ER04)."
       },
       "ImageDimensions": {
         "properties": {
@@ -24147,6 +24950,66 @@
         ],
         "title": "MethodFailure"
       },
+      "MissingTest": {
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "pattern": "^T[1-9][0-9]{0,2}$",
+            "title": "Test Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "not_possible"
+            ],
+            "title": "Status"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypothesis Ids",
+            "default": []
+          },
+          "expected_outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/ExpectedOutcome"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Expected Outcomes",
+            "default": []
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Sources",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_id",
+          "statement",
+          "status"
+        ],
+        "title": "MissingTest",
+        "description": "A test or check not yet done (or done, or not possible), the hypotheses it bears on and\nwhat each of them predicts it will show."
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -24344,6 +25207,65 @@
           "different_author"
         ],
         "title": "NotValidatedCell"
+      },
+      "Observation": {
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "pattern": "^O[1-9][0-9]{0,2}$",
+            "title": "Observation Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "predicted"
+            ],
+            "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "discriminating",
+              "unassigned"
+            ],
+            "title": "Role"
+          },
+          "expectations": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisExpectation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Expectations",
+            "default": []
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Sources",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observation_id",
+          "statement",
+          "status",
+          "role"
+        ],
+        "title": "Observation"
       },
       "OutcomeRates": {
         "properties": {
@@ -32518,6 +33440,37 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
+      },
+      "Uncertainty": {
+        "properties": {
+          "uncertainty_id": {
+            "type": "string",
+            "pattern": "^U[1-9][0-9]{0,2}$",
+            "title": "Uncertainty Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "applies_to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Applies To",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "uncertainty_id",
+          "statement"
+        ],
+        "title": "Uncertainty"
       },
       "UnsupportedField": {
         "properties": {

@@ -166,6 +166,11 @@ export function describeEvent(e: CaseEvent): string {
     case "derivative_approved":
     case "derivative_revoked":
       return "Recorded event";
+    // ER04: counts and revision only; the hypotheses' text stays with the case.
+    case "hypotheses_saved":
+      return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"}, ${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
+    case "hypotheses_deleted":
+      return "You deleted a set of hypotheses";
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);

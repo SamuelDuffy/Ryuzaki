@@ -1,14 +1,17 @@
 """Case export (roadmap Phase 01 step 5): only the results the examiner selected.
 
 `POST /v1/cases/{case_id}/exports` takes an explicit list of results (an import-coverage result
-or a timeline over a scope, or one message by its `MessageRef`) and returns one document with:
+or a timeline over a scope, one message by its `MessageRef`, or one hypothesis matrix by its id
+and revision: ER04) and returns one document with:
 
 - the case's current snapshot, and the snapshot the selection was made on;
 - the method (export, parser, projection and timeline revisions, build);
 - per exhibit, its revision and the audit entries that added or deleted it (provenance);
 - per selected result, its selection, status and reason, its observation class, and either
   the sealed `AnalysisResult` (recomputed from the case's bytes, as the evidence routes do) or
-  the message's metadata, with the audit entries of any viewing of its text.
+  the message's metadata, with the audit entries of any viewing of its text, or the hypothesis
+  matrix as saved (every entry and source ref, each ref's current status, and the audit
+  entries that saved it).
 
 The document is a fixed function of the case state and the selection: no export time, no
 examiner, and canonical JSON (the audit trail's form: sorted keys, compact, UTF-8), so the
@@ -39,6 +42,7 @@ from textstyle_core.schemas.evidence import (
     EVIDENCE_FILE_ID_PATTERN,
     exhibit_number,
 )
+from textstyle_core.schemas.hypotheses import HypothesisMatrix
 from textstyle_core.timeline import TIMELINE_REVISION
 
 from .audit import canonical, sha256_hex
@@ -54,6 +58,7 @@ from .evidence_events import (
     scoped_events,
     snapshot_source,
 )
+from .hypotheses import source_statuses, stored_matrices
 from .routes import Svc
 from .settings import API_VERSION
 from .timeline import _cached_load, timeline_response
@@ -63,6 +68,7 @@ from .transport import (
     CaseExportResponse,
     ExportAuditRef,
     ExportCoverageIn,
+    ExportHypothesesIn,
     ExportItem,
     ExportItemReason,
     ExportMessageIn,
@@ -77,8 +83,14 @@ LIMITS = (
     "timeline is a descriptive count. None of them is evidence of authorship, of who operated "
     "an account, or of account compromise. The document hash shows only that this document is "
     "unchanged; it is not a signature. Replaying the results needs the same exhibit bytes and "
-    "the same parser, projection and timeline revisions."
+    "the same parser, projection and timeline revisions. Hypothesis matrices are the "
+    "examiner's own assertions, exported as written: nothing in them was computed or scored, "
+    "and their source refs say where the examiner looked, not what the evidence proves."
 )
+
+_MATRIX_EVENTS = ("hypotheses_saved", "hypotheses_deleted")
+_Item = ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn
+_CLASS: dict[str, Any] = {"timeline": "derived_measurement", "hypotheses": "examiner_assertion"}
 
 
 class _Trail:
@@ -88,7 +100,16 @@ class _Trail:
         self.added: defaultdict[str, list[ExportAuditRef]] = defaultdict(list)
         self.deleted: defaultdict[str, list[ExportAuditRef]] = defaultdict(list)
         self.views: defaultdict[tuple[str, str, str, int], list[ExportAuditRef]] = defaultdict(list)
+        self.saved: defaultdict[str, list[tuple[int, ExportAuditRef]]] = defaultdict(list)
+        self.matrices_deleted: set[str] = set()
         for e in entries:
+            if e.get("case_id") == case_id and e.get("event") in _MATRIX_EVENTS:
+                ref = ExportAuditRef(event=e["event"], seq=e["seq"], entry_sha256=e["entry_sha256"])
+                if e["event"] == "hypotheses_saved":
+                    self.saved[e["matrix_id"]].append((e["matrix_revision"], ref))
+                else:
+                    self.matrices_deleted.add(e["matrix_id"])
+                continue
             if e.get("case_id") != case_id or not isinstance(e.get("file_id"), str):
                 continue
             ref = ExportAuditRef(event=e["event"], seq=e["seq"], entry_sha256=e["entry_sha256"])
@@ -114,9 +135,9 @@ def _check_scope(x: ExportCoverageIn | ExportTimelineIn) -> None:
         raise ApiError(400, "invalid_scope", "The evidence scope is not valid.")
 
 
-def _selection(x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn) -> dict[str, Any]:
+def _selection(x: _Item) -> dict[str, Any]:
     body = x.model_dump(mode="json", exclude={"kind"})
-    if isinstance(x, ExportMessageIn):
+    if isinstance(x, ExportMessageIn | ExportHypothesesIn):
         return body
     scope = body["scope"]
     for k in ("start", "end"):
@@ -129,7 +150,7 @@ def _selection(x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn) -> dict
 
 def _unavailable(
     index: int,
-    x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn,
+    x: _Item,
     reason: ExportItemReason,
     **extra: Any,
 ) -> ExportItem:
@@ -139,7 +160,7 @@ def _unavailable(
         selection=_selection(x),
         status="unavailable",
         reason=reason,
-        observation_class="derived_measurement" if x.kind == "timeline" else "observed_fact",
+        observation_class=_CLASS.get(x.kind, "observed_fact"),
         **extra,
     )
 
@@ -243,13 +264,48 @@ def _message_item(
     )
 
 
-def _named_files(body: CaseExportRequest, snapshot: CaseSnapshot) -> list[str]:
+def _hypotheses_item(
+    index: int,
+    x: ExportHypothesesIn,
+    svc: Svc,
+    store: Store,
+    case: dict[str, Any],
+    trail: _Trail,
+) -> ExportItem:
+    records = stored_matrices(store, case["case_id"])
+    record = next((r for r in records if r["matrix"]["matrix_id"] == x.matrix_id), None)
+    if record is None:
+        gone = x.matrix_id in trail.matrices_deleted
+        return _unavailable(index, x, "hypotheses_deleted" if gone else "ref_not_found")
+    revision: int = record["revision"]
+    if x.revision is not None and x.revision != revision:
+        return _unavailable(index, x, "hypotheses_changed")
+    matrix = HypothesisMatrix.model_validate(record["matrix"])
+    return ExportItem(
+        index=index,
+        kind="hypotheses",
+        selection=_selection(x),
+        status="available",
+        observation_class="examiner_assertion",
+        hypotheses=matrix,
+        hypothesis_revision=revision,
+        hypothesis_sources=source_statuses(svc, store, case, matrix.sources()),
+        saved=[ref for rev, ref in trail.saved.get(x.matrix_id, []) if rev <= revision],
+    )
+
+
+def _named_files(
+    body: CaseExportRequest, snapshot: CaseSnapshot, items: list[ExportItem]
+) -> list[str]:
     named = {s.file_id for s in snapshot.sources}
     for x in body.items:
         if isinstance(x, ExportMessageIn):
             named.add(x.ref.file_id)
-        else:
+        elif isinstance(x, ExportCoverageIn | ExportTimelineIn):
             named.update(x.scope.file_ids)
+    for item in items:
+        if item.hypotheses is not None:
+            named.update(r.file_id for r in item.hypotheses.sources())
     return sorted(named, key=exhibit_number)
 
 
@@ -258,16 +314,18 @@ def build_export(
 ) -> CaseExportDocument:
     """The export document of a selection (no side effects; the route records it)."""
     for x in body.items:
-        if not isinstance(x, ExportMessageIn):
+        if isinstance(x, ExportCoverageIn | ExportTimelineIn):
             _check_scope(x)
     snapshot = case_snapshot(case)
     trail = _Trail(svc.audit.entries(), case["case_id"])
-    items = [
-        _message_item(i, x, svc, store, case, trail)
-        if isinstance(x, ExportMessageIn)
-        else _scoped_item(i, x, svc, store, case, snapshot, body.snapshot_id, trail)
-        for i, x in enumerate(body.items)
-    ]
+    items: list[ExportItem] = []
+    for i, x in enumerate(body.items):
+        if isinstance(x, ExportMessageIn):
+            items.append(_message_item(i, x, svc, store, case, trail))
+        elif isinstance(x, ExportHypothesesIn):
+            items.append(_hypotheses_item(i, x, svc, store, case, trail))
+        else:
+            items.append(_scoped_item(i, x, svc, store, case, snapshot, body.snapshot_id, trail))
     in_snapshot = {s.file_id: s for s in snapshot.sources}
     return CaseExportDocument(
         case_id=case["case_id"],
@@ -287,7 +345,7 @@ def build_export(
                 added=trail.added.get(f, []),
                 deleted=trail.deleted.get(f, []),
             )
-            for f in _named_files(body, snapshot)
+            for f in _named_files(body, snapshot, items)
         ],
         items=items,
         limits=LIMITS,
