@@ -1,0 +1,7 @@
+[1] This is an invented decision for software tests. The parties disputed the weight of a report comparing two sets of short messages.
+
+[2] The examiner stated the method, the sample sizes and the limits of the comparison. The Court accepted that these statements were complete.
+
+[3] On reliability, the Court held that a similarity score is not a probability and that the report must say so in plain words.
+
+[4] The Court declined to treat the report as identifying any author. It records only that the writing was or was not consistent.
