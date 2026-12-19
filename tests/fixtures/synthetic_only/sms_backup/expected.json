@@ -1,0 +1,480 @@
+{
+ "synthetic_only": true,
+ "note": "Hand-seeded oracle. 'records' are what the source (the device's own thread) held, written by hand; they are the truth the parsers are scored against and are never read by a parser. 'time' is UTC epoch ms, null when the source has no zone or no date. Loss classes: missing (no row), corrupted (a wrong or invented value, or a value the parser flagged unreadable although the source had one), silently_normalized (changed with no declared rule, equal to the source after whitespace folding), converted (a declared rule).",
+ "files": {
+  "clean": {
+   "filename": "export-clean.xml",
+   "sha256": "c5bfaa3eaa41f1036fc2eb2d845e5868bba55c78c3f916f2be66baf4c78062b1",
+   "declared_count": 4,
+   "records": [
+    {
+     "native_id": "2001",
+     "address": "+15550200",
+     "time": 1700001000000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean zero"
+    },
+    {
+     "native_id": "2002",
+     "address": "+15550200",
+     "time": 1700001060000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean one"
+    },
+    {
+     "native_id": "mms-2003",
+     "address": "+15550201",
+     "time": 1700001120000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean two"
+    },
+    {
+     "native_id": "2004",
+     "address": "+15550201",
+     "time": 1700001180000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean three"
+    }
+   ],
+   "counts": {
+    "stream": {
+     "missing": [],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    },
+    "dom": {
+     "missing": [],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    }
+   },
+   "cases": {},
+   "n_findings": 0
+  },
+  "planted": {
+   "filename": "export-planted.xml",
+   "sha256": "094e65990077c94375c5195fe36e945756f27a6d322b3137ed1969417a22295b",
+   "declared_count": 12,
+   "records": [
+    {
+     "native_id": "1001",
+     "address": "+15550100",
+     "time": 1700000000000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message zero"
+    },
+    {
+     "native_id": "1002",
+     "address": "+15550100",
+     "time": 1700000010000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic message one"
+    },
+    {
+     "native_id": "1003",
+     "address": "+15550101",
+     "time": 1700000100000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message two"
+    },
+    {
+     "native_id": "1004",
+     "address": "+15550101",
+     "time": null,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic message three"
+    },
+    {
+     "native_id": "1001",
+     "address": "+15550102",
+     "time": 1700000400000,
+     "direction": 1,
+     "read": 0,
+     "body": "Synthetic message four"
+    },
+    {
+     "native_id": "1006",
+     "address": "+15550102",
+     "time": 1700000460000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic line one\nSynthetic line two"
+    },
+    {
+     "native_id": "1007",
+     "address": "+1 555 0102",
+     "time": 1700000520000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message six"
+    },
+    {
+     "native_id": "1008",
+     "address": "+15550103",
+     "time": 1700000580000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic seven 😊 emoji"
+    },
+    {
+     "native_id": "1009",
+     "address": "+15550103",
+     "time": 1700000640000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic message eight"
+    },
+    {
+     "native_id": "mms-0010",
+     "address": "+15550104",
+     "time": 1700000700000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message nine"
+    },
+    {
+     "native_id": "1011",
+     "address": "+15550105",
+     "time": null,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message ten"
+    },
+    {
+     "native_id": "1012",
+     "address": "+15550105",
+     "time": 1700000000000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic message eleven"
+    }
+   ],
+   "counts": {
+    "stream": {
+     "missing": [
+      7
+     ],
+     "corrupted": [
+      11
+     ],
+     "silently_normalized": [
+      5
+     ],
+     "converted": [
+      2
+     ]
+    },
+    "dom": {
+     "missing": [
+      7,
+      8,
+      9,
+      10,
+      11
+     ],
+     "corrupted": [
+      3
+     ],
+     "silently_normalized": [
+      5
+     ],
+     "converted": [
+      2,
+      6
+     ]
+    }
+   },
+   "cases": {
+    "unknown_field": [
+     {
+      "ordinal": 1,
+      "kind": "unknown_field",
+      "parser": "both"
+     }
+    ],
+    "timezone_offset_variant": [
+     {
+      "ordinal": 2,
+      "kind": "conversion",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 2,
+      "kind": "conversion",
+      "parser": "dom"
+     }
+    ],
+    "timezone_missing_variant": [
+     {
+      "ordinal": 3,
+      "kind": "unplaced_time",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 3,
+      "kind": "conversion",
+      "parser": "dom"
+     },
+     {
+      "ordinal": 3,
+      "kind": "field_disagreement",
+      "parser": null
+     }
+    ],
+    "duplicate_id": [
+     {
+      "ordinal": 0,
+      "kind": "duplicate_id",
+      "parser": "both"
+     }
+    ],
+    "silent_xml_normalization": [
+     {
+      "ordinal": 5,
+      "kind": "source_normalization",
+      "parser": "both"
+     }
+    ],
+    "address_whitespace_conversion": [
+     {
+      "ordinal": 6,
+      "kind": "conversion",
+      "parser": "dom"
+     },
+     {
+      "ordinal": 6,
+      "kind": "field_disagreement",
+      "parser": null
+     }
+    ],
+    "invalid_character_reference": [
+     {
+      "ordinal": 7,
+      "kind": "unreadable_row",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 7,
+      "kind": "unparsed_remainder",
+      "parser": "dom"
+     }
+    ],
+    "rows_after_damage": [
+     {
+      "ordinal": 8,
+      "kind": "only_in_one_parser",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 9,
+      "kind": "only_in_one_parser",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 10,
+      "kind": "only_in_one_parser",
+      "parser": "stream"
+     },
+     {
+      "ordinal": 11,
+      "kind": "only_in_one_parser",
+      "parser": "stream"
+     }
+    ],
+    "unread_attachment": [
+     {
+      "ordinal": 9,
+      "kind": "unread_attachment",
+      "parser": "stream"
+     }
+    ],
+    "unreadable_time_value": [
+     {
+      "ordinal": 11,
+      "kind": "field_unreadable",
+      "parser": "stream"
+     }
+    ],
+    "count_shortfall": [
+     {
+      "ordinal": null,
+      "kind": "count_mismatch",
+      "parser": "stream"
+     },
+     {
+      "ordinal": null,
+      "kind": "count_mismatch",
+      "parser": "dom"
+     }
+    ]
+   }
+  },
+  "truncated": {
+   "filename": "export-truncated.xml",
+   "sha256": "00709da2a22efc56bb5eee5fa1d2098b9d613daa8062b40eeec0e6a7e8b90ca9",
+   "declared_count": 6,
+   "records": [
+    {
+     "native_id": "2001",
+     "address": "+15550200",
+     "time": 1700001000000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean zero"
+    },
+    {
+     "native_id": "2002",
+     "address": "+15550200",
+     "time": 1700001060000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean one"
+    },
+    {
+     "native_id": "mms-2003",
+     "address": "+15550201",
+     "time": 1700001120000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean two"
+    },
+    {
+     "native_id": "2004",
+     "address": "+15550201",
+     "time": 1700001180000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean three"
+    },
+    {
+     "partial": true
+    },
+    {
+     "absent": true
+    }
+   ],
+   "counts": {
+    "stream": {
+     "missing": [
+      4,
+      5
+     ],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    },
+    "dom": {
+     "missing": [
+      4,
+      5
+     ],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    }
+   },
+   "cases": {
+    "truncation": [
+     {
+      "ordinal": null,
+      "kind": "unterminated_document",
+      "parser": "stream"
+     },
+     {
+      "ordinal": null,
+      "kind": "unterminated_document",
+      "parser": "dom"
+     },
+     {
+      "ordinal": null,
+      "kind": "count_mismatch",
+      "parser": "both"
+     },
+     {
+      "ordinal": 4,
+      "kind": "unreadable_row",
+      "parser": "stream"
+     }
+    ]
+   }
+  },
+  "omitted_before_export": {
+   "filename": "export-clean.xml",
+   "sha256": "c5bfaa3eaa41f1036fc2eb2d845e5868bba55c78c3f916f2be66baf4c78062b1",
+   "declared_count": 4,
+   "records": [
+    {
+     "native_id": "2001",
+     "address": "+15550200",
+     "time": 1700001000000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean zero"
+    },
+    {
+     "native_id": "2002",
+     "address": "+15550200",
+     "time": 1700001060000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean one"
+    },
+    {
+     "native_id": "mms-2003",
+     "address": "+15550201",
+     "time": 1700001120000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean two"
+    },
+    {
+     "native_id": "2004",
+     "address": "+15550201",
+     "time": 1700001180000,
+     "direction": 2,
+     "read": 1,
+     "body": "Synthetic clean three"
+    },
+    {
+     "native_id": "2005",
+     "address": "+15550201",
+     "time": 1700001240000,
+     "direction": 1,
+     "read": 1,
+     "body": "Synthetic clean four"
+    }
+   ],
+   "note": "The export is intact but the app never wrote the fifth message. Both parsers agree, the count attribute agrees, and the tool reports nothing: the loss is outside the bytes.",
+   "counts": {
+    "stream": {
+     "missing": [
+      4
+     ],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    },
+    "dom": {
+     "missing": [
+      4
+     ],
+     "corrupted": [],
+     "silently_normalized": [],
+     "converted": []
+    }
+   },
+   "cases": {},
+   "n_findings": 0
+  }
+ }
+}
