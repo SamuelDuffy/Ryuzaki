@@ -178,12 +178,13 @@ def test_contacts_are_exhibit_scoped_and_never_merged(cc: TestClient) -> None:
             for k, v in facts.items():
                 assert c[k] == v, (fid, label, k)
     # The same name in two exhibits stays two records with two account refs.
-    dana_mail, dana_chat = got[("E1", "dana@harbour-context.example")], got[("E2", "Dana Reyes")]
+    dana_mail = got[("E1", "dana@harbour-context.example")]
+    dana_chat = got[("E2", "Dana Reyes (id …7)")]
     assert dana_mail["account"]["account_ref"] != dana_chat["account"]["account_ref"]
     assert dana_mail["contact_id"] != dana_chat["contact_id"]
     # Sender accounts are the Phase 01 refs (nothing re-keyed).
     ev = _events(cc, case_id)
-    sender = next(e for e in ev["events"] if e["account_label"] == "Dana Reyes")
+    sender = next(e for e in ev["events"] if e["account_label"] == "Dana Reyes (id …7)")
     assert sender["account"] == dana_chat["account"]
 
 

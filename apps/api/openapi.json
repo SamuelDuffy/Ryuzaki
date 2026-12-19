@@ -17157,6 +17157,19 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "identity_basis": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "native_id",
+                "email_address",
+                "display_name_only"
+              ]
+            },
+            "type": "object",
+            "title": "Identity Basis",
+            "default": {}
           }
         },
         "additionalProperties": false,
@@ -18937,6 +18950,15 @@
             "type": "string",
             "title": "Account"
           },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
+          },
           "n_messages": {
             "type": "integer",
             "title": "N Messages"
@@ -18962,6 +18984,7 @@
         "required": [
           "side",
           "account",
+          "identity_basis",
           "n_messages",
           "usable"
         ],
@@ -33444,6 +33467,15 @@
           },
           "register_check": {
             "$ref": "#/components/schemas/RegisterVerdict"
+          },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
           }
         },
         "additionalProperties": false,
@@ -33452,7 +33484,8 @@
           "speaker",
           "n_messages",
           "n_tokens",
-          "register_check"
+          "register_check",
+          "identity_basis"
         ],
         "title": "SpeakerSummary"
       },

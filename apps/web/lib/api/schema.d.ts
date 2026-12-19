@@ -3879,6 +3879,13 @@ export interface components {
             n_accounts: number;
             /** Next Cursor */
             next_cursor?: string | null;
+            /**
+             * Identity Basis
+             * @default {}
+             */
+            identity_basis: {
+                [key: string]: "native_id" | "email_address" | "display_name_only";
+            };
         };
         /**
          * CommunicationEdge
@@ -4509,6 +4516,11 @@ export interface components {
             side: "questioned" | "candidate";
             /** Account */
             account: string;
+            /**
+             * Identity Basis
+             * @enum {string}
+             */
+            identity_basis: "native_id" | "email_address" | "display_name_only";
             /** N Messages */
             n_messages: number;
             /** Usable */
@@ -9814,6 +9826,11 @@ export interface components {
             /** Last Message Utc */
             last_message_utc?: string | null;
             register_check: components["schemas"]["RegisterVerdict"];
+            /**
+             * Identity Basis
+             * @enum {string}
+             */
+            identity_basis: "native_id" | "email_address" | "display_name_only";
         };
         /**
          * SpecCheck
