@@ -1,0 +1,144 @@
+From dana@harbour-context.example Sun 01 Mar 2026 00:00:00 2026
+From: Dana Reyes <dana@harbour-context.example>
+To: ops@harbour-context.example
+Cc: Sam Ortiz <sam.ortiz@harbour-context.example>
+Subject: Gate 4 dispatch
+Message-ID: <root@harbour-context.example>
+Date: Sun, 01 Mar 2026 09:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+Maintenance crew to Gate 4 after the alarm, please log arrival times.
+
+--b1
+Content-Type: text/csv; name="gate-log.csv"
+Content-Disposition: attachment; filename="gate-log.csv"
+Content-Transfer-Encoding: 7bit
+
+time,event
+09:01,alarm
+09:12,crew dispatched
+
+--b1--
+
+From ops@harbour-context.example Sun 01 Mar 2026 00:00:00 2026
+From: Ops Room <ops@harbour-context.example>
+To: Dana Reyes <dana@harbour-context.example>
+Subject: Re: Gate 4 dispatch
+Message-ID: <r1@harbour-context.example>
+In-Reply-To: <root@harbour-context.example>
+References: <root@harbour-context.example>
+Date: Sun, 01 Mar 2026 09:20:00 +0000
+
+Crew is on the way, the van left the depot a few minutes ago.
+
+From dana@harbour-context.example Sun 01 Mar 2026 00:00:00 2026
+From: Dana Reyes <dana@harbour-context.example>
+To: ops@harbour-context.example
+Subject: Re: Gate 4 dispatch
+Message-ID: <r2@harbour-context.example>
+In-Reply-To: <r1@harbour-context.example>
+References: <root@harbour-context.example> <r1@harbour-context.example>
+Date: Sun, 01 Mar 2026 09:35:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b2"
+
+--b2
+Content-Type: text/plain; charset=utf-8
+
+Thanks, I attached the shift notes so the crew lead can sign them.
+
+--b2
+Content-Type: text/plain; name="shift-notes.txt"
+Content-Disposition: attachment; filename="shift-notes.txt"
+Content-Transfer-Encoding: 7bit
+
+crew lead: sign on arrival
+
+--b2
+Content-Type: message/rfc822
+Content-Disposition: attachment; filename="forwarded.eml"
+
+From: Night Desk <night@harbour-context.example>
+Subject: Handover
+Message-ID: <inner@harbour-context.example>
+
+Handover from the night shift.
+
+--b2--
+
+From dana@harbour-context.example Sun 01 Mar 2026 00:00:00 2026
+From: Dana Reyes <dana@harbour-context.example>
+To: ops@harbour-context.example
+Subject: Re: Gate 4 dispatch
+Message-ID: <r9@harbour-context.example>
+In-Reply-To: <missing@harbour-context.example>
+References: <root@harbour-context.example> <missing@harbour-context.example>
+Date: Sun, 01 Mar 2026 10:05:00 +0000
+
+Following up on the supervisor call, is the gate cleared yet?
+
+From dana@harbour-context.example Sun 01 Mar 2026 00:00:00 2026
+From: Dana Reyes <dana@harbour-context.example>
+To: ops@harbour-context.example
+Subject: Re: Gate 4 dispatch
+Message-ID: <scan@harbour-context.example>
+In-Reply-To: <r1@harbour-context.example>
+References: <root@harbour-context.example> <r1@harbour-context.example>
+Date: Sun, 01 Mar 2026 09:40:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b3"
+
+--b3
+Content-Type: application/pdf; name="gate-scan.pdf"
+Content-Disposition: attachment; filename="gate-scan.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKJSBzeW50aGV0aWMgZml4dHVyZQo=
+
+--b3--
+
+From sam.ortiz@harbour-context.example Mon 02 Mar 2026 00:00:00 2026
+From: Sam Ortiz <sam.ortiz@harbour-context.example>
+To: ops@harbour-context.example
+Subject: Shift swap
+Message-ID: <dup@harbour-context.example>
+Date: Mon, 02 Mar 2026 08:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b4"
+
+--b4
+Content-Type: text/plain; charset=utf-8
+
+Can someone take my Tuesday gate shift? Roster attached.
+
+--b4
+Content-Type: text/plain; name="roster.txt"
+Content-Disposition: attachment; filename="roster.txt"
+Content-Transfer-Encoding: 7bit
+
+tuesday: open
+
+--b4--
+
+From sam.ortiz@relay-context.example Mon 02 Mar 2026 00:00:00 2026
+From: Sam Ortiz <sam.ortiz@relay-context.example>
+To: ops@harbour-context.example
+Subject: Shift swap
+Message-ID: <dup@harbour-context.example>
+Date: Mon, 02 Mar 2026 08:05:00 +0000
+
+Sending again from the relay account in case the first one bounced.
+
+From ops@harbour-context.example Mon 02 Mar 2026 00:00:00 2026
+From: Ops Room <ops@harbour-context.example>
+To: Sam Ortiz <sam.ortiz@harbour-context.example>
+Subject: Re: Shift swap
+Message-ID: <r7@harbour-context.example>
+In-Reply-To: <dup@harbour-context.example>
+Date: Mon, 02 Mar 2026 08:30:00 +0000
+
+Lee can cover Tuesday, I will update the roster this afternoon.

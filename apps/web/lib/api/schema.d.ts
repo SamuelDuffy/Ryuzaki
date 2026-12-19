@@ -638,6 +638,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/context/thread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The selected message's thread in its exhibit: replies, recipients, attachments */
+        post: operations["case_thread_v1_cases__case_id__context_thread_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/context/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exhibit-scoped contact records and explicit calls (never merged, no message text) */
+        get: operations["case_contacts_v1_cases__case_id__context_contacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -2116,6 +2150,45 @@ export interface components {
             search?: components["schemas"]["ArtifactSearchInfo"] | null;
             review?: components["schemas"]["ReviewFacets"] | null;
         };
+        /** AttachmentEntry */
+        AttachmentEntry: {
+            /** Attachment Id */
+            attachment_id: string;
+            /** File Id */
+            file_id: string;
+            /** Source Item */
+            source_item: number;
+            /** Ordinal */
+            ordinal: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "mime_part" | "telegram_media" | "discord_attachment";
+            /** Parent Native Id */
+            parent_native_id?: string | null;
+            /**
+             * Link
+             * @enum {string}
+             */
+            link: "linked" | "parent_ambiguous" | "parent_not_imported" | "parent_id_absent";
+            parent?: components["schemas"]["MessageRef"] | null;
+            /** N Candidates */
+            n_candidates: number;
+            /** Filename */
+            filename?: string | null;
+            /** Media Type */
+            media_type?: string | null;
+            /**
+             * Content
+             * @enum {string}
+             */
+            content: "in_source" | "referenced" | "not_included";
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** Sha256 */
+            sha256?: string | null;
+        };
         /**
          * AudioRangeLocator
          * @description A half-open sample range `[sample_start, sample_end)` of one stream.
@@ -2560,6 +2633,34 @@ export interface components {
              */
             replay: boolean;
         };
+        /** CallRecord */
+        CallRecord: {
+            /** Call Id */
+            call_id: string;
+            /** File Id */
+            file_id: string;
+            /** Source Item */
+            source_item: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "telegram_phone_call" | "discord_call";
+            /** Native Id */
+            native_id?: string | null;
+            /** Native Time */
+            native_time?: string | null;
+            timestamp: components["schemas"]["Timestamp"];
+            caller?: components["schemas"]["AccountRef"] | null;
+            /** Caller Label */
+            caller_label?: string | null;
+            /** Duration S */
+            duration_s?: number | null;
+            /** Outcome */
+            outcome?: string | null;
+            /** Ended Native Time */
+            ended_native_time?: string | null;
+        };
         /** CaseChoice */
         CaseChoice: {
             /** File Id */
@@ -2620,6 +2721,16 @@ export interface components {
             log10_likelihood_ratio?: number | null;
             /** Spec Id */
             spec_id?: string | null;
+        };
+        /**
+         * CaseContactsResponse
+         * @description Exhibit-scoped contact records and explicit call records of the scoped exhibits.
+         */
+        CaseContactsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["ContactsResult"];
         };
         /** CaseCreateRequest */
         CaseCreateRequest: {
@@ -3066,6 +3177,16 @@ export interface components {
              * @default 0
              */
             n_links: number;
+        };
+        /**
+         * CaseThreadResponse
+         * @description The selected message's thread inside its exhibit (metadata only, never message text).
+         */
+        CaseThreadResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["ThreadResult"];
         };
         /**
          * CaseTimelineResponse
@@ -3876,6 +3997,130 @@ export interface components {
             false_inconsistent?: components["schemas"]["ErrorRate"] | null;
             /** Withholds */
             withholds?: ("SUPPORTS" | "INCONSISTENT" | "LIKELIHOOD_RATIO")[];
+        };
+        /** ContactRecord */
+        ContactRecord: {
+            /** Contact Id */
+            contact_id: string;
+            /** File Id */
+            file_id: string;
+            /** Namespace */
+            namespace: string;
+            /** Importer */
+            importer: string;
+            account: components["schemas"]["AccountRef"];
+            /** Label */
+            label: string;
+            /**
+             * Display Names
+             * @default []
+             */
+            display_names: string[];
+            /**
+             * Native Ids
+             * @default []
+             */
+            native_ids: string[];
+            /**
+             * Ambiguity
+             * @default []
+             */
+            ambiguity: ("name_has_several_native_ids" | "display_name_shared")[];
+            /** N Sent */
+            n_sent: number;
+            /** N To */
+            n_to: number;
+            /** N Cc */
+            n_cc: number;
+            /** N Bcc */
+            n_bcc: number;
+            /** N Calls */
+            n_calls: number;
+            /**
+             * Same Label Elsewhere
+             * @default []
+             */
+            same_label_elsewhere: string[];
+            /**
+             * Merge Basis
+             * @default none
+             * @constant
+             */
+            merge_basis: "none";
+        };
+        /** ContactsPayload */
+        ContactsPayload: {
+            /**
+             * Payload Version
+             * @default context-v1
+             * @constant
+             */
+            payload_version: "context-v1";
+            /** Contacts */
+            contacts: components["schemas"]["ContactRecord"][];
+            /** Calls */
+            calls: components["schemas"]["CallRecord"][];
+            /** Support */
+            support: components["schemas"]["ExhibitContextSupport"][];
+            /**
+             * Unsupported Fields
+             * @default []
+             */
+            unsupported_fields: components["schemas"]["UnsupportedField"][];
+            /**
+             * Time Scope
+             * @default all_observations
+             * @constant
+             */
+            time_scope: "all_observations";
+        };
+        /** ContactsResult */
+        ContactsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ContactsPayload"];
         };
         /** ContextSpan */
         ContextSpan: {
@@ -4930,6 +5175,36 @@ export interface components {
             reason: string;
             /** Count */
             count: number;
+        };
+        /**
+         * ExhibitContextSupport
+         * @description What the exhibit's context reader can state (never inferred from absence).
+         */
+        ExhibitContextSupport: {
+            /** File Id */
+            file_id: string;
+            /** Importer */
+            importer: string;
+            /**
+             * Attachments
+             * @enum {string}
+             */
+            attachments: "available" | "unsupported_by_reader";
+            /**
+             * Calls
+             * @enum {string}
+             */
+            calls: "available" | "unsupported_by_reader";
+            /**
+             * Native User Ids
+             * @enum {string}
+             */
+            native_user_ids: "available" | "unsupported_by_reader";
+            /**
+             * Recipients
+             * @enum {string}
+             */
+            recipients: "available" | "unsupported_by_reader";
         };
         /**
          * ExportAuditRef
@@ -9005,6 +9280,154 @@ export interface components {
             /** End */
             end: number;
         };
+        /** ThreadItem */
+        ThreadItem: {
+            ref: components["schemas"]["MessageRef"];
+            account: components["schemas"]["AccountRef"];
+            /** Account Label */
+            account_label: string;
+            timestamp: components["schemas"]["Timestamp"];
+            /** Native Message Id */
+            native_message_id?: string | null;
+            /**
+             * Native Id Status
+             * @enum {string}
+             */
+            native_id_status: "unique" | "duplicate" | "absent";
+            reply?: components["schemas"]["ReplyLink"] | null;
+            /**
+             * Children
+             * @default []
+             */
+            children: components["schemas"]["MessageRef"][];
+            /** Depth */
+            depth: number;
+            /**
+             * Selected
+             * @default false
+             */
+            selected: boolean;
+            /** Recipients */
+            recipients?: components["schemas"]["ThreadRecipient"][] | null;
+            /**
+             * N Unreadable Recipients
+             * @default 0
+             */
+            n_unreadable_recipients: number;
+            /**
+             * Attachments
+             * @default []
+             */
+            attachments: components["schemas"]["AttachmentEntry"][];
+        };
+        /** ThreadPayload */
+        ThreadPayload: {
+            /**
+             * Payload Version
+             * @default context-v1
+             * @constant
+             */
+            payload_version: "context-v1";
+            focus: components["schemas"]["MessageRef"];
+            /** Namespace */
+            namespace: string;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "email_thread" | "reply_links" | "single_message";
+            /** Native Conversation Id */
+            native_conversation_id?: string | null;
+            /** Items */
+            items: components["schemas"]["ThreadItem"][];
+            /** N Items */
+            n_items: number;
+            /** N Missing Parents */
+            n_missing_parents: number;
+            /** N Ambiguous Parents */
+            n_ambiguous_parents: number;
+            /**
+             * Unlinked Attachments
+             * @default []
+             */
+            unlinked_attachments: components["schemas"]["AttachmentEntry"][];
+            support: components["schemas"]["ExhibitContextSupport"];
+            /**
+             * Unsupported Fields
+             * @default []
+             */
+            unsupported_fields: components["schemas"]["UnsupportedField"][];
+        };
+        /**
+         * ThreadRecipient
+         * @description One explicit recipient the email states (Phase 05 data, the same exhibit-scoped key).
+         */
+        ThreadRecipient: {
+            account: components["schemas"]["AccountRef"];
+            /** Address */
+            address: string;
+            /** Fields */
+            fields: ("To" | "Cc" | "Bcc")[];
+            /** Display Name */
+            display_name?: string | null;
+        };
+        /** ThreadRequest */
+        ThreadRequest: {
+            ref: components["schemas"]["MessageRef"];
+            /** Snapshot Id */
+            snapshot_id: string;
+        };
+        /**
+         * ThreadResult
+         * @description `AnalysisResult` with the thread payload typed (same JSON and `result_id`).
+         */
+        ThreadResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ThreadPayload"];
+        };
         /**
          * TimelineBucket
          * @description One local calendar bucket as a half-open UTC instant range.
@@ -9352,6 +9775,18 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["TurnLatencyPayload"];
+        };
+        /**
+         * UnsupportedField
+         * @description A source field present in this exhibit that no context reader interprets.
+         */
+        UnsupportedField: {
+            /** File Id */
+            file_id: string;
+            /** Name */
+            name: string;
+            /** N Records */
+            n_records: number;
         };
         /** ValidatedCell */
         ValidatedCell: {
@@ -11910,6 +12345,131 @@ export interface operations {
             };
             /** @description internal_error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_thread_v1_cases__case_id__context_thread_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThreadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseThreadResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_contacts_v1_cases__case_id__context_contacts_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description The snapshot being read (409 if it changed). */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseContactsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
