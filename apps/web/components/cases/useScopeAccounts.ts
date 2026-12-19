@@ -24,8 +24,16 @@ export function useScopeAccounts(caseId: string, epoch: number, nFiles: number) 
       let pages = 0;
       do {
         const p = await api.communicationAccounts(caseId, { snapshotId: snapshot, limit: 200, cursor });
+        // An older API or a stub may leave the basis out: then nothing is marked.
+        const basis = (p as { identity_basis?: Record<string, string> }).identity_basis ?? {};
         for (const a of p.accounts)
-          list.push({ ref: a.account.account.account_ref, label: a.account.label, fileId: a.account.file_id, n: a.n_records });
+          list.push({
+            ref: a.account.account.account_ref,
+            label: a.account.label,
+            fileId: a.account.file_id,
+            n: a.n_records,
+            nameOnly: basis[a.account.account.account_ref] === "display_name_only",
+          });
         cursor = p.next_cursor ?? undefined;
         pages += 1;
       } while (cursor && pages < ACCOUNT_PAGES);

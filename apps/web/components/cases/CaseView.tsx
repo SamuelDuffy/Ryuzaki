@@ -405,6 +405,8 @@ function MessagesExcluded({ onClear }: { onClear: () => void }) {
   );
 }
 
+const GONE = "This case is no longer available: it was deleted or its retention period ended.";
+
 export function CaseView({ caseId }: { caseId: string }) {
   const [k, setK] = useState<CaseResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -463,7 +465,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         .catch((e: unknown) =>
           setError(
             e instanceof ApiError && e.status === 404
-              ? "This case is no longer available: it was deleted or its retention period ended."
+              ? GONE
               : "This case could not be opened. Is the Ryuzaki service running?",
           ),
         ),
@@ -544,7 +546,25 @@ export function CaseView({ caseId }: { caseId: string }) {
       <div className={s.root}>
         <SiteNav />
         <main className={c.main}>
-          <p className={c.err}>{error}</p>
+          <p className={c.err} role="alert">
+            {error}
+          </p>
+          {/* Full-site review: the error used to be a dead end, with no way to retry or leave. */}
+          <p className={v.errActions}>
+            {error !== GONE && (
+              <button
+                type="button"
+                className={v.inlineLink}
+                onClick={() => {
+                  setError(null);
+                  void load();
+                }}
+              >
+                Try again
+              </button>
+            )}
+            <Link href="/case">Back to cases</Link>
+          </p>
         </main>
       </div>
     );
@@ -568,7 +588,9 @@ export function CaseView({ caseId }: { caseId: string }) {
     setEditing(false);
   };
   const steps = [
-    ["Files", k.files.length],
+    // Every exhibit (messages, images, records, video, files), as the Evidence tab and the scope
+    // sidebar count them; the message files alone until the manifest has loaded.
+    ["Exhibits", manifest?.exhibits.length ?? k.files.length],
     ["Linked accounts", k.links.length],
     ["Questions", questions.length],
     ["Comparisons", comps.length],
@@ -727,7 +749,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview" className={v.tabPanel}>
         <section className={v.panel} aria-labelledby="map-h">
           <div className={v.panelHead}>
-            <h2 id="map-h">Map</h2>
+            <h2 id="map-h">Comparison map</h2>
           </div>
           <CaseMap k={k} comps={comps} />
         </section>
@@ -808,7 +830,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         </div>
 
         <section className={v.panel} aria-labelledby="e-h">
-          <h2 id="e-h">Files</h2>
+          <h2 id="e-h">Message files</h2>
           <ul className={v.files}>
             {k.files.map((f) => (
               <li key={f.file_id}>
@@ -827,6 +849,16 @@ export function CaseView({ caseId }: { caseId: string }) {
               </li>
             )}
           </ul>
+          {manifest && manifest.exhibits.length > k.files.length && (
+            <p className={v.panelNote}>
+              {manifest.exhibits.length - k.files.length} more exhibits (images, records, video and
+              other files) are listed in the{" "}
+              <button type="button" className={v.inlineLink} onClick={() => go({ tab: "evidence" }, true)}>
+                Evidence tab
+              </button>
+              .
+            </p>
+          )}
         </section>
         <DependenciesPanel caseId={caseId} reloadKey={`${epoch}:${k.files.length}:${manifest?.snapshot.snapshot_id ?? ""}`} go={go} />
         </div>

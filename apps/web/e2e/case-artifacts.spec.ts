@@ -89,7 +89,9 @@ test("evidence types, paging and reload, undated group, field counts, keyboard",
   const exhibits = side.getByRole("group", { name: "Exhibits" });
   await expect(exhibits).toContainText(`${E7.image!.width} × ${E7.image!.height} px`);
   await expect(exhibits).toContainText(`${N_RECORDS} records`);
-  await expect(exhibits.getByRole("checkbox", { name: "E9 Unsupported file" })).toBeVisible();
+  // Named by its file, like a message exhibit; the reader follows in the row.
+  await expect(exhibits.getByRole("checkbox", { name: "E9 E9-unknown.bin", exact: true })).toBeVisible();
+  await expect(exhibits).toContainText("Unsupported file · not read");
 
   // 7. Message rows are the events route's, in order.
   await expect(page.locator("[data-ref]").first()).toBeVisible({ timeout: 30_000 });

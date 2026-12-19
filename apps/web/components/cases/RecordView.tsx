@@ -18,6 +18,8 @@ type Shown =
 
 export const RECORD_TIME: Record<string, string> = {
   native_only: "device time as written, not placed on the UTC clock",
+  explicit: "offset stated: placed on the UTC clock",
+  assumed: "no offset stated: read as UTC (assumed), counted only with assumed times",
   absent: "no time in the source",
   unreadable: "time unreadable",
 };

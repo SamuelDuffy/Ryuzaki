@@ -49,13 +49,18 @@ function useSource() {
     );
 }
 
-function ContactRow({ x, onSource }: { x: ContactRecord; onSource: () => void }) {
+function ContactRow({ x, nameOnly, onSource }: { x: ContactRecord; nameOnly: boolean; onSource: () => void }) {
   return (
     <tr data-testid="contact" data-file={x.file_id} data-ambiguous={x.ambiguity.length ? "true" : undefined}>
       <td>
         <span className={c.who}>{x.label}</span>
         {x.display_names.length > 0 && <span className={c.sub}>Display name: {x.display_names.join(", ")}</span>}
         {x.native_ids.length > 0 && <span className={c.sub}>Native user id: {x.native_ids.join(", ")}</span>}
+        {nameOnly && (
+          <span className={c.sub} data-state="display-name-only">
+            Display name only: same-name accounts cannot be told apart
+          </span>
+        )}
       </td>
       <td>
         <span className={v.ex}>{x.file_id}</span>
@@ -119,7 +124,8 @@ function CallRow({ x, tz, onSource }: { x: CallRecord; tz: string; onSource: () 
 }
 
 export function ContactsSection() {
-  const { caseData, loc, pin } = useWorkspace();
+  const { caseData, loc, pin, accounts } = useWorkspace();
+  const nameOnly = new Set((accounts?.list ?? []).filter((a) => a.nameOnly).map((a) => a.ref));
   const fileIds = loc.scope.fileIds;
   const key = caseData.files.length ? `contacts|${caseData.case_id}|${fileIds.join()}` : null;
   const [state, retry] = useLoad(
@@ -160,7 +166,7 @@ export function ContactsSection() {
             </thead>
             <tbody>
               {p.contacts.map((x) => (
-                <ContactRow key={x.contact_id} x={x} onSource={() => source(x.file_id, x.n_sent ? x.account.account_ref : undefined)} />
+                <ContactRow key={x.contact_id} x={x} nameOnly={nameOnly.has(x.account.account_ref)} onSource={() => source(x.file_id, x.n_sent ? x.account.account_ref : undefined)} />
               ))}
             </tbody>
           </table>

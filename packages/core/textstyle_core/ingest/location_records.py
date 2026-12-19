@@ -112,8 +112,11 @@ def _accuracy(written: str | None) -> tuple[AccuracyStatus, float | None]:
     return "stated", float(written)
 
 
-def _iso_time(written: str | None) -> tuple[LocationTimeStatus, datetime | None]:
-    """ISO 8601 as written: with `Z` or `±hh:mm` it has a UTC instant; without, none."""
+def iso_wall_time(written: str | None) -> tuple[LocationTimeStatus, datetime | None]:
+    """ISO 8601 as written, read once for every view (RP08, RP11). With `Z` or `±hh:mm`: the
+    UTC instant (`explicit_offset`). Without: the wall time exactly as written, zoneless
+    (`no_offset`; a caller that places it reads it as UTC and marks it assumed). Otherwise
+    `absent` or `unreadable` with no time."""
     if not written:
         return "absent", None
     m = _ISO.fullmatch(written)
@@ -128,7 +131,7 @@ def _iso_time(written: str | None) -> tuple[LocationTimeStatus, datetime | None]
         return "unreadable", None
     zone = m.group(8)
     if zone is None:
-        return "no_offset", None
+        return "no_offset", local
     if zone == "Z":
         return "explicit_offset", local.replace(tzinfo=UTC)
     sign = 1 if zone[0] == "+" else -1
@@ -168,7 +171,8 @@ def _row_reading(col: dict[str, int], row: list[str]) -> tuple[str | None, Locat
     acc_w = cell("accuracy_m")
     acc_status, acc = _accuracy(acc_w)
     time_w = cell("time")
-    t_status, utc = _iso_time(time_w)
+    t_status, t = iso_wall_time(time_w)
+    utc = t if t_status == "explicit_offset" else None  # a zoneless time has no UTC of its own
     return cell("point_id"), LocationReading(
         coordinate_status=status,
         lat=lat,

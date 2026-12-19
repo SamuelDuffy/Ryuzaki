@@ -36,7 +36,7 @@ const COORD: Record<LocationPoint["coordinate_status"], string> = {
 const TIME: Record<LocationPoint["time_status"], string> = {
   explicit_offset: "offset stated",
   utc_by_format: "GPS time, UTC by the EXIF standard",
-  no_offset: "no offset stated: no UTC time",
+  no_offset: "no offset stated: read as UTC (assumed), counted only with assumed times",
   absent: "no time in the source",
   unreadable: "time unreadable",
 };
@@ -371,13 +371,14 @@ function PointTable({
                   }
                 }}
               >
-                <td>
+                <td className={l.item}>
                   <span className={v.ex}>{p.ref.file_id}</span> <span className={mo.small}>{itemText(p)}</span>
                   {p.native_id && <div className={mo.small}>id {p.native_id}</div>}
                 </td>
                 <td>
-                  {p.utc ? fmtSeconds(p.utc, tz) : "no UTC time"}
-                  <div className={mo.small}>
+                  {/* One rule with the table and the Timeline: the point's placed time. */}
+                  {p.timestamp.utc ? `${fmtSeconds(p.timestamp.utc, tz)}${p.timestamp.status === "assumed" ? " (assumed)" : ""}` : "no UTC time"}
+                  <div className={`${mo.small} ${l.written}`}>
                     {p.time_written ? `${p.time_written} · ` : ""}
                     {TIME[p.time_status]}
                   </div>

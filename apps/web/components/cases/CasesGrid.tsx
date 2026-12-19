@@ -146,7 +146,7 @@ export function CasesGrid() {
                   </span>
                   <span className={c.counts}>
                     <span>
-                      <b>{k.n_files}</b> files
+                      <b>{k.n_files}</b> message files
                     </span>
                     <span>
                       <b>{k.n_links}</b> links

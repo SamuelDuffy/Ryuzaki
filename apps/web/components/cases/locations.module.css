@@ -25,10 +25,16 @@
 .scroll { max-height: min(50vh, 520px); overflow: auto; border: 1px solid var(--rule-soft); border-radius: 10px; }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
 .table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--rule); }
-.table td { padding: 5px 8px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; overflow-wrap: anywhere; }
+.table td { padding: 5px 8px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; overflow-wrap: break-word; }
 .row { cursor: pointer; }
 .row:hover td { background: var(--off); }
 .row[aria-selected="true"] td { background: var(--blue-tint); }
 .row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.coord { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.notes { color: var(--muted); min-width: 8rem; }
+.coord { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+.notes { color: var(--muted); min-width: 6rem; }
+/* `overflow-wrap: anywhere` on every cell let the table squeeze each column to one character at
+   1280 px ("reco / rd 0", the tag "E1 / 1") while the coordinates stayed on one wide line. Words
+   now break only when they cannot fit; the tag and item stay whole, the coordinates wrap at the
+   comma, and only the long time as written may break inside. */
+.item > span { white-space: nowrap; }
+.written { overflow-wrap: anywhere; }

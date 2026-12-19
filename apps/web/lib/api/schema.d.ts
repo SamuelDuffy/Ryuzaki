@@ -3868,7 +3868,7 @@ export interface components {
             /** Snapshot Id */
             snapshot_id?: string | null;
             /** Items */
-            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"] | components["schemas"]["ExportDependenciesIn"])[];
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"] | components["schemas"]["ExportDependenciesIn"] | components["schemas"]["ExportSelectionIn"])[];
         };
         /**
          * CaseExportResponse
@@ -6787,6 +6787,32 @@ export interface components {
             outcome: string;
         };
         /**
+         * ExportArtifact
+         * @description One artifact of a `selection` item: metadata only.
+         */
+        ExportArtifact: {
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /** Kind */
+            kind: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("snapshot_changed" | "result_changed" | "source_deleted" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable" | "revision_incompatible" | "ref_not_found" | "ref_other_case" | "hypotheses_deleted" | "hypotheses_changed") | null;
+            /** Event */
+            event?: {
+                [key: string]: unknown;
+            } | null;
+            /** Views */
+            views?: components["schemas"]["ExportAuditRef"][];
+        };
+        /**
          * ExportAuditRef
          * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
          */
@@ -6851,7 +6877,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "coverage" | "timeline" | "message" | "hypotheses" | "dependencies";
+            kind: "coverage" | "timeline" | "message" | "hypotheses" | "dependencies" | "selection";
             /** Selection */
             selection: {
                 [key: string]: unknown;
@@ -6884,6 +6910,8 @@ export interface components {
             hypothesis_sources?: components["schemas"]["HypothesisSourceStatus"][] | null;
             /** Saved */
             saved?: components["schemas"]["ExportAuditRef"][];
+            /** Artifacts */
+            artifacts?: components["schemas"]["ExportArtifact"][] | null;
         };
         /** ExportMessageIn */
         ExportMessageIn: {
@@ -6935,6 +6963,25 @@ export interface components {
             start?: string | null;
             /** End */
             end?: string | null;
+        };
+        /**
+         * ExportSelectionIn
+         * @description The rows ticked in the Evidence table (the review toolbar's selection): listed refs, or a
+         *     Shift-range resolved on the server exactly as RP05 resolves it. Each artifact is exported as
+         *     metadata only (its ref, kind and status; a message's event without labels and the trail
+         *     entries of any viewing of its text). Never text, never labels.
+         */
+        ExportSelectionIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "selection";
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Items */
+            items?: components["schemas"]["ArtifactRef"][] | null;
+            range?: components["schemas"]["ReviewRangeIn"] | null;
         };
         /**
          * ExportSource
@@ -8313,6 +8360,7 @@ export interface components {
             time_status: "explicit_offset" | "utc_by_format" | "no_offset" | "absent" | "unreadable";
             /** Utc */
             utc?: string | null;
+            timestamp: components["schemas"]["Timestamp"];
             /**
              * Conversions
              * @default []
@@ -8328,10 +8376,10 @@ export interface components {
         LocationsPayload: {
             /**
              * Payload Version
-             * @default locations-v1
+             * @default locations-v2
              * @constant
              */
-            payload_version: "locations-v1";
+            payload_version: "locations-v2";
             /** Points */
             points: components["schemas"]["LocationPoint"][];
             /** Exhibits */

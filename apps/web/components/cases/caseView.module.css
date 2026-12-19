@@ -15,6 +15,7 @@
 .panelHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; align-items: baseline; }
 .panelNote { color: var(--muted); font-size: 13px; }
 .none { margin: 0; color: var(--muted); font-size: 14px; }
+.inlineLink { border: 0; background: none; padding: 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .emptyMap { margin: 0; color: var(--muted); padding: 30px 0; text-align: center; }
 .cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; }
 .question + .question { border-top: 1px solid var(--rule-soft); padding-top: 12px; }
@@ -78,3 +79,5 @@
 .tab[aria-selected="true"] { background: var(--surface); border-color: var(--rule); color: var(--ink) !important; }
 .tabPanel { display: grid; gap: 20px; min-width: 0; }
 .headActions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.errActions { display: flex; gap: 16px; margin: 8px 0 0; font-size: 14px; }
+.errActions a { color: var(--blue); }

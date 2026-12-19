@@ -1,15 +1,25 @@
 "use client";
 
 // "Export selected": the examiner ticks which of the visible results go into the export (the
-// coverage of the current selection, the selected message's metadata). Nothing is ticked by
-// default. The API writes canonical JSON without message text and records the export in the
-// case history; the file is saved byte for byte as the API sent it.
+// coverage of the current selection; the rows ticked in the table, or else the item open in the
+// detail pane). Nothing is ticked by default. A choice that can't be made now is shown disabled
+// with its reason. The panel opens in the page flow under its buttons and pushes the list down.
+// The API writes canonical JSON without message text and records the export in the case
+// history; the file is saved byte for byte as the API sent it.
 import { useRef, useState, type ReactNode } from "react";
 import { api, errorText } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import e from "./evidence.module.css";
 
-export type ExportChoice = { key: string; label: string; item: CaseExportRequest["items"][number] };
+type ExportItemIn = CaseExportRequest["items"][number];
+
+export type ExportChoice = {
+  key: string;
+  label: string;
+  item: ExportItemIn | null;
+  /** Why the choice can't be made now (it is shown disabled with this). */
+  disabledReason?: string;
+};
 
 function save(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -21,6 +31,8 @@ function save(name: string, blob: Blob) {
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+const usable = (c: ExportChoice): c is ExportChoice & { item: ExportItemIn } => !!c.item && !c.disabledReason;
 
 export function ExportSelected({
   caseId,
@@ -42,7 +54,7 @@ export function ExportSelected({
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const chosen = choices.filter((c) => picked.has(c.key));
+  const chosen = choices.filter(usable).filter((c) => picked.has(c.key));
 
   const run = async () => {
     setBusy(true);
@@ -61,45 +73,53 @@ export function ExportSelected({
     }
   };
 
+  const close = () => {
+    setOpen(false);
+    toggle.current?.focus();
+  };
+
   return (
     <div
-      className={e.exportRow}
+      className={e.exportArea}
       onKeyDown={(k) => {
         if (k.key === "Escape" && open) {
           k.stopPropagation();
-          setOpen(false);
-          toggle.current?.focus();
+          close();
         }
       }}
     >
-      <button
-        ref={toggle}
-        type="button"
-        className={e.action}
-        aria-expanded={open}
-        aria-controls="ev-export"
-        onClick={() => setOpen(!open)}
-      >
-        Export selected
-      </button>
-      {children}
+      <div className={e.exportRow}>
+        <button ref={toggle} type="button" className={e.action} aria-expanded={open} aria-controls="ev-export" onClick={() => setOpen(!open)}>
+          Export selected
+        </button>
+        {children}
+      </div>
       {open && (
         <fieldset id="ev-export" className={e.exportBox} aria-describedby="ev-export-note">
           <legend className={e.exportLegend}>Export</legend>
-          {choices.map((c) => (
-            <label key={c.key} className={e.exportPick}>
-              <input
-                type="checkbox"
-                checked={picked.has(c.key)}
-                onChange={(x) => {
-                  const next = new Set(picked);
-                  if (x.target.checked) next.add(c.key);
-                  else next.delete(c.key);
-                  setPicked(next);
-                }}
-              />
-              {c.label}
-            </label>
+          {choices.map((c, i) => (
+            <div key={c.key}>
+              <label className={e.exportPick}>
+                <input
+                  type="checkbox"
+                  checked={picked.has(c.key) && usable(c)}
+                  disabled={!usable(c)}
+                  aria-describedby={c.disabledReason ? `ev-export-why-${i}` : undefined}
+                  onChange={(x) => {
+                    const next = new Set(picked);
+                    if (x.target.checked) next.add(c.key);
+                    else next.delete(c.key);
+                    setPicked(next);
+                  }}
+                />
+                {c.label}
+              </label>
+              {c.disabledReason && (
+                <p id={`ev-export-why-${i}`} className={e.exportReason}>
+                  {c.disabledReason}
+                </p>
+              )}
+            </div>
           ))}
           <p id="ev-export-note" className={e.utc}>
             No message text. Recorded in the case history.
@@ -113,14 +133,7 @@ export function ExportSelected({
             <button type="button" className={e.action} onClick={() => void run()} disabled={busy || !chosen.length}>
               {busy ? "Exporting…" : "Download"}
             </button>
-            <button
-              type="button"
-              className={e.clear}
-              onClick={() => {
-                setOpen(false);
-                toggle.current?.focus();
-              }}
-            >
+            <button type="button" className={e.clear} onClick={close}>
               Cancel
             </button>
           </div>

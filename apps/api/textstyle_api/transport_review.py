@@ -11,23 +11,25 @@ from datetime import datetime
 from typing import Literal
 
 from pydantic import Field, model_validator
-from textstyle_core.schemas import UndatedPolicy
-from textstyle_core.schemas.artifacts import ArtifactKind, ArtifactRef, FieldName, ReviewAnchor
+from textstyle_core.schemas.artifacts import ArtifactRef, ReviewAnchor
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN
 
+# The range types live beside the export contract (which takes a ticked range too) and are
+# re-exported here under their RP05 names.
+from .transport import REVIEW_RANGE_MAX as REVIEW_RANGE_MAX
+from .transport import ReviewRangeIn as ReviewRangeIn
+from .transport import ReviewRangeScope as ReviewRangeScope
+from .transport import ReviewStateFilter as ReviewStateFilter
 from .transport import _In, _Out
 from .transport_search import DiscoveryBreadcrumb
 
 REVIEW_ITEMS_MAX = 500
 """Most items one bulk request may name."""
-REVIEW_RANGE_MAX = 5000
-"""Most rows one server-resolved range may cover."""
 REVIEW_NOTE_MAX_CHARS = 4000
 REVIEW_HISTORY_MAX = 200
 
 ReviewState = Literal["reviewed", "needs_follow_up", "not_relevant"]
 """A recorded review state. No row means `unreviewed` (it is never stored)."""
-ReviewStateFilter = Literal["unreviewed", "reviewed", "needs_follow_up", "not_relevant"]
 ReviewAction = Literal[
     "reviewed",
     "needs_follow_up",
@@ -46,38 +48,6 @@ class ReviewItemIn(_In):
     """A row's ref, exactly as the artifact table lists it (no region: notes carry regions)."""
     expected_rev: int = Field(ge=0)
     """The item's revision the caller last saw (0 = no review record yet)."""
-
-
-class ReviewRangeScope(_In):
-    """The artifact table's query (the same filters as GET /artifacts), so the server orders the
-    rows exactly as the table does."""
-
-    file_ids: tuple[str, ...] = ()
-    account_refs: tuple[str, ...] = ()
-    start: datetime | None = None
-    end: datetime | None = None
-    undated: UndatedPolicy = "include"
-    kinds: tuple[ArtifactKind, ...] = ()
-    has: tuple[FieldName, ...] = ()
-    lacks: tuple[FieldName, ...] = ()
-    review_states: tuple[ReviewStateFilter, ...] = ()
-    bookmarked: bool = False
-    tag_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
-    search_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
-    """RP04: the table lists one search run's hits only."""
-
-
-class ReviewRangeIn(_In):
-    """A Shift-range, resolved on the server by position in the pinned snapshot and the
-    ArtifactScope order (rows not yet loaded by the caller are included)."""
-
-    anchor_id: str = Field(pattern=DIGEST_ID_PATTERN)
-    focus_id: str = Field(pattern=DIGEST_ID_PATTERN)
-    scope: ReviewRangeScope
-    snapshot_id: str = Field(pattern=DIGEST_ID_PATTERN)
-    expected_revs: dict[str, int] = Field(default_factory=dict, max_length=REVIEW_RANGE_MAX)
-    """Revisions the caller saw for the rows it had loaded (artifact_id -> rev). A listed row
-    whose revision moved on is a conflict; a row the caller never loaded is not checked."""
 
 
 class ReviewBulkRequest(_In):

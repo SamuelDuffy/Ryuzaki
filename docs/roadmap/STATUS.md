@@ -77,6 +77,12 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 - BT01 follow-ups: drift, saved declarations, device-log upload in UI.
 
 ## Known product gaps
+- Full-site review (#68):
+  - Location points follow one time rule in every view: explicit with an offset, assumed (read
+    as UTC) without one, undated when absent. This bumped `ARTIFACT_TIME_REVISION` to 3 and
+    `LOCATIONS_REVISION` to 2.
+  - "Export selected" exports the ticked rows (`selection` export item).
+  - Non-message exhibits still have no file name in the manifest.
 - There is no UI to declare export coverage; the API accepts declarations.
 - Reuse re-runs on every visit (about 11 s at 100k messages), and there is no "find matches for
   this message" entry point.

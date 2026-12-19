@@ -18651,6 +18651,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/ExportDependenciesIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportSelectionIn"
                 }
               ],
               "discriminator": {
@@ -18660,6 +18663,7 @@
                   "dependencies": "#/components/schemas/ExportDependenciesIn",
                   "hypotheses": "#/components/schemas/ExportHypothesesIn",
                   "message": "#/components/schemas/ExportMessageIn",
+                  "selection": "#/components/schemas/ExportSelectionIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
               }
@@ -26447,6 +26451,104 @@
         "title": "ExpectedOutcome",
         "description": "What a hypothesis predicts a test will show (examiner text)."
       },
+      "ExportArtifact": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "snapshot_changed",
+                  "result_changed",
+                  "source_deleted",
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable",
+                  "revision_incompatible",
+                  "ref_not_found",
+                  "ref_other_case",
+                  "hypotheses_deleted",
+                  "hypotheses_changed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Views"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "kind",
+          "status"
+        ],
+        "title": "ExportArtifact",
+        "description": "One artifact of a `selection` item: metadata only."
+      },
       "ExportAuditRef": {
         "properties": {
           "event": {
@@ -26587,7 +26689,8 @@
               "timeline",
               "message",
               "hypotheses",
-              "dependencies"
+              "dependencies",
+              "selection"
             ],
             "title": "Kind"
           },
@@ -26722,6 +26825,20 @@
             },
             "type": "array",
             "title": "Saved"
+          },
+          "artifacts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExportArtifact"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifacts"
           }
         },
         "additionalProperties": false,
@@ -26848,6 +26965,53 @@
         "type": "object",
         "title": "ExportScopeIn",
         "description": "The selection a scoped result was computed over (as in the evidence routes)."
+      },
+      "ExportSelectionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "selection",
+            "title": "Kind"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "snapshot_id"
+        ],
+        "title": "ExportSelectionIn",
+        "description": "The rows ticked in the Evidence table (the review toolbar's selection): listed refs, or a\nShift-range resolved on the server exactly as RP05 resolves it. Each artifact is exported as\nmetadata only (its ref, kind and status; a message's event without labels and the trail\nentries of any viewing of its text). Never text, never labels."
       },
       "ExportSource": {
         "properties": {
@@ -30684,6 +30848,9 @@
             ],
             "title": "Utc"
           },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
           "conversions": {
             "items": {
               "type": "string",
@@ -30712,7 +30879,8 @@
           "coordinate_status",
           "accuracy_status",
           "source_basis",
-          "time_status"
+          "time_status",
+          "timestamp"
         ],
         "title": "LocationPoint"
       },
@@ -30720,9 +30888,9 @@
         "properties": {
           "payload_version": {
             "type": "string",
-            "const": "locations-v1",
+            "const": "locations-v2",
             "title": "Payload Version",
-            "default": "locations-v1"
+            "default": "locations-v2"
           },
           "points": {
             "items": {

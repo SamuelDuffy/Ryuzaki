@@ -88,13 +88,39 @@ const READER_NAME: Record<string, string> = {
 };
 
 /** A non-message exhibit in words: what it is, then what was read from it. */
-export function exhibitText(x: ManifestExhibit): { name: string; sub: string } {
-  const name = READER_NAME[x.source.importer] ?? KIND_NAME[x.artifact_kind];
-  if (x.state !== "readable" && x.state !== "unsupported") return { name, sub: "can’t be read now" };
-  if (x.dimensions) return { name, sub: `${x.dimensions.width} × ${x.dimensions.height} px` };
-  if (x.artifact_kind === "record") return { name, sub: `${x.n_artifacts ?? 0} records` };
-  if (x.artifact_kind === "video") return { name, sub: `timing read · ${x.n_bytes.toLocaleString("en-GB")} bytes` };
-  return { name, sub: `not read · ${x.n_bytes.toLocaleString("en-GB")} bytes` };
+function exhibitFacts(x: ManifestExhibit): string {
+  if (x.state !== "readable" && x.state !== "unsupported") return "can’t be read now";
+  if (x.dimensions) return `${x.dimensions.width} × ${x.dimensions.height} px`;
+  if (x.artifact_kind === "record") return `${x.n_artifacts ?? 0} records`;
+  if (x.artifact_kind === "video") return `timing read · ${x.n_bytes.toLocaleString("en-GB")} bytes`;
+  return `not read · ${x.n_bytes.toLocaleString("en-GB")} bytes`;
+}
+
+/** Full-site review: a non-message exhibit is named by its file, like a message exhibit
+ *  ("E7-gate-camera.png", then "PNG image · 320 × 240 px"). Before, the row was named by its
+ *  reader alone, so eight videos all read "MP4 video". Without the file name (still loading),
+ *  the reader names it as before. */
+export function exhibitText(x: ManifestExhibit, filename?: string): { name: string; sub: string } {
+  const reader = READER_NAME[x.source.importer] ?? KIND_NAME[x.artifact_kind];
+  if (!filename) return { name: reader, sub: exhibitFacts(x) };
+  return { name: filename, sub: `${reader} · ${exhibitFacts(x)}` };
+}
+
+/** The file name of every exhibit (the artifact table's sources), read once per case state. */
+function useSourceNames(caseId: string, epoch: number, enabled: boolean): Map<string, string> {
+  const [names, setNames] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    artifactsApi
+      .page(caseId, { limit: 1 })
+      .then((p) => live && setNames(new Map(p.sources.map((x) => [x.file_id, x.filename]))))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [caseId, epoch, enabled]);
+  return names;
 }
 
 /** The artifact table's kind counts over the scope (counted without the kind filter). */
@@ -118,6 +144,9 @@ function useKindCounts(caseId: string, enabled: boolean): Map<string, number> | 
   }, [caseId, key]);
   return counts;
 }
+
+/** The marker's reason (owner decision, full-site review), on hover and for screen readers. */
+export const NAME_ONLY = "known by display name only: two people with this name in the export would be one account";
 
 /** Accounts beyond this many get a filter box. */
 const FILTER_FROM = 8;
@@ -152,7 +181,7 @@ export function ScopeSidebar({
   open: boolean;
   onToggle: () => void;
 }) {
-  const { caseData, loc, go, accounts, manifest } = useWorkspace();
+  const { caseData, loc, go, accounts, manifest, epoch } = useWorkspace();
   const sel = loc.scope;
   const [q, setQ] = useState("");
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
@@ -172,6 +201,7 @@ export function ScopeSidebar({
   const kindsPresent = [...new Set<ArtifactKindParam>(["message", ...others.map((x) => x.artifact_kind)])];
   const showTypes = others.length > 0 || sel.kinds.length > 0;
   const kindCounts = useKindCounts(caseData.case_id, showTypes && open);
+  const sourceNames = useSourceNames(caseData.case_id, epoch, others.length > 0);
 
   const shownFiles = sel.fileIds.length ? caseData.files.filter((f) => sel.fileIds.includes(f.file_id)) : caseData.files;
   const list = (accounts?.list ?? []).filter((a) => shownFiles.some((f) => f.file_id === a.fileId));
@@ -212,10 +242,10 @@ export function ScopeSidebar({
 
   const exhibitRow = ({ id, f, x }: ExhibitRow) => {
     if (x) {
-      const t = exhibitText(x);
+      const t = exhibitText(x, sourceNames.get(id));
       return (
         <li key={id}>
-          <label className={m.rowLabel}>
+          <label className={m.rowLabel} title={t.name}>
             <input type="checkbox" checked={files.ticked(id)} onChange={() => files.flip(id)} aria-label={`${id} ${t.name}`} />
             <span className={`${v.ex} ${m.noShrink}`}>{id}</span>
             <span className={m.rowMain}>
@@ -374,6 +404,11 @@ export function ScopeSidebar({
                       aria-label={`${a.label} in ${a.fileId}`}
                     />
                     <span className={m.rowName}>{a.label}</span>
+                    {a.nameOnly && (
+                      <span className={m.nameOnly} title={NAME_ONLY}>
+                        name only<span className={m.srOnly}>: {NAME_ONLY}</span>
+                      </span>
+                    )}
                     <span className={m.rowNum}>{a.n}</span>
                   </label>
                 </li>

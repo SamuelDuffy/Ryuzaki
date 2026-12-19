@@ -316,7 +316,7 @@ test("walkthrough: scope across modules, drilldowns to the audited view, export,
   await page.getByRole("button", { name: "Export selected" }).click();
   const box = page.getByRole("group", { name: "Export" });
   await box.getByLabel("Coverage of this selection").check();
-  await box.getByLabel("Selected message, E1 row 119").check();
+  await box.getByLabel("The open message, E1 row 119").check();
   await g(page, 17, "evidence-export", "Evidence", "export selected", "Export selected writes only the ticked results, and the message is exported as a reference without text.");
   const [file] = await Promise.all([page.waitForEvent("download"), box.getByRole("button", { name: "Download" }).click()]);
   const doc = readFileSync((await file.path())!, "utf8");
