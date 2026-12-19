@@ -228,22 +228,27 @@ function useBatches(caseId: string, onAdded: () => Promise<void>, sending: numbe
   return { batches, upsert, load, error, setError };
 }
 
-/** A records file this tab still holds opens its field mapping (one at a time). */
+/** A records file this tab still holds opens its field mapping (one at a time). An item whose
+ *  mapping was sent is never offered again: until the retry lands, the batch as read still says
+ *  `needs_mapping`, and reopening the panel then left it open over an exhibit already added. */
 function useAutoMapping(batches: IntakeBatch[], files: Map<string, File>, declined: Set<string>, onError: (m: string) => void) {
   const [mapping, setMapping] = useState<Mapping | null>(null);
   const listing = useRef<string | null>(null);
+  const sent = useRef(new Set<string>());
   useEffect(() => {
     if (mapping) return;
     for (const b of batches)
       for (const i of b.items) {
         const k = key(b.batch_id, i.item_id);
         const f = files.get(k);
-        if (i.state !== "needs_mapping" || !f || declined.has(k)) continue;
+        if (i.state !== "needs_mapping" || !f || declined.has(k) || sent.current.has(k)) continue;
         if (listing.current === k) return;
         listing.current = k;
         api
           .fileStructure(f)
-          .then((structure) => setMapping({ batchId: b.batch_id, itemId: i.item_id, file: f, structure }))
+          .then((structure) => {
+            if (!sent.current.has(k)) setMapping({ batchId: b.batch_id, itemId: i.item_id, file: f, structure });
+          })
           .catch((err: unknown) => onError(errorText(err, "The file's fields could not be listed.")))
           .finally(() => {
             listing.current = null;
@@ -251,7 +256,12 @@ function useAutoMapping(batches: IntakeBatch[], files: Map<string, File>, declin
         return;
       }
   }, [batches, declined, files, mapping, onError]);
-  return { mapping, setMapping };
+  /** The mapping for this item was sent: close the panel and never reopen it for that item. */
+  const done = (batchId: string, itemId: string) => {
+    sent.current.add(key(batchId, itemId));
+    setMapping(null);
+  };
+  return { mapping, setMapping, done };
 }
 
 /** The queue's state and actions; `view` is the queue itself (nothing when it is empty). */
@@ -262,7 +272,7 @@ export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
   const [declined, setDeclined] = useState<Set<string>>(() => new Set());
   const { batches, upsert, load, error, setError } = useBatches(caseId, onAdded, sending);
-  const { mapping, setMapping } = useAutoMapping(batches, files.current, declined, setError);
+  const { mapping, setMapping, done } = useAutoMapping(batches, files.current, declined, setError);
 
   const send = useCallback(
     async (batchId: string, itemId: string) => {
@@ -329,7 +339,7 @@ export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
 
   const approve = (m: FieldMapping, source: MappingSource) => {
     if (!mapping) return;
-    setMapping(null);
+    done(mapping.batchId, mapping.itemId);
     on.retry(mapping.batchId, mapping.itemId, { mapping: m, mapping_source: source });
   };
   const decline = () => {

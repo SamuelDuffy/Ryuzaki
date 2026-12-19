@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { API_PORT, startOwnApi } from "./liveApi";
-import { FIX, shot } from "./caseWorkspace";
+import { API_PORT, LIVE_API, startOwnApi } from "./liveApi";
+import { DISPATCH, FIX, shot } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 240_000 });
@@ -131,4 +131,28 @@ test("intake: one row per file, kill and resume, bad item stays failed, cancel t
   } finally {
     api.kill();
   }
+});
+
+// Regression (CI, PR #39): "Use this mapping" closed the panel, but until the retry landed the
+// batch still read `needs_mapping`, so the panel reopened over the added exhibit. A slow retry
+// widens that window; the panel must stay closed.
+test("intake: the field mapping stays closed after it is used, even when the retry is slow", async ({ page }) => {
+  const M = DISPATCH.cases.harbour_dispatch.exhibits.E2.mapping;
+  const made = await page.request.post(`${LIVE_API}/v1/cases`, { data: { name: "Harbour mapping (synthetic)" } });
+  const caseId: string = (await made.json()).case_id;
+  await page.route("**/intake/batches/*/items/*/retry", async (route) => {
+    await new Promise((r) => setTimeout(r, 3000));
+    await route.continue();
+  });
+  await page.goto(`/case/${caseId}#evidence`);
+  await page.getByLabel("Add an exhibit").setInputFiles(join(FIX, "harbour_dispatch", "E2-dispatch-log.csv"));
+  const mapping = page.getByTestId("field-mapping");
+  await expect(mapping).toBeVisible({ timeout: 30_000 });
+  await mapping.getByLabel("Author (who wrote each message)", { exact: true }).selectOption(M.speaker!);
+  await mapping.getByLabel("Message text").selectOption(M.text!);
+  await mapping.getByRole("button", { name: "Preview" }).click();
+  await mapping.getByRole("button", { name: "Use this mapping" }).click();
+  await expect(mapping).toHaveCount(0);
+  await expect(page.getByTestId("scope-bar").getByRole("checkbox", { name: /^E1 / })).toBeVisible({ timeout: 30_000 });
+  await expect(mapping).toHaveCount(0);
 });
