@@ -94,6 +94,7 @@ def test_one_vs_all_ranks_candidates_and_skips_thin_accounts(cc: TestClient) -> 
     assert tiny == {
         "side": "candidate",
         "account": "Tiny Synth",
+        "identity_basis": "display_name_only",
         "n_messages": 2,
         "usable": False,
         "reason": "insufficient_input",
@@ -317,7 +318,7 @@ def test_prepared_sides_match_single_comparison_preparation(
     parsed: dict[str, ParseResult] = {}
     read = cross._read_case_file
 
-    def keep(svc: Any, store: Any, case: Any, file_id: str) -> tuple[ParseResult, Any]:
+    def keep(svc: Any, store: Any, case: Any, file_id: str) -> tuple[ParseResult, Any, Any]:
         got = read(svc, store, case, file_id)
         parsed[file_id] = got[0]
         return got

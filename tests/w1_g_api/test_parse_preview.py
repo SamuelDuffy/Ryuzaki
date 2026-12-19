@@ -30,6 +30,7 @@ def test_preview_txt_fixture(client: TestClient) -> None:
         "first_message_utc",
         "last_message_utc",
         "register_check",
+        "identity_basis",
     }
     assert body["sha256"] == hashlib.sha256(data).hexdigest()
     assert body["n_bytes"] == len(data)

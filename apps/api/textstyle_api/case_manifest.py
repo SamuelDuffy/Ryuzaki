@@ -48,6 +48,7 @@ from textstyle_core.schemas.artifacts import (
 )
 from textstyle_core.schemas.evidence import EvidenceEvent, exhibit_number
 
+from . import artifact_cache
 from .audit import sha256_hex
 from .cases import (
     CaseIdPath,
@@ -60,7 +61,7 @@ from .cases import (
     exhibit_ids,
 )
 from .errors import ApiError, error_responses
-from .evidence_events import _load, artifact_source, case_snapshot, snapshot_source
+from .evidence_events import _Loaded, artifact_source, case_snapshot, snapshot_source
 from .routes import Services, Svc
 from .transport import CASE_FILE_ID_PATTERN
 from .transport_artifacts import ArtifactResolveRequest, ArtifactResolveResponse
@@ -109,10 +110,7 @@ def _message_fields(
     )
 
 
-def read_message_exhibit(
-    svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]
-) -> ExhibitRead:
-    loaded = _load(svc, store, case_id, f)
+def _message_read(loaded: _Loaded, n_bytes: int) -> ExhibitRead:
     readable = loaded.problem is None
     caps = ReaderCapabilities(
         reader=loaded.source.importer,
@@ -124,7 +122,7 @@ def read_message_exhibit(
         source=loaded.source,
         artifact_kind="message",
         media_type=None,
-        n_bytes=int(f["preview"]["n_bytes"]),
+        n_bytes=n_bytes,
         state="readable" if readable else (loaded.problem or "source_unreadable"),
         capabilities=caps,
         n_artifacts=len(loaded.events) if readable else None,
@@ -133,7 +131,62 @@ def read_message_exhibit(
     return ExhibitRead(exhibit, frozenset(e.ref.row_index for e in loaded.events))
 
 
+def read_message_exhibit(
+    svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]
+) -> ExhibitRead:
+    """A message exhibit's manifest entry from its projected events (the projection cache,
+    hash-checked against the kept bytes on every call; perf-artifacts-search)."""
+    from .timeline import _cached_load  # here: keeps the routers' registration order
+
+    loaded = _cached_load(svc, store, case_id, f)
+    n_bytes = int(f["preview"]["n_bytes"])
+    if loaded.problem is not None:
+        return _message_read(loaded, n_bytes)
+    src = loaded.source
+    key = ("message-read", case_id, src.file_id, src.file_sha256, src.parse_revision, n_bytes)
+    return artifact_cache.derived(
+        store, key, loaded.events, lambda: _message_read(loaded, n_bytes), len(loaded.events)
+    )
+
+
+def artifact_key(case_id: str, entry: dict[str, Any]) -> tuple[Any, ...]:
+    """The exact revision of a non-message exhibit as read: case, exhibit, bytes, reader
+    revision (reader and declaration) and the entry fields the manifest entry shows."""
+    src = artifact_source(entry)
+    return (
+        case_id,
+        src.file_id,
+        src.file_sha256,
+        src.parse_revision,
+        entry["reader"],
+        entry.get("media_type"),
+        int(entry["n_bytes"]),
+    )
+
+
 def read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any]) -> ExhibitRead:
+    """A non-message exhibit as read now. A readable (or unsupported) read is kept per exact
+    revision and served again only after the kept bytes are re-read and their hash checked;
+    any other outcome is read again in full (perf-artifacts-search)."""
+    key = ("artifact-read", *artifact_key(case_id, entry))
+    cache = artifact_cache.exhibit_cache(store)
+    hit = cache.get(key)
+    if isinstance(hit, ExhibitRead):
+        if (
+            artifact_cache.kept_bytes_problem(
+                store, case_id, hit.exhibit.source.file_id, hit.exhibit.source.file_sha256
+            )
+            is None
+        ):
+            return hit
+        cache.discard(key)
+    read = _read_artifact_exhibit(store, case_id, entry)
+    if read.exhibit.state in ("readable", "unsupported"):
+        cache.put(key, read, len(read.records))
+    return read
+
+
+def _read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any]) -> ExhibitRead:
     src = artifact_source(entry)
     reader = artifact_readers.READERS[entry["reader"]]
 

@@ -4,7 +4,7 @@
 // coverage of the current selection, the selected message's metadata). Nothing is ticked by
 // default. The API writes canonical JSON without message text and records the export in the
 // case history; the file is saved byte for byte as the API sent it.
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { api, errorText } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import e from "./evidence.module.css";
@@ -27,11 +27,15 @@ export function ExportSelected({
   snapshotId,
   choices,
   onDone,
+  children,
 }: {
   caseId: string;
-  snapshotId: string;
+  /** The snapshot the results were computed on (omitted for hypothesis matrices: ER04). */
+  snapshotId?: string;
   choices: ExportChoice[];
   onDone: (note: string) => void;
+  /** RP09: other export actions beside the button ("Build exhibit"). */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -44,7 +48,7 @@ export function ExportSelected({
     setBusy(true);
     setError("");
     try {
-      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId, items: chosen.map((c) => c.item) });
+      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId ?? null, items: chosen.map((c) => c.item) });
       const sha = (JSON.parse(await blob.text()) as { document_sha256: string }).document_sha256;
       save(`ryuzaki-export-${caseId.slice(0, 8)}-${sha.slice(0, 12)}.json`, blob);
       setOpen(false);
@@ -78,6 +82,7 @@ export function ExportSelected({
       >
         Export selected
       </button>
+      {children}
       {open && (
         <fieldset id="ev-export" className={e.exportBox} aria-describedby="ev-export-note">
           <legend className={e.exportLegend}>Export</legend>

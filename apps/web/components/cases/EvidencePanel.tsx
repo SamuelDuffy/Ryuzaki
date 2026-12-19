@@ -9,7 +9,7 @@
 // next selection. The selection is the workspace's shared scope (exhibits, accounts, days in the
 // display zone, evidence types) plus one message ref (`m`) or one artifact (`x`), kept in the URL
 // hash by the Case View: never a label, value or any text.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
 import { artifactParam, artifactsApi, type ArtifactFacets, type ArtifactRow, type ArtifactsPage, type FieldName } from "@/lib/api/artifacts";
 import type { EvidenceEventsPage } from "@/lib/api/types";
@@ -21,12 +21,22 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
 import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
+import { RedactPanel } from "./RedactPanel";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
+import { ExhibitBuilder, type ExhibitResult } from "./ExhibitBuilder";
+import { LocationView } from "./LocationView";
+import { MediaGallery } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
+import type { ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
+import { ReviewDetail } from "./ReviewDetail";
+import { useReview } from "./ReviewToolbar";
+import rv from "./review.module.css";
+import xb from "./exhibit.module.css";
+import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { boundingRegion, SearchHitDetail, searchColumns, SearchUnavailable, withRegion } from "./searchColumns";
 import type { RowHits } from "@/lib/api/search";
 import sr from "./search.module.css";
@@ -73,9 +83,13 @@ type Loaded = {
   undated: Part;
   facets: ArtifactFacets;
   coverage: ArtifactsPage["message_coverage"];
+  /** RP05: review records of the loaded rows. */
+  review: ReviewItemState[];
   /** With a search open (`s`): what matched in each listed row (RP04). */
   hits: Map<string, RowHits> | null;
 };
+/** RP05: the table's review filters (URL keys rv, bm, tg). */
+type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string };
 type State =
   | { kind: "loading" }
   | { kind: "ready"; data: Loaded }
@@ -228,7 +242,7 @@ function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[]
 }
 
 /** Loads the dated and undated pages of a selection, pinned to the snapshot first read. */
-function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: EvidenceSelection) => void, epoch: number) {
+function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: EvidenceSelection) => void, { epoch, rq }: { epoch: number; rq: ReviewQuery }) {
   const searchId = useWorkspace().loc.params.s ?? null;
   const [state, setState] = useState<State>({ kind: "loading" });
   const [note, setNote] = useState("");
@@ -237,6 +251,9 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
   const snapshot = useRef<string | null>(null);
   const selRef = useRef(sel);
   selRef.current = sel;
+  const rqRef = useRef(rq);
+  rqRef.current = rq;
+  const reviewKey = JSON.stringify(rq);
   const searchRef = useRef(searchId);
   searchRef.current = searchId;
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
@@ -248,6 +265,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
       fileIds: selRef.current.fileIds,
       accountRefs: selRef.current.accountRefs,
       kinds: selRef.current.kinds,
+      ...rqRef.current,
       ...scopeBounds(selRef.current),
       undated: part === "dated" ? ("exclude" as const) : ("only" as const),
       limit: PAGE,
@@ -276,6 +294,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
             undated: { rows: undated.rows, n: undated.n_in_scope, next: undated.next_cursor ?? null },
             facets: mergeFacets(dated.facets, undated.facets),
             coverage: dated.message_coverage,
+            review: [...(dated.review?.items ?? []), ...(undated.review?.items ?? [])],
             hits: searchId ? new Map([...(dated.search?.rows ?? []), ...(undated.search?.rows ?? [])].map((h) => [h.artifact_id, h])) : null,
           },
         });
@@ -298,7 +317,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     };
     // The selection's values, not its identity, decide a new read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates, searchId]);
+  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates, searchId, reviewKey]);
 
   // A case change elsewhere in the workspace (a new exhibit, "Read the current exhibits").
   const firstEpoch = useRef(epoch);
@@ -321,7 +340,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
       const p = await artifactsApi.page(caseId, query(part, data[part].next ?? undefined));
       const cur = stateRef.current.kind === "ready" ? stateRef.current.data : data;
       const hits = cur.hits ? new Map([...cur.hits, ...(p.search?.rows ?? []).map((h) => [h.artifact_id, h] as const)]) : null;
-      setState({ kind: "ready", data: { ...cur, hits, [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
+      setState({ kind: "ready", data: { ...cur, hits, review: [...cur.review, ...(p.review?.items ?? [])], [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
     } catch (err) {
       setState(failure(err));
     }
@@ -423,8 +442,16 @@ export function EvidencePanel() {
     },
     [go, loc.scope],
   );
+  const rq = useMemo<ReviewQuery>(
+    () => ({
+      reviewStates: (loc.params.rv ?? "").split(",").filter(Boolean) as ReviewStateFilter[],
+      bookmarked: loc.params.bm === "1",
+      tagId: loc.params.tg,
+    }),
+    [loc.params.rv, loc.params.bm, loc.params.tg],
+  );
   const searchId = loc.params.s ?? null;
-  const pages = useEvidencePages(caseId, sel, onSelect, epoch);
+  const pages = useEvidencePages(caseId, sel, onSelect, { epoch, rq });
   const [ocrPick, setOcrPick] = useState({ key: "", i: 0 });
   const { state, setNote } = pages;
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -433,6 +460,16 @@ export function EvidencePanel() {
   const data = state.kind === "ready" ? state.data : null;
   const others = (manifest?.exhibits ?? []).filter((x) => x.artifact_kind !== "message");
   const mixed = others.length > 0 || !!data?.sources.some((x) => x.kind !== "message");
+  // The list's views (the `vw` key; absent = Table). A view is offered when the case has evidence
+  // for it: Gallery when it has an image exhibit (RP07), Map when a reader provides location (RP08).
+  const hasLocations = others.some((x) => x.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
+  const hasImageExhibits = others.some((x) => x.artifact_kind === "image");
+  const views = [
+    { key: "table", label: "Table", on: true },
+    { key: "gallery", label: "Gallery", on: hasImageExhibits },
+    { key: "map", label: "Map", on: hasLocations },
+  ].filter((x) => x.on);
+  const view = views.find((x) => x.key === loc.params.vw)?.key ?? "table";
 
   // A restored message ref whose exhibit revision is gone is dropped, with a note.
   useEffect(() => {
@@ -490,6 +527,7 @@ export function EvidencePanel() {
   };
 
   const onRowKey = (k: KeyboardEvent<HTMLTableRowElement>, i: number) => {
+    if (review.onRowKey(k, i)) return;
     const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[k.key];
     const here = all[i];
     if (to !== undefined) {
@@ -513,6 +551,60 @@ export function EvidencePanel() {
   };
 
   const selected = all.find(isCurrent) ?? null;
+
+  // RP05: selection, review columns, toolbar and shortcuts. Positions are in the table's whole
+  // order (dated rows, then undated ones), so a Shift-range over unloaded pages is exact.
+  const posOf = useMemo(() => {
+    const at = new Map<string, number>();
+    if (data) {
+      data.dated.rows.forEach((r, i) => at.set(r.artifact_id, i));
+      data.undated.rows.forEach((r, j) => at.set(r.artifact_id, data.dated.n + j));
+    }
+    return (r: ArtifactRow) => at.get(r.artifact_id) ?? null;
+  }, [data]);
+  const bounds = scopeBounds(sel);
+  const rangeScope: ReviewRangeScope = {
+    file_ids: sel.fileIds,
+    account_refs: sel.accountRefs,
+    start: bounds.start,
+    end: bounds.end,
+    undated: "include",
+    kinds: sel.kinds,
+    has: [],
+    lacks: [],
+    review_states: rq.reviewStates,
+    bookmarked: rq.bookmarked,
+    tag_id: rq.tagId,
+    search_id: searchId,
+  };
+  const review = useReview({
+    caseId,
+    rows: all,
+    posOf,
+    rangeScope,
+    snapshotId: data?.snapshot.snapshot_id ?? null,
+    pageItems: data?.review ?? [],
+    current: selected,
+    choose: (r, focus) => choose(r, focus),
+    op: loc.params.op ?? null,
+    setOp: (op) => go({ merge: { op } }),
+    searchId,
+    scopeKey: JSON.stringify([sel.fileIds, sel.accountRefs, sel.kinds, sel.from, sel.to, rq, searchId]),
+    actions: (
+      <button type="button" className={rv.btn} onClick={() => buildExhibit()}>
+        Build exhibit
+      </button>
+    ),
+  });
+  // RP09: the exhibit builder, from the toolbar (the selection) or the Export area (the
+  // selection, else the current item).
+  const [exhibit, setExhibit] = useState<ExhibitSelection | null>(null);
+  const buildExhibit = () => {
+    const snap = data?.snapshot.snapshot_id;
+    const picked = review.picked() ?? (selected ? { items: [selected.ref] } : null);
+    if (!snap || !picked) return setNote("Select rows, or choose an item, to build an exhibit.");
+    setExhibit({ snapshot_id: snap, ...picked });
+  };
   const searchRun = useCaseSearch();
   const ocrHits = searchRun.kind === "ready" && selected ? searchRun.run.hits.filter((h) => h.artifact_id === selected.artifact_id && h.regions?.length) : [];
   const ocrHit = ocrHits[ocrPick.key === selected?.artifact_id ? ocrPick.i : 0] ?? null;
@@ -565,8 +657,13 @@ export function EvidencePanel() {
     const file = selected?.ref.file_id ?? sel.message?.fileId ?? wanted.split(".")[0] ?? "";
     const merge = { m: refParam(sel.message), x: sel.message ? undefined : (wantedX ?? undefined) };
     if (p === "source") {
-      const keep = (accounts?.list ?? []).filter((x) => x.fileId === file).map((x) => x.ref);
-      return go({ scope: { fileIds: [file], accountRefs: sel.accountRefs.filter((r) => keep.includes(r)) }, merge });
+      // Until the account list has loaded nothing can be judged foreign: keep the filter as is
+      // rather than silently dropping it (a race with the workspace's account request).
+      const keep = accounts ? accounts.list.filter((x) => x.fileId === file).map((x) => x.ref) : null;
+      return go({
+        scope: { fileIds: [file], accountRefs: keep ? sel.accountRefs.filter((r) => keep.includes(r)) : sel.accountRefs },
+        merge,
+      });
     }
     const ref = selected?.event?.ref;
     const tab: CaseTab = p;
@@ -597,16 +694,21 @@ export function EvidencePanel() {
   }, [data, sel.tz, mixed]);
 
   const noun = mixed ? "Evidence" : "Messages";
+  // RP07 gallery and RP08 map share one view toggle (the `vw` key; absent = Table).
+  const gallery = view === "gallery";
   const hasExhibits = caseData.files.length + others.length > 0;
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
       labelledBy={labelledBy}
-      columns={data?.hits ? [...columns(sel.tz, mixed, undated), ...searchColumns(data.hits)] : columns(sel.tz, mixed, undated)}
+      columns={review.columns(data?.hits ? [...columns(sel.tz, mixed, undated), ...searchColumns(data.hits)] : columns(sel.tz, mixed, undated))}
       groups={gs}
       isCurrent={isCurrent}
       tabIndexAt={tabRow}
       rowRef={setRowRef}
-      onPick={(r) => choose(r)}
+      onPick={(r, ev: MouseEvent) => {
+        review.onPick(r, ev);
+        choose(r);
+      }}
       onKey={onRowKey}
     />
   );
@@ -655,7 +757,28 @@ export function EvidencePanel() {
             snapshotId={data.snapshot.snapshot_id}
             choices={exportChoices(data.coverage, selected)}
             onDone={setNote}
-          />
+          >
+            <button type="button" className={`${e.action} ${xb.besideExport}`} aria-expanded={!!exhibit} aria-controls="exhibit-builder" onClick={() => buildExhibit()}>
+              Build exhibit
+            </button>
+          </ExportSelected>
+
+          {exhibit && (
+            <div id="exhibit-builder">
+              <ExhibitBuilder
+                caseId={caseId}
+                selection={exhibit}
+                results={exportChoices(data.coverage, null).flatMap((c): ExhibitResult[] =>
+                  c.item.kind === "coverage" || c.item.kind === "timeline" ? [{ label: c.label, item: c.item }] : [],
+                )}
+                onClose={() => setExhibit(null)}
+                onDone={(n) => {
+                  setExhibit(null);
+                  setNote(n);
+                }}
+              />
+            </div>
+          )}
 
           {unavailable.length > 0 && (
             <p className={e.partial} data-state="partial" role="alert">
@@ -664,15 +787,56 @@ export function EvidencePanel() {
             </p>
           )}
 
-          {all.length || wanted ? (
+          {views.length > 1 && (
+            <div className={`${mo.segGroup} ${a.viewToggle}`} role="group" aria-label="Evidence view" data-testid="evidence-view">
+              {views.map((x) => (
+                <button
+                  key={x.key}
+                  type="button"
+                  className={mo.seg}
+                  aria-pressed={view === x.key}
+                  onClick={() => go({ merge: { vw: x.key === "table" ? undefined : x.key } })}
+                >
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {all.length || wanted || view !== "table" ? (
             <div className={mo.evBody}>
-              <div className={mo.evList}>
+              {view === "map" ? (
+                <LocationView
+                  caseId={caseId}
+                  scope={loc.scope}
+                  snapshotId={data.snapshot.snapshot_id}
+                  epoch={epoch}
+                  selectedKey={wantedX}
+                  onPick={(ref) => onSelect({ ...sel, message: null }, artifactParam(ref))}
+                />
+              ) : (
+                <div className={mo.evList}>
+                {review.toolbar}
                 <div className={mo.evHead}>
-                  <h3 id="ev-dated">{noun} in time order</h3>
-                  <span className={mo.muted}>
-                    {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
-                  </span>
+                  <h3 id="ev-dated">{gallery ? "Images" : `${noun} in time order`}</h3>
+                  {!gallery && (
+                    <span className={mo.muted}>
+                      {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
+                    </span>
+                  )}
                 </div>
+                {gallery ? (
+                  <MediaGallery
+                    caseId={caseId}
+                    scope={loc.scope}
+                    snapshotId={data.snapshot.snapshot_id}
+                    isCurrent={isCurrent}
+                    onPick={(r) => choose(r)}
+                    onEnter={enter}
+                    onRefresh={() => void refresh()}
+                  />
+                ) : (
+                  <>
                 {data.dated.rows.length > 0 ? (
                   <div className={mo.evScroll} data-scroll>
                     {table("ev-dated", groups, false)}
@@ -716,7 +880,10 @@ export function EvidencePanel() {
                     )}
                   </>
                 )}
-              </div>
+                  </>
+                )}
+                </div>
+              )}
               <div className={searchId ? sr.side : undefined} style={searchId ? undefined : { display: "contents" }}>
               {searchId && selected && (
                 <SearchHitDetail
@@ -746,6 +913,20 @@ export function EvidencePanel() {
                     : undefined
                 }
                 messagesOnly={!mixed}
+                review={
+                  selected && (
+                    <>
+                      <ReviewDetail
+                        key={selected.artifact_id}
+                        caseId={caseId}
+                        row={selected}
+                        searchId={searchId}
+                        viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
+                      />
+                      <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
+                    </>
+                  )
+                }
               />
               </div>
             </div>

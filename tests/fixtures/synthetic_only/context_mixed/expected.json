@@ -1,0 +1,60 @@
+{
+  "synthetic_only": true,
+  "note": "Hand-written expectations for RP06 context views. E1 is an mbox (email importer), E2 a Telegram Desktop export (telegram importer). Rows are importer row indices.",
+  "exhibits": {
+    "E1": {"filename": "E1-dispatch-mail.mbox", "importer": "email", "n_rows": 7, "n_source_records": 8},
+    "E2": {"filename": "E2-crew-chat.json", "importer": "telegram", "n_rows": 5, "n_source_records": 9}
+  },
+  "threads": [
+    {
+      "focus": ["E1", 0],
+      "basis": "email_thread",
+      "order": [0, 1, 2, 3],
+      "depth": [0, 1, 2, 0],
+      "children": {"0": [1], "1": [2]},
+      "missing_parents": {"3": "<missing@harbour-context.example>"},
+      "linked_attachments": {"0": ["gate-log.csv"], "2": ["shift-notes.txt", "forwarded.eml"]},
+      "unlinked_attachments": {"gate-scan.pdf": "parent_not_imported"}
+    },
+    {
+      "focus": ["E1", 6],
+      "basis": "email_thread",
+      "order": [4, 5, 6],
+      "duplicate_native_id": {"<dup@harbour-context.example>": [4, 5]},
+      "ambiguous_parents": {"6": 2},
+      "unlinked_attachments": {"roster.txt": "parent_ambiguous"}
+    },
+    {
+      "focus": ["E2", 0],
+      "basis": "reply_links",
+      "order": [0, 1, 2, 4],
+      "depth": [0, 1, 2, 3],
+      "linked_attachments": {"1": ["photo_1@01-03-2026_09-18-00.jpg"]},
+      "unlinked_attachments": {"roster.pdf": "parent_not_imported"}
+    },
+    {
+      "focus": ["E2", 3],
+      "basis": "single_message",
+      "order": [3],
+      "missing_parents": {"3": "999"}
+    }
+  ],
+  "contacts": {
+    "E1": {
+      "dana@harbour-context.example": {"n_sent": 3, "n_to": 1, "display_names": ["Dana Reyes"], "ambiguity": [], "same_label_elsewhere": ["E2"]},
+      "ops@harbour-context.example": {"n_sent": 2, "n_to": 5, "display_names": ["Ops Room"], "ambiguity": [], "same_label_elsewhere": []},
+      "sam.ortiz@harbour-context.example": {"n_sent": 1, "n_to": 1, "n_cc": 1, "display_names": ["Sam Ortiz"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": []},
+      "sam.ortiz@relay-context.example": {"n_sent": 1, "display_names": ["Sam Ortiz"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": []}
+    },
+    "E2": {
+      "Dana Reyes (id …7)": {"n_sent": 2, "n_calls": 1, "native_ids": ["user7"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": ["E1"]},
+      "Dana Reyes (id …12)": {"n_sent": 1, "n_calls": 0, "native_ids": ["user12"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": ["E1"]},
+      "Lee Park": {"n_sent": 2, "n_calls": 1, "native_ids": ["user9"], "ambiguity": [], "same_label_elsewhere": []}
+    }
+  },
+  "calls": [
+    {"file_id": "E2", "source_item": 2, "native_id": "103", "caller_label": "Dana Reyes (id …7)", "duration_s": 95, "outcome": "hangup", "time_status": "assumed"},
+    {"file_id": "E2", "source_item": 6, "native_id": "107", "caller_label": "Lee Park", "duration_s": null, "outcome": "missed", "time_status": "assumed"}
+  ],
+  "unsupported_fields": {"E1": {"embedded_message": 1}, "E2": {"forwarded_from": 1, "service:pin_message": 1}}
+}

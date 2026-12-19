@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
+import { PreviewFacts } from "./PreviewFacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import { MeasureTool } from "./MeasureTool";
@@ -76,7 +77,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
         <dt>Time</dt>
         <dd>
           not read
-          <span className={e.sub}>The PNG reader reads the image header only.</span>
+          <span className={e.sub}>Not placed on the case clock. A capture time the file records is shown below, as metadata.</span>
         </dd>
         <dt>SHA-256</dt>
         <dd className={a.mono}>{row.file_sha256}</dd>
@@ -87,6 +88,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
           </>
         )}
       </dl>
+      <PreviewFacts caseId={caseId} row={row} />
       {shown.status === "shown" && dims ? (
         <div className={e.text} data-testid="artifact-image">
           <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height}>
