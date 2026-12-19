@@ -1,0 +1,56 @@
+{
+ "corpus_id": "fictional-precedents",
+ "corpus_kind": "precedents",
+ "version": "1",
+ "records_file": "records.json",
+ "records_sha256": "ff27c6616fb9abb57df6a62aa8d8ce1006618254e25bdf9354bd76e7b3aa684d",
+ "synthetic": true,
+ "sources": [
+  {
+   "source_id": "fict-2020-fhc-14",
+   "title": "Marrow Vale v Kestrel Holdings",
+   "citation": "[2020] FHC 14",
+   "rights": {
+    "status": "verified",
+    "basis": "Synthetic test data",
+    "stored_form": "full_text",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   }
+  },
+  {
+   "source_id": "fict-2024-fhc-31",
+   "title": "Ostrander v Pell Transit",
+   "citation": "[2024] FHC 31",
+   "rights": {
+    "status": "verified",
+    "basis": "Synthetic test data",
+    "stored_form": "full_text",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   }
+  },
+  {
+   "source_id": "fict-2024-nca-9",
+   "title": "Brindle Quay Authority v Hale",
+   "citation": "[2024] NCA 9",
+   "rights": {
+    "status": "verified",
+    "basis": "Synthetic test data",
+    "stored_form": "full_text",
+    "verified_by": "fixture-curator",
+    "verified_on": "2026-12-19"
+   }
+  },
+  {
+   "source_id": "fict-2024-fhc-55-not-permitted",
+   "title": "Tamsin v Wick Rail",
+   "citation": "[2024] FHC 55",
+   "rights": {
+    "status": "unverified",
+    "basis": "Synthetic stand-in for a decision whose publisher forbids redistribution",
+    "stored_form": "metadata_only"
+   }
+  }
+ ]
+}

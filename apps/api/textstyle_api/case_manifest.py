@@ -33,6 +33,7 @@ from fastapi import File, Form, Response, UploadFile
 from pydantic import ValidationError
 from textstyle_core.ingest import PARSER_VERSION, artifact_readers
 from textstyle_core.ingest.artifact_readers import ArtifactReadError, ReaderName, RecordEntry
+from textstyle_core.ingest.image_metadata import ImageMetadata
 from textstyle_core.schemas.artifacts import (
     ArtifactRef,
     CaseManifest,
@@ -76,6 +77,8 @@ class ExhibitRead:
     exhibit: ManifestExhibit
     rows: frozenset[int] = frozenset()
     records: tuple[RecordEntry, ...] = ()
+    image: ImageMetadata | None = None
+    """An image's own metadata, the reading its `time` and `location` capabilities state."""
 
 
 # -- reading exhibits -------------------------------------------------------------------------
@@ -171,7 +174,9 @@ def read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any])
     if reader.name == "unsupported":
         return ExhibitRead(exhibit("unsupported", got.fields))
     return ExhibitRead(
-        exhibit("readable", got.fields, got.n_artifacts, got.dimensions), records=got.records
+        exhibit("readable", got.fields, got.n_artifacts, got.dimensions),
+        records=got.records,
+        image=got.image,
     )
 
 

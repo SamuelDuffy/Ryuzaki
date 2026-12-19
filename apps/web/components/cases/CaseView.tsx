@@ -26,6 +26,7 @@ import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
 import { ReusePanel } from "./ReusePanel";
+import { ReviewFacets } from "./ReviewFacets";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
 import { SearchFacets } from "./SearchFacets";
@@ -666,7 +667,12 @@ export function CaseView({ caseId }: { caseId: string }) {
         {tab !== "overview" && workspace && (
           <WorkspaceContext.Provider value={workspace}>
             <div className={sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
-              <ScopeSidebar add={adder.control} sections={<SearchFacets />} open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
+              <ScopeSidebar add={adder.control} sections={
+                  <>
+                    <SearchFacets />
+                    <ReviewFacets />
+                  </>
+                } open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
               <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className={v.tabPanel}>
               {adder.panel}
               <p className={m.live} role="status" aria-live="polite">

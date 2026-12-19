@@ -8,8 +8,17 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
+import { PreviewFacts } from "./PreviewFacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
+
+// The row's time is the image reader's EXIF capture time (one reading with the preview facts).
+const IMAGE_TIME: Record<string, string> = {
+  explicit: "placed on the case clock by the offset the file records",
+  assumed: "no offset recorded: read as UTC (assumed), counted only with assumed times",
+  absent: "no capture time in the file",
+  unreadable: "capture time unreadable: not placed",
+};
 
 type Shown = { status: "idle" } | { status: "loading" } | { status: "shown"; url: string } | { status: "failed"; message: string };
 
@@ -74,8 +83,8 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
         <dd>{row.n_bytes?.toLocaleString("en-GB") ?? "–"}</dd>
         <dt>Time</dt>
         <dd>
-          not read
-          <span className={e.sub}>The PNG reader reads the image header only.</span>
+          {IMAGE_TIME[row.time_status] ?? "not read"}
+          <span className={e.sub}>From the image’s EXIF, the reading the capture time below shows.</span>
         </dd>
         <dt>SHA-256</dt>
         <dd className={a.mono}>{row.file_sha256}</dd>
@@ -86,6 +95,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
           </>
         )}
       </dl>
+      <PreviewFacts caseId={caseId} row={row} />
       {shown.status === "shown" && dims ? (
         <div className={e.text} data-testid="artifact-image">
           <figure className={a.figure}>

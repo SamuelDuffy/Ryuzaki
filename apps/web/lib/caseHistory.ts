@@ -54,6 +54,29 @@ const REMOVED_REASON: Record<string, string> = {
 const list = (xs: string[]) =>
   xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
+/** RP05 review actions, as the history names them. */
+const REVIEW_ACTION: Record<string, string> = {
+  reviewed: "Marked reviewed",
+  needs_follow_up: "Marked for follow-up",
+  not_relevant: "Marked not relevant",
+  unreviewed: "Marked unreviewed",
+  tag: "Tagged",
+  untag: "Removed a tag",
+  bookmark: "Bookmarked",
+  unbookmark: "Removed bookmarks",
+};
+
+/** One review operation: what was done, to how many, and how many were not saved. */
+function reviewOpText(e: CaseEvent): string {
+  const what = REVIEW_ACTION[e.action ?? ""] ?? "Reviewed";
+  const asked = e.n_requested ?? 0;
+  const done = e.n_applied ?? 0;
+  let tail = "";
+  if (e.n_conflict) tail = ` (${e.n_conflict} changed in another tab, not saved)`;
+  else if (asked > done) tail = ` (${asked - done} not applied)`;
+  return `${what}: ${done} of ${plural(asked, "item")}${tail}`;
+}
+
 /** The skeptical reviewer's warning ids (A7), in a few plain words each. */
 const REVIEW_WARNING: Record<string, string> = {
   sides_linked: "sides linked as one person",
@@ -137,15 +160,24 @@ export function describeEvent(e: CaseEvent): string {
       return `Intake batch abandoned after a day idle (${plural(e.n_items ?? 0, "file")} not added)`;
     // Reserved for the review platform lanes (RP04 search, RP05 review), which give them their
     // own sentences.
+    // RP04: a search is kept as its hash and length (never the query); derivatives by id and kind.
     case "search_run":
+      return `Searched the case (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"}, ${plural(e.query_length ?? 0, "character")}): ${plural(e.n_hits ?? 0, "match")}`;
     case "search_saved":
+      return `Saved a search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"})`;
     case "derivative_added":
+      return e.derivative_kind === "preview" ? `Made a preview of an image${e.file_id ? ` in ${e.file_id}` : ""}` : `Added ${e.derivative_kind === "text_ocr" ? "an OCR text" : "a derived copy"} for ${e.file_id ?? "an exhibit"}, not yet approved`;
     case "derivative_approved":
+      return `Approved ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"} for search`;
     case "derivative_revoked":
+      return `Revoked ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"}`;
+    // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
+      return reviewOpText(e);
     case "review_note_saved":
+      return e.note_revision && e.note_revision > 1 ? "Edited a review note" : "Added a review note";
     case "review_note_deleted":
-      return "Recorded event";
+      return "Deleted a review note";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
@@ -187,8 +219,12 @@ export function describeEvent(e: CaseEvent): string {
       const n = e.n_shown ?? 0;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
+      if (e.kind === "artifact_locations") return `Viewed ${plural(n, "location point")} on the map${where}`;
       if (e.kind === "evidence_message")
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
+      if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
+      if (e.kind === "artifact_record") return `Opened a record${where}`;
+      if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
     }
@@ -215,6 +251,10 @@ export function describeEvent(e: CaseEvent): string {
       return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
     case "case_exported":
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+    case "exhibit_package_created":
+      return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
+        e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""
+      }, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }

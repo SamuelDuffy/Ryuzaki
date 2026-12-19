@@ -5,7 +5,8 @@
   is the Phase 01 `EvidenceScope` plus kinds and field filters (`ArtifactScope`, own digest).
   A message row carries exactly the `/evidence/events` event, in the same relative order. A
   non-message row's time is placed by `textstyle_core.artifact_times` (RP11): an image's EXIF
-  time with its offset is explicit, a device-local record time is assumed (read as UTC, as a
+  time (read by the `image_png` reader, the reading its manifest `time` capability states) with
+  its offset is explicit, a device-local record time is assumed (read as UTC, as a
   zoneless message time is), a device counter is native only. Rows with no UTC time (undated
   messages, native-only device times, images without a readable EXIF time, unsupported files)
   are kept in the undated group, last. Facets count the whole scope. The cursor is the events
@@ -44,7 +45,6 @@ from textstyle_core.schemas import (
     AnalysisResult,
     CaseSnapshot,
     EvidenceEvent,
-    Timestamp,
     UndatedPolicy,
 )
 from textstyle_core.schemas.artifacts import (
@@ -79,6 +79,7 @@ from .evidence_events import (
     scoped_events,
     view_evidence_message,
 )
+from .review_store import ReviewFilter, review_facets, review_view
 from .routes import Services, Svc
 from .timeline import _cached_load
 from .transport import EvidenceMessageViewRequest
@@ -101,6 +102,7 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
+from .transport_review import ReviewStateFilter
 
 COVERAGE_FEATURE = "artifact_coverage"
 FIELDS: tuple[FieldName, ...] = get_args(FieldName)
@@ -124,14 +126,11 @@ class _Exhibit:
 
 
 def _field_split(
-    caps: Iterable[FieldCapability], provided: set[str], reads: frozenset[str] = frozenset()
+    caps: Iterable[FieldCapability], provided: set[str]
 ) -> tuple[tuple[FieldName, ...], tuple[FieldName, ...]]:
     """(missing, unsupported) of one row: unsupported = the reader can't read the field;
-    missing = it can (or it is not established) but this row has none. `reads`: fields read
-    beside the reader (an image's EXIF time, RP11)."""
-    unsupported = {
-        c.name for c in caps if c.status == "unsupported_by_reader" and c.name not in reads
-    }
+    missing = it can (or it is not established) but this row has none."""
+    unsupported = {c.name for c in caps if c.status == "unsupported_by_reader"}
     return (
         tuple(f for f in FIELDS if f not in unsupported and f not in provided),
         tuple(f for f in FIELDS if f in unsupported),
@@ -192,16 +191,6 @@ def _time_status(placed: PlacedTime, none: ArtifactTimeStatus) -> ArtifactTimeSt
     return ts.status if ts.status != "unknown" else cast(ArtifactTimeStatus, ts.reason)
 
 
-def _image_time(store: CaseStore, case_id: str, src: Any) -> PlacedTime:
-    try:
-        data = store.file_bytes(case_id, src.file_id)
-    except OSError:
-        data = None
-    if data is None or sha256_hex(data) != src.file_sha256:
-        return PlacedTime(Timestamp(utc=None, status="unknown", reason="unreadable"), None)
-    return image_time(data)
-
-
 def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, Any]) -> _Exhibit:
     read = read_artifact_exhibit(store, case["case_id"], entry)
     x = read.exhibit
@@ -230,7 +219,9 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
 
     rows: list[ArtifactRow] = []
     if x.artifact_kind == "record":
-        fmt = DeviceLogDeclaration.model_validate(entry["declaration"]).time_format
+        # A location CSV (RP08) has no declaration: its time stays as written, not placed here.
+        decl = entry.get("declaration")
+        fmt = None if decl is None else DeviceLogDeclaration.model_validate(decl).time_format
         ids = Counter(r.native_record_id for r in read.records if r.native_record_id is not None)
         for r in read.records:
             placed = record_time(r.native_time, r.time_status, fmt)
@@ -239,6 +230,8 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
                 provided.add("time")
             if r.native_record_id is not None:
                 provided.add("native_id")
+            if r.has_location:
+                provided.add("location")
             missing, unsupported = _field_split(caps, provided)
             a = ref(
                 RecordLocator(
@@ -268,13 +261,14 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
     else:
         image = x.artifact_kind == "image"
         locator = ImageLocator() if image else WholeLocator()
-        placed = _image_time(store, case["case_id"], src) if image else PlacedTime(None, None)
+        meta = read.image
+        placed = image_time(meta.time) if image and meta is not None else PlacedTime(None, None)
         provided = {"dimensions"} if x.dimensions is not None else set()
         if placed.timestamp is not None and placed.timestamp.utc is not None:
             provided.add("time")
-        missing, unsupported = _field_split(
-            caps, provided, frozenset({"time"}) if image else frozenset()
-        )
+        if meta is not None and meta.location_field == "provided":
+            provided.add("location")
+        missing, unsupported = _field_split(caps, provided)
         a = ref(locator)
         rows.append(
             ArtifactRow(
@@ -510,6 +504,13 @@ def case_artifacts(
     lacks: Annotated[
         list[FieldName] | None, Query(description="Only rows that provide none of these.")
     ] = None,
+    review_state: Annotated[
+        list[ReviewStateFilter] | None, Query(description="RP05: review states to include.")
+    ] = None,
+    bookmarked: Annotated[bool, Query(description="RP05: bookmarked rows only.")] = False,
+    tag_id: Annotated[
+        str | None, Query(pattern=DIGEST_ID_PATTERN, description="RP05: rows with this tag.")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=ARTIFACT_PAGE_MAX)] = 50,
     cursor: Annotated[str | None, Query(max_length=400)] = None,
     snapshot_id: Annotated[
@@ -541,6 +542,9 @@ def case_artifacts(
 
         hits = page_filter(store, case, search_id)
         digest = digest_id({"scope": digest, "search_id": search_id})
+    # RP05: the review filter (URL keys rv, bm, tg) also binds the cursor.
+    rf = ReviewFilter.of(review_state, bookmarked, tag_id)
+    digest = rf.digest(digest)
     position = 0
     c_availability: str | None = None
     if cursor is not None:
@@ -548,7 +552,7 @@ def case_artifacts(
     exhibits = _load_exhibits(svc, store, case, scope)
     availability = check_availability([x.loaded for x in exhibits], cursor, c_availability)
 
-    unkinded = sorted(
+    based = sorted(
         (
             r
             for x in exhibits
@@ -559,6 +563,9 @@ def case_artifacts(
         ),
         key=_sort_key,
     )
+    # RP05: review filter block (review facets count the scope without it).
+    rv = review_view(store, case_id)
+    unkinded = [r for r in based if rf.admits(rv, r.artifact_id)]
     in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
     page = in_scope[position : position + limit]
     end_pos = position + len(page)
@@ -584,6 +591,9 @@ def case_artifacts(
             scoped_events(available, base),
         ),
         search=hits.info(page) if hits is not None else None,
+        review=review_facets(
+            rv, [r for r in based if not scope.kinds or r.kind in scope.kinds], page
+        ),
     )
 
 
