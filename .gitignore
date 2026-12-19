@@ -33,3 +33,28 @@ next-env.d.ts
 # Offline demo outputs (make demo, T06): regenerated on every run
 artifacts/runs/demo_offline-*/
 artifacts/runs/smoke_synthetic-*/
+
+# Large generated experiment outputs: never commit model weights, array dumps, dataset
+# copies, prediction dumps, training curves or logs. Configs, reproducibility manifests,
+# aggregate results (small JSON/MD) and code stay committable.
+experiments/**/*.npz
+experiments/**/*.npy
+experiments/**/*.pt
+experiments/**/*.pth
+experiments/**/*.ckpt
+experiments/**/*.safetensors
+experiments/**/*.onnx
+experiments/**/*.joblib
+experiments/**/*.pkl
+experiments/**/*.jsonl.gz
+experiments/**/*.csv.gz
+experiments/**/model/
+experiments/**/*.log
+experiments/**/*.so
+experiments/**/*.sqlite3
+experiments/**/predictions*
+experiments/**/training_curve*
+artifacts/**/*.npz
+artifacts/**/*.safetensors
+artifacts/**/*.pt
+artifacts/analyses/*_cache/
