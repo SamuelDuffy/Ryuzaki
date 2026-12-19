@@ -17,21 +17,20 @@ evaluate. Do not deploy.
 | 05 | Communications edges, ego query, drilldown, capabilities | #19 via #20 | 1,649 fast, 148 e2e |
 | — | Forum same-conversation SUPPORTS withhold | #13 | 142 e2e |
 | — | Round-3 web fixes | #14 | 32 e2e |
+| 03 | Reuse retrieval, benchmark (held-out gate passed), `GET /reuse` | #22 via #23 | CI green |
+| 09 | Writing-features profile and records (descriptive only) | #21 via #23 | CI green |
+| Demo | Harbour Dispatch demo case (6 exhibits), seed script, API walkthrough | #24 | 1,659 fast |
+| UI | Case workspace: shared scope sidebar, Evidence table, Timeline, Communications, Reuse, Writing features, Style change (owner approved layout 2026-12-18) | #25 | 157 e2e |
 
 ## In progress
-| Phase | Work | PR / lane |
-| --- | --- | --- |
-| 03 | Reuse retrieval + benchmark (held-out gate passed) + API | #22 via wave2 |
-| 09 | Writing-features profile + records API (descriptive only) | #21 via wave2 |
-| UI | Case workspace: Timeline, Communications, Style change, Reuse, Writing features on one shared scope | lane `case-workspace-ui` |
-| Demo | Harbour Dispatch demonstration case + walkthrough test | lane `harbour-demo` |
+| Work | PR / lane |
+| --- | --- |
+| Integration and UX review (Playwright), final screenshot gallery | lane `integration-review` |
 
 ## Outstanding (this sprint)
-1. Case workspace UI: Timeline (02 h2 + h3 views), Reuse (03 h3), Communications (05 h2–3),
-   Style change lane (04). One shared filter/selection model; every number drills to refs.
-2. Phase 09 writing fingerprint explorer (descriptive, reuse feature extraction).
-3. Integrated Harbour Dispatch demonstration case exercising every module.
-4. Full Playwright integration/UX review and a screenshot gallery for the owner.
+1. Integration/UX review fixes and the screenshot gallery for the owner.
+2. Known gaps: no UI to declare export coverage (API accepts it); Reuse re-runs on every
+   visit (~11 s at 100k); no "find matches for this message" entry point.
 
 ## Research dependencies (for Codex)
 - Phase 03 near-copy operating point: held-out gate results decide whether near-copy is on.
