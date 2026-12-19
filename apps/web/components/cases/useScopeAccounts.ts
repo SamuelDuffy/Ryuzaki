@@ -41,3 +41,12 @@ export function useScopeAccounts(caseId: string, epoch: number, nFiles: number) 
   }, [caseId, epoch, nFiles]);
   return accounts;
 }
+
+/** Records per exhibit, summed over its accounts: the count every module works on (media
+ *  placeholders included). Null while the accounts are read, or when the list was capped. */
+export function recordsByFile(accounts: { list: ScopeAccount[]; capped: boolean } | null): Map<string, number> | null {
+  if (!accounts || accounts.capped) return null;
+  const out = new Map<string, number>();
+  for (const a of accounts.list) out.set(a.fileId, (out.get(a.fileId) ?? 0) + a.n);
+  return out;
+}
