@@ -66,6 +66,7 @@ from .communications import case_communications as _comms  # noqa: F401  (on cas
 
 # isort: split
 from .acquisitions import list_acquisitions as _acquisitions  # noqa: F401  (on cases_router)
+from .clock_declarations import save_clock_declaration as _clock_decl  # noqa: F401
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
 from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)

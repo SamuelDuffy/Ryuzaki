@@ -83,3 +83,41 @@ test("reuse: anchored search from Evidence and from a pair, instant return to th
   // Nothing here opened a message's text.
   expect(views).toHaveLength(0);
 });
+
+// Regression (reuse-anchor-flake): Back to an anchor whose search is still on its way must wait
+// for that search, not send the same one again. The E2 search is held until after Back, so the
+// order is fixed rather than left to the API's speed.
+test("reuse: Back to an anchor whose search is still running does not search again", async ({ page, request }) => {
+  const caseId = await makeCase(request, ["E1", "E2"]);
+  const searches: URL[] = [];
+  page.on("request", (r: Request) => {
+    const u = new URL(r.url());
+    if (u.pathname.endsWith("/reuse")) searches.push(u);
+  });
+  let release!: () => void;
+  const gate = new Promise<void>((r) => (release = r));
+  await page.route(/\/reuse\?.*anchor_file_id=E2/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+
+  await page.goto(`/case/${caseId}#reuse?rr=1&ra=E1.4`);
+  const panel = page.getByTestId("reuse");
+  const pairs = panel.getByRole("table", { name: "Reuse pairs" });
+  await expect(pairs.locator("[data-pair]")).toHaveCount(1, { timeout: 30_000 });
+  await pairs.getByRole("button", { name: "Compare E1 row 4 with E2 row 0" }).click();
+  await page.getByTestId("reuse-pair").getByRole("button", { name: "Find matches for this message" }).nth(1).click();
+  await expect(page).toHaveURL(/ra=E2\.0/);
+  await expect.poll(() => searches.length).toBe(2);
+  // Leave the E2 anchor before its answer arrives, then come back to it.
+  await panel.getByTestId("reuse-anchor").getByRole("button", { name: "Search the whole scope" }).click();
+  await expect(page).not.toHaveURL(/ra=/);
+  await expect.poll(() => searches.length).toBe(3);
+  await page.goBack();
+  await expect(panel.getByTestId("reuse-anchor")).toContainText("E2 row 0");
+  release();
+  await expect(panel.getByTestId("reuse-computed")).toContainText(/Computed .+ for this snapshot/, { timeout: 30_000 });
+  await expect(pairs.getByRole("button", { name: "Compare E1 row 4 with E2 row 0" })).toBeVisible();
+  expect(searches).toHaveLength(3);
+  expect(searches.filter((u) => u.searchParams.get("anchor_file_id") === "E2")).toHaveLength(1);
+});
