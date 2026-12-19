@@ -2,6 +2,7 @@
 
 // The selected message: its metadata, then its text only after "Open message" (audited by the
 // API before it answers). The text is held by the panel's state for this selection only.
+import type { ReactNode } from "react";
 import type { CaseFileOut, EvidenceEvent, EvidenceMessageView } from "@/lib/api/types";
 import type { SelectedRef } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
@@ -58,6 +59,7 @@ export function EvidenceDetail({
   event,
   opened,
   onOpen,
+  footer,
 }: {
   files: CaseFileOut[];
   tz: string;
@@ -65,6 +67,8 @@ export function EvidenceDetail({
   event: EvidenceEvent | null;
   opened: Opened | null;
   onOpen: () => void;
+  /** Below the message (RP03: the source pivot). */
+  footer?: ReactNode;
 }) {
   if (!message)
     return (
@@ -104,6 +108,7 @@ export function EvidenceDetail({
           {opened.message}
         </p>
       )}
+      {footer}
     </aside>
   );
 }

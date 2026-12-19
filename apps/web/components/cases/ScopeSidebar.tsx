@@ -4,10 +4,14 @@
 // zone and time policy at the top, then the exhibits (one per row: tag, file, format, messages,
 // date span) and the accounts (one per row, grouped by exhibit: the same label in two exhibits
 // is two accounts). Checkboxes select; with none ticked a list means "all". The scope lives in
-// the URL (lib/caseScope.ts), so moving between modules keeps it.
-import { useMemo, useState, type ReactNode } from "react";
+// the URL (lib/caseScope.ts), so moving between modules keeps it. A case with non-message
+// exhibits (RP03) also lists them (from the case manifest) and gets an "Evidence types" section
+// whose counts are the artifact table's facets over the current scope. `sections` is the slot
+// later lanes (search and review facets) add their own sections through.
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { artifactsApi, type ArtifactKind, type ManifestExhibit } from "@/lib/api/artifacts";
 import type { CaseFileOut } from "@/lib/api/types";
-import { fmtDay, validZone, zoneList, zoneName } from "@/lib/caseScope";
+import { fmtDay, scopeBounds, validZone, zoneList, zoneName, type ArtifactKindParam } from "@/lib/caseScope";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
@@ -62,6 +66,54 @@ const FORMAT: Record<string, string> = {
   txt: "Text",
   json: "JSON",
 };
+
+export const KIND_NAME: Record<ArtifactKind, string> = {
+  message: "Messages",
+  record: "Records",
+  image: "Images",
+  document: "Documents",
+  video: "Video",
+  audio: "Audio",
+  unsupported: "Unsupported files",
+};
+
+const READER_NAME: Record<string, string> = {
+  image_png: "PNG image",
+  device_log_csv: "Device log",
+  unsupported: "Unsupported file",
+};
+
+/** A non-message exhibit in words: what it is, then what was read from it. */
+export function exhibitText(x: ManifestExhibit): { name: string; sub: string } {
+  const name = READER_NAME[x.source.importer] ?? KIND_NAME[x.artifact_kind];
+  if (x.state !== "readable" && x.state !== "unsupported") return { name, sub: "can’t be read now" };
+  if (x.dimensions) return { name, sub: `${x.dimensions.width} × ${x.dimensions.height} px` };
+  if (x.artifact_kind === "record") return { name, sub: `${x.n_artifacts ?? 0} records` };
+  return { name, sub: `not read · ${x.n_bytes.toLocaleString("en-GB")} bytes` };
+}
+
+/** The artifact table's kind counts over the scope (counted without the kind filter). */
+function useKindCounts(caseId: string, enabled: boolean): Map<string, number> | null {
+  const { loc, epoch } = useWorkspace();
+  const sc = loc.scope;
+  const bounds = scopeBounds(sc);
+  const key = enabled ? JSON.stringify([sc.fileIds, sc.accountRefs, bounds.start ?? "", bounds.end ?? "", epoch]) : null;
+  const [counts, setCounts] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (key === null) return;
+    let live = true;
+    const [fileIds, accountRefs, start, end] = JSON.parse(key) as [string[], string[], string, string];
+    artifactsApi
+      .page(caseId, { fileIds, accountRefs, start: start || undefined, end: end || undefined, limit: 1 })
+      .then((p) => live && setCounts(new Map(p.facets.kinds.map((k) => [k.kind, k.n_rows]))))
+      .catch(() => live && setCounts(null));
+    return () => {
+      live = false;
+    };
+  }, [caseId, key]);
+  return counts;
+}
+
 /** Accounts beyond this many get a filter box. */
 const FILTER_FROM = 8;
 
@@ -81,8 +133,21 @@ function spanText(f: CaseFileOut, tz: string): string {
   return a === z ? a : `${a} – ${z}`;
 }
 
-export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: boolean; onToggle: () => void }) {
-  const { caseData, loc, go, accounts } = useWorkspace();
+type ExhibitRow = { id: string; f: CaseFileOut | null; x: ManifestExhibit | null };
+
+export function ScopeSidebar({
+  add,
+  sections,
+  open,
+  onToggle,
+}: {
+  add?: ReactNode;
+  /** Extra sidebar sections (search and review facets), shown after the evidence types. */
+  sections?: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { caseData, loc, go, accounts, manifest } = useWorkspace();
   const sel = loc.scope;
   const [q, setQ] = useState("");
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
@@ -91,7 +156,17 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
     return z.includes(sel.tz) ? z : [sel.tz, ...z];
   }, [sel.tz]);
   const records = recordsByFile(accounts);
-  const active = sel.fileIds.length + sel.accountRefs.length + (sel.from || sel.to ? 1 : 0);
+  const active = sel.fileIds.length + sel.accountRefs.length + (sel.from || sel.to ? 1 : 0) + (sel.kinds.length ? 1 : 0);
+
+  // Message exhibits from the case, the others from the manifest, in exhibit order.
+  const others = (manifest?.exhibits ?? []).filter((x) => x.artifact_kind !== "message");
+  const exhibitRows: ExhibitRow[] = [
+    ...caseData.files.map((f) => ({ id: f.file_id, f, x: null })),
+    ...others.map((x) => ({ id: x.source.file_id, f: null, x })),
+  ].sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  const kindsPresent = [...new Set<ArtifactKindParam>(["message", ...others.map((x) => x.artifact_kind)])];
+  const showTypes = others.length > 0 || sel.kinds.length > 0;
+  const kindCounts = useKindCounts(caseData.case_id, showTypes && open);
 
   const shownFiles = sel.fileIds.length ? caseData.files.filter((f) => sel.fileIds.includes(f.file_id)) : caseData.files;
   const list = (accounts?.list ?? []).filter((a) => shownFiles.some((f) => f.file_id === a.fileId));
@@ -107,10 +182,11 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
     go({ scope: { fileIds, accountRefs: sel.accountRefs.filter((r) => keep.includes(r)) } });
   };
   const files = useTicks(
-    caseData.files.map((f) => f.file_id),
+    exhibitRows.map((r) => r.id),
     sel.fileIds,
     setFiles,
   );
+  const kinds = useTicks(kindsPresent, sel.kinds, (next) => go({ scope: { kinds: next as ArtifactKindParam[] } }));
   const accs = useTicks(
     list.map((a) => a.ref),
     sel.accountRefs,
@@ -128,6 +204,45 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         </button>
       </aside>
     );
+
+  const exhibitRow = ({ id, f, x }: ExhibitRow) => {
+    if (x) {
+      const t = exhibitText(x);
+      return (
+        <li key={id}>
+          <label className={m.rowLabel}>
+            <input type="checkbox" checked={files.ticked(id)} onChange={() => files.flip(id)} aria-label={`${id} ${t.name}`} />
+            <span className={`${v.ex} ${m.noShrink}`}>{id}</span>
+            <span className={m.rowMain}>
+              <span className={m.rowName}>{t.name}</span>
+              <span className={m.rowSub}>{t.sub}</span>
+            </span>
+          </label>
+        </li>
+      );
+    }
+    if (!f) return null;
+    return (
+      <li key={id}>
+        <label className={m.rowLabel} title={f.filename}>
+          <input
+            type="checkbox"
+            checked={files.ticked(f.file_id)}
+            onChange={() => files.flip(f.file_id)}
+            aria-label={`${f.file_id} ${f.filename}`}
+          />
+          <span className={`${v.ex} ${m.noShrink}`}>{f.file_id}</span>
+          <span className={m.rowMain}>
+            <span className={m.rowName}>{f.filename}</span>
+            <span className={m.rowSub}>
+              {FORMAT[f.preview.format] ?? f.preview.format} · {records?.get(f.file_id) ?? f.preview.n_messages} messages
+            </span>
+            <span className={m.rowSub}>{spanText(f, sel.tz)}</span>
+          </span>
+        </label>
+      </li>
+    );
+  };
 
   return (
     <aside className={m.side} aria-label="Scope" id="scope-side" data-testid="scope-bar">
@@ -192,33 +307,39 @@ export function ScopeSidebar({ add, open, onToggle }: { add?: ReactNode; open: b
         <label className={m.listHead}>
           <HeadBox head={files.head} onChange={files.flipHead} label="All exhibits" />
           <span>Exhibits</span>
-          <span className={m.listCount}>{caseData.files.length}</span>
+          <span className={m.listCount}>{exhibitRows.length}</span>
         </label>
         <ul className={m.rows}>
-          {caseData.files.map((f) => (
-            <li key={f.file_id}>
-              <label className={m.rowLabel} title={f.filename}>
-                <input
-                  type="checkbox"
-                  checked={files.ticked(f.file_id)}
-                  onChange={() => files.flip(f.file_id)}
-                  aria-label={`${f.file_id} ${f.filename}`}
-                />
-                <span className={`${v.ex} ${m.noShrink}`}>{f.file_id}</span>
-                <span className={m.rowMain}>
-                  <span className={m.rowName}>{f.filename}</span>
-                  <span className={m.rowSub}>
-                    {FORMAT[f.preview.format] ?? f.preview.format} · {records?.get(f.file_id) ?? f.preview.n_messages} messages
-                  </span>
-                  <span className={m.rowSub}>{spanText(f, sel.tz)}</span>
-                </span>
-              </label>
-            </li>
-          ))}
-          {!caseData.files.length && <li className={m.muted}>No exhibits yet.</li>}
+          {exhibitRows.map(exhibitRow)}
+          {!exhibitRows.length && <li className={m.muted}>No exhibits yet.</li>}
         </ul>
         <div className={m.listFoot}>{add}</div>
       </section>
+
+      {showTypes && (
+        <section className={m.sideSec} role="group" aria-label="Evidence types">
+          <label className={m.listHead}>
+            <HeadBox head={kinds.head} onChange={kinds.flipHead} label="All evidence types" />
+            <span>Evidence types</span>
+            <span className={m.listCount}>{kindsPresent.length}</span>
+          </label>
+          <ul className={m.rows}>
+            {kindsPresent.map((k) => (
+              <li key={k}>
+                <label className={m.rowLabel}>
+                  <input type="checkbox" checked={kinds.ticked(k)} onChange={() => kinds.flip(k)} aria-label={KIND_NAME[k]} />
+                  <span className={m.rowName}>{KIND_NAME[k]}</span>
+                  <span className={m.rowNum} data-kind-count={k}>
+                    {kindCounts ? (kindCounts.get(k) ?? 0) : "–"}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {sections}
 
       <section className={m.sideSec} role="group" aria-label="Accounts">
         <label className={m.listHead}>
