@@ -32,6 +32,8 @@ export type ArtifactQuery = {
   limit?: number;
   cursor?: string;
   snapshotId?: string;
+  /** Only the hits of this search run (RP04). */
+  searchId?: string;
 };
 
 const path = (caseId: string, rest: string) => `/v1/cases/${encodeURIComponent(caseId)}${rest}`;
@@ -50,6 +52,7 @@ export const artifactsApi = {
     if (q.limit) p.set("limit", String(q.limit));
     if (q.cursor) p.set("cursor", q.cursor);
     if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
+    if (q.searchId) p.set("search_id", q.searchId);
     const qs = p.toString();
     return request("GET", path(caseId, `/artifacts${qs ? `?${qs}` : ""}`));
   },

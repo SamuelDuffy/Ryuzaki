@@ -71,6 +71,18 @@ class Settings:
     case_retention_days: int = 30
     max_case_retention_days: int = 365
     max_case_files: int = 100
+    # Intake queue (RP02). Chat and text files keep `max_file_bytes`; an image, PDF, media or
+    # unsupported file may be up to `max_artifact_bytes`. A batch is bounded in items and in
+    # declared bytes, a case holds a few open batches, and an idle batch is abandoned (its
+    # staged bytes purged) after `intake_idle_abandon`.
+    max_artifact_bytes: int = 25 * 1024 * 1024
+    intake_max_items: int = 100
+    intake_max_open_batches: int = 3
+    intake_max_batch_bytes: int = 200 * 1024 * 1024
+    intake_idle_abandon: timedelta = timedelta(hours=24)
+    # One background worker thread per app probes and commits stored items. Tests set False
+    # and drive `IntakeRunner.step()` themselves.
+    intake_worker: bool = True
 
     @property
     def max_request_bytes(self) -> int:
