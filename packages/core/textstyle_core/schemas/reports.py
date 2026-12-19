@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-REPORT_SCHEMA_VERSION = "1.5"
+REPORT_SCHEMA_VERSION = "1.6"
 # 1.1: + optional log10_likelihood_ratio (2026-11-25)
 # 1.2: + optional case_validation (2026-11-25, approved by the owner)
 # 1.3: + optional style_features (2026-11-26, approved by the owner)
@@ -14,6 +14,9 @@ REPORT_SCHEMA_VERSION = "1.5"
 #      cllr_cal (2026-12-09, approved by the owner; docs/notes/I1.md). Older reports stay valid.
 # 1.5: + optional eligibility (T03, docs/notes/T03.md): one validation-eligibility state per
 #      applicable case condition. Older reports stay valid and read as "not recorded".
+# 1.6: + eligibility condition "conversation" and abstention reasons
+#      same_conversation_not_validated / conversation_separation_unknown (forum route; owner
+#      decision 2026-12-14, docs/notes/forum-same-conversation.md). Older reports stay valid.
 
 NotValidatedReason = Literal[
     "not_validated_register",
@@ -25,6 +28,9 @@ NotValidatedReason = Literal[
     "genre_not_confirmed",
     "coverage_metadata_missing",
     "evidence_not_comparable",
+    # schema 1.6, forum same-conversation condition:
+    "same_conversation_not_validated",
+    "conversation_separation_unknown",
 ]
 """Abstention reasons (schema 1.4, 1.5) for a case outside the validated conditions (rule 6)."""
 
@@ -216,6 +222,7 @@ EligibilityCondition = Literal[
     "message_counts",
     "time_gap",
     "evidence_quality",
+    "conversation",
 ]
 
 Withheld = Literal["SUPPORTS", "INCONSISTENT", "LIKELIHOOD_RATIO"]

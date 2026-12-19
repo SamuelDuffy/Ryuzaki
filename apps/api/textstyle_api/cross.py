@@ -43,6 +43,7 @@ from textstyle_core.schemas import Corpus, QualityReport
 
 from .audit import sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, cases_router
+from .conversations import ConversationFacts, SideConversations, account_conversations
 from .embed_cache import CachingEncoder
 from .errors import ApiError, error_responses
 from .log_redaction import SafeStr
@@ -86,7 +87,7 @@ def _read_case_file(
     return _parse(svc, data, fmt, file_id, mapping), facts
 
 
-Side = tuple[str, Corpus, QualityReport]
+Side = tuple[str, Corpus, QualityReport, SideConversations]
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,8 @@ class _Account:
     corpus: Corpus | None
     quality: QualityReport | None
     """Both None when the account is below the gate's message floor (never windowed)."""
+    conversations: SideConversations | None = None
+    """The account's conversation metadata (forum same-conversation condition)."""
 
     @property
     def usable(self) -> bool:
@@ -110,13 +113,15 @@ class _Account:
         """The account as one side of a pair, labelled as `prepare_side` labels it."""
         if self.corpus is None or self.quality is None:
             raise ValueError("an account below the message floor is never a pair side")
+        if self.conversations is None:
+            raise ValueError("a pair side needs its conversation metadata")
         corpus = self.corpus.model_copy(
             update={
                 "corpus_id": f"cross-{slot}-{self.index}",
                 "author_slot": "A" if slot == "k" else "B",
             }
         )
-        return (self.name, corpus, self.quality)
+        return (self.name, corpus, self.quality, self.conversations)
 
 
 def _accounts(
@@ -125,6 +130,7 @@ def _accounts(
     groups: dict[str, tuple[RawMessage, ...]],
     names: list[str],
     slot: str,
+    sha256: str,
 ) -> list[_Account]:
     """Prepare `names` of one parsed file exactly as `parsing.prepare_side` does, reading each
     account's own messages from `groups` (`group_by_speaker(parsed)`, one pass per file)."""
@@ -142,7 +148,8 @@ def _accounts(
             author_slot="A" if slot == "k" else "B",
             quality_config=cfg,
         )
-        out.append(_Account(name, i, len(sel.messages), prepared.corpus, prepared.quality))
+        conv = account_conversations([(groups[name], parsed.source_id, sha256)])
+        out.append(_Account(name, i, len(sel.messages), prepared.corpus, prepared.quality, conv))
     return out
 
 
@@ -177,16 +184,23 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
             # Exact name only; the name is not echoed back.
             raise ApiError(422, "speaker_not_found", "account has no messages in its file.")
         names_q = [body.account]
-    candidates = _accounts(svc, parsed_k, groups_k, list(groups_k), "k")
+    candidates = _accounts(svc, parsed_k, groups_k, list(groups_k), "k", facts_k["sha256"])
     if same_file:
         # Same file, same exact speaker: the same account. Reuse its preparation.
         by_name = {a.name: a for a in candidates}
         questioned = [
-            _Account(n, i, by_name[n].n_messages, by_name[n].corpus, by_name[n].quality)
+            _Account(
+                n,
+                i,
+                by_name[n].n_messages,
+                by_name[n].corpus,
+                by_name[n].quality,
+                by_name[n].conversations,
+            )
             for i, n in enumerate(names_q)
         ]
     else:
-        questioned = _accounts(svc, parsed_q, groups_q, names_q, "q")
+        questioned = _accounts(svc, parsed_q, groups_q, names_q, "q", facts_q["sha256"])
     use_q = {a.name for a in questioned if a.usable}
     use_k = {a.name for a in candidates if a.usable}
     # Arithmetic, not enumeration; names are distinct within a side.
@@ -226,12 +240,20 @@ def _run(
     register: str | None,
 ) -> list[CrossPair]:
     pairs = []
-    for qname, qc, qq in questioned:
-        for kname, kc, kq in candidates:
+    for qname, qc, qq, qv in questioned:
+        for kname, kc, kq, kv in candidates:
             if same_file and qname == kname:
                 continue
             # Candidate = KNOWN writing (file A of the pipeline), questioned = file B.
-            rep = compare(profile, kc, kq, qc, qq, declared_register=register)
+            rep = compare(
+                profile,
+                kc,
+                kq,
+                qc,
+                qq,
+                declared_register=register,
+                conversation=ConversationFacts(known=kv, questioned=qv),
+            )
             sim = next((c.raw_score for c in rep.components), None)
             pairs.append(
                 CrossPair(

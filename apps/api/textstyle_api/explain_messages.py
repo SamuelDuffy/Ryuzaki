@@ -30,6 +30,7 @@ from textstyle_core.schemas import ComparisonReport, Message, Window
 from textstyle_core.scoring import EmbeddingCosineScorer
 
 from .cases import Store
+from .conversations import ConversationFacts, facts_for
 from .errors import ApiError, error_responses
 from .log_redaction import SafeStr
 from .parsing import prepare_side
@@ -187,18 +188,22 @@ def explain(
     pipe: LuarPipeline,
     sides: tuple[tuple[Any, Any, ParseResult], tuple[Any, Any, ParseResult]],
     declared_register: str | None,
+    conversation: ConversationFacts | None = None,
 ) -> MessageExplanation:
-    """Run the deployed pipeline once with a capturing encoder, then leave one message out."""
+    """Run the deployed pipeline once with a capturing encoder, then leave one message out.
+    `conversation`: the sides' conversation metadata, as the comparison passes it."""
     (ca, qa, pa), (cb, qb, pb) = sides
     base = pipe.scorer
     enc = _document_encoder(getattr(base, "encoder", None))
     if not isinstance(base, EmbeddingCosineScorer) or enc is None:
-        report = pipe(ca, qa, cb, qb, declared_register=declared_register)
+        report = pipe(
+            ca, qa, cb, qb, declared_register=declared_register, conversation=conversation
+        )
         return _unavailable(report, "not_supported_by_profile")
     cap = _Capture(enc)
     scorer = EmbeddingCosineScorer(cap, base.windower, pooling=base.pooling)
-    report = LuarPipeline(pipe.bundle, scorer, pipe.model_version)(
-        ca, qa, cb, qb, declared_register=declared_register
+    report = LuarPipeline(pipe.bundle, scorer, pipe.model_version, pipe.bundle_sha256)(
+        ca, qa, cb, qb, declared_register=declared_register, conversation=conversation
     )
     if report.log10_likelihood_ratio is None:
         return _unavailable(report, report.abstention_reason)
@@ -319,7 +324,10 @@ async def explain_messages(
         quality_config=svc.settings.quality,
     )
     try:
-        out = explain(profile.pipeline, ((ca, qa, parsed_a), (cb, qb, parsed_b)), writing_register)
+        conv = facts_for([(parsed_a, speaker_a, data_a)], [(parsed_b, speaker_b, data_b)])
+        out = explain(
+            profile.pipeline, ((ca, qa, parsed_a), (cb, qb, parsed_b)), writing_register, conv
+        )
     except Exception as e:
         log.error("explain failed type=%s", SafeStr(type(e).__name__))
         raise ApiError(500, "internal_error", "Explaining the comparison failed.") from None

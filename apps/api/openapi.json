@@ -1754,6 +1754,1427 @@
         }
       }
     },
+    "/v1/cases/{case_id}/evidence/events": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A bounded page of the case's evidence events (metadata only, never message text)",
+        "operationId": "evidence_events_v1_cases__case_id__evidence_events_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "undated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "include",
+                "exclude",
+                "only"
+              ],
+              "type": "string",
+              "description": "Undated events: include, exclude, or only them.",
+              "default": "include",
+              "title": "Undated"
+            },
+            "description": "Undated events: include, exclude, or only them."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since.",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceEventsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/evidence/message-view": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One message's text by its evidence ref (recorded as viewed before it is returned)",
+        "operationId": "view_evidence_message_v1_cases__case_id__evidence_message_view_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceMessageViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceMessageView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Observed record counts per local calendar bucket (descriptive, no message text)",
+        "operationId": "case_timeline_v1_cases__case_id__timeline_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA zone for the local calendar boundaries.",
+              "default": "UTC",
+              "title": "Tz"
+            },
+            "description": "IANA zone for the local calendar boundaries."
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Granularity"
+            }
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTimelineResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The records behind a timeline count, as metadata pages (never message text)",
+        "operationId": "case_timeline_records_v1_cases__case_id__timeline_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the timeline being drilled into (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the timeline being drilled into (409 if it changed)."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "dated",
+                "undated"
+              ],
+              "type": "string",
+              "default": "dated",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "IANA zone of a heatmap cell (with weekday and hour).",
+              "title": "Tz"
+            },
+            "description": "IANA zone of a heatmap cell (with weekday and hour)."
+          },
+          {
+            "name": "local_weekday",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 6,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Monday = 0.",
+              "title": "Local Weekday"
+            },
+            "description": "Monday = 0."
+          },
+          {
+            "name": "local_hour",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 23,
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Local Hour"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/heatmap": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Observed record counts per weekday and local hour (descriptive, no message text)",
+        "operationId": "case_heatmap_v1_cases__case_id__timeline_heatmap_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA zone for local hours and displayed bounds.",
+              "default": "UTC",
+              "title": "Tz"
+            },
+            "description": "IANA zone for local hours and displayed bounds."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "coverage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result.",
+              "title": "Coverage"
+            },
+            "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseHeatmapResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/event": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Record counts before and after an annotated event time (no causal claim)",
+        "operationId": "case_event_windows_v1_cases__case_id__timeline_event_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "event",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The event instant with its UTC offset (required, even at DST folds).",
+              "title": "Event"
+            },
+            "description": "The event instant with its UTC offset (required, even at DST folds)."
+          },
+          {
+            "name": "duration_seconds",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 31622400,
+              "minimum": 60,
+              "description": "Length of each window in elapsed seconds.",
+              "title": "Duration Seconds"
+            },
+            "description": "Length of each window in elapsed seconds."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA zone for local hours and displayed bounds.",
+              "default": "UTC",
+              "title": "Tz"
+            },
+            "description": "IANA zone for local hours and displayed bounds."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "coverage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result.",
+              "title": "Coverage"
+            },
+            "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseEventWindowsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/latency": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Within-conversation change-of-speaker latency (descriptive, no message text)",
+        "operationId": "case_turn_latency_v1_cases__case_id__timeline_latency_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "coverage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result.",
+              "title": "Coverage"
+            },
+            "description": "Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseTurnLatencyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/specs": {
       "post": {
         "tags": [
@@ -2142,317 +3563,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/evidence/events": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "A bounded page of the case's evidence events (metadata only, never message text)",
-        "operationId": "evidence_events_v1_cases__case_id__evidence_events_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "undated",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "include",
-                "exclude",
-                "only"
-              ],
-              "type": "string",
-              "description": "Undated events: include, exclude, or only them.",
-              "default": "include",
-              "title": "Undated"
-            },
-            "description": "Undated events: include, exclude, or only them."
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 200,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 400
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Cursor"
-            }
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since.",
-              "title": "Snapshot Id"
-            },
-            "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EvidenceEventsPage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/evidence/message-view": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "One message's text by its evidence ref (recorded as viewed before it is returned)",
-        "operationId": "view_evidence_message_v1_cases__case_id__evidence_message_view_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EvidenceMessageViewRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EvidenceMessageView"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/reuse": {
       "get": {
         "tags": [
@@ -2675,437 +3785,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaseReuseResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/timeline": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Observed record counts per local calendar bucket (descriptive, no message text)",
-        "operationId": "case_timeline_v1_cases__case_id__timeline_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "tz",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA zone for the local calendar boundaries.",
-              "default": "UTC",
-              "title": "Tz"
-            },
-            "description": "IANA zone for the local calendar boundaries."
-          },
-          {
-            "name": "granularity",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "hour",
-                "day",
-                "week",
-                "month"
-              ],
-              "type": "string",
-              "default": "day",
-              "title": "Granularity"
-            }
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Snapshot Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseTimelineResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/timeline/records": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The records behind a timeline count, as metadata pages (never message text)",
-        "operationId": "case_timeline_records_v1_cases__case_id__timeline_records_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "description": "The snapshot of the timeline being drilled into (409 if it changed).",
-              "title": "Snapshot Id"
-            },
-            "description": "The snapshot of the timeline being drilled into (409 if it changed)."
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "dated",
-                "undated"
-              ],
-              "type": "string",
-              "default": "dated",
-              "title": "Kind"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 200,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 400
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Cursor"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TimelineRecordsPage"
                 }
               }
             }
@@ -6074,6 +6753,32 @@
         ],
         "title": "CaseEvent"
       },
+      "CaseEventWindowsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/EventWindowsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseEventWindowsResponse",
+        "description": "Counts before and after an examiner-annotated event time (Phase 02, handoff 3)."
+      },
       "CaseFileOut": {
         "properties": {
           "file_id": {
@@ -6163,6 +6868,32 @@
           "files"
         ],
         "title": "CaseFilesResponse"
+      },
+      "CaseHeatmapResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/HeatmapResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseHeatmapResponse",
+        "description": "Weekday x local-hour counts for one scope (Phase 02, handoff 3). Each cell's\n`selection` drills into its records through `/timeline/records`."
       },
       "CaseHistoryResponse": {
         "properties": {
@@ -6538,6 +7269,32 @@
         "title": "CaseTimelineResponse",
         "description": "Timeline counts for one scope of the case's current snapshot (Phase 02). `result` is a\n`timeline_counts` AnalysisResult; `sources` lists every scoped exhibit, and an unreadable one\nmakes `result.status` `partial`."
       },
+      "CaseTurnLatencyResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/TurnLatencyResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseTurnLatencyResponse",
+        "description": "Within-conversation change-of-speaker latency (Phase 02, handoff 3)."
+      },
       "CaseUpdateRequest": {
         "properties": {
           "name": {
@@ -6747,7 +7504,7 @@
           "schema_version": {
             "type": "string",
             "title": "Schema Version",
-            "default": "1.5"
+            "default": "1.6"
           },
           "decision": {
             "type": "string",
@@ -7297,7 +8054,8 @@
               "calibration_population",
               "message_counts",
               "time_gap",
-              "evidence_quality"
+              "evidence_quality",
+              "conversation"
             ],
             "title": "Condition"
           },
@@ -7375,6 +8133,118 @@
         ],
         "title": "ConditionEligibility",
         "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
+      },
+      "ConversationLatency": {
+        "properties": {
+          "conversation_ref": {
+            "type": "string",
+            "title": "Conversation Ref"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "withheld"
+            ],
+            "title": "Status"
+          },
+          "withheld_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "undated_row",
+                  "assumed_time_excluded"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withheld Reason"
+          },
+          "n_transitions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Transitions"
+          },
+          "median_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Seconds"
+          },
+          "min_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Seconds"
+          },
+          "max_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Seconds"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/LatencyTransition"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Transitions",
+            "default": []
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/LatencySkip"
+            },
+            "type": "array",
+            "title": "Skipped",
+            "default": []
+          },
+          "n_other_responders": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Other Responders",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conversation_ref",
+          "file_id",
+          "n_records",
+          "status",
+          "n_transitions"
+        ],
+        "title": "ConversationLatency"
       },
       "ConversationRef": {
         "properties": {
@@ -7461,6 +8331,34 @@
         ],
         "title": "CoverageCount",
         "description": "One count with its unit and, where it is a share, its denominator."
+      },
+      "CoverageInterval": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "start_utc",
+          "end_utc"
+        ],
+        "title": "CoverageInterval",
+        "description": "A half-open UTC interval during which an exhibit is declared to have been recording."
       },
       "CrossAccount": {
         "properties": {
@@ -7973,6 +8871,386 @@
           "request_id"
         ],
         "title": "ErrorResponse"
+      },
+      "EventSourceComparison": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "before_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Before Count"
+          },
+          "after_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "After Count"
+          },
+          "before_covered_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Covered Seconds"
+          },
+          "after_covered_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Covered Seconds"
+          },
+          "rate_status": {
+            "type": "string",
+            "enum": [
+              "compared",
+              "coverage_not_declared",
+              "incomplete_coverage"
+            ],
+            "title": "Rate Status"
+          },
+          "before_per_covered_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Per Covered Hour"
+          },
+          "after_per_covered_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Per Covered Hour"
+          },
+          "rate_difference_per_covered_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Difference Per Covered Hour"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "before_count",
+          "after_count",
+          "rate_status"
+        ],
+        "title": "EventSourceComparison",
+        "description": "One exhibit's counts in both windows, and a rate comparison only where both windows are\ncompletely covered under the same declaration and time policy."
+      },
+      "EventWindow": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "before",
+              "after"
+            ],
+            "title": "Side"
+          },
+          "start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start Utc"
+          },
+          "end_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End Utc"
+          },
+          "start_local": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Start Local"
+          },
+          "end_local": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "End Local"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "n_explicit": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit"
+          },
+          "n_assumed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Assumed"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/TimelineSelection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "side",
+          "start_utc",
+          "end_utc",
+          "start_local",
+          "end_local",
+          "count",
+          "n_explicit",
+          "n_assumed",
+          "selection"
+        ],
+        "title": "EventWindow",
+        "description": "`[event - duration, event)` (before) or `[event, event + duration)` (after), elapsed."
+      },
+      "EventWindowsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "event-windows-v1",
+            "title": "Payload Version",
+            "default": "event-windows-v1"
+          },
+          "event_utc": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Event Utc"
+          },
+          "event_local": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Event Local"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "tz_database_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tz Database Version"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Duration Seconds"
+          },
+          "time_policy": {
+            "$ref": "#/components/schemas/TimelineTimePolicy"
+          },
+          "count_unit": {
+            "type": "string",
+            "const": "parsed_record",
+            "title": "Count Unit",
+            "default": "parsed_record"
+          },
+          "windows": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/EventWindow"
+              },
+              {
+                "$ref": "#/components/schemas/EventWindow"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Windows"
+          },
+          "count_difference": {
+            "type": "integer",
+            "title": "Count Difference"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EventSourceComparison"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "coverage_basis": {
+            "type": "string",
+            "enum": [
+              "none_declared",
+              "request_declared"
+            ],
+            "title": "Coverage Basis"
+          },
+          "declared_coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageInterval"
+            },
+            "type": "array",
+            "title": "Declared Coverage",
+            "default": []
+          },
+          "event_label_is_annotation": {
+            "type": "boolean",
+            "const": true,
+            "title": "Event Label Is Annotation",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_utc",
+          "event_local",
+          "timezone",
+          "duration_seconds",
+          "time_policy",
+          "windows",
+          "count_difference",
+          "sources",
+          "coverage_basis"
+        ],
+        "title": "EventWindowsPayload"
+      },
+      "EventWindowsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/EventWindowsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "EventWindowsResult"
       },
       "Evidence": {
         "properties": {
@@ -9371,6 +10649,303 @@
         ],
         "title": "HealthResponse"
       },
+      "HeatmapCell": {
+        "properties": {
+          "weekday": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday"
+          },
+          "hour": {
+            "type": "integer",
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Hour"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          },
+          "n_explicit": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit"
+          },
+          "n_assumed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Assumed"
+          },
+          "elapsed_seconds": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Elapsed Seconds"
+          },
+          "covered_seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Covered Seconds"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/TimelineSelection"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "weekday",
+          "hour",
+          "count",
+          "n_explicit",
+          "n_assumed",
+          "elapsed_seconds",
+          "selection"
+        ],
+        "title": "HeatmapCell",
+        "description": "Records whose local time falls in this weekday and wall hour, over the range."
+      },
+      "HeatmapPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "heatmap-v1",
+            "title": "Payload Version",
+            "default": "heatmap-v1"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "tz_database_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tz Database Version"
+          },
+          "range_start_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Start Utc"
+          },
+          "range_end_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range End Utc"
+          },
+          "range_source": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "data_extent",
+              "mixed",
+              "none"
+            ],
+            "title": "Range Source"
+          },
+          "time_policy": {
+            "$ref": "#/components/schemas/TimelineTimePolicy"
+          },
+          "count_unit": {
+            "type": "string",
+            "const": "parsed_record",
+            "title": "Count Unit",
+            "default": "parsed_record"
+          },
+          "duplicate_policy": {
+            "type": "string",
+            "const": "each_ref_counted",
+            "title": "Duplicate Policy",
+            "default": "each_ref_counted"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "status_counts": {
+            "$ref": "#/components/schemas/TimelineStatusCounts"
+          },
+          "coverage_basis": {
+            "type": "string",
+            "enum": [
+              "none_declared",
+              "request_declared"
+            ],
+            "title": "Coverage Basis"
+          },
+          "coverage_status": {
+            "type": "string",
+            "enum": [
+              "not_declared",
+              "declared_common",
+              "differs_across_sources"
+            ],
+            "title": "Coverage Status"
+          },
+          "declared_coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageInterval"
+            },
+            "type": "array",
+            "title": "Declared Coverage",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone",
+          "range_start_utc",
+          "range_end_utc",
+          "range_source",
+          "time_policy",
+          "cells",
+          "status_counts",
+          "coverage_basis",
+          "coverage_status"
+        ],
+        "title": "HeatmapPayload"
+      },
+      "HeatmapResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/HeatmapPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "HeatmapResult"
+      },
       "HistogramGroup": {
         "properties": {
           "comparator": {
@@ -9502,6 +11077,96 @@
         ],
         "title": "JobStatusResponse",
         "description": "Outline 12.3."
+      },
+      "LatencySkip": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "timestamp_tie",
+              "outside_range",
+              "coverage_gap"
+            ],
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "LatencySkip"
+      },
+      "LatencyTransition": {
+        "properties": {
+          "preceding": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "opening": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "preceding_account_ref": {
+            "type": "string",
+            "title": "Preceding Account Ref"
+          },
+          "opening_account_ref": {
+            "type": "string",
+            "title": "Opening Account Ref"
+          },
+          "seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preceding",
+          "opening",
+          "preceding_account_ref",
+          "opening_account_ref",
+          "seconds"
+        ],
+        "title": "LatencyTransition",
+        "description": "The last record of one speaker's run and the first record of the next speaker's run."
+      },
+      "LocalCell": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "weekday": {
+            "type": "integer",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday"
+          },
+          "hour": {
+            "type": "integer",
+            "maximum": 23.0,
+            "minimum": 0.0,
+            "title": "Hour"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone",
+          "weekday",
+          "hour"
+        ],
+        "title": "LocalCell",
+        "description": "A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST\nfall-back) holds the records of both of its instances; a skipped hour holds none."
       },
       "LrBounds": {
         "properties": {
@@ -14193,6 +15858,16 @@
             "type": "boolean",
             "title": "Include Assumed",
             "default": false
+          },
+          "local_cell": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalCell"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -14326,6 +16001,230 @@
         ],
         "title": "Timestamp",
         "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
+      },
+      "TurnLatencyPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "turn-latency-v1",
+            "title": "Payload Version",
+            "default": "turn-latency-v1"
+          },
+          "time_policy": {
+            "$ref": "#/components/schemas/TimelineTimePolicy"
+          },
+          "range_start_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range Start Utc"
+          },
+          "range_end_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Range End Utc"
+          },
+          "run_rule": {
+            "type": "string",
+            "const": "same_account_runs_on_all_admitted_records",
+            "title": "Run Rule",
+            "default": "same_account_runs_on_all_admitted_records"
+          },
+          "order_rule": {
+            "type": "string",
+            "const": "utc_then_source_row",
+            "title": "Order Rule",
+            "default": "utc_then_source_row"
+          },
+          "tie_rule": {
+            "type": "string",
+            "const": "mixed_speaker_tie_is_ambiguous",
+            "title": "Tie Rule",
+            "default": "mixed_speaker_tie_is_ambiguous"
+          },
+          "undated_rule": {
+            "type": "string",
+            "const": "withhold_conversation",
+            "title": "Undated Rule",
+            "default": "withhold_conversation"
+          },
+          "endpoint_filter": {
+            "type": "string",
+            "const": "opening_account",
+            "title": "Endpoint Filter",
+            "default": "opening_account"
+          },
+          "measures": {
+            "type": "string",
+            "const": "change_of_speaker",
+            "title": "Measures",
+            "default": "change_of_speaker"
+          },
+          "conversations": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationLatency"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Conversations"
+          },
+          "n_conversations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Conversations"
+          },
+          "n_records_without_conversation": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records Without Conversation"
+          },
+          "coverage_basis": {
+            "type": "string",
+            "enum": [
+              "none_declared",
+              "request_declared"
+            ],
+            "title": "Coverage Basis"
+          },
+          "declared_coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageInterval"
+            },
+            "type": "array",
+            "title": "Declared Coverage",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "time_policy",
+          "conversations",
+          "n_conversations",
+          "n_records_without_conversation",
+          "coverage_basis"
+        ],
+        "title": "TurnLatencyPayload"
+      },
+      "TurnLatencyResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/TurnLatencyPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "TurnLatencyResult"
       },
       "ValidatedCell": {
         "properties": {

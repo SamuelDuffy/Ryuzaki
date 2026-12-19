@@ -240,8 +240,8 @@ Source: `artifacts/runs/reuse_scale-854e5e9a/timings.json`.
 - `uv run python -m textstyle_api.openapi_export` and `cd apps/web && npm run gen:api`
   regenerated `apps/api/openapi.json` and `apps/web/lib/api/schema.d.ts`.
 - `uv run ruff check .` and `uv run ruff format --check .` passed.
-- `uv run mypy` reported no issues in 369 files.
-- `uv run pytest -m "not slow"`: 1352 passed, 1 skipped (torch), 28 deselected.
+- `uv run mypy` reported no issues in 376 files (after merging main at `74a4f27`).
+- `uv run pytest -m "not slow"`: 1381 passed, 1 skipped (torch), 28 deselected (after merging main).
 - `cd apps/web && npm run lint`: 0 errors. The 68 warnings were already there.
 - New tests:
   - `tests/reuse/test_reuse_core.py` (20):

@@ -61,6 +61,8 @@ REASON_TEXT = {
     "genre_not_confirmed": "The automatic check reliably disagrees with the declared kind of writing. No likelihood ratio or decision is given until the declaration is confirmed.",
     "coverage_metadata_missing": "This model profile does not record which conditions were validated, so no decision is made. The likelihood ratio is shown.",
     "evidence_not_comparable": "The two sides are largely the same text, so comparing their style cannot test whether one person wrote both.",
+    "same_conversation_not_validated": "The known and questioned writing come from the same conversation. Different writers in one conversation were not validated for a “supports” result on this route, so no decision in that direction is given. The likelihood ratio is shown.",
+    "conversation_separation_unknown": "Whether the known and questioned writing come from separate conversations could not be checked. Different writers in one conversation were not validated for a “supports” result on this route, so no decision in that direction is given. The likelihood ratio is shown.",
 }
 
 SEMANTICS_LABEL = {
@@ -90,6 +92,7 @@ CONDITION_LABEL = {
     "message_counts": "Message counts",
     "time_gap": "Time between the sides",
     "evidence_quality": "Evidence",
+    "conversation": "Conversation",
 }
 STATE_LABEL = {
     "validated": "Validated",

@@ -278,6 +278,18 @@
      "false_supports": null,
      "false_inconsistent": null,
      "withholds": []
+    },
+    {
+     "condition": "conversation",
+     "state": "unknown_case_conditions",
+     "reason": "conversation_ids_missing",
+     "detail": "Conversation separation could not be checked: 12 of 12 known and 12 of 12 questioned messages carry no conversation id (synthetic).",
+     "source": "artifacts/analyses/synthetic-forum-recheck/report.json",
+     "false_supports": null,
+     "false_inconsistent": null,
+     "withholds": [
+      "SUPPORTS"
+     ]
     }
    ],
    "genre_check": {

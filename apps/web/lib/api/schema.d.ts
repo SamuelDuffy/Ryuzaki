@@ -417,6 +417,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/evidence/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bounded page of the case's evidence events (metadata only, never message text) */
+        get: operations["evidence_events_v1_cases__case_id__evidence_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/evidence/message-view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One message's text by its evidence ref (recorded as viewed before it is returned) */
+        post: operations["view_evidence_message_v1_cases__case_id__evidence_message_view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed record counts per local calendar bucket (descriptive, no message text) */
+        get: operations["case_timeline_v1_cases__case_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The records behind a timeline count, as metadata pages (never message text) */
+        get: operations["case_timeline_records_v1_cases__case_id__timeline_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/heatmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed record counts per weekday and local hour (descriptive, no message text) */
+        get: operations["case_heatmap_v1_cases__case_id__timeline_heatmap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/event": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Record counts before and after an annotated event time (no causal claim) */
+        get: operations["case_event_windows_v1_cases__case_id__timeline_event_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/latency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Within-conversation change-of-speaker latency (descriptive, no message text) */
+        get: operations["case_turn_latency_v1_cases__case_id__timeline_latency_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -485,40 +604,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/evidence/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** A bounded page of the case's evidence events (metadata only, never message text) */
-        get: operations["evidence_events_v1_cases__case_id__evidence_events_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/evidence/message-view": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** One message's text by its evidence ref (recorded as viewed before it is returned) */
-        post: operations["view_evidence_message_v1_cases__case_id__evidence_message_view_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/cases/{case_id}/reuse": {
         parameters: {
             query?: never;
@@ -528,40 +613,6 @@ export interface paths {
         };
         /** Verified repeated or lightly edited passages in the case (refs and spans, no text) */
         get: operations["case_reuse_v1_cases__case_id__reuse_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Observed record counts per local calendar bucket (descriptive, no message text) */
-        get: operations["case_timeline_v1_cases__case_id__timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/timeline/records": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The records behind a timeline count, as metadata pages (never message text) */
-        get: operations["case_timeline_records_v1_cases__case_id__timeline_records_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1513,6 +1564,16 @@ export interface components {
             /** Genre Confirmed */
             genre_confirmed?: string | null;
         };
+        /**
+         * CaseEventWindowsResponse
+         * @description Counts before and after an examiner-annotated event time (Phase 02, handoff 3).
+         */
+        CaseEventWindowsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["EventWindowsResult"];
+        };
         /** CaseFileOut */
         CaseFileOut: {
             /** File Id */
@@ -1547,6 +1608,17 @@ export interface components {
         CaseFilesResponse: {
             /** Files */
             files: components["schemas"]["CaseFileOut"][];
+        };
+        /**
+         * CaseHeatmapResponse
+         * @description Weekday x local-hour counts for one scope (Phase 02, handoff 3). Each cell's
+         *     `selection` drills into its records through `/timeline/records`.
+         */
+        CaseHeatmapResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["HeatmapResult"];
         };
         /** CaseHistoryResponse */
         CaseHistoryResponse: {
@@ -1729,6 +1801,16 @@ export interface components {
             result: components["schemas"]["TimelineResult"];
         };
         /**
+         * CaseTurnLatencyResponse
+         * @description Within-conversation change-of-speaker latency (Phase 02, handoff 3).
+         */
+        CaseTurnLatencyResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["TurnLatencyResult"];
+        };
+        /**
          * CaseUpdateRequest
          * @description Only the fields sent are changed. `known`/`questioned` set to null clear that side.
          */
@@ -1783,7 +1865,7 @@ export interface components {
         ComparisonReport: {
             /**
              * Schema Version
-             * @default 1.5
+             * @default 1.6
              */
             schema_version: string;
             /**
@@ -1927,7 +2009,7 @@ export interface components {
              * Condition
              * @enum {string}
              */
-            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap" | "evidence_quality";
+            condition: "language" | "writing_register" | "genre_declaration" | "calibration_population" | "message_counts" | "time_gap" | "evidence_quality" | "conversation";
             /**
              * State
              * @enum {string}
@@ -1943,6 +2025,45 @@ export interface components {
             false_inconsistent?: components["schemas"]["ErrorRate"] | null;
             /** Withholds */
             withholds?: ("SUPPORTS" | "INCONSISTENT" | "LIKELIHOOD_RATIO")[];
+        };
+        /** ConversationLatency */
+        ConversationLatency: {
+            /** Conversation Ref */
+            conversation_ref: string;
+            /** File Id */
+            file_id: string;
+            /** N Records */
+            n_records: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "withheld";
+            /** Withheld Reason */
+            withheld_reason?: ("undated_row" | "assumed_time_excluded") | null;
+            /** N Transitions */
+            n_transitions: number;
+            /** Median Seconds */
+            median_seconds?: number | null;
+            /** Min Seconds */
+            min_seconds?: number | null;
+            /** Max Seconds */
+            max_seconds?: number | null;
+            /**
+             * Transitions
+             * @default []
+             */
+            transitions: components["schemas"]["LatencyTransition"][];
+            /**
+             * Skipped
+             * @default []
+             */
+            skipped: components["schemas"]["LatencySkip"][];
+            /**
+             * N Other Responders
+             * @default 0
+             */
+            n_other_responders: number;
         };
         /**
          * ConversationRef
@@ -1974,6 +2095,24 @@ export interface components {
             denominator?: number | null;
             /** Denominator Name */
             denominator_name?: string | null;
+        };
+        /**
+         * CoverageInterval
+         * @description A half-open UTC interval during which an exhibit is declared to have been recording.
+         */
+        CoverageInterval: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
         };
         /** CrossAccount */
         CrossAccount: {
@@ -2147,6 +2286,168 @@ export interface components {
             request_id: string;
             /** Details */
             details?: components["schemas"]["ErrorDetail"][] | null;
+        };
+        /**
+         * EventSourceComparison
+         * @description One exhibit's counts in both windows, and a rate comparison only where both windows are
+         *     completely covered under the same declaration and time policy.
+         */
+        EventSourceComparison: {
+            /** File Id */
+            file_id: string;
+            /** Before Count */
+            before_count: number;
+            /** After Count */
+            after_count: number;
+            /** Before Covered Seconds */
+            before_covered_seconds?: number | null;
+            /** After Covered Seconds */
+            after_covered_seconds?: number | null;
+            /**
+             * Rate Status
+             * @enum {string}
+             */
+            rate_status: "compared" | "coverage_not_declared" | "incomplete_coverage";
+            /** Before Per Covered Hour */
+            before_per_covered_hour?: number | null;
+            /** After Per Covered Hour */
+            after_per_covered_hour?: number | null;
+            /** Rate Difference Per Covered Hour */
+            rate_difference_per_covered_hour?: number | null;
+        };
+        /**
+         * EventWindow
+         * @description `[event - duration, event)` (before) or `[event, event + duration)` (after), elapsed.
+         */
+        EventWindow: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "before" | "after";
+            /**
+             * Start Utc
+             * Format: date-time
+             */
+            start_utc: string;
+            /**
+             * End Utc
+             * Format: date-time
+             */
+            end_utc: string;
+            /** Start Local */
+            start_local: string;
+            /** End Local */
+            end_local: string;
+            /** Count */
+            count: number;
+            /** N Explicit */
+            n_explicit: number;
+            /** N Assumed */
+            n_assumed: number;
+            selection: components["schemas"]["TimelineSelection"];
+        };
+        /** EventWindowsPayload */
+        EventWindowsPayload: {
+            /**
+             * Payload Version
+             * @default event-windows-v1
+             * @constant
+             */
+            payload_version: "event-windows-v1";
+            /**
+             * Event Utc
+             * Format: date-time
+             */
+            event_utc: string;
+            /** Event Local */
+            event_local: string;
+            /** Timezone */
+            timezone: string;
+            /** Tz Database Version */
+            tz_database_version?: string | null;
+            /** Duration Seconds */
+            duration_seconds: number;
+            time_policy: components["schemas"]["TimelineTimePolicy"];
+            /**
+             * Count Unit
+             * @default parsed_record
+             * @constant
+             */
+            count_unit: "parsed_record";
+            /** Windows */
+            windows: [
+                components["schemas"]["EventWindow"],
+                components["schemas"]["EventWindow"]
+            ];
+            /** Count Difference */
+            count_difference: number;
+            /** Sources */
+            sources: components["schemas"]["EventSourceComparison"][];
+            /**
+             * Coverage Basis
+             * @enum {string}
+             */
+            coverage_basis: "none_declared" | "request_declared";
+            /**
+             * Declared Coverage
+             * @default []
+             */
+            declared_coverage: components["schemas"]["CoverageInterval"][];
+            /**
+             * Event Label Is Annotation
+             * @default true
+             * @constant
+             */
+            event_label_is_annotation: true;
+        };
+        /** EventWindowsResult */
+        EventWindowsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["EventWindowsPayload"];
         };
         /** Evidence */
         Evidence: {
@@ -2629,6 +2930,128 @@ export interface components {
              */
             status: "ok" | "ready";
         };
+        /**
+         * HeatmapCell
+         * @description Records whose local time falls in this weekday and wall hour, over the range.
+         */
+        HeatmapCell: {
+            /** Weekday */
+            weekday: number;
+            /** Hour */
+            hour: number;
+            /** Count */
+            count: number;
+            /** N Explicit */
+            n_explicit: number;
+            /** N Assumed */
+            n_assumed: number;
+            /** Elapsed Seconds */
+            elapsed_seconds: number;
+            /** Covered Seconds */
+            covered_seconds?: number | null;
+            selection: components["schemas"]["TimelineSelection"];
+        };
+        /** HeatmapPayload */
+        HeatmapPayload: {
+            /**
+             * Payload Version
+             * @default heatmap-v1
+             * @constant
+             */
+            payload_version: "heatmap-v1";
+            /** Timezone */
+            timezone: string;
+            /** Tz Database Version */
+            tz_database_version?: string | null;
+            /** Range Start Utc */
+            range_start_utc: string | null;
+            /** Range End Utc */
+            range_end_utc: string | null;
+            /**
+             * Range Source
+             * @enum {string}
+             */
+            range_source: "requested" | "data_extent" | "mixed" | "none";
+            time_policy: components["schemas"]["TimelineTimePolicy"];
+            /**
+             * Count Unit
+             * @default parsed_record
+             * @constant
+             */
+            count_unit: "parsed_record";
+            /**
+             * Duplicate Policy
+             * @default each_ref_counted
+             * @constant
+             */
+            duplicate_policy: "each_ref_counted";
+            /** Cells */
+            cells: components["schemas"]["HeatmapCell"][];
+            status_counts: components["schemas"]["TimelineStatusCounts"];
+            /**
+             * Coverage Basis
+             * @enum {string}
+             */
+            coverage_basis: "none_declared" | "request_declared";
+            /**
+             * Coverage Status
+             * @enum {string}
+             */
+            coverage_status: "not_declared" | "declared_common" | "differs_across_sources";
+            /**
+             * Declared Coverage
+             * @default []
+             */
+            declared_coverage: components["schemas"]["CoverageInterval"][];
+        };
+        /** HeatmapResult */
+        HeatmapResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["HeatmapPayload"];
+        };
         /** HistogramGroup */
         HistogramGroup: {
             /** Comparator */
@@ -2678,6 +3101,43 @@ export interface components {
             expires_at: string;
             /** Warnings */
             warnings: string[];
+        };
+        /** LatencySkip */
+        LatencySkip: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "timestamp_tie" | "outside_range" | "coverage_gap";
+            /** Count */
+            count: number;
+        };
+        /**
+         * LatencyTransition
+         * @description The last record of one speaker's run and the first record of the next speaker's run.
+         */
+        LatencyTransition: {
+            preceding: components["schemas"]["MessageRef"];
+            opening: components["schemas"]["MessageRef"];
+            /** Preceding Account Ref */
+            preceding_account_ref: string;
+            /** Opening Account Ref */
+            opening_account_ref: string;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
+         * LocalCell
+         * @description A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST
+         *     fall-back) holds the records of both of its instances; a skipped hour holds none.
+         */
+        LocalCell: {
+            /** Timezone */
+            timezone: string;
+            /** Weekday */
+            weekday: number;
+            /** Hour */
+            hour: number;
         };
         /**
          * LrBounds
@@ -4381,6 +4841,7 @@ export interface components {
              * @default false
              */
             include_assumed: boolean;
+            local_cell?: components["schemas"]["LocalCell"] | null;
         };
         /**
          * TimelineStatusCounts
@@ -4435,6 +4896,120 @@ export interface components {
             status: "explicit" | "assumed" | "unknown";
             /** Reason */
             reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
+        };
+        /** TurnLatencyPayload */
+        TurnLatencyPayload: {
+            /**
+             * Payload Version
+             * @default turn-latency-v1
+             * @constant
+             */
+            payload_version: "turn-latency-v1";
+            time_policy: components["schemas"]["TimelineTimePolicy"];
+            /** Range Start Utc */
+            range_start_utc?: string | null;
+            /** Range End Utc */
+            range_end_utc?: string | null;
+            /**
+             * Run Rule
+             * @default same_account_runs_on_all_admitted_records
+             * @constant
+             */
+            run_rule: "same_account_runs_on_all_admitted_records";
+            /**
+             * Order Rule
+             * @default utc_then_source_row
+             * @constant
+             */
+            order_rule: "utc_then_source_row";
+            /**
+             * Tie Rule
+             * @default mixed_speaker_tie_is_ambiguous
+             * @constant
+             */
+            tie_rule: "mixed_speaker_tie_is_ambiguous";
+            /**
+             * Undated Rule
+             * @default withhold_conversation
+             * @constant
+             */
+            undated_rule: "withhold_conversation";
+            /**
+             * Endpoint Filter
+             * @default opening_account
+             * @constant
+             */
+            endpoint_filter: "opening_account";
+            /**
+             * Measures
+             * @default change_of_speaker
+             * @constant
+             */
+            measures: "change_of_speaker";
+            /** Conversations */
+            conversations: components["schemas"]["ConversationLatency"][];
+            /** N Conversations */
+            n_conversations: number;
+            /** N Records Without Conversation */
+            n_records_without_conversation: number;
+            /**
+             * Coverage Basis
+             * @enum {string}
+             */
+            coverage_basis: "none_declared" | "request_declared";
+            /**
+             * Declared Coverage
+             * @default []
+             */
+            declared_coverage: components["schemas"]["CoverageInterval"][];
+        };
+        /** TurnLatencyResult */
+        TurnLatencyResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["TurnLatencyPayload"];
         };
         /** ValidatedCell */
         ValidatedCell: {
@@ -5830,6 +6405,522 @@ export interface operations {
             };
         };
     };
+    evidence_events_v1_cases__case_id__evidence_events_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Undated events: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                limit?: number;
+                cursor?: string | null;
+                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceEventsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    view_evidence_message_v1_cases__case_id__evidence_message_view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvidenceMessageViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceMessageView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_timeline_v1_cases__case_id__timeline_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description IANA zone for the local calendar boundaries. */
+                tz?: string;
+                granularity?: "hour" | "day" | "week" | "month";
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseTimelineResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_timeline_records_v1_cases__case_id__timeline_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the timeline being drilled into (409 if it changed). */
+                snapshot_id: string;
+                kind?: "dated" | "undated";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                /** @description IANA zone of a heatmap cell (with weekday and hour). */
+                tz?: string | null;
+                /** @description Monday = 0. */
+                local_weekday?: number | null;
+                local_hour?: number | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimelineRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_heatmap_v1_cases__case_id__timeline_heatmap_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description IANA zone for local hours and displayed bounds. */
+                tz?: string;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                /** @description Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result. */
+                coverage?: string[] | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseHeatmapResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_event_windows_v1_cases__case_id__timeline_event_get: {
+        parameters: {
+            query: {
+                /** @description The event instant with its UTC offset (required, even at DST folds). */
+                event: string;
+                /** @description Length of each window in elapsed seconds. */
+                duration_seconds: number;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description IANA zone for local hours and displayed bounds. */
+                tz?: string;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                /** @description Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result. */
+                coverage?: string[] | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseEventWindowsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_turn_latency_v1_cases__case_id__timeline_latency_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                /** @description Declared recording interval of an exhibit, `E1/<start>/<end>` (UTC with offsets, half-open; repeat). An examiner statement, carried with the result. */
+                coverage?: string[] | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseTurnLatencyResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     create_spec_v1_cases__case_id__specs_post: {
         parameters: {
             query?: never;
@@ -6105,150 +7196,6 @@ export interface operations {
             };
         };
     };
-    evidence_events_v1_cases__case_id__evidence_events_get: {
-        parameters: {
-            query?: {
-                /** @description Exhibits to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                /** @description Account refs to include (repeat); omit for all. */
-                account_ref?: string[] | null;
-                /** @description Inclusive UTC start (needs an offset). */
-                start?: string | null;
-                /** @description Exclusive UTC end (needs an offset). */
-                end?: string | null;
-                /** @description Undated events: include, exclude, or only them. */
-                undated?: "include" | "exclude" | "only";
-                limit?: number;
-                cursor?: string | null;
-                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
-                snapshot_id?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceEventsPage"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    view_evidence_message_v1_cases__case_id__evidence_message_view_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EvidenceMessageViewRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EvidenceMessageView"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     case_reuse_v1_cases__case_id__reuse_get: {
         parameters: {
             query?: {
@@ -6287,153 +7234,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseReuseResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    case_timeline_v1_cases__case_id__timeline_get: {
-        parameters: {
-            query?: {
-                /** @description Exhibits to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                /** @description Account refs to include (repeat); omit for all. */
-                account_ref?: string[] | null;
-                /** @description Inclusive UTC start (needs an offset). */
-                start?: string | null;
-                /** @description Exclusive UTC end (needs an offset). */
-                end?: string | null;
-                /** @description IANA zone for the local calendar boundaries. */
-                tz?: string;
-                granularity?: "hour" | "day" | "week" | "month";
-                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
-                include_assumed?: boolean;
-                snapshot_id?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseTimelineResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    case_timeline_records_v1_cases__case_id__timeline_records_get: {
-        parameters: {
-            query: {
-                /** @description The snapshot of the timeline being drilled into (409 if it changed). */
-                snapshot_id: string;
-                kind?: "dated" | "undated";
-                /** @description Exhibits to include (repeat); omit for all. */
-                file_id?: string[] | null;
-                /** @description Account refs to include (repeat); omit for all. */
-                account_ref?: string[] | null;
-                /** @description Inclusive UTC start (needs an offset). */
-                start?: string | null;
-                /** @description Exclusive UTC end (needs an offset). */
-                end?: string | null;
-                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
-                include_assumed?: boolean;
-                limit?: number;
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TimelineRecordsPage"];
                 };
             };
             /** @description malformed_request */
