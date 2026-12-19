@@ -1512,6 +1512,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/lead-reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drafted leads under review (interpretation only after the originals are opened) */
+        get: operations["list_lead_reviews_v1_cases__case_id__lead_reviews_get"];
+        put?: never;
+        /** Queue an agent-drafted lead for original-first review */
+        post: operations["queue_lead_review_v1_cases__case_id__lead_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lead-reviews/{review_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One drafted lead under review */
+        get: operations["get_lead_review_v1_cases__case_id__lead_reviews__review_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin this round's review: originals opened from now on count */
+        post: operations["start_lead_review_v1_cases__case_id__lead_reviews__review_id__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show the agent's interpretation (refused until every cited original is opened) */
+        post: operations["reveal_lead_interpretation_v1_cases__case_id__lead_reviews__review_id__reveal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark the lead verified, rejected or unresolved, with the reviewer's rationale */
+        post: operations["decide_lead_v1_cases__case_id__lead_reviews__review_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/promote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Promote a lead the reviewer verified in this round (the only way to promote) */
+        post: operations["promote_lead_v1_cases__case_id__lead_reviews__review_id__promote_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/intake/batches": {
         parameters: {
             query?: never;
@@ -3638,7 +3741,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lead_review_queued" | "lead_review_started" | "lead_interpretation_revealed" | "lead_review_decided" | "lead_promoted" | "lead_review_invalidated";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3818,6 +3921,30 @@ export interface components {
             n_new?: number | null;
             /** N Not Current */
             n_not_current?: number | null;
+            /** Lead Review Id */
+            lead_review_id?: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /** Investigation Job Id */
+            investigation_job_id?: string | null;
+            /** Lead Round */
+            lead_round?: number | null;
+            /** Lead Draft Digest */
+            lead_draft_digest?: string | null;
+            /** Lead Snapshot Id */
+            lead_snapshot_id?: string | null;
+            /** N Cited */
+            n_cited?: number | null;
+            /** N Opened */
+            n_opened?: number | null;
+            /** Lead Decision */
+            lead_decision?: ("verified" | "rejected" | "unresolved") | null;
+            /** Rationale Length */
+            rationale_length?: number | null;
+            /** Invalidation Reason */
+            invalidation_reason?: ("snapshot_changed" | "cited_artifact_changed" | "draft_changed") | null;
+            /** Changed Artifact Ids */
+            changed_artifact_ids?: string[] | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -8192,6 +8319,222 @@ export interface components {
             opening_account_ref: string;
             /** Seconds */
             seconds: number;
+        };
+        /** LeadCitation */
+        LeadCitation: {
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "observed_fact" | "supporting" | "contrary";
+        };
+        /** LeadDecisionIn */
+        LeadDecisionIn: {
+            /** Round */
+            round: number;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "verified" | "rejected" | "unresolved";
+            /** Rationale */
+            rationale: string;
+        };
+        /** LeadDecisionOut */
+        LeadDecisionOut: {
+            /** Round */
+            round: number;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "verified" | "rejected" | "unresolved";
+            /** Rationale */
+            rationale: string;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Draft Digest */
+            draft_digest: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Opened Originals */
+            opened_originals: boolean;
+        };
+        /**
+         * LeadDraft
+         * @description A typed lead proposed by an agent. A draft, not verified: never a finding.
+         */
+        LeadDraft: {
+            /**
+             * Schema Version
+             * @default investigation-v1
+             * @constant
+             */
+            schema_version: "investigation-v1";
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Question */
+            question: string;
+            /** Scoped Claim */
+            scoped_claim: string;
+            /**
+             * Observed Facts
+             * @default []
+             */
+            observed_facts: components["schemas"]["ArtifactRef"][];
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Supporting Refs
+             * @default []
+             */
+            supporting_refs: components["schemas"]["ArtifactRef"][];
+            /**
+             * Contrary Refs
+             * @default []
+             */
+            contrary_refs: components["schemas"]["ArtifactRef"][];
+            /** Alternative Explanation */
+            alternative_explanation: string;
+            /** Discriminator */
+            discriminator: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
+        };
+        /**
+         * LeadInterpretation
+         * @description The agent's reading of the originals: shown only after every original was opened in
+         *     the current round (and the reveal recorded).
+         */
+        LeadInterpretation: {
+            /**
+             * Draft Status
+             * @enum {string}
+             */
+            draft_status: "draft" | "unresolved";
+            /** Scoped Claim */
+            scoped_claim: string;
+            /** Uncertainty */
+            uncertainty: string;
+            /** Alternative Explanation */
+            alternative_explanation: string;
+            /** Discriminator */
+            discriminator: string;
+            /** Citations */
+            citations: components["schemas"]["LeadCitation"][];
+        };
+        /** LeadInvalidationOut */
+        LeadInvalidationOut: {
+            /** Round */
+            round: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "snapshot_changed" | "cited_artifact_changed" | "draft_changed";
+            /** Changed Artifact Ids */
+            changed_artifact_ids: string[];
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /**
+         * LeadOriginal
+         * @description One cited original, without its role until the interpretation is shown.
+         */
+        LeadOriginal: {
+            /** Artifact Id */
+            artifact_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "locator_out_of_range";
+            /** Opened */
+            opened: boolean;
+        };
+        /** LeadReviewOut */
+        LeadReviewOut: {
+            /** Review Id */
+            review_id: string;
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Question */
+            question: string;
+            /**
+             * Queued At
+             * Format: date-time
+             */
+            queued_at: string;
+            /** Round */
+            round: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_started" | "reopened" | "opening_originals" | "interpretation_shown" | "verified" | "rejected" | "unresolved" | "promoted";
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Current Snapshot Id */
+            current_snapshot_id: string;
+            /** Draft Digest */
+            draft_digest: string;
+            /** Originals */
+            originals: components["schemas"]["LeadOriginal"][];
+            /** N Opened */
+            n_opened: number;
+            interpretation: components["schemas"]["LeadInterpretation"] | null;
+            /** Decisions */
+            decisions: components["schemas"]["LeadDecisionOut"][];
+            /** Invalidations */
+            invalidations: components["schemas"]["LeadInvalidationOut"][];
+            /** Promoted At */
+            promoted_at: string | null;
+        };
+        /**
+         * LeadReviewQueueIn
+         * @description A drafted lead to verify. It must be of this case and drafted on the case's current
+         *     snapshot, and every cited ref must resolve now.
+         */
+        LeadReviewQueueIn: {
+            draft: components["schemas"]["LeadDraft"];
+        };
+        /** LeadReviewsResponse */
+        LeadReviewsResponse: {
+            /**
+             * Observation Class
+             * @default agent_draft_under_review
+             * @constant
+             */
+            observation_class: "agent_draft_under_review";
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Reviews */
+            reviews: components["schemas"]["LeadReviewOut"][];
+        };
+        /** LeadRoundIn */
+        LeadRoundIn: {
+            /** Round */
+            round: number;
         };
         /**
          * LeakageCheck
@@ -19999,6 +20342,437 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_lead_reviews_v1_cases__case_id__lead_reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    queue_lead_review_v1_cases__case_id__lead_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadReviewQueueIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_lead_review_v1_cases__case_id__lead_reviews__review_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_lead_review_v1_cases__case_id__lead_reviews__review_id__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reveal_lead_interpretation_v1_cases__case_id__lead_reviews__review_id__reveal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_lead_v1_cases__case_id__lead_reviews__review_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    promote_lead_v1_cases__case_id__lead_reviews__review_id__promote_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                review_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRoundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadReviewOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

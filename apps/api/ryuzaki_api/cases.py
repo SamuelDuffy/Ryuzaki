@@ -150,6 +150,13 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # AI-3: original-first verification of agent-drafted leads (ids, counts, digests).
+        "lead_review_queued",
+        "lead_review_started",
+        "lead_interpretation_revealed",
+        "lead_review_decided",
+        "lead_promoted",
+        "lead_review_invalidated",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

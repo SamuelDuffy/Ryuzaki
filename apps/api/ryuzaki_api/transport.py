@@ -710,6 +710,13 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    # AI-3: original-first verification of agent-drafted leads.
+    "lead_review_queued",
+    "lead_review_started",
+    "lead_interpretation_revealed",
+    "lead_review_decided",
+    "lead_promoted",
+    "lead_review_invalidated",
 ]
 
 
@@ -884,6 +891,28 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    lead_review_id: str | None = None
+    lead_id: str | None = None
+    investigation_job_id: str | None = None
+    lead_round: int | None = None
+    """lead_* (AI-3): the review, the drafted lead and its investigation job, and the review
+    round (a new round begins when a verification is invalidated)."""
+    lead_draft_digest: str | None = None
+    lead_snapshot_id: str | None = None
+    """lead_* (AI-3): the draft's content digest and the case snapshot the round is pinned to."""
+    n_cited: int | None = None
+    n_opened: int | None = None
+    """lead_* (AI-3): distinct cited originals, and how many were opened in this round."""
+    lead_decision: Literal["verified", "rejected", "unresolved"] | None = None
+    rationale_length: int | None = None
+    """lead_review_decided (AI-3): the reviewer's decision and the rationale's length (its
+    SHA-256 stays in the trail; never its text)."""
+    invalidation_reason: (
+        Literal["snapshot_changed", "cited_artifact_changed", "draft_changed"] | None
+    ) = None
+    changed_artifact_ids: list[str] | None = None
+    """lead_review_invalidated (AI-3): why the review was reopened and which cited originals
+    changed."""
 
 
 class CaseHistoryResponse(_Out):

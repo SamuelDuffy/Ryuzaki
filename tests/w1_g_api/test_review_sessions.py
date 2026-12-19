@@ -418,6 +418,14 @@ def _probes(
                 ("POST", "/hypotheses", {"json": {}}),
                 ("PUT", "/hypotheses/{matrix_id}", {"json": {}}),
                 ("DELETE", "/hypotheses/{matrix_id}", snap),
+                # AI-3 lead verification: agent drafts and reviewer decisions in own storage.
+                ("GET", "/lead-reviews", snap),
+                ("POST", "/lead-reviews", {"json": {}}),
+                ("GET", "/lead-reviews/{review_id}", snap),
+                ("POST", "/lead-reviews/{review_id}/start", {"json": {"round": 1}}),
+                ("POST", "/lead-reviews/{review_id}/reveal", {"json": {"round": 1}}),
+                ("POST", "/lead-reviews/{review_id}/decision", {"json": {}}),
+                ("POST", "/lead-reviews/{review_id}/promote", {"json": {"round": 1}}),
                 # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
                 ("POST", "/redactions", {"json": {}}),
                 ("GET", "/redactions", snap),

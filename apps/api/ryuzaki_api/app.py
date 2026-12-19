@@ -71,6 +71,7 @@ from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases
 from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
+from .lead_reviews import list_lead_reviews as _lead_reviews  # noqa: F401  (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .plane_measure import measure_plane_route as _plane_measure  # noqa: F401  (on cases_router)
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
