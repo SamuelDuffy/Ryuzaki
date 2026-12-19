@@ -101,7 +101,7 @@ test("gallery: thumbnails, the unavailable reason, the audit and the EXIF time",
   const view = page.getByRole("group", { name: "Evidence view" });
   await expect(view.getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "true");
   await view.getByRole("button", { name: "Gallery" }).click();
-  await expect(page).toHaveURL(/vm=gallery/);
+  await expect(page).toHaveURL(/vw=gallery/);
   await expect(page.getByRole("tab", { name: "Evidence", exact: true })).toHaveAttribute("aria-selected", "true");
 
   const gallery = page.getByRole("listbox", { name: "Images in this selection" });
@@ -143,7 +143,7 @@ test("gallery: thumbnails, the unavailable reason, the audit and the EXIF time",
 });
 
 test("gallery selection is the shared selection: detail pane, table, reload and keyboard", async ({ page, request }) => {
-  await page.goto(`/case/${caseId}#evidence?vm=gallery`);
+  await page.goto(`/case/${caseId}#evidence?vw=gallery`);
   const gallery = page.getByRole("listbox", { name: "Images in this selection" });
   const e7 = gallery.locator('[data-artifact="E7:i"]');
   const e11 = gallery.locator('[data-artifact="E11:i"]');
@@ -162,7 +162,7 @@ test("gallery selection is the shared selection: detail pane, table, reload and 
   // The table shows the same selection, and back.
   const view = page.getByRole("group", { name: "Evidence view" });
   await view.getByRole("button", { name: "Table" }).click();
-  await expect(page).not.toHaveURL(/vm=gallery/);
+  await expect(page).not.toHaveURL(/vw=gallery/);
   await expect(page.locator('[data-artifact="E7:i"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await page.locator('[data-artifact="E11:i"]').click();
   await view.getByRole("button", { name: "Gallery" }).click();
@@ -187,6 +187,6 @@ test("gallery selection is the shared selection: detail pane, table, reload and 
   expect(opened[0]).toMatchObject({ file_id: "E7" });
 
   // A type filter without images says so, in the same place.
-  await page.goto(`/case/${caseId}#evidence?k=record&vm=gallery`);
+  await page.goto(`/case/${caseId}#evidence?k=record&vw=gallery`);
   await expect(page.getByText("The evidence types filter leaves out images.")).toBeVisible({ timeout: 30_000 });
 });
