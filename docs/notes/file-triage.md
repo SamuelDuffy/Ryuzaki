@@ -119,6 +119,12 @@ Belkasoft-style hash sets, inside the existing Evidence tab. There is no new tab
 
 ## Known limits
 
+- **Layout at 1280 px.** In a mixed case at 1280 px with the detail pane open, the extra "File
+  checks" column sits past the table's right edge. It is reached by the table's own scroll box
+  (`evScroll`), as the RP04 search columns are. The page itself has no sideways scroll; the e2e
+  spec checks this. Folding the labels into the Notes column would avoid the internal scroll,
+  but the brief asked for a column. This is the owner's call; see `file-triage-known-good.png`.
+
 - **Attachments.**
   - Only MIME attachments of email exhibits have bytes. Telegram and Discord attachments are
     `referenced` or `not_included`: they show `not_read`, with their claims, and have no hash.
