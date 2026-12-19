@@ -194,6 +194,11 @@ export function describeEvent(e: CaseEvent): string {
       return e.note_revision && e.note_revision > 1 ? "Edited a review note" : "Added a review note";
     case "review_note_deleted":
       return "Deleted a review note";
+    // ER09: the derived exhibit is named; the source and basis code stay in the trail.
+    case "dependency_declared":
+      return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
+    case "dependency_withdrawn":
+      return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

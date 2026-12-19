@@ -825,6 +825,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/artifacts/derivatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's text derivatives (metadata and status only, never the words) */
+        get: operations["list_derivatives_v1_cases__case_id__artifacts_derivatives_get"];
+        put?: never;
+        /** Upload an OCR sidecar for an image (kept pending until approved; never echoed) */
+        post: operations["add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending derivative: its words become searchable, with provenance */
+        post: operations["approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a derivative: its words leave the search index at once */
+        post: operations["revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sources, derivatives, duplicates and shared inputs, with distinct-source counts */
+        get: operations["case_dependencies_v1_cases__case_id__dependencies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/dependencies/declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Declare that one whole exhibit was derived from another (examiner assertion) */
+        post: operations["declare_dependency_v1_cases__case_id__dependencies_declarations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/dependencies/declarations/{declaration_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a declared derived-from link (kept in the audit trail) */
+        delete: operations["withdraw_dependency_v1_cases__case_id__dependencies_declarations__declaration_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exports": {
         parameters: {
             query?: never;
@@ -1058,58 +1161,6 @@ export interface paths {
         put?: never;
         /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
         post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/artifacts/derivatives": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The case's text derivatives (metadata and status only, never the words) */
-        get: operations["list_derivatives_v1_cases__case_id__artifacts_derivatives_get"];
-        put?: never;
-        /** Upload an OCR sidecar for an image (kept pending until approved; never echoed) */
-        post: operations["add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve a pending derivative: its words become searchable, with provenance */
-        post: operations["approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cases/{case_id}/artifacts/derivatives/{derivative_id}/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke a derivative: its words leave the search index at once */
-        post: operations["revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1665,6 +1716,32 @@ export interface components {
              * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
              */
             note: string;
+        };
+        /**
+         * AnalysisInputs
+         * @description One analysis's inputs and the distinct sources behind them (declarations included).
+         */
+        AnalysisInputs: {
+            /** Node Id */
+            node_id: string;
+            /** Analysis Id */
+            analysis_id: string;
+            /** Questioned */
+            questioned: string[];
+            /** Known */
+            known: string[];
+            /**
+             * Missing Inputs
+             * @default []
+             */
+            missing_inputs: string[];
+            /** N Distinct Sources */
+            n_distinct_sources: number;
+            /**
+             * Shared Sources
+             * @default []
+             */
+            shared_sources: string[];
         };
         /**
          * AnalysisResult
@@ -2530,6 +2607,11 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
+        /** CaseDependenciesResponse */
+        CaseDependenciesResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["DependencyResult"];
+        };
         /** CaseEvent */
         CaseEvent: {
             /** Seq */
@@ -2543,7 +2625,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "dependency_declared" | "dependency_withdrawn";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -2711,7 +2793,7 @@ export interface components {
             /** Snapshot Id */
             snapshot_id?: string | null;
             /** Items */
-            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"])[];
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportDependenciesIn"])[];
         };
         /**
          * CaseExportResponse
@@ -3788,6 +3870,22 @@ export interface components {
             /** Withholds */
             withholds?: ("SUPPORTS" | "INCONSISTENT" | "LIKELIHOOD_RATIO")[];
         };
+        /**
+         * ContentShare
+         * @description What a `shares_content` relation rests on (counts of verified reuse pairs, no text).
+         */
+        ContentShare: {
+            /** N Pairs */
+            n_pairs: number;
+            /** N Exact */
+            n_exact: number;
+            /** N Normalized */
+            n_normalized: number;
+            /** N Near Copy */
+            n_near_copy: number;
+            /** Partial Recall */
+            partial_recall: boolean;
+        };
         /** ContextSpan */
         ContextSpan: {
             /** Start */
@@ -4006,6 +4104,194 @@ export interface components {
             supports: components["schemas"]["ValidatedRate"];
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
+        };
+        /**
+         * DependencyDeclaration
+         * @description An examiner's "derived from" link between two whole exhibits, bound to their exact
+         *     revisions. `stale` when either exhibit was deleted or changed since; it is then kept for
+         *     the record but not used.
+         */
+        DependencyDeclaration: {
+            /** Declaration Id */
+            declaration_id: string;
+            derived: components["schemas"]["ArtifactRef"];
+            source: components["schemas"]["ArtifactRef"];
+            /**
+             * Derived Kind
+             * @enum {string}
+             */
+            derived_kind: "text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+            /** Declared Seq */
+            declared_seq: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "stale" | "withdrawn";
+            /** Stale Reason */
+            stale_reason?: ("source_deleted" | "revision_incompatible") | null;
+            /** Withdrawn Seq */
+            withdrawn_seq?: number | null;
+        };
+        /**
+         * DependencyDeclarationRequest
+         * @description Declare that `derived` (a whole exhibit) was derived from `source` (a whole exhibit).
+         */
+        DependencyDeclarationRequest: {
+            derived: components["schemas"]["ArtifactRef"];
+            source: components["schemas"]["ArtifactRef"];
+            /**
+             * Derived Kind
+             * @enum {string}
+             */
+            derived_kind: "text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other";
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+        };
+        /**
+         * DependencyNode
+         * @description One exhibit, derivative or analysis. `sources` are the upstream source ids (exhibit
+         *     labels) the node counts as; `sources_computed` the same using computed relations only.
+         */
+        DependencyNode: {
+            /** Node Id */
+            node_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exhibit" | "derivative" | "analysis";
+            /** File Id */
+            file_id?: string | null;
+            ref?: components["schemas"]["ArtifactRef"] | null;
+            /** Artifact Kind */
+            artifact_kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported") | null;
+            /** Analysis Id */
+            analysis_id?: string | null;
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /**
+             * Sources Computed
+             * @default []
+             */
+            sources_computed: string[];
+        };
+        /**
+         * DependencyPayload
+         * @description The dependency feature's payload inside `AnalysisResult`.
+         */
+        DependencyPayload: {
+            /**
+             * Payload Version
+             * @default dependencies-v1
+             * @constant
+             */
+            payload_version: "dependencies-v1";
+            /** Nodes */
+            nodes: components["schemas"]["DependencyNode"][];
+            /** Relations */
+            relations: components["schemas"]["DependencyRelation"][];
+            /** Source Counts */
+            source_counts: components["schemas"]["SourceCount"][];
+            /**
+             * Analyses
+             * @default []
+             */
+            analyses: components["schemas"]["AnalysisInputs"][];
+            /**
+             * Declarations
+             * @default []
+             */
+            declarations: components["schemas"]["DependencyDeclaration"][];
+            /**
+             * Reuse Status
+             * @enum {string}
+             */
+            reuse_status: "searched" | "partial" | "no_message_exhibits" | "unavailable";
+            /** Limits */
+            limits: string;
+        };
+        /** DependencyRelation */
+        DependencyRelation: {
+            /** Relation Id */
+            relation_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "duplicate_of" | "derived_from" | "shares_content" | "input_to";
+            /** From Node */
+            from_node: string;
+            /** To Node */
+            to_node: string;
+            basis: components["schemas"]["RelationBasis"];
+            /** Derived Kind */
+            derived_kind?: ("text_ocr" | "text_transcript" | "preview" | "redacted" | "copy" | "other") | null;
+            content?: components["schemas"]["ContentShare"] | null;
+            /** Side */
+            side?: ("questioned" | "known") | null;
+        };
+        /**
+         * DependencyResult
+         * @description `AnalysisResult` with the dependency payload typed (same JSON and `result_id`).
+         */
+        DependencyResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["DependencyPayload"];
         };
         /** DerivativeList */
         DerivativeList: {
@@ -4871,6 +5157,19 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /**
+         * ExportDependenciesIn
+         * @description ER09: the case's evidence dependency graph and its distinct-source counts.
+         */
+        ExportDependenciesIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dependencies";
+            /** Result Id */
+            result_id?: string | null;
+        };
         /** ExportItem */
         ExportItem: {
             /** Index */
@@ -4879,7 +5178,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "coverage" | "timeline" | "message";
+            kind: "coverage" | "timeline" | "message" | "dependencies";
             /** Selection */
             selection: {
                 [key: string]: unknown;
@@ -6815,6 +7114,33 @@ export interface components {
             /** Gate Version */
             gate_version: string | null;
         };
+        /**
+         * RelationBasis
+         * @description Where a relation comes from. Computed: the method and its version. Declared: the
+         *     examiner's declaration, its basis code and the audit position that recorded it.
+         */
+        RelationBasis: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "computed" | "examiner_declared";
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /** Method */
+            method?: ("identical_sha256" | "derivative_store" | "text_reuse" | "comparison_inputs") | null;
+            /** Method Version */
+            method_version?: string | null;
+            /** Declaration Id */
+            declaration_id?: string | null;
+            /** Declared Basis */
+            declared_basis?: ("acquisition_record" | "case_documents" | "examiner_knowledge" | "other") | null;
+            /** Audit Seq */
+            audit_seq?: number | null;
+        };
         /** RemovedExample */
         RemovedExample: {
             /** Position */
@@ -7892,6 +8218,25 @@ export interface components {
             conversation_kinds: ("direct" | "group")[];
             /** Support */
             support: components["schemas"]["EdgeSupport"][];
+        };
+        /**
+         * SourceCount
+         * @description Distinct upstream sources among the case's exhibits, on one basis.
+         */
+        SourceCount: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "computed_only" | "computed_and_declared";
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Distinct Sources */
+            n_distinct_sources: number;
+            /** Relations Used */
+            relations_used: ("duplicate_of" | "derived_from" | "shares_content" | "input_to")[];
+            /** N Declarations Used */
+            n_declarations_used: number;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -12283,6 +12628,403 @@ export interface operations {
             };
         };
     };
+    list_derivatives_v1_cases__case_id__artifacts_derivatives_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_derivative_v1_cases__case_id__artifacts_derivatives_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description payload_too_large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DerivativeRecord"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_dependencies_v1_cases__case_id__dependencies_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDependenciesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declare_dependency_v1_cases__case_id__dependencies_declarations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DependencyDeclarationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DependencyDeclaration"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdraw_dependency_v1_cases__case_id__dependencies_declarations__declaration_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                declaration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     export_case_v1_cases__case_id__exports_post: {
         parameters: {
             query?: never;
@@ -13240,244 +13982,6 @@ export interface operations {
             };
             /** @description conflict */
             409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_derivatives_v1_cases__case_id__artifacts_derivatives_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DerivativeList"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    add_derivative_v1_cases__case_id__artifacts_derivatives_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_add_derivative_v1_cases__case_id__artifacts_derivatives_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description payload_too_large */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    approve_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__approve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                derivative_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    revoke_derivative_v1_cases__case_id__artifacts_derivatives__derivative_id__revoke_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                derivative_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DerivativeRecord"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description internal_error */
-            500: {
                 headers: {
                     [name: string]: unknown;
                 };

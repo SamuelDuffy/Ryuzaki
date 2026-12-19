@@ -695,6 +695,9 @@ CaseEventName = Literal[
     "hypotheses_saved",
     "hypotheses_deleted",
     "exhibit_package_created",
+    # ER09: examiner-declared derived-from links.
+    "dependency_declared",
+    "dependency_withdrawn",
 ]
 
 
@@ -1588,8 +1591,19 @@ class ExportHypothesesIn(_In):
     """Exported only if the matrix is still at this revision (None: its current one)."""
 
 
+class ExportDependenciesIn(_In):
+    """ER09: the case's evidence dependency graph and its distinct-source counts."""
+
+    kind: Literal["dependencies"]
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
 ExportItemIn = Annotated[
-    ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn,
+    ExportCoverageIn
+    | ExportTimelineIn
+    | ExportMessageIn
+    | ExportHypothesesIn
+    | ExportDependenciesIn,
     Field(discriminator="kind"),
 ]
 
@@ -1634,7 +1648,7 @@ class HypothesisSourceStatus(_Out):
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message", "hypotheses"]
+    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies"]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
@@ -1643,7 +1657,7 @@ class ExportItem(_Out):
     """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
     assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
-    """coverage / timeline: the sealed result (None when unavailable)."""
+    """coverage / timeline / dependencies: the sealed result (None when unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
     """coverage / timeline: the scoped exhibits' readability when it was computed."""
     event: dict[str, Any] | None = None

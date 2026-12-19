@@ -77,6 +77,9 @@ from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_r
 # isort: split
 from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
 
+# isort: split
+from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+
 log = logging.getLogger("textstyle_api.access")
 
 
