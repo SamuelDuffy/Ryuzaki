@@ -12,7 +12,9 @@ and revision: ER04) and returns one document with:
   the message's metadata, with the audit entries of any viewing of its text, or the hypothesis
   matrix as saved (every entry and source ref, each ref's current status, and the audit
   entries that saved it). An ER09 `dependencies` item is the case's dependency graph with its
-  distinct-source counts and the basis of every relation.
+  distinct-source counts and the basis of every relation. A Phase 08 `reconstruction` item is the
+  conversation reconstruction of the selected exhibits: occurrence refs, checks and chronology
+  constraints.
 
 The document is a fixed function of the case state and the selection: no export time, no
 examiner, and canonical JSON (the audit trail's form: sorted keys, compact, UTF-8), so the
@@ -61,6 +63,7 @@ from .evidence_events import (
     snapshot_source,
 )
 from .hypotheses import source_statuses, stored_matrices
+from .reconstruction import build_reconstruction
 from .routes import Svc
 from .settings import API_VERSION
 from .timeline import _cached_load, timeline_response
@@ -78,6 +81,7 @@ from .transport import (
     ExportItemReason,
     ExportMessageIn,
     ExportMethod,
+    ExportReconstructionIn,
     ExportSelectionIn,
     ExportSource,
     ExportTimelineIn,
@@ -101,11 +105,13 @@ _Item = (
     | ExportMessageIn
     | ExportHypothesesIn
     | ExportDependenciesIn
+    | ExportReconstructionIn
     | ExportSelectionIn
 )
 _CLASS: dict[str, Any] = {
     "timeline": "derived_measurement",
     "dependencies": "derived_measurement",
+    "reconstruction": "derived_measurement",
     "hypotheses": "examiner_assertion",
 }
 
@@ -161,6 +167,9 @@ def _selection(x: _Item) -> dict[str, Any]:
         return body
     if isinstance(x, ExportMessageIn | ExportHypothesesIn | ExportDependenciesIn):
         return body
+    if isinstance(x, ExportReconstructionIn):
+        body["file_ids"] = sorted(set(x.file_ids), key=exhibit_number)
+        return body
     scope = body["scope"]
     for k in ("start", "end"):
         t = getattr(x.scope, k)
@@ -204,6 +213,36 @@ def _dependencies_item(
     return ExportItem(
         index=index,
         kind="dependencies",
+        selection=_selection(x),
+        status="available",
+        observation_class="derived_measurement",
+        result=AnalysisResult.model_validate(result.model_dump(mode="json")),
+    )
+
+
+def _reconstruction_item(
+    index: int,
+    x: ExportReconstructionIn,
+    svc: Svc,
+    store: Store,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    selected_snapshot: str | None,
+) -> ExportItem:
+    if any(not re.match(EVIDENCE_FILE_ID_PATTERN, f) for f in x.file_ids):
+        raise ApiError(400, "invalid_scope", "The evidence scope is not valid.")
+    if selected_snapshot is not None and selected_snapshot != snapshot.snapshot_id:
+        return _unavailable(index, x, "snapshot_changed")
+    known = {s.file_id for s in snapshot.sources}
+    if any(f not in known for f in x.file_ids):
+        return _unavailable(index, x, "source_deleted")
+    files = sorted(set(x.file_ids), key=exhibit_number) or None
+    result = build_reconstruction(svc, store, case, snapshot, files)
+    if x.result_id is not None and x.result_id != result.result_id:
+        return _unavailable(index, x, "result_changed")
+    return ExportItem(
+        index=index,
+        kind="reconstruction",
         selection=_selection(x),
         status="available",
         observation_class="derived_measurement",
@@ -460,6 +499,8 @@ def build_export(
             items.append(_selection_item(i, x, svc, store, case, snapshot, trail))
         elif isinstance(x, ExportDependenciesIn):
             items.append(_dependencies_item(i, x, svc, store, case, snapshot, body.snapshot_id))
+        elif isinstance(x, ExportReconstructionIn):
+            items.append(_reconstruction_item(i, x, svc, store, case, snapshot, body.snapshot_id))
         else:
             items.append(_scoped_item(i, x, svc, store, case, snapshot, body.snapshot_id, trail))
     in_snapshot = {s.file_id: s for s in snapshot.sources}

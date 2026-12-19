@@ -1,0 +1,167 @@
+{
+ "channel": {
+  "id": "771016",
+  "type": "GuildTextChat"
+ },
+ "guild": {
+  "id": "660001",
+  "name": "synthetic guild"
+ },
+ "messages": [
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "log the gate at dock two (1015.7) (amended)",
+   "id": "10160107",
+   "timestamp": "2028-12-10T11:00:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-1",
+    "isBot": false,
+    "name": "acct-1015-1"
+   },
+   "content": "log the ramp at east (1015.8)",
+   "id": "10160108",
+   "timestamp": "2028-12-10T11:18:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-1",
+    "isBot": false,
+    "name": "acct-1015-1"
+   },
+   "content": "hold the tender at east (1015.9)",
+   "id": "10160109",
+   "timestamp": "2028-12-10T11:42:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "count the berth at bay four (1015.11)",
+   "id": "10160111",
+   "reference": {
+    "messageId": "10160100"
+   },
+   "timestamp": "2028-12-10T12:02:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "clear the gate at the yard (1015.10)",
+   "id": "10160110",
+   "reference": {
+    "messageId": "10160109"
+   },
+   "timestamp": "2028-12-10T11:51:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "swap the gate at dock two (1015.12)",
+   "id": "10160112",
+   "timestamp": "2028-12-10T12:25:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "clear the gate at dock two (1015.13)",
+   "id": "10160113",
+   "reference": {
+    "messageId": "10160105"
+   },
+   "timestamp": "2028-12-10T12:31:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-1",
+    "isBot": false,
+    "name": "acct-1015-1"
+   },
+   "content": "clear the rope at dock two (1015.14)",
+   "id": "10160114",
+   "timestamp": "2028-12-10T12:59:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "tag the manifest at the yard (1015.15)",
+   "id": "10160115",
+   "timestamp": "2028-12-10T13:04:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "hold the rope at bay four (1015.16)",
+   "id": "10160116",
+   "timestamp": "2028-12-10T13:18:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-0",
+    "isBot": false,
+    "name": "acct-1015-0"
+   },
+   "content": "check the berth at the yard (1015.17)",
+   "id": "10160117",
+   "timestamp": "2028-12-10T13:27:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-1",
+    "isBot": false,
+    "name": "acct-1015-1"
+   },
+   "content": "count the manifest at dock two (1015.18)",
+   "id": "10160118",
+   "timestamp": "",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-0",
+    "isBot": false,
+    "name": "acct-1015-0"
+   },
+   "content": "check the pallet at north (1015.19)",
+   "id": "10160119",
+   "reference": {
+    "messageId": "10160104"
+   },
+   "timestamp": "",
+   "type": "Default"
+  }
+ ]
+}

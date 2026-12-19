@@ -513,6 +513,22 @@ def build_dependencies(
     )
 
 
+def exhibit_sources(
+    store: CaseStore, case: dict[str, Any], snapshot: CaseSnapshot
+) -> dict[str, tuple[str, ...]]:
+    """Each exhibit's distinct upstream sources (computed relations plus the examiner's active
+    declarations), as the graph counts them. Copied content never merges sources, so the reuse
+    search is not run (Phase 08 reads this per exhibit)."""
+    g = _Graph(case["case_id"], {s.file_id: s for s in snapshot.sources}, _kinds(case))
+    g.add_exhibits(snapshot)
+    g.add_duplicates(snapshot)
+    g.add_derivatives(stored_derivatives(store, case["case_id"]))
+    declared = [_declaration(e, g.current) for e in read_declarations(store, case["case_id"])]
+    g.add_declarations([x for x in declared if x.state == "active"])
+    _, sources, _ = g.nodes()
+    return {fid: sources[fid] for fid in g.current}
+
+
 # -- routes -----------------------------------------------------------------------------------
 
 

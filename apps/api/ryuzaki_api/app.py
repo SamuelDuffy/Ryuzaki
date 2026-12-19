@@ -83,6 +83,7 @@ from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09,
 
 # isort: split
 from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+from .reconstruction import case_reconstruction as _reconstruction  # noqa: F401  (Phase 08)
 from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
 log = logging.getLogger("ryuzaki_api.access")

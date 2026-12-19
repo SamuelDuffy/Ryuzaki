@@ -150,6 +150,9 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # Phase 08: reconstruction decisions (ids and codes only).
+        "reconstruction_decided",
+        "reconstruction_withdrawn",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

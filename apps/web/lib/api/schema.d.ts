@@ -1323,6 +1323,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/reconstruction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overlapping exports of one conversation as a partial chronology (no content) */
+        get: operations["case_reconstruction_v1_cases__case_id__reconstruction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/reconstruction/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join or separate message occurrences in the reconstruction (examiner assertion) */
+        post: operations["decide_reconstruction_v1_cases__case_id__reconstruction_decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/reconstruction/decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Withdraw a reconstruction decision (kept in the audit trail) */
+        delete: operations["withdraw_reconstruction_decision_v1_cases__case_id__reconstruction_decisions__decision_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/exports": {
         parameters: {
             query?: never;
@@ -3638,7 +3689,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "reconstruction_decided" | "reconstruction_withdrawn";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3868,7 +3919,7 @@ export interface components {
             /** Snapshot Id */
             snapshot_id?: string | null;
             /** Items */
-            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"] | components["schemas"]["ExportDependenciesIn"] | components["schemas"]["ExportSelectionIn"])[];
+            items: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"] | components["schemas"]["ExportMessageIn"] | components["schemas"]["ExportHypothesesIn"] | components["schemas"]["ExportDependenciesIn"] | components["schemas"]["ExportReconstructionIn"] | components["schemas"]["ExportSelectionIn"])[];
         };
         /**
          * CaseExportResponse
@@ -4032,6 +4083,11 @@ export interface components {
         CasePlaneMeasureResponse: {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["PlaneMeasureResult"];
+        };
+        /** CaseReconstructionResponse */
+        CaseReconstructionResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["ReconstructionResult"];
         };
         /** CaseResponse */
         CaseResponse: {
@@ -6877,7 +6933,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "coverage" | "timeline" | "message" | "hypotheses" | "dependencies" | "selection";
+            kind: "coverage" | "timeline" | "message" | "hypotheses" | "dependencies" | "reconstruction" | "selection";
             /** Selection */
             selection: {
                 [key: string]: unknown;
@@ -6949,6 +7005,22 @@ export interface components {
              * @constant
              */
             canonicalization: "json-sorted-keys-compact-utf8";
+        };
+        /**
+         * ExportReconstructionIn
+         * @description Phase 08: the conversation reconstruction of the given exhibits (all when empty): its
+         *     records, occurrence refs, checks and chronology constraints.
+         */
+        ExportReconstructionIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "reconstruction";
+            /** File Ids */
+            file_ids?: string[];
+            /** Result Id */
+            result_id?: string | null;
         };
         /**
          * ExportScopeIn
@@ -9304,6 +9376,34 @@ export interface components {
             sources: components["schemas"]["ArtifactRef"][];
         };
         /**
+         * Occurrence
+         * @description One observed message of one exhibit (metadata only).
+         */
+        Occurrence: {
+            ref: components["schemas"]["MessageRef"];
+            /** Native Message Id */
+            native_message_id?: string | null;
+            /** Account Ref */
+            account_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            /** Reply To */
+            reply_to?: string | null;
+        };
+        /**
+         * OrderConflict
+         * @description Two records whose relative order differs between two exhibits' rows.
+         */
+        OrderConflict: {
+            /** Record A */
+            record_a: string;
+            /** Record B */
+            record_b: string;
+            /** A First In */
+            a_first_in: string;
+            /** B First In */
+            b_first_in: string;
+        };
+        /**
          * OutcomeLikelihood
          * @description P(outcome | hypothesis), as the examiner declares it.
          */
@@ -9976,6 +10076,34 @@ export interface components {
             /** Link Basis */
             link_basis?: ("account_names" | "case_documents" | "examiner_knowledge" | "other") | null;
         };
+        /**
+         * PossibleDuplicate
+         * @description Records in different exhibits with equal content and account label but no shared proven
+         *     id. Never joined: the examiner decides.
+         */
+        PossibleDuplicate: {
+            /** Group Id */
+            group_id: string;
+            /** Record Ids */
+            record_ids: string[];
+            /** Refs */
+            refs: components["schemas"]["MessageRef"][];
+            /**
+             * Reason
+             * @constant
+             */
+            reason: "same_content_no_shared_id";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "unresolved" | "examiner_distinct";
+            /**
+             * Decision Ids
+             * @default []
+             */
+            decision_ids: string[];
+        };
         /** PrecedentCollectionResponse */
         PrecedentCollectionResponse: {
             /** Corpus Id */
@@ -10239,6 +10367,234 @@ export interface components {
             /** N Self Addressed */
             n_self_addressed: number;
         };
+        /** ReconstructedRecord */
+        ReconstructedRecord: {
+            /** Record Id */
+            record_id: string;
+            /** Position */
+            position: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "single" | "combined" | "conflict" | "examiner_combined" | "examiner_split";
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /** Namespace */
+            namespace?: string | null;
+            /** Native Message Id */
+            native_message_id?: string | null;
+            /** Occurrences */
+            occurrences: components["schemas"]["Occurrence"][];
+            /**
+             * Checks
+             * @default []
+             */
+            checks: components["schemas"]["RecordCheck"][];
+            /** Exhibits */
+            exhibits: string[];
+            /** Sources */
+            sources: string[];
+            time: components["schemas"]["RecordTime"];
+            /**
+             * Order After Previous
+             * @enum {string}
+             */
+            order_after_previous: "determined" | "overlaps" | "first";
+            reply?: components["schemas"]["RecordReply"] | null;
+            /**
+             * Decision Ids
+             * @default []
+             */
+            decision_ids: string[];
+        };
+        /**
+         * ReconstructionCounts
+         * @description Original observations beside the reconstructed sequence (never added together).
+         */
+        ReconstructionCounts: {
+            /** N Observations */
+            n_observations: number;
+            /** N Records */
+            n_records: number;
+            /** N Single */
+            n_single: number;
+            /** N Combined */
+            n_combined: number;
+            /** N Conflict */
+            n_conflict: number;
+            /** N Examiner */
+            n_examiner: number;
+            /** N Possible Duplicates */
+            n_possible_duplicates: number;
+            /** N Order Conflicts */
+            n_order_conflicts: number;
+            /** N Time Unknown */
+            n_time_unknown: number;
+            /** N Time Bounded */
+            n_time_bounded: number;
+            /** N Replies */
+            n_replies: number;
+            /** N Replies Across */
+            n_replies_across: number;
+            /** N Replies Missing */
+            n_replies_missing: number;
+        };
+        /**
+         * ReconstructionDecision
+         * @description An examiner's decision on occurrences, as stored and audited.
+         */
+        ReconstructionDecision: {
+            /** Decision Id */
+            decision_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "same_record" | "distinct_records";
+            /** Refs */
+            refs: components["schemas"]["MessageRef"][];
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+            /** Declared Seq */
+            declared_seq: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "active" | "stale";
+            /** Stale Reason */
+            stale_reason?: ("source_deleted" | "revision_incompatible") | null;
+        };
+        /** ReconstructionDecisionRequest */
+        ReconstructionDecisionRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "same_record" | "distinct_records";
+            /** Refs */
+            refs: components["schemas"]["MessageRef"][];
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "acquisition_record" | "case_documents" | "examiner_knowledge" | "other";
+        };
+        /**
+         * ReconstructionExhibit
+         * @description One scoped exhibit and how far its records can be reconciled.
+         */
+        ReconstructionExhibit: {
+            /** File Id */
+            file_id: string;
+            /** Importer */
+            importer: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "grounded" | "no_conversation_id" | "format_not_supported" | "unavailable";
+            /** Namespace */
+            namespace?: string | null;
+            /** N Messages */
+            n_messages: number;
+            /** N Native Ids */
+            n_native_ids: number;
+            /**
+             * Source Order
+             * @enum {string}
+             */
+            source_order: "chronological" | "not_chronological" | "undetermined";
+        };
+        /** ReconstructionPayload */
+        ReconstructionPayload: {
+            /**
+             * Payload Version
+             * @default reconstruction-v1
+             * @constant
+             */
+            payload_version: "reconstruction-v1";
+            /** Exhibits */
+            exhibits: components["schemas"]["ReconstructionExhibit"][];
+            /** Records */
+            records: components["schemas"]["ReconstructedRecord"][];
+            /**
+             * Possible Duplicates
+             * @default []
+             */
+            possible_duplicates: components["schemas"]["PossibleDuplicate"][];
+            /**
+             * Order Conflicts
+             * @default []
+             */
+            order_conflicts: components["schemas"]["OrderConflict"][];
+            /**
+             * Decisions
+             * @default []
+             */
+            decisions: components["schemas"]["ReconstructionDecision"][];
+            counts: components["schemas"]["ReconstructionCounts"];
+            /** Limits */
+            limits: string;
+        };
+        /**
+         * ReconstructionResult
+         * @description `conversation_reconstruction`, `derived_measurement`.
+         */
+        ReconstructionResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload?: components["schemas"]["ReconstructionPayload"] | null;
+        };
         /** RecordCell */
         RecordCell: {
             /** Column */
@@ -10250,6 +10606,22 @@ export interface components {
              * @default false
              */
             truncated: boolean;
+        };
+        /**
+         * RecordCheck
+         * @description One comparison across a record's occurrences.
+         */
+        RecordCheck: {
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "native_id" | "payload" | "time" | "account" | "reply_target" | "one_per_exhibit";
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "agree" | "differ" | "not_comparable";
         };
         /**
          * RecordLocator
@@ -10271,6 +10643,65 @@ export interface components {
             native_record_id?: string | null;
             /** Native Time */
             native_time?: string | null;
+        };
+        /**
+         * RecordReply
+         * @description A reply the record's occurrences state, resolved by native id in the namespace.
+         */
+        RecordReply: {
+            /** Native Target Id */
+            native_target_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved_same_exhibit" | "resolved_across_exhibits" | "ambiguous" | "target_missing";
+            /** Target Record Id */
+            target_record_id?: string | null;
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /** Cited */
+            cited: components["schemas"]["MessageRef"][];
+            /**
+             * Target Conflicting
+             * @default false
+             */
+            target_conflicting: boolean;
+            /** After Target */
+            after_target?: boolean | null;
+        };
+        /**
+         * RecordTime
+         * @description When a record happened, and how that is known. `earliest`/`latest` are the observed
+         *     times (equal for a point; apart for `conflicting`), or the inferred bounds (`bounded`:
+         *     after `earliest`, before `latest`; either may be open). `cited` are the occurrences a bound
+         *     rests on.
+         */
+        RecordTime: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "explicit" | "assumed" | "conflicting" | "bounded" | "unknown";
+            /** Earliest */
+            earliest?: string | null;
+            /** Latest */
+            latest?: string | null;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "observed" | "source_order" | "none";
+            /**
+             * Cited
+             * @default []
+             */
+            cited: components["schemas"]["MessageRef"][];
+            /** Withheld */
+            withheld?: ("no_chronological_source" | "no_dated_neighbour" | "bounds_disagree" | "source_unavailable") | null;
         };
         /** RedactedCell */
         RedactedCell: {
@@ -19136,6 +19567,187 @@ export interface operations {
             path: {
                 case_id: string;
                 declaration_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_reconstruction_v1_cases__case_id__reconstruction_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to reconcile (repeat); omit for all. */
+                file_id?: string[] | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseReconstructionResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decide_reconstruction_v1_cases__case_id__reconstruction_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReconstructionDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReconstructionDecision"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdraw_reconstruction_decision_v1_cases__case_id__reconstruction_decisions__decision_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                decision_id: string;
             };
             cookie?: never;
         };

@@ -448,6 +448,11 @@ def _probes(
                 ("GET", "/timeline/mixed", snap),
                 ("GET", "/timeline/mixed/records", snap),
                 ("GET", "/timeline/mixed/locate", snap),
+                # Phase 08 conversation reconstruction (analyses the whole case; decisions are
+                # examiner records in their own storage).
+                ("GET", "/reconstruction", snap),
+                ("POST", "/reconstruction/decisions", {"json": {}}),
+                ("DELETE", "/reconstruction/decisions/{decision_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
