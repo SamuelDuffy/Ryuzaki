@@ -29,54 +29,52 @@ messages or authorship comparisons. New evidence kinds extend the Phase 01 ref p
 | UI | Case workspace: scope sidebar, Evidence table, Timeline, Communications, Reuse, Writing features, Style change (owner approved layout) | #25 | 157 e2e |
 | — | Forum: withhold SUPPORTS for same-conversation pairs or unknown separation (guard `1978de4`) | #13 | 142 e2e |
 | — | Round-3 web fixes | #14 | 32 e2e |
+| — | Email To/Cc/Bcc as explicit recipient edges | #35 | CI green |
+| 02 | Declared coverage UI | #36 | 167 e2e |
+| 03 | Anchored "find matches for this message", client-side result memo | #34 | CI green |
+| 09 | Writing-features reuse sensitivity (handoff 3) | #31 | CI green |
+| BT01 | Clock reconciliation first slice (offset only, experimental) | #33 | CI green |
+| RP01 | Mixed-source manifest, typed artifact refs, single case snapshot | #37 | CI green |
+| RP02 | Durable intake queue (kill/resume verified) | #39 | CI green |
+| RP03 | Universal artifact table (Evidence tab generalized) | #38 | CI green |
+| RP04 | Indexed case search (FTS5 per case), breadcrumbs, OCR derivatives | #40 | CI green |
+| RP05 | Record tags, bookmarks, notes, review states | #41 | CI green |
+| RP06 | Threads, contacts, calls, attachments | #45 | CI green |
+| RP07 | Media gallery, safe previews | #47 | CI green |
+| RP08 | Location map with precision (local, no tiles) | #52 | CI green |
+| RP09 | Exhibit builder, offline verifiable review package | #61 | CI green |
+| RP10 | Redacted derivatives with leakage checks | #62 | CI green |
+| RP11 | Combined timeline across evidence kinds, linked views | #53 via #67 | CI green |
+| RP12 | Mixed-evidence benchmark, workflow CI, flake fixes | #44 | CI green |
+| Demo | Integrated RP01–RP05 review workflow (Playwright) | #56 | CI green |
+| BT02 | Video timing map from MP4 boxes (experimental) | #63 via #67 | CI green |
+| BT04 | Single-plane photogrammetry (experimental) | #55 | CI green |
+| BT05 | Cell-sector record consistency (experimental) | #50 | CI green |
+| BT07 | Dual mobile-export parsers (experimental) | #46 | CI green |
+| ER01 | Precedent explorer (Research) | #49 | CI green |
+| ER02 | Opposing-expert objections (rule-based) | #59 via #67 | CI green |
+| ER03 | Evidence fragility | #60 via #67 | CI green |
+| ER04 | Competing hypothesis matrix | #48 | CI green |
+| ER05 | Method-failure retrieval (Research) | #43 | CI green |
+| ER06 | Acquisition ranking by information gain | #58 via #67 | CI green |
+| ER07 | Sequential disclosure / blinded review sessions | #51 via #67 | 2,298 fast |
+| ER09 | Evidence dependency graph | #54 via #67 | CI green |
+| ER10 | Ground-truth simulator | #42 | CI green |
+| — | Native account keys (same-name users no longer pooled) | #57 | CI green |
+| — | Performance at 100k artifacts (warm page 19 ms, search 0.49 s) | #64 | byte-identical |
+| — | One image-metadata reader | #65 via #67 | CI green |
+| — | Redacted copies in exhibit packages | #66 via #67 | CI green |
 
 ## In progress
-| Work | Lane |
+| Work | PR |
 | --- | --- |
-| Integration/UX review with Playwright, and the final screenshot gallery | `integration-review` |
+| Full-site Playwright review: 16 fixes, owner-delegated visual decisions, Export-selected, one location-time rule | #68 |
+| Rename internal "textstyle" identifiers to "ryuzaki" (re-runnable script, compat shims, artifacts untouched) | rename lane |
 
-## Next (owner priority, 2026-12-18)
-1. Finish active lanes: integration review and gallery, BT01 first slice, coverage-declaration UI,
-   reuse anchored search, writing-features sensitivity, worktree cache investigation.
-2. **Review platform RP01–RP05** (review-platform.md), as complete vertical slices. Reuse the
-   existing modules: no duplicate Evidence, Timeline, Communications or Reuse views; shared
-   components, one navigation and synchronized evidence selection.
-
-   | Task | Depends on | Lane |
-   | --- | --- | --- |
-   | RP01 Mixed-source manifest and typed artifact references | Phase 01; absorbs BT01's device-record ref | first |
-   | RP02 Durable intake queue | RP01 | parallel with RP03 |
-   | RP03 Universal artifact table and native detail | RP01 | parallel with RP02 |
-   | RP04 Indexed case search with discovery breadcrumbs | RP01, RP03 | parallel with RP05 |
-   | RP05 Record tags, bookmarks, notes and review states | RP03 | parallel with RP04 |
-
-   Then demonstrate the integrated workflow before RP06+.
-3. BT01 experimental clock lane in the Timeline (first slice in progress).
-
-## Backlog (not started)
-| Item | Brief | Depends on |
-| --- | --- | --- |
-| 06 Multiple authors | research-gated | Phase 04 controls, independent ground truth |
-| 07 Multimodal | research-gated | frozen text-only baseline |
-| 08 Reconstruction, 10 Cross-platform, 11 Entities | optional briefs | Phase 01 |
-| BT02 Original video timing | beyond-text.md | Phase 01 video locators; feeds BT01 |
-| BT03 Audio discontinuity candidates | beyond-text.md | audio locators; detection/false-alert gate |
-| BT04 Single-plane photogrammetry | beyond-text.md | image locators; held-out check lengths |
-| BT05 Historical cell-sector consistency | beyond-text.md | dated row provenance |
-| BT06 Partial footwear retrieval | beyond-text.md | image provenance; ShoeCase rights; shoe-disjoint eval |
-| BT07 Dual mobile-export parsers | beyond-text.md | row provenance |
-| ER01 Precedent explorer (P2) | examination-review.md | authorized corpus manifest |
-| ER02 Virtual opposing expert (P1) | examination-review.md | ER04 |
-| ER03 Evidence fragility (P1) | examination-review.md | reproducible analysis adapter |
-| ER04 Competing hypothesis matrix (P1) | examination-review.md | Phase 01 |
-| ER05 Failure retrieval (P2) | examination-review.md | rights-verified reference corpus |
-| ER06 Acquisition recommendations (P2) | examination-review.md | ER04, ER09 |
-| ER07 Sequential disclosure / blinding (P1) | examination-review.md | Phase 01 access contracts |
-| ER08 Linguistic accommodation (P2, research) | examination-review.md | Phases 02, 04, 05 |
-| ER09 Evidence dependency graph (P1) | examination-review.md | Phase 03 reuse annotations |
-| ER10 Ground-truth simulator (P1) | examination-review.md | Phase 01 import contracts |
-| RP06–RP12 (context views, media gallery, locations, exhibit builder, redaction, combined timeline, workflow CI) | review-platform.md | RP01–RP05 |
-| Lab operations and advanced examination | lab-and-examination.md | lab access model |
+## Remaining roadmap
+- Research-gated (Codex first): 06 multiple authors, 07 multimodal, 10 cross-platform, BT03 audio, BT06 footwear, ER08 accommodation.
+- Optional briefs not started: 08 reconstruction, 11 entities. Lab and examination brief (lab access model) not started.
+- BT01 follow-ups: drift, saved declarations, device-log upload in UI.
 
 ## Known product gaps
 - There is no UI to declare export coverage; the API accepts declarations.
