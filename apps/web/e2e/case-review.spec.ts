@@ -177,6 +177,21 @@ test("a note on an E7 region and a bookmark", async ({ page, request }) => {
     { x: 90, y: 52 },
     { x: 10, y: 52 },
   ]);
+  // A bookmark made from search results keeps the run's breadcrumb (RP04), with the hit's rank.
+  const SX = JSON.parse(readFileSync(join(MIXED, "search_expected.json"), "utf8")) as { queries: Record<string, { query: string }> };
+  const query = SX.queries["S1-literal"]!.query;
+  const sid = (await (await request.post(`${LIVE_API}/v1/cases/${caseId}/search`, { data: { query } })).json()).search_id as string;
+  await page.goto(`/case/${caseId}#evidence?s=${sid}`);
+  const hit = page.locator('[data-artifact="E8:r3"]');
+  await hit.click({ timeout: 30_000 });
+  await page.getByTestId("review-detail").getByRole("button", { name: "Bookmark", exact: true }).click();
+  await expect(page.getByTestId("bookmark-breadcrumb")).toContainText(/Found by search, result \d+/);
+  const hitRow = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows[3];
+  const crumb = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/review/items/${hitRow.artifact_id}`)).json()).breadcrumb;
+  expect(crumb).toMatchObject({ search_id: sid, artifact_id: hitRow.artifact_id });
+  expect(crumb.rank).toBeGreaterThanOrEqual(1);
+  expect(decodeURIComponent(page.url())).not.toContain(query);
+
   // The note text is never in the URL or the case history.
   expect(decodeURIComponent(page.url())).not.toContain("van outline");
   expect(await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).text()).not.toContain("van outline");
@@ -229,7 +244,7 @@ test("review facets filter by state, bookmark and tag id; bytes and manifest unc
   await expect(facets.locator('[data-review-count="reviewed"]')).toHaveText("33");
   await expect(facets.locator('[data-review-count="needs_follow_up"]')).toHaveText("1");
   await expect(facets.locator('[data-review-count="not_relevant"]')).toHaveText("6");
-  await expect(facets.locator('[data-review-count="bookmarked"]')).toHaveText("1");
+  await expect(facets.locator('[data-review-count="bookmarked"]')).toHaveText("2");
   await facets.getByRole("checkbox", { name: "Reviewed", exact: true }).check();
   await expect(page).toHaveURL(/rv=reviewed/);
   await expect(rows).toHaveCount(33);
@@ -243,8 +258,9 @@ test("review facets filter by state, bookmark and tag id; bytes and manifest unc
   await facets.getByRole("checkbox", { name: "Reviewed", exact: true }).uncheck();
   await facets.getByRole("radio", { name: "Any tag or none" }).check();
   await facets.getByRole("checkbox", { name: "Bookmarked only" }).check();
-  await expect(page.locator("[data-artifact]")).toHaveCount(1);
+  await expect(page.locator("[data-artifact]")).toHaveCount(2);
   await expect(page.locator('[data-artifact="E7:i"]')).toHaveCount(1);
+  await expect(page.locator('[data-artifact="E8:r3"]')).toHaveCount(1);
 
   // No sideways page scroll at 1280 px with the review columns.
   await page.setViewportSize({ width: 1280, height: 900 });

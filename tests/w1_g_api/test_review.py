@@ -421,3 +421,77 @@ def test_deleting_the_case_removes_the_review_database(
     rows = [{"ref": {**ref0, "case_id": case_id}, "expected_rev": 0}]
     assert _bulk(cc, case_id, {"action": "reviewed", "items": rows}).status_code == 404
     assert not (store_dir / case_id).exists()
+
+
+SEARCH_QUERY: str = json.loads(
+    (ROOT / "tests/fixtures/synthetic_only/harbour_mixed/search_expected.json").read_text(
+        encoding="utf-8"
+    )
+)["queries"]["S1-literal"]["query"]
+
+
+def _search_id(cc: TestClient, case_id: str) -> str:
+    r = cc.post(f"/v1/cases/{case_id}/search", json={"query": SEARCH_QUERY})
+    assert r.status_code == 200
+    sid: str = r.json()["search_id"]
+    return sid
+
+
+def test_a_bookmark_from_search_results_keeps_its_breadcrumb(
+    cc: TestClient, case_id: str, audit_path: Path
+) -> None:
+    sid = _search_id(cc, case_id)
+    hits = _rows(cc, case_id, f"limit=200&search_id={sid}")
+    assert len(hits) >= 2
+    hit_ids = {h["artifact_id"] for h in hits}
+    other = next(r for r in _rows(cc, case_id) if r["artifact_id"] not in hit_ids)
+    body = {"action": "bookmark", "search_id": sid, "items": _items([*hits[:2], other])}
+    r = _bulk(cc, case_id, body)
+    assert r.status_code == 200 and r.json()["n_applied"] == 3
+    crumb = cc.get(f"/v1/cases/{case_id}/review/items/{hits[0]['artifact_id']}").json()[
+        "breadcrumb"
+    ]
+    assert crumb["search_id"] == sid and crumb["artifact_id"] == hits[0]["artifact_id"]
+    assert crumb["rank"] >= 1 and crumb["query"] == SEARCH_QUERY
+    # Bookmarked from the run without being one of its hits: the run, no rank.
+    plain = cc.get(f"/v1/cases/{case_id}/review/items/{other['artifact_id']}").json()
+    assert plain["breadcrumb"]["search_id"] == sid and plain["breadcrumb"]["rank"] is None
+    # A bookmark made without a search keeps no breadcrumb.
+    loose = next(r for r in _rows(cc, case_id)[1:] if r["artifact_id"] not in hit_ids)
+    _bulk(cc, case_id, {"action": "bookmark", "items": _items([loose])})
+    got = cc.get(f"/v1/cases/{case_id}/review/items/{loose['artifact_id']}").json()
+    assert got["breadcrumb"] is None and got["item"]["bookmarked"]
+    # search_id goes with bookmarks only; a run of no case is refused.
+    bad = {"action": "reviewed", "search_id": sid, "items": _items(hits[:1], rev=1)}
+    assert _bulk(cc, case_id, bad).status_code == 400
+    unknown = {"action": "bookmark", "search_id": "f" * 32, "items": _items(hits[2:3])}
+    assert _bulk(cc, case_id, unknown).status_code == 404
+    # The audit event names the run, never the query.
+    [event] = [e for e in _review_events(cc, case_id) if e.get("op_id") == r.json()["op_id"]]
+    assert event["action"] == "bookmark"
+    review_lines = [
+        x for x in audit_path.read_text(encoding="utf-8").splitlines() if "review_" in x
+    ]
+    assert review_lines and all(SEARCH_QUERY not in x for x in review_lines)
+    assert any(sid in x for x in review_lines)
+
+
+def test_a_range_inside_a_search_covers_its_hits_only(cc: TestClient, case_id: str) -> None:
+    sid = _search_id(cc, case_id)
+    page = _page(cc, case_id, f"limit=200&search_id={sid}")
+    hits = page["rows"]
+    r = _bulk(
+        cc,
+        case_id,
+        {
+            "action": "reviewed",
+            "range": {
+                "anchor_id": hits[0]["artifact_id"],
+                "focus_id": hits[-1]["artifact_id"],
+                "scope": {"search_id": sid},
+                "snapshot_id": page["snapshot"]["snapshot_id"],
+            },
+        },
+    )
+    assert [x["artifact_id"] for x in r.json()["results"]] == [h["artifact_id"] for h in hits]
+    assert page["review"]["n_rows"] == len(hits)

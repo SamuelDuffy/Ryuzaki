@@ -4,7 +4,7 @@ these are only the request and response envelopes."""
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import field_validator
 from textstyle_core.schemas import AnalysisResult, CaseSnapshot, EvidenceEvent, EvidenceScope
@@ -21,6 +21,7 @@ from textstyle_core.schemas.evidence import AccountRef, Timestamp, digest_id
 
 from .transport import EvidenceMessageView, _In, _Out
 from .transport_review import ReviewFacets
+from .transport_search import ArtifactSearchInfo
 
 
 class ArtifactResolveRequest(_In):
@@ -173,8 +174,8 @@ class ArtifactsPage(_Out):
     message_coverage: AnalysisResult
     """`import_coverage` of the base scope's messages: the same result as `/evidence/events`
     gives for that scope (exportable by its id)."""
-    search: dict[str, Any] | None = None
-    """Reserved for RP04 (search facets)."""
+    search: ArtifactSearchInfo | None = None
+    """With `search_id=`: the run's counts and what matched in each row of this page (RP04)."""
     review: ReviewFacets | None = None
     """RP05: review counts over the scope (review filters removed) and the page rows' records."""
 

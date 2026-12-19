@@ -16,6 +16,7 @@ from textstyle_core.schemas.artifacts import ArtifactKind, ArtifactRef, FieldNam
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN
 
 from .transport import _In, _Out
+from .transport_search import DiscoveryBreadcrumb
 
 REVIEW_ITEMS_MAX = 500
 """Most items one bulk request may name."""
@@ -62,6 +63,8 @@ class ReviewRangeScope(_In):
     review_states: tuple[ReviewStateFilter, ...] = ()
     bookmarked: bool = False
     tag_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
+    search_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
+    """RP04: the table lists one search run's hits only."""
 
 
 class ReviewRangeIn(_In):
@@ -83,6 +86,9 @@ class ReviewBulkRequest(_In):
     """`tag`: the label to add (cleaned like file tags)."""
     tag_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
     """`untag`: the tag to remove, by id."""
+    search_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
+    """`bookmark` made from search results (RP04): each bookmark keeps that run's
+    DiscoveryBreadcrumb, built on the server (with the item's rank when it is a hit)."""
     items: list[ReviewItemIn] | None = Field(default=None, max_length=REVIEW_ITEMS_MAX)
     range: ReviewRangeIn | None = None
 
@@ -96,6 +102,8 @@ class ReviewBulkRequest(_In):
             raise ValueError("tag needs a tag")
         if self.action == "untag" and not self.tag_id:
             raise ValueError("untag needs a tag_id")
+        if self.search_id is not None and self.action != "bookmark":
+            raise ValueError("search_id goes with bookmark only")
         return self
 
 
@@ -170,6 +178,8 @@ class ReviewNote(_Out):
 
 class ReviewItemDetail(_Out):
     item: ReviewItemState
+    breadcrumb: DiscoveryBreadcrumb | None = None
+    """How the bookmarked item was found, when it was bookmarked from search results (RP04)."""
     notes: list[ReviewNote]
 
 

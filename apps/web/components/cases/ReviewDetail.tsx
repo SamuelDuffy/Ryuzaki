@@ -69,7 +69,18 @@ function selectedSpan(view: ViewedText | null): { start: number; end: number } |
   return end > start ? { start, end } : null;
 }
 
-export function ReviewDetail({ caseId, row, viewed }: { caseId: string; row: ArtifactRow; viewed: ViewedText | null }) {
+export function ReviewDetail({
+  caseId,
+  row,
+  viewed,
+  searchId = null,
+}: {
+  caseId: string;
+  row: ArtifactRow;
+  viewed: ViewedText | null;
+  /** RP04: the open search run (`s`); a bookmark made here keeps its breadcrumb. */
+  searchId?: string | null;
+}) {
   const [detail, setDetail] = useState<ReviewItemDetail | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
@@ -100,8 +111,9 @@ export function ReviewDetail({ caseId, row, viewed }: { caseId: string; row: Art
   );
 
   const item = detail?.item;
-  const act = async (action: ReviewAction, extra: { tag?: string; tag_id?: string } = {}) => {
+  const act = async (action: ReviewAction, extra: { tag?: string; tag_id?: string; search_id?: string } = {}) => {
     if (!item || busy) return;
+    if (action === "bookmark" && searchId) extra = { ...extra, search_id: searchId };
     setBusy(true);
     try {
       const res = await reviewApi.bulk(caseId, { action, ...extra, items: [reviewItem(row.ref, item.rev)] });
@@ -110,6 +122,7 @@ export function ReviewDetail({ caseId, row, viewed }: { caseId: string; row: Art
         setDetail((d) => (d ? { ...d, item: it } : d));
         announceReview([it]);
       }
+      if (action === "bookmark" || action === "unbookmark") load();
       setStatus("");
       return true;
     } catch (err) {
@@ -222,6 +235,13 @@ export function ReviewDetail({ caseId, row, viewed }: { caseId: string; row: Art
               {item?.bookmarked ? "Bookmarked" : "Bookmark"}
             </button>
           </div>
+          {item?.bookmarked && detail.breadcrumb && (
+            <p className={r.live} data-testid="bookmark-breadcrumb">
+              Found by search{detail.breadcrumb.rank ? `, result ${detail.breadcrumb.rank}` : ""} · run{" "}
+              {new Date(detail.breadcrumb.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} · snapshot{" "}
+              {detail.breadcrumb.snapshot_id.slice(0, 8)}
+            </p>
+          )}
 
           <h4>Tags</h4>
           {item?.tags.length ? (

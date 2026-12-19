@@ -60,6 +60,7 @@ from .review_store import (
     tag_id_of,
 )
 from .routes import Services, Svc
+from .search import _breadcrumb, find_run, page_filter
 from .transport import CASE_TAGS_MAX
 from .transport_artifacts import ArtifactRow, ArtifactScope
 from .transport_review import (
@@ -82,6 +83,7 @@ from .transport_review import (
     ReviewOpItem,
     ReviewRangeIn,
 )
+from .transport_search import DiscoveryBreadcrumb
 
 DigestPath = Annotated[str, PathParam(pattern=DIGEST_ID_PATTERN)]
 _STATE_OF: dict[str, str | None] = {
@@ -223,6 +225,9 @@ def _range_targets(
     scope = ArtifactScope(base=base, kinds=sc.kinds, has=sc.has, lacks=sc.lacks)
     rf = ReviewFilter.of(sc.review_states, sc.bookmarked, sc.tag_id)
     rows = _ordered_rows(_load_exhibits(svc, store, case, scope), scope, rf, view)
+    if sc.search_id is not None:
+        hits = page_filter(store, case, sc.search_id).rows
+        rows = [r for r in rows if r.artifact_id in hits]
     ids = [r.artifact_id for r in rows]
     if rng.anchor_id not in ids or rng.focus_id not in ids:
         raise ApiError(
@@ -248,8 +253,10 @@ def _change(
     action: ReviewAction,
     tag: tuple[str, str, str] | None,
     tag_id: str | None,
+    crumb: str | None = None,
 ) -> bool:
-    """Apply `action` to one existing item row; whether anything changed."""
+    """Apply `action` to one existing item row; whether anything changed. `crumb`: a bookmark's
+    DiscoveryBreadcrumb (JSON), kept when the bookmark is made from search results."""
     if action in _STATE_OF:
         new = _STATE_OF[action]
         cur = conn.execute("SELECT state FROM items WHERE artifact_id = ?", (aid,)).fetchone()
@@ -276,7 +283,13 @@ def _change(
             > 0
         )
     if action == "bookmark":
-        return conn.execute("INSERT OR IGNORE INTO bookmarks VALUES (?, NULL)", (aid,)).rowcount > 0
+        cur = conn.execute(
+            "SELECT breadcrumb_json FROM bookmarks WHERE artifact_id = ?", (aid,)
+        ).fetchone()
+        if cur is not None and (crumb is None or cur["breadcrumb_json"] == crumb):
+            return False
+        conn.execute("INSERT OR REPLACE INTO bookmarks VALUES (?, ?)", (aid, crumb))
+        return True
     return conn.execute("DELETE FROM bookmarks WHERE artifact_id = ?", (aid,)).rowcount > 0
 
 
@@ -289,6 +302,7 @@ def _apply_one(
     body: ReviewBulkRequest,
     tag: tuple[str, str, str] | None,
     now: str,
+    crumb: str | None = None,
 ) -> tuple[ReviewItemStatus, int]:
     """The item's outcome and its revision after (or, on a conflict, its current one)."""
     cur = conn.execute("SELECT rev FROM items WHERE artifact_id = ?", (t.artifact_id,)).fetchone()
@@ -303,13 +317,29 @@ def _apply_one(
             "INSERT INTO items VALUES (?, ?, NULL, 0, ?)",
             (t.artifact_id, canonical(t.ref.model_dump(mode="json")), now),
         )
-    if _change(conn, t.artifact_id, body.action, tag, body.tag_id):
+    if _change(conn, t.artifact_id, body.action, tag, body.tag_id, crumb):
         rev += 1
         conn.execute(
             "UPDATE items SET rev = ?, updated_at = ? WHERE artifact_id = ?",
             (rev, now, t.artifact_id),
         )
     return "applied", rev
+
+
+def _breadcrumbs(
+    store: CaseStore, case: dict[str, Any], search_id: str | None, targets: Sequence[_Target]
+) -> dict[str, str]:
+    """Each bookmarked item's DiscoveryBreadcrumb (JSON) from the named search run, with its
+    rank when it is a hit. The run is looked up in this case only (RP04's errors otherwise)."""
+    if search_id is None:
+        return {}
+    run = find_run(store, case, search_id)
+    return {
+        t.artifact_id: _breadcrumb(run, t.artifact_id if t.artifact_id in run["rank"] else None)
+        .model_copy(update={"artifact_id": t.artifact_id})
+        .model_dump_json()
+        for t in targets
+    }
 
 
 def _single_failure(status: ReviewItemStatus) -> ApiError:
@@ -355,13 +385,16 @@ def review_bulk(
     else:
         assert body.range is not None
         targets = _range_targets(svc, store, case, body.range, review_view(store, case_id))
+    crumbs = _breadcrumbs(store, case, body.search_id, targets)
     with _db(store, case_id, write=True) as conn:
         assert conn is not None
         now = store.now().isoformat()
         outcome: dict[str, tuple[ReviewItemStatus, int | None]] = {}
         for t in targets:
             outcome[t.artifact_id] = (
-                (t.status, None) if t.status is not None else _apply_one(conn, t, body, tag, now)
+                (t.status, None)
+                if t.status is not None
+                else _apply_one(conn, t, body, tag, now, crumbs.get(t.artifact_id))
             )
         if len(targets) == 1 and body.items is not None:
             status = outcome[targets[0].artifact_id][0]
@@ -403,6 +436,8 @@ def review_bulk(
             fields["tag_sha256"] = sha256_hex(tag[1])
         if body.tag_id is not None:
             fields["tag_id"] = body.tag_id
+        if body.search_id is not None:
+            fields["search_id"] = body.search_id
         if len(ids) == 1:
             fields["artifact_id"] = ids[0]
         _commit_after_audit(conn, store, case_id, "review_bulk_applied", **fields)
@@ -551,6 +586,9 @@ def review_item(
         if conn is None:
             return ReviewItemDetail(item=ReviewItemState(artifact_id=artifact_id, rev=0), notes=[])
         item = item_states(conn, [artifact_id]).get(artifact_id)
+        mark = conn.execute(
+            "SELECT breadcrumb_json FROM bookmarks WHERE artifact_id = ?", (artifact_id,)
+        ).fetchone()
         rows = conn.execute(
             "SELECT * FROM notes WHERE artifact_id = ? AND deleted = 0 ORDER BY created, note_id",
             (artifact_id,),
@@ -558,6 +596,9 @@ def review_item(
     current = _current_revisions(case)
     return ReviewItemDetail(
         item=item or ReviewItemState(artifact_id=artifact_id, rev=0),
+        breadcrumb=DiscoveryBreadcrumb.model_validate_json(mark["breadcrumb_json"])
+        if mark is not None and mark["breadcrumb_json"]
+        else None,
         notes=[_note(r, current) for r in rows],
     )
 

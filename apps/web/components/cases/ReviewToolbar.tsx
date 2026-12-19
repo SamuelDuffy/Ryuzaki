@@ -88,6 +88,7 @@ export function useReview({
   op,
   setOp,
   scopeKey,
+  searchId,
 }: {
   caseId: string;
   /** Every loaded row, in table order. */
@@ -104,6 +105,8 @@ export function useReview({
   setOp: (op: string | undefined) => void;
   /** Changes when the table's query changes: the selection is cleared. */
   scopeKey: string;
+  /** RP04: the search run the table lists (`s`); a bookmark made here keeps its breadcrumb. */
+  searchId: string | null;
 }): ReviewTable {
   const [local, setLocal] = useState<Map<string, ReviewItemState>>(new Map());
   const [status, setStatus] = useState("");
@@ -198,8 +201,9 @@ export function useReview({
     return null;
   };
 
-  const run = async (action: ReviewAction, extra: { tag?: string; tag_id?: string } = {}, target: "selection" | "current" = "selection") => {
+  const run = async (action: ReviewAction, extra: { tag?: string; tag_id?: string; search_id?: string } = {}, target: "selection" | "current" = "selection") => {
     if (busy) return;
+    if (action === "bookmark" && searchId) extra = { ...extra, search_id: searchId };
     let body: ReviewBulkRequest;
     if (target === "current") {
       if (!current) return setStatus("Choose an item first.");
