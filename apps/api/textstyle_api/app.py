@@ -67,6 +67,7 @@ from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
+from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
 log = logging.getLogger("textstyle_api.access")
 

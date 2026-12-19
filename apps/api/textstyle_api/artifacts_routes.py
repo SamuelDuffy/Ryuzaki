@@ -237,6 +237,8 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
     else:
         locator = ImageLocator() if x.artifact_kind == "image" else WholeLocator()
         provided = {"dimensions"} if x.dimensions is not None else set()
+        if x.artifact_kind == "video":
+            provided.add("streams")
         missing, unsupported = _field_split(caps, provided)
         a = ref(locator)
         rows.append(

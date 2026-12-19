@@ -9126,6 +9126,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Timing map of one MP4 video exhibit, and its declared transcode link (experimental)",
+        "operationId": "video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideoTimingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseVideoTimingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -12001,6 +12094,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -15056,6 +15150,23 @@
         "title": "CaseValidation",
         "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
       },
+      "CaseVideoTimingResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VideoTimingResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseVideoTimingResponse"
+      },
       "CaseWritingFeaturesResponse": {
         "properties": {
           "snapshot": {
@@ -17509,6 +17620,246 @@
         "title": "ConversationRef",
         "description": "A case-local opaque conversation reference (same namespace rule as AccountRef)."
       },
+      "Correspondence": {
+        "properties": {
+          "link": {
+            "type": "string",
+            "const": "examiner_declared",
+            "title": "Link",
+            "default": "examiner_declared"
+          },
+          "original_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Original File Id"
+          },
+          "original_file_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original File Sha256"
+          },
+          "original_parse_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Parse Revision"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "withheld"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "link_target_missing",
+                "link_target_not_video",
+                "link_target_unreadable",
+                "link_to_self",
+                "original_timing_unavailable",
+                "original_timing_ambiguous",
+                "transcode_timing_unavailable",
+                "transcode_timing_ambiguous",
+                "multiple_video_streams",
+                "no_video_stream"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "original_stream_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Stream Index"
+          },
+          "transcode_stream_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Stream Index"
+          },
+          "original_time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Time Base"
+          },
+          "transcode_time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Time Base"
+          },
+          "n_original_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Original Frames"
+          },
+          "n_transcode_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Transcode Frames"
+          },
+          "n_exact": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Exact"
+          },
+          "n_within_frame": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Within Frame"
+          },
+          "n_unmatched_transcode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Unmatched Transcode"
+          },
+          "n_dropped_original": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Dropped Original"
+          },
+          "n_duplicated_original": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Duplicated Original"
+          },
+          "n_same_coded_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Same Coded Bytes"
+          },
+          "disagreements": {
+            "items": {
+              "$ref": "#/components/schemas/Disagreement"
+            },
+            "type": "array",
+            "title": "Disagreements",
+            "default": []
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/FrameMatch"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Matches",
+            "default": []
+          },
+          "matches_truncated": {
+            "type": "boolean",
+            "title": "Matches Truncated",
+            "default": false
+          },
+          "dropped_original_display_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Dropped Original Display Indexes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original_file_id",
+          "status"
+        ],
+        "title": "Correspondence",
+        "description": "Frame correspondence by presentation time between a transcode and the original it is\ndeclared to come from. No alignment is fitted: both timelines are read as written."
+      },
       "CoverageCount": {
         "properties": {
           "name": {
@@ -18603,6 +18954,67 @@
         "title": "DirectCounts",
         "description": "The focus account's messages in conversations its export marks as direct."
       },
+      "Disagreement": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "time_base_differs",
+              "frame_count_differs",
+              "start_differs",
+              "presented_duration_differs",
+              "time_offset_within_frame",
+              "duplicated_original",
+              "dropped_original",
+              "unmatched_transcode",
+              "coded_bytes_differ"
+            ],
+            "title": "Kind"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "transcode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Disagreement"
+      },
       "DiscoveryBreadcrumb": {
         "properties": {
           "search_id": {
@@ -18682,6 +19094,33 @@
         ],
         "title": "DiscoveryBreadcrumb",
         "description": "How an item was found, enough to run the search again: the exact query (kept in case\nstorage only), scope, facet filters, sort, snapshot and index revision, and the item's rank\nin the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."
+      },
+      "DurationCount": {
+        "properties": {
+          "duration": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration"
+          },
+          "seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Seconds"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "duration",
+          "seconds",
+          "count"
+        ],
+        "title": "DurationCount"
       },
       "EdgeSupport": {
         "properties": {
@@ -18794,6 +19233,37 @@
         ],
         "title": "EdgeTypeStatus",
         "description": "Whether the focus account's exhibit can produce an edge type, and how many edges of it\nthe view holds. An unavailable type has no edges: its empty table is not an observation\nof no communication."
+      },
+      "EditEntry": {
+        "properties": {
+          "segment_duration": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment Duration"
+          },
+          "media_time": {
+            "type": "integer",
+            "title": "Media Time"
+          },
+          "rate_integer": {
+            "type": "integer",
+            "title": "Rate Integer"
+          },
+          "rate_fraction": {
+            "type": "integer",
+            "title": "Rate Fraction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_duration",
+          "media_time",
+          "rate_integer",
+          "rate_fraction"
+        ],
+        "title": "EditEntry",
+        "description": "One edit-list entry as written. `segment_duration` is in the movie timescale,\n`media_time` in the track's (-1 = an empty edit)."
       },
       "Eligibility": {
         "properties": {
@@ -21540,6 +22010,105 @@
         ],
         "title": "FocusCounts"
       },
+      "FrameMatch": {
+        "properties": {
+          "transcode_display_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Transcode Display Index"
+          },
+          "transcode_pts": {
+            "type": "integer",
+            "title": "Transcode Pts"
+          },
+          "transcode_seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Transcode Seconds"
+          },
+          "original_display_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Display Index"
+          },
+          "original_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Pts"
+          },
+          "original_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Seconds"
+          },
+          "offset_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset Seconds"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "within_frame",
+              "unmatched"
+            ],
+            "title": "Kind"
+          },
+          "shares_original": {
+            "type": "boolean",
+            "title": "Shares Original",
+            "default": false
+          },
+          "same_coded_bytes": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Same Coded Bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "transcode_display_index",
+          "transcode_pts",
+          "transcode_seconds",
+          "kind"
+        ],
+        "title": "FrameMatch",
+        "description": "One transcode frame and the original frame shown at its presentation time."
+      },
       "GenreCheck": {
         "properties": {
           "declared": {
@@ -22707,6 +23276,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -22948,6 +23518,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -30846,6 +31417,273 @@
         ],
         "title": "StabilitySection"
       },
+      "StreamTiming": {
+        "properties": {
+          "stream_index": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": 0.0,
+            "title": "Stream Index"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "handler": {
+            "type": "string",
+            "maxLength": 8,
+            "title": "Handler"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "timescale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timescale"
+          },
+          "time_base_num": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base Num"
+          },
+          "time_base_den": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base Den"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "ambiguous",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "not_video_track",
+                "timescale_zero",
+                "stts_missing",
+                "no_samples",
+                "sample_count_mismatch",
+                "ctts_count_mismatch",
+                "unsupported_box_version",
+                "edit_rate_unsupported",
+                "too_many_samples",
+                "track_tables_malformed",
+                "fragmented_unsupported",
+                "ctts_missing",
+                "ctts_v0_offset_sign",
+                "duplicate_pts",
+                "edit_list_repeats_media",
+                "edit_duration_zero",
+                "edit_not_representable",
+                "no_frame_presented"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "n_samples": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Samples"
+          },
+          "n_presented": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Presented"
+          },
+          "n_sync": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Sync"
+          },
+          "reordered": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reordered"
+          },
+          "variable_frame_rate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable Frame Rate"
+          },
+          "edit_list": {
+            "items": {
+              "$ref": "#/components/schemas/EditEntry"
+            },
+            "type": "array",
+            "title": "Edit List",
+            "default": []
+          },
+          "first_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Pts"
+          },
+          "end_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Pts"
+          },
+          "presented_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presented Seconds"
+          },
+          "frame_durations": {
+            "items": {
+              "$ref": "#/components/schemas/DurationCount"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Frame Durations",
+            "default": []
+          },
+          "gaps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TimingGap"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gaps"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/TimingFrame"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Frames",
+            "default": []
+          },
+          "frames_truncated": {
+            "type": "boolean",
+            "title": "Frames Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_index",
+          "handler",
+          "status",
+          "n_samples"
+        ],
+        "title": "StreamTiming"
+      },
       "StyleChangeBoundary": {
         "properties": {
           "index": {
@@ -32975,6 +33813,171 @@
         "title": "Timestamp",
         "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
       },
+      "TimingFrame": {
+        "properties": {
+          "decode_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Decode Index"
+          },
+          "display_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Index"
+          },
+          "dts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dts"
+          },
+          "pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pts"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "seconds_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Text"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "clipped": {
+            "type": "boolean",
+            "title": "Clipped",
+            "default": false
+          },
+          "sync": {
+            "type": "boolean",
+            "title": "Sync"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "sample_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decode_index",
+          "sync"
+        ],
+        "title": "TimingFrame",
+        "description": "One coded sample. `display_index` is its position in presentation order (None when no\nedit presents it); `decode_index` its position in the file. Times are in the stream's time\nbase; `pts` is None when the map is unavailable or the frame is not presented."
+      },
+      "TimingGap": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "empty_edit",
+              "long_interval"
+            ],
+            "title": "Kind"
+          },
+          "after_display_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Display Index"
+          },
+          "start_pts": {
+            "type": "integer",
+            "title": "Start Pts"
+          },
+          "end_pts": {
+            "type": "integer",
+            "title": "End Pts"
+          },
+          "seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "start_pts",
+          "end_pts",
+          "seconds"
+        ],
+        "title": "TimingGap"
+      },
       "TurnLatencyPayload": {
         "properties": {
           "payload_version": {
@@ -33464,6 +34467,245 @@
         ],
         "title": "VideoFrameLocator",
         "description": "One frame by its presentation timestamp in its stream's time base."
+      },
+      "VideoTimingPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "video-timing-v1",
+            "title": "Version",
+            "default": "video-timing-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Experimental. Times are read from the container's tables (sample durations, composition offsets, edit list); no frame is decoded. A presentation time says when the file asks for a frame to be shown, not when it was captured. Interval findings are withheld when a stream's timing map is unavailable or ambiguous."
+          },
+          "reader": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Reader"
+          },
+          "reader_version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Reader Version"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "major_brand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major Brand"
+          },
+          "movie_timescale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movie Timescale"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/StreamTiming"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Streams"
+          },
+          "transcode_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Of"
+          },
+          "linked_transcodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Transcodes",
+            "default": []
+          },
+          "correspondence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Correspondence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reader",
+          "reader_version",
+          "file_sha256",
+          "n_bytes",
+          "streams"
+        ],
+        "title": "VideoTimingPayload"
+      },
+      "VideoTimingRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VideoTimingRequest"
+      },
+      "VideoTimingResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/VideoTimingPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "VideoTimingResult",
+        "description": "`AnalysisResult` with the video-timing payload typed (same JSON and `result_id`)."
       },
       "WholeLocator": {
         "properties": {

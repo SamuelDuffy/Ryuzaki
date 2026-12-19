@@ -1373,6 +1373,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Timing map of one MP4 video exhibit, and its declared transcode link (experimental) */
+        post: operations["video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -2344,7 +2361,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -3320,6 +3337,11 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** CaseVideoTimingResponse */
+        CaseVideoTimingResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["VideoTimingResult"];
+        };
         /**
          * CaseWritingFeaturesResponse
          * @description Descriptive writing-feature profile for one scope of the case's current snapshot
@@ -4243,6 +4265,79 @@ export interface components {
             namespace: string;
         };
         /**
+         * Correspondence
+         * @description Frame correspondence by presentation time between a transcode and the original it is
+         *     declared to come from. No alignment is fitted: both timelines are read as written.
+         */
+        Correspondence: {
+            /**
+             * Link
+             * @default examiner_declared
+             * @constant
+             */
+            link: "examiner_declared";
+            /** Original File Id */
+            original_file_id: string;
+            /** Original File Sha256 */
+            original_file_sha256?: string | null;
+            /** Original Parse Revision */
+            original_parse_revision?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "withheld";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("link_target_missing" | "link_target_not_video" | "link_target_unreadable" | "link_to_self" | "original_timing_unavailable" | "original_timing_ambiguous" | "transcode_timing_unavailable" | "transcode_timing_ambiguous" | "multiple_video_streams" | "no_video_stream")[];
+            /** Original Stream Index */
+            original_stream_index?: number | null;
+            /** Transcode Stream Index */
+            transcode_stream_index?: number | null;
+            /** Original Time Base */
+            original_time_base?: string | null;
+            /** Transcode Time Base */
+            transcode_time_base?: string | null;
+            /** N Original Frames */
+            n_original_frames?: number | null;
+            /** N Transcode Frames */
+            n_transcode_frames?: number | null;
+            /** N Exact */
+            n_exact?: number | null;
+            /** N Within Frame */
+            n_within_frame?: number | null;
+            /** N Unmatched Transcode */
+            n_unmatched_transcode?: number | null;
+            /** N Dropped Original */
+            n_dropped_original?: number | null;
+            /** N Duplicated Original */
+            n_duplicated_original?: number | null;
+            /** N Same Coded Bytes */
+            n_same_coded_bytes?: number | null;
+            /**
+             * Disagreements
+             * @default []
+             */
+            disagreements: components["schemas"]["Disagreement"][];
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["FrameMatch"][];
+            /**
+             * Matches Truncated
+             * @default false
+             */
+            matches_truncated: boolean;
+            /**
+             * Dropped Original Display Indexes
+             * @default []
+             */
+            dropped_original_display_indexes: number[];
+        };
+        /**
          * CoverageCount
          * @description One count with its unit and, where it is a share, its denominator.
          */
@@ -4659,6 +4754,20 @@ export interface components {
             /** N Conflicting Conversations */
             n_conflicting_conversations: number;
         };
+        /** Disagreement */
+        Disagreement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "time_base_differs" | "frame_count_differs" | "start_differs" | "presented_duration_differs" | "time_offset_within_frame" | "duplicated_original" | "dropped_original" | "unmatched_transcode" | "coded_bytes_differ";
+            /** Count */
+            count?: number | null;
+            /** Original */
+            original?: string | null;
+            /** Transcode */
+            transcode?: string | null;
+        };
         /**
          * DiscoveryBreadcrumb
          * @description How an item was found, enough to run the search again: the exact query (kept in case
@@ -4692,6 +4801,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DurationCount */
+        DurationCount: {
+            /** Duration */
+            duration: number;
+            /** Seconds */
+            seconds: string;
+            /** Count */
+            count: number;
         };
         /** EdgeSupport */
         EdgeSupport: {
@@ -4731,6 +4849,21 @@ export interface components {
             reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "importer_has_no_recipient_field" | "recipients_not_stated" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
             /** N Edges */
             n_edges: number;
+        };
+        /**
+         * EditEntry
+         * @description One edit-list entry as written. `segment_duration` is in the movie timescale,
+         *     `media_time` in the track's (-1 = an empty edit).
+         */
+        EditEntry: {
+            /** Segment Duration */
+            segment_duration: number;
+            /** Media Time */
+            media_time: number;
+            /** Rate Integer */
+            rate_integer: number;
+            /** Rate Fraction */
+            rate_fraction: number;
         };
         /**
          * Eligibility
@@ -5727,6 +5860,38 @@ export interface components {
             n_time_unknown: number;
         };
         /**
+         * FrameMatch
+         * @description One transcode frame and the original frame shown at its presentation time.
+         */
+        FrameMatch: {
+            /** Transcode Display Index */
+            transcode_display_index: number;
+            /** Transcode Pts */
+            transcode_pts: number;
+            /** Transcode Seconds */
+            transcode_seconds: string;
+            /** Original Display Index */
+            original_display_index?: number | null;
+            /** Original Pts */
+            original_pts?: number | null;
+            /** Original Seconds */
+            original_seconds?: string | null;
+            /** Offset Seconds */
+            offset_seconds?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "exact" | "within_frame" | "unmatched";
+            /**
+             * Shares Original
+             * @default false
+             */
+            shares_original: boolean;
+            /** Same Coded Bytes */
+            same_coded_bytes?: boolean | null;
+        };
+        /**
          * GenreCheck
          * @description The declared kind of writing against the automatic check (schema 1.5).
          */
@@ -6157,7 +6322,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -6239,7 +6404,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -9095,6 +9260,75 @@ export interface components {
              */
             rows: components["schemas"]["StabilityRow"][];
         };
+        /** StreamTiming */
+        StreamTiming: {
+            /** Stream Index */
+            stream_index: number;
+            /** Track Id */
+            track_id?: number | null;
+            /** Handler */
+            handler: string;
+            /** Codec */
+            codec?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Timescale */
+            timescale?: number | null;
+            /** Time Base Num */
+            time_base_num?: number | null;
+            /** Time Base Den */
+            time_base_den?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "ambiguous" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("not_video_track" | "timescale_zero" | "stts_missing" | "no_samples" | "sample_count_mismatch" | "ctts_count_mismatch" | "unsupported_box_version" | "edit_rate_unsupported" | "too_many_samples" | "track_tables_malformed" | "fragmented_unsupported" | "ctts_missing" | "ctts_v0_offset_sign" | "duplicate_pts" | "edit_list_repeats_media" | "edit_duration_zero" | "edit_not_representable" | "no_frame_presented")[];
+            /** N Samples */
+            n_samples: number;
+            /** N Presented */
+            n_presented?: number | null;
+            /** N Sync */
+            n_sync?: number | null;
+            /** Reordered */
+            reordered?: boolean | null;
+            /** Variable Frame Rate */
+            variable_frame_rate?: boolean | null;
+            /**
+             * Edit List
+             * @default []
+             */
+            edit_list: components["schemas"]["EditEntry"][];
+            /** First Pts */
+            first_pts?: number | null;
+            /** End Pts */
+            end_pts?: number | null;
+            /** Presented Seconds */
+            presented_seconds?: string | null;
+            /**
+             * Frame Durations
+             * @default []
+             */
+            frame_durations: components["schemas"]["DurationCount"][];
+            /** Gaps */
+            gaps?: components["schemas"]["TimingGap"][] | null;
+            /**
+             * Frames
+             * @default []
+             */
+            frames: components["schemas"]["TimingFrame"][];
+            /**
+             * Frames Truncated
+             * @default false
+             */
+            frames_truncated: boolean;
+        };
         /**
          * StyleChangeBoundary
          * @description The boundary before window `index`, with `side_windows` windows on each side.
@@ -9998,6 +10232,55 @@ export interface components {
             /** Reason */
             reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
         };
+        /**
+         * TimingFrame
+         * @description One coded sample. `display_index` is its position in presentation order (None when no
+         *     edit presents it); `decode_index` its position in the file. Times are in the stream's time
+         *     base; `pts` is None when the map is unavailable or the frame is not presented.
+         */
+        TimingFrame: {
+            /** Decode Index */
+            decode_index: number;
+            /** Display Index */
+            display_index?: number | null;
+            /** Dts */
+            dts?: number | null;
+            /** Pts */
+            pts?: number | null;
+            /** Seconds */
+            seconds?: string | null;
+            /** Seconds Text */
+            seconds_text?: string | null;
+            /** Duration */
+            duration?: number | null;
+            /**
+             * Clipped
+             * @default false
+             */
+            clipped: boolean;
+            /** Sync */
+            sync: boolean;
+            /** Size */
+            size?: number | null;
+            /** Sample Digest */
+            sample_digest?: string | null;
+        };
+        /** TimingGap */
+        TimingGap: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "empty_edit" | "long_interval";
+            /** After Display Index */
+            after_display_index?: number | null;
+            /** Start Pts */
+            start_pts: number;
+            /** End Pts */
+            end_pts: number;
+            /** Seconds */
+            seconds: string;
+        };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
             /**
@@ -10198,6 +10481,104 @@ export interface components {
             /** Time Base Den */
             time_base_den: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** VideoTimingPayload */
+        VideoTimingPayload: {
+            /**
+             * Version
+             * @default video-timing-v1
+             * @constant
+             */
+            version: "video-timing-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Times are read from the container's tables (sample durations, composition offsets, edit list); no frame is decoded. A presentation time says when the file asks for a frame to be shown, not when it was captured. Interval findings are withheld when a stream's timing map is unavailable or ambiguous.
+             */
+            notice: string;
+            /** Reader */
+            reader: string;
+            /** Reader Version */
+            reader_version: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Major Brand */
+            major_brand?: string | null;
+            /** Movie Timescale */
+            movie_timescale?: number | null;
+            /** Streams */
+            streams: components["schemas"]["StreamTiming"][];
+            /** Transcode Of */
+            transcode_of?: string | null;
+            /**
+             * Linked Transcodes
+             * @default []
+             */
+            linked_transcodes: string[];
+            correspondence?: components["schemas"]["Correspondence"] | null;
+        };
+        /** VideoTimingRequest */
+        VideoTimingRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * VideoTimingResult
+         * @description `AnalysisResult` with the video-timing payload typed (same JSON and `result_id`).
+         */
+        VideoTimingResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["VideoTimingPayload"];
         };
         /**
          * WholeLocator
@@ -15608,6 +15989,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseParserCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoTimingRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseVideoTimingResponse"];
                 };
             };
             /** @description malformed_request */

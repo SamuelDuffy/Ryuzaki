@@ -82,6 +82,7 @@ export const KIND_NAME: Record<ArtifactKind, string> = {
 const READER_NAME: Record<string, string> = {
   image_png: "PNG image",
   device_log_csv: "Device log",
+  mp4_timing: "MP4 video",
   unsupported: "Unsupported file",
 };
 
@@ -91,6 +92,7 @@ export function exhibitText(x: ManifestExhibit): { name: string; sub: string } {
   if (x.state !== "readable" && x.state !== "unsupported") return { name, sub: "can’t be read now" };
   if (x.dimensions) return { name, sub: `${x.dimensions.width} × ${x.dimensions.height} px` };
   if (x.artifact_kind === "record") return { name, sub: `${x.n_artifacts ?? 0} records` };
+  if (x.artifact_kind === "video") return { name, sub: `timing read · ${x.n_bytes.toLocaleString("en-GB")} bytes` };
   return { name, sub: `not read · ${x.n_bytes.toLocaleString("en-GB")} bytes` };
 }
 

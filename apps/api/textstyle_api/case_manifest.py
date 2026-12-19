@@ -44,6 +44,7 @@ from textstyle_core.schemas.artifacts import (
     MessageLocator,
     ReaderCapabilities,
     RecordLocator,
+    VideoFrameLocator,
     WholeLocator,
 )
 from textstyle_core.schemas.evidence import EvidenceEvent, exhibit_number
@@ -76,6 +77,7 @@ class ExhibitRead:
     exhibit: ManifestExhibit
     rows: frozenset[int] = frozenset()
     records: tuple[RecordEntry, ...] = ()
+    frames: frozenset[tuple[int, int, int, int]] = frozenset()
 
 
 # -- reading exhibits -------------------------------------------------------------------------
@@ -171,7 +173,9 @@ def read_artifact_exhibit(store: CaseStore, case_id: str, entry: dict[str, Any])
     if reader.name == "unsupported":
         return ExhibitRead(exhibit("unsupported", got.fields))
     return ExhibitRead(
-        exhibit("readable", got.fields, got.n_artifacts, got.dimensions), records=got.records
+        exhibit("readable", got.fields, got.n_artifacts, got.dimensions),
+        records=got.records,
+        frames=got.frames,
     )
 
 
@@ -217,6 +221,11 @@ def _in_range(read: ExhibitRead, ref: ArtifactRef) -> bool:
         return dims is not None and (
             loc.region is None or loc.region.within(dims.width, dims.height)
         )
+    if isinstance(loc, VideoFrameLocator):
+        # BT02: a frame of an available timing map, in its stream's own time base. No frame
+        # pixel grid is read yet, so a frame with a region does not resolve.
+        key = (loc.stream_index, loc.pts, loc.time_base_num, loc.time_base_den)
+        return loc.region is None and key in read.frames
     return False
 
 
