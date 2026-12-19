@@ -1,0 +1,5 @@
+# PAN 2025 external descriptive pilot
+
+Use only train paths from the explicitly supplied local PAN 2025 archive. Reject missing or misaligned truth, empty units, and duplicate names. Never export sentences, identifiers, author counts from labels, or per-document predictions. Account-free PAN sentence boundaries have different geometry than the paragraph and whole-message proposal and no verified author-disjoint split here.
+
+Compute rates per sentence for selected function words, punctuation, uppercase letters, non-ASCII symbols and mean word length. Center and scale by a fixed feature vector, then run the frozen synthetic DP penalty 32 and minimum 3 (no benchmark tuning). Compare with a no-boundary control. Use all eligible train documents and report excluded short inputs, exact micro binary boundary F1, precision/recall counts, and false flags per boundary-free document per archive subtask. There is no production inference, fresh sealed evaluation, or claim of generalization from this descriptive result.
