@@ -9,6 +9,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { EXCLUDED, REPLY, timeBasis, timeText } from "./evidenceText";
+import { MarkedText, type TextMark } from "./MarkedText";
 
 export type Opened =
   | { key: string; status: "loading" }
@@ -62,6 +63,7 @@ export function EvidenceDetail({
   onOpen,
   footer,
   onFindMatches,
+  marks,
 }: {
   files: CaseFileOut[];
   tz: string;
@@ -73,6 +75,8 @@ export function EvidenceDetail({
   footer?: ReactNode;
   /** "Find matches for this message": the Reuse search anchored on it (refs only). */
   onFindMatches?: () => void;
+  /** Optional 11: mention spans to highlight in the opened text (UTF-16, this view only). */
+  marks?: TextMark[];
 }) {
   if (!message)
     return (
@@ -94,7 +98,7 @@ export function EvidenceDetail({
       </dl>
       {opened?.status === "shown" ? (
         <div className={e.text} data-testid="evidence-text">
-          <p>{opened.view.text}</p>
+          <p>{marks?.length ? <MarkedText text={opened.view.text} marks={marks} /> : opened.view.text}</p>
           <span className={e.sub}>
             As parsed{opened.view.truncated ? ", cut to 4,000 characters" : ""}. Recorded in the case history.
           </span>

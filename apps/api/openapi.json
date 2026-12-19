@@ -3414,6 +3414,401 @@
         }
       }
     },
+    "/v1/cases/{case_id}/entities/mentions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One message's mentions and their review (spans and ids only, never values)",
+        "operationId": "message_mentions_v1_cases__case_id__entities_mentions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageMentionsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageMentions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/entities/mentions/review": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Confirm, retype, adjust, dismiss, link, unlink or undo a mention, or mark a new one",
+        "operationId": "review_mention_v1_cases__case_id__entities_mentions_review_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MentionReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentionOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/entities": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Make an entity: the examiner's label and kind (links are made per mention)",
+        "operationId": "create_entity_v1_cases__case_id__entities_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntityCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's mentions, entities and string groups (ids and spans, never values)",
+        "operationId": "entities_overview_v1_cases__case_id__entities_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitiesOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/entities/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export mentions with refs and method provenance; values only when selected",
+        "operationId": "export_entities_v1_cases__case_id__entities_export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntitiesExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Export Entities V1 Cases  Case Id  Entities Export Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts": {
       "get": {
         "tags": [
@@ -3749,6 +4144,25 @@
               "title": "Search Id"
             },
             "description": "Only the hits of this search run (RP04)."
+          },
+          {
+            "name": "mention",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(email|handle|name|other|e\\.[0-9a-f]{32}|g\\.[0-9a-f]{32})$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional 11: rows with a mention of this type, linked to this entity (e.<id>) or of this string group (g.<id>).",
+              "title": "Mention"
+            },
+            "description": "Optional 11: rows with a mention of this type, linked to this entity (e.<id>) or of this string group (g.<id>)."
           }
         ],
         "responses": {
@@ -17479,7 +17893,9 @@
               "acquisitions_deleted",
               "objections_reviewed",
               "objection_decided",
-              "fragility_run_saved"
+              "fragility_run_saved",
+              "entity_mention_reviewed",
+              "entity_saved"
             ],
             "title": "Event"
           },
@@ -18514,6 +18930,40 @@
               }
             ],
             "title": "N Not Current"
+          },
+          "mention_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mention Id"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "export_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "entities"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Export Kind"
           }
         },
         "additionalProperties": false,
@@ -24522,6 +24972,221 @@
         ],
         "title": "Eligibility",
         "description": "Validation eligibility of this case, condition by condition (schema 1.5, T03)."
+      },
+      "EntitiesExportRequest": {
+        "properties": {
+          "include_values": {
+            "type": "boolean",
+            "title": "Include Values",
+            "default": false
+          },
+          "mention_ids": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Mention Ids"
+          },
+          "include_labels": {
+            "type": "boolean",
+            "title": "Include Labels",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "EntitiesExportRequest",
+        "description": "By default the export holds refs, spans, types, provenance and review history only.\nValues are copied only for the listed mentions and only with `include_values` (an explicit\nauthorized selection); entity labels only with `include_labels`."
+      },
+      "EntitiesOverview": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "extractor": {
+            "type": "string",
+            "title": "Extractor"
+          },
+          "extractor_version": {
+            "type": "string",
+            "title": "Extractor Version"
+          },
+          "types": {
+            "items": {
+              "$ref": "#/components/schemas/TypeCount"
+            },
+            "type": "array",
+            "title": "Types"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/EntityOut"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/MentionGroup"
+            },
+            "type": "array",
+            "title": "Groups"
+          },
+          "mentions": {
+            "items": {
+              "$ref": "#/components/schemas/MentionOut"
+            },
+            "type": "array",
+            "title": "Mentions"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "extractor",
+          "extractor_version",
+          "types",
+          "entities",
+          "groups",
+          "mentions",
+          "truncated"
+        ],
+        "title": "EntitiesOverview",
+        "description": "The whole case: mention counts by type (dismissed excluded), the examiner's entities with\nevery supporting mention, groups that need attention (a string in several namespaces,\nlinked to several entities, or partly linked), and every mention as metadata."
+      },
+      "EntityCreate": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "account",
+              "organisation",
+              "other"
+            ],
+            "title": "Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "kind"
+        ],
+        "title": "EntityCreate"
+      },
+      "EntityLinkOut": {
+        "properties": {
+          "mention_id": {
+            "type": "string",
+            "title": "Mention Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "handle",
+              "name",
+              "other"
+            ],
+            "title": "Type"
+          },
+          "assertion": {
+            "type": "string",
+            "const": "refers_to",
+            "title": "Assertion"
+          },
+          "op_id": {
+            "type": "string",
+            "title": "Op Id"
+          },
+          "span_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unresolved"
+            ],
+            "title": "Span Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mention_id",
+          "ref",
+          "artifact_id",
+          "type",
+          "assertion",
+          "op_id",
+          "span_status"
+        ],
+        "title": "EntityLinkOut",
+        "description": "One supporting mention of an entity: the examiner's link and where the mention is."
+      },
+      "EntityOut": {
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "account",
+              "organisation",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/EntityLinkOut"
+            },
+            "type": "array",
+            "title": "Links"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "entity_id",
+          "label",
+          "kind",
+          "created_at",
+          "links"
+        ],
+        "title": "EntityOut"
       },
       "ErrorDetail": {
         "properties": {
@@ -32044,6 +32709,450 @@
         "title": "MediaPreview",
         "description": "One image's preview status. `ready`: a derivative exists and can be fetched through the\naudited preview content route by `ref` + `derivative`. `unavailable`: `reason` says why\n(nothing is guessed). The pixel mapping is explicit: preview pixel (x, y) covers original\npixel (x * source_width / width, y * source_height / height)."
       },
+      "Mention": {
+        "properties": {
+          "mention_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Mention Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "span": {
+            "$ref": "#/components/schemas/MentionSpan"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "handle",
+              "name",
+              "other"
+            ],
+            "title": "Type"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/MentionProvenance"
+          },
+          "in_quote": {
+            "type": "boolean",
+            "title": "In Quote"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Namespace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mention_id",
+          "ref",
+          "span",
+          "type",
+          "provenance",
+          "in_quote",
+          "namespace"
+        ],
+        "title": "Mention",
+        "description": "One mention as found or marked: the message, the span, the type and its provenance.\n`in_quote`: the span is on a quoted line (`>`), so it may be someone else's words.\n`namespace`: where the string is meaningful (`exhibit:E1` for a handle, `email` for an\naddress, `exhibit:E1` for an examiner's span)."
+      },
+      "MentionGroup": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "title": "Group Id"
+          },
+          "n_mentions": {
+            "type": "integer",
+            "title": "N Mentions"
+          },
+          "n_namespaces": {
+            "type": "integer",
+            "title": "N Namespaces"
+          },
+          "entity_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entity Ids"
+          },
+          "n_unlinked": {
+            "type": "integer",
+            "title": "N Unlinked"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_id",
+          "n_mentions",
+          "n_namespaces",
+          "entity_ids",
+          "n_unlinked"
+        ],
+        "title": "MentionGroup",
+        "description": "Every mention with the same normalized string (and type) in the case. The same string\nis not the same referent: groups are shown, never merged."
+      },
+      "MentionOp": {
+        "properties": {
+          "op_id": {
+            "type": "string",
+            "title": "Op Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "confirm",
+              "retype",
+              "adjust",
+              "dismiss",
+              "link",
+              "unlink",
+              "undo"
+            ],
+            "title": "Action"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "handle",
+                  "name",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MentionSpan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "undoes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undoes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "op_id",
+          "action",
+          "at"
+        ],
+        "title": "MentionOp",
+        "description": "One examiner operation on a mention, in order. `undoes` names the operation an undo\nreversed."
+      },
+      "MentionOut": {
+        "properties": {
+          "mention": {
+            "$ref": "#/components/schemas/Mention"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "confirmed",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "handle",
+              "name",
+              "other"
+            ],
+            "title": "Type"
+          },
+          "span": {
+            "$ref": "#/components/schemas/MentionSpan"
+          },
+          "span_status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unresolved"
+            ],
+            "title": "Span Status"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "rev": {
+            "type": "integer",
+            "title": "Rev"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MentionOp"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MentionGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mention",
+          "artifact_id",
+          "status",
+          "type",
+          "span",
+          "span_status",
+          "entity_id",
+          "rev",
+          "history",
+          "group"
+        ],
+        "title": "MentionOut",
+        "description": "A mention with the examiner's current review of it. `mention` is the extractor's (or\nthe examiner's first) record, never changed; `status`, `type`, `span` and `entity_id`\nare the result of the operations in `history`."
+      },
+      "MentionProvenance": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "extractor",
+              "examiner"
+            ],
+            "title": "Source"
+          },
+          "extractor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extractor"
+          },
+          "extractor_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extractor Version"
+          },
+          "selection_scope": {
+            "type": "string",
+            "const": "message",
+            "title": "Selection Scope",
+            "default": "message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "MentionProvenance",
+        "description": "Where a mention came from: the extractor (name and version) or the examiner."
+      },
+      "MentionReviewRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "confirm",
+              "retype",
+              "adjust",
+              "dismiss",
+              "link",
+              "unlink",
+              "undo"
+            ],
+            "title": "Action"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "mention_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mention Id"
+          },
+          "expected_rev": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expected Rev",
+            "default": 0
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "email",
+                  "handle",
+                  "name",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "span": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpanIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "ref"
+        ],
+        "title": "MentionReviewRequest",
+        "description": "One examiner operation. `add` marks a new mention (`ref`, `span`, `type`); every other\naction names `mention_id` and the `expected_rev` it was read at."
+      },
+      "MentionSpan": {
+        "properties": {
+          "view": {
+            "type": "string",
+            "const": "parsed",
+            "title": "View",
+            "default": "parsed"
+          },
+          "view_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "View Sha256"
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End"
+          },
+          "start_utf16": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Utf16"
+          },
+          "end_utf16": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End Utf16"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "view_sha256",
+          "start",
+          "end",
+          "start_utf16",
+          "end_utf16"
+        ],
+        "title": "MentionSpan",
+        "description": "A half-open span of one message view, in code points and in UTF-16 code units."
+      },
       "MessageContribution": {
         "properties": {
           "index": {
@@ -32218,6 +33327,51 @@
         ],
         "title": "MessageLocator",
         "description": "One parsed message: `row_index` is `MessageRef.row_index` (the importer's ordinal)."
+      },
+      "MessageMentions": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          },
+          "mentions": {
+            "items": {
+              "$ref": "#/components/schemas/MentionOut"
+            },
+            "type": "array",
+            "title": "Mentions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "view_sha256",
+          "mentions"
+        ],
+        "title": "MessageMentions"
+      },
+      "MessageMentionsRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "view_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "View Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "view_sha256"
+        ],
+        "title": "MessageMentionsRequest"
       },
       "MessageRef": {
         "properties": {
@@ -39005,6 +40159,18 @@
               }
             ],
             "title": "Search Id"
+          },
+          "mention": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(email|handle|name|other|e\\.[0-9a-f]{32}|g\\.[0-9a-f]{32})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mention"
           }
         },
         "additionalProperties": false,
@@ -41485,6 +42651,34 @@
         "type": "object",
         "title": "SourceLink",
         "description": "Where the row sits in the original: its ordinal among the root's children (both parsers\nuse this coordinate), and the byte offset and line of its start tag when the streaming\nparser, which can know them, did."
+      },
+      "SpanIn": {
+        "properties": {
+          "view_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "View Sha256"
+          },
+          "start_utf16": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Start Utf16"
+          },
+          "end_utf16": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "End Utf16"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "view_sha256",
+          "start_utf16",
+          "end_utf16"
+        ],
+        "title": "SpanIn",
+        "description": "A span of the caller's audited view, in UTF-16 code units (the browser's offsets)."
       },
       "SpeakerSummary": {
         "properties": {
@@ -44911,6 +46105,36 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
+      },
+      "TypeCount": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "email",
+              "handle",
+              "name",
+              "other"
+            ],
+            "title": "Type"
+          },
+          "n_mentions": {
+            "type": "integer",
+            "title": "N Mentions"
+          },
+          "n_messages": {
+            "type": "integer",
+            "title": "N Messages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "n_mentions",
+          "n_messages"
+        ],
+        "title": "TypeCount"
       },
       "Uncertainty": {
         "properties": {

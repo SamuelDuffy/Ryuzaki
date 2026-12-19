@@ -32,6 +32,7 @@ import { ObjectionsPanel } from "./ObjectionsPanel";
 import { FragilityPanel } from "./FragilityPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
+import { MentionFacets } from "./MentionFacets";
 import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "./ReviewSession";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
@@ -721,6 +722,7 @@ export function CaseView({ caseId }: { caseId: string }) {
                   <>
                     <SearchFacets />
                     <ReviewFacets />
+                    <MentionFacets />
                   </>
                 } open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
               <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className={v.tabPanel}>

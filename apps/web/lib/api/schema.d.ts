@@ -587,6 +587,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/entities/mentions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One message's mentions and their review (spans and ids only, never values) */
+        post: operations["message_mentions_v1_cases__case_id__entities_mentions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/entities/mentions/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm, retype, adjust, dismiss, link, unlink or undo a mention, or mark a new one */
+        post: operations["review_mention_v1_cases__case_id__entities_mentions_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/entities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's mentions, entities and string groups (ids and spans, never values) */
+        get: operations["entities_overview_v1_cases__case_id__entities_get"];
+        put?: never;
+        /** Make an entity: the examiner's label and kind (links are made per mention) */
+        post: operations["create_entity_v1_cases__case_id__entities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/entities/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export mentions with refs and method provenance; values only when selected */
+        post: operations["export_entities_v1_cases__case_id__entities_export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/artifacts": {
         parameters: {
             query?: never;
@@ -3638,7 +3707,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "entity_mention_reviewed" | "entity_saved";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3818,6 +3887,12 @@ export interface components {
             n_new?: number | null;
             /** N Not Current */
             n_not_current?: number | null;
+            /** Mention Id */
+            mention_id?: string | null;
+            /** Entity Id */
+            entity_id?: string | null;
+            /** Export Kind */
+            export_kind?: "entities" | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -6069,6 +6144,107 @@ export interface components {
             /** Conditions */
             conditions: components["schemas"]["ConditionEligibility"][];
             genre_check?: components["schemas"]["GenreCheck"] | null;
+        };
+        /**
+         * EntitiesExportRequest
+         * @description By default the export holds refs, spans, types, provenance and review history only.
+         *     Values are copied only for the listed mentions and only with `include_values` (an explicit
+         *     authorized selection); entity labels only with `include_labels`.
+         */
+        EntitiesExportRequest: {
+            /**
+             * Include Values
+             * @default false
+             */
+            include_values: boolean;
+            /** Mention Ids */
+            mention_ids?: string[];
+            /**
+             * Include Labels
+             * @default false
+             */
+            include_labels: boolean;
+        };
+        /**
+         * EntitiesOverview
+         * @description The whole case: mention counts by type (dismissed excluded), the examiner's entities with
+         *     every supporting mention, groups that need attention (a string in several namespaces,
+         *     linked to several entities, or partly linked), and every mention as metadata.
+         */
+        EntitiesOverview: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Extractor */
+            extractor: string;
+            /** Extractor Version */
+            extractor_version: string;
+            /** Types */
+            types: components["schemas"]["TypeCount"][];
+            /** Entities */
+            entities: components["schemas"]["EntityOut"][];
+            /** Groups */
+            groups: components["schemas"]["MentionGroup"][];
+            /** Mentions */
+            mentions: components["schemas"]["MentionOut"][];
+            /** Truncated */
+            truncated: boolean;
+        };
+        /** EntityCreate */
+        EntityCreate: {
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "person" | "account" | "organisation" | "other";
+        };
+        /**
+         * EntityLinkOut
+         * @description One supporting mention of an entity: the examiner's link and where the mention is.
+         */
+        EntityLinkOut: {
+            /** Mention Id */
+            mention_id: string;
+            ref: components["schemas"]["MessageRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "email" | "handle" | "name" | "other";
+            /**
+             * Assertion
+             * @constant
+             */
+            assertion: "refers_to";
+            /** Op Id */
+            op_id: string;
+            /**
+             * Span Status
+             * @enum {string}
+             */
+            span_status: "resolved" | "unresolved";
+        };
+        /** EntityOut */
+        EntityOut: {
+            /** Entity Id */
+            entity_id: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "person" | "account" | "organisation" | "other";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Links */
+            links: components["schemas"]["EntityLinkOut"][];
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -8763,6 +8939,174 @@ export interface components {
             media_type?: "image/png" | null;
             capture_time?: components["schemas"]["ExifCaptureTime"] | null;
         };
+        /**
+         * Mention
+         * @description One mention as found or marked: the message, the span, the type and its provenance.
+         *     `in_quote`: the span is on a quoted line (`>`), so it may be someone else's words.
+         *     `namespace`: where the string is meaningful (`exhibit:E1` for a handle, `email` for an
+         *     address, `exhibit:E1` for an examiner's span).
+         */
+        Mention: {
+            /** Mention Id */
+            mention_id: string;
+            ref: components["schemas"]["MessageRef"];
+            span: components["schemas"]["MentionSpan"];
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "email" | "handle" | "name" | "other";
+            provenance: components["schemas"]["MentionProvenance"];
+            /** In Quote */
+            in_quote: boolean;
+            /** Namespace */
+            namespace: string;
+        };
+        /**
+         * MentionGroup
+         * @description Every mention with the same normalized string (and type) in the case. The same string
+         *     is not the same referent: groups are shown, never merged.
+         */
+        MentionGroup: {
+            /** Group Id */
+            group_id: string;
+            /** N Mentions */
+            n_mentions: number;
+            /** N Namespaces */
+            n_namespaces: number;
+            /** Entity Ids */
+            entity_ids: string[];
+            /** N Unlinked */
+            n_unlinked: number;
+        };
+        /**
+         * MentionOp
+         * @description One examiner operation on a mention, in order. `undoes` names the operation an undo
+         *     reversed.
+         */
+        MentionOp: {
+            /** Op Id */
+            op_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "confirm" | "retype" | "adjust" | "dismiss" | "link" | "unlink" | "undo";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Type */
+            type?: ("email" | "handle" | "name" | "other") | null;
+            span?: components["schemas"]["MentionSpan"] | null;
+            /** Entity Id */
+            entity_id?: string | null;
+            /** Undoes */
+            undoes?: string | null;
+        };
+        /**
+         * MentionOut
+         * @description A mention with the examiner's current review of it. `mention` is the extractor's (or
+         *     the examiner's first) record, never changed; `status`, `type`, `span` and `entity_id`
+         *     are the result of the operations in `history`.
+         */
+        MentionOut: {
+            mention: components["schemas"]["Mention"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "confirmed" | "dismissed";
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "email" | "handle" | "name" | "other";
+            span: components["schemas"]["MentionSpan"];
+            /**
+             * Span Status
+             * @enum {string}
+             */
+            span_status: "resolved" | "unresolved";
+            /** Entity Id */
+            entity_id: string | null;
+            /** Rev */
+            rev: number;
+            /** History */
+            history: components["schemas"]["MentionOp"][];
+            group: components["schemas"]["MentionGroup"] | null;
+        };
+        /**
+         * MentionProvenance
+         * @description Where a mention came from: the extractor (name and version) or the examiner.
+         */
+        MentionProvenance: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "extractor" | "examiner";
+            /** Extractor */
+            extractor?: string | null;
+            /** Extractor Version */
+            extractor_version?: string | null;
+            /**
+             * Selection Scope
+             * @default message
+             * @constant
+             */
+            selection_scope: "message";
+        };
+        /**
+         * MentionReviewRequest
+         * @description One examiner operation. `add` marks a new mention (`ref`, `span`, `type`); every other
+         *     action names `mention_id` and the `expected_rev` it was read at.
+         */
+        MentionReviewRequest: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "confirm" | "retype" | "adjust" | "dismiss" | "link" | "unlink" | "undo";
+            ref: components["schemas"]["MessageRef"];
+            /** Mention Id */
+            mention_id?: string | null;
+            /**
+             * Expected Rev
+             * @default 0
+             */
+            expected_rev: number;
+            /** Type */
+            type?: ("email" | "handle" | "name" | "other") | null;
+            span?: components["schemas"]["SpanIn"] | null;
+            /** Entity Id */
+            entity_id?: string | null;
+        };
+        /**
+         * MentionSpan
+         * @description A half-open span of one message view, in code points and in UTF-16 code units.
+         */
+        MentionSpan: {
+            /**
+             * View
+             * @default parsed
+             * @constant
+             */
+            view: "parsed";
+            /** View Sha256 */
+            view_sha256: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Start Utf16 */
+            start_utf16: number;
+            /** End Utf16 */
+            end_utf16: number;
+        };
         /** MessageContribution */
         MessageContribution: {
             /** Index */
@@ -8825,6 +9169,20 @@ export interface components {
             kind: "message";
             /** Row Index */
             row_index: number;
+        };
+        /** MessageMentions */
+        MessageMentions: {
+            ref: components["schemas"]["MessageRef"];
+            /** View Sha256 */
+            view_sha256: string;
+            /** Mentions */
+            mentions: components["schemas"]["MentionOut"][];
+        };
+        /** MessageMentionsRequest */
+        MessageMentionsRequest: {
+            ref: components["schemas"]["MessageRef"];
+            /** View Sha256 */
+            view_sha256: string;
         };
         /**
          * MessageRef
@@ -11326,6 +11684,8 @@ export interface components {
             tag_id?: string | null;
             /** Search Id */
             search_id?: string | null;
+            /** Mention */
+            mention?: string | null;
         };
         /** ReviewRef */
         ReviewRef: {
@@ -12258,6 +12618,18 @@ export interface components {
             byte_offset?: number | null;
             /** Line */
             line?: number | null;
+        };
+        /**
+         * SpanIn
+         * @description A span of the caller's audited view, in UTF-16 code units (the browser's offsets).
+         */
+        SpanIn: {
+            /** View Sha256 */
+            view_sha256: string;
+            /** Start Utf16 */
+            start_utf16: number;
+            /** End Utf16 */
+            end_utf16: number;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -13655,6 +14027,18 @@ export interface components {
              */
             evidence_refs: components["schemas"]["MessageRef"][];
             payload: components["schemas"]["TurnLatencyPayload"];
+        };
+        /** TypeCount */
+        TypeCount: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "email" | "handle" | "name" | "other";
+            /** N Mentions */
+            n_mentions: number;
+            /** N Messages */
+            n_messages: number;
         };
         /** Uncertainty */
         Uncertainty: {
@@ -16129,6 +16513,305 @@ export interface operations {
             };
         };
     };
+    message_mentions_v1_cases__case_id__entities_mentions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageMentionsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageMentions"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_mention_v1_cases__case_id__entities_mentions_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MentionReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MentionOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    entities_overview_v1_cases__case_id__entities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntitiesOverview"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_entity_v1_cases__case_id__entities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntityCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EntityOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_entities_v1_cases__case_id__entities_export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntitiesExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     case_artifacts_v1_cases__case_id__artifacts_get: {
         parameters: {
             query?: {
@@ -16160,6 +16843,8 @@ export interface operations {
                 snapshot_id?: string | null;
                 /** @description Only the hits of this search run (RP04). */
                 search_id?: string | null;
+                /** @description Optional 11: rows with a mention of this type, linked to this entity (e.<id>) or of this string group (g.<id>). */
+                mention?: string | null;
             };
             header?: never;
             path: {

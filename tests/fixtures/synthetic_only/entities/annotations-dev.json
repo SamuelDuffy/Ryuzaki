@@ -1,0 +1,236 @@
+{
+ "synthetic_only": true,
+ "set": "dev",
+ "messages": [
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Shift handover: write to desk@harbour-ops.example for the gate key.",
+   "mentions": [
+    {
+     "start": 25,
+     "end": 49,
+     "type": "email",
+     "referent": "r-desk",
+     "quoted": false
+    }
+   ],
+   "id": "dev-00"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Ask @tide_crew about the lantern pier.",
+   "mentions": [
+    {
+     "start": 4,
+     "end": 14,
+     "type": "handle",
+     "referent": "r-tidecrew",
+     "quoted": false
+    }
+   ],
+   "id": "dev-01"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Mara said the crane log is late again.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 4,
+     "type": "name",
+     "referent": "r-mara",
+     "quoted": false
+    }
+   ],
+   "id": "dev-02"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "My old address bounced: mara@@harbour-ops.example is wrong.",
+   "mentions": [],
+   "id": "dev-03"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "> from @pilot_line: berth four is clear\nnoted, thanks",
+   "mentions": [
+    {
+     "start": 7,
+     "end": 18,
+     "type": "handle",
+     "referent": "r-pilotline",
+     "quoted": true
+    }
+   ],
+   "id": "dev-04"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "📧 tides@harbour-ops.example has the tables 🙂",
+   "mentions": [
+    {
+     "start": 2,
+     "end": 27,
+     "type": "email",
+     "referent": "r-tides",
+     "quoted": false
+    }
+   ],
+   "id": "dev-05"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Ping @jan̈e_k when the tug is back.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 13,
+     "type": "handle",
+     "referent": "r-jane",
+     "quoted": false
+    }
+   ],
+   "id": "dev-06"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Meet at 10 @ the gate, not @9 sharp.",
+   "mentions": [],
+   "id": "dev-07"
+  },
+  {
+   "namespace": "discord",
+   "author": "harbour-desk",
+   "text": "Copy mara.lind@harbour-ops.example and @tide_crew on it.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 34,
+     "type": "email",
+     "referent": "r-mara",
+     "quoted": false
+    },
+    {
+     "start": 39,
+     "end": 49,
+     "type": "handle",
+     "referent": "r-tidecrew",
+     "quoted": false
+    }
+   ],
+   "id": "dev-08"
+  },
+  {
+   "namespace": "discord",
+   "author": "night-watch",
+   "text": "Sam from the dredger called twice.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 3,
+     "type": "name",
+     "referent": "r-sam-a",
+     "quoted": false
+    }
+   ],
+   "id": "dev-09"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "This is @sam on the pilot boat.",
+   "mentions": [
+    {
+     "start": 8,
+     "end": 12,
+     "type": "handle",
+     "referent": "r-sam-b",
+     "quoted": false
+    }
+   ],
+   "id": "dev-10"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Got it @sam, berth two at nine.",
+   "mentions": [
+    {
+     "start": 7,
+     "end": 11,
+     "type": "handle",
+     "referent": "r-sam-b",
+     "quoted": false
+    }
+   ],
+   "id": "dev-11"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "Sam here again: the anchorage form is with forms@port-office.test.",
+   "mentions": [
+    {
+     "start": 0,
+     "end": 3,
+     "type": "name",
+     "referent": "r-sam-b",
+     "quoted": false
+    },
+    {
+     "start": 43,
+     "end": 65,
+     "type": "email",
+     "referent": "r-forms",
+     "quoted": false
+    }
+   ],
+   "id": "dev-12"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "> forms@port-office.test replied: signed\nthanks, filing it",
+   "mentions": [
+    {
+     "start": 2,
+     "end": 24,
+     "type": "email",
+     "referent": "r-forms",
+     "quoted": true
+    }
+   ],
+   "id": "dev-13"
+  },
+  {
+   "namespace": "telegram",
+   "author": "pilot-line",
+   "text": "Not a handle: email@ alone, or @ alone.",
+   "mentions": [],
+   "id": "dev-14"
+  },
+  {
+   "namespace": "telegram",
+   "author": "harbour-desk",
+   "text": "Tell @kai.r👍 before the tide turns.",
+   "mentions": [
+    {
+     "start": 5,
+     "end": 11,
+     "type": "handle",
+     "referent": "r-kai",
+     "quoted": false
+    }
+   ],
+   "id": "dev-15"
+  }
+ ]
+}

@@ -710,6 +710,9 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    # Optional 11: entity mentions.
+    "entity_mention_reviewed",
+    "entity_saved",
 ]
 
 
@@ -884,6 +887,12 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    mention_id: str | None = None
+    entity_id: str | None = None
+    export_kind: Literal["entities"] | None = None
+    """entity_mention_reviewed / entity_saved (optional 11): the mention and the entity (the
+    entity's label stays in the trail as SHA-256 and length; never a mention's value).
+    case_exported from the entity export: `export_kind` is `entities`."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1659,6 +1668,10 @@ class ReviewRangeScope(_In):
     tag_id: str | None = Field(default=None, pattern=_DIGEST)
     search_id: str | None = Field(default=None, pattern=_DIGEST)
     """RP04: the table lists one search run's hits only."""
+    mention: str | None = Field(
+        default=None, pattern=r"^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$"
+    )
+    """Optional 11: the table lists rows with a mention of this type, entity or string group."""
 
 
 class ReviewRangeIn(_In):

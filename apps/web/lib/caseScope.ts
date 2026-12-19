@@ -93,6 +93,8 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
+  // Mentions (optional 11): a mention type, an entity (e.<id>) or a string group (g.<id>).
+  ["mn", /^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
