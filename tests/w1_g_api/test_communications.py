@@ -324,13 +324,14 @@ def test_unsupported_importers_disable_edge_types() -> None:
         reasons = {s.edge_type: (s.status, s.reason) for s in view.edge_types}
         assert reasons == {
             "direct": ("unavailable", "importer_has_no_conversation_kind"),
+            "recipient": ("unavailable", "importer_has_no_recipient_field"),
             "reply": ("unavailable", "importer_has_no_reply_ids"),
             "co_post": ("unavailable", "importer_has_no_conversation_kind"),
         }
         assert view.replies.n_reply_events == 0
     email, _ = _view([Exhibit("E1", "email", msgs, (("G", "group"),))], ("E1", "A"))
     assert {(e.edge_type, e.direction) for e in email.edges} == {("reply", "incoming")}
-    assert not any(c.explicit_recipient for c in IMPORTER_CAPABILITIES.values())
+    assert {n for n, c in IMPORTER_CAPABILITIES.items() if c.explicit_recipient} == {"email"}
 
 
 def test_sort_orders_are_total_on_ties() -> None:
@@ -718,6 +719,7 @@ def test_api_direct_reply_and_drilldown(cc: TestClient) -> None:
     assert p["replies"]["n_target_missing"] == 1 and p["replies"]["n_focus_unresolved"] == 1
     assert {s["edge_type"]: s["status"] for s in p["edge_types"]} == {
         "direct": "available",
+        "recipient": "unavailable",
         "reply": "available",
         "co_post": "unavailable",
     }
@@ -794,7 +796,7 @@ def test_api_namespaces_unsupported_and_errors(cc: TestClient) -> None:
     p = _comms(cc, case_id, focus=focus, edge_type=["reply", "co_post"])["result"]["payload"]
     assert {(g["neighbor"]["file_id"], g["neighbor"]["label"]) for g in p["graph"]} == {("E1", "C")}
     caps = {s["file_id"]: s for s in p["sources"]}
-    assert caps["E3"]["support"][1] == {
+    assert caps["E3"]["support"][2] == {
         "edge_type": "reply",
         "status": "unavailable",
         "reason": "importer_has_no_reply_ids",
@@ -847,6 +849,7 @@ def test_harbour_dispatch_reply_edge_and_no_text(
     }
     assert support["E1"] == {
         "direct": "conversation_kind_unknown",
+        "recipient": "importer_has_no_recipient_field",
         "reply": None,
         "co_post": "conversation_kind_unknown",
     }

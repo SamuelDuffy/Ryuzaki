@@ -237,3 +237,47 @@ Communications case view, its Playwright spec and export are not part of this ch
   `CommunicationEdgeRecordsPage`, `CommunicationAccountsPage`).
 - **3 (UI part):** the capped one-hop diagram synchronized with the table, and the Playwright
   spec (keyboard drilldown, node/table equivalence, edge type toggles, stale filters).
+
+## Addendum: explicit email recipients (closes decision 2 for email)
+
+The gap named in decision 2 (email `To`/`Cc` were not imported, so email gave reply edges only) is
+closed for email. No other importer reads recipients; they keep reporting the edge type as
+unavailable (`importer_has_no_recipient_field`).
+
+- **Importer** (`ingest/importers.py`, `RawMessage.recipients`). `To`, `Cc` and, only when the
+  stored message has one, `Bcc` are read into `MessageRecipients` (parse metadata).
+  - Address: local part as written, domain case-folded. The display name is kept apart and is
+    never used for identity or exposed by the API.
+  - Counted as unreadable, never guessed: a named group (even one that lists members: it is not
+    expanded), a header with parse defects (the whole header), and an address with no local part
+    or domain. A repeated address is one entry (header fields merged, repeats counted).
+  - `None` means the message has no recipient header at all.
+- **Nothing existing changes.** `recipients` is `compare=False`, like `conversation_kind`, so no
+  parsed value, `MessageRef`, text view or scoring corpus moves and `PARSER_VERSION` and
+  `PROJECTION_REVISION` stay as they are. `test_email_recipients.py` parses the synthetic mail
+  with and without every To/Cc/Bcc header (the new fixture and `harbour_demo/E3-ops-mail.mbox`)
+  and asserts identical messages, events and refs.
+- **Edge type `recipient`** (`relationships.py`, schema `communications-v1` extended in place).
+  Sender -> a listed recipient, counted per direction as distinct messages; every record names
+  its header field (`CommunicationRecord.header_fields`), the edge the union
+  (`CommunicationEdge.header_fields`). The account key is the lowercased address, the same key a
+  sender gets, so a recipient who also writes in the exhibit is that account; one who never
+  writes gets an exhibit-scoped account of its own. No merge across exhibits or with chat
+  accounts. A group message therefore gives no incoming edge to the group's members.
+- **Capability and reasons.** `ImporterCapability.recipient_field = "To, Cc, Bcc"` for email.
+  New unavailable reasons: `importer_has_no_recipient_field` and `recipients_not_stated` (an
+  email exhibit where no message has a readable recipient). `payload.recipients`
+  (`RecipientCounts`: focus messages, with recipients, unreadable entries, repeats, to self) is
+  null, not zero, when the focus exhibit cannot state recipients.
+- **Default.** The API default stays `direct`, `reply`: a default that included `recipient` would
+  make every non-email request `partial`. The case view asks for `direct`, `recipient`, `reply`
+  itself (URL default); `recipient` sits after `direct` in `EDGE_TYPES`. `RELATIONSHIPS_REVISION`
+  is now 2.
+- **UI.** Legend (dash-dot), filter toggle, status line with the unavailable reason, table rows,
+  a "Recipients" fact, and the drawer ("Header field" and "listed in To/Cc/Bcc" per record).
+- **Fixture.** `tests/fixtures/synthetic_only/email_recipients/E1-recipients.mbox`: To/Cc, a
+  case-different domain, a named group, an undisclosed-recipients group, a malformed header, a
+  duplicate across To/Cc, a repeated address, a Bcc and a message with no recipient header.
+- **Known limits.** Group members are not expanded (a deliberate choice: a group address is not
+  an explicit recipient list). Repeated `To`/`Cc`/`Bcc` headers in one message are all read. Address matching to senders is by full case-fold, because the
+  sender key was already lowercased. Mailing-list expansion, aliases and `Reply-To` are not read.

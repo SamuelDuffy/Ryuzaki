@@ -43,13 +43,15 @@ from pathlib import Path
 from typing import Any, Literal
 
 from textstyle_core.normalize import style_view
-from textstyle_core.schemas.relationships import ConversationKind
+from textstyle_core.schemas.relationships import ConversationKind, RecipientField
 
 from .parsers import (
+    MessageRecipients,
     ParseConfig,
     ParseError,
     ParseResult,
     RawMessage,
+    Recipient,
     TimeBasis,
     _check_count,
     _parse_iso_basis,
@@ -378,6 +380,50 @@ def _thread_id(msg: EmailMessage) -> str | None:
     return f"subject:{subject}" if subject else None
 
 
+_RECIPIENT_FIELDS: tuple[RecipientField, ...] = ("To", "Cc", "Bcc")
+
+
+def _recipients(msg: EmailMessage) -> MessageRecipients | None:
+    """The explicit recipients the message itself states (To, Cc and, only if the stored message
+    has one, Bcc). Address: local part as written, domain case-folded; display name kept apart.
+    Anything not a plain single address is counted as unreadable and never guessed: a group
+    (even one that lists members), a header with parse defects, an address without a local part
+    or a domain. A repeated address is one entry, the header fields merged. None: no recipient
+    header at all."""
+    entries: dict[str, tuple[list[RecipientField], str | None]] = {}
+    unreadable = duplicates = 0
+    seen_header = False
+    for name in _RECIPIENT_FIELDS:
+        for header in msg.get_all(name) or []:
+            seen_header = True
+            groups = getattr(header, "groups", None)
+            if groups is None or getattr(header, "defects", None):
+                unreadable += 1
+                continue
+            for group in groups:
+                if group.display_name is not None:  # a named group, however many members
+                    unreadable += 1
+                    continue
+                for a in group.addresses:
+                    if not a.username or not a.domain:
+                        unreadable += 1
+                        continue
+                    addr = f"{a.username}@{a.domain.casefold()}"
+                    if addr in entries:
+                        duplicates += 1
+                        if name not in entries[addr][0]:
+                            entries[addr][0].append(name)
+                    else:
+                        entries[addr] = ([name], a.display_name or None)
+    if not seen_header:
+        return None
+    return MessageRecipients(
+        tuple(Recipient(addr, tuple(f), n) for addr, (f, n) in entries.items()),
+        n_unreadable=unreadable,
+        n_duplicates=duplicates,
+    )
+
+
 def _as_email(data: bytes) -> EmailMessage:
     msg = email.message_from_bytes(data, policy=email.policy.default)
     if not isinstance(msg, EmailMessage):  # policy.default always yields EmailMessage
@@ -431,7 +477,16 @@ def _import_email_messages(
     skipped = bad_ts = 0
     # (sender, stripped text, time, thread, message id, in-reply-to, time basis), in input order.
     rows: list[
-        tuple[str, str, datetime | None, str | None, str | None, str | None, TimeBasis | None]
+        tuple[
+            str,
+            str,
+            datetime | None,
+            str | None,
+            str | None,
+            str | None,
+            TimeBasis | None,
+            MessageRecipients | None,
+        ]
     ] = []
     for m in raw_msgs:
         sender = parseaddr(str(m.get("From") or ""))[1].lower()
@@ -454,7 +509,16 @@ def _import_email_messages(
         mid = str(m.get("Message-ID") or "").strip() or None
         irt = str(m.get("In-Reply-To") or "").strip() or None
         rows.append(
-            (sender, strip_email_body(style_view(body)), ts_utc, _thread_id(m), mid, irt, basis)
+            (
+                sender,
+                strip_email_body(style_view(body)),
+                ts_utc,
+                _thread_id(m),
+                mid,
+                irt,
+                basis,
+                _recipients(m),
+            )
         )
     # Repeated per-sender signatures (no "-- " delimiter in most corporate mail).
     by_sender: dict[str, list[int]] = {}
@@ -465,7 +529,7 @@ def _import_email_messages(
         for i, t in zip(idxs, clean_sender_bodies([texts[i] for i in idxs]), strict=True):
             texts[i] = t
     msgs: list[RawMessage] = []
-    for (sender, _, ts_utc, thread, mid, irt, basis), text in zip(rows, texts, strict=True):
+    for (sender, _, ts_utc, thread, mid, irt, basis, recips), text in zip(rows, texts, strict=True):
         if not text:
             skipped += 1
             continue
@@ -479,6 +543,7 @@ def _import_email_messages(
                 source_message_id=mid,
                 reply_to=irt,
                 time_basis=basis,
+                recipients=recips,
             )
         )
     _check_count(len(msgs), cfg)

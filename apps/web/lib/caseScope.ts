@@ -42,7 +42,7 @@ const PARAMS: [string, RegExp][] = [
   ["dur", /^[1-9][0-9]{0,8}$/],
   // Communications: focus account, edge types, sort, selected edge.
   ["focus", DIGEST],
-  ["et", /^(direct|reply|co_post)(,(direct|reply|co_post)){0,2}$/],
+  ["et", /^(direct|recipient|reply|co_post)(,(direct|recipient|reply|co_post)){0,3}$/],
   ["sort", /^(evidence|count|recent)$/],
   ["edge", DIGEST],
   // Reuse: search run, match classes, template filter, selected pair.

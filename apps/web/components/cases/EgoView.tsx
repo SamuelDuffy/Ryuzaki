@@ -3,7 +3,7 @@
 // The capped one-hop view around the focus account: the neighbours the API ranked into the graph
 // (at most 50; the omitted count is shown), placed around the focus in canonical order (exhibit,
 // label, ref) so a filter change doesn't reshuffle them. Each observed edge is its own line: the
-// pattern names the type (solid direct, dashed reply, dotted co-posting) and the arrow the
+// pattern names the type (solid direct, dash-dot recipient, dashed reply, dotted co-posting) and the arrow the
 // direction; the same is in words in the table, which is the keyboard path. A click selects the
 // neighbour's edge, synchronised with the table.
 import type { CaseCommunicationsResponse, CommunicationEdge } from "@/lib/api/types";
@@ -14,8 +14,8 @@ const H = 380;
 const CX = W / 2;
 const CY = H / 2;
 const R = 140;
-export const DASH: Record<string, string | undefined> = { direct: undefined, reply: "7 4", co_post: "2 4" };
-export const TYPE: Record<string, string> = { direct: "Direct", reply: "Reply", co_post: "Co-posting" };
+export const DASH: Record<string, string | undefined> = { direct: undefined, recipient: "10 3 2 3", reply: "7 4", co_post: "2 4" };
+export const TYPE: Record<string, string> = { direct: "Direct", recipient: "Recipient", reply: "Reply", co_post: "Co-posting" };
 export const DIR: Record<string, string> = { outgoing: "focus → account", incoming: "account → focus", undirected: "both posted" };
 
 function selectedText(n: number, sel: CommunicationEdge | null): string {
@@ -139,6 +139,12 @@ export function EgoView({
         </span>
         <span>
           <svg width="26" height="8">
+            <line x1="0" y1="4" x2="26" y2="4" className={m.egoEdge} strokeDasharray={DASH.recipient} />
+          </svg>
+          recipient
+        </span>
+        <span>
+          <svg width="26" height="8">
             <line x1="0" y1="4" x2="26" y2="4" className={m.egoEdge} strokeDasharray={DASH.reply} />
           </svg>
           reply
@@ -149,7 +155,7 @@ export function EgoView({
           </svg>
           co-posting
         </span>
-        <span>arrow: direction of the message or reply</span>
+        <span>arrow: direction of the message, recipient listing or reply</span>
       </div>
       <p className={m.muted} aria-live="polite" data-testid="ego-selected">
         {selectedText(n, sel)}
