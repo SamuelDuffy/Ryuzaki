@@ -1872,6 +1872,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/investigations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's investigation jobs and their runs (agent drafts, not findings) */
+        get: operations["list_investigations_v1_cases__case_id__investigations_get"];
+        put?: never;
+        /** Create an investigation job pinned to the current snapshot and an exhibit set */
+        post: operations["create_investigation_v1_cases__case_id__investigations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One investigation job with its run */
+        get: operations["get_investigation_v1_cases__case_id__investigations__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a job once through its read-only tools; lead drafts go to its draft store */
+        post: operations["run_investigation_v1_cases__case_id__investigations__job_id__run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/investigations/{job_id}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A job's lead drafts (every one a draft, not verified) */
+        get: operations["list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -2513,6 +2582,18 @@ export interface components {
              * @default []
              */
             candidates: components["schemas"]["CandidateScore"][];
+        };
+        /** AgentSpec */
+        AgentSpec: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "deterministic_baseline" | "local_model";
+            /** Version */
+            version: string;
+            /** Model Revision */
+            model_revision?: string | null;
         };
         /**
          * AlternativeLine
@@ -3638,7 +3719,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "investigation_job_created" | "investigation_job_run";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -8127,6 +8208,200 @@ export interface components {
             role: "valid_at_time" | "same_identifier" | "unresolved" | "uncertain_boundary";
         };
         /**
+         * InvestigationBudget
+         * @description Frozen spend limits. A call that would exceed one is refused (`refused_budget`).
+         */
+        InvestigationBudget: {
+            /** Max Tool Calls */
+            max_tool_calls: number;
+            /** Max Records Returned */
+            max_records_returned: number;
+            /** Max Bytes Returned */
+            max_bytes_returned: number;
+            /** Max Wall Ms */
+            max_wall_ms: number;
+        };
+        /** InvestigationCreateRequest */
+        InvestigationCreateRequest: {
+            /** Question */
+            question: string;
+            /** Queries */
+            queries?: string[];
+            /** Exhibits */
+            exhibits?: string[];
+            /**
+             * Agent Kind
+             * @default deterministic_baseline
+             * @enum {string}
+             */
+            agent_kind: "deterministic_baseline" | "local_model";
+            budget?: components["schemas"]["InvestigationBudget"] | null;
+        };
+        /**
+         * InvestigationJob
+         * @description One case-bound investigation job, pinned at creation.
+         */
+        InvestigationJob: {
+            /**
+             * Schema Version
+             * @default investigation-v1
+             * @constant
+             */
+            schema_version: "investigation-v1";
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Authorized Exhibits */
+            authorized_exhibits: string[];
+            agent: components["schemas"]["AgentSpec"];
+            /**
+             * Tool Schema Version
+             * @default investigation-tools-v1
+             * @constant
+             */
+            tool_schema_version: "investigation-tools-v1";
+            budget: components["schemas"]["InvestigationBudget"];
+            objective: components["schemas"]["InvestigationObjective"];
+            /** Created At */
+            created_at: string;
+        };
+        /** InvestigationLeadsResponse */
+        InvestigationLeadsResponse: {
+            /** Job Id */
+            job_id: string;
+            /**
+             * Verification
+             * @default Draft, not verified
+             * @constant
+             */
+            verification: "Draft, not verified";
+            /** Leads */
+            leads: components["schemas"]["LeadDraft"][];
+        };
+        /**
+         * InvestigationObjective
+         * @description The briefing: the examiner's question and optional explicit search queries.
+         *
+         *     Queries use the case search grammar (RP04). Examiner text: case storage only.
+         */
+        InvestigationObjective: {
+            /** Question */
+            question: string;
+            /**
+             * Queries
+             * @default []
+             */
+            queries: string[];
+        };
+        /** InvestigationOut */
+        InvestigationOut: {
+            job: components["schemas"]["InvestigationJob"];
+            run: components["schemas"]["InvestigationRun"] | null;
+            /** Current */
+            current: boolean;
+            /**
+             * Verification
+             * @default Draft, not verified
+             * @constant
+             */
+            verification: "Draft, not verified";
+        };
+        /**
+         * InvestigationRun
+         * @description The outcome of running a job: status, the ordered tool-call log and the spend.
+         */
+        InvestigationRun: {
+            /**
+             * Schema Version
+             * @default investigation-v1
+             * @constant
+             */
+            schema_version: "investigation-v1";
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "created" | "completed" | "inconclusive" | "budget_exhausted" | "failed";
+            /** Inconclusive Reason */
+            inconclusive_reason?: ("no_queries" | "no_hits" | "insufficient_support" | "budget_exhausted" | "snapshot_changed" | "agent_unavailable") | null;
+            /**
+             * Tool Calls
+             * @default []
+             */
+            tool_calls: components["schemas"]["InvestigationToolCall"][];
+            spend: components["schemas"]["InvestigationSpend"];
+            /** N Leads */
+            n_leads: number;
+            /** Leads Digest */
+            leads_digest?: string | null;
+        };
+        /** InvestigationSpend */
+        InvestigationSpend: {
+            /** N Tool Calls */
+            n_tool_calls: number;
+            /** N Records Returned */
+            n_records_returned: number;
+            /** N Bytes Returned */
+            n_bytes_returned: number;
+            /** Wall Ms */
+            wall_ms: number;
+            /** N Refused */
+            n_refused: number;
+        };
+        /**
+         * InvestigationToolCall
+         * @description One logged tool call: counts and digests only, never text.
+         */
+        InvestigationToolCall: {
+            /** Seq */
+            seq: number;
+            /**
+             * Tool
+             * @enum {string}
+             */
+            tool: "search" | "artifact_lookup" | "timeline" | "relationships";
+            /**
+             * Tool Schema Version
+             * @default investigation-tools-v1
+             * @constant
+             */
+            tool_schema_version: "investigation-tools-v1";
+            /** Params Sha256 */
+            params_sha256: string;
+            /**
+             * Exhibits
+             * @default []
+             */
+            exhibits: string[];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "ok" | "refused_out_of_scope" | "refused_other_case" | "refused_snapshot_changed" | "refused_budget" | "invalid_request" | "unavailable";
+            /** N Records Returned */
+            n_records_returned: number;
+            /** N Bytes Returned */
+            n_bytes_returned: number;
+            /** Result Digest */
+            result_digest?: string | null;
+        };
+        /** InvestigationsResponse */
+        InvestigationsResponse: {
+            /** Jobs */
+            jobs: components["schemas"]["InvestigationOut"][];
+            /** Model Agent Enabled */
+            model_agent_enabled: boolean;
+        };
+        /**
          * JobStatusResponse
          * @description Outline 12.3.
          */
@@ -8192,6 +8467,56 @@ export interface components {
             opening_account_ref: string;
             /** Seconds */
             seconds: number;
+        };
+        /**
+         * LeadDraft
+         * @description A typed lead proposed by an agent. A draft, not verified: never a finding.
+         */
+        LeadDraft: {
+            /**
+             * Schema Version
+             * @default investigation-v1
+             * @constant
+             */
+            schema_version: "investigation-v1";
+            /** Lead Id */
+            lead_id: string;
+            /** Job Id */
+            job_id: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Question */
+            question: string;
+            /** Scoped Claim */
+            scoped_claim: string;
+            /**
+             * Observed Facts
+             * @default []
+             */
+            observed_facts: components["schemas"]["ArtifactRef"][];
+            /** Uncertainty */
+            uncertainty: string;
+            /**
+             * Supporting Refs
+             * @default []
+             */
+            supporting_refs: components["schemas"]["ArtifactRef"][];
+            /**
+             * Contrary Refs
+             * @default []
+             */
+            contrary_refs: components["schemas"]["ArtifactRef"][];
+            /** Alternative Explanation */
+            alternative_explanation: string;
+            /** Discriminator */
+            discriminator: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "unresolved";
         };
         /**
          * LeakageCheck
@@ -21422,6 +21747,258 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_investigations_v1_cases__case_id__investigations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_investigation_v1_cases__case_id__investigations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvestigationCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_investigation_v1_cases__case_id__investigations__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    run_investigation_v1_cases__case_id__investigations__job_id__run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationOut"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_investigation_leads_v1_cases__case_id__investigations__job_id__leads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvestigationLeadsResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

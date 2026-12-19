@@ -210,6 +210,10 @@ export function describeEvent(e: CaseEvent): string {
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "fragility_run_saved":
       return "Fragility run saved";
+    case "investigation_job_created":
+      return "Investigation job created";
+    case "investigation_job_run":
+      return "Investigation job run (drafts, not verified)";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
