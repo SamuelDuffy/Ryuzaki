@@ -1,0 +1,120 @@
+{
+  "archive_sha256": "6aa022e9ec953c6345e279745319e1bcdb0c54a66d840aab1bac4971f40cb4ed",
+  "protocol_sha256": "7bde468719806d351ff94f0a95915a689e958d84cf7a4cab7e8fd72c6a2c16d4",
+  "documents": {
+    "fit": 7481,
+    "development": 2544,
+    "evaluation": 2568
+  },
+  "excluded": {
+    "unaligned": 1,
+    "short": 6
+  },
+  "cutoff": -1.7063252222539793,
+  "evaluation": {
+    "pooled": {
+      "model": {
+        "transitions": 32430,
+        "truth_positive": 6425,
+        "predicted_positive": 28204,
+        "true_positive": 5892,
+        "f1": 0.3402928181581911,
+        "accuracy": 0.2955596669750231
+      },
+      "all_boundary": {
+        "transitions": 32430,
+        "truth_positive": 6425,
+        "predicted_positive": 32430,
+        "true_positive": 6425,
+        "f1": 0.33071676746879425,
+        "accuracy": 0.19811902559358618
+      },
+      "no_boundary": {
+        "transitions": 32430,
+        "truth_positive": 6425,
+        "predicted_positive": 0,
+        "true_positive": 0,
+        "f1": 0.0,
+        "accuracy": 0.8018809744064138
+      }
+    },
+    "easy": {
+      "model": {
+        "transitions": 10060,
+        "truth_positive": 2111,
+        "predicted_positive": 9264,
+        "true_positive": 2107,
+        "f1": 0.37046153846153845,
+        "accuracy": 0.2881709741550696
+      },
+      "all_boundary": {
+        "transitions": 10060,
+        "truth_positive": 2111,
+        "predicted_positive": 10060,
+        "true_positive": 2111,
+        "f1": 0.3468901487141566,
+        "accuracy": 0.20984095427435387
+      },
+      "no_boundary": {
+        "transitions": 10060,
+        "truth_positive": 2111,
+        "predicted_positive": 0,
+        "true_positive": 0,
+        "f1": 0.0,
+        "accuracy": 0.7901590457256461
+      }
+    },
+    "hard": {
+      "model": {
+        "transitions": 10104,
+        "truth_positive": 1752,
+        "predicted_positive": 8976,
+        "true_positive": 1496,
+        "f1": 0.27889634601043994,
+        "accuracy": 0.23436262866191607
+      },
+      "all_boundary": {
+        "transitions": 10104,
+        "truth_positive": 1752,
+        "predicted_positive": 10104,
+        "true_positive": 1752,
+        "f1": 0.29554655870445345,
+        "accuracy": 0.17339667458432304
+      },
+      "no_boundary": {
+        "transitions": 10104,
+        "truth_positive": 1752,
+        "predicted_positive": 0,
+        "true_positive": 0,
+        "f1": 0.0,
+        "accuracy": 0.8266033254156769
+      }
+    },
+    "medium": {
+      "model": {
+        "transitions": 12266,
+        "truth_positive": 2562,
+        "predicted_positive": 9964,
+        "true_positive": 2289,
+        "f1": 0.3654798020118154,
+        "accuracy": 0.3520300016305234
+      },
+      "all_boundary": {
+        "transitions": 12266,
+        "truth_positive": 2562,
+        "predicted_positive": 12266,
+        "true_positive": 2562,
+        "f1": 0.3455624494200162,
+        "accuracy": 0.20887004728517855
+      },
+      "no_boundary": {
+        "transitions": 12266,
+        "truth_positive": 2562,
+        "predicted_positive": 0,
+        "true_positive": 0,
+        "f1": 0.0,
+        "accuracy": 0.7911299527148214
+      }
+    }
+  }
+}

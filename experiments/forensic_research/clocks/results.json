@@ -1,0 +1,46 @@
+{
+  "status": "synthetic_proof",
+  "held_out_truth_covered": {
+    "cctv": true,
+    "alarm": true,
+    "door": true
+  },
+  "events": {
+    "cctv": {
+      "status": "bounded",
+      "anchors": [
+        "sync-start",
+        "sync-end"
+      ],
+      "interval": [
+        239.94799919967986,
+        240.04800320128052
+      ]
+    },
+    "alarm": {
+      "status": "bounded",
+      "anchors": [
+        "sync-start",
+        "sync-end"
+      ],
+      "interval": [
+        239.97998600419876,
+        240.0799760071979
+      ]
+    },
+    "door": {
+      "status": "bounded",
+      "anchors": [
+        "sync-start",
+        "sync-end"
+      ],
+      "interval": [
+        240.941802,
+        241.04179800000003
+      ]
+    }
+  },
+  "cctv_vs_alarm": "ambiguous",
+  "cctv_vs_door": "before",
+  "unanchored_reset": "insufficient_anchors"
+}

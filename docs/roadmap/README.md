@@ -18,6 +18,8 @@ Optional backlog after the seven core phases. These briefs have independent evid
 - [09 Writing fingerprint exploration](09-fingerprint.md)
 - [10 Cross-platform comparison](10-cross-platform.md)
 - [11 Entity extraction](11-entities.md)
+- [Examination review tasks](examination-review.md)
+- [Beyond text tasks](beyond-text.md)
 
 ## Sequence
 
