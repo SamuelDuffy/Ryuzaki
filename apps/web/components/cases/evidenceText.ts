@@ -1,5 +1,6 @@
 // Plain words and UTC formats for evidence event metadata (no message text).
 import type { EvidenceEvent } from "@/lib/api/types";
+import { fmtDay, fmtTime, zoneName } from "@/lib/caseScope";
 
 export const EXCLUDED: Record<string, string> = {
   media: "media placeholder",
@@ -16,19 +17,13 @@ export const REPLY: Record<string, string> = {
   ambiguous: "reply, target ambiguous",
 };
 
-export const dayFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-export const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
-
-export function timeText(ev: EvidenceEvent): string {
+/** The time in the display zone, with UTC alongside when the zone isn't UTC. */
+export function timeText(ev: EvidenceEvent, tz = "UTC"): string {
   const t = ev.timestamp;
   if (!t.utc) return t.reason === "unreadable" ? "Time unreadable" : "No time";
-  const d = new Date(t.utc);
-  return `${dayFmt.format(d)}, ${timeFmt.format(d)} UTC`;
+  const utc = `${fmtDay(t.utc, "UTC")}, ${fmtTime(t.utc, "UTC")} UTC`;
+  if (tz === "UTC") return utc;
+  return `${fmtDay(t.utc, tz)}, ${fmtTime(t.utc, tz)} ${zoneName(tz)} (${utc})`;
 }
 
 /** How the time was read: explicit, assumed (zoneless read as UTC) or unknown. */

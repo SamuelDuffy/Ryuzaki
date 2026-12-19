@@ -126,6 +126,36 @@ export type MessageRef = Schemas["MessageRef"];
 /** Phase 01 step 5: export only the selected results (canonical JSON, never message text). */
 export type CaseExportRequest = Schemas["CaseExportRequest"];
 export type CaseExportResponse = Schemas["CaseExportResponse"];
+/** Case workspace modules (Phase 02 timeline and activity, Phase 05 communications, Phase 04
+ *  style change): metadata-only results; text only ever through the audited message view. */
+export type CaseSnapshot = Schemas["CaseSnapshot"];
+export type CaseTimelineResponse = Schemas["CaseTimelineResponse"];
+export type TimelineBucket = Schemas["TimelineBucket"];
+export type TimelineSelection = Schemas["TimelineSelection"];
+export type TimelineStatusCounts = Schemas["TimelineStatusCounts"];
+export type TimelineRecordsPage = Schemas["TimelineRecordsPage"];
+export type CaseHeatmapResponse = Schemas["CaseHeatmapResponse"];
+export type HeatmapCell = Schemas["HeatmapCell"];
+export type CaseEventWindowsResponse = Schemas["CaseEventWindowsResponse"];
+export type CaseTurnLatencyResponse = Schemas["CaseTurnLatencyResponse"];
+export type ConversationLatency = Schemas["ConversationLatency"];
+export type CaseCommunicationsResponse = Schemas["CaseCommunicationsResponse"];
+export type CommunicationEdge = Schemas["CommunicationEdge"];
+export type CommunicationAccount = Schemas["CommunicationAccount"];
+export type CommunicationEdgesPage = Schemas["CommunicationEdgesPage"];
+export type CommunicationEdgeRecordsPage = Schemas["CommunicationEdgeRecordsPage"];
+export type CommunicationAccountsPage = Schemas["CommunicationAccountsPage"];
+export type CaseStyleChangeResponse = Schemas["CaseStyleChangeResponse"];
+export type StyleChangePayload = Schemas["StyleChangePayload"];
+export type StyleChangeWindow = Schemas["StyleChangeWindow"];
+export type CaseReuseResponse = Schemas["CaseReuseResponse"];
+export type ReusePair = Schemas["ReusePair"];
+export type ReuseGroup = Schemas["ReuseGroup"];
+export type ReuseOccurrence = Schemas["ReuseOccurrence"];
+export type ReuseFirstObserved = Schemas["ReuseFirstObserved"];
+export type CaseWritingFeaturesResponse = Schemas["CaseWritingFeaturesResponse"];
+export type FeatureRow = Schemas["FeatureRow"];
+export type WritingFeatureRecordsPage = Schemas["WritingFeatureRecordsPage"];
 /** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
 export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];

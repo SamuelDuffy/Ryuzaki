@@ -4,24 +4,42 @@
 // they were compared with, and the lists behind it. Lines only ever join a questioned account to a
 // person it was compared with, labelled with the actual answer: results are never chained, and
 // people are never joined to each other by a result.
-// Two tabs: Overview (the above) and Evidence (the case's messages as metadata, with an audited
-// drill-down). The open tab and the evidence selection live in the URL hash, refs only.
+// Tabs: Overview (the above) and the case workspace modules: Evidence (the case's messages as
+// metadata, with the audited message view), Timeline, Communications, Reuse, Writing features
+// and Style change. The
+// modules share one scope bar and one scope (exhibits, accounts, dates, display zone, time
+// policy), kept in the URL hash with each module's own keys (refs only), so moving between
+// modules keeps it and Back returns to the previous view.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { ApiError, api } from "@/lib/api/client";
 import type { CaseComparison, CaseResponse } from "@/lib/api/types";
 import { SiteNav } from "@/components/site/SiteNav";
 import { strength } from "@/components/workspace/WorkspaceReport";
-import { EMPTY_SELECTION, parseHash, selectionHash, type EvidenceSelection } from "@/lib/evidenceView";
+import { EMPTY_SCOPE, caseHash, parseCaseHash, type CaseLocation, type CaseParams, type CaseTab } from "@/lib/caseScope";
 import s from "@/components/workspace/workspace.module.css";
 import c from "./cases.module.css";
 import v from "./caseView.module.css";
+import m from "./modules.module.css";
+import { useAddExhibit } from "./AddExhibit";
+import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
+import { ReusePanel } from "./ReusePanel";
+import { ScopeSidebar } from "./ScopeSidebar";
+import { StyleChangePanel } from "./StyleChangePanel";
+import { TimelinePanel } from "./TimelinePanel";
+import { useScopeAccounts } from "./useScopeAccounts";
+import { WritingFeaturesPanel } from "./WritingFeaturesPanel";
+import { WorkspaceContext, type Workspace } from "./workspace";
 
-type Tab = "overview" | "evidence";
-const TABS: [Tab, string][] = [
+const TABS: [CaseTab, string][] = [
   ["overview", "Overview"],
   ["evidence", "Evidence"],
+  ["timeline", "Timeline"],
+  ["communications", "Communications"],
+  ["reuse", "Reuse"],
+  ["writing", "Writing features"],
+  ["style", "Style change"],
 ];
 
 type Acc = { file_id: string; account: string };
@@ -370,24 +388,49 @@ export function CaseView({ caseId }: { caseId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name: "", description: "" });
-  const [tab, setTab] = useState<Tab>("overview");
-  const [sel, setSel] = useState<EvidenceSelection>(EMPTY_SELECTION);
-  const tabRefs = useRef(new Map<Tab, HTMLButtonElement>());
+  const [loc, setLoc] = useState<CaseLocation>({ tab: "overview", scope: EMPTY_SCOPE, params: {} });
+  const [epoch, setEpoch] = useState(0);
+  const [note, setNote] = useState("");
+  const pin = useRef<string | null>(null);
+  const locRef = useRef(loc);
+  locRef.current = loc;
+  const tabRefs = useRef(new Map<CaseTab, HTMLButtonElement>());
 
-  // The tab and evidence selection from the hash (a reload keeps them).
+  // The tab, scope and module keys from the hash (a reload keeps them), and again on Back/Forward.
   useEffect(() => {
-    const h = parseHash(window.location.hash);
-    setTab(h.tab);
-    setSel(h.sel);
+    const read = () => setLoc(parseCaseHash(window.location.hash));
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
   }, []);
 
-  // ...and back into it, without adding history entries.
-  useEffect(() => {
-    if (!k) return;
-    const hash = tab === "evidence" ? selectionHash(sel) : "";
-    if (window.location.hash !== hash)
-      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hash}`);
-  }, [k, tab, sel]);
+  /** Write a new location into the URL (push: a history entry; else replace) and the state. */
+  const go = useCallback<Workspace["go"]>((to, push = false) => {
+    const cur = locRef.current;
+    const tab = to.tab ?? cur.tab;
+    const scope = { ...cur.scope, ...to.scope };
+    // A new exhibit or account scope makes a pinned module selection meaningless: drop those keys.
+    const scopeMoved =
+      !!to.scope &&
+      (scope.fileIds.join() !== cur.scope.fileIds.join() || scope.accountRefs.join() !== cur.scope.accountRefs.join());
+    const timeMoved =
+      !!to.scope &&
+      (scope.from !== cur.scope.from || scope.to !== cur.scope.to || scope.tz !== cur.scope.tz || scope.assumed !== cur.scope.assumed);
+    // A selection made inside the old scope (a message, an edge, a window, a bucket or cell) is
+    // dropped when the scope moves, unless the same change names it again.
+    const drop = [...(scopeMoved ? ["m", "edge", "sw", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
+    const params: CaseParams =
+      to.params ?? { ...Object.fromEntries(Object.entries(cur.params).filter(([key]) => !drop.includes(key))), ...to.merge };
+    const next: CaseLocation = { tab, scope, params };
+    locRef.current = next;
+    const hash = caseHash(next);
+    const url = `${window.location.pathname}${window.location.search}${hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== url) {
+      if (push) window.history.pushState(null, "", url);
+      else window.history.replaceState(null, "", url);
+    }
+    setLoc(next);
+  }, []);
 
   const load = useCallback(
     () =>
@@ -408,15 +451,31 @@ export function CaseView({ caseId }: { caseId: string }) {
     void load();
   }, [load]);
 
+  const refresh = useCallback(async () => {
+    pin.current = null;
+    await load().catch(() => undefined);
+    setEpoch((n) => n + 1);
+  }, [load]);
+
+  const adder = useAddExhibit(caseId, refresh);
+  const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
+  const [sideOpen, setSideOpen] = useState(true);
+
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const i = TABS.findIndex(([t]) => t === tab);
+    const i = TABS.findIndex(([t]) => t === loc.tab);
     const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
     const next = to === undefined ? undefined : TABS[(to + TABS.length) % TABS.length]?.[0];
     if (!next) return;
     e.preventDefault();
-    setTab(next);
+    go({ tab: next }, true);
     tabRefs.current.get(next)?.focus();
   };
+
+  const workspace = useMemo<Workspace | null>(
+    () => (k ? { caseData: k, loc, go, pin, epoch, refresh, accounts, setNote } : null),
+    [k, loc, go, epoch, refresh, accounts],
+  );
+  const tab = loc.tab;
 
   const people = useMemo(() => (k ? buildPeople(k) : []), [k]);
   const comps = useMemo(() => k?.comparisons ?? [], [k]);
@@ -470,7 +529,7 @@ export function CaseView({ caseId }: { caseId: string }) {
   return (
     <div className={s.root}>
       <SiteNav />
-      <main className={c.main}>
+      <main className={tab === "overview" ? c.main : `${c.main} ${m.wide}`}>
         <p className={v.crumb}>
           <Link href="/case">Cases</Link> / {k.name}
         </p>
@@ -562,7 +621,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               aria-controls={`tabpanel-${t}`}
               tabIndex={tab === t ? 0 : -1}
               className={v.tab}
-              onClick={() => setTab(t)}
+              onClick={() => go({ tab: t }, true)}
               onKeyDown={onTabKey}
             >
               {name}
@@ -570,11 +629,26 @@ export function CaseView({ caseId }: { caseId: string }) {
           ))}
         </div>
 
-        {tab === "evidence" ? (
-          <div role="tabpanel" id="tabpanel-evidence" aria-labelledby="tab-evidence" className={v.tabPanel}>
-            <EvidencePanel caseData={k} sel={sel} onSelect={setSel} onCaseChanged={load} />
-          </div>
-        ) : (
+        {tab !== "overview" && workspace && (
+          <WorkspaceContext.Provider value={workspace}>
+            <div className={sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
+              <ScopeSidebar add={adder.control} open={sideOpen} onToggle={() => setSideOpen((x) => !x)} />
+              <div role="tabpanel" id={`tabpanel-${tab}`} aria-labelledby={`tab-${tab}`} className={v.tabPanel}>
+              {adder.panel}
+              <p className={m.live} role="status" aria-live="polite">
+                {note}
+              </p>
+              {tab === "evidence" && <EvidencePanel />}
+              {tab === "timeline" && <TimelinePanel />}
+              {tab === "communications" && <CommunicationsPanel />}
+              {tab === "reuse" && <ReusePanel />}
+              {tab === "writing" && <WritingFeaturesPanel />}
+              {tab === "style" && <StyleChangePanel />}
+              </div>
+            </div>
+          </WorkspaceContext.Provider>
+        )}
+        {tab === "overview" && (
         <div role="tabpanel" id="tabpanel-overview" aria-labelledby="tab-overview" className={v.tabPanel}>
         <section className={v.panel} aria-labelledby="map-h">
           <div className={v.panelHead}>

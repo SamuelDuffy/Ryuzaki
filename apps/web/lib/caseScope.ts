@@ -1,0 +1,235 @@
+// The case workspace's one shared scope, kept in the URL hash so every module (Evidence,
+// Timeline, Communications, Style change) reads the same selection and a reload or Back keeps it:
+//   #timeline?f=E1,E2&a=<account_ref>&from=2026-03-01&to=2026-03-02&tz=Europe/London&tp=all&g=hour
+// Shared keys: exhibits (f), accounts (a), calendar days in the display zone (from/to), the
+// display zone (tz) and the time policy (tp=all: assumed times included). Module keys follow,
+// each with its own pattern; anything that doesn't match is dropped. Only exhibit ids, opaque
+// refs, digests, dates and numbers go here: never a label or any message text.
+
+export type CaseTab = "overview" | "evidence" | "timeline" | "communications" | "reuse" | "writing" | "style";
+export const CASE_TABS: CaseTab[] = ["overview", "evidence", "timeline", "communications", "reuse", "writing", "style"];
+
+export type CaseScope = {
+  fileIds: string[];
+  accountRefs: string[];
+  /** Calendar days in the display zone, inclusive: "YYYY-MM-DD". */
+  from: string;
+  to: string;
+  /** IANA display zone (default UTC). Bucketing and day bounds use it. */
+  tz: string;
+  /** Time policy: assumed (zoneless, read as UTC) times included where a module counts. */
+  assumed: boolean;
+};
+
+export const EMPTY_SCOPE: CaseScope = { fileIds: [], accountRefs: [], from: "", to: "", tz: "UTC", assumed: false };
+
+const FILE_ID = /^E[1-9][0-9]{0,3}$/;
+export const DIGEST = /^[0-9a-f]{32}$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ZONE = /^(UTC|[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2})$/;
+const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
+const OFFSET_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+/** Module keys and their patterns, in the order they are written (m last). */
+const PARAMS: [string, RegExp][] = [
+  // Timeline: granularity, selected bucket range, heatmap cell, undated list.
+  ["g", /^(hour|day|week|month)$/],
+  ["b", new RegExp(`^${UTC_INSTANT.source.slice(1, -1)}~${UTC_INSTANT.source.slice(1, -1)}$`)],
+  ["cell", /^[0-6]\.(?:[0-9]|1[0-9]|2[0-3])$/],
+  ["ud", /^1$/],
+  // Event comparison: the event with its explicit offset, the window in seconds.
+  ["ev", OFFSET_INSTANT],
+  ["dur", /^[1-9][0-9]{0,8}$/],
+  // Communications: focus account, edge types, sort, selected edge.
+  ["focus", DIGEST],
+  ["et", /^(direct|reply|co_post)(,(direct|reply|co_post)){0,2}$/],
+  ["sort", /^(evidence|count|recent)$/],
+  ["edge", DIGEST],
+  // Reuse: search run, match classes, template filter, selected pair.
+  ["rr", /^1$/],
+  ["rc", /^(exact|normalized|near_copy)(,(exact|normalized|near_copy)){0,2}$/],
+  ["rt", /^(exclude|only)$/],
+  ["rp", DIGEST],
+  // Writing features: eligibility (all messages), declared language, feature, applicability.
+  ["we", /^all$/],
+  ["wl", /^[a-z]{2,3}$/],
+  ["wf", /^[a-z0-9_]{1,60}$/],
+  ["wa", /^(not_applicable|all)$/],
+  // Style change: account, scan start, reference end, scan end (UTC), selected window.
+  ["sa", DIGEST],
+  ["ss", UTC_INSTANT],
+  ["sr", UTC_INSTANT],
+  ["se", UTC_INSTANT],
+  ["sw", /^\d{1,3}$/],
+  // Evidence: one message ref (exhibit.parse_revision.row).
+  ["m", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
+];
+export type ParamKey = (typeof PARAMS)[number][0];
+export type CaseParams = Partial<Record<string, string>>;
+
+export type CaseLocation = { tab: CaseTab; scope: CaseScope; params: CaseParams };
+
+const list = (v: string | null, ok: RegExp) => [...new Set((v ?? "").split(",").filter((x) => ok.test(x)))].sort();
+
+export function validZone(tz: string): boolean {
+  if (!ZONE.test(tz)) return false;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The tab, shared scope and module keys in a location hash; anything else is the overview. */
+export function parseCaseHash(hash: string): CaseLocation {
+  const h = hash.replace(/^#/, "");
+  const [tabPart = "", query = ""] = h.split("?", 2);
+  const tab = (CASE_TABS as string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
+  const q = new URLSearchParams(query);
+  const day = (k: string) => (DAY.test(q.get(k) ?? "") ? (q.get(k) as string) : "");
+  const tz = q.get("tz") ?? "UTC";
+  const params: CaseParams = {};
+  for (const [k, re] of PARAMS) {
+    const x = q.get(k);
+    if (x && re.test(x)) params[k] = x;
+  }
+  return {
+    tab,
+    scope: {
+      fileIds: list(q.get("f"), FILE_ID),
+      accountRefs: list(q.get("a"), DIGEST),
+      from: day("from"),
+      to: day("to"),
+      tz: validZone(tz) ? tz : "UTC",
+      assumed: q.get("tp") === "all",
+    },
+    params,
+  };
+}
+
+export function caseHash(loc: CaseLocation): string {
+  const { scope: s, params } = loc;
+  const parts: string[] = [];
+  if (s.fileIds.length) parts.push(`f=${s.fileIds.join(",")}`);
+  if (s.accountRefs.length) parts.push(`a=${s.accountRefs.join(",")}`);
+  if (s.from) parts.push(`from=${s.from}`);
+  if (s.to) parts.push(`to=${s.to}`);
+  if (s.tz !== "UTC") parts.push(`tz=${s.tz}`);
+  if (s.assumed) parts.push("tp=all");
+  for (const [k, re] of PARAMS) {
+    const x = params[k];
+    if (x && re.test(x)) parts.push(`${k}=${x}`);
+  }
+  if (loc.tab === "overview" && !parts.length) return "";
+  return `#${loc.tab}${parts.length ? `?${parts.join("&")}` : ""}`;
+}
+
+// ---- Time zones (display only; the API buckets in the same IANA zone) ----
+
+const partsFmt = new Map<string, Intl.DateTimeFormat>();
+/** The zone's UTC offset at instant `t`, in milliseconds. */
+export function offsetAt(tz: string, t: number): number {
+  let f = partsFmt.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    partsFmt.set(tz, f);
+  }
+  const p = f.formatToParts(new Date(t));
+  const g = (k: string) => Number(p.find((x) => x.type === k)?.value ?? 0);
+  return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - Math.floor(t / 1000) * 1000;
+}
+
+/** Every valid UTC offset (ms) for a wall time "YYYY-MM-DDTHH:MM" in `tz`: one normally, two in a
+ *  repeated hour, none in a skipped one. */
+export function wallOffsets(wall: string, tz: string): number[] {
+  const naive = Date.parse(`${wall}:00Z`);
+  if (Number.isNaN(naive)) return [];
+  const cands = new Set([offsetAt(tz, naive - 36e5 * 14), offsetAt(tz, naive), offsetAt(tz, naive + 36e5 * 14)]);
+  return [...cands].filter((o) => offsetAt(tz, naive - o) === o).sort((a, b) => b - a);
+}
+
+/** The first instant of a wall time in `tz` (the earlier one if repeated; the shifted one if
+ *  skipped), as UTC ms. */
+export function wallToUtc(wall: string, tz: string): number {
+  const naive = Date.parse(`${wall}:00Z`);
+  const offs = wallOffsets(wall, tz);
+  if (offs.length) return naive - (offs[0] as number);
+  return naive - offsetAt(tz, naive);
+}
+
+export const offsetText = (ms: number) => {
+  const m = Math.round(ms / 60000);
+  const a = Math.abs(m);
+  return `${m < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
+};
+
+export const isoZ = (t: number) => new Date(t).toISOString().replace(".000Z", "Z");
+
+/** Inclusive calendar days in the display zone as the API's half-open UTC bounds. */
+export function scopeBounds(s: Pick<CaseScope, "from" | "to" | "tz">): { start?: string; end?: string } {
+  const out: { start?: string; end?: string } = {};
+  if (s.from) out.start = isoZ(wallToUtc(`${s.from}T00:00`, s.tz));
+  if (s.to) {
+    const d = new Date(`${s.to}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + 1);
+    out.end = isoZ(wallToUtc(`${d.toISOString().slice(0, 10)}T00:00`, s.tz));
+  }
+  return out;
+}
+
+/** The calendar day (display zone) of a UTC instant, "YYYY-MM-DD". */
+export function localDay(t: number, tz: string): string {
+  return new Date(t + offsetAt(tz, t)).toISOString().slice(0, 10);
+}
+
+const fmts = new Map<string, Intl.DateTimeFormat>();
+const HM = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" } as const;
+const FMT: Record<"day" | "time" | "dt" | "dts", Intl.DateTimeFormatOptions> = {
+  day: { day: "numeric", month: "short", year: "numeric" },
+  time: HM,
+  dt: { day: "numeric", month: "short", year: "numeric", ...HM },
+  dts: { day: "numeric", month: "short", ...HM },
+};
+function fmt(kind: "day" | "time" | "dt" | "dts", tz: string): Intl.DateTimeFormat {
+  const key = `${kind}|${tz}`;
+  let f = fmts.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-GB", { ...FMT[kind], timeZone: tz });
+    fmts.set(key, f);
+  }
+  return f;
+}
+export const fmtDay = (t: string | number, tz: string) => fmt("day", tz).format(new Date(t));
+export const fmtTime = (t: string | number, tz: string) => fmt("time", tz).format(new Date(t));
+export const fmtDateTime = (t: string | number, tz: string) => fmt("dt", tz).format(new Date(t));
+export const fmtShort = (t: string | number, tz: string) => fmt("dts", tz).format(new Date(t));
+/** A zone's short name for labels ("UTC", "Europe/London"). */
+export const zoneName = (tz: string) => tz.replace(/_/g, " ");
+
+/** IANA zones the browser knows, UTC first. */
+export function zoneList(): string[] {
+  const all = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? [];
+  return ["UTC", ...all.filter((z) => z !== "UTC" && ZONE.test(z))];
+}
+
+/** A duration in plain words: "3 min", "1 h 20 min", "2 d 4 h". */
+export function durText(seconds: number): string {
+  const s = Math.round(seconds);
+  if (s < 60) return `${s} s`;
+  const m = Math.round(s / 60);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  if (h < 48) return m % 60 ? `${h} h ${m % 60} min` : `${h} h`;
+  const d = Math.floor(h / 24);
+  return h % 24 ? `${d} d ${h % 24} h` : `${d} d`;
+}
