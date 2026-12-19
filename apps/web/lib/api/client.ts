@@ -5,6 +5,20 @@ import type {
   AlternativesPhrasingResponse,
   CaseCreateRequest,
   CaseEvent,
+  CaseEventWindowsResponse,
+  CaseHeatmapResponse,
+  CaseCommunicationsResponse,
+  CaseStyleChangeResponse,
+  CaseTimelineResponse,
+  CaseTurnLatencyResponse,
+  CommunicationAccountsPage,
+  CommunicationEdgeRecordsPage,
+  CommunicationEdgesPage,
+  TimelineRecordsPage,
+  TimelineSelection,
+  CaseReuseResponse,
+  CaseWritingFeaturesResponse,
+  WritingFeatureRecordsPage,
   CaseExportRequest,
   CaseFileOut,
   CaseHistory,
@@ -175,6 +189,41 @@ export type EvidenceQuery = {
   cursor?: string;
   snapshotId?: string;
 };
+
+/** The shared case scope as the module routes take it (timeline, activity, communications). */
+export type ModuleQuery = {
+  fileIds?: string[];
+  accountRefs?: string[];
+  start?: string;
+  end?: string;
+  tz?: string;
+  includeAssumed?: boolean;
+  snapshotId?: string;
+};
+export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "includeAssumed"> & {
+  focus: string;
+  edgeTypes?: string[];
+};
+
+type QueryValue = string | number | boolean | string[] | undefined | null;
+
+/** GET /v1/cases/{id}/{path} with the scope fields and route-specific ones (refs, ids, bounds and
+ *  numbers only; never a label or text). */
+function get<T>(caseId: string, path: string, q: ModuleQuery, extra: Record<string, QueryValue>): Promise<T> {
+  const p = new URLSearchParams();
+  for (const f of q.fileIds ?? []) p.append("file_id", f);
+  for (const a of q.accountRefs ?? []) p.append("account_ref", a);
+  if (q.start) p.set("start", q.start);
+  if (q.end) p.set("end", q.end);
+  for (const [k, v] of Object.entries(extra)) {
+    if (v === undefined || v === null || v === "") continue;
+    if (Array.isArray(v)) for (const x of v) p.append(k, x);
+    else p.set(k, String(v));
+  }
+  if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
+  const qs = p.toString();
+  return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/${path}${qs ? `?${qs}` : ""}`);
+}
 
 /** The API routes (apps/api/openapi.json) the app uses. */
 export const api = {
@@ -374,6 +423,107 @@ export const api = {
     if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
     const qs = p.toString();
     return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/evidence/events${qs ? `?${qs}` : ""}`);
+  },
+
+  /** Phase 02: counts per local bucket in the scope (metadata only). */
+  timeline(caseId: string, q: ModuleQuery & { granularity?: string }): Promise<CaseTimelineResponse> {
+    return get(caseId, "timeline", q, { tz: q.tz, granularity: q.granularity, include_assumed: q.includeAssumed });
+  },
+
+  /** The records behind one timeline selection (a bucket, a heatmap cell, a window, undated). */
+  timelineRecords(caseId: string, q: ModuleQuery & { selection: TimelineSelection; limit?: number; cursor?: string }): Promise<TimelineRecordsPage> {
+    const s = q.selection;
+    return get(caseId, "timeline/records", { ...q, start: s.start_utc ?? undefined, end: s.end_utc ?? undefined }, {
+      kind: s.kind,
+      include_assumed: s.kind === "dated" ? s.include_assumed : undefined,
+      tz: s.local_cell?.timezone,
+      local_weekday: s.local_cell?.weekday,
+      local_hour: s.local_cell?.hour,
+      limit: q.limit,
+      cursor: q.cursor,
+    });
+  },
+
+  heatmap(caseId: string, q: ModuleQuery): Promise<CaseHeatmapResponse> {
+    return get(caseId, "timeline/heatmap", q, { tz: q.tz, include_assumed: q.includeAssumed });
+  },
+
+  /** `event`: an instant with an explicit offset; `durationSeconds`: each window's length. */
+  eventWindows(caseId: string, q: ModuleQuery & { event: string; durationSeconds: number }): Promise<CaseEventWindowsResponse> {
+    return get(caseId, "timeline/event", { ...q, start: undefined, end: undefined }, {
+      event: q.event,
+      duration_seconds: q.durationSeconds,
+      tz: q.tz,
+      include_assumed: q.includeAssumed,
+    });
+  },
+
+  turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {
+    return get(caseId, "timeline/latency", q, { include_assumed: q.includeAssumed });
+  },
+
+  /** Phase 05: the focus account's observed edges and the capped one-hop view. */
+  communications(caseId: string, q: CommsQuery & { graphLimit?: number }): Promise<CaseCommunicationsResponse> {
+    return get(caseId, "communications", q, { focus: q.focus, edge_type: q.edgeTypes, graph_limit: q.graphLimit });
+  },
+
+  communicationEdges(caseId: string, q: CommsQuery & { sort?: string; search?: string; limit?: number; cursor?: string }): Promise<CommunicationEdgesPage> {
+    return get(caseId, "communications/edges", q, {
+      focus: q.focus,
+      edge_type: q.edgeTypes,
+      sort: q.sort,
+      q: q.search || undefined,
+      limit: q.limit,
+      cursor: q.cursor,
+    });
+  },
+
+  communicationEdgeRecords(caseId: string, edgeId: string, q: CommsQuery & { limit?: number; cursor?: string }): Promise<CommunicationEdgeRecordsPage> {
+    return get(caseId, `communications/edges/${encodeURIComponent(edgeId)}/records`, q, {
+      focus: q.focus,
+      limit: q.limit,
+      cursor: q.cursor,
+    });
+  },
+
+  communicationAccounts(caseId: string, q: ModuleQuery & { search?: string; limit?: number; cursor?: string }): Promise<CommunicationAccountsPage> {
+    return get(caseId, "communications/accounts", q, { q: q.search || undefined, limit: q.limit, cursor: q.cursor });
+  },
+
+  /** Phase 04 (experimental, claim off): one account's style-change scan over a pinned range. */
+  styleChange(caseId: string, q: { accountRef: string; start: string; referenceEnd: string; end: string; includeAssumed?: boolean; snapshotId?: string }): Promise<CaseStyleChangeResponse> {
+    return get(caseId, "style-change", { snapshotId: q.snapshotId }, {
+      account_ref: q.accountRef,
+      start: q.start,
+      reference_end: q.referenceEnd,
+      end: q.end,
+      include_assumed: q.includeAssumed,
+    });
+  },
+
+  /** Phase 03 (algorithmic candidate): verified exact, normalized and near-copy reuse in the
+   *  scope, as refs and spans only (snippets come through the audited message view). */
+  reuse(caseId: string, q: ModuleQuery & { matchClasses?: string[]; templates?: string }): Promise<CaseReuseResponse> {
+    return get(caseId, "reuse", q, { match_class: q.matchClasses, templates: q.templates });
+  },
+
+  /** Phase 09 (descriptive only): the scope's writing-feature rows and stability halves. */
+  writingFeatures(caseId: string, q: ModuleQuery & { eligibility?: string; language?: string }): Promise<CaseWritingFeaturesResponse> {
+    return get(caseId, "writing-features", q, { eligibility: q.eligibility, language: q.language, include_assumed: q.includeAssumed });
+  },
+
+  writingFeatureRecords(
+    caseId: string,
+    q: ModuleQuery & { feature: string; applicability?: string; eligibility?: string; language?: string; limit?: number; cursor?: string },
+  ): Promise<WritingFeatureRecordsPage> {
+    return get(caseId, "writing-features/records", q, {
+      feature: q.feature,
+      applicability: q.applicability,
+      eligibility: q.eligibility,
+      language: q.language,
+      limit: q.limit,
+      cursor: q.cursor,
+    });
   },
 
   /** One message's text by its ref. The API records the view in the case history before it

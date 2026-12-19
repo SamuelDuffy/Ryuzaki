@@ -1,0 +1,383 @@
+"use client";
+
+// The Reuse module (Phase 03): verified exact, normalized and near-copy passages shared between
+// messages in the scope. An algorithmic candidate: the list comes from a bounded search, so
+// partial recall, the candidate budget and list caps are shown. The response holds refs and
+// spans only; a pair's two messages are read side by side only on request, through the audited
+// message view, and the verified spans are marked. Earliest observation is not authorship,
+// transmission or direction.
+import { Fragment, useEffect, useState } from "react";
+import { api, errorText } from "@/lib/api/client";
+import type { CaseReuseResponse, EvidenceMessageView, ReuseFirstObserved, ReuseOccurrence, ReusePair } from "@/lib/api/types";
+import { fmtDateTime, zoneName } from "@/lib/caseScope";
+import { messageParam } from "@/lib/evidenceView";
+import v from "./caseView.module.css";
+import e from "./evidence.module.css";
+import m from "./modules.module.css";
+import { LoadNote, ModuleHead, PartialNote } from "./ModuleParts";
+import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+
+const CLASSES = ["exact", "normalized", "near_copy"] as const;
+const CLASS: Record<string, string> = { exact: "Exact", normalized: "Normalized", near_copy: "Near copy" };
+const EXTENT: Record<string, string> = { whole_message: "whole message", passage: "passage" };
+const PARTIAL: Record<string, string> = {
+  high_frequency_postings_skipped: "very common passages were not expanded pair by pair",
+  seed_budget_exhausted: "the candidate budget ran out",
+  source_unavailable: "an exhibit can’t be read",
+};
+const TEMPLATES: [string, string][] = [
+  ["include", "Include templates"],
+  ["exclude", "Exclude templates"],
+  ["only", "Templates only"],
+];
+
+function firstText(f: ReuseFirstObserved, tz: string): string {
+  const rest = [f.n_assumed ? `${f.n_assumed} assumed` : "", f.n_undated ? `${f.n_undated} undated` : ""].filter(Boolean).join(", ");
+  const base = f.state === "none" || !f.utc ? "no explicit time" : `${f.state === "tied" ? "tied at " : ""}${fmtDateTime(f.utc, tz)}`;
+  return rest ? `${base} (${rest} not used)` : base;
+}
+
+function Side({ o, label }: { o: ReuseOccurrence; label: string }) {
+  return (
+    <>
+      <span className={v.ex}>{o.ref.file_id}</span> <span className={m.small}>row {o.ref.row_index}</span> <span className={m.who}>{label}</span>
+    </>
+  );
+}
+
+/** One message's text with the verified span marked (UTF-16 offsets into the parsed view). */
+function Marked({ view, o }: { view: EvidenceMessageView; o: ReuseOccurrence }) {
+  const t = view.text;
+  const a = Math.min(o.span.start_utf16, t.length);
+  const z = Math.min(o.span.end_utf16, t.length);
+  return (
+    <p className={m.reuseText}>
+      {t.slice(0, a)}
+      <mark>{t.slice(a, z)}</mark>
+      {t.slice(z)}
+    </p>
+  );
+}
+
+function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void }) {
+  const { caseData, loc, go, accounts } = useWorkspace();
+  const tz = loc.scope.tz;
+  const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
+  const [views, setViews] = useState<{ status: "idle" | "loading" | "failed"; message?: string } | { status: "shown"; left: EvidenceMessageView; right: EvidenceMessageView }>({ status: "idle" });
+  // The text belongs to this pair only: drop it when the pair changes.
+  useEffect(() => setViews({ status: "idle" }), [pair.pair_id]);
+  const open = async () => {
+    setViews({ status: "loading" });
+    try {
+      const [left, right] = await Promise.all([api.evidenceMessage(caseData.case_id, pair.left.ref), api.evidenceMessage(caseData.case_id, pair.right.ref)]);
+      setViews({ status: "shown", left, right });
+    } catch (err) {
+      setViews({ status: "failed", message: errorText(err, "The messages could not be opened.") });
+    }
+  };
+  const sides: [string, ReuseOccurrence, number][] = [
+    ["Earlier in source order", pair.left, pair.n_tokens_left],
+    ["Later in source order", pair.right, pair.n_tokens_right],
+  ];
+  return (
+    <section className={`${m.card} ${m.drawer}`} aria-labelledby="pair-h" data-testid="reuse-pair">
+      <ModuleHead id="pair-h" title="Pair" meta={`${CLASS[pair.match_class]} · ${EXTENT[pair.extent]}`}>
+        <button type="button" className={m.link} onClick={onClose}>
+          Close
+        </button>
+      </ModuleHead>
+      <p className={m.muted} data-testid="alignment-summary">
+        Verified span of {pair.n_tokens_left} tokens in {pair.left.ref.file_id} row {pair.left.ref.row_index} and {pair.n_tokens_right} tokens in{" "}
+        {pair.right.ref.file_id} row {pair.right.ref.row_index}; {pair.n_token_edits} token edit{pair.n_token_edits === 1 ? "" : "s"}; longest exact run{" "}
+        {pair.longest_exact_run} tokens{pair.template ? "; part of a recurring template" : ""}. Only the verified span is marked.
+      </p>
+      <div className={m.pairCols}>
+        {sides.map(([title, o, n], i) => (
+          <div key={title} className={m.pairSide}>
+            <p className={m.recCaption}>{title}</p>
+            <p className={m.muted}>
+              <Side o={o} label={label(o.account_ref)} />
+            </p>
+            <p className={m.small}>
+              {o.timestamp.utc ? `${fmtDateTime(o.timestamp.utc, tz)} ${zoneName(tz)}` : "no time"}
+              {o.timestamp.status === "assumed" ? " · time assumed" : ""} · tokens {o.span.token_start}–{o.span.token_end} ({n})
+            </p>
+            {views.status === "shown" && <Marked view={i === 0 ? views.left : views.right} o={o} />}
+            <button type="button" className={m.link} onClick={() => go({ tab: "evidence", merge: messageParam(o.ref) }, true)}>
+              Open in Evidence
+            </button>
+          </div>
+        ))}
+      </div>
+      {views.status !== "shown" && (
+        <div className={e.openRow}>
+          <button type="button" className={e.action} onClick={() => void open()} disabled={views.status === "loading"}>
+            {views.status === "loading" ? "Opening…" : "Open both messages"}
+          </button>
+          <span className={e.sub}>Opening is recorded in the case history, once per message.</span>
+        </div>
+      )}
+      {views.status === "shown" && <span className={e.sub}>As parsed. Recorded in the case history.</span>}
+      {views.status === "failed" && (
+        <p className={e.warn} role="alert">
+          {views.message}
+        </p>
+      )}
+      <p className={m.foot}>The earliest observation in this scope does not show who wrote the passage first, or that it was passed on.</p>
+    </section>
+  );
+}
+
+export function ReusePanel() {
+  const w = useWorkspace();
+  const { caseData, loc, go, accounts } = w;
+  const scope = loc.scope;
+  const tz = scope.tz;
+  const run = !!loc.params.rr;
+  const classes = (loc.params.rc ?? CLASSES.join(",")).split(",");
+  const templates = loc.params.rt ?? "include";
+  const badDates = !!(scope.from && scope.to && scope.from > scope.to);
+  const key = run && !badDates ? JSON.stringify([caseData.case_id, scope, classes, templates]) : null;
+  const [state, retry] = useLoad<CaseReuseResponse>(
+    key,
+    () => api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates }),
+    "The reuse search could not be run.",
+  );
+  const data = shown(state);
+  const p = data?.result.payload;
+  const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
+  const selected = p?.pairs.find((x) => x.pair_id === loc.params.rp) ?? null;
+
+  const toggleClass = (c: string) => {
+    const next = CLASSES.filter((x) => (x === c ? !classes.includes(x) : classes.includes(x)));
+    if (next.length) go({ merge: { rc: next.length === CLASSES.length ? undefined : next.join(), rp: undefined } });
+  };
+
+  if (!caseData.files.length)
+    return (
+      <section className={m.card}>
+        <p className={e.state} data-state="empty">
+          No exhibits yet. Add one to search it for reuse.
+        </p>
+      </section>
+    );
+
+  return (
+    <>
+      <section className={m.card} aria-labelledby="reuse-h" data-testid="reuse">
+        <ModuleHead id="reuse-h" title="Reuse" meta={<span className={m.experimental}>Algorithmic candidate</span>}>
+          <span className={m.segGroup} role="group" aria-label="Match class">
+            {CLASSES.map((c) => (
+              <button key={c} type="button" className={m.seg} aria-pressed={classes.includes(c)} onClick={() => toggleClass(c)}>
+                {CLASS[c]}
+              </button>
+            ))}
+          </span>
+          <span className={m.segGroup} role="group" aria-label="Templates">
+            {TEMPLATES.map(([k, name]) => (
+              <button key={k} type="button" className={m.seg} aria-pressed={templates === k} onClick={() => go({ merge: { rt: k === "include" ? undefined : k, rp: undefined } })}>
+                {name}
+              </button>
+            ))}
+          </span>
+        </ModuleHead>
+        <p className={m.expNote}>
+          Passages shared between messages in the scope, each verified by alignment. The search is bounded, so a missing pair is not proof of
+          no reuse. Messages under the token floor are not searched.
+        </p>
+        {!run && (
+          <div className={m.inline}>
+            <button type="button" className={e.action} onClick={() => go({ merge: { rr: "1" } })}>
+              Find repeats
+            </button>
+            <span className={m.muted}>Across the scope above. A large scope can take several seconds.</span>
+          </div>
+        )}
+        <LoadNote state={state} what="reuse search" onRetry={retry} slow="a large scope can take 10 s or more" />
+        {data && p && (
+          <>
+            <PartialNote sources={data.sources} />
+            {(p.work.partial_recall || p.truncated || p.work.seed_budget_exhausted) && (
+              <p className={e.partial} data-state="partial-recall" role="note">
+                {[
+                  p.work.partial_recall
+                    ? `Partial recall: ${p.work.partial_reasons.map((r) => PARTIAL[r] ?? r).join("; ") || "search incomplete"}`
+                    : "",
+                  p.work.seed_budget_exhausted ? "The candidate budget was used up." : "",
+                  p.truncated ? `Lists are capped: ${p.pairs.length} of ${p.n_pairs} pairs and ${p.groups.length} of ${p.n_groups} groups shown.` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              </p>
+            )}
+            <ol className={`${e.tiles} ${m.tiles5}`} aria-label="What the search covered">
+              <li>
+                <b>{p.work.n_messages}</b>
+                <span>Messages in scope</span>
+              </li>
+              <li>
+                <b>{p.work.n_indexed}</b>
+                <span>Searched</span>
+              </li>
+              <li>
+                <b>{p.work.n_below_floor}</b>
+                <span>Under {p.config.min_index_tokens} tokens, not searched</span>
+              </li>
+              <li>
+                <b>{p.n_pairs}</b>
+                <span>Pairs</span>
+              </li>
+              <li>
+                <b>{p.n_groups}</b>
+                <span>Groups</span>
+              </li>
+            </ol>
+            {data.result.status === "insufficient" && <p className={m.muted}>Fewer than two messages are long enough to search.</p>}
+            {p.pairs.length ? (
+              <div className={`${m.evScroll} ${m.recScroll}`}>
+                <table className={m.evTable} aria-label="Reuse pairs">
+                  <thead>
+                    <tr>
+                      <th scope="col">Class</th>
+                      <th scope="col">Earlier</th>
+                      <th scope="col">Later</th>
+                      <th scope="col" className={m.right}>
+                        Tokens
+                      </th>
+                      <th scope="col" className={m.right}>
+                        Edits
+                      </th>
+                      <th scope="col">First observed ({zoneName(tz)})</th>
+                      <th scope="col">
+                        <span className={m.srOnly}>Compare</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.pairs.map((x) => (
+                      <tr key={x.pair_id} aria-selected={x.pair_id === selected?.pair_id} className={x.pair_id === selected?.pair_id ? m.rowSel : undefined} data-pair={x.match_class}>
+                        <td className={m.nowrap}>
+                          {CLASS[x.match_class]} <span className={m.small}>{EXTENT[x.extent]}</span>
+                          {x.template && <span className={m.tag}>template</span>}
+                        </td>
+                        <td>
+                          <Side o={x.left} label={label(x.left.account_ref)} />
+                        </td>
+                        <td>
+                          <Side o={x.right} label={label(x.right.account_ref)} />
+                        </td>
+                        <td className={m.num}>
+                          {x.n_tokens_left === x.n_tokens_right ? x.n_tokens_left : `${x.n_tokens_left} / ${x.n_tokens_right}`}
+                        </td>
+                        <td className={m.num}>{x.n_token_edits}</td>
+                        <td className={m.small}>{firstText(x.first_observed, tz)}</td>
+                        <td className={m.right}>
+                          <button
+                            type="button"
+                            className={m.link}
+                            aria-pressed={x.pair_id === selected?.pair_id}
+                            aria-label={`Compare ${x.left.ref.file_id} row ${x.left.ref.row_index} with ${x.right.ref.file_id} row ${x.right.ref.row_index}`}
+                            onClick={() => go({ merge: { rp: x.pair_id === selected?.pair_id ? undefined : x.pair_id } })}
+                          >
+                            Compare
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className={e.state} data-state="empty">
+                No reuse of the chosen classes found in this scope.
+              </p>
+            )}
+            {p.groups.length > 0 && (
+              <details className={m.fold}>
+                <summary>Groups of identical passages ({p.n_groups})</summary>
+                <div className={m.tableWrap}>
+                  <table className={m.table} aria-label="Reuse groups">
+                    <thead>
+                      <tr>
+                        <th scope="col">Class</th>
+                        <th scope="col" className={m.right}>
+                          Tokens
+                        </th>
+                        <th scope="col" className={m.right}>
+                          Occurrences
+                        </th>
+                        <th scope="col" className={m.right}>
+                          Exhibits / accounts
+                        </th>
+                        <th scope="col">First observed</th>
+                        <th scope="col">Occurrences</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {p.groups.map((g) => (
+                        <tr key={g.group_id}>
+                          <td className={m.nowrap}>
+                            {CLASS[g.match_class]} <span className={m.small}>{EXTENT[g.extent]}</span>
+                            {g.template && <span className={m.tag}>{g.template_basis === "high_frequency_shingles" ? "template, pairs not listed" : "template"}</span>}
+                          </td>
+                          <td className={m.num}>{g.n_tokens}</td>
+                          <td className={m.num}>
+                            {g.n_occurrences}
+                            {g.occurrences_truncated ? " (capped)" : ""}
+                          </td>
+                          <td className={m.num}>
+                            {g.n_sources} / {g.n_accounts}
+                          </td>
+                          <td className={m.small}>{firstText(g.first_observed, tz)}</td>
+                          <td>
+                            {g.occurrences.slice(0, 12).map((o, i) => (
+                              <Fragment key={`${o.ref.file_id}:${o.ref.row_index}`}>
+                                {i > 0 && ", "}
+                                <button type="button" className={m.link} onClick={() => go({ tab: "evidence", merge: messageParam(o.ref) }, true)}>
+                                  {o.ref.file_id} row {o.ref.row_index}
+                                </button>
+                              </Fragment>
+                            ))}
+                            {g.occurrences.length > 12 && <span className={m.small}> +{g.occurrences.length - 12}</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
+            <details className={m.fold}>
+              <summary>Method</summary>
+              <dl className={e.meta}>
+                <dt>Index</dt>
+                <dd>
+                  {p.config.reuse_revision} · {p.config.tokenizer} · {p.config.normalization}
+                </dd>
+                <dt>Near copy</dt>
+                <dd>
+                  {p.config.near_copy_enabled
+                    ? `at least ${p.config.near_min_tokens} tokens, at most ${Math.round(p.config.near_max_edit_ratio * 100)}% token edits`
+                    : "off"}
+                </dd>
+                <dt>Templates</dt>
+                <dd>a passage in {p.config.template_min_occurrences} or more messages</dd>
+                <dt>Work</dt>
+                <dd>
+                  {p.work.n_candidate_pairs} candidate pairs, {p.work.n_verified_hits} verified · {p.work.n_postings_skipped} common postings skipped
+                </dd>
+                {p.view_notes.length > 0 && (
+                  <>
+                    <dt>Text view</dt>
+                    <dd>{p.view_notes.join(", ").replace(/_/g, " ")}</dd>
+                  </>
+                )}
+              </dl>
+            </details>
+          </>
+        )}
+      </section>
+      {selected && <PairDrawer pair={selected} onClose={() => go({ merge: { rp: undefined } })} />}
+    </>
+  );
+}

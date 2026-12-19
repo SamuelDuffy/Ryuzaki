@@ -19,14 +19,14 @@ function replyText(ev: EvidenceEvent): string {
   return r.status === "resolved" && r.target ? `to row ${r.target.row_index} in ${r.target.file_id}` : (REPLY[r.status] ?? r.status);
 }
 
-function EventMeta({ ev }: { ev: EvidenceEvent }) {
+function EventMeta({ ev, tz }: { ev: EvidenceEvent; tz: string }) {
   return (
     <>
       <dt>Account</dt>
       <dd>{ev.account_label}</dd>
       <dt>Time</dt>
       <dd>
-        {timeText(ev)}
+        {timeText(ev, tz)}
         <span className={e.sub}>{timeBasis(ev)}</span>
       </dd>
       {ev.native_conversation_id && (
@@ -53,12 +53,14 @@ function EventMeta({ ev }: { ev: EvidenceEvent }) {
 
 export function EvidenceDetail({
   files,
+  tz,
   message,
   event,
   opened,
   onOpen,
 }: {
   files: CaseFileOut[];
+  tz: string;
   message: SelectedRef | null;
   event: EvidenceEvent | null;
   opened: Opened | null;
@@ -78,7 +80,7 @@ export function EvidenceDetail({
         <dd>
           <span className={v.ex}>{message.fileId}</span> {files.find((f) => f.file_id === message.fileId)?.filename}
         </dd>
-        {ev && <EventMeta ev={ev} />}
+        {ev && <EventMeta ev={ev} tz={tz} />}
         <dt>Row</dt>
         <dd>{message.rowIndex}</dd>
       </dl>

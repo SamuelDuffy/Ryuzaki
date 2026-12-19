@@ -55,7 +55,7 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
   // Dated rows in expected order, then the undated ones in their own group.
   await expect(rows(page)).toHaveCount(EXPECTED.order.length, { timeout: 30_000 });
   expect(await refs(page)).toEqual(asRefs(EXPECTED.order));
-  const undated = page.getByRole("list", { name: /^Undated/ });
+  const undated = page.getByRole("table", { name: "Undated messages" });
   await expect(undated.locator("[data-ref]")).toHaveCount(EXPECTED.scopes.undated_only.events.length);
   const tiles = page.getByRole("list", { name: "Coverage of this selection" });
   await expect(tiles).toContainText(`${EXPECTED.order.length - 2}Dated`);
@@ -65,7 +65,7 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
 
   // Select E2 row 1, then open it: text only after the explicit, audited request.
   await page.locator('[data-ref="E2:1"]').click();
-  await expect(page.locator('[data-ref="E2:1"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-ref="E2:1"]')).toHaveAttribute("aria-selected", "true");
   const detail = page.getByTestId("evidence-detail");
   await expect(detail).toContainText("harbour-desk");
   await expect(detail).toContainText("explicit in the source");
@@ -91,7 +91,7 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
 
   // Reload: the same row is selected, its text is not fetched again until asked.
   await page.reload();
-  await expect(page.locator('[data-ref="E2:1"]')).toHaveAttribute("aria-pressed", "true", { timeout: 30_000 });
+  await expect(page.locator('[data-ref="E2:1"]')).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
   await expect(page.getByTestId("evidence-text")).toHaveCount(0);
   await expect(page.getByTestId("evidence-detail")).toContainText("harbour-desk");
 
@@ -99,23 +99,24 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
   await page.locator('[data-ref="E2:1"]').focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator('[data-ref="E2:2"]')).toBeFocused();
-  await expect(page.locator('[data-ref="E2:2"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-ref="E2:2"]')).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("evidence-text")).toContainText("Gate C barrier");
   await expect(page).toHaveURL(/m=E2\.[0-9a-f]{32}\.2$/);
 
   // Dates (UTC days) and exhibits stay visible; undated rows stay apart from the dated range.
-  await page.getByLabel("From").fill("2026-03-01");
-  await page.getByLabel("To").fill("2026-03-01");
-  await expect(page.getByRole("list", { name: /^Messages on/ }).locator("[data-ref]")).toHaveCount(
+  await page.getByLabel("From", { exact: true }).fill("2026-03-01");
+  await page.getByLabel("To", { exact: true }).fill("2026-03-01");
+  await expect(page.getByRole("table", { name: "Messages in time order" }).locator("[data-ref]")).toHaveCount(
     EXPECTED.scopes.day_one.events.length,
   );
   await expect(undated.locator("[data-ref]")).toHaveCount(2);
   await expect(page).toHaveURL(/from=2026-03-01&to=2026-03-01/);
   await page.getByRole("button", { name: "Clear dates" }).click();
-  await page.getByRole("group", { name: "Accounts" }).getByRole("button", { name: "quay-watch in E2" }).click();
+  await page.getByRole("checkbox", { name: "All accounts" }).uncheck();
+  await page.getByRole("group", { name: "Accounts" }).getByRole("checkbox", { name: "quay-watch in E2" }).check();
   await expect(rows(page)).toHaveCount(3);
-  await page.getByRole("group", { name: "Accounts" }).getByRole("button", { name: "All" }).click();
+  await page.getByRole("checkbox", { name: "All accounts" }).check();
   await expect(rows(page)).toHaveCount(EXPECTED.order.length);
 
   // Stale snapshot: another exhibit is added outside this page; the next read is refused (409).
@@ -129,13 +130,14 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
     },
   });
   expect(other.status()).toBe(201);
-  await page.getByRole("group", { name: "Exhibits" }).getByRole("button", { name: /E1/ }).click();
+  await page.getByRole("checkbox", { name: "All exhibits" }).uncheck();
+  await page.getByRole("group", { name: "Exhibits" }).getByRole("checkbox", { name: /^E1 / }).check();
   const stale = page.locator('[data-state="stale"]');
   await expect(stale).toContainText("The exhibits changed since this list was read.");
   await expect(rows(page)).toHaveCount(0);
   await stale.getByRole("button", { name: "Read the current exhibits" }).click();
-  await expect(page.getByRole("group", { name: "Exhibits" }).getByRole("button", { name: /E3/ })).toBeVisible();
-  await page.getByRole("group", { name: "Exhibits" }).getByRole("button", { name: "All" }).click();
+  await expect(page.getByRole("group", { name: "Exhibits" }).getByRole("checkbox", { name: /^E3 / })).toBeVisible();
+  await page.getByRole("checkbox", { name: "All exhibits" }).check();
   await expect(rows(page).first()).toBeVisible();
 
   // Partial: E1's kept bytes no longer match the case; the rest is still listed.
