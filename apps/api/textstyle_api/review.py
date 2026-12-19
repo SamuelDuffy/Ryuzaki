@@ -54,9 +54,9 @@ from .evidence_events import case_snapshot, resolve_scope
 from .review_store import (
     ReviewFilter,
     ReviewView,
-    all_states,
     item_states,
     open_db,
+    review_view,
     tag_id_of,
 )
 from .routes import Services, Svc
@@ -348,13 +348,15 @@ def review_bulk(
     if body.action == "tag":
         label = _clean_tag(body.tag)
         tag = (label, label.casefold(), tag_id_of(case_id, label))
+    # The selection is resolved before the write lock (reading exhibits can take a while); the
+    # revision checks run inside the transaction.
+    if body.items is not None:
+        targets = _item_targets(svc, store, case, body.items)
+    else:
+        assert body.range is not None
+        targets = _range_targets(svc, store, case, body.range, review_view(store, case_id))
     with _db(store, case_id, write=True) as conn:
         assert conn is not None
-        if body.items is not None:
-            targets = _item_targets(svc, store, case, body.items)
-        else:
-            assert body.range is not None
-            targets = _range_targets(svc, store, case, body.range, ReviewView(all_states(conn)))
         now = store.now().isoformat()
         outcome: dict[str, tuple[ReviewItemStatus, int | None]] = {}
         for t in targets:
