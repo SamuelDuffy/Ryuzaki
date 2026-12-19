@@ -1,0 +1,294 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_harbour_mixed.py",
+ "story": "Harbour Dispatch, evening of 2026-03-12 (America/New_York, EDT = -04:00)",
+ "labels_follow": "harbour_demo E1-E6",
+ "exhibits": {
+  "E7": {
+   "filename": "E7-gate-camera.png",
+   "sha256": "a0059f58a2fcfef037cc8a92df318554a312b289dda461f92beec18addf196d0",
+   "size": 77208,
+   "display_name": "E7-gate-camera.png",
+   "intended_type": "image",
+   "reader": "image_png",
+   "media_type": "image/png",
+   "parse_outcome": "supported",
+   "native_ids": [],
+   "image": {
+    "width": 320,
+    "height": 240
+   },
+   "timestamps": [
+    {
+     "locator": "exif:DateTimeOriginal",
+     "raw": "2026:03:12 21:40:12 -04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:40:12+00:00",
+     "reason": "OffsetTimeOriginal present"
+    }
+   ]
+  },
+  "E8": {
+   "filename": "E8-door-controller.csv",
+   "sha256": "0cd9ad245d5668bdd96e37c4e98b96f23c54ff124330932a94851c2bdf245bf5",
+   "size": 567,
+   "display_name": "E8-door-controller.csv",
+   "intended_type": "record",
+   "reader": "device_log_csv",
+   "media_type": "text/csv",
+   "parse_outcome": "supported",
+   "native_ids": [
+    "DC-0001",
+    "DC-0002",
+    "DC-0003",
+    "DC-0004",
+    "DC-0005",
+    "DC-0006",
+    "DC-0007",
+    "DC-0007"
+   ],
+   "declaration": {
+    "device_kind": "access_control_log",
+    "time_column": "device_time",
+    "record_id_column": "event_id",
+    "label_column": "event",
+    "time_format": "iso_local",
+    "resolution_s": 1,
+    "rounding": "floor"
+   },
+   "n_records": 8,
+   "duplicate_native_ids": [
+    {
+     "native_record_id": "DC-0007",
+     "record_indexes": [
+      6,
+      7
+     ]
+    }
+   ],
+   "timestamps": [
+    {
+     "locator": "record0:device_time",
+     "raw": "2026-03-12 21:30:04",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0001"
+    },
+    {
+     "locator": "record1:device_time",
+     "raw": "2026-03-12 21:38:11",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0002"
+    },
+    {
+     "locator": "record2:device_time",
+     "raw": "2026-03-12 21:41:50",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0003"
+    },
+    {
+     "locator": "record3:device_time",
+     "raw": null,
+     "status": "unknown",
+     "utc": null,
+     "reason": "absent",
+     "native_record_id": "DC-0004"
+    },
+    {
+     "locator": "record4:device_time",
+     "raw": "clock-fault",
+     "status": "unknown",
+     "utc": null,
+     "reason": "unreadable",
+     "native_record_id": "DC-0005"
+    },
+    {
+     "locator": "record5:device_time",
+     "raw": "2026-03-12 21:59:40",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0006"
+    },
+    {
+     "locator": "record6:device_time",
+     "raw": "2026-03-12 22:02:09",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0007"
+    },
+    {
+     "locator": "record7:device_time",
+     "raw": "2026-03-12 22:02:41",
+     "status": "assumed",
+     "utc": null,
+     "reason": "",
+     "native_record_id": "DC-0007"
+    }
+   ]
+  },
+  "E9": {
+   "filename": "E9-unknown.bin",
+   "sha256": "41fe10d91afb6989e1e1f868790260683dc8e3da20897c05d4669ea32a2fa1f6",
+   "size": 512,
+   "display_name": "E9-unknown.bin",
+   "intended_type": "unsupported",
+   "reader": "unsupported",
+   "media_type": "application/octet-stream",
+   "parse_outcome": "unsupported",
+   "native_ids": [],
+   "timestamps": []
+  },
+  "E10": {
+   "filename": "E10-dispatch-notes.json",
+   "sha256": "12e1675d98daee698f056d9288bdafed8d5dd6c32deb51026468acc4b2de0b4d",
+   "size": 2330,
+   "display_name": "E10-dispatch-notes.json",
+   "intended_type": "message",
+   "reader": "discord",
+   "media_type": "application/json",
+   "parse_outcome": "supported",
+   "native_ids": [
+    "3001",
+    "3002",
+    "3003",
+    "3004",
+    "3005",
+    "3006",
+    "3007",
+    "3008"
+   ],
+   "n_messages": 8,
+   "timestamps": [
+    {
+     "locator": "message:3001",
+     "raw": "2026-03-12T21:35:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:35:00+00:00",
+     "reason": "",
+     "native_id": "3001"
+    },
+    {
+     "locator": "message:3002",
+     "raw": "2026-03-12T21:36:30-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:36:30+00:00",
+     "reason": "",
+     "native_id": "3002"
+    },
+    {
+     "locator": "message:3003",
+     "raw": "2026-03-12T21:38:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:38:00+00:00",
+     "reason": "",
+     "native_id": "3003"
+    },
+    {
+     "locator": "message:3004",
+     "raw": "2026-03-12T21:44:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:44:00+00:00",
+     "reason": "",
+     "native_id": "3004"
+    },
+    {
+     "locator": "message:3005",
+     "raw": "2026-03-12T21:47:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:47:00+00:00",
+     "reason": "",
+     "native_id": "3005"
+    },
+    {
+     "locator": "message:3006",
+     "raw": "2026-03-12T21:58:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T01:58:00+00:00",
+     "reason": "",
+     "native_id": "3006"
+    },
+    {
+     "locator": "message:3007",
+     "raw": "2026-03-12T22:01:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T02:01:00+00:00",
+     "reason": "",
+     "native_id": "3007"
+    },
+    {
+     "locator": "message:3008",
+     "raw": "2026-03-12T22:04:00-04:00",
+     "status": "explicit",
+     "utc": "2026-03-13T02:04:00+00:00",
+     "reason": "",
+     "native_id": "3008"
+    }
+   ]
+  }
+ },
+ "sidecars": {
+  "E7-ocr.json": {
+   "filename": "E7-ocr.json",
+   "sha256": "7463be74dc4509ec86b6300486cb5c7a40500fa28add91708ab0c63fe3423180",
+   "size": 1889,
+   "display_name": "E7-ocr.json",
+   "kind": "ocr_derivative",
+   "source_file_id": "E7",
+   "source_sha256": "a0059f58a2fcfef037cc8a92df318554a312b289dda461f92beec18addf196d0",
+   "method": "ocr",
+   "engine": "synthetic-fixture-ocr",
+   "engine_version": "1",
+   "n_words": 7
+  }
+ },
+ "intake_cases": [
+  {
+   "filename": "intake_cases/contacts-truncated.json",
+   "sha256": "73df0946147cbf1e49afdf2bceb76593f66121234f85af9d9471ade3a5578aa2",
+   "size": 197,
+   "display_name": "contacts-truncated.json",
+   "case": "malformed",
+   "parse_outcome": "malformed",
+   "failure": "JSON ends inside a string value"
+  },
+  {
+   "filename": "intake_cases/same-name-a/handover-note.txt",
+   "sha256": "5ff782167de2208f13f396630749e7c14159c444611bc695dc686082dcfc45cf",
+   "size": 65,
+   "display_name": "handover-note.txt",
+   "case": "same_name_different_bytes"
+  },
+  {
+   "filename": "intake_cases/same-name-b/handover-note.txt",
+   "sha256": "4d07ed5a714e674d811fe83af87876e69e0b561d67c49c832fcd0cc177994d92",
+   "size": 73,
+   "display_name": "handover-note.txt",
+   "case": "same_name_different_bytes"
+  },
+  {
+   "filename": "intake_cases/gate-camera-renamed.png",
+   "sha256": "a0059f58a2fcfef037cc8a92df318554a312b289dda461f92beec18addf196d0",
+   "size": 77208,
+   "display_name": "gate-camera-renamed.png",
+   "case": "identical_bytes_different_name",
+   "duplicate_of": "E7"
+  },
+  {
+   "filename": "intake_cases/ops-room-copy.json",
+   "sha256": "46d0aafbcb8c20bc84e7ecf8f877d8892455328aa325cda074d07ee1bfd09c83",
+   "size": 39015,
+   "display_name": "ops-room-copy.json",
+   "case": "identical_bytes_different_name",
+   "duplicate_of": "E1",
+   "duplicate_of_path": "tests/fixtures/synthetic_only/harbour_demo/E1-ops-room-discord.json"
+  }
+ ],
+ "harbour_demo_e1_sha256": "46d0aafbcb8c20bc84e7ecf8f877d8892455328aa325cda074d07ee1bfd09c83"
+}
