@@ -165,7 +165,7 @@ def _event(when: str | None) -> EvidenceEvent:
         if when
         else Timestamp(utc=None, status="unknown", reason="absent")
     )
-    return EvidenceEvent.model_construct(timestamp=ts)
+    return EvidenceEvent.model_construct(timestamp=ts)  # type: ignore[call-arg]
 
 
 def test_timeline_adapter_peak_bucket_and_parts() -> None:
@@ -190,7 +190,8 @@ def test_timeline_adapter_peak_bucket_and_parts() -> None:
     assert [(p.file_id, p.contribution) for p in base.parts] == [("E1", 5.0), ("E2", 1.0)]
     assert base.eligible[1].count == 9 and base.eligible[1].denominator == 10
     e1, e2, kiri, bad = outs
-    assert e1.verdict == "beyond_tolerance" and e1.outcome.value == 3 and e1.driver.file_id == "E1"
+    assert e1.verdict == "beyond_tolerance" and e1.outcome.value == 3
+    assert e1.driver is not None and e1.driver.file_id == "E1"
     assert e2.verdict == "within_tolerance" and e2.change == -1
     # 12:00 UTC is 02:00 next day at +14: both days shift, the peak count stays.
     assert kiri.verdict == "within_tolerance" and kiri.outcome.detail == "2026-03-02"

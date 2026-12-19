@@ -194,7 +194,8 @@ def test_timeline_run_names_the_driving_exhibit_and_its_identical_copy(cc: TestC
     assert ny["verdict"] == "within_tolerance" and assumed["verdict"] == "within_tolerance"
     eligible = {x["name"]: x["count"] for x in run["baseline"]["eligible"]}
     assert eligible == {"records_in_scope": 14, "records_counted": 14, "exhibits_contributing": 3}
-    r = _post(cc, case_id, {**body, "perturbations": [{"kind": "exclude_exhibit", "file_id": "E7"}]})
+    e7 = [{"kind": "exclude_exhibit", "file_id": "E7"}]
+    r = _post(cc, case_id, {**body, "perturbations": e7})
     assert r.status_code == 422 and r.json()["code"] == "invalid_perturbation"
     r = _post(cc, case_id, {**body, "tolerance": {"absolute": 1, "unit": "mm"}})
     assert r.status_code == 422 and r.json()["code"] == "invalid_plan"
