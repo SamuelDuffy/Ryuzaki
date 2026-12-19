@@ -93,6 +93,7 @@ from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on
 from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCASE, on cases_router)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
 from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
+from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
 
 log = logging.getLogger("ryuzaki_api.access")
 
@@ -208,6 +209,7 @@ def create_app(
     app.include_router(failures_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
+    app.include_router(lab_router)
     # Added last = outermost: request id wraps everything, so every response carries it.
     app.add_middleware(
         BodySizeLimitMiddleware,

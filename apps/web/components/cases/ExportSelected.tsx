@@ -7,7 +7,7 @@
 // The API writes canonical JSON without message text and records the export in the case
 // history; the file is saved byte for byte as the API sent it.
 import { useRef, useState, type ReactNode } from "react";
-import { api, errorText } from "@/lib/api/client";
+import { api, errorText, retentionWarns } from "@/lib/api/client";
 import type { CaseExportRequest } from "@/lib/api/types";
 import e from "./evidence.module.css";
 
@@ -54,13 +54,15 @@ export function ExportSelected({
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [needsAck, setNeedsAck] = useState(false);
   const chosen = choices.filter(usable).filter((c) => picked.has(c.key));
 
-  const run = async () => {
+  const run = async (ack = false) => {
     setBusy(true);
     setError("");
+    setNeedsAck(false);
     try {
-      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId ?? null, items: chosen.map((c) => c.item) });
+      const blob = await api.exportCase(caseId, { snapshot_id: snapshotId ?? null, items: chosen.map((c) => c.item) }, ack);
       const sha = (JSON.parse(await blob.text()) as { document_sha256: string }).document_sha256;
       save(`ryuzaki-export-${caseId.slice(0, 8)}-${sha.slice(0, 12)}.json`, blob);
       setOpen(false);
@@ -68,6 +70,7 @@ export function ExportSelected({
       onDone(`Exported ${chosen.length} result${chosen.length === 1 ? "" : "s"} (document ${sha.slice(0, 12)}). Recorded in the case history.`);
     } catch (err) {
       setError(errorText(err, "The export could not be made."));
+      setNeedsAck(retentionWarns(err));
     } finally {
       setBusy(false);
     }
@@ -133,6 +136,11 @@ export function ExportSelected({
             <button type="button" className={e.action} onClick={() => void run()} disabled={busy || !chosen.length}>
               {busy ? "Exporting…" : "Download"}
             </button>
+            {needsAck && (
+              <button type="button" className={e.clear} onClick={() => void run(true)} disabled={busy || !chosen.length}>
+                Acknowledge the warning and download (recorded)
+              </button>
+            )}
             <button type="button" className={e.clear} onClick={close}>
               Cancel
             </button>

@@ -163,6 +163,15 @@ _CASE_EVENTS = frozenset(
         # Phase 08: reconstruction decisions (ids and codes only).
         "reconstruction_decided",
         "reconstruction_withdrawn",
+        # Lab slice (lab.py): requests, processing runs, retention policy and its enforcement.
+        "lab_request_submitted",
+        "lab_request_updated",
+        "lab_request_transitioned",
+        "lab_run_started",
+        "lab_run_retried",
+        "lab_run_cancelled",
+        "retention_declared",
+        "retention_enforced",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
         # AI-1: investigation jobs (ids, counts, versions and hashes only).

@@ -510,6 +510,17 @@ def _probes(
                 ("GET", "/reconstruction", snap),
                 ("POST", "/reconstruction/decisions", {"json": {}}),
                 ("DELETE", "/reconstruction/decisions/{decision_id}", snap),
+                # Lab slice: examination requests, processing runs and retention policy.
+                ("GET", "/lab/requests", snap),
+                ("POST", "/lab/requests", {"json": {}}),
+                ("GET", "/lab/requests/{request_id}", snap),
+                ("PATCH", "/lab/requests/{request_id}", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/transitions", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs/{run_id}/retry", {"json": {}}),
+                ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
+                ("GET", "/retention", snap),
+                ("PUT", "/retention", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

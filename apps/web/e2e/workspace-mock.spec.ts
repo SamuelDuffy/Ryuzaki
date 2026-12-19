@@ -204,6 +204,6 @@ test("the case workspace is the main screen and old links still work", async ({ 
   // One site bar on every page: a named navigation landmark (review 2026-12-01).
   await page.goto("/about");
   const nav = page.getByRole("banner").getByRole("navigation", { name: "Site" });
-  await expect(nav.getByRole("link")).toHaveText(["Compare", "Cross-compare", "Cases", "Research", "About"]);
+  await expect(nav.getByRole("link")).toHaveText(["Compare", "Cross-compare", "Cases", "Lab", "Research", "About"]);
   await expect(nav.getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("href", "/");
 });

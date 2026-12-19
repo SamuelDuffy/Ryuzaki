@@ -64,6 +64,7 @@ from .evidence_events import (
 )
 from .hypotheses import source_statuses, stored_matrices
 from .reconstruction import build_reconstruction
+from .lab import RetentionAck, enforce_retention
 from .routes import Svc
 from .settings import API_VERSION
 from .timeline import _cached_load, timeline_response
@@ -536,11 +537,18 @@ def document_sha256(doc: CaseExportDocument) -> str:
 @cases_router.post(
     "/{case_id}/exports",
     response_model=CaseExportResponse,
-    responses=error_responses(400, 404, 422, 500),
+    responses=error_responses(400, 404, 409, 422, 500),
     summary="Export the selected results (canonical JSON, recorded; never message text)",
 )
-def export_case(case_id: CaseIdPath, body: CaseExportRequest, svc: Svc, store: Store) -> Response:
+def export_case(
+    case_id: CaseIdPath,
+    body: CaseExportRequest,
+    svc: Svc,
+    store: Store,
+    retention_ack: RetentionAck = False,
+) -> Response:
     case = _get(store, case_id)
+    enforce_retention(store, case_id, "export", retention_ack)
     doc = build_export(body, svc, store, case)
     digest = document_sha256(doc)
     try:
