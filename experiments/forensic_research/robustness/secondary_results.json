@@ -1,0 +1,96 @@
+{
+  "same": {
+    "n": 100,
+    "mean_absolute_shift": {
+      "all": {
+        "influence": {
+          "target": 0.018043143817846906,
+          "length_matched": 0.02462323554391237
+        },
+        "first_chat": {
+          "target": 0.022717363073377253,
+          "length_matched": 0.02243441902351346
+        },
+        "second_chat": {
+          "target": 0.022189559578885597,
+          "length_matched": 0.021486362948237806
+        }
+      },
+      "without_length": {
+        "influence": {
+          "target": 0.011209347596916138,
+          "length_matched": 0.016136347457467042
+        },
+        "first_chat": {
+          "target": 0.015408061648033966,
+          "length_matched": 0.01400078692599431
+        },
+        "second_chat": {
+          "target": 0.014620090478875959,
+          "length_matched": 0.013941132185614172
+        }
+      },
+      "punctuation": {
+        "influence": {
+          "target": 0.02,
+          "length_matched": 0.015
+        },
+        "first_chat": {
+          "target": 0.02,
+          "length_matched": 0.015
+        },
+        "second_chat": {
+          "target": 0.02,
+          "length_matched": 0.015
+        }
+      }
+    }
+  },
+  "different": {
+    "n": 100,
+    "mean_absolute_shift": {
+      "all": {
+        "influence": {
+          "target": 0.019407456870628642,
+          "length_matched": 0.027750483638228206
+        },
+        "first_chat": {
+          "target": 0.025507906994912538,
+          "length_matched": 0.02450079229167343
+        },
+        "second_chat": {
+          "target": 0.02687573572050312,
+          "length_matched": 0.024642382254341757
+        }
+      },
+      "without_length": {
+        "influence": {
+          "target": 0.016136989129304325,
+          "length_matched": 0.01748150145006642
+        },
+        "first_chat": {
+          "target": 0.016735976621553655,
+          "length_matched": 0.018178571597676777
+        },
+        "second_chat": {
+          "target": 0.017065644242972532,
+          "length_matched": 0.01849111632197851
+        }
+      },
+      "punctuation": {
+        "influence": {
+          "target": 0.03,
+          "length_matched": 0.015
+        },
+        "first_chat": {
+          "target": 0.015,
+          "length_matched": 0.025
+        },
+        "second_chat": {
+          "target": 0.015,
+          "length_matched": 0.025
+        }
+      }
+    }
+  }
+}
