@@ -59,6 +59,9 @@ SESSION_READS = frozenset(
         "/v1/cases/{case_id}/exports",
         "/v1/cases/{case_id}/cross-compare",
         "/v1/cases/{case_id}/clocks/reconcile",
+        "/v1/cases/{case_id}/context/thread",
+        "/v1/cases/{case_id}/locations",
+        "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare",
     }
 )
 """POST routes that read the case (through the session view) and do not change it."""
@@ -87,6 +90,7 @@ SESSION_GETS = frozenset(
         "/v1/cases/{case_id}/communications/edges/{edge_id}/records",
         "/v1/cases/{case_id}/communications/accounts",
         "/v1/cases/{case_id}/device-records",
+        "/v1/cases/{case_id}/context/contacts",
     }
 )
 """GET routes that read the case only through the store, so the session view filters them.
@@ -95,6 +99,10 @@ intake queue, derivatives) is refused while a session is active until it is show
 
 _FILE_KEY = re.compile(r"^(?:.*_)?file_ids?$")
 _BODY_SCAN_MAX = 2 * 1024 * 1024
+EXPORTS_ROUTE = "/v1/cases/{case_id}/exports"
+SESSION_EXPORT_KINDS = frozenset({"coverage", "timeline", "message"})
+"""Export item kinds computed from the session view. Others (ER04 hypothesis matrices, kept
+in their own storage) are refused while a session is active."""
 
 
 class _RawStore(Protocol):
@@ -257,6 +265,45 @@ def not_released() -> ApiError:
     return ApiError(403, "not_released", "That exhibit is not released in this review session.")
 
 
+def session_closed() -> ApiError:
+    return ApiError(
+        409,
+        "review_session_active",
+        "A review session is active on this case: this is not available until the session ends.",
+    )
+
+
+def _check_export(route: str, parsed: Any) -> None:
+    """An export item kind not computed from the session view is refused (409)."""
+    if route != EXPORTS_ROUTE or not isinstance(parsed, dict):
+        return
+    items = parsed.get("items")
+    kinds = (
+        {x.get("kind") for x in items if isinstance(x, dict)} if isinstance(items, list) else set()
+    )
+    if not kinds <= SESSION_EXPORT_KINDS:
+        raise session_closed()
+
+
+async def _named(request: Request, route: str) -> set[str]:
+    """Every exhibit label the request names (path, query, JSON body)."""
+    named: set[str] = set()
+    fid = request.path_params.get("file_id")
+    if isinstance(fid, str):
+        named.add(fid)
+    for k, v in request.query_params.multi_items():
+        if _FILE_KEY.match(k):
+            named.add(v)
+    if request.headers.get("content-type", "").startswith("application/json"):
+        body = await request.body()
+        if len(body) <= _BODY_SCAN_MAX:
+            with contextlib.suppress(ValueError):  # the route answers malformed JSON itself
+                parsed = json.loads(body or b"null")
+                _named_in_body(parsed, named)
+                _check_export(route, parsed)
+    return named
+
+
 async def review_session_guard(request: Request) -> None:
     """Runs before every `/v1/cases/{case_id}/...` route (see the module docstring)."""
     case_id = request.path_params.get("case_id")
@@ -275,24 +322,7 @@ async def review_session_guard(request: Request) -> None:
     allowed = SESSION_GETS if request.method in ("GET", "HEAD") else SESSION_READS
     # A stored search run (RP04) was made outside the session view: its hits are refused too.
     if (not own and route not in allowed) or "search_id" in request.query_params:
-        raise ApiError(
-            409,
-            "review_session_active",
-            "A review session is active on this case: this action is not available until the "
-            "session ends.",
-        )
-    named: set[str] = set()
-    fid = request.path_params.get("file_id")
-    if isinstance(fid, str):
-        named.add(fid)
-    for k, v in request.query_params.multi_items():
-        if _FILE_KEY.match(k):
-            named.add(v)
-    if request.headers.get("content-type", "").startswith("application/json"):
-        body = await request.body()
-        if len(body) <= _BODY_SCAN_MAX:
-            with contextlib.suppress(ValueError):  # the route answers malformed JSON itself
-                _named_in_body(json.loads(body or b"null"), named)
+        raise session_closed()
     released = session.released_file_ids()
-    if any(n not in released for n in named):
+    if any(n not in released for n in await _named(request, route)):
         raise not_released()

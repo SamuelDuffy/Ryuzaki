@@ -25,7 +25,11 @@ from typing import Annotated, Any
 
 from fastapi import Path, Query, Response
 from textstyle_core.ingest import PARSER_VERSION
-from textstyle_core.ingest.projection import PROJECTION_REVISION, coverage_counts
+from textstyle_core.ingest.projection import (
+    PROJECTION_REVISION,
+    coverage_counts,
+    event_identity_basis,
+)
 from textstyle_core.relationships import (
     RELATIONSHIPS_REVISION,
     EgoView,
@@ -35,6 +39,7 @@ from textstyle_core.relationships import (
     unreadable_capability,
 )
 from textstyle_core.schemas import CaseSnapshot, EvidenceScope
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id, exhibit_number
 from textstyle_core.schemas.relationships import (
     CO_POST_CONVERSATIONS_MAX,
@@ -384,10 +389,12 @@ def case_communication_accounts(
     loaded, available = load_scope(svc, store, case, scope, _cached_load)
     availability = check_availability(loaded, cursor, c_availability)
     found: dict[str, tuple[CommunicationAccount, list[int]]] = {}
+    basis: dict[str, IdentityBasis] = {}
     for x in available:
         for e in x.events:
             ref = e.account.account_ref
             if ref not in found:
+                basis[ref] = event_identity_basis(e)
                 found[ref] = (
                     CommunicationAccount(
                         account=e.account,
@@ -422,4 +429,7 @@ def case_communication_accounts(
         next_cursor=_next(
             snapshot.snapshot_id, query, availability, position + len(page), len(rows)
         ),
+        identity_basis={
+            s.account.account.account_ref: basis[s.account.account.account_ref] for s in page
+        },
     )

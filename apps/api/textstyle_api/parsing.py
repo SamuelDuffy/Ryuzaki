@@ -40,10 +40,11 @@ from textstyle_core.ingest.importers import (
     import_whatsapp,
 )
 from textstyle_core.ingest.parsers import ChatFormat as CoreFormat
-from textstyle_core.ingest.parsers import decode_input
+from textstyle_core.ingest.parsers import decode_input, identity_basis
 from textstyle_core.normalize import EXCLUSION_REASONS, classify
 from textstyle_core.quality import QualityConfig
 from textstyle_core.schemas import AuthorSlot, Corpus, QualityReport
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.windows import count_tokens
 
 from .transport import ChatFormat
@@ -131,6 +132,7 @@ class SpeakerCounts:
     n_tokens: int
     first_utc: datetime | None = None
     last_utc: datetime | None = None
+    identity_basis: IdentityBasis = "display_name_only"
 
 
 @dataclass(frozen=True)
@@ -140,7 +142,7 @@ class Preview:
     excluded_reason_counts: dict[str, int]
 
 
-def preview(parsed: ParseResult) -> Preview:
+def preview(parsed: ParseResult, importer: str) -> Preview:
     """Eligible message/token counts per exact speaker name, plus exclusions over all speakers.
 
     Speakers with no eligible message (e.g. SYSTEM, bots) are left out of `speakers`; their
@@ -151,7 +153,9 @@ def preview(parsed: ParseResult) -> Preview:
     n_toks: Counter[str] = Counter()
     reasons: Counter[str] = Counter()
     span: dict[str, tuple[datetime, datetime]] = {}
+    basis: dict[str, IdentityBasis] = {}
     for raw in parsed.messages:
+        basis.setdefault(raw.speaker, identity_basis(importer, raw))
         result = classify(raw.text, raw.speaker)
         if result.reason is not None:
             reasons[result.reason] += 1
@@ -163,7 +167,14 @@ def preview(parsed: ParseResult) -> Preview:
             lo, hi = span.get(raw.speaker, (ts, ts))
             span[raw.speaker] = (min(lo, ts), max(hi, ts))
     speakers = [
-        SpeakerCounts(s.name, n_msgs[s.name], n_toks[s.name], *span.get(s.name, (None, None)))
+        SpeakerCounts(
+            s.name,
+            n_msgs[s.name],
+            n_toks[s.name],
+            span[s.name][0] if s.name in span else None,
+            span[s.name][1] if s.name in span else None,
+            basis[s.name],
+        )
         for s in list_speakers(parsed)
         if n_msgs[s.name]
     ]

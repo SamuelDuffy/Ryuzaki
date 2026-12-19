@@ -4572,6 +4572,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/locations": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Location points in scope with their stated precision (recorded as viewed first)",
+        "operationId": "case_locations_v1_cases__case_id__locations_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseLocationsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts/previews": {
       "post": {
         "tags": [
@@ -7194,6 +7287,337 @@
         }
       }
     },
+    "/v1/cases/{case_id}/hypotheses": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's competing hypothesis matrices (examiner assertions, never computed)",
+        "operationId": "list_hypotheses_v1_cases__case_id__hypotheses_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatricesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Create a hypothesis matrix (recorded as counts and a hash, never its text)",
+        "operationId": "create_hypotheses_v1_cases__case_id__hypotheses_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HypothesisMatrixIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
+      "put": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Replace a hypothesis matrix's entries (refused if saved elsewhere since)",
+        "operationId": "update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "matrix_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Matrix Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HypothesisMatrixUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Delete a hypothesis matrix (refused if saved elsewhere since)",
+        "operationId": "delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "matrix_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Matrix Id"
+            }
+          },
+          {
+            "name": "base_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Base Revision"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exports": {
       "post": {
         "tags": [
@@ -9126,6 +9550,501 @@
         }
       }
     },
+    "/v1/cases/{case_id}/redactions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Make a redacted copy of one artifact (pending, with its leakage report)",
+        "operationId": "create_redaction_v1_cases__case_id__redactions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's redacted copies (instructions, status and reports; never content)",
+        "operationId": "list_redactions_v1_cases__case_id__redactions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run a redacted copy's leakage checks again (the report is kept)",
+        "operationId": "check_redaction_v1_cases__case_id__redactions__derivative_id__check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/content": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted text or record copy (recorded as viewed before it is returned)",
+        "operationId": "redaction_content_v1_cases__case_id__redactions__derivative_id__content_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactedContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/image": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted image copy's PNG (recorded as viewed before it is returned)",
+        "operationId": "redaction_image_v1_cases__case_id__redactions__derivative_id__image_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The redacted PNG",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export an approved redacted copy (checked again; recorded before it is returned)",
+        "operationId": "export_redaction_v1_cases__case_id__redactions__derivative_id__export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export package",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/review-sessions": {
       "post": {
         "tags": [
@@ -9498,6 +10417,182 @@
           },
           "409": {
             "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibit-packages/plan": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The exhibit builder's items: resolved selection and review records (metadata only)",
+        "operationId": "plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitSelectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibit-packages": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Build an offline exhibit package of the selected items (verified, recorded)",
+        "operationId": "create_exhibit_package_v1_cases__case_id__exhibit_packages_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitPackageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPackageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -12438,6 +13533,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -13814,7 +14910,10 @@
               "review_session_started",
               "review_stage_released",
               "review_decision_recorded",
-              "review_session_ended"
+              "review_session_ended",
+              "hypotheses_saved",
+              "hypotheses_deleted",
+              "exhibit_package_created"
             ],
             "title": "Event"
           },
@@ -14036,6 +15135,7 @@
                   "evidence_message",
                   "artifact_image",
                   "artifact_record",
+                  "artifact_locations",
                   "search_context"
                 ]
               },
@@ -14603,6 +15703,130 @@
               }
             ],
             "title": "End Reason"
+          },
+          "matrix_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix Id"
+          },
+          "matrix_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matrix Revision"
+          },
+          "n_hypotheses": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Hypotheses"
+          },
+          "n_observations": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Observations"
+          },
+          "n_tests": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Tests"
+          },
+          "n_uncertainties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Uncertainties"
+          },
+          "n_sources": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Sources"
+          },
+          "n_originals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Originals"
+          },
+          "n_previews": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Previews"
+          },
+          "package_includes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Includes"
+          },
+          "contains_message_text": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contains Message Text"
           }
         },
         "additionalProperties": false,
@@ -14734,12 +15958,16 @@
                 },
                 {
                   "$ref": "#/components/schemas/ExportMessageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportHypothesesIn"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
                   "coverage": "#/components/schemas/ExportCoverageIn",
+                  "hypotheses": "#/components/schemas/ExportHypothesesIn",
                   "message": "#/components/schemas/ExportMessageIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
@@ -14997,6 +16225,110 @@
           "cases"
         ],
         "title": "CaseListResponse"
+      },
+      "CaseLocationsRequest": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids"
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Kinds"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CaseLocationsRequest",
+        "description": "The scope to read points for (exhibits, kinds, UTC dates, undated policy, snapshot)."
+      },
+      "CaseLocationsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LocationsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseLocationsResponse"
       },
       "CaseManifest": {
         "properties": {
@@ -16375,6 +17707,19 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "identity_basis": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "native_id",
+                "email_address",
+                "display_name_only"
+              ]
+            },
+            "type": "object",
+            "title": "Identity Basis",
+            "default": {}
           }
         },
         "additionalProperties": false,
@@ -18155,6 +19500,15 @@
             "type": "string",
             "title": "Account"
           },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
+          },
           "n_messages": {
             "type": "integer",
             "title": "N Messages"
@@ -18180,6 +19534,7 @@
         "required": [
           "side",
           "account",
+          "identity_basis",
           "n_messages",
           "usable"
         ],
@@ -18592,7 +19947,10 @@
           },
           "kind": {
             "type": "string",
-            "const": "text_ocr",
+            "enum": [
+              "text_ocr",
+              "redacted"
+            ],
             "title": "Kind"
           },
           "derivative_sha256": {
@@ -18687,7 +20045,7 @@
           "added_seq"
         ],
         "title": "DerivativeRecord",
-        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed."
+        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed.\nRP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it\nis never indexed, `n_words` counts its instructions, and it is approved only when its\nleakage checks pass."
       },
       "DerivativeRef": {
         "properties": {
@@ -20790,6 +22148,373 @@
         "title": "ExhibitContextSupport",
         "description": "What the exhibit's context reader can state (never inferred from absence)."
       },
+      "ExhibitPackageRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include_originals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Originals"
+          },
+          "include_previews": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Previews"
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "note_text",
+                "tag_labels",
+                "query_text"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Include"
+          },
+          "results": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExportCoverageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportTimelineIn"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "coverage": "#/components/schemas/ExportCoverageIn",
+                  "timeline": "#/components/schemas/ExportTimelineIn"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitPackageRequest",
+        "description": "What goes into the package. Nothing beyond metadata is included unless named here."
+      },
+      "ExhibitPackageResponse": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PackageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          },
+          "package_base64": {
+            "type": "string",
+            "title": "Package Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_name",
+          "manifest_sha256",
+          "package_sha256",
+          "n_bytes",
+          "n_items",
+          "contains_message_text",
+          "checks",
+          "audit",
+          "package_base64"
+        ],
+        "title": "ExhibitPackageResponse",
+        "description": "The package ZIP (base64) with its hashes, the offline check run on it before it was\nreturned, and the `exhibit_package_created` trail entry that recorded it."
+      },
+      "ExhibitPlan": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "selection_sha256": {
+            "type": "string",
+            "title": "Selection Sha256"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitPlanItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "n_available": {
+            "type": "integer",
+            "title": "N Available"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "selection_sha256",
+          "items",
+          "n_available",
+          "n_unavailable"
+        ],
+        "title": "ExhibitPlan"
+      },
+      "ExhibitPlanItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "ref_not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "original_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Bytes"
+          },
+          "original_has_message_text": {
+            "type": "boolean",
+            "title": "Original Has Message Text",
+            "default": false
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "preview_possible": {
+            "type": "boolean",
+            "title": "Preview Possible",
+            "default": false
+          },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_follow_up",
+                  "not_relevant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
+          },
+          "bookmarked": {
+            "type": "boolean",
+            "title": "Bookmarked",
+            "default": false
+          },
+          "has_breadcrumb": {
+            "type": "boolean",
+            "title": "Has Breadcrumb",
+            "default": false
+          },
+          "n_notes": {
+            "type": "integer",
+            "title": "N Notes",
+            "default": 0
+          },
+          "n_tags": {
+            "type": "integer",
+            "title": "N Tags",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "kind",
+          "status"
+        ],
+        "title": "ExhibitPlanItem"
+      },
+      "ExhibitSelectionIn": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitSelectionIn",
+        "description": "The artifacts of an exhibit: listed refs (as the Evidence table lists them) or a\nShift-range resolved on the server exactly as RP05 resolves it."
+      },
       "ExifCaptureTime": {
         "properties": {
           "tag": {
@@ -20850,6 +22575,29 @@
         ],
         "title": "ExifCaptureTime",
         "description": "The capture time an image's EXIF metadata records: device metadata as written, never\nplaced on the case clock. `utc` is derived only when the file records the offset\n(`offset_status: recorded`); without one the time is local to an unknown zone."
+      },
+      "ExpectedOutcome": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "outcome": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "outcome"
+        ],
+        "title": "ExpectedOutcome",
+        "description": "What a hypothesis predicts a test will show (examiner text)."
       },
       "ExportAuditRef": {
         "properties": {
@@ -20916,6 +22664,40 @@
         ],
         "title": "ExportCoverageIn"
       },
+      "ExportHypothesesIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "hypotheses",
+            "title": "Kind"
+          },
+          "matrix_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Matrix Id"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "matrix_id"
+        ],
+        "title": "ExportHypothesesIn",
+        "description": "One hypothesis matrix of the case (ER04), at the revision the examiner saw."
+      },
       "ExportItem": {
         "properties": {
           "index": {
@@ -20927,7 +22709,8 @@
             "enum": [
               "coverage",
               "timeline",
-              "message"
+              "message",
+              "hypotheses"
             ],
             "title": "Kind"
           },
@@ -20958,7 +22741,9 @@
                   "source_unreadable",
                   "revision_incompatible",
                   "ref_not_found",
-                  "ref_other_case"
+                  "ref_other_case",
+                  "hypotheses_deleted",
+                  "hypotheses_changed"
                 ]
               },
               {
@@ -20971,7 +22756,8 @@
             "type": "string",
             "enum": [
               "observed_fact",
-              "derived_measurement"
+              "derived_measurement",
+              "examiner_assertion"
             ],
             "title": "Observation Class"
           },
@@ -21017,6 +22803,48 @@
             },
             "type": "array",
             "title": "Views"
+          },
+          "hypotheses": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HypothesisMatrix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hypothesis_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis Revision"
+          },
+          "hypothesis_sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/HypothesisSourceStatus"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hypothesis Sources"
+          },
+          "saved": {
+            "items": {
+              "$ref": "#/components/schemas/ExportAuditRef"
+            },
+            "type": "array",
+            "title": "Saved"
           }
         },
         "additionalProperties": false,
@@ -22918,6 +24746,292 @@
         ],
         "title": "HistogramGroup"
       },
+      "Hypothesis": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "statement"
+        ],
+        "title": "Hypothesis"
+      },
+      "HypothesisExpectation": {
+        "properties": {
+          "hypothesis_id": {
+            "type": "string",
+            "pattern": "^H[1-9][0-9]{0,2}$",
+            "title": "Hypothesis Id"
+          },
+          "expectation": {
+            "type": "string",
+            "enum": [
+              "expected",
+              "not_expected",
+              "indifferent"
+            ],
+            "title": "Expectation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "hypothesis_id",
+          "expectation"
+        ],
+        "title": "HypothesisExpectation"
+      },
+      "HypothesisMatricesResponse": {
+        "properties": {
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "matrices": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisMatrixOut"
+            },
+            "type": "array",
+            "title": "Matrices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matrices"
+        ],
+        "title": "HypothesisMatricesResponse"
+      },
+      "HypothesisMatrix": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "hypothesis-matrix-v1",
+            "title": "Schema Version",
+            "default": "hypothesis-matrix-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "matrix_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Matrix Id"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "examiner_assertion",
+            "title": "Observation Class",
+            "default": "examiner_assertion"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypotheses",
+            "default": []
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observations",
+            "default": []
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/MissingTest"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tests",
+            "default": []
+          },
+          "uncertainties": {
+            "items": {
+              "$ref": "#/components/schemas/Uncertainty"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Uncertainties",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "matrix_id",
+          "question"
+        ],
+        "title": "HypothesisMatrix"
+      },
+      "HypothesisMatrixIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/Hypothesis"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypotheses"
+          },
+          "observations": {
+            "items": {
+              "$ref": "#/components/schemas/Observation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observations"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/MissingTest"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Tests"
+          },
+          "uncertainties": {
+            "items": {
+              "$ref": "#/components/schemas/Uncertainty"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Uncertainties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "HypothesisMatrixIn",
+        "description": "The examiner's entries; the server adds the case and matrix ids and validates the\nwhole matrix (`HypothesisMatrix`) before it is kept."
+      },
+      "HypothesisMatrixOut": {
+        "properties": {
+          "matrix": {
+            "$ref": "#/components/schemas/HypothesisMatrix"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "matrix",
+          "revision",
+          "created_at",
+          "saved_at",
+          "sources"
+        ],
+        "title": "HypothesisMatrixOut"
+      },
+      "HypothesisMatrixUpdate": {
+        "properties": {
+          "base_revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Base Revision"
+          },
+          "matrix": {
+            "$ref": "#/components/schemas/HypothesisMatrixIn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base_revision",
+          "matrix"
+        ],
+        "title": "HypothesisMatrixUpdate"
+      },
+      "HypothesisSourceStatus": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ref_other_case",
+              "source_deleted",
+              "revision_incompatible",
+              "source_unavailable",
+              "locator_unsupported",
+              "locator_out_of_range"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "file_id",
+          "status"
+        ],
+        "title": "HypothesisSourceStatus",
+        "description": "Whether one source reference of a hypothesis matrix still resolves in the case (RP01\n`resolve_ref`; ER04)."
+      },
       "ImageDimensions": {
         "properties": {
           "width": {
@@ -23257,6 +25371,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -23498,6 +25613,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -23741,6 +25857,104 @@
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
       },
+      "LeakageCheck": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "title": "Check Id"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "n_checked": {
+            "type": "integer",
+            "title": "N Checked"
+          },
+          "n_found": {
+            "type": "integer",
+            "title": "N Found"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_id",
+          "target",
+          "status",
+          "n_checked",
+          "n_found",
+          "detail"
+        ],
+        "title": "LeakageCheck",
+        "description": "One check of the report: what was looked at, and how many redacted values (or covered\npixels, or chunks) were found there. Fixed text only."
+      },
+      "LeakageReport": {
+        "properties": {
+          "check_revision": {
+            "type": "string",
+            "title": "Check Revision"
+          },
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "source_file_sha256": {
+            "type": "string",
+            "title": "Source File Sha256"
+          },
+          "n_values": {
+            "type": "integer",
+            "title": "N Values"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/LeakageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_revision",
+          "derivative_id",
+          "derivative_sha256",
+          "source_file_sha256",
+          "n_values",
+          "checks",
+          "passed",
+          "report_sha256"
+        ],
+        "title": "LeakageReport",
+        "description": "The deterministic leakage report of one redacted derivative: the same derivative,\noriginal and instructions always give the same report and `report_sha256`."
+      },
       "LocalCell": {
         "properties": {
           "timezone": {
@@ -23771,6 +25985,441 @@
         ],
         "title": "LocalCell",
         "description": "A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST\nfall-back) holds the records of both of its instances; a skipped hour holds none."
+      },
+      "LocationExhibit": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "reader": {
+            "type": "string",
+            "title": "Reader"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "unsupported",
+              "source_missing",
+              "source_inaccessible",
+              "source_changed",
+              "source_unreadable"
+            ],
+            "title": "State"
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "provided",
+              "absent_in_source",
+              "unsupported_by_reader",
+              "unknown"
+            ],
+            "title": "Location"
+          },
+          "n_points": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "reader",
+          "state",
+          "location",
+          "n_points"
+        ],
+        "title": "LocationExhibit",
+        "description": "A scoped exhibit whose reader can read location, and what it gave."
+      },
+      "LocationPoint": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "record",
+              "image"
+            ],
+            "title": "Kind"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "source_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line"
+          },
+          "coordinate_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "absent",
+              "incomplete",
+              "unreadable",
+              "out_of_range"
+            ],
+            "title": "Coordinate Status"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat Written"
+          },
+          "lon_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon Written"
+          },
+          "accuracy_status": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "not_stated",
+              "unreadable"
+            ],
+            "title": "Accuracy Status"
+          },
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "accuracy_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Written"
+          },
+          "coordinate_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coordinate Source"
+          },
+          "source_basis": {
+            "type": "string",
+            "enum": [
+              "source_column",
+              "exif_gps_ifd"
+            ],
+            "title": "Source Basis"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "time_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Written"
+          },
+          "time_status": {
+            "type": "string",
+            "enum": [
+              "explicit_offset",
+              "utc_by_format",
+              "no_offset",
+              "absent",
+              "unreadable"
+            ],
+            "title": "Time Status"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "conversions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "decimal_from_dms",
+                "utc_from_offset",
+                "utc_from_gps_stamp"
+              ]
+            },
+            "type": "array",
+            "title": "Conversions",
+            "default": []
+          },
+          "conflict": {
+            "type": "boolean",
+            "title": "Conflict",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "kind",
+          "coordinate_status",
+          "accuracy_status",
+          "source_basis",
+          "time_status"
+        ],
+        "title": "LocationPoint"
+      },
+      "LocationsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "locations-v1",
+            "title": "Payload Version",
+            "default": "locations-v1"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LocationPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/LocationExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "n_outside_dates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Outside Dates"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "points",
+          "exhibits",
+          "n_outside_dates"
+        ],
+        "title": "LocationsPayload"
+      },
+      "LocationsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/LocationsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "LocationsResult",
+        "description": "`AnalysisResult` with the locations payload typed (same JSON and `result_id`)."
       },
       "LrBounds": {
         "properties": {
@@ -25032,6 +27681,66 @@
         ],
         "title": "MethodFailure"
       },
+      "MissingTest": {
+        "properties": {
+          "test_id": {
+            "type": "string",
+            "pattern": "^T[1-9][0-9]{0,2}$",
+            "title": "Test Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "done",
+              "not_possible"
+            ],
+            "title": "Status"
+          },
+          "hypothesis_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Hypothesis Ids",
+            "default": []
+          },
+          "expected_outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/ExpectedOutcome"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Expected Outcomes",
+            "default": []
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Sources",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "test_id",
+          "statement",
+          "status"
+        ],
+        "title": "MissingTest",
+        "description": "A test or check not yet done (or done, or not possible), the hypotheses it bears on and\nwhat each of them predicts it will show."
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -25230,6 +27939,65 @@
         ],
         "title": "NotValidatedCell"
       },
+      "Observation": {
+        "properties": {
+          "observation_id": {
+            "type": "string",
+            "pattern": "^O[1-9][0-9]{0,2}$",
+            "title": "Observation Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "predicted"
+            ],
+            "title": "Status"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "shared",
+              "discriminating",
+              "unassigned"
+            ],
+            "title": "Role"
+          },
+          "expectations": {
+            "items": {
+              "$ref": "#/components/schemas/HypothesisExpectation"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Expectations",
+            "default": []
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Sources",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "observation_id",
+          "statement",
+          "status",
+          "role"
+        ],
+        "title": "Observation"
+      },
       "OutcomeRates": {
         "properties": {
           "n_authors": {
@@ -25267,6 +28035,30 @@
         ],
         "title": "OutcomeRates",
         "description": "How often each decision was given for one kind of validation pair."
+      },
+      "PackageCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "PackageCheck"
       },
       "PageLocator": {
         "properties": {
@@ -26943,6 +29735,230 @@
         ],
         "title": "RecordLocator",
         "description": "One record of a record-reading exhibit (a device log). `record_index` (the reader's\n0-based ordinal) is the identity; the other fields are what the source says about the\nrecord and must match it when the ref resolves."
+      },
+      "RedactedCell": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RedactedCell"
+      },
+      "RedactedContent": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "cells": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RedactedCell"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cells"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "target",
+          "alt_text"
+        ],
+        "title": "RedactedContent",
+        "description": "The redacted copy's content (text or cells; an image comes as bytes from the same\nroute). Shown only after the viewing was recorded."
+      },
+      "Redaction": {
+        "properties": {
+          "derivative": {
+            "$ref": "#/components/schemas/DerivativeRecord"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source_artifact_id": {
+            "type": "string",
+            "title": "Source Artifact Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "instructions": {
+            "$ref": "#/components/schemas/RedactionInstructions"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LeakageReport"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative",
+          "source",
+          "source_artifact_id",
+          "target",
+          "instructions",
+          "media_type",
+          "n_bytes",
+          "available",
+          "alt_text",
+          "report"
+        ],
+        "title": "Redaction",
+        "description": "One redacted derivative: its derivative-store record, the artifact it was made from,\nthe instructions and the latest leakage report."
+      },
+      "RedactionInstructions": {
+        "properties": {
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spans",
+          "fields",
+          "regions"
+        ],
+        "title": "RedactionInstructions",
+        "description": "What was redacted, as positions only (never the removed text)."
+      },
+      "RedactionList": {
+        "properties": {
+          "redactions": {
+            "items": {
+              "$ref": "#/components/schemas/Redaction"
+            },
+            "type": "array",
+            "title": "Redactions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "redactions"
+        ],
+        "title": "RedactionList"
+      },
+      "RedactionRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "RedactionRequest",
+        "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
       },
       "RegisterRules": {
         "properties": {
@@ -31350,6 +34366,15 @@
           },
           "register_check": {
             "$ref": "#/components/schemas/RegisterVerdict"
+          },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
           }
         },
         "additionalProperties": false,
@@ -31358,7 +34383,8 @@
           "speaker",
           "n_messages",
           "n_tokens",
-          "register_check"
+          "register_check",
+          "identity_basis"
         ],
         "title": "SpeakerSummary"
       },
@@ -34097,6 +37123,37 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
+      },
+      "Uncertainty": {
+        "properties": {
+          "uncertainty_id": {
+            "type": "string",
+            "pattern": "^U[1-9][0-9]{0,2}$",
+            "title": "Uncertainty Id"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "applies_to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Applies To",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "uncertainty_id",
+          "statement"
+        ],
+        "title": "Uncertainty"
       },
       "UnsupportedField": {
         "properties": {

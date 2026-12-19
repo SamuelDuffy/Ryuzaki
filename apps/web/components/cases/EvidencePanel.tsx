@@ -21,16 +21,22 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
 import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
+import { RedactPanel } from "./RedactPanel";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
-import { MediaGallery, ViewToggle } from "./MediaGallery";
+import { ExhibitBuilder, type ExhibitResult } from "./ExhibitBuilder";
+import { LocationView } from "./LocationView";
+import { MediaGallery } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
 import type { ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
 import { ReviewDetail } from "./ReviewDetail";
 import { useReview } from "./ReviewToolbar";
+import rv from "./review.module.css";
+import xb from "./exhibit.module.css";
+import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { boundingRegion, SearchHitDetail, searchColumns, SearchUnavailable, withRegion } from "./searchColumns";
 import type { RowHits } from "@/lib/api/search";
 import sr from "./search.module.css";
@@ -454,6 +460,16 @@ export function EvidencePanel() {
   const data = state.kind === "ready" ? state.data : null;
   const others = (manifest?.exhibits ?? []).filter((x) => x.artifact_kind !== "message");
   const mixed = others.length > 0 || !!data?.sources.some((x) => x.kind !== "message");
+  // The list's views (the `vw` key; absent = Table). A view is offered when the case has evidence
+  // for it: Gallery when it has an image exhibit (RP07), Map when a reader provides location (RP08).
+  const hasLocations = others.some((x) => x.capabilities.fields.some((f) => f.name === "location" && f.status === "provided"));
+  const hasImageExhibits = others.some((x) => x.artifact_kind === "image");
+  const views = [
+    { key: "table", label: "Table", on: true },
+    { key: "gallery", label: "Gallery", on: hasImageExhibits },
+    { key: "map", label: "Map", on: hasLocations },
+  ].filter((x) => x.on);
+  const view = views.find((x) => x.key === loc.params.vw)?.key ?? "table";
 
   // A restored message ref whose exhibit revision is gone is dropped, with a note.
   useEffect(() => {
@@ -574,7 +590,21 @@ export function EvidencePanel() {
     setOp: (op) => go({ merge: { op } }),
     searchId,
     scopeKey: JSON.stringify([sel.fileIds, sel.accountRefs, sel.kinds, sel.from, sel.to, rq, searchId]),
+    actions: (
+      <button type="button" className={rv.btn} onClick={() => buildExhibit()}>
+        Build exhibit
+      </button>
+    ),
   });
+  // RP09: the exhibit builder, from the toolbar (the selection) or the Export area (the
+  // selection, else the current item).
+  const [exhibit, setExhibit] = useState<ExhibitSelection | null>(null);
+  const buildExhibit = () => {
+    const snap = data?.snapshot.snapshot_id;
+    const picked = review.picked() ?? (selected ? { items: [selected.ref] } : null);
+    if (!snap || !picked) return setNote("Select rows, or choose an item, to build an exhibit.");
+    setExhibit({ snapshot_id: snap, ...picked });
+  };
   const searchRun = useCaseSearch();
   const ocrHits = searchRun.kind === "ready" && selected ? searchRun.run.hits.filter((h) => h.artifact_id === selected.artifact_id && h.regions?.length) : [];
   const ocrHit = ocrHits[ocrPick.key === selected?.artifact_id ? ocrPick.i : 0] ?? null;
@@ -664,9 +694,8 @@ export function EvidencePanel() {
   }, [data, sel.tz, mixed]);
 
   const noun = mixed ? "Evidence" : "Messages";
-  // RP07: Table | Gallery (kept in the URL as `vm`); offered when the case has an image.
-  const hasImages = others.some((x) => x.artifact_kind === "image");
-  const gallery = hasImages && loc.params.vm === "gallery";
+  // RP07 gallery and RP08 map share one view toggle (the `vw` key; absent = Table).
+  const gallery = view === "gallery";
   const hasExhibits = caseData.files.length + others.length > 0;
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
@@ -728,7 +757,28 @@ export function EvidencePanel() {
             snapshotId={data.snapshot.snapshot_id}
             choices={exportChoices(data.coverage, selected)}
             onDone={setNote}
-          />
+          >
+            <button type="button" className={`${e.action} ${xb.besideExport}`} aria-expanded={!!exhibit} aria-controls="exhibit-builder" onClick={() => buildExhibit()}>
+              Build exhibit
+            </button>
+          </ExportSelected>
+
+          {exhibit && (
+            <div id="exhibit-builder">
+              <ExhibitBuilder
+                caseId={caseId}
+                selection={exhibit}
+                results={exportChoices(data.coverage, null).flatMap((c): ExhibitResult[] =>
+                  c.item.kind === "coverage" || c.item.kind === "timeline" ? [{ label: c.label, item: c.item }] : [],
+                )}
+                onClose={() => setExhibit(null)}
+                onDone={(n) => {
+                  setExhibit(null);
+                  setNote(n);
+                }}
+              />
+            </div>
+          )}
 
           {unavailable.length > 0 && (
             <p className={e.partial} data-state="partial" role="alert">
@@ -737,9 +787,35 @@ export function EvidencePanel() {
             </p>
           )}
 
-          {all.length || wanted ? (
+          {views.length > 1 && (
+            <div className={`${mo.segGroup} ${a.viewToggle}`} role="group" aria-label="Evidence view" data-testid="evidence-view">
+              {views.map((x) => (
+                <button
+                  key={x.key}
+                  type="button"
+                  className={mo.seg}
+                  aria-pressed={view === x.key}
+                  onClick={() => go({ merge: { vw: x.key === "table" ? undefined : x.key } })}
+                >
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {all.length || wanted || view !== "table" ? (
             <div className={mo.evBody}>
-              <div className={mo.evList}>
+              {view === "map" ? (
+                <LocationView
+                  caseId={caseId}
+                  scope={loc.scope}
+                  snapshotId={data.snapshot.snapshot_id}
+                  epoch={epoch}
+                  selectedKey={wantedX}
+                  onPick={(ref) => onSelect({ ...sel, message: null }, artifactParam(ref))}
+                />
+              ) : (
+                <div className={mo.evList}>
                 {review.toolbar}
                 <div className={mo.evHead}>
                   <h3 id="ev-dated">{gallery ? "Images" : `${noun} in time order`}</h3>
@@ -748,7 +824,6 @@ export function EvidencePanel() {
                       {data.dated.n} dated · {data.undated.n} undated (shown separately) · times in {zoneName(sel.tz)}
                     </span>
                   )}
-                  {hasImages && <ViewToggle gallery={gallery} onChange={(on) => go({ merge: { vm: on ? "gallery" : undefined } })} />}
                 </div>
                 {gallery ? (
                   <MediaGallery
@@ -807,7 +882,8 @@ export function EvidencePanel() {
                 )}
                   </>
                 )}
-              </div>
+                </div>
+              )}
               <div className={searchId ? sr.side : undefined} style={searchId ? undefined : { display: "contents" }}>
               {searchId && selected && (
                 <SearchHitDetail
@@ -839,13 +915,16 @@ export function EvidencePanel() {
                 messagesOnly={!mixed}
                 review={
                   selected && (
-                    <ReviewDetail
-                      key={selected.artifact_id}
-                      caseId={caseId}
-                      row={selected}
-                      searchId={searchId}
-                      viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
-                    />
+                    <>
+                      <ReviewDetail
+                        key={selected.artifact_id}
+                        caseId={caseId}
+                        row={selected}
+                        searchId={searchId}
+                        viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
+                      />
+                      <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
+                    </>
                   )
                 }
               />

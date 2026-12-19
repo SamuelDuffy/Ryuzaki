@@ -25,6 +25,7 @@ import m from "./modules.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
 import { EvidencePanel } from "./EvidencePanel";
+import { HypothesesPanel } from "./HypothesesPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
 import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "./ReviewSession";
@@ -724,6 +725,8 @@ export function CaseView({ caseId }: { caseId: string }) {
           </div>
           <CaseMap k={k} comps={comps} />
         </section>
+
+        <HypothesesPanel caseId={caseId} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">

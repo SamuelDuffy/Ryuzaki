@@ -40,6 +40,7 @@ FILENAMES = {k: v["filename"] for k, v in {**DEMO["exhibits"], **MIXED["exhibits
 NOTES = "Synthetic briefing SENTINEL-NOTE-7f3: the questioned writer is said to be the pilot."
 DESCRIPTION = "SENTINEL-DESC-91a synthetic"
 TAG = "SENTINEL-TAG-2c"
+REVIEW_TAG = "SENTINEL-REVIEW-8e"
 CASE_NAME = "SENTINEL-NAME-55e Harbour (synthetic)"
 STATEMENT = "Stage 0: the E1 and E2 writing is consistent with one writer (synthetic decision)."
 STAGES = [
@@ -115,6 +116,15 @@ def _seed(cc: TestClient) -> tuple[str, Prior]:
     r = cc.patch(f"/v1/cases/{case_id}", json={"notes": NOTES, "description": DESCRIPTION})
     assert r.status_code == 200, r.text
     assert cc.put(f"/v1/cases/{case_id}/files/E1/tags", json={"tags": [TAG]}).status_code == 200
+    # RP05: an examiner review tag on released rows (E1): withheld during a session too.
+    rows = cc.get(f"/v1/cases/{case_id}/artifacts?file_id=E1&limit=3").json()["rows"]
+    items = [{"ref": r["ref"], "expected_rev": 0} for r in rows]
+    r = cc.post(
+        f"/v1/cases/{case_id}/review/bulk",
+        json={"action": "tag", "tag": REVIEW_TAG, "items": items},
+    )
+    assert r.status_code == 200, r.text
+    assert REVIEW_TAG in cc.get(f"/v1/cases/{case_id}/artifacts?file_id=E1&limit=3").text
     return case_id, Prior(cc, case_id)
 
 
@@ -392,8 +402,65 @@ def _probes(
                 ("POST", "/search/saved", {"json": {}}),
                 ("GET", "/search/saved", snap),
                 ("GET", "/search/saved/{saved_id}", snap),
+                # RP05 review state and notes: the examiner's own annotations.
+                ("POST", "/review/bulk", {"json": {"action": "reviewed", "items": []}}),
+                ("GET", "/review/ops/{op_id}", snap),
+                ("GET", "/review/history", snap),
+                ("GET", "/review/items/{artifact_id}", snap),
+                ("POST", "/review/notes", {"json": {}}),
+                ("PUT", "/review/notes/{note_id}", {"json": {}}),
+                ("DELETE", "/review/notes/{note_id}", snap),
+                # RP07 previews: generated into the case's derivative storage.
+                ("POST", "/artifacts/previews", {"json": {"refs": []}}),
+                ("POST", "/artifacts/preview", {"json": {}}),
+                # ER04 hypothesis matrices: examiner assertions in their own storage.
+                ("GET", "/hypotheses", snap),
+                ("POST", "/hypotheses", {"json": {}}),
+                ("PUT", "/hypotheses/{matrix_id}", {"json": {}}),
+                ("DELETE", "/hypotheses/{matrix_id}", snap),
+                # RP10 redactions and RP09 exhibit packages: derivative storage and writes.
+                ("POST", "/redactions", {"json": {}}),
+                ("GET", "/redactions", snap),
+                ("POST", "/redactions/{derivative_id}/check", snap),
+                ("POST", "/redactions/{derivative_id}/content", snap),
+                ("POST", "/redactions/{derivative_id}/image", snap),
+                ("POST", "/redactions/{derivative_id}/export", snap),
+                ("POST", "/exhibit-packages/plan", {"json": {}}),
+                ("POST", "/exhibit-packages", {"json": {}}),
             )
         },
+        # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
+        ("POST", "/v1/cases/{case_id}/context/thread"): (
+            [
+                (
+                    "POST",
+                    f"{c}/context/thread",
+                    {"json": {**_ref_body(prior, "E3"), "snapshot_id": snapshot_id}},
+                )
+            ],
+            [
+                (
+                    "POST",
+                    f"{c}/context/thread",
+                    {"json": {**_ref_body(prior, "E1"), "snapshot_id": snapshot_id}},
+                )
+            ],
+        ),
+        ("GET", "/v1/cases/{case_id}/context/contacts"): (
+            [("GET", f"{c}/context/contacts?file_id=E3", snap)],
+            [("GET", f"{c}/context/contacts", snap)],
+        ),
+        ("POST", "/v1/cases/{case_id}/locations"): (
+            [
+                ("POST", f"{c}/locations", {"json": {"file_ids": ["E7"]}}),
+                ("POST", f"{c}/locations", {"json": {"file_ids": ["E8"]}}),
+            ],
+            [("POST", f"{c}/locations", {"json": {}})],
+        ),
+        ("POST", "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare"): (
+            [("POST", f"{c}/exhibits/{f}/parser-compare", {"json": {}}) for f in ("E9", "E10")],
+            [("POST", f"{c}/exhibits/E1/parser-compare", {"json": {}})],
+        ),
         # The session's own routes: answered (they show released material only).
         ("POST", "/v1/cases/{case_id}/review-sessions"): (
             [("POST", f"{c}/review-sessions", {"json": {"stages": STAGES}})],
@@ -407,6 +474,15 @@ def _probes(
         ("POST", "/v1/cases/{case_id}/review-sessions/{session_id}/decisions"): ([], []),
         ("POST", "/v1/cases/{case_id}/review-sessions/{session_id}/end"): ([], []),
     }
+
+
+ANSWERED = {
+    "/v1/cases/{case_id}/specs/{spec_id}": 404,
+    "/v1/cases/{case_id}/communications/edges/{edge_id}/records": 404,
+    # Stage 0 releases message exhibits only: the route answers for what E1 is (no such
+    # non-message exhibit) after the session checks.
+    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": 404,
+}
 
 
 def _case_routes(cc: TestClient) -> set[tuple[str, str]]:
@@ -431,7 +507,9 @@ def test_withheld_material_is_refused_by_every_route(
     session = _start(cc, case_id)
     withheld = [f for f in ALL if f not in ("E1", "E2")]
     secrets = _secrets(
-        prior, withheld, [NOTES, DESCRIPTION, TAG, CASE_NAME, FILENAMES["E1"], FILENAMES["E2"]]
+        prior,
+        withheld,
+        [NOTES, DESCRIPTION, TAG, REVIEW_TAG, CASE_NAME, FILENAMES["E1"], FILENAMES["E2"]],
     )
     caplog.set_level(logging.INFO)
     snapshot_id = cc.get(f"/v1/cases/{case_id}/evidence/events?limit=1").json()["snapshot"][
@@ -447,9 +525,7 @@ def test_withheld_material_is_refused_by_every_route(
             assert not _leaks(r.text, secrets, withheld), (route, url)
         for method, url, kw in answered:
             r = cc.request(method, url.replace(CID, case_id), **kw)
-            assert r.status_code == (
-                404 if "{spec_id}" in route[1] or "{edge_id}" in route[1] else 200
-            ), (
+            assert r.status_code == ANSWERED.get(route[1], 200), (
                 route,
                 url,
                 r.text[:200],
@@ -467,6 +543,12 @@ def test_withheld_material_is_refused_by_every_route(
     assert rows and {r["ref"]["file_id"] for r in rows} == {"E1", "E2"}
     events = cc.get(f"/v1/cases/{case_id}/evidence/events?limit=200").json()["events"]
     assert events and {e["ref"]["file_id"] for e in events} == {"E1", "E2"}
+    # ER04 matrices are exported from their own storage: refused as an export item.
+    r = cc.post(
+        f"/v1/cases/{case_id}/exports",
+        json={"items": [{"kind": "hypotheses", "matrix_id": "a" * 32}]},
+    )
+    assert (r.status_code, r.json()["code"]) == (409, "review_session_active")
     # A search run made before the session (RP04) cannot be read through the session.
     assert prior.search_id
     for url in (f"/artifacts?search_id={prior.search_id}", f"/search/runs/{prior.search_id}"):

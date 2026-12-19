@@ -12,6 +12,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 
 from textstyle_core.normalize import classify
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.evidence import (
     AccountRef,
     ConversationRef,
@@ -28,7 +29,7 @@ from textstyle_core.schemas.evidence import (
 from .parsers import ParseResult, RawMessage
 from .version import PARSER_VERSION
 
-PROJECTION_REVISION = "1"
+PROJECTION_REVISION = "2"
 """Bump when event fields derived from a parse change (refs, time status, reply rules)."""
 
 _EVIDENCE_KIND: dict[str, EvidenceKind] = {"email": "email_message", "mapped": "mapped_record"}
@@ -47,13 +48,35 @@ def parse_revision(importer: str, mapping_sha256: str | None) -> str:
     )
 
 
-def account_ref(case_id: str, file_id: str, file_sha256: str, label: str) -> AccountRef:
+def account_ref(
+    case_id: str, file_id: str, file_sha256: str, label: str, native_id: str | None = None
+) -> AccountRef:
     """Exhibit-scoped: no importer establishes a platform namespace for account ids, so the
-    same label in another exhibit (or another case) is a different ref."""
-    key = {"case": case_id, "kind": "account", "file": file_id, "sha": file_sha256, "key": label}
+    same label in another exhibit (or another case) is a different ref. With a native account
+    id (Telegram, Discord) the key is (native id, label), so two people sharing a display name
+    are two refs; without one the key is the label alone, exactly as before (revision 2)."""
+    key: dict[str, str] = {
+        "case": case_id,
+        "kind": "account",
+        "file": file_id,
+        "sha": file_sha256,
+        "key": label,
+    }
+    if native_id is not None:
+        key["native_id"] = native_id
     return AccountRef(
         account_ref=digest_id(key), namespace_kind="exhibit", namespace=f"exhibit:{file_id}"
     )
+
+
+def event_identity_basis(event: EvidenceEvent) -> IdentityBasis:
+    """The identity basis of an event's account, read from the event alone: its ref differs
+    from the label-only ref exactly when `account_ref` was given a native id."""
+    r = event.ref
+    plain = account_ref(r.case_id, r.file_id, r.file_sha256, event.account_label)
+    if plain.account_ref != event.account.account_ref:
+        return "native_id"
+    return "email_address" if event.importer == "email" else "display_name_only"
 
 
 def conversation_ref(
@@ -102,7 +125,7 @@ def project_events(
         if m.source_message_id is not None:
             by_native.setdefault(m.source_message_id, []).append(m.index)
     kind = _EVIDENCE_KIND.get(importer, "chat_message")
-    accounts: dict[str, AccountRef] = {}
+    accounts: dict[tuple[str, str | None], AccountRef] = {}
     conversations: dict[str, ConversationRef] = {}
     events: list[EvidenceEvent] = []
     for m in parsed.messages:
@@ -125,9 +148,10 @@ def project_events(
                 ref=ref(m.index),
                 importer=importer,
                 evidence_kind=kind,
-                account=accounts.get(m.speaker)
+                account=accounts.get((m.speaker, m.speaker_id))
                 or accounts.setdefault(
-                    m.speaker, account_ref(case_id, file_id, file_sha256, m.speaker)
+                    (m.speaker, m.speaker_id),
+                    account_ref(case_id, file_id, file_sha256, m.speaker, m.speaker_id),
                 ),
                 account_label=m.speaker,
                 conversation=None

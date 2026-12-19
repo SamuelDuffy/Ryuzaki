@@ -116,8 +116,9 @@ def test_recipients_change_no_parsed_value_ref_or_text(path: Path) -> None:
 
 
 def test_versions_are_unchanged() -> None:
-    assert PARSER_VERSION.startswith("textstyle-core-ingest-1+")
-    assert PROJECTION_REVISION == "1"
+    # Bumped once, deliberately, by native-account-keys (docs/notes/native-account-keys.md).
+    assert PARSER_VERSION.startswith("textstyle-core-ingest-2+")
+    assert PROJECTION_REVISION == "2"
 
 
 def test_recipient_edges_provenance_and_counts() -> None:

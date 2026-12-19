@@ -93,8 +93,8 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
-  // Evidence view: the image gallery (RP07); absent = the table.
-  ["vm", /^gallery$/],
+  // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
+  ["vw", /^(map|gallery)$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
   // ref (exhibit.parse_revision.row), kept as before so older links still open.

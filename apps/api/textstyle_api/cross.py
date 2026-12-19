@@ -39,7 +39,9 @@ from textstyle_core.ingest import (
     prepare_selection,
     select_speaker,
 )
+from textstyle_core.ingest.parsers import identity_basis
 from textstyle_core.schemas import Corpus, QualityReport
+from textstyle_core.schemas.account_identity import IdentityBasis
 
 from .audit import sha256_hex
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, cases_router
@@ -66,9 +68,10 @@ log = logging.getLogger("textstyle_api.cross")
 
 def _read_case_file(
     svc: Svc, store: CaseStore, case: dict[str, Any], file_id: str
-) -> tuple[ParseResult, dict[str, Any]]:
-    """The parsed file, and the screening facts (SHA-256 and mapping) of the exact bytes and
-    mapping parsed: the screen records these, never a later read of the file."""
+) -> tuple[ParseResult, dict[str, Any], ChatFormat]:
+    """The parsed file, the screening facts (SHA-256 and mapping) of the exact bytes and
+    mapping parsed (the screen records these, never a later read of the file), and the format
+    it was read as."""
     f = next((x for x in case["files"] if x["file_id"] == file_id), None)
     data = None if f is None else store.file_bytes(case["case_id"], file_id)
     if f is None or data is None:
@@ -84,7 +87,7 @@ def _read_case_file(
             raise ApiError(415, "unsupported_media_type", f"{file_id}: unsupported file type.")
         fmt = refine_format(base, name, data)
     facts = {"file_id": file_id, "sha256": sha256_hex(data), "mapping": f.get("mapping")}
-    return _parse(svc, data, fmt, file_id, mapping), facts
+    return _parse(svc, data, fmt, file_id, mapping), facts, fmt
 
 
 Side = tuple[str, Corpus, QualityReport, SideConversations]
@@ -104,6 +107,8 @@ class _Account:
     """Both None when the account is below the gate's message floor (never windowed)."""
     conversations: SideConversations | None = None
     """The account's conversation metadata (forum same-conversation condition)."""
+    identity_basis: IdentityBasis = "display_name_only"
+    """What tells the account apart in its file (see `CrossAccount.identity_basis`)."""
 
     @property
     def usable(self) -> bool:
@@ -131,15 +136,17 @@ def _accounts(
     names: list[str],
     slot: str,
     sha256: str,
+    importer: str,
 ) -> list[_Account]:
     """Prepare `names` of one parsed file exactly as `parsing.prepare_side` does, reading each
     account's own messages from `groups` (`group_by_speaker(parsed)`, one pass per file)."""
     cfg = svc.settings.quality
     out = []
     for i, name in enumerate(names):
+        basis = identity_basis(importer, groups[name][0])
         sel = select_speaker(parsed, name, author_id=name, platform="upload", groups=groups)
         if below_message_floor(len(sel.messages), cfg):
-            out.append(_Account(name, i, len(sel.messages), None, None))
+            out.append(_Account(name, i, len(sel.messages), None, None, identity_basis=basis))
             continue
         prepared = prepare_selection(
             parsed,
@@ -149,7 +156,9 @@ def _accounts(
             quality_config=cfg,
         )
         conv = account_conversations([(groups[name], parsed.source_id, sha256)])
-        out.append(_Account(name, i, len(sel.messages), prepared.corpus, prepared.quality, conv))
+        out.append(
+            _Account(name, i, len(sel.messages), prepared.corpus, prepared.quality, conv, basis)
+        )
     return out
 
 
@@ -169,10 +178,10 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
 
     CPU-bound; the route runs it in the threadpool.
     """
-    parsed_q, facts_q = _read_case_file(svc, store, case, body.questioned_file_id)
+    parsed_q, facts_q, fmt_q = _read_case_file(svc, store, case, body.questioned_file_id)
     same_file = body.candidates_file_id == body.questioned_file_id
-    parsed_k, facts_k = (
-        (parsed_q, facts_q)
+    parsed_k, facts_k, fmt_k = (
+        (parsed_q, facts_q, fmt_q)
         if same_file
         else _read_case_file(svc, store, case, body.candidates_file_id)
     )
@@ -184,7 +193,7 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
             # Exact name only; the name is not echoed back.
             raise ApiError(422, "speaker_not_found", "account has no messages in its file.")
         names_q = [body.account]
-    candidates = _accounts(svc, parsed_k, groups_k, list(groups_k), "k", facts_k["sha256"])
+    candidates = _accounts(svc, parsed_k, groups_k, list(groups_k), "k", facts_k["sha256"], fmt_k)
     if same_file:
         # Same file, same exact speaker: the same account. Reuse its preparation.
         by_name = {a.name: a for a in candidates}
@@ -196,11 +205,12 @@ def _plan(svc: Svc, store: CaseStore, case: dict[str, Any], body: CrossCompareRe
                 by_name[n].corpus,
                 by_name[n].quality,
                 by_name[n].conversations,
+                by_name[n].identity_basis,
             )
             for i, n in enumerate(names_q)
         ]
     else:
-        questioned = _accounts(svc, parsed_q, groups_q, names_q, "q", facts_q["sha256"])
+        questioned = _accounts(svc, parsed_q, groups_q, names_q, "q", facts_q["sha256"], fmt_q)
     use_q = {a.name for a in questioned if a.usable}
     use_k = {a.name for a in candidates if a.usable}
     # Arithmetic, not enumeration; names are distinct within a side.
@@ -290,6 +300,7 @@ async def cross_compare(
         CrossAccount(
             side=side,
             account=a.name,
+            identity_basis=a.identity_basis,
             n_messages=a.n_messages,
             usable=a.usable,
             reason=None if a.usable else "insufficient_input",

@@ -24,6 +24,14 @@ function pooledText(side: string, refs: PooledRefs): string {
   return `. ${side.charAt(0).toUpperCase()}${side.slice(1)} writing included ${plural(refs.length, "linked account")} (${where}), your assumption`;
 }
 
+/** RP10: a redacted copy made, approved or revoked (ids only; never what was redacted). */
+function redactedText(e: CaseEvent): string {
+  const of = e.file_id ? ` of an item in ${e.file_id}` : "";
+  if (e.event === "derivative_approved") return `Approved a redacted copy${of} after its leakage checks passed`;
+  if (e.event === "derivative_revoked") return `Revoked a redacted copy${of}; its file was deleted`;
+  return `Made a redacted copy${of}`;
+}
+
 function noteLength(n: number | null | undefined): string {
   if (n == null) return "";
   return n === 0 ? ", now empty" : `, ${plural(n, "character")}`;
@@ -160,12 +168,25 @@ export function describeEvent(e: CaseEvent): string {
       return `Intake batch abandoned after a day idle (${plural(e.n_items ?? 0, "file")} not added)`;
     // Reserved for the review platform lanes (RP04 search, RP05 review), which give them their
     // own sentences.
+    // RP04: a search is kept as its hash and length (never the query); derivatives by id and kind.
     case "search_run":
+      return `Searched the case (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"}, ${plural(e.query_length ?? 0, "character")}): ${plural(e.n_hits ?? 0, "match")}`;
     case "search_saved":
+      return `Saved a search (query ${(e.query_sha256 ?? "").slice(0, 12) || "hash not recorded"})`;
     case "derivative_added":
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return e.derivative_kind === "preview" ? `Made a preview of an image${e.file_id ? ` in ${e.file_id}` : ""}` : `Added ${e.derivative_kind === "text_ocr" ? "an OCR text" : "a derived copy"} for ${e.file_id ?? "an exhibit"}, not yet approved`;
     case "derivative_approved":
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return `Approved ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"} for search`;
     case "derivative_revoked":
-      return "Recorded event";
+      if (e.derivative_kind === "redacted") return redactedText(e);
+      return `Revoked ${e.derivative_kind === "text_ocr" ? "the OCR text" : "a derived copy"} of ${e.file_id ?? "an exhibit"}`;
+    // ER04: counts and revision only; the hypotheses' text stays with the case.
+    case "hypotheses_saved":
+      return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"}, ${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
+    case "hypotheses_deleted":
+      return "You deleted a set of hypotheses";
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);
@@ -212,10 +233,14 @@ export function describeEvent(e: CaseEvent): string {
     case "content_viewed": {
       const where = e.file_id ? ` in ${e.file_id}` : "";
       const n = e.n_shown ?? 0;
+      if (e.derivative_kind === "redacted") return `Viewed a redacted copy of an item${where}`;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
+      if (e.kind === "artifact_locations") return `Viewed ${plural(n, "location point")} on the map${where}`;
       if (e.kind === "evidence_message")
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
+      if (e.kind === "search_context") return `Opened the matches of a search in context${where}`;
+      if (e.kind === "artifact_record") return `Opened a record${where}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
       const reasons = (e.reasons ?? []).map((r) => REMOVED_REASON[r] ?? r);
       return `Viewed ${plural(n, "removed example")}${reasons.length ? ` (${list(reasons)})` : ""}${where}`;
@@ -242,6 +267,8 @@ export function describeEvent(e: CaseEvent): string {
     case "comparison_specified":
       return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
     case "case_exported":
+      if (e.derivative_kind === "redacted")
+        return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
     // ER07 review sessions: stage numbers shown from 1.
     case "review_session_started":
@@ -252,6 +279,10 @@ export function describeEvent(e: CaseEvent): string {
       return `Decision recorded on review stage ${(e.stage_index ?? 0) + 1} (${plural(e.statement_length ?? 0, "character")}${e.access_sha256 ? `, access record ${e.access_sha256.slice(0, 12)}` : ""})`;
     case "review_session_ended":
       return e.end_reason === "completed" ? "Review session completed" : `Review session ended early at stage ${(e.stage_index ?? 0) + 1}`;
+    case "exhibit_package_created":
+      return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
+        e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""
+      }, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }
