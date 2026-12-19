@@ -5,6 +5,7 @@ Kept for one release so pickled profiles and old imports that name `textstyle_ev
 rebuild.
 """
 
+import sys
 import warnings
 
 import ryuzaki_eval

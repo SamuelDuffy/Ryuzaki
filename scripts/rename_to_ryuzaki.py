@@ -91,6 +91,7 @@ import importlib.machinery
 import importlib.util
 import logging
 import os
+import sys
 from types import ModuleType
 
 LEGACY_PACKAGES = {
@@ -159,6 +160,7 @@ Kept for one release so pickled profiles and old imports that name `{old}.*` sti
 rebuild.
 """
 
+import sys
 import warnings
 
 import {new}

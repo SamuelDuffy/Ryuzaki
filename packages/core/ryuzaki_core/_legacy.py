@@ -19,6 +19,7 @@ import importlib.machinery
 import importlib.util
 import logging
 import os
+import sys
 from types import ModuleType
 
 LEGACY_PACKAGES = {

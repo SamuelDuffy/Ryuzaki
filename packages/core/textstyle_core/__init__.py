@@ -5,6 +5,7 @@ Kept for one release so pickled profiles and old imports that name `textstyle_co
 rebuild.
 """
 
+import sys
 import warnings
 
 import ryuzaki_core

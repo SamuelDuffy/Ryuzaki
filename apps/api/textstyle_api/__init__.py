@@ -5,6 +5,7 @@ Kept for one release so pickled profiles and old imports that name `textstyle_ap
 rebuild.
 """
 
+import sys
 import warnings
 
 import ryuzaki_api
