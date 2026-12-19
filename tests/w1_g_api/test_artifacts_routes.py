@@ -119,7 +119,11 @@ def _page(cc: TestClient, case_id: str, query: str = "") -> dict[str, Any]:
 
 
 def _row(cc: TestClient, case_id: str, file_id: str, index: int = 0) -> dict[str, Any]:
-    return _all(cc, case_id, f"file_id={file_id}")[index]
+    """The exhibit's row at reader ordinal `index` (rows are listed in time order)."""
+    rows = _all(cc, case_id, f"file_id={file_id}")
+    if rows[0]["kind"] != "record":
+        return rows[index]
+    return next(r for r in rows if r["ref"]["locator"]["record_index"] == index)
 
 
 # -- message rows are the events route ------------------------------------------------------
@@ -160,37 +164,66 @@ def test_message_coverage_is_the_events_route_coverage(cc: TestClient, case_id: 
 # -- order and the undated group -------------------------------------------------------------
 
 
-def test_undated_group_last_holds_records_image_and_unsupported(
+UNTIMED = [i for i, t in enumerate(E8["timestamps"]) if t["status"] == "unknown"]
+
+
+def test_undated_group_last_holds_untimed_records_and_unsupported(
     cc: TestClient, case_id: str
 ) -> None:
+    """RP11: E7's explicit EXIF time and E8's device-local times (assumed, read as UTC) are
+    dated; only the records with no usable time and the unsupported file are undated."""
     rows = _all(cc, case_id)
     undated = [r for r in rows if r["timestamp"] is None or r["timestamp"]["utc"] is None]
     first = rows.index(undated[0])
     assert rows[first:] == undated  # undated last, nothing dated after them
     non_message = [(r["ref"]["file_id"], r["kind"]) for r in undated if r["kind"] != "message"]
-    assert non_message == [("E7", "image")] + [("E8", "record")] * N_RECORDS + [
-        ("E9", "unsupported")
-    ]
+    assert non_message == [("E8", "record")] * len(UNTIMED) + [("E9", "unsupported")]
     # Inside one exhibit, records keep their file order.
     e8 = [r["ref"]["locator"]["record_index"] for r in undated if r["ref"]["file_id"] == "E8"]
-    assert e8 == list(range(N_RECORDS))
+    assert e8 == UNTIMED
     only = _all(cc, case_id, "undated=only")
     assert only == undated
-    assert not [r for r in _all(cc, case_id, "undated=exclude") if r["kind"] != "message"]
+    dated = [r for r in _all(cc, case_id, "undated=exclude") if r["kind"] != "message"]
+    assert [(r["ref"]["file_id"], r["time_status"]) for r in dated if r["kind"] == "image"] == [
+        ("E7", "explicit")
+    ]
+    assert sum(r["kind"] == "record" for r in dated) == N_RECORDS - len(UNTIMED)
+    utcs = [r["timestamp"]["utc"] for r in dated]
+    assert utcs == sorted(utcs)
+
+
+def test_image_time_is_its_explicit_exif_time(cc: TestClient, case_id: str) -> None:
+    (row,) = _all(cc, case_id, "kind=image")
+    (want,) = E7["timestamps"]
+    assert row["time_status"] == want["status"] == "explicit"
+    utc = want["utc"].replace("+00:00", "Z")
+    assert row["timestamp"] == {"utc": utc, "status": "explicit", "reason": None}
+    assert row["native_time"] == want["raw"]
+    assert "time" not in row["missing"] and "time" not in row["unsupported"]
 
 
 def test_record_rows_keep_native_time_status_and_duplicate_ids(
     cc: TestClient, case_id: str
 ) -> None:
-    rows = _all(cc, case_id, "kind=record")
+    rows = sorted(
+        _all(cc, case_id, "kind=record"), key=lambda r: r["ref"]["locator"]["record_index"]
+    )
     assert len(rows) == N_RECORDS
     want = {"": "absent"}
     for r, t in zip(rows, E8["timestamps"], strict=True):
         assert r["native_time"] == (t["raw"] or "")
         assert r["native_id"] == t["native_record_id"]
         status = want.get(t["raw"] or "", "unreadable" if t["reason"] == "unreadable" else "")
-        assert r["time_status"] == (status or "native_only")
-        assert r["timestamp"] is None
+        if status:
+            assert r["time_status"] == status
+            assert r["timestamp"] == {"utc": None, "status": "unknown", "reason": status}
+        else:
+            # A device-local time is read as UTC and marked assumed (RP11), never explicit.
+            assert t["status"] == "assumed"
+            assert r["time_status"] == "assumed"
+            assert r["timestamp"]["status"] == "assumed"
+            assert r["timestamp"]["reason"] == "zoneless_read_as_utc"
+            assert r["timestamp"]["utc"] == t["raw"].replace(" ", "T") + "Z"
     dup = {d["native_record_id"]: d["record_indexes"] for d in E8["duplicate_native_ids"]}
     for r in rows:
         idx = r["ref"]["locator"]["record_index"]
@@ -231,7 +264,7 @@ def test_field_counts_tile_and_name_missing_and_unsupported(cc: TestClient, case
     assert rec["missing"]["native_id"] == 0
     assert rec["unsupported"]["dimensions"] == N_RECORDS
     times = {t["status"]: t["n_rows"] for t in rec["time"]}
-    assert times == {"native_only": N_RECORDS - n_untimed, "absent": 1, "unreadable": 1}
+    assert times == {"assumed": N_RECORDS - n_untimed, "absent": 1, "unreadable": 1}
     other = _page(cc, case_id, "limit=1&kind=unsupported")["facets"]
     assert other["unsupported"] == dict.fromkeys(FIELDS, 1)
 

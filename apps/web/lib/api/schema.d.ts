@@ -740,6 +740,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/timeline/mixed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Observed counts of every evidence type per local calendar bucket (no content) */
+        get: operations["case_mixed_timeline_v1_cases__case_id__timeline_mixed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/mixed/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The rows behind a combined timeline count, as metadata pages (never content) */
+        get: operations["case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/timeline/mixed/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where one selected item sits in the combined timeline (metadata only) */
+        get: operations["case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/writing-features": {
         parameters: {
             query?: never;
@@ -2415,6 +2466,17 @@ export interface components {
             snapshot: components["schemas"]["CaseSnapshot"];
             /** Exhibits */
             exhibits: components["schemas"]["ManifestExhibit"][];
+        };
+        /**
+         * CaseMixedTimelineResponse
+         * @description Combined timeline counts for one scope of the case's current snapshot. `sources` lists
+         *     every scoped exhibit of every type; an unreadable one makes `result.status` `partial`.
+         */
+        CaseMixedTimelineResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactSourceStatus"][];
+            result: components["schemas"]["MixedTimelineResult"];
         };
         /** CaseResponse */
         CaseResponse: {
@@ -5383,6 +5445,142 @@ export interface components {
             /** Row Index */
             row_index: number;
         };
+        /**
+         * MixedStatusCounts
+         * @description Every record in the scope (one evidence type, or all), by time status, once.
+         */
+        MixedStatusCounts: {
+            /** N Records */
+            n_records: number;
+            /** N Explicit In Range */
+            n_explicit_in_range: number;
+            /** N Assumed In Range */
+            n_assumed_in_range: number;
+            /** N Dated Outside Range */
+            n_dated_outside_range: number;
+            /** N Undated Missing */
+            n_undated_missing: number;
+            /** N Undated Invalid */
+            n_undated_invalid: number;
+            /** N Native Only */
+            n_native_only: number;
+            /** N Not Read */
+            n_not_read: number;
+            /** N Counted */
+            n_counted: number;
+        };
+        /**
+         * MixedTimelineLocate
+         * @description Where one selected item (the workspace's `x` or `m` key) sits in the combined timeline of
+         *     a scope, so the Timeline can mark its bucket. Metadata only.
+         */
+        MixedTimelineLocate: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Item */
+            item: string;
+            /**
+             * Placement
+             * @enum {string}
+             */
+            placement: "counted" | "assumed_not_counted" | "outside_range" | "undated" | "outside_scope" | "not_found";
+            row?: components["schemas"]["ArtifactRow"] | null;
+        };
+        /**
+         * MixedTimelinePayload
+         * @description The combined timeline feature's payload inside `AnalysisResult`.
+         */
+        MixedTimelinePayload: {
+            /**
+             * Payload Version
+             * @default timeline-mixed-v1
+             * @constant
+             */
+            payload_version: "timeline-mixed-v1";
+            /** Kinds */
+            kinds: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[];
+            /** Artifact Time Revision */
+            artifact_time_revision: string;
+            timeline: components["schemas"]["TimelinePayload"];
+            status_counts: components["schemas"]["MixedStatusCounts"];
+            /** Lanes */
+            lanes: components["schemas"]["TimelineKindLane"][];
+        };
+        /**
+         * MixedTimelineRecordsPage
+         * @description One page of the records behind a combined timeline count: artifact-table rows (metadata
+         *     only), in the artifact table's order. `n_records` is the whole selection and equals the
+         *     count it drills into when scope, policy and snapshot match; `n_by_kind` splits it by type.
+         */
+        MixedTimelineRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["ArtifactScope"];
+            selection: components["schemas"]["TimelineSelection"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactSourceStatus"][];
+            /** Rows */
+            rows: components["schemas"]["ArtifactRow"][];
+            /** N Records */
+            n_records: number;
+            /** N By Kind */
+            n_by_kind: {
+                [key: string]: number;
+            };
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /**
+         * MixedTimelineResult
+         * @description `AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`).
+         */
+        MixedTimelineResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["MixedTimelinePayload"];
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -7359,6 +7557,22 @@ export interface components {
             n_explicit: number;
             /** N Assumed */
             n_assumed: number;
+        };
+        /**
+         * TimelineKindLane
+         * @description One evidence type's counts, bucket by bucket (`counts[i]` belongs to bucket `i`).
+         */
+        TimelineKindLane: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** Counts */
+            counts: number[];
+            /** N Assumed */
+            n_assumed: number[];
+            status_counts: components["schemas"]["MixedStatusCounts"];
         };
         /**
          * TimelinePayload
@@ -10611,6 +10825,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_mixed_timeline_v1_cases__case_id__timeline_mixed_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description IANA zone for the local calendar boundaries. */
+                tz?: string;
+                granularity?: "hour" | "day" | "week" | "month";
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseMixedTimelineResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the timeline being drilled into (409 if it changed). */
+                snapshot_id: string;
+                selection?: "dated" | "undated";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MixedTimelineRecordsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get: {
+        parameters: {
+            query: {
+                snapshot_id: string;
+                /** @description Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`). */
+                item: string;
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Evidence types to include (repeat); omit for all. */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MixedTimelineLocate"];
                 };
             };
             /** @description malformed_request */

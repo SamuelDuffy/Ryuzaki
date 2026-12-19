@@ -669,11 +669,12 @@ export function CaseView({ caseId }: { caseId: string }) {
                 {note}
               </p>
               {tab === "evidence" && <EvidencePanel />}
-              {tab !== "evidence" && excludesMessages(loc.scope) ? (
+              {/* The Timeline reads every evidence type (RP11); the other modules read messages. */}
+              {tab === "timeline" && <TimelinePanel />}
+              {tab !== "evidence" && tab !== "timeline" && excludesMessages(loc.scope) ? (
                 <MessagesExcluded onClear={() => go({ scope: { kinds: [] } })} />
               ) : (
                 <>
-                  {tab === "timeline" && <TimelinePanel />}
                   {tab === "communications" && <CommunicationsPanel />}
                   {tab === "reuse" && <ReusePanel />}
                   {tab === "writing" && <WritingFeaturesPanel />}

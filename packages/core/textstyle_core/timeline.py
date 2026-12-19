@@ -19,13 +19,13 @@ import bisect
 import importlib
 import itertools
 import zoneinfo
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypeVar
 
-from .schemas.evidence import EvidenceEvent
+from .schemas.evidence import EvidenceEvent, Timestamp
 from .schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
     TimelineBucket,
@@ -35,6 +35,8 @@ from .schemas.timeline import (
     TimelineStatusCounts,
     TimelineTimePolicy,
 )
+
+_T = TypeVar("_T")
 
 TIMELINE_REVISION = "1"
 """Bump when bucket boundaries, labels or counting rules change."""
@@ -301,18 +303,31 @@ def aggregate(
     """Bucket counts and time-status counts for events already limited to the source and
     account scope. `start`/`end` are aware instants (half-open); a missing bound is taken from
     the data. Raises TimezoneError or TooManyBuckets."""
+    return aggregate_times(
+        [e.timestamp for e in events],
+        timezone=timezone,
+        granularity=granularity,
+        include_assumed=include_assumed,
+        start=start,
+        end=end,
+    )
+
+
+def aggregate_times(
+    times: Sequence[Timestamp],
+    *,
+    timezone: str,
+    granularity: TimelineGranularity,
+    include_assumed: bool,
+    start: datetime | None = None,
+    end: datetime | None = None,
+) -> TimelinePayload:
+    """`aggregate` over the times of any records (RP11: messages and non-message artifacts
+    alike, one time each)."""
     tz = zone(timezone)
-    explicit = sorted(
-        e.timestamp.utc
-        for e in events
-        if e.timestamp.status == "explicit" and e.timestamp.utc is not None
-    )
-    assumed = sorted(
-        e.timestamp.utc
-        for e in events
-        if e.timestamp.status == "assumed" and e.timestamp.utc is not None
-    )
-    reasons = [e.timestamp.reason for e in events if e.timestamp.status == "unknown"]
+    explicit = sorted(t.utc for t in times if t.status == "explicit" and t.utc is not None)
+    assumed = sorted(t.utc for t in times if t.status == "assumed" and t.utc is not None)
+    reasons = [t.reason for t in times if t.status == "unknown"]
     admitted = sorted(explicit + assumed) if include_assumed else explicit
     lo, hi, source = _range(admitted, start, end, tz, granularity)
     policy = TimelineTimePolicy.of(include_assumed)
@@ -345,7 +360,7 @@ def aggregate(
         n_explicit_in = _between(explicit, lo, hi)
         n_assumed_in = _between(assumed, lo, hi)
     counts = TimelineStatusCounts(
-        n_records=len(events),
+        n_records=len(times),
         n_explicit_in_range=n_explicit_in,
         n_assumed_in_range=n_assumed_in,
         n_dated_outside_range=len(explicit) + len(assumed) - n_explicit_in - n_assumed_in,
@@ -375,8 +390,16 @@ def aggregate(
 def select(events: Sequence[EvidenceEvent], selection: TimelineSelection) -> list[EvidenceEvent]:
     """The records behind a selection (events already limited to the scope), in no particular
     order: callers sort them."""
+    return select_by(events, selection, lambda e: e.timestamp)
+
+
+def select_by(
+    items: Sequence[_T], selection: TimelineSelection, time: Callable[[_T], Timestamp | None]
+) -> list[_T]:
+    """`select` over any records by their time (RP11). A record with no time at all (`None`: a
+    native-only time with no calendar basis, or a time no reader reads) is undated."""
     if selection.kind == "undated":
-        return [e for e in events if e.timestamp.status == "unknown"]
+        return [e for e in items if (t := time(e)) is None or t.status == "unknown"]
     lo, hi = selection.start_utc, selection.end_utc
     statuses = ("explicit", "assumed") if selection.include_assumed else ("explicit",)
     cell = selection.local_cell
@@ -388,12 +411,16 @@ def select(events: Sequence[EvidenceEvent], selection: TimelineSelection) -> lis
         local = t.astimezone(tz)
         return (local.weekday(), local.hour) == (cell.weekday, cell.hour)
 
-    return [
-        e
-        for e in events
-        if e.timestamp.status in statuses
-        and e.timestamp.utc is not None
-        and (lo is None or e.timestamp.utc >= lo)
-        and (hi is None or e.timestamp.utc < hi)
-        and in_cell(e.timestamp.utc)
-    ]
+    out = []
+    for e in items:
+        t = time(e)
+        if (
+            t is not None
+            and t.status in statuses
+            and t.utc is not None
+            and (lo is None or t.utc >= lo)
+            and (hi is None or t.utc < hi)
+            and in_cell(t.utc)
+        ):
+            out.append(e)
+    return out

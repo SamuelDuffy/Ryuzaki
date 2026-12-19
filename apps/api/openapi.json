@@ -4718,6 +4718,714 @@
         }
       }
     },
+    "/v1/cases/{case_id}/timeline/mixed": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Observed counts of every evidence type per local calendar bucket (no content)",
+        "operationId": "case_mixed_timeline_v1_cases__case_id__timeline_mixed_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "message",
+                      "record",
+                      "image",
+                      "document",
+                      "video",
+                      "audio",
+                      "unsupported"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Evidence types to include (repeat); omit for all.",
+              "title": "Kind"
+            },
+            "description": "Evidence types to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "tz",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "IANA zone for the local calendar boundaries.",
+              "default": "UTC",
+              "title": "Tz"
+            },
+            "description": "IANA zone for the local calendar boundaries."
+          },
+          {
+            "name": "granularity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "hour",
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Granularity"
+            }
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseMixedTimelineResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/mixed/records": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The rows behind a combined timeline count, as metadata pages (never content)",
+        "operationId": "case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The snapshot of the timeline being drilled into (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot of the timeline being drilled into (409 if it changed)."
+          },
+          {
+            "name": "selection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "dated",
+                "undated"
+              ],
+              "type": "string",
+              "default": "dated",
+              "title": "Selection"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "message",
+                      "record",
+                      "image",
+                      "document",
+                      "video",
+                      "audio",
+                      "unsupported"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Evidence types to include (repeat); omit for all.",
+              "title": "Kind"
+            },
+            "description": "Evidence types to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedTimelineRecordsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/timeline/mixed/locate": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Where one selected item sits in the combined timeline (metadata only)",
+        "operationId": "case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Snapshot Id"
+            }
+          },
+          {
+            "name": "item",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}\\.[0-9a-f]{32}\\.(m\\d{1,7}|r\\d{1,7}|i|w)$",
+              "description": "Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`).",
+              "title": "Item"
+            },
+            "description": "Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`)."
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); omit for all.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); omit for all."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "message",
+                      "record",
+                      "image",
+                      "document",
+                      "video",
+                      "audio",
+                      "unsupported"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Evidence types to include (repeat); omit for all.",
+              "title": "Kind"
+            },
+            "description": "Evidence types to include (repeat); omit for all."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MixedTimelineLocate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/writing-features": {
       "get": {
         "tags": [
@@ -11170,6 +11878,32 @@
         ],
         "title": "CaseManifest",
         "description": "Every exhibit of one case, message or not, in one snapshot."
+      },
+      "CaseMixedTimelineResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/MixedTimelineResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseMixedTimelineResponse",
+        "description": "Combined timeline counts for one scope of the case's current snapshot. `sources` lists\nevery scoped exhibit of every type; an unreadable one makes `result.status` `partial`."
       },
       "CaseResponse": {
         "properties": {
@@ -19283,6 +20017,340 @@
         "title": "MessageRef",
         "description": "One parsed message of one exact source revision. `row_index` is `RawMessage.index` (the\nimporter's message ordinal), not a byte offset: stable for the same bytes and parse\nrevision. A ref resolves only in its own case and only against that exact revision."
       },
+      "MixedStatusCounts": {
+        "properties": {
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "n_explicit_in_range": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Explicit In Range"
+          },
+          "n_assumed_in_range": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Assumed In Range"
+          },
+          "n_dated_outside_range": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Dated Outside Range"
+          },
+          "n_undated_missing": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Undated Missing"
+          },
+          "n_undated_invalid": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Undated Invalid"
+          },
+          "n_native_only": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Native Only"
+          },
+          "n_not_read": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Not Read"
+          },
+          "n_counted": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Counted"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_records",
+          "n_explicit_in_range",
+          "n_assumed_in_range",
+          "n_dated_outside_range",
+          "n_undated_missing",
+          "n_undated_invalid",
+          "n_native_only",
+          "n_not_read",
+          "n_counted"
+        ],
+        "title": "MixedStatusCounts",
+        "description": "Every record in the scope (one evidence type, or all), by time status, once."
+      },
+      "MixedTimelineLocate": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "counted",
+              "assumed_not_counted",
+              "outside_range",
+              "undated",
+              "outside_scope",
+              "not_found"
+            ],
+            "title": "Placement"
+          },
+          "row": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "item",
+          "placement"
+        ],
+        "title": "MixedTimelineLocate",
+        "description": "Where one selected item (the workspace's `x` or `m` key) sits in the combined timeline of\na scope, so the Timeline can mark its bucket. Metadata only."
+      },
+      "MixedTimelinePayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "timeline-mixed-v1",
+            "title": "Payload Version",
+            "default": "timeline-mixed-v1"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "title": "Kinds"
+          },
+          "artifact_time_revision": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Artifact Time Revision"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/TimelinePayload"
+          },
+          "status_counts": {
+            "$ref": "#/components/schemas/MixedStatusCounts"
+          },
+          "lanes": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineKindLane"
+            },
+            "type": "array",
+            "title": "Lanes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kinds",
+          "artifact_time_revision",
+          "timeline",
+          "status_counts",
+          "lanes"
+        ],
+        "title": "MixedTimelinePayload",
+        "description": "The combined timeline feature's payload inside `AnalysisResult`."
+      },
+      "MixedTimelineRecordsPage": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ArtifactScope"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/TimelineSelection"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records"
+          },
+          "n_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "N By Kind"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "scope",
+          "selection",
+          "sources",
+          "rows",
+          "n_records",
+          "n_by_kind"
+        ],
+        "title": "MixedTimelineRecordsPage",
+        "description": "One page of the records behind a combined timeline count: artifact-table rows (metadata\nonly), in the artifact table's order. `n_records` is the whole selection and equals the\ncount it drills into when scope, policy and snapshot match; `n_by_kind` splits it by type."
+      },
+      "MixedTimelineResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/MixedTimelinePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "MixedTimelineResult",
+        "description": "`AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`)."
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -24381,6 +25449,50 @@
         ],
         "title": "TimelineBucket",
         "description": "One local calendar bucket as a half-open UTC instant range."
+      },
+      "TimelineKindLane": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "counts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Counts"
+          },
+          "n_assumed": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "N Assumed"
+          },
+          "status_counts": {
+            "$ref": "#/components/schemas/MixedStatusCounts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "counts",
+          "n_assumed",
+          "status_counts"
+        ],
+        "title": "TimelineKindLane",
+        "description": "One evidence type's counts, bucket by bucket (`counts[i]` belongs to bucket `i`)."
       },
       "TimelinePayload": {
         "properties": {

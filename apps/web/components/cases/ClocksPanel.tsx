@@ -38,7 +38,9 @@ const HELD: Record<string, string> = {
   unavailable: "not placed",
 };
 
-export function ClocksPanel() {
+/** `onResult` (RP11): the latest reconciliation, or null when it is cleared or failed, so the
+ *  Timeline can draw its intervals in an experimental lane. */
+export function ClocksPanel({ onResult }: { onResult?: (r: CaseClocksResponse | null) => void } = {}) {
   const { caseData } = useWorkspace();
   const caseId = caseData.case_id;
   const [page, setPage] = useState<DeviceRecordsPage | null>(null);
@@ -113,8 +115,10 @@ export function ClocksPanel() {
         targets: targets.map((x) => x.ref),
       });
       setResult(r);
+      onResult?.(r);
     } catch (err) {
       setResult(null);
+      onResult?.(null);
       setRunError(errorText(err, "The clocks could not be reconciled."));
     } finally {
       setBusy(false);

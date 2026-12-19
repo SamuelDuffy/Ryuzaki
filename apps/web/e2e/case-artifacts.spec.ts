@@ -111,10 +111,13 @@ test("evidence types, paging and reload, undated group, field counts, keyboard",
   await expect(tile(page, "Items")).toHaveText(String(1 + N_RECORDS));
   await expect(tile(page, "Exhibits")).toHaveText("2");
 
-  // 3. The undated group holds E7 and the E8 rows with no usable time.
+  // 3. The undated group holds the E8 rows with no usable time. E7's EXIF time has its offset,
+  // so it is dated (RP11), and so are E8's device-local times (assumed, read as UTC).
   const undated = page.getByRole("table", { name: "Undated evidence" });
-  await expect(undated.locator('[data-artifact="E7:i"]')).toHaveCount(1);
+  await expect(undated.locator('[data-artifact="E7:i"]')).toHaveCount(0);
+  await expect(dated.locator('[data-artifact="E7:i"]')).toHaveCount(1);
   for (const i of UNTIMED) await expect(undated.locator(`[data-artifact="E8:r${i}"]`)).toHaveCount(1);
+  await expect(undated.locator("[data-artifact]")).toHaveCount(UNTIMED.length);
 
   // 4. Field counts: has + missing + not read = items, for every field.
   await page.getByText("Fields in this selection").click();
@@ -128,9 +131,11 @@ test("evidence types, paging and reload, undated group, field counts, keyboard",
   await types.evaluate((x) => x.scrollIntoView({ block: "center" }));
   await shot(page, "04-type-facets");
 
-  // Message-only modules say why they show nothing.
-  await tab(page, "Timeline").click();
+  // Message-only modules say why they show nothing; the Timeline places every type (RP11).
+  await tab(page, "Communications").click();
   await expect(page.getByText("This view reads messages; the type filter excludes them")).toBeVisible();
+  await tab(page, "Timeline").click();
+  await expect(page.getByTestId("messages-only-note")).toBeVisible({ timeout: 30_000 });
   await tab(page, "Evidence").click();
 
   // 8. Keyboard: arrows move, Enter opens the record (audited).
