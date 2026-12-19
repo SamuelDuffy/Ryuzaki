@@ -4904,6 +4904,7 @@
                   "items": {
                     "enum": [
                       "direct",
+                      "recipient",
                       "reply",
                       "co_post"
                     ],
@@ -4914,10 +4915,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Edge types to include (repeat); omit for direct and reply.",
+              "description": "Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in).",
               "title": "Edge Type"
             },
-            "description": "Edge types to include (repeat); omit for direct and reply."
+            "description": "Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in)."
           },
           {
             "name": "graph_limit",
@@ -5115,6 +5116,7 @@
                   "items": {
                     "enum": [
                       "direct",
+                      "recipient",
                       "reply",
                       "co_post"
                     ],
@@ -5125,10 +5127,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Edge types to include (repeat); omit for direct and reply.",
+              "description": "Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in).",
               "title": "Edge Type"
             },
-            "description": "Edge types to include (repeat); omit for direct and reply."
+            "description": "Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in)."
           },
           {
             "name": "sort",
@@ -11206,6 +11208,7 @@
             "type": "string",
             "enum": [
               "direct",
+              "recipient",
               "reply",
               "co_post"
             ],
@@ -11271,6 +11274,19 @@
             "minimum": 0.0,
             "title": "N Parents Outside Scope",
             "default": 0
+          },
+          "header_fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "To",
+                "Cc",
+                "Bcc"
+              ]
+            },
+            "type": "array",
+            "title": "Header Fields",
+            "default": []
           },
           "first_utc": {
             "anyOf": [
@@ -11414,6 +11430,7 @@
               "type": "string",
               "enum": [
                 "direct",
+                "recipient",
                 "reply",
                 "co_post"
               ]
@@ -11496,6 +11513,19 @@
             "type": "boolean",
             "title": "Outside Scope",
             "default": false
+          },
+          "header_fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "To",
+                "Cc",
+                "Bcc"
+              ]
+            },
+            "type": "array",
+            "title": "Header Fields",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -11531,6 +11561,7 @@
               "type": "string",
               "enum": [
                 "direct",
+                "recipient",
                 "reply",
                 "co_post"
               ]
@@ -11601,6 +11632,16 @@
           },
           "direct": {
             "$ref": "#/components/schemas/DirectCounts"
+          },
+          "recipients": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipientCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -13412,6 +13453,7 @@
             "type": "string",
             "enum": [
               "direct",
+              "recipient",
               "reply",
               "co_post"
             ],
@@ -13432,6 +13474,8 @@
                 "enum": [
                   "importer_has_no_reply_ids",
                   "importer_has_no_conversation_kind",
+                  "importer_has_no_recipient_field",
+                  "recipients_not_stated",
                   "conversation_kind_unknown",
                   "not_a_direct_conversation",
                   "not_a_group_conversation",
@@ -13459,6 +13503,7 @@
             "type": "string",
             "enum": [
               "direct",
+              "recipient",
               "reply",
               "co_post"
             ],
@@ -13483,6 +13528,8 @@
                 "enum": [
                   "importer_has_no_reply_ids",
                   "importer_has_no_conversation_kind",
+                  "importer_has_no_recipient_field",
+                  "recipients_not_stated",
                   "conversation_kind_unknown",
                   "not_a_direct_conversation",
                   "not_a_group_conversation",
@@ -16027,7 +16074,7 @@
               "$ref": "#/components/schemas/CommunicationEdge"
             },
             "type": "array",
-            "maxItems": 6,
+            "maxItems": 8,
             "minItems": 1,
             "title": "Edges"
           }
@@ -18928,6 +18975,46 @@
           "truncated"
         ],
         "title": "ReaderMessage"
+      },
+      "RecipientCounts": {
+        "properties": {
+          "n_focus_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Focus Messages"
+          },
+          "n_with_recipients": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N With Recipients"
+          },
+          "n_unreadable_entries": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unreadable Entries"
+          },
+          "n_duplicate_entries": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Duplicate Entries"
+          },
+          "n_self_addressed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Self Addressed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_focus_messages",
+          "n_with_recipients",
+          "n_unreadable_entries",
+          "n_duplicate_entries",
+          "n_self_addressed"
+        ],
+        "title": "RecipientCounts",
+        "description": "The focus account's own messages (under the scope) in an exhibit whose importer reads\nrecipient headers. Absent from the payload when the focus exhibit cannot state recipients."
       },
       "RecordLocator": {
         "properties": {

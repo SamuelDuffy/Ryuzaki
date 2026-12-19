@@ -27,10 +27,11 @@ const FILES: Record<string, { path: string; mime: string; mapping?: Record<strin
     mapping: DISPATCH.cases.harbour_dispatch.exhibits.E2.mapping,
   },
   E3: { path: join(FIX, "harbour_stream", "E3-harbour-desk-stream.json"), mime: "application/json" },
+  mail: { path: join(FIX, "email_recipients", "E1-recipients.mbox"), mime: "application/mbox" },
 };
 
 /** A new case with the named exhibits, added in order (so they get the ids E1, E2, ...). */
-export async function makeCase(request: APIRequestContext, exhibits: ("E1" | "E2" | "E3")[], name = "Harbour Dispatch (synthetic)") {
+export async function makeCase(request: APIRequestContext, exhibits: ("E1" | "E2" | "E3" | "mail")[], name = "Harbour Dispatch (synthetic)") {
   const made = await request.post(`${LIVE_API}/v1/cases`, { data: { name } });
   expect(made.status()).toBe(201);
   const caseId: string = (await made.json()).case_id;
@@ -38,7 +39,7 @@ export async function makeCase(request: APIRequestContext, exhibits: ("E1" | "E2
   return caseId;
 }
 
-export async function addExhibit(request: APIRequestContext, caseId: string, x: "E1" | "E2" | "E3" | "other") {
+export async function addExhibit(request: APIRequestContext, caseId: string, x: "E1" | "E2" | "E3" | "mail" | "other") {
   const f =
     x === "other"
       ? { path: join(FIX, "harbour_dispatch", "other-case-telegram.json"), mime: "application/json", mapping: undefined }

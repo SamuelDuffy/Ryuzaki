@@ -28,6 +28,7 @@ from typing import Annotated, Any, cast, get_args
 from fastapi import Query, Response
 from pydantic import ValidationError
 from textstyle_core.ingest import PARSER_VERSION, ParseResult, artifact_readers
+from textstyle_core.ingest.parsers import MessageRecipients
 from textstyle_core.ingest.projection import (
     PROJECTION_REVISION,
     coverage_counts,
@@ -133,6 +134,13 @@ class _Loaded:
     """Source rows the importer could not read or skipped (`ParseResult.n_unparsed_lines`)."""
     conversation_kinds: tuple[tuple[str, ConversationKind], ...] = ()
     """(native conversation id, kind) the export states explicitly, sorted (Phase 05)."""
+    recipients: tuple[tuple[int, MessageRecipients], ...] = ()
+    """(row index, recipients) of messages with a recipient header (Phase 05, email only)."""
+
+
+def message_recipients(parsed: ParseResult) -> tuple[tuple[int, MessageRecipients], ...]:
+    """Row index -> the recipients the message states (only messages with a recipient header)."""
+    return tuple((m.index, m.recipients) for m in parsed.messages if m.recipients is not None)
 
 
 def conversation_kinds(parsed: ParseResult) -> tuple[tuple[str, ConversationKind], ...]:
@@ -183,7 +191,14 @@ def _load(svc: Services, store: CaseStore, case_id: str, f: dict[str, Any]) -> _
     except ValidationError:  # metadata the importer accepts but the event contract refuses
         return _Loaded(src, "source_unreadable")
     return _Loaded(
-        src, None, data, parsed, events, parsed.n_unparsed_lines, conversation_kinds(parsed)
+        src,
+        None,
+        data,
+        parsed,
+        events,
+        parsed.n_unparsed_lines,
+        conversation_kinds(parsed),
+        message_recipients(parsed),
     )
 
 

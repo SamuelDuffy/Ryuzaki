@@ -2688,7 +2688,7 @@ export interface components {
              * Edge Type
              * @enum {string}
              */
-            edge_type: "direct" | "reply" | "co_post";
+            edge_type: "direct" | "recipient" | "reply" | "co_post";
             /**
              * Direction
              * @enum {string}
@@ -2713,6 +2713,11 @@ export interface components {
              * @default 0
              */
             n_parents_outside_scope: number;
+            /**
+             * Header Fields
+             * @default []
+             */
+            header_fields: ("To" | "Cc" | "Bcc")[];
             /** First Utc */
             first_utc: string | null;
             /** Last Utc */
@@ -2764,7 +2769,7 @@ export interface components {
             scope: components["schemas"]["EvidenceScope"];
             focus: components["schemas"]["CommunicationAccount"];
             /** Edge Types Requested */
-            edge_types_requested: ("direct" | "reply" | "co_post")[];
+            edge_types_requested: ("direct" | "recipient" | "reply" | "co_post")[];
             /**
              * Sort
              * @enum {string}
@@ -2796,6 +2801,11 @@ export interface components {
              * @default false
              */
             outside_scope: boolean;
+            /**
+             * Header Fields
+             * @default []
+             */
+            header_fields: ("To" | "Cc" | "Bcc")[];
         };
         /**
          * CommunicationsPayload
@@ -2815,7 +2825,7 @@ export interface components {
              */
             time_scope: "dated_range" | "all_observations";
             /** Edge Types Requested */
-            edge_types_requested: ("direct" | "reply" | "co_post")[];
+            edge_types_requested: ("direct" | "recipient" | "reply" | "co_post")[];
             /** Sources */
             sources: components["schemas"]["SourceCapability"][];
             /** Edge Types */
@@ -2841,6 +2851,7 @@ export interface components {
             focus_counts: components["schemas"]["FocusCounts"];
             replies: components["schemas"]["ReplyCounts"];
             direct: components["schemas"]["DirectCounts"];
+            recipients?: components["schemas"]["RecipientCounts"] | null;
         };
         /**
          * CommunicationsResult
@@ -3452,14 +3463,14 @@ export interface components {
              * Edge Type
              * @enum {string}
              */
-            edge_type: "direct" | "reply" | "co_post";
+            edge_type: "direct" | "recipient" | "reply" | "co_post";
             /**
              * Status
              * @enum {string}
              */
             status: "available" | "unavailable";
             /** Reason */
-            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
+            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "importer_has_no_recipient_field" | "recipients_not_stated" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
         };
         /**
          * EdgeTypeStatus
@@ -3472,7 +3483,7 @@ export interface components {
              * Edge Type
              * @enum {string}
              */
-            edge_type: "direct" | "reply" | "co_post";
+            edge_type: "direct" | "recipient" | "reply" | "co_post";
             /** Requested */
             requested: boolean;
             /**
@@ -3481,7 +3492,7 @@ export interface components {
              */
             status: "available" | "unavailable";
             /** Reason */
-            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
+            reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "importer_has_no_recipient_field" | "recipients_not_stated" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
             /** N Edges */
             n_edges: number;
         };
@@ -5432,6 +5443,23 @@ export interface components {
             text: string;
             /** Truncated */
             truncated: boolean;
+        };
+        /**
+         * RecipientCounts
+         * @description The focus account's own messages (under the scope) in an exhibit whose importer reads
+         *     recipient headers. Absent from the payload when the focus exhibit cannot state recipients.
+         */
+        RecipientCounts: {
+            /** N Focus Messages */
+            n_focus_messages: number;
+            /** N With Recipients */
+            n_with_recipients: number;
+            /** N Unreadable Entries */
+            n_unreadable_entries: number;
+            /** N Duplicate Entries */
+            n_duplicate_entries: number;
+            /** N Self Addressed */
+            n_self_addressed: number;
         };
         /**
          * RecordLocator
@@ -10319,8 +10347,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
-                /** @description Edge types to include (repeat); omit for direct and reply. */
-                edge_type?: ("direct" | "reply" | "co_post")[] | null;
+                /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
+                edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 graph_limit?: number;
                 snapshot_id?: string | null;
             };
@@ -10392,8 +10420,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
-                /** @description Edge types to include (repeat); omit for direct and reply. */
-                edge_type?: ("direct" | "reply" | "co_post")[] | null;
+                /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
+                edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 sort?: "evidence" | "count" | "recent";
                 /** @description Case-insensitive label substring. */
                 q?: string | null;
