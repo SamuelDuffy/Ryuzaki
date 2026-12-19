@@ -436,7 +436,7 @@ async def parse_preview(
     fm = mapping_form(mapping, "mapping")
     data, fmt = await _read_upload(file, "file", svc, fm)
     parsed = _parse(svc, data, fmt, "file", fm)
-    p = preview(parsed)
+    p = preview(parsed, fmt)
     warnings = []
     if parsed.n_bad_timestamps:
         warnings.append(f"{parsed.n_bad_timestamps} timestamp(s) could not be read.")
@@ -461,6 +461,7 @@ async def parse_preview(
                 first_message_utc=s.first_utc,
                 last_message_utc=s.last_utc,
                 register_check=check,
+                identity_basis=s.identity_basis,
             )
             for s, check in zip(p.speakers, speaker_checks, strict=True)
         ],

@@ -16,7 +16,9 @@ from textstyle_core.schemas import (
     ScoreSemantics,
     SnapshotSource,
 )
+from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
+from textstyle_core.schemas.artifacts import ResolveStatus
 from textstyle_core.schemas.clocks import (
     CLOCK_ANCHORS_MAX,
     CLOCK_RESETS_MAX,
@@ -28,6 +30,7 @@ from textstyle_core.schemas.clocks import (
     DeviceRecord,
     DeviceRecordRef,
 )
+from textstyle_core.schemas.hypotheses import HypothesisMatrix
 from textstyle_core.schemas.relationships import (
     CommunicationAccount,
     CommunicationAccountSummary,
@@ -182,6 +185,11 @@ class SpeakerSummary(_Out):
     last_message_utc: datetime | None = None
     register_check: RegisterVerdict
     """The register gate on this speaker's eligible messages."""
+    identity_basis: IdentityBasis
+    """What tells this speaker's account apart in its file. `display_name_only`: the export
+    gives only a name, so two people who used this name in it would show as one speaker.
+    `native_id`: the platform's account id; a name shared by two such accounts is shown as
+    `Name (id …1234)` for each."""
 
 
 FIELD_PATH_PATTERN = r"^[^\x00-\x1f\x7f]{1,200}$"
@@ -684,6 +692,9 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    "hypotheses_saved",
+    "hypotheses_deleted",
+    "exhibit_package_created",
 ]
 
 
@@ -807,6 +818,23 @@ class CaseEvent(_Out):
     counts."""
     note_id: str | None = None
     """review_note_saved / review_note_deleted (RP05)."""
+    matrix_id: str | None = None
+    matrix_revision: int | None = None
+    n_hypotheses: int | None = None
+    n_observations: int | None = None
+    n_tests: int | None = None
+    n_uncertainties: int | None = None
+    n_sources: int | None = None
+    """hypotheses_saved / hypotheses_deleted (ER04): the matrix, its revision and its entry and
+    distinct source counts (its SHA-256 stays in the trail; never its text)."""
+    n_originals: int | None = None
+    n_previews: int | None = None
+    package_includes: list[str] | None = None
+    contains_message_text: bool | None = None
+    """exhibit_package_created (RP09): how many original exhibits and previews the package
+    holds, which examiner text the examiner opted in to (note_text, tag_labels, query_text),
+    and whether an included original holds message text. `export_sha256` is the manifest's
+    SHA-256 and `n_items` its item count."""
 
 
 class CaseHistoryResponse(_Out):
@@ -967,6 +995,9 @@ class CrossCompareRequest(_In):
 class CrossAccount(_Out):
     side: Literal["questioned", "candidate"]
     account: str
+    identity_basis: IdentityBasis
+    """As `SpeakerSummary.identity_basis`: `display_name_only` means same-name merging of two
+    writers in this file cannot be ruled out."""
     n_messages: int
     """Eligible messages after cleaning (the comparison's own selection)."""
     usable: bool
@@ -1505,11 +1536,14 @@ ExportItemReason = Literal[
     "revision_incompatible",
     "ref_not_found",
     "ref_other_case",
+    "hypotheses_deleted",
+    "hypotheses_changed",
 ]
 """Why a selected result is exported as unavailable: the case's sources changed since it was
 selected (or it would compute to another result), its exhibit was deleted (recorded in the
 trail) or its bytes are gone, unreadable or changed, or a message ref names another revision,
-row or case. A case that was deleted or expired as a whole is a 404, not an export."""
+row or case, or a hypothesis matrix was deleted or saved again since it was selected (ER04).
+A case that was deleted or expired as a whole is a 404, not an export."""
 
 
 class ExportScopeIn(_In):
@@ -1545,8 +1579,18 @@ class ExportMessageIn(_In):
     ref: MessageRef
 
 
+class ExportHypothesesIn(_In):
+    """One hypothesis matrix of the case (ER04), at the revision the examiner saw."""
+
+    kind: Literal["hypotheses"]
+    matrix_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    revision: int | None = Field(default=None, ge=1)
+    """Exported only if the matrix is still at this revision (None: its current one)."""
+
+
 ExportItemIn = Annotated[
-    ExportCoverageIn | ExportTimelineIn | ExportMessageIn, Field(discriminator="kind")
+    ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn,
+    Field(discriminator="kind"),
 ]
 
 
@@ -1578,17 +1622,26 @@ class ExportSource(_Out):
     deleted: list[ExportAuditRef]
 
 
+class HypothesisSourceStatus(_Out):
+    """Whether one source reference of a hypothesis matrix still resolves in the case (RP01
+    `resolve_ref`; ER04)."""
+
+    artifact_id: str
+    file_id: str
+    status: ResolveStatus
+
+
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message"]
+    kind: Literal["coverage", "timeline", "message", "hypotheses"]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
     reason: ExportItemReason | None = None
-    observation_class: Literal["observed_fact", "derived_measurement"]
-    """coverage and message: source facts; timeline: a measurement. No hypotheses or
-    calibrated authorship results are exported here."""
+    observation_class: Literal["observed_fact", "derived_measurement", "examiner_assertion"]
+    """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
+    assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
     """coverage / timeline: the sealed result (None when unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
@@ -1598,6 +1651,14 @@ class ExportItem(_Out):
     conversation name, never text). None when unavailable."""
     views: list[ExportAuditRef] = Field(default_factory=list)
     """message: the trail entries recording that its text was shown to the examiner."""
+    hypotheses: HypothesisMatrix | None = None
+    """hypotheses: the matrix as saved, with every entry and source ref (None when
+    unavailable). Its statements are the examiner's text, not message text."""
+    hypothesis_revision: int | None = None
+    hypothesis_sources: list[HypothesisSourceStatus] | None = None
+    """hypotheses: each distinct source ref once, with whether it still resolves."""
+    saved: list[ExportAuditRef] = Field(default_factory=list)
+    """hypotheses: the trail entries that saved this matrix (positions and hashes)."""
 
 
 class ExportMethod(_Out):
@@ -1716,6 +1777,9 @@ class CommunicationAccountsPage(_Out):
     accounts: list[CommunicationAccountSummary]
     n_accounts: int
     next_cursor: str | None = None
+    identity_basis: dict[str, IdentityBasis] = {}
+    """Account ref -> identity basis, for the accounts on this page (see
+    `SpeakerSummary.identity_basis`). Kept beside the hashed account contract, not in it."""
 
 
 class CaseWritingFeaturesResponse(_Out):

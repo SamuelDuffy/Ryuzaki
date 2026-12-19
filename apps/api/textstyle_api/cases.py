@@ -24,6 +24,7 @@ Log lines carry ids only.
 from __future__ import annotations
 
 import builtins
+import contextlib
 import io
 import json
 import logging
@@ -42,6 +43,7 @@ from fastapi import Path as PathParam
 from fastapi.responses import Response
 from pydantic import ValidationError
 from starlette.datastructures import Headers
+from textstyle_core.ingest import PARSER_VERSION
 
 from . import search_index
 from .audit import AuditLog, sha256_hex
@@ -120,6 +122,10 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # ER04: the examiner's hypothesis matrices (ids, counts and a hash only).
+        "hypotheses_saved",
+        "hypotheses_deleted",
+        "exhibit_package_created",  # RP09
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})
@@ -829,6 +835,11 @@ async def _file_out(
     except ValidationError:
         # Stored by an older preview shape: read the facts again from the kept bytes.
         preview = await _recompute_preview(svc, store, case, f)
+    if preview.parser_version != PARSER_VERSION:
+        # Stored by another parser (its speaker names may differ): read the kept bytes again.
+        # If they can't be read, the stored facts stay (the modules report the exhibit).
+        with contextlib.suppress(ApiError):
+            preview = await _recompute_preview(svc, store, case, f)
     return CaseFileOut(
         file_id=f["file_id"],
         filename=f["filename"],

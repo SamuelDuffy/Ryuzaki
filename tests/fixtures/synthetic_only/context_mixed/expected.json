@@ -47,12 +47,13 @@
       "sam.ortiz@relay-context.example": {"n_sent": 1, "display_names": ["Sam Ortiz"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": []}
     },
     "E2": {
-      "Dana Reyes": {"n_sent": 3, "n_calls": 1, "native_ids": ["user12", "user7"], "ambiguity": ["name_has_several_native_ids"], "same_label_elsewhere": ["E1"]},
+      "Dana Reyes (id …7)": {"n_sent": 2, "n_calls": 1, "native_ids": ["user7"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": ["E1"]},
+      "Dana Reyes (id …12)": {"n_sent": 1, "n_calls": 0, "native_ids": ["user12"], "ambiguity": ["display_name_shared"], "same_label_elsewhere": ["E1"]},
       "Lee Park": {"n_sent": 2, "n_calls": 1, "native_ids": ["user9"], "ambiguity": [], "same_label_elsewhere": []}
     }
   },
   "calls": [
-    {"file_id": "E2", "source_item": 2, "native_id": "103", "caller_label": "Dana Reyes", "duration_s": 95, "outcome": "hangup", "time_status": "assumed"},
+    {"file_id": "E2", "source_item": 2, "native_id": "103", "caller_label": "Dana Reyes (id …7)", "duration_s": 95, "outcome": "hangup", "time_status": "assumed"},
     {"file_id": "E2", "source_item": 6, "native_id": "107", "caller_label": "Lee Park", "duration_s": null, "outcome": "missed", "time_status": "assumed"}
   ],
   "unsupported_fields": {"E1": {"embedded_message": 1}, "E2": {"forwarded_from": 1, "service:pin_message": 1}}

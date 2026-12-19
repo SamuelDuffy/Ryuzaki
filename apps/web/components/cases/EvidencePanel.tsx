@@ -21,9 +21,11 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
 import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
+import { RedactPanel } from "./RedactPanel";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
+import { ExhibitBuilder, type ExhibitResult } from "./ExhibitBuilder";
 import { LocationView } from "./LocationView";
 import { MediaGallery } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
@@ -32,6 +34,9 @@ import { useWorkspace } from "./workspace";
 import type { ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
 import { ReviewDetail } from "./ReviewDetail";
 import { useReview } from "./ReviewToolbar";
+import rv from "./review.module.css";
+import xb from "./exhibit.module.css";
+import type { ExhibitSelection } from "@/lib/api/exhibit";
 import { boundingRegion, SearchHitDetail, searchColumns, SearchUnavailable, withRegion } from "./searchColumns";
 import type { RowHits } from "@/lib/api/search";
 import sr from "./search.module.css";
@@ -585,7 +590,21 @@ export function EvidencePanel() {
     setOp: (op) => go({ merge: { op } }),
     searchId,
     scopeKey: JSON.stringify([sel.fileIds, sel.accountRefs, sel.kinds, sel.from, sel.to, rq, searchId]),
+    actions: (
+      <button type="button" className={rv.btn} onClick={() => buildExhibit()}>
+        Build exhibit
+      </button>
+    ),
   });
+  // RP09: the exhibit builder, from the toolbar (the selection) or the Export area (the
+  // selection, else the current item).
+  const [exhibit, setExhibit] = useState<ExhibitSelection | null>(null);
+  const buildExhibit = () => {
+    const snap = data?.snapshot.snapshot_id;
+    const picked = review.picked() ?? (selected ? { items: [selected.ref] } : null);
+    if (!snap || !picked) return setNote("Select rows, or choose an item, to build an exhibit.");
+    setExhibit({ snapshot_id: snap, ...picked });
+  };
   const searchRun = useCaseSearch();
   const ocrHits = searchRun.kind === "ready" && selected ? searchRun.run.hits.filter((h) => h.artifact_id === selected.artifact_id && h.regions?.length) : [];
   const ocrHit = ocrHits[ocrPick.key === selected?.artifact_id ? ocrPick.i : 0] ?? null;
@@ -738,7 +757,28 @@ export function EvidencePanel() {
             snapshotId={data.snapshot.snapshot_id}
             choices={exportChoices(data.coverage, selected)}
             onDone={setNote}
-          />
+          >
+            <button type="button" className={`${e.action} ${xb.besideExport}`} aria-expanded={!!exhibit} aria-controls="exhibit-builder" onClick={() => buildExhibit()}>
+              Build exhibit
+            </button>
+          </ExportSelected>
+
+          {exhibit && (
+            <div id="exhibit-builder">
+              <ExhibitBuilder
+                caseId={caseId}
+                selection={exhibit}
+                results={exportChoices(data.coverage, null).flatMap((c): ExhibitResult[] =>
+                  c.item.kind === "coverage" || c.item.kind === "timeline" ? [{ label: c.label, item: c.item }] : [],
+                )}
+                onClose={() => setExhibit(null)}
+                onDone={(n) => {
+                  setExhibit(null);
+                  setNote(n);
+                }}
+              />
+            </div>
+          )}
 
           {unavailable.length > 0 && (
             <p className={e.partial} data-state="partial" role="alert">
@@ -875,13 +915,16 @@ export function EvidencePanel() {
                 messagesOnly={!mixed}
                 review={
                   selected && (
-                    <ReviewDetail
-                      key={selected.artifact_id}
-                      caseId={caseId}
-                      row={selected}
-                      searchId={searchId}
-                      viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
-                    />
+                    <>
+                      <ReviewDetail
+                        key={selected.artifact_id}
+                        caseId={caseId}
+                        row={selected}
+                        searchId={searchId}
+                        viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
+                      />
+                      <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
+                    </>
                   )
                 }
               />

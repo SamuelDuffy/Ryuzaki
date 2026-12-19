@@ -65,10 +65,15 @@ from .communications import case_communications as _comms  # noqa: F401  (on cas
 # isort: split
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
+from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_router)
+
+# isort: split
+from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
 
 log = logging.getLogger("textstyle_api.access")
 

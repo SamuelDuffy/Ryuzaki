@@ -404,3 +404,23 @@ test("G4: a finite likelihood ratio beyond float range is never shown as infinit
   await expect(page.getByText(/Infinity/)).toHaveCount(0);
 });
 
+test("two accounts sharing a display name are two choices, each sent by its exact label", async ({ page }) => {
+  // fix-native-account-keys: the API names same-name accounts (different native ids) with an id suffix.
+  const sent = await mockApi(page);
+  const twins = [
+    { ...sp("Sam Synth (id …1001)", 40), identity_basis: "native_id" },
+    { ...sp("Sam Synth (id …2002)", 30), identity_basis: "native_id" },
+  ];
+  const files = [{ ...FILES[0]!, preview: preview("telegram", twins) }, FILES[1]!];
+  await page.route(`**/v1/cases/${CASE_ID}`, (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ...CASE, files }) }),
+  );
+  await page.goto(`/search?case=${CASE_ID}`);
+  const account = page.getByLabel("Account", { exact: true });
+  await expect(account.getByRole("option", { name: /^Sam Synth \(id …1001\)/ })).toBeAttached();
+  await expect(account.getByRole("option", { name: /^Sam Synth \(id …2002\)/ })).toBeAttached();
+  await expect(account.getByRole("option", { name: /^Sam Synth ·/ })).toHaveCount(0);
+  await account.selectOption("Sam Synth (id …2002)");
+  await expect.poll(() => sent.some((b) => b.account === "Sam Synth (id …2002)")).toBe(true);
+});
+
