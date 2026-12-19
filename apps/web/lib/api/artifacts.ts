@@ -39,6 +39,8 @@ export type ArtifactQuery = {
   snapshotId?: string;
   /** Only the hits of this search run (RP04). */
   searchId?: string;
+  /** Optional 11: rows with a mention of a type, entity or string group (URL key mn). */
+  mention?: string;
 };
 
 const path = (caseId: string, rest: string) => `/v1/cases/${encodeURIComponent(caseId)}${rest}`;
@@ -61,6 +63,7 @@ export const artifactsApi = {
     if (q.cursor) p.set("cursor", q.cursor);
     if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
     if (q.searchId) p.set("search_id", q.searchId);
+    if (q.mention) p.set("mention", q.mention);
     const qs = p.toString();
     return request("GET", path(caseId, `/artifacts${qs ? `?${qs}` : ""}`));
   },

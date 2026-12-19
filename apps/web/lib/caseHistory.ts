@@ -6,6 +6,17 @@ import type { WsRules } from "./caseWorkspace";
 import { BASIS_TEXT } from "./aliases";
 import { DECISION_DISPLAY } from "./semantics";
 
+const MENTION_ACTION: Record<string, string> = {
+  add: "marked",
+  confirm: "confirmed",
+  retype: "retyped",
+  adjust: "adjusted the span of",
+  dismiss: "dismissed",
+  link: "linked",
+  unlink: "unlinked",
+  undo: "undid a change to",
+};
+
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
 const matches = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "match" : "matches"}`;
 
@@ -245,6 +256,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Searched ${plural(e.n_cases ?? 0, "other case")} in the pool for ${e.file_id ?? "an exhibit"}'s identifiers: ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")}`;
     case "correlation_searched":
       return `Searched from case ${(e.peer_case_id ?? "").slice(0, 8) || "in the pool"} (correlation pool): ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")} here`;
+    // Optional 11: mention reviews and entities (ids only; never a value or a label).
+    case "entity_mention_reviewed":
+      return `You ${MENTION_ACTION[e.action ?? ""] ?? "reviewed"} a mention in ${e.file_id ?? "an exhibit"}`;
+    case "entity_saved":
+      return "You made an entity";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
@@ -320,6 +336,8 @@ export function describeEvent(e: CaseEvent): string {
     case "case_exported":
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+      if (e.export_kind === "entities")
+        return `Exported ${plural(e.n_items ?? 0, "mention")}, ${e.contains_message_text ? "with their values (message text)" : "no values"}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
     // ER07 review sessions: stage numbers shown from 1.
     case "review_session_started":

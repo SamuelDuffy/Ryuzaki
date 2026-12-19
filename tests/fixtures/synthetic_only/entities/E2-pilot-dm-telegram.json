@@ -1,0 +1,49 @@
+{
+ "name": "Pilot line DM (synthetic)",
+ "type": "personal_chat",
+ "id": 4343,
+ "messages": [
+  {
+   "id": 8001,
+   "type": "message",
+   "date": "2026-04-03T08:10:00",
+   "from": "pilot-line",
+   "text": "This is @sam on the pilot boat."
+  },
+  {
+   "id": 8002,
+   "type": "message",
+   "date": "2026-04-03T08:11:00",
+   "from": "harbour-desk",
+   "text": "Got it @sam, berth two at nine."
+  },
+  {
+   "id": 8003,
+   "type": "message",
+   "date": "2026-04-03T08:12:00",
+   "from": "pilot-line",
+   "text": "Sam here again: the anchorage form is with forms@port-office.test."
+  },
+  {
+   "id": 8004,
+   "type": "message",
+   "date": "2026-04-03T08:13:00",
+   "from": "harbour-desk",
+   "text": "> forms@port-office.test replied: signed\nthanks, filing it"
+  },
+  {
+   "id": 8005,
+   "type": "message",
+   "date": "2026-04-03T08:14:00",
+   "from": "pilot-line",
+   "text": "Not a handle: email@ alone, or @ alone."
+  },
+  {
+   "id": 8006,
+   "type": "message",
+   "date": "2026-04-03T08:15:00",
+   "from": "harbour-desk",
+   "text": "Tell @kai.r👍 before the tide turns."
+  }
+ ]
+}

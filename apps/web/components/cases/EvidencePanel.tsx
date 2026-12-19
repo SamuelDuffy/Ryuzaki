@@ -97,7 +97,7 @@ type Loaded = {
   hits: Map<string, RowHits> | null;
 };
 /** RP05: the table's review filters (URL keys rv, bm, tg). */
-type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string };
+type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string; mention?: string };
 type State =
   | { kind: "loading" }
   | { kind: "ready"; data: Loaded }
@@ -493,8 +493,9 @@ export function EvidencePanel() {
       reviewStates: (loc.params.rv ?? "").split(",").filter(Boolean) as ReviewStateFilter[],
       bookmarked: loc.params.bm === "1",
       tagId: loc.params.tg,
+      mention: loc.params.mn,
     }),
-    [loc.params.rv, loc.params.bm, loc.params.tg],
+    [loc.params.rv, loc.params.bm, loc.params.tg, loc.params.mn],
   );
   const searchId = loc.params.s ?? null;
   const pages = useEvidencePages(caseId, sel, onSelect, { epoch, rq });
@@ -622,6 +623,7 @@ export function EvidencePanel() {
     bookmarked: rq.bookmarked,
     tag_id: rq.tagId,
     search_id: searchId,
+    mention: rq.mention ?? null,
   };
   const review = useReview({
     caseId,

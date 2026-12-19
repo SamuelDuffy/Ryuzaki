@@ -717,6 +717,9 @@ CaseEventName = Literal[
     "lead_review_decided",
     "lead_promoted",
     "lead_review_invalidated",
+    # Optional 11: entity mentions.
+    "entity_mention_reviewed",
+    "entity_saved",
     "case_clock_declaration_saved",
     "investigation_job_created",
     "investigation_job_run",
@@ -934,6 +937,12 @@ class CaseEvent(_Out):
     """correlation_queried (in the querying case: pool cases searched and hits found) and
     correlation_searched (in each searched pool case: which case asked, and its hits there).
     One query_id pairs them. Identifiers themselves are never in the trail."""
+    mention_id: str | None = None
+    entity_id: str | None = None
+    export_kind: Literal["entities"] | None = None
+    """entity_mention_reviewed / entity_saved (optional 11): the mention and the entity (the
+    entity's label stays in the trail as SHA-256 and length; never a mention's value).
+    case_exported from the entity export: `export_kind` is `entities`."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1709,6 +1718,10 @@ class ReviewRangeScope(_In):
     tag_id: str | None = Field(default=None, pattern=_DIGEST)
     search_id: str | None = Field(default=None, pattern=_DIGEST)
     """RP04: the table lists one search run's hits only."""
+    mention: str | None = Field(
+        default=None, pattern=r"^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$"
+    )
+    """Optional 11: the table lists rows with a mention of this type, entity or string group."""
 
 
 class ReviewRangeIn(_In):

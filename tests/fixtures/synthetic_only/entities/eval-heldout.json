@@ -1,0 +1,88 @@
+{
+ "set": "annotations-heldout.json",
+ "synthetic_only": true,
+ "extractor": "structured-mentions",
+ "extractor_version": "1",
+ "n_messages": 36,
+ "exact_span_precision": {
+  "k": 28,
+  "n": 28,
+  "rate": 1.0,
+  "wilson95": [
+   0.8794,
+   1.0
+  ]
+ },
+ "exact_span_recall": {
+  "k": 28,
+  "n": 29,
+  "rate": 0.9655,
+  "wilson95": [
+   0.8282,
+   0.9939
+  ]
+ },
+ "type_accuracy": {
+  "k": 28,
+  "n": 28,
+  "rate": 1.0,
+  "wilson95": [
+   0.8794,
+   1.0
+  ]
+ },
+ "quote_flag_accuracy": {
+  "k": 28,
+  "n": 28,
+  "rate": 1.0,
+  "wilson95": [
+   0.8794,
+   1.0
+  ]
+ },
+ "per_type": {
+  "email": {
+   "precision": {
+    "k": 12,
+    "n": 12,
+    "rate": 1.0,
+    "wilson95": [
+     0.7575,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 12,
+    "n": 13,
+    "rate": 0.9231,
+    "wilson95": [
+     0.6669,
+     0.9863
+    ]
+   }
+  },
+  "handle": {
+   "precision": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   },
+   "recall": {
+    "k": 16,
+    "n": 16,
+    "rate": 1.0,
+    "wilson95": [
+     0.8064,
+     1.0
+    ]
+   }
+  }
+ },
+ "examiner_only_gold_mentions": 6,
+ "same_string_groups_with_several_referents": 3,
+ "links_note": "Extraction makes no links: every link is an examiner assertion (tested in the API). Reviewed-link false merges need examiner review data, which this set does not hold."
+}

@@ -228,6 +228,11 @@ def _range_targets(
     if sc.search_id is not None:
         hits = page_filter(store, case, sc.search_id).rows
         rows = [r for r in rows if r.artifact_id in hits]
+    if sc.mention is not None:
+        from .entities import mention_rows
+
+        keep = mention_rows(svc, store, case, sc.mention)
+        rows = [r for r in rows if r.artifact_id in keep]
     ids = [r.artifact_id for r in rows]
     if rng.anchor_id not in ids or rng.focus_id not in ids:
         raise ApiError(

@@ -1,0 +1,123 @@
+{
+ "guild": {
+  "id": "guild-entities",
+  "name": "Entity fixture (synthetic)"
+ },
+ "channel": {
+  "id": "chan-dispatch-room",
+  "type": "GuildTextChat",
+  "name": "dispatch-room"
+ },
+ "messages": [
+  {
+   "id": "5001",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:10:00-04:00",
+   "content": "Shift handover: write to desk@harbour-ops.example for the gate key.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5002",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:11:00-04:00",
+   "content": "Ask @tide_crew about the lantern pier.",
+   "author": {
+    "id": "user-night-watch",
+    "name": "night-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5003",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:12:00-04:00",
+   "content": "Mara said the crane log is late again.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5004",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:13:00-04:00",
+   "content": "My old address bounced: mara@@harbour-ops.example is wrong.",
+   "author": {
+    "id": "user-night-watch",
+    "name": "night-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5005",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:14:00-04:00",
+   "content": "> from @pilot_line: berth four is clear\nnoted, thanks",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5006",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:15:00-04:00",
+   "content": "📧 tides@harbour-ops.example has the tables 🙂",
+   "author": {
+    "id": "user-night-watch",
+    "name": "night-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5007",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:16:00-04:00",
+   "content": "Ping @jan̈e_k when the tug is back.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5008",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:17:00-04:00",
+   "content": "Meet at 10 @ the gate, not @9 sharp.",
+   "author": {
+    "id": "user-night-watch",
+    "name": "night-watch",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5009",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:18:00-04:00",
+   "content": "Copy mara.lind@harbour-ops.example and @tide_crew on it.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "5010",
+   "type": "Default",
+   "timestamp": "2026-04-02T21:19:00-04:00",
+   "content": "Sam from the dredger called twice.",
+   "author": {
+    "id": "user-night-watch",
+    "name": "night-watch",
+    "isBot": false
+   }
+  }
+ ]
+}

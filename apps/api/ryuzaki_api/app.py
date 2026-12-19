@@ -91,6 +91,7 @@ from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on
 # isort: split
 from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCASE, on cases_router)
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
+from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
 
 log = logging.getLogger("ryuzaki_api.access")
 

@@ -1,0 +1,20 @@
+/* Optional 11 mentions: the Evidence look (workspace tokens, 1px rules, no stripes, no chips).
+   Marks reuse the Reuse pair's marked-span style. */
+.mark { background: var(--blue-tint); color: var(--ink); box-shadow: 0 0 0 1px var(--blue); border-radius: 2px; }
+.mark[data-current="true"] { box-shadow: 0 0 0 2px var(--blue); }
+.mark[data-dismissed="true"] { background: none; box-shadow: none; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+.table caption { text-align: left; font-size: 12.5px; color: var(--muted); padding-bottom: 4px; }
+.table th, .table td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; overflow-wrap: break-word; }
+.table thead th { font-size: 12.5px; font-weight: 600; color: var(--muted); border-bottom-color: var(--rule); }
+.table tr[aria-selected="true"] td { background: var(--blue-tint); }
+.table .cMention { width: 38%; }
+.table .cType { width: 26%; }
+.pick.pick { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.pick:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.sub { display: block; font-size: 12px; color: var(--muted); }
+.hist { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.hist th, .hist td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--rule-soft); }
+.hist thead th { color: var(--muted); font-weight: 600; }
+.groupName { font-weight: 600; }

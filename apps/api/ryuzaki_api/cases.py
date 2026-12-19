@@ -157,6 +157,9 @@ _CASE_EVENTS = frozenset(
         "lead_review_decided",
         "lead_promoted",
         "lead_review_invalidated",
+        # Optional 11: entity mentions (ids, codes and hashes only; never a value or label).
+        "entity_mention_reviewed",
+        "entity_saved",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
         # AI-1: investigation jobs (ids, counts, versions and hashes only).

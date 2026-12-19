@@ -76,6 +76,7 @@ from .case_manifest import (
     resolve_ref,
 )
 from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_entries, cases_router
+from .entities import mention_rows
 from .errors import ApiError, error_responses
 from .evidence_events import (
     _encode_cursor,
@@ -110,6 +111,7 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
+from .transport_entities import MENTION_FILTER_PATTERN
 from .transport_review import ReviewFacets, ReviewStateFilter
 
 if TYPE_CHECKING:
@@ -668,6 +670,14 @@ def case_artifacts(
         str | None,
         Query(pattern=DIGEST_ID_PATTERN, description="Only the hits of this search run (RP04)."),
     ] = None,
+    mention: Annotated[
+        str | None,
+        Query(
+            pattern=MENTION_FILTER_PATTERN,
+            description="Optional 11: rows with a mention of this type, linked to this entity "
+            "(e.<id>) or of this string group (g.<id>).",
+        ),
+    ] = None,
 ) -> ArtifactsPage:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
@@ -688,6 +698,8 @@ def case_artifacts(
     # RP05: the review filter (URL keys rv, bm, tg) also binds the cursor.
     rf = ReviewFilter.of(review_state, bookmarked, tag_id)
     digest = rf.digest(digest)
+    if mention is not None:
+        digest = digest_id({"scope": digest, "mention": mention})
     position = 0
     c_availability: str | None = None
     if cursor is not None:
@@ -699,12 +711,18 @@ def case_artifacts(
     # RP05: review filter block (review facets count the scope without it).
     rv = review_view(store, case_id)
     in_scope: Sequence[ArtifactRow]
-    if rf.empty:
+    # Optional 11: the mention filter (URL key mn) narrows the rows like the review filter.
+    keep = None if mention is None else mention_rows(svc, store, case, mention)
+    if rf.empty and keep is None:
         in_scope = sr.in_scope
         facets = sr.facets()
         coverage = sr.coverage()
     else:
-        unkinded = [r for r in sr.based if rf.admits(rv, r.artifact_id)]
+        unkinded = [
+            r
+            for r in sr.based
+            if rf.admits(rv, r.artifact_id) and (keep is None or r.artifact_id in keep)
+        ]
         in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
         facets = _facets(scope, unkinded, list(in_scope))
         coverage = _coverage(snapshot, scope, sr.n_unavailable, list(in_scope))

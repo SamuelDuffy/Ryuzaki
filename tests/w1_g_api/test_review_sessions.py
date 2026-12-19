@@ -499,6 +499,12 @@ def _probes(
                 ("PUT", "/correlation-pool", {"json": {"pool": "p"}}),
                 ("DELETE", "/correlation-pool", snap),
                 ("POST", "/correlations", {"json": {}}),
+                # Optional 11 entity mentions: the examiner's records in their own storage.
+                ("POST", "/entities/mentions", {"json": {}}),
+                ("POST", "/entities/mentions/review", {"json": {}}),
+                ("GET", "/entities", snap),
+                ("POST", "/entities", {"json": {}}),
+                ("POST", "/entities/export", {"json": {}}),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.
