@@ -8,8 +8,11 @@
   native id, native time as written).
 
 Device logs share the case's exhibit labels with message exhibits but are read only here and
-by the clock routes, never by message features. Their snapshot (`device_snapshot`) lists the
-device-log sources only, because that is what these results consume. Records are rebuilt from
+by the clock routes, never by message features. Their results pin the one case snapshot
+(`case_snapshot`, RP01: every exhibit, message or not), and a device log's revision is the
+`device_log_csv` artifact reader's, so a `DeviceRecordRef` maps losslessly to an `ArtifactRef`
+with a `RecordLocator` and resolves through the manifest's resolve function. Records are rebuilt
+from
 the kept bytes on each request and checked against the recorded hash; nothing derived is
 stored. Errors use the repository envelope; no cell value or column name is echoed.
 """
@@ -21,19 +24,25 @@ from typing import Annotated, Any
 
 from fastapi import File, Form, Query, Response, UploadFile
 from pydantic import ValidationError
-from textstyle_core.ingest.device_records import (
-    DeviceLogError,
-    device_log_revision,
-    read_device_log,
-)
+from textstyle_core.ingest import artifact_readers
+from textstyle_core.ingest.device_records import DeviceLogError, read_device_log
 from textstyle_core.schemas import CaseSnapshot, SnapshotSource
-from textstyle_core.schemas.clocks import DEVICE_LOG_IMPORTER, DeviceLogDeclaration, DeviceRecord
+from textstyle_core.schemas.clocks import DeviceLogDeclaration, DeviceRecord
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, exhibit_number
 
 from .audit import canonical, sha256_hex
-from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, cases_router, exhibit_ids
+from .cases import (
+    CaseIdPath,
+    CaseStore,
+    Store,
+    _audit_failed,
+    _get,
+    artifact_entries,
+    cases_router,
+    exhibit_ids,
+)
 from .errors import ApiError, error_responses
-from .evidence_events import _snapshot_changed
+from .evidence_events import _snapshot_changed, artifact_source, case_snapshot
 from .routes import Svc
 from .transport import (
     CASE_FILE_ID_PATTERN,
@@ -45,30 +54,20 @@ from .transport import (
 )
 
 
-def _declaration_sha256(f: dict[str, Any]) -> str:
-    return sha256_hex(canonical(f["declaration"]))
+def device_log_revision(declaration_sha256: str) -> str:
+    """The `device_log_csv` reader's revision for a declaration (RP01 recipe)."""
+    return artifact_readers.parse_revision(
+        artifact_readers.READERS["device_log_csv"], declaration_sha256
+    )
 
 
 def device_source(f: dict[str, Any]) -> SnapshotSource:
-    """`mapping_sha256` is the digest of the declaration (the device log's field mapping)."""
-    decl = _declaration_sha256(f)
-    return SnapshotSource(
-        file_id=f["file_id"],
-        file_sha256=f["sha256"],
-        importer=DEVICE_LOG_IMPORTER,
-        parse_revision=device_log_revision(decl),
-        mapping_sha256=decl,
-    )
-
-
-def device_snapshot(case: dict[str, Any]) -> CaseSnapshot:
-    return CaseSnapshot.build(
-        case["case_id"], [device_source(f) for f in case.get("device_logs", [])]
-    )
+    """The device log's entry in the case snapshot (read as a `device_log_csv` exhibit)."""
+    return artifact_source(artifact_entries({"device_logs": [f]})[0])
 
 
 def check_pin(case: dict[str, Any], snapshot_id: str | None) -> CaseSnapshot:
-    snapshot = device_snapshot(case)
+    snapshot = case_snapshot(case)
     if snapshot_id is not None and snapshot_id != snapshot.snapshot_id:
         raise _snapshot_changed()
     return snapshot

@@ -273,7 +273,9 @@ def test_device_logs_stay_out_of_message_features(cc: TestClient, audit: AuditLo
     assert r.json()["file_id"] == "E10"  # shares the label space with the device logs
     ev = cc.get(f"/v1/cases/{case_id}/evidence/events")
     assert ev.status_code == 200
-    assert [s["file_id"] for s in ev.json()["snapshot"]["sources"]] == ["E10"]
+    # One case snapshot (RP01) lists every exhibit; the events come from E10 alone.
+    assert [s["file_id"] for s in ev.json()["snapshot"]["sources"]] == ["E7", "E8", "E9", "E10"]
+    assert [s["file_id"] for s in ev.json()["sources"]] == ["E10"]
     tl = cc.get(f"/v1/cases/{case_id}/timeline")
     assert tl.status_code == 200 and tl.json()["result"]["status"] == "ready"
     # The audit names the declaration's columns and the hash, never a cell value.

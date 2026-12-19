@@ -4,6 +4,7 @@
 // URL location (tab, shared scope, module keys), navigation, the snapshot the modules pin, and the
 // loading hook that ignores late responses.
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import type { CaseManifest } from "@/lib/api/artifacts";
 import { ApiError, errorText, type ModuleQuery } from "@/lib/api/client";
 import type { CaseResponse, CaseSnapshot, EvidenceSourceStatus } from "@/lib/api/types";
 import { scopeBounds, type CaseLocation, type CaseParams, type CaseScope, type CaseTab } from "@/lib/caseScope";
@@ -26,6 +27,8 @@ export type Workspace = {
   accounts: { list: ScopeAccount[]; capped: boolean } | null;
   /** A plain-words note for the scope bar's live region. */
   setNote: (note: string) => void;
+  /** Every exhibit of the case, message or not (RP01 manifest); null while it loads. */
+  manifest: CaseManifest | null;
   /** The API's answer refusing the declared coverage (400/422), for the declarations it was
    *  given (`coverage`: the declarations sent, joined), shown in the scope sidebar. */
   coverageProblem: { coverage: string; message: string } | null;

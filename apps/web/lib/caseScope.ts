@@ -2,8 +2,9 @@
 // Timeline, Communications, Style change) reads the same selection and a reload or Back keeps it:
 //   #timeline?f=E1,E2&a=<account_ref>&from=2026-03-01&to=2026-03-02&tz=Europe/London&tp=all&g=hour
 // Shared keys: exhibits (f), accounts (a), calendar days in the display zone (from/to), the
-// display zone (tz), the time policy (tp=all: assumed times included) and the examiner's declared
-// export coverage (cov=E1/<start>/<end>,...: half-open UTC intervals). Module keys follow,
+// display zone (tz), the time policy (tp=all: assumed times included), the evidence types
+// (k=record,image: artifact kinds; RP03) and the examiner's declared export coverage
+// (cov=E1/<start>/<end>,...: half-open UTC intervals). Module keys follow,
 // each with its own pattern; anything that doesn't match is dropped. Only exhibit ids, opaque
 // refs, digests, dates and numbers go here: never a label or any message text.
 
@@ -20,18 +21,29 @@ export type CaseScope = {
   tz: string;
   /** Time policy: assumed (zoneless, read as UTC) times included where a module counts. */
   assumed: boolean;
+  /** Evidence types (artifact kinds); empty = every type. Message-only modules read messages
+   *  only, so a list without "message" leaves them nothing to show. */
+  kinds: ArtifactKindParam[];
   /** Declared export coverage, the examiner's statement (never inferred): "E1/<start>/<end>",
    *  half-open, both bounds UTC instants; sorted, no repeats. The activity routes take it. */
   coverage: string[];
 };
 
-export const EMPTY_SCOPE: CaseScope = { fileIds: [], accountRefs: [], from: "", to: "", tz: "UTC", assumed: false, coverage: [] };
+export const ARTIFACT_KIND_PARAMS = ["message", "record", "image", "document", "video", "audio", "unsupported"] as const;
+export type ArtifactKindParam = (typeof ARTIFACT_KIND_PARAMS)[number];
+
+export const EMPTY_SCOPE: CaseScope = { fileIds: [], accountRefs: [], from: "", to: "", tz: "UTC", assumed: false, kinds: [], coverage: [] };
+
+/** True when the scope's evidence types leave out messages (message-only modules then show a
+ *  note instead of counts). */
+export const excludesMessages = (s: Pick<CaseScope, "kinds">) => s.kinds.length > 0 && !s.kinds.includes("message");
 
 const FILE_ID = /^E[1-9][0-9]{0,3}$/;
 export const DIGEST = /^[0-9a-f]{32}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ZONE = /^(UTC|[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2})$/;
 const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
+const KIND = new RegExp(`^(${ARTIFACT_KIND_PARAMS.join("|")})$`);
 /** One coverage declaration in the URL. Only its shape is checked here: an impossible date or a
  *  start after the end reaches the API, which answers 400 `invalid_coverage` (shown inline). */
 export const COVERAGE_ITEM = new RegExp(`^E[1-9][0-9]{0,3}/${UTC_INSTANT.source.slice(1, -1)}/${UTC_INSTANT.source.slice(1, -1)}$`);
@@ -72,7 +84,19 @@ const PARAMS: [string, RegExp][] = [
   ["sr", UTC_INSTANT],
   ["se", UTC_INSTANT],
   ["sw", /^\d{1,3}$/],
-  // Evidence: one message ref (exhibit.parse_revision.row).
+  // Search (RP04, reserved here): a run id and a saved query id (never the query text).
+  ["s", DIGEST],
+  ["sq", DIGEST],
+  // Review (RP05, reserved here): review states, bookmarked only, a tag id (never its text), a
+  // bulk operation to reopen.
+  ["rv", /^(unreviewed|reviewed|needs_follow_up|not_relevant)(,(unreviewed|reviewed|needs_follow_up|not_relevant)){0,3}$/],
+  ["bm", /^1$/],
+  ["tg", DIGEST],
+  ["op", DIGEST],
+  // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
+  // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
+  // ref (exhibit.parse_revision.row), kept as before so older links still open.
+  ["x", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.(m\d{1,7}|r\d{1,7}|p\d{1,5}|i|w|v\d{1,2}\.-?\d{1,15}|a\d{1,2}\.\d{1,12}-\d{1,12})$/],
   ["m", /^E[1-9][0-9]{0,3}\.[0-9a-f]{32}\.\d{1,7}$/],
 ];
 export type ParamKey = (typeof PARAMS)[number][0];
@@ -115,6 +139,7 @@ export function parseCaseHash(hash: string): CaseLocation {
       to: day("to"),
       tz: validZone(tz) ? tz : "UTC",
       assumed: q.get("tp") === "all",
+      kinds: list(q.get("k"), KIND) as ArtifactKindParam[],
       coverage: list(q.get("cov"), COVERAGE_ITEM).slice(0, COVERAGE_MAX),
     },
     params,
@@ -130,6 +155,7 @@ export function caseHash(loc: CaseLocation): string {
   if (s.to) parts.push(`to=${s.to}`);
   if (s.tz !== "UTC") parts.push(`tz=${s.tz}`);
   if (s.assumed) parts.push("tp=all");
+  if (s.kinds.length) parts.push(`k=${[...s.kinds].sort().join(",")}`);
   if (s.coverage.length) parts.push(`cov=${s.coverage.join(",")}`);
   for (const [k, re] of PARAMS) {
     const x = params[k];

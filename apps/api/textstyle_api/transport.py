@@ -668,6 +668,22 @@ CaseEventName = Literal[
     "comparison_deleted",
     "comparison_specified",
     "case_exported",
+    "case_device_log_added",
+    # Reserved for the review platform lanes (RP02 intake, RP04 search, RP05 review).
+    "intake_batch_opened",
+    "intake_item_stored",
+    "intake_item_failed",
+    "intake_item_duplicate",
+    "intake_batch_cancelled",
+    "intake_batch_abandoned",
+    "search_run",
+    "search_saved",
+    "derivative_added",
+    "derivative_approved",
+    "derivative_revoked",
+    "review_bulk_applied",
+    "review_note_saved",
+    "review_note_deleted",
 ]
 
 
@@ -711,10 +727,14 @@ class CaseEvent(_Out):
             "chat_messages",
             "message_contributions",
             "evidence_message",
+            "artifact_image",
+            "artifact_record",
+            "search_context",
         ]
         | None
     ) = None
-    """content_viewed: what message text was shown to the examiner (never the text itself)."""
+    """content_viewed: what message text (or, from RP03, which artifact content) was shown to
+    the examiner (never the content itself)."""
     row_index: int | None = None
     """content_viewed (evidence_message): the viewed message's ref row (Phase 01)."""
     parse_revision: str | None = None
@@ -752,6 +772,40 @@ class CaseEvent(_Out):
     """case_exported (Phase 01): SHA-256 of the exported document's canonical JSON."""
     n_items: int | None = None
     """case_exported: how many selected results the export holds."""
+    reader: str | None = None
+    """case_file_added for a non-message exhibit (RP01): the reader it is read with."""
+    artifact_kind: str | None = None
+    """case_file_added for a non-message exhibit (RP01): image, record or unsupported."""
+    artifact_id: str | None = None
+    """content_viewed of an artifact (RP03): the viewed ArtifactRef's id."""
+    intake_batch_id: str | None = None
+    intake_item_id: str | None = None
+    """intake_* and case_file_added from intake (RP02): the batch and item."""
+    detected_type: str | None = None
+    """intake_item_stored (RP02): the type read from the magic bytes."""
+    failure_code: str | None = None
+    """intake_item_failed (RP02): the fixed failure code."""
+    duplicate_of: str | None = None
+    """intake_item_duplicate (RP02): the exhibit or item with the same SHA-256."""
+    search_id: str | None = None
+    query_sha256: str | None = None
+    query_length: int | None = None
+    n_hits: int | None = None
+    """search_run / search_saved (RP04): the run, the query as a hash and length, never the
+    query itself."""
+    derivative_id: str | None = None
+    derivative_kind: str | None = None
+    """derivative_* (RP04): the derivative and its kind."""
+    op_id: str | None = None
+    action: str | None = None
+    selection_sha256: str | None = None
+    n_requested: int | None = None
+    n_applied: int | None = None
+    n_conflict: int | None = None
+    """review_bulk_applied (RP05): the operation, its action, the selection's digest and its
+    counts."""
+    note_id: str | None = None
+    """review_note_saved / review_note_deleted (RP05)."""
 
 
 class CaseHistoryResponse(_Out):
