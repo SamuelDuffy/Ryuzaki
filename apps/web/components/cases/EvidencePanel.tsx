@@ -626,8 +626,13 @@ export function EvidencePanel() {
     const file = selected?.ref.file_id ?? sel.message?.fileId ?? wanted.split(".")[0] ?? "";
     const merge = { m: refParam(sel.message), x: sel.message ? undefined : (wantedX ?? undefined) };
     if (p === "source") {
-      const keep = (accounts?.list ?? []).filter((x) => x.fileId === file).map((x) => x.ref);
-      return go({ scope: { fileIds: [file], accountRefs: sel.accountRefs.filter((r) => keep.includes(r)) }, merge });
+      // Until the account list has loaded nothing can be judged foreign: keep the filter as is
+      // rather than silently dropping it (a race with the workspace's account request).
+      const keep = accounts ? accounts.list.filter((x) => x.fileId === file).map((x) => x.ref) : null;
+      return go({
+        scope: { fileIds: [file], accountRefs: keep ? sel.accountRefs.filter((r) => keep.includes(r)) : sel.accountRefs },
+        merge,
+      });
     }
     const ref = selected?.event?.ref;
     const tab: CaseTab = p;
