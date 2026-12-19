@@ -1,0 +1,244 @@
+{
+  "synthetic_only": true,
+  "revision": "bt04-plane-v2",
+  "method": {
+    "model": "planar_homography_dlt",
+    "coverage": 0.95,
+    "simulation_samples": 1000,
+    "simulation_seed": 20261219,
+    "consistency_alpha": 0.001,
+    "max_relative_half_width": 0.25,
+    "min_triangle_fraction": 0.05,
+    "hull_tolerance_px": 2.0,
+    "max_unstable_fraction": 0.01
+  },
+  "gate": {
+    "nominal_min_check_agreement": 0.9,
+    "nominal_min_truth_coverage": 0.9,
+    "nominal_min_fit_rate": 0.95,
+    "abstain_min_rate": 0.95,
+    "off_plane_check_min_disagreement": 0.95
+  },
+  "trial_seeds": [
+    1000,
+    1200
+  ],
+  "setup": {
+    "image": [
+      1600,
+      1200
+    ],
+    "placement_px": 1.0,
+    "control_sigma_mm": 0.5,
+    "plane_mm": [
+      1000,
+      800
+    ]
+  },
+  "scenarios": {
+    "frontal": {
+      "kind": "nominal",
+      "trials": 200,
+      "fit_rate": 1.0,
+      "reason_trials": {
+        "check_length_disagreement": 22
+      },
+      "measured_checks": 600,
+      "check_agreement": 0.9616666666666667,
+      "measured_lengths": 356,
+      "truth_coverage": 0.9606741573033708,
+      "median_relative_error": 0.0013934150495599927
+    },
+    "oblique": {
+      "kind": "nominal",
+      "trials": 200,
+      "fit_rate": 0.995,
+      "reason_trials": {
+        "check_length_disagreement": 29,
+        "controls_inconsistent": 1,
+        "no_plane_fit": 1
+      },
+      "measured_checks": 597,
+      "check_agreement": 0.948073701842546,
+      "measured_lengths": 340,
+      "truth_coverage": 0.9411764705882353,
+      "median_relative_error": 0.002426276230014122
+    },
+    "wide_perspective": {
+      "kind": "nominal",
+      "trials": 200,
+      "fit_rate": 0.99,
+      "reason_trials": {
+        "check_length_disagreement": 33,
+        "controls_inconsistent": 2,
+        "no_plane_fit": 2
+      },
+      "measured_checks": 594,
+      "check_agreement": 0.9410774410774411,
+      "measured_lengths": 330,
+      "truth_coverage": 0.9242424242424242,
+      "median_relative_error": 0.0034391736143653587
+    },
+    "distortion_declared": {
+      "kind": "nominal",
+      "trials": 200,
+      "fit_rate": 1.0,
+      "reason_trials": {
+        "check_length_disagreement": 5
+      },
+      "measured_checks": 600,
+      "check_agreement": 0.9916666666666667,
+      "measured_lengths": 390,
+      "truth_coverage": 0.9871794871794872,
+      "median_relative_error": 0.006131050301470729
+    },
+    "distortion_undeclared": {
+      "kind": "report",
+      "trials": 200,
+      "fit_rate": 0.94,
+      "reason_trials": {
+        "check_length_disagreement": 157,
+        "controls_inconsistent": 12,
+        "no_plane_fit": 12
+      },
+      "measured_checks": 564,
+      "check_agreement": 0.6187943262411347,
+      "measured_lengths": 62,
+      "truth_coverage": 0.7419354838709677,
+      "median_relative_error": 0.004375053918900893
+    },
+    "minimal_four_controls": {
+      "kind": "nominal",
+      "trials": 200,
+      "fit_rate": 1.0,
+      "reason_trials": {
+        "check_length_disagreement": 30
+      },
+      "measured_checks": 600,
+      "check_agreement": 0.9466666666666667,
+      "measured_lengths": 340,
+      "truth_coverage": 0.9529411764705882,
+      "median_relative_error": 0.0026236717548200087
+    },
+    "too_few_controls": {
+      "kind": "abstain",
+      "trials": 200,
+      "fit_rate": 0.0,
+      "reason_trials": {
+        "no_plane_fit": 200,
+        "too_few_controls": 200
+      },
+      "measured_checks": 0,
+      "check_agreement": null,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "expected_reason": "too_few_controls",
+      "abstention_rate": 1.0,
+      "expected_reason_rate": 1.0
+    },
+    "near_collinear_controls": {
+      "kind": "abstain",
+      "trials": 200,
+      "fit_rate": 0.02,
+      "reason_trials": {
+        "beyond_horizon": 4,
+        "controls_inconsistent": 4,
+        "degenerate_controls": 192,
+        "no_plane_fit": 196,
+        "outside_control_region": 4,
+        "unstable_fit": 4
+      },
+      "measured_checks": 0,
+      "check_agreement": null,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "expected_reason": "degenerate_controls",
+      "abstention_rate": 1.0,
+      "expected_reason_rate": 0.96
+    },
+    "clustered_controls": {
+      "kind": "abstain",
+      "trials": 200,
+      "fit_rate": 1.0,
+      "reason_trials": {
+        "outside_control_region": 200
+      },
+      "measured_checks": 0,
+      "check_agreement": null,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "expected_reason": "outside_control_region",
+      "abstention_rate": 1.0,
+      "expected_reason_rate": 1.0
+    },
+    "membership_unknown": {
+      "kind": "abstain",
+      "trials": 200,
+      "fit_rate": 0.995,
+      "reason_trials": {
+        "controls_inconsistent": 1,
+        "membership_unknown": 199,
+        "no_plane_fit": 1
+      },
+      "measured_checks": 0,
+      "check_agreement": null,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "expected_reason": "membership_unknown",
+      "abstention_rate": 1.0,
+      "expected_reason_rate": 0.995
+    },
+    "off_plane_control": {
+      "kind": "abstain",
+      "trials": 200,
+      "fit_rate": 0.0,
+      "reason_trials": {
+        "controls_inconsistent": 200,
+        "no_plane_fit": 200
+      },
+      "measured_checks": 0,
+      "check_agreement": null,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "expected_reason": "controls_inconsistent",
+      "abstention_rate": 1.0,
+      "expected_reason_rate": 1.0
+    },
+    "off_plane_object_as_check": {
+      "kind": "off_plane_check",
+      "trials": 200,
+      "fit_rate": 0.995,
+      "reason_trials": {
+        "check_length_disagreement": 199,
+        "controls_inconsistent": 1,
+        "no_plane_fit": 1
+      },
+      "measured_checks": 199,
+      "check_agreement": 0.0,
+      "measured_lengths": 0,
+      "truth_coverage": null,
+      "median_relative_error": null,
+      "disagreement_rate": 0.995
+    }
+  },
+  "verdicts": {
+    "frontal": true,
+    "oblique": true,
+    "wide_perspective": true,
+    "distortion_declared": true,
+    "distortion_undeclared": null,
+    "minimal_four_controls": true,
+    "too_few_controls": true,
+    "near_collinear_controls": true,
+    "clustered_controls": true,
+    "membership_unknown": true,
+    "off_plane_control": true,
+    "off_plane_object_as_check": true
+  },
+  "gate_passed": true
+}

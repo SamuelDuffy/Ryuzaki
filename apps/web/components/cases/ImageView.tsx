@@ -11,6 +11,7 @@ import { artifactsApi, type ArtifactRow } from "@/lib/api/artifacts";
 import { PreviewFacts } from "./PreviewFacts";
 import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
+import { MeasureTool } from "./MeasureTool";
 
 type Shown = { status: "idle" } | { status: "loading" } | { status: "shown"; url: string } | { status: "failed"; message: string };
 
@@ -90,7 +91,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
       <PreviewFacts caseId={caseId} row={row} />
       {shown.status === "shown" && dims ? (
         <div className={e.text} data-testid="artifact-image">
-          <figure className={a.figure}>
+          <MeasureTool caseId={caseId} row={row} width={dims.width} height={dims.height}>
             {/* An object URL of the audited bytes: next/image can't take it. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shown.url} width={dims.width} height={dims.height} alt={`${row.ref.file_id} image`} />
@@ -105,7 +106,7 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
             >
               {region && <polygon points={region.points.map((p) => `${p.x},${p.y}`).join(" ")} />}
             </svg>
-          </figure>
+          </MeasureTool>
           <span className={e.sub}>Original bytes, shown unchanged. Recorded in the case history.</span>
         </div>
       ) : (

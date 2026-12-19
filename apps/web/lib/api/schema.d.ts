@@ -1426,6 +1426,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/measure/plane": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Measure lengths on one calibrated scene plane of an image (experimental) */
+        post: operations["measure_plane_route_v1_cases__case_id__measure_plane_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/redactions": {
         parameters: {
             query?: never;
@@ -3331,6 +3348,14 @@ export interface components {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["ParserCompareResult"];
         };
+        /**
+         * CasePlaneMeasureResponse
+         * @description A `plane_measurement` result (experimental) on one image of the case snapshot.
+         */
+        CasePlaneMeasureResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["PlaneMeasureResult"];
+        };
         /** CaseResponse */
         CaseResponse: {
             /** Case Id */
@@ -3594,6 +3619,45 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
+         * CheckLengthDeclaration
+         * @description An independently known length on the plane, withheld from the fit. `known_tolerance` is
+         *     the half-width of its own measurement uncertainty, in the declared unit.
+         */
+        CheckLengthDeclaration: {
+            start: components["schemas"]["Point"];
+            end: components["schemas"]["Point"];
+            /** Check Id */
+            check_id: string;
+            /** Known Length */
+            known_length: number;
+            /** Known Tolerance */
+            known_tolerance: number;
+        };
+        /**
+         * CheckLengthResult
+         * @description A held-out check: the length measured from the fit against the known length. `agrees`
+         *     when the known length +/- its tolerance overlaps the 95% interval.
+         */
+        CheckLengthResult: {
+            /** Check Id */
+            check_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "agrees" | "disagrees" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
+            /** Known Length */
+            known_length: number;
+            /** Known Tolerance */
+            known_tolerance: number;
+            estimate?: components["schemas"]["LengthEstimate"] | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -6927,6 +6991,39 @@ export interface components {
             report_sha256: string;
         };
         /**
+         * LengthEstimate
+         * @description The length, the standard uncertainty of its random sources, and the 95% interval
+         *     (length +/- 1.96 x standard uncertainty + distortion bound).
+         */
+        LengthEstimate: {
+            /** Length */
+            length: number;
+            /** Standard Uncertainty */
+            standard_uncertainty: number;
+            /** Interval Low */
+            interval_low: number;
+            /** Interval High */
+            interval_high: number;
+            /** Coverage */
+            coverage: number;
+            budget: components["schemas"]["UncertaintyBudget"];
+        };
+        /**
+         * LensDistortionDeclaration
+         * @description A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at
+         *     the image corner, growing with the cube of the distance from the image centre. Treated as
+         *     a systematic bound added to each interval (the image is not undistorted).
+         */
+        LensDistortionDeclaration: {
+            /** Max Displacement Px */
+            max_displacement_px: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "calibration_report" | "lens_profile" | "examiner_estimate";
+        };
+        /**
          * LocalCell
          * @description A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST
          *     fall-back) holds the records of both of its instances; a skipped hour holds none.
@@ -7373,6 +7470,18 @@ export interface components {
             mapping?: components["schemas"]["FieldMapping"] | null;
             /** Rejected Because */
             rejected_because?: string[];
+        };
+        /** MeasurementDeclaration */
+        MeasurementDeclaration: {
+            start: components["schemas"]["Point"];
+            end: components["schemas"]["Point"];
+            /** Measurement Id */
+            measurement_id: string;
+            /**
+             * Membership
+             * @enum {string}
+             */
+            membership: "on_plane" | "unknown" | "off_plane";
         };
         /**
          * MediaPreview
@@ -7945,6 +8054,202 @@ export interface components {
              * @default Warnings only: they never block the comparison, change a choice or a score.
              */
             note: string;
+        };
+        /**
+         * PlaneControlPoint
+         * @description A control point: where it is in the image and its known plane coordinates.
+         */
+        PlaneControlPoint: {
+            /** Point Id */
+            point_id: string;
+            at: components["schemas"]["Point"];
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
+        /** PlaneFit */
+        PlaneFit: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "fitted" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("too_few_controls" | "degenerate_controls" | "controls_inconsistent" | "duplicate_control")[];
+            /** N Controls */
+            n_controls: number;
+            /** Degrees Of Freedom */
+            degrees_of_freedom: number;
+            /** Rms Residual Px */
+            rms_residual_px?: number | null;
+            /** Consistency P Value */
+            consistency_p_value?: number | null;
+        };
+        /**
+         * PlaneLength
+         * @description One measurement's result.
+         */
+        PlaneLength: {
+            /** Measurement Id */
+            measurement_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "measured" | "abstained";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
+            estimate?: components["schemas"]["LengthEstimate"] | null;
+        };
+        /**
+         * PlaneMeasureDeclaration
+         * @description Everything the examiner declares for one plane measurement.
+         */
+        PlaneMeasureDeclaration: {
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "cm" | "m" | "in" | "ft";
+            /** Placement Sigma Px */
+            placement_sigma_px: number;
+            /** Control Sigma */
+            control_sigma: number;
+            distortion?: components["schemas"]["LensDistortionDeclaration"] | null;
+            /** Controls */
+            controls: components["schemas"]["PlaneControlPoint"][];
+            /**
+             * Measurements
+             * @default []
+             */
+            measurements: components["schemas"]["MeasurementDeclaration"][];
+            /**
+             * Checks
+             * @default []
+             */
+            checks: components["schemas"]["CheckLengthDeclaration"][];
+        };
+        /**
+         * PlaneMeasureMethod
+         * @description The predeclared settings every result was computed with.
+         */
+        PlaneMeasureMethod: {
+            /**
+             * Model
+             * @default planar_homography_dlt
+             * @constant
+             */
+            model: "planar_homography_dlt";
+            /** Coverage */
+            coverage: number;
+            /** Simulation Samples */
+            simulation_samples: number;
+            /** Simulation Seed */
+            simulation_seed: number;
+            /** Consistency Alpha */
+            consistency_alpha: number;
+            /** Max Relative Half Width */
+            max_relative_half_width: number;
+            /** Min Triangle Fraction */
+            min_triangle_fraction: number;
+            /** Hull Tolerance Px */
+            hull_tolerance_px: number;
+            /** Max Unstable Fraction */
+            max_unstable_fraction: number;
+        };
+        /** PlaneMeasurePayload */
+        PlaneMeasurePayload: {
+            /**
+             * Version
+             * @default plane-measure-v1
+             * @constant
+             */
+            version: "plane-measure-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            image: components["schemas"]["ArtifactRef"];
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "mm" | "cm" | "m" | "in" | "ft";
+            /** Distortion Declared */
+            distortion_declared: boolean;
+            method: components["schemas"]["PlaneMeasureMethod"];
+            fit: components["schemas"]["PlaneFit"];
+            /** Measurements */
+            measurements: components["schemas"]["PlaneLength"][];
+            /** Checks */
+            checks: components["schemas"]["CheckLengthResult"][];
+        };
+        /** PlaneMeasureRequest */
+        PlaneMeasureRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            image: components["schemas"]["ArtifactRef"];
+            declaration: components["schemas"]["PlaneMeasureDeclaration"];
+        };
+        /**
+         * PlaneMeasureResult
+         * @description `AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`).
+         */
+        PlaneMeasureResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["PlaneMeasurePayload"];
         };
         /**
          * Point
@@ -11272,6 +11577,21 @@ export interface components {
              * @default []
              */
             applies_to: string[];
+        };
+        /**
+         * UncertaintyBudget
+         * @description Standard uncertainty of a length from each random source alone (same unit), by
+         *     simulation, and the systematic distortion bound added linearly to the interval.
+         */
+        UncertaintyBudget: {
+            /** Placement */
+            placement: number;
+            /** Resolution */
+            resolution: number;
+            /** Control Coordinates */
+            control_coordinates: number;
+            /** Distortion Bound */
+            distortion_bound?: number | null;
         };
         /**
          * UnsupportedField
@@ -17082,6 +17402,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseParserCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    measure_plane_route_v1_cases__case_id__measure_plane_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaneMeasureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePlaneMeasureResponse"];
                 };
             };
             /** @description malformed_request */
