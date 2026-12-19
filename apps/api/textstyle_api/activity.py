@@ -150,7 +150,9 @@ def _invalid_tz() -> ApiError:
 
 
 def _declared_json(cov: Sequence[CoverageInterval]) -> list[Any]:
-    return sorted(c.model_dump(mode="json") for c in cov)
+    # Dicts do not order: sort by exhibit, then bounds (two or more declarations used to raise).
+    dumped = [c.model_dump(mode="json") for c in cov]
+    return sorted(dumped, key=lambda d: (d["file_id"], d["start_utc"], d["end_utc"]))
 
 
 @cases_router.get(

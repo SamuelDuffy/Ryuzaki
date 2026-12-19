@@ -3,7 +3,8 @@
 // The case workspace's one scope, as a left sidebar shared by every module: dates and display
 // zone and time policy at the top, then the exhibits (one per row: tag, file, format, messages,
 // date span) and the accounts (one per row, grouped by exhibit: the same label in two exhibits
-// is two accounts). Checkboxes select; with none ticked a list means "all". The scope lives in
+// is two accounts), then the declared export coverage (CoverageDeclarations). Checkboxes
+// select; with none ticked a list means "all". The scope lives in
 // the URL (lib/caseScope.ts), so moving between modules keeps it. A case with non-message
 // exhibits (RP03) also lists them (from the case manifest) and gets an "Evidence types" section
 // whose counts are the artifact table's facets over the current scope. `sections` is the slot
@@ -15,6 +16,7 @@ import { fmtDay, scopeBounds, validZone, zoneList, zoneName, type ArtifactKindPa
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
+import { CoverageDeclarations } from "./CoverageDeclarations";
 import { recordsByFile } from "./useScopeAccounts";
 import { useWorkspace } from "./workspace";
 
@@ -381,6 +383,8 @@ export function ScopeSidebar({
         {!caseData.files.length && <p className={m.muted}>No accounts yet.</p>}
         {accounts?.capped && <p className={m.foot}>First 1,000 accounts listed.</p>}
       </section>
+
+      <CoverageDeclarations />
     </aside>
   );
 }
