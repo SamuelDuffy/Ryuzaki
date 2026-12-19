@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import builtins
 import contextlib
+import copy
 import io
 import json
 import logging
@@ -50,6 +51,13 @@ from .audit import AuditLog, sha256_hex
 from .errors import ApiError, error_responses, not_found
 from .field_mapping import file_structure
 from .log_redaction import SafeStr
+from .review_blinding import (
+    history_visible,
+    is_released,
+    not_released,
+    review_session_guard,
+    session_view,
+)
 from .routes import Svc, parse_preview
 from .settings import Clock, Settings
 from .transport import (
@@ -122,6 +130,11 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # ER07 sequential disclosure (review_sessions.py).
+        "review_session_started",
+        "review_stage_released",
+        "review_decision_recorded",
+        "review_session_ended",
         # ER04: the examiner's hypothesis matrices (ids, counts and a hash only).
         "hypotheses_saved",
         "hypotheses_deleted",
@@ -344,13 +357,46 @@ class CaseStore:
     def list(self) -> list[dict[str, Any]]:
         with self._lock:
             self.purge_expired()
-            cases = [c for c in (self._read(i) for i in self._ids()) if c is not None]
+            cases = [session_view(c) for c in (self._read(i) for i in self._ids()) if c]
             return sorted(cases, key=lambda c: c["updated_at"], reverse=True)
 
     def get(self, case_id: str) -> dict[str, Any] | None:
+        """The case as routes may read it: while a review session is active, only its released
+        material (ER07, review_blinding.session_view)."""
         with self._lock:
             self.purge_expired()
+            case = self._read(case_id)
+            return None if case is None else session_view(case)
+
+    def raw(self, case_id: str) -> dict[str, Any] | None:
+        """The whole case, whatever review session is active: for the review-session routes
+        and the session guard only. Raises ValueError for a malformed id."""
+        with self._lock:
             return self._read(case_id)
+
+    def save_review_sessions(
+        self,
+        case_id: str,
+        change: Callable[[dict[str, Any]], builtins.list[dict[str, Any]]],
+        audit: Callable[[], None],
+    ) -> dict[str, Any]:
+        """Replace the case's review sessions with `change(current case)` (ER07), then run
+        `audit()`. If the audit raises, the sessions are written back as they were and the
+        error is re-raised. Returns the case as written."""
+        with self._lock:
+            case = self._read(case_id)
+            if case is None:
+                raise FileNotFoundError(case_id)
+            before = copy.deepcopy(case.get("review_sessions", []))
+            case["review_sessions"] = change(case)
+            self._write(case)
+            try:
+                audit()
+            except BaseException:
+                case["review_sessions"] = before
+                self._write(case)
+                raise
+            return case
 
     def add_file(
         self,
@@ -523,6 +569,8 @@ class CaseStore:
 
     def file_bytes(self, case_id: str, file_id: str) -> bytes | None:
         with self._lock:
+            if not is_released(self._read(case_id) or {}, file_id):
+                raise not_released()
             try:
                 return self._file_path(case_id, file_id).read_bytes()
             except FileNotFoundError:
@@ -778,6 +826,8 @@ class CaseStore:
             if (e.get("case_id") == case_id and e.get("event") in _CASE_EVENTS)
             or (e.get("event") in _JOB_EVENTS and e.get("job_id") in jobs)
         ]
+        case = self._read(case_id) or {}
+        out = [e for e in out if history_visible(case, e)]
         return [{k: v for k, v in e.items() if k in _HISTORY_FIELDS} for e in out]
 
     def delete(self, case_id: str) -> bool:
@@ -803,7 +853,10 @@ Store = Annotated[CaseStore, Depends(case_store)]
 CaseIdPath = Annotated[str, PathParam(pattern=CASE_ID_PATTERN)]
 FileIdPath = Annotated[str, PathParam(pattern=CASE_FILE_ID_PATTERN)]
 
-cases_router = APIRouter(prefix="/v1/cases", tags=["cases"])
+# ER07: every case route passes the review-session guard (review_blinding.py).
+cases_router = APIRouter(
+    prefix="/v1/cases", tags=["cases"], dependencies=[Depends(review_session_guard)]
+)
 
 _ERR = error_responses(400, 404)
 

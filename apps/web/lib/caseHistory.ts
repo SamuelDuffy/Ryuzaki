@@ -286,6 +286,15 @@ export function describeEvent(e: CaseEvent): string {
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+    // ER07 review sessions: stage numbers shown from 1.
+    case "review_session_started":
+      return `Review session started with ${plural(e.n_stages ?? 0, "stage")} declared${e.declaration_sha256 ? ` (plan ${e.declaration_sha256.slice(0, 12)})` : ""}`;
+    case "review_stage_released":
+      return `Review stage ${(e.stage_index ?? 0) + 1} released: exhibits ${e.released_file_ids?.length ? e.released_file_ids.join(", ") : "none"}${e.released_context?.length ? `, ${plural(e.released_context.length, "context item")}` : ""}`;
+    case "review_decision_recorded":
+      return `Decision recorded on review stage ${(e.stage_index ?? 0) + 1} (${plural(e.statement_length ?? 0, "character")}${e.access_sha256 ? `, access record ${e.access_sha256.slice(0, 12)}` : ""})`;
+    case "review_session_ended":
+      return e.end_reason === "completed" ? "Review session completed" : `Review session ended early at stage ${(e.stage_index ?? 0) + 1}`;
     case "exhibit_package_created":
       return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
         e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""

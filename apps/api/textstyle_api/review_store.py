@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, cast
 
 from textstyle_core.schemas.evidence import digest_id
 
+from .review_blinding import active_session
 from .transport_review import (
     ReviewFacets,
     ReviewItemState,
@@ -181,6 +182,9 @@ def item_states(conn: sqlite3.Connection, ids: Sequence[str]) -> dict[str, Revie
 
 
 def review_view(store: CaseStore, case_id: str) -> ReviewView:
+    # ER07: review records are the examiner's own annotations; a review session withholds them.
+    if active_session(store.raw(case_id)) is not None:
+        return ReviewView()
     conn = open_db(store, case_id, create=False)
     if conn is None:
         return ReviewView()

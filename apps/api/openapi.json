@@ -6787,714 +6787,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/timeline/mixed": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Observed counts of every evidence type per local calendar bucket (no content)",
-        "operationId": "case_mixed_timeline_v1_cases__case_id__timeline_mixed_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "enum": [
-                      "message",
-                      "record",
-                      "image",
-                      "document",
-                      "video",
-                      "audio",
-                      "unsupported"
-                    ],
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Evidence types to include (repeat); omit for all.",
-              "title": "Kind"
-            },
-            "description": "Evidence types to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "tz",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "maxLength": 64,
-              "description": "IANA zone for the local calendar boundaries.",
-              "default": "UTC",
-              "title": "Tz"
-            },
-            "description": "IANA zone for the local calendar boundaries."
-          },
-          {
-            "name": "granularity",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "hour",
-                "day",
-                "week",
-                "month"
-              ],
-              "type": "string",
-              "default": "day",
-              "title": "Granularity"
-            }
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Snapshot Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseMixedTimelineResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/timeline/mixed/records": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The rows behind a combined timeline count, as metadata pages (never content)",
-        "operationId": "case_mixed_timeline_records_v1_cases__case_id__timeline_mixed_records_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "description": "The snapshot of the timeline being drilled into (409 if it changed).",
-              "title": "Snapshot Id"
-            },
-            "description": "The snapshot of the timeline being drilled into (409 if it changed)."
-          },
-          {
-            "name": "selection",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "enum": [
-                "dated",
-                "undated"
-              ],
-              "type": "string",
-              "default": "dated",
-              "title": "Selection"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "enum": [
-                      "message",
-                      "record",
-                      "image",
-                      "document",
-                      "video",
-                      "audio",
-                      "unsupported"
-                    ],
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Evidence types to include (repeat); omit for all.",
-              "title": "Kind"
-            },
-            "description": "Evidence types to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "maximum": 200,
-              "minimum": 1,
-              "default": 50,
-              "title": "Limit"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 400
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Cursor"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MixedTimelineRecordsPage"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/timeline/mixed/locate": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Where one selected item sits in the combined timeline (metadata only)",
-        "operationId": "case_mixed_timeline_locate_v1_cases__case_id__timeline_mixed_locate_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Snapshot Id"
-            }
-          },
-          {
-            "name": "item",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}\\.[0-9a-f]{32}\\.(m\\d{1,7}|r\\d{1,7}|i|w)$",
-              "description": "Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`).",
-              "title": "Item"
-            },
-            "description": "Exhibit, parse revision and locator key (`E8.<rev>.r3`, `E1.<rev>.m4`)."
-          },
-          {
-            "name": "file_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exhibits to include (repeat); omit for all.",
-              "title": "File Id"
-            },
-            "description": "Exhibits to include (repeat); omit for all."
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Account refs to include (repeat); omit for all.",
-              "title": "Account Ref"
-            },
-            "description": "Account refs to include (repeat); omit for all."
-          },
-          {
-            "name": "kind",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "enum": [
-                      "message",
-                      "record",
-                      "image",
-                      "document",
-                      "video",
-                      "audio",
-                      "unsupported"
-                    ],
-                    "type": "string"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Evidence types to include (repeat); omit for all.",
-              "title": "Kind"
-            },
-            "description": "Evidence types to include (repeat); omit for all."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Inclusive UTC start (needs an offset).",
-              "title": "Start"
-            },
-            "description": "Inclusive UTC start (needs an offset)."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exclusive UTC end (needs an offset).",
-              "title": "End"
-            },
-            "description": "Exclusive UTC end (needs an offset)."
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MixedTimelineLocate"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/writing-features": {
       "get": {
         "tags": [
@@ -10258,6 +9550,894 @@
         }
       }
     },
+    "/v1/cases/{case_id}/redactions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Make a redacted copy of one artifact (pending, with its leakage report)",
+        "operationId": "create_redaction_v1_cases__case_id__redactions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's redacted copies (instructions, status and reports; never content)",
+        "operationId": "list_redactions_v1_cases__case_id__redactions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run a redacted copy's leakage checks again (the report is kept)",
+        "operationId": "check_redaction_v1_cases__case_id__redactions__derivative_id__check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/content": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted text or record copy (recorded as viewed before it is returned)",
+        "operationId": "redaction_content_v1_cases__case_id__redactions__derivative_id__content_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactedContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/image": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted image copy's PNG (recorded as viewed before it is returned)",
+        "operationId": "redaction_image_v1_cases__case_id__redactions__derivative_id__image_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The redacted PNG",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export an approved redacted copy (checked again; recorded before it is returned)",
+        "operationId": "export_redaction_v1_cases__case_id__redactions__derivative_id__export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export package",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Start a review session: declare its release stages; the first is released now",
+        "operationId": "start_review_session_v1_cases__case_id__review_sessions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's review sessions (while one is active: that session only)",
+        "operationId": "list_review_sessions_v1_cases__case_id__review_sessions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One review session, its released stages and its recorded decisions",
+        "operationId": "get_review_session_v1_cases__case_id__review_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}/decisions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Record the decision on the current stage, then release the next stage",
+        "operationId": "record_review_decision_v1_cases__case_id__review_sessions__session_id__decisions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewDecisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/review-sessions/{session_id}/end": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "End the review session early (recorded; earlier decisions are kept)",
+        "operationId": "end_review_session_v1_cases__case_id__review_sessions__session_id__end_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewSessionView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exhibit-packages/plan": {
       "post": {
         "tags": [
@@ -11674,6 +11854,50 @@
   },
   "components": {
     "schemas": {
+      "AccessRecord": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Context"
+          },
+          "n_withheld_exhibits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Withheld Exhibits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "snapshot",
+          "context",
+          "n_withheld_exhibits"
+        ],
+        "title": "AccessRecord",
+        "description": "What the reviewer could read when a decision was recorded: the released exhibits as a\nsnapshot (ids, hashes, readers and parse revisions) and the released context items."
+      },
       "AccountMessagesResponse": {
         "properties": {
           "n_messages": {
@@ -14683,6 +14907,10 @@
               "review_bulk_applied",
               "review_note_saved",
               "review_note_deleted",
+              "review_session_started",
+              "review_stage_released",
+              "review_decision_recorded",
+              "review_session_ended",
               "hypotheses_saved",
               "hypotheses_deleted",
               "exhibit_package_created"
@@ -15367,6 +15595,115 @@
             ],
             "title": "Note Id"
           },
+          "review_session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Session Id"
+          },
+          "stage_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Index"
+          },
+          "n_stages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Stages"
+          },
+          "declaration_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Sha256"
+          },
+          "released_file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released File Ids"
+          },
+          "released_context": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released Context"
+          },
+          "access_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Sha256"
+          },
+          "statement_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Length"
+          },
+          "end_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "ended_early"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Reason"
+          },
           "matrix_id": {
             "anyOf": [
               {
@@ -15465,17 +15802,6 @@
               }
             ],
             "title": "N Previews"
-          },
-          "n_redacted": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Redacted"
           },
           "package_includes": {
             "anyOf": [
@@ -16037,32 +16363,6 @@
         ],
         "title": "CaseManifest",
         "description": "Every exhibit of one case, message or not, in one snapshot."
-      },
-      "CaseMixedTimelineResponse": {
-        "properties": {
-          "snapshot": {
-            "$ref": "#/components/schemas/CaseSnapshot"
-          },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/ArtifactSourceStatus"
-            },
-            "type": "array",
-            "title": "Sources"
-          },
-          "result": {
-            "$ref": "#/components/schemas/MixedTimelineResult"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot",
-          "sources",
-          "result"
-        ],
-        "title": "CaseMixedTimelineResponse",
-        "description": "Combined timeline counts for one scope of the case's current snapshot. `sources` lists\nevery scoped exhibit of every type; an unreadable one makes `result.status` `partial`."
       },
       "CaseParserCompareResponse": {
         "properties": {
@@ -17407,6 +17707,19 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "identity_basis": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "native_id",
+                "email_address",
+                "display_name_only"
+              ]
+            },
+            "type": "object",
+            "title": "Identity Basis",
+            "default": {}
           }
         },
         "additionalProperties": false,
@@ -19187,6 +19500,15 @@
             "type": "string",
             "title": "Account"
           },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
+          },
           "n_messages": {
             "type": "integer",
             "title": "N Messages"
@@ -19212,6 +19534,7 @@
         "required": [
           "side",
           "account",
+          "identity_basis",
           "n_messages",
           "usable"
         ],
@@ -19624,7 +19947,10 @@
           },
           "kind": {
             "type": "string",
-            "const": "text_ocr",
+            "enum": [
+              "text_ocr",
+              "redacted"
+            ],
             "title": "Kind"
           },
           "derivative_sha256": {
@@ -19719,7 +20045,7 @@
           "added_seq"
         ],
         "title": "DerivativeRecord",
-        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed."
+        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed.\nRP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it\nis never indexed, `n_words` counts its instructions, and it is approved only when its\nleakage checks pass."
       },
       "DerivativeRef": {
         "properties": {
@@ -21883,14 +22209,6 @@
             "maxItems": 3,
             "title": "Include"
           },
-          "include_redacted": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 200,
-            "title": "Include Redacted"
-          },
           "results": {
             "items": {
               "oneOf": [
@@ -22143,13 +22461,6 @@
             "type": "integer",
             "title": "N Tags",
             "default": 0
-          },
-          "redacted_copies": {
-            "items": {
-              "$ref": "#/components/schemas/PlanRedactedCopy"
-            },
-            "type": "array",
-            "title": "Redacted Copies"
           }
         },
         "additionalProperties": false,
@@ -25546,6 +25857,104 @@
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
       },
+      "LeakageCheck": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "title": "Check Id"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "n_checked": {
+            "type": "integer",
+            "title": "N Checked"
+          },
+          "n_found": {
+            "type": "integer",
+            "title": "N Found"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_id",
+          "target",
+          "status",
+          "n_checked",
+          "n_found",
+          "detail"
+        ],
+        "title": "LeakageCheck",
+        "description": "One check of the report: what was looked at, and how many redacted values (or covered\npixels, or chunks) were found there. Fixed text only."
+      },
+      "LeakageReport": {
+        "properties": {
+          "check_revision": {
+            "type": "string",
+            "title": "Check Revision"
+          },
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "source_file_sha256": {
+            "type": "string",
+            "title": "Source File Sha256"
+          },
+          "n_values": {
+            "type": "integer",
+            "title": "N Values"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/LeakageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_revision",
+          "derivative_id",
+          "derivative_sha256",
+          "source_file_sha256",
+          "n_values",
+          "checks",
+          "passed",
+          "report_sha256"
+        ],
+        "title": "LeakageReport",
+        "description": "The deterministic leakage report of one redacted derivative: the same derivative,\noriginal and instructions always give the same report and `report_sha256`."
+      },
       "LocalCell": {
         "properties": {
           "timezone": {
@@ -27332,340 +27741,6 @@
         "title": "MissingTest",
         "description": "A test or check not yet done (or done, or not possible), the hypotheses it bears on and\nwhat each of them predicts it will show."
       },
-      "MixedStatusCounts": {
-        "properties": {
-          "n_records": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Records"
-          },
-          "n_explicit_in_range": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Explicit In Range"
-          },
-          "n_assumed_in_range": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Assumed In Range"
-          },
-          "n_dated_outside_range": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Dated Outside Range"
-          },
-          "n_undated_missing": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Undated Missing"
-          },
-          "n_undated_invalid": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Undated Invalid"
-          },
-          "n_native_only": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Native Only"
-          },
-          "n_not_read": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Not Read"
-          },
-          "n_counted": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Counted"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "n_records",
-          "n_explicit_in_range",
-          "n_assumed_in_range",
-          "n_dated_outside_range",
-          "n_undated_missing",
-          "n_undated_invalid",
-          "n_native_only",
-          "n_not_read",
-          "n_counted"
-        ],
-        "title": "MixedStatusCounts",
-        "description": "Every record in the scope (one evidence type, or all), by time status, once."
-      },
-      "MixedTimelineLocate": {
-        "properties": {
-          "snapshot_id": {
-            "type": "string",
-            "title": "Snapshot Id"
-          },
-          "item": {
-            "type": "string",
-            "title": "Item"
-          },
-          "placement": {
-            "type": "string",
-            "enum": [
-              "counted",
-              "assumed_not_counted",
-              "outside_range",
-              "undated",
-              "outside_scope",
-              "not_found"
-            ],
-            "title": "Placement"
-          },
-          "row": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ArtifactRow"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot_id",
-          "item",
-          "placement"
-        ],
-        "title": "MixedTimelineLocate",
-        "description": "Where one selected item (the workspace's `x` or `m` key) sits in the combined timeline of\na scope, so the Timeline can mark its bucket. Metadata only."
-      },
-      "MixedTimelinePayload": {
-        "properties": {
-          "payload_version": {
-            "type": "string",
-            "const": "timeline-mixed-v1",
-            "title": "Payload Version",
-            "default": "timeline-mixed-v1"
-          },
-          "kinds": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "message",
-                "record",
-                "image",
-                "document",
-                "video",
-                "audio",
-                "unsupported"
-              ]
-            },
-            "type": "array",
-            "title": "Kinds"
-          },
-          "artifact_time_revision": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
-            "title": "Artifact Time Revision"
-          },
-          "timeline": {
-            "$ref": "#/components/schemas/TimelinePayload"
-          },
-          "status_counts": {
-            "$ref": "#/components/schemas/MixedStatusCounts"
-          },
-          "lanes": {
-            "items": {
-              "$ref": "#/components/schemas/TimelineKindLane"
-            },
-            "type": "array",
-            "title": "Lanes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kinds",
-          "artifact_time_revision",
-          "timeline",
-          "status_counts",
-          "lanes"
-        ],
-        "title": "MixedTimelinePayload",
-        "description": "The combined timeline feature's payload inside `AnalysisResult`."
-      },
-      "MixedTimelineRecordsPage": {
-        "properties": {
-          "snapshot_id": {
-            "type": "string",
-            "title": "Snapshot Id"
-          },
-          "scope": {
-            "$ref": "#/components/schemas/ArtifactScope"
-          },
-          "selection": {
-            "$ref": "#/components/schemas/TimelineSelection"
-          },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/ArtifactSourceStatus"
-            },
-            "type": "array",
-            "title": "Sources"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/ArtifactRow"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "n_records": {
-            "type": "integer",
-            "title": "N Records"
-          },
-          "n_by_kind": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "type": "object",
-            "title": "N By Kind"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot_id",
-          "scope",
-          "selection",
-          "sources",
-          "rows",
-          "n_records",
-          "n_by_kind"
-        ],
-        "title": "MixedTimelineRecordsPage",
-        "description": "One page of the records behind a combined timeline count: artifact-table rows (metadata\nonly), in the artifact table's order. `n_records` is the whole selection and equals the\ncount it drills into when scope, policy and snapshot match; `n_by_kind` splits it by type."
-      },
-      "MixedTimelineResult": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "analysis-result-v1",
-            "title": "Schema Version",
-            "default": "analysis-result-v1"
-          },
-          "result_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Result Id"
-          },
-          "feature": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Feature"
-          },
-          "feature_revision": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Feature Revision"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "snapshot_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Snapshot Id"
-          },
-          "scope": {
-            "$ref": "#/components/schemas/EvidenceScope"
-          },
-          "config_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Config Sha256"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "partial",
-              "insufficient",
-              "unavailable"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "observation_class": {
-            "type": "string",
-            "enum": [
-              "observed_fact",
-              "derived_measurement",
-              "algorithmic_candidate",
-              "examiner_assertion"
-            ],
-            "title": "Observation Class"
-          },
-          "coverage": {
-            "items": {
-              "$ref": "#/components/schemas/CoverageCount"
-            },
-            "type": "array",
-            "title": "Coverage",
-            "default": []
-          },
-          "evidence_refs": {
-            "items": {
-              "$ref": "#/components/schemas/MessageRef"
-            },
-            "type": "array",
-            "title": "Evidence Refs",
-            "default": []
-          },
-          "payload": {
-            "$ref": "#/components/schemas/MixedTimelinePayload"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "result_id",
-          "feature",
-          "feature_revision",
-          "case_id",
-          "snapshot_id",
-          "scope",
-          "config_sha256",
-          "status",
-          "observation_class",
-          "payload"
-        ],
-        "title": "MixedTimelineResult",
-        "description": "`AnalysisResult` with the combined timeline payload typed (same JSON and `result_id`)."
-      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -28470,52 +28545,6 @@
         ],
         "title": "PlanApprovalRequest",
         "description": "The examiner approved the assistant's proposal (possibly after editing it)."
-      },
-      "PlanRedactedCopy": {
-        "properties": {
-          "derivative_id": {
-            "type": "string",
-            "title": "Derivative Id"
-          },
-          "target": {
-            "type": "string",
-            "enum": [
-              "message",
-              "record",
-              "image"
-            ],
-            "title": "Target"
-          },
-          "media_type": {
-            "type": "string",
-            "title": "Media Type"
-          },
-          "n_bytes": {
-            "type": "integer",
-            "title": "N Bytes"
-          },
-          "approved_seq": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved Seq"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "derivative_id",
-          "target",
-          "media_type",
-          "n_bytes"
-        ],
-        "title": "PlanRedactedCopy",
-        "description": "An approved redacted copy of the item (RP10) that the package can include."
       },
       "PlanRequest": {
         "properties": {
@@ -29707,6 +29736,230 @@
         "title": "RecordLocator",
         "description": "One record of a record-reading exhibit (a device log). `record_index` (the reader's\n0-based ordinal) is the identity; the other fields are what the source says about the\nrecord and must match it when the ref resolves."
       },
+      "RedactedCell": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RedactedCell"
+      },
+      "RedactedContent": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "cells": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RedactedCell"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cells"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "target",
+          "alt_text"
+        ],
+        "title": "RedactedContent",
+        "description": "The redacted copy's content (text or cells; an image comes as bytes from the same\nroute). Shown only after the viewing was recorded."
+      },
+      "Redaction": {
+        "properties": {
+          "derivative": {
+            "$ref": "#/components/schemas/DerivativeRecord"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source_artifact_id": {
+            "type": "string",
+            "title": "Source Artifact Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "instructions": {
+            "$ref": "#/components/schemas/RedactionInstructions"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LeakageReport"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative",
+          "source",
+          "source_artifact_id",
+          "target",
+          "instructions",
+          "media_type",
+          "n_bytes",
+          "available",
+          "alt_text",
+          "report"
+        ],
+        "title": "Redaction",
+        "description": "One redacted derivative: its derivative-store record, the artifact it was made from,\nthe instructions and the latest leakage report."
+      },
+      "RedactionInstructions": {
+        "properties": {
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spans",
+          "fields",
+          "regions"
+        ],
+        "title": "RedactionInstructions",
+        "description": "What was redacted, as positions only (never the removed text)."
+      },
+      "RedactionList": {
+        "properties": {
+          "redactions": {
+            "items": {
+              "$ref": "#/components/schemas/Redaction"
+            },
+            "type": "array",
+            "title": "Redactions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "redactions"
+        ],
+        "title": "RedactionList"
+      },
+      "RedactionRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "RedactionRequest",
+        "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
+      },
       "RegisterRules": {
         "properties": {
           "calibration_population": {
@@ -29867,6 +30120,50 @@
         ],
         "title": "RegisterVerdict",
         "description": "The deployed register gate's reading of one message collection (a whole file, or one\nspeaker in it). No text is returned. A comparison runs the gate again on the chosen\nspeaker of each side and also checks that both sides are the same kind of writing."
+      },
+      "ReleaseStage": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids",
+            "default": []
+          },
+          "context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Context",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label"
+        ],
+        "title": "ReleaseStage",
+        "description": "One declared release: the exhibits and context items it makes readable."
       },
       "RemovedExample": {
         "properties": {
@@ -31512,6 +31809,72 @@
         ],
         "title": "ReviewBulkResponse"
       },
+      "ReviewDecision": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Recorded At"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement"
+          },
+          "statement_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Statement Sha256"
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccessRecord"
+          },
+          "access_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Access Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "recorded_at",
+          "statement",
+          "statement_sha256",
+          "access",
+          "access_sha256"
+        ],
+        "title": "ReviewDecision"
+      },
+      "ReviewDecisionCreate": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stage Index"
+          },
+          "statement": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "statement"
+        ],
+        "title": "ReviewDecisionCreate"
+      },
       "ReviewFacets": {
         "properties": {
           "n_rows": {
@@ -32298,6 +32661,181 @@
         ],
         "title": "ReviewRef"
       },
+      "ReviewSessionCreate": {
+        "properties": {
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/ReleaseStage"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Stages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stages"
+        ],
+        "title": "ReviewSessionCreate"
+      },
+      "ReviewSessionView": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "ended_early"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "ended_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended At"
+          },
+          "declaration_sha256": {
+            "type": "string",
+            "title": "Declaration Sha256"
+          },
+          "n_stages": {
+            "type": "integer",
+            "title": "N Stages"
+          },
+          "current_stage": {
+            "type": "integer",
+            "title": "Current Stage"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewStageView"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "released_file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Released File Ids"
+          },
+          "released_context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Released Context"
+          },
+          "withheld_context": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "case_name",
+                "case_description",
+                "case_notes",
+                "exhibit_filenames",
+                "exhibit_tags",
+                "account_links",
+                "known_questioned",
+                "prior_analyses"
+              ]
+            },
+            "type": "array",
+            "title": "Withheld Context"
+          },
+          "n_withheld_exhibits": {
+            "type": "integer",
+            "title": "N Withheld Exhibits"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewDecision"
+            },
+            "type": "array",
+            "title": "Decisions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "case_id",
+          "status",
+          "created_at",
+          "ended_at",
+          "declaration_sha256",
+          "n_stages",
+          "current_stage",
+          "stages",
+          "released_file_ids",
+          "released_context",
+          "withheld_context",
+          "n_withheld_exhibits",
+          "decisions"
+        ],
+        "title": "ReviewSessionView"
+      },
+      "ReviewSessionsResponse": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSessionView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSessionView"
+            },
+            "type": "array",
+            "title": "Sessions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "active",
+          "sessions"
+        ],
+        "title": "ReviewSessionsResponse"
+      },
       "ReviewSide": {
         "properties": {
           "file_id": {
@@ -32415,6 +32953,70 @@
         ],
         "title": "ReviewSide",
         "description": "One side of the pair, as the workspace shows it. Structure only, never message text."
+      },
+      "ReviewStageView": {
+        "properties": {
+          "stage_index": {
+            "type": "integer",
+            "title": "Stage Index"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "released": {
+            "type": "boolean",
+            "title": "Released"
+          },
+          "file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Ids"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "case_name",
+                    "case_description",
+                    "case_notes",
+                    "exhibit_filenames",
+                    "exhibit_tags",
+                    "account_links",
+                    "known_questioned",
+                    "prior_analyses"
+                  ]
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage_index",
+          "label",
+          "released",
+          "file_ids",
+          "context"
+        ],
+        "title": "ReviewStageView"
       },
       "ReviewTag": {
         "properties": {
@@ -33764,6 +34366,15 @@
           },
           "register_check": {
             "$ref": "#/components/schemas/RegisterVerdict"
+          },
+          "identity_basis": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "email_address",
+              "display_name_only"
+            ],
+            "title": "Identity Basis"
           }
         },
         "additionalProperties": false,
@@ -33772,7 +34383,8 @@
           "speaker",
           "n_messages",
           "n_tokens",
-          "register_check"
+          "register_check",
+          "identity_basis"
         ],
         "title": "SpeakerSummary"
       },
@@ -35815,50 +36427,6 @@
         ],
         "title": "TimelineBucket",
         "description": "One local calendar bucket as a half-open UTC instant range."
-      },
-      "TimelineKindLane": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "message",
-              "record",
-              "image",
-              "document",
-              "video",
-              "audio",
-              "unsupported"
-            ],
-            "title": "Kind"
-          },
-          "counts": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "Counts"
-          },
-          "n_assumed": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "title": "N Assumed"
-          },
-          "status_counts": {
-            "$ref": "#/components/schemas/MixedStatusCounts"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind",
-          "counts",
-          "n_assumed",
-          "status_counts"
-        ],
-        "title": "TimelineKindLane",
-        "description": "One evidence type's counts, bucket by bucket (`counts[i]` belongs to bucket `i`)."
       },
       "TimelinePayload": {
         "properties": {
