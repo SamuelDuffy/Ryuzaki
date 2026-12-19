@@ -910,6 +910,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/sectors/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check carrier sector records against a dated site inventory (experimental) */
+        post: operations["check_sector_records_v1_cases__case_id__sectors_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -2487,6 +2504,16 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["ReuseResult"];
+        };
+        /**
+         * CaseSectorsResponse
+         * @description A `sector_record_consistency` result (experimental) over the case snapshot.
+         */
+        CaseSectorsResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            result: components["schemas"]["SectorsResult"];
         };
         /**
          * CaseSnapshot
@@ -4957,6 +4984,16 @@ export interface components {
             /** Conversation Kind Field */
             conversation_kind_field?: string | null;
         };
+        /** InventoryLink */
+        InventoryLink: {
+            /** Inventory Index */
+            inventory_index: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "valid_at_time" | "same_identifier" | "unresolved" | "uncertain_boundary";
+        };
         /**
          * JobStatusResponse
          * @description Outline 12.3.
@@ -6517,6 +6554,240 @@ export interface components {
             mode: "one_vs_all" | "all_vs_all";
             /** N Pairs */
             n_pairs: number;
+        };
+        /** SectorCheckRequest */
+        SectorCheckRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            events: components["schemas"]["SectorEventDeclaration"];
+            inventory: components["schemas"]["SectorInventoryDeclaration"];
+        };
+        /**
+         * SectorCheckRow
+         * @description One carrier record's check. `time_utc` are the UTC instants its local time can be
+         *     (two when the local time repeats at a clock change, none when it is absent, unreadable or
+         *     does not exist).
+         */
+        SectorCheckRow: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /** Site */
+            site?: string | null;
+            /** Sector */
+            sector?: string | null;
+            /**
+             * Time Utc
+             * @default []
+             */
+            time_utc: string[];
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "agrees" | "disagrees" | "ambiguous" | "abstained";
+            /** Reasons */
+            reasons: ("valid_at_time" | "period_not_started" | "period_ended" | "sector_not_documented" | "boundary_uncertain" | "overlapping_effective_dates" | "conflicting_inventory_rows" | "unresolved_inventory_change" | "history_gap" | "time_zone_ambiguous" | "time_absent" | "time_unreadable" | "identifier_missing" | "time_zone_undeclared" | "local_time_nonexistent" | "site_not_in_inventory" | "before_inventory_history" | "after_inventory_history")[];
+            /**
+             * Links
+             * @default []
+             */
+            links: components["schemas"]["InventoryLink"][];
+        };
+        /**
+         * SectorCoverage
+         * @description What the inventory documents, so the limits of a match are visible. `documented_from_utc`
+         *     is the earliest resolved effective start; `documented_to_utc` the latest resolved end, None
+         *     when a resolved row is still in force (`open_ended`). The inventory may list only some
+         *     sites: a site it does not list is `abstained`, never `disagrees`.
+         */
+        SectorCoverage: {
+            /** N Rows */
+            n_rows: number;
+            /** N Resolved */
+            n_resolved: number;
+            /** N Unresolved */
+            n_unresolved: number;
+            /** N Sites */
+            n_sites: number;
+            /** Documented From Utc */
+            documented_from_utc?: string | null;
+            /** Documented To Utc */
+            documented_to_utc?: string | null;
+            /** Open Ended */
+            open_ended: boolean;
+        };
+        /**
+         * SectorEventDeclaration
+         * @description How the carrier event exhibit is read: the columns that hold the site and the sector the
+         *     record names, and the time zone of its event times (none declared = every record
+         *     abstains).
+         */
+        SectorEventDeclaration: {
+            /** File Id */
+            file_id: string;
+            /** Site Column */
+            site_column: string;
+            /** Sector Column */
+            sector_column: string;
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /**
+         * SectorInventoryDeclaration
+         * @description How the dated site/sector inventory exhibit is read. Its effective-from column is the
+         *     exhibit's own declared time column; `effective_to_column` is written in the same format and
+         *     is exclusive (the first instant the row no longer holds); empty = still in force. A row with
+         *     no start, an unreadable period, or a `status_column` value in `unresolved_values` is an
+         *     unresolved change: it never supports a match. `entity_column` names the physical sector a
+         *     row documents, so overlapping rows for different entities are told apart from overlapping
+         *     dates for one entity. `source_column` is shown beside the row (a work-order reference).
+         */
+        SectorInventoryDeclaration: {
+            /** File Id */
+            file_id: string;
+            /** Site Column */
+            site_column: string;
+            /** Sector Column */
+            sector_column: string;
+            /** Effective To Column */
+            effective_to_column: string;
+            /** Entity Column */
+            entity_column?: string | null;
+            /** Status Column */
+            status_column?: string | null;
+            /**
+             * Unresolved Values
+             * @default []
+             */
+            unresolved_values: string[];
+            /** Source Column */
+            source_column?: string | null;
+            /** Time Zone */
+            time_zone?: string | null;
+        };
+        /**
+         * SectorInventoryRow
+         * @description One inventory row: its source record, the identifier it documents, its effective period
+         *     as written and in UTC (under the declared zone), and why it is unresolved when it is.
+         */
+        SectorInventoryRow: {
+            ref: components["schemas"]["DeviceRecordRef"];
+            /** Site */
+            site: string;
+            /** Sector */
+            sector: string;
+            /** Entity */
+            entity?: string | null;
+            /** Effective From Text */
+            effective_from_text?: string | null;
+            /** Effective To Text */
+            effective_to_text?: string | null;
+            /** From Utc */
+            from_utc?: string | null;
+            /** To Utc */
+            to_utc?: string | null;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "resolved" | "unresolved";
+            /** Unresolved Reason */
+            unresolved_reason?: ("missing_start" | "unreadable_period" | "flagged_status") | null;
+            /** Source Text */
+            source_text?: string | null;
+        };
+        /** SectorsPayload */
+        SectorsPayload: {
+            /**
+             * Schema Version
+             * @default sectors-v1
+             * @constant
+             */
+            schema_version: "sectors-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Scope
+             * @default sector_records_only
+             * @constant
+             */
+            scope: "sector_records_only";
+            /**
+             * Excludes
+             * @default [
+             *       "handset_location",
+             *       "person_attribution"
+             *     ]
+             */
+            excludes: ("handset_location" | "person_attribution")[];
+            /**
+             * Statement
+             * @default This result compares the site and sector named by carrier records with a dated inventory. It says nothing about where a handset was, and does not attribute any record to a person.
+             */
+            statement: string;
+            events: components["schemas"]["SectorEventDeclaration"];
+            inventory_declaration: components["schemas"]["SectorInventoryDeclaration"];
+            /** Rows */
+            rows: components["schemas"]["SectorCheckRow"][];
+            /** Inventory */
+            inventory: components["schemas"]["SectorInventoryRow"][];
+            coverage: components["schemas"]["SectorCoverage"];
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * SectorsResult
+         * @description `AnalysisResult` with the sectors payload typed (same JSON and `result_id`).
+         */
+        SectorsResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["SectorsPayload"];
         };
         /** SensitivityExclusion */
         SensitivityExclusion: {
@@ -11332,6 +11603,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseClocksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_sector_records_v1_cases__case_id__sectors_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SectorCheckRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseSectorsResponse"];
                 };
             };
             /** @description malformed_request */

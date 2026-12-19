@@ -59,6 +59,7 @@ from .communications import case_communications as _comms  # noqa: F401  (on cas
 # isort: split
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_router)
 
 log = logging.getLogger("textstyle_api.access")
 

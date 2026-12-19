@@ -1,0 +1,47 @@
+{
+  "synthetic_only": true,
+  "note": "The examiner's declarations. Not truth.",
+  "exhibits": {
+    "E1": {
+      "filename": "E1-carrier-events.csv",
+      "declaration": {
+        "device_kind": "other_device_log",
+        "time_column": "event_time",
+        "record_id_column": "rec_id",
+        "time_format": "iso_local",
+        "resolution_s": 60,
+        "rounding": "floor"
+      }
+    },
+    "E2": {
+      "filename": "E2-site-inventory.csv",
+      "declaration": {
+        "device_kind": "other_device_log",
+        "time_column": "effective_from",
+        "record_id_column": "row_id",
+        "time_format": "iso_local",
+        "resolution_s": 1,
+        "rounding": "floor"
+      }
+    }
+  },
+  "events": {
+    "file_id": "E1",
+    "site_column": "site",
+    "sector_column": "sector",
+    "time_zone": "Europe/London"
+  },
+  "inventory": {
+    "file_id": "E2",
+    "site_column": "site",
+    "sector_column": "sector",
+    "effective_to_column": "effective_to",
+    "entity_column": "site_key",
+    "status_column": "status",
+    "unresolved_values": [
+      "pending"
+    ],
+    "source_column": "work_order",
+    "time_zone": "UTC"
+  }
+}

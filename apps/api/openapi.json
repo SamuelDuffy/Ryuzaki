@@ -6467,6 +6467,89 @@
         }
       }
     },
+    "/v1/cases/{case_id}/sectors/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Check carrier sector records against a dated site inventory (experimental)",
+        "operationId": "check_sector_records_v1_cases__case_id__sectors_check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SectorCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseSectorsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -11308,6 +11391,32 @@
         ],
         "title": "CaseReuseResponse",
         "description": "Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a\n`text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists\nevery scoped exhibit, and an unreadable one makes `result.status` `partial`."
+      },
+      "CaseSectorsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SectorsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseSectorsResponse",
+        "description": "A `sector_record_consistency` result (experimental) over the case snapshot."
       },
       "CaseSnapshot": {
         "properties": {
@@ -18049,6 +18158,32 @@
         "title": "ImporterCapability",
         "description": "What one importer reads that relationship edges need. A field the importer does not read\ndisables the edge types that depend on it (reported, never guessed)."
       },
+      "InventoryLink": {
+        "properties": {
+          "inventory_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inventory Index"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "valid_at_time",
+              "same_identifier",
+              "unresolved",
+              "uncertain_boundary"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inventory_index",
+          "role"
+        ],
+        "title": "InventoryLink"
+      },
       "JobStatusResponse": {
         "properties": {
           "job_id": {
@@ -22387,6 +22522,642 @@
         ],
         "title": "ScreeningOrigin",
         "description": "The exploratory Cross-compare screen a pair was picked from. Testing one account against\nmany raises the chance that some stranger looks alike: the screen is a lead list, and this\norigin stays with every spec derived from it."
+      },
+      "SectorCheckRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "events": {
+            "$ref": "#/components/schemas/SectorEventDeclaration"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/SectorInventoryDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "inventory"
+        ],
+        "title": "SectorCheckRequest"
+      },
+      "SectorCheckRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sector"
+          },
+          "time_utc": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Time Utc",
+            "default": []
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "disagrees",
+              "ambiguous",
+              "abstained"
+            ],
+            "title": "Verdict"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "valid_at_time",
+                "period_not_started",
+                "period_ended",
+                "sector_not_documented",
+                "boundary_uncertain",
+                "overlapping_effective_dates",
+                "conflicting_inventory_rows",
+                "unresolved_inventory_change",
+                "history_gap",
+                "time_zone_ambiguous",
+                "time_absent",
+                "time_unreadable",
+                "identifier_missing",
+                "time_zone_undeclared",
+                "local_time_nonexistent",
+                "site_not_in_inventory",
+                "before_inventory_history",
+                "after_inventory_history"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Reasons"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryLink"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Links",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "verdict",
+          "reasons"
+        ],
+        "title": "SectorCheckRow",
+        "description": "One carrier record's check. `time_utc` are the UTC instants its local time can be\n(two when the local time repeats at a clock change, none when it is absent, unreadable or\ndoes not exist)."
+      },
+      "SectorCoverage": {
+        "properties": {
+          "n_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Rows"
+          },
+          "n_resolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Resolved"
+          },
+          "n_unresolved": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unresolved"
+          },
+          "n_sites": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Sites"
+          },
+          "documented_from_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documented From Utc"
+          },
+          "documented_to_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documented To Utc"
+          },
+          "open_ended": {
+            "type": "boolean",
+            "title": "Open Ended"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_rows",
+          "n_resolved",
+          "n_unresolved",
+          "n_sites",
+          "open_ended"
+        ],
+        "title": "SectorCoverage",
+        "description": "What the inventory documents, so the limits of a match are visible. `documented_from_utc`\nis the earliest resolved effective start; `documented_to_utc` the latest resolved end, None\nwhen a resolved row is still in force (`open_ended`). The inventory may list only some\nsites: a site it does not list is `abstained`, never `disagrees`."
+      },
+      "SectorEventDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "site_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Site Column"
+          },
+          "sector_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Sector Column"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){1,2}|[+-]\\d{2}:\\d{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "site_column",
+          "sector_column"
+        ],
+        "title": "SectorEventDeclaration",
+        "description": "How the carrier event exhibit is read: the columns that hold the site and the sector the\nrecord names, and the time zone of its event times (none declared = every record\nabstains)."
+      },
+      "SectorInventoryDeclaration": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "site_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Site Column"
+          },
+          "sector_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Sector Column"
+          },
+          "effective_to_column": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Effective To Column"
+          },
+          "entity_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Column"
+          },
+          "status_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Column"
+          },
+          "unresolved_values": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Unresolved Values",
+            "default": []
+          },
+          "source_column": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Column"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^(UTC|[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+){1,2}|[+-]\\d{2}:\\d{2})$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "site_column",
+          "sector_column",
+          "effective_to_column"
+        ],
+        "title": "SectorInventoryDeclaration",
+        "description": "How the dated site/sector inventory exhibit is read. Its effective-from column is the\nexhibit's own declared time column; `effective_to_column` is written in the same format and\nis exclusive (the first instant the row no longer holds); empty = still in force. A row with\nno start, an unreadable period, or a `status_column` value in `unresolved_values` is an\nunresolved change: it never supports a match. `entity_column` names the physical sector a\nrow documents, so overlapping rows for different entities are told apart from overlapping\ndates for one entity. `source_column` is shown beside the row (a work-order reference)."
+      },
+      "SectorInventoryRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/DeviceRecordRef"
+          },
+          "site": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Site"
+          },
+          "sector": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Sector"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "effective_from_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From Text"
+          },
+          "effective_to_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective To Text"
+          },
+          "from_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Utc"
+          },
+          "to_utc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Utc"
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "unresolved"
+            ],
+            "title": "Period"
+          },
+          "unresolved_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "missing_start",
+                  "unreadable_period",
+                  "flagged_status"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unresolved Reason"
+          },
+          "source_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "site",
+          "sector",
+          "period"
+        ],
+        "title": "SectorInventoryRow",
+        "description": "One inventory row: its source record, the identifier it documents, its effective period\nas written and in UTC (under the declared zone), and why it is unresolved when it is."
+      },
+      "SectorsPayload": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "sectors-v1",
+            "title": "Schema Version",
+            "default": "sectors-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "scope": {
+            "type": "string",
+            "const": "sector_records_only",
+            "title": "Scope",
+            "default": "sector_records_only"
+          },
+          "excludes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "handset_location",
+                "person_attribution"
+              ]
+            },
+            "type": "array",
+            "title": "Excludes",
+            "default": [
+              "handset_location",
+              "person_attribution"
+            ]
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "This result compares the site and sector named by carrier records with a dated inventory. It says nothing about where a handset was, and does not attribute any record to a person."
+          },
+          "events": {
+            "$ref": "#/components/schemas/SectorEventDeclaration"
+          },
+          "inventory_declaration": {
+            "$ref": "#/components/schemas/SectorInventoryDeclaration"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SectorCheckRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "inventory": {
+            "items": {
+              "$ref": "#/components/schemas/SectorInventoryRow"
+            },
+            "type": "array",
+            "title": "Inventory"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/SectorCoverage"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "events",
+          "inventory_declaration",
+          "rows",
+          "inventory",
+          "coverage",
+          "limits"
+        ],
+        "title": "SectorsPayload"
+      },
+      "SectorsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/SectorsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "SectorsResult",
+        "description": "`AnalysisResult` with the sectors payload typed (same JSON and `result_id`)."
       },
       "SensitivityExclusion": {
         "properties": {
