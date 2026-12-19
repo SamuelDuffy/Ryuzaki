@@ -1,0 +1,30 @@
+{
+  "synthetic_only": true,
+  "about": "AI-3 acceptance fixture: two agent-drafted leads (AI-1 LeadDraft shape) over the Harbour Dispatch mixed case (harbour_demo E1-E6 + harbour_mixed E7-E10). L1 is independently supported (the E8 badge scan DC-0003 and the E7 gate camera frame), with one contrary message in E1. L2 cites messages that resolve but do not support its claim (a citation can resolve and still fail entailment). Refs name an exhibit and a locator; the test fills in the case id, snapshot, exhibit hash and parse revision from the case manifest, and a job id.",
+  "leads": [
+    {
+      "lead_id": "L1",
+      "question": "When did the dispatch badge reach gate C?",
+      "scoped_claim": "The door controller logged badge scan DC-0003 at gate C, and the gate camera frame shows a person at the gate C reader around the same time.",
+      "uncertainty": "The controller and camera clocks were not synchronized; the two times differ by about 98 seconds.",
+      "alternative_explanation": "The scan and the frame are different moments: someone else was at the reader when the frame was taken.",
+      "discriminator": "A timed test scan in front of the camera would show whether the controller clock is offset.",
+      "status": "draft",
+      "observed_facts": [{"file_id": "E8", "locator": {"kind": "record", "record_index": 2}}],
+      "supporting_refs": [{"file_id": "E7", "locator": {"kind": "image"}}],
+      "contrary_refs": [{"file_id": "E1", "locator": {"kind": "message", "row_index": 0}}]
+    },
+    {
+      "lead_id": "L2",
+      "question": "Did the pilot confirm the departure time in the chat?",
+      "scoped_claim": "The pilot confirmed a 21:35 departure in the E10 chat.",
+      "uncertainty": "The chat may be incomplete.",
+      "alternative_explanation": "The time was confirmed in another channel that is not in the case.",
+      "discriminator": "Find a message in any exhibit that states the departure time.",
+      "status": "draft",
+      "observed_facts": [{"file_id": "E10", "locator": {"kind": "message", "row_index": 0}}],
+      "supporting_refs": [{"file_id": "E10", "locator": {"kind": "message", "row_index": 1}}],
+      "contrary_refs": []
+    }
+  ]
+}

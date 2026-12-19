@@ -137,6 +137,12 @@ function proposalShown(p: NonNullable<CaseEvent["mapping_proposal"]>, approved: 
 }
 
 /** One plain sentence per event. Ids and counts only (and mapped field names, never values). */
+const LEAD_REOPENED: Record<string, string> = {
+  cited_artifact_changed: "a cited original changed",
+  draft_changed: "the draft changed",
+  snapshot_changed: "the case's exhibits changed",
+};
+
 export function describeEvent(e: CaseEvent): string {
   switch (e.event) {
     case "case_created":
@@ -212,6 +218,19 @@ export function describeEvent(e: CaseEvent): string {
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "fragility_run_saved":
       return "Fragility run saved";
+    // AI-3: lead verification (ids, rounds and counts; the draft and rationale stay with the case).
+    case "lead_review_queued":
+      return `Drafted lead ${e.lead_id ?? ""} queued for review (${plural(e.n_cited ?? 0, "cited original")})`;
+    case "lead_review_started":
+      return `You began reviewing lead ${e.lead_id ?? ""} (round ${e.lead_round ?? 1})`;
+    case "lead_interpretation_revealed":
+      return `You opened every cited original of lead ${e.lead_id ?? ""}, then showed its interpretation`;
+    case "lead_review_decided":
+      return `You marked lead ${e.lead_id ?? ""} ${e.lead_decision ?? "decided"}`;
+    case "lead_promoted":
+      return `You promoted lead ${e.lead_id ?? ""} to a reviewed finding`;
+    case "lead_review_invalidated":
+      return `Lead ${e.lead_id ?? ""} reopened (round ${e.lead_round ?? ""}): ${LEAD_REOPENED[e.invalidation_reason ?? ""] ?? "the case's exhibits changed"}`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

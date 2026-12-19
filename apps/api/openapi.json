@@ -11377,6 +11377,615 @@
         }
       }
     },
+    "/v1/cases/{case_id}/lead-reviews": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Drafted leads under review (interpretation only after the originals are opened)",
+        "operationId": "list_lead_reviews_v1_cases__case_id__lead_reviews_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Queue an agent-drafted lead for original-first review",
+        "operationId": "queue_lead_review_v1_cases__case_id__lead_reviews_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadReviewQueueIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lead-reviews/{review_id}": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One drafted lead under review",
+        "operationId": "get_lead_review_v1_cases__case_id__lead_reviews__review_id__get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/start": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Begin this round's review: originals opened from now on count",
+        "operationId": "start_lead_review_v1_cases__case_id__lead_reviews__review_id__start_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadRoundIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/reveal": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Show the agent's interpretation (refused until every cited original is opened)",
+        "operationId": "reveal_lead_interpretation_v1_cases__case_id__lead_reviews__review_id__reveal_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadRoundIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/decision": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Mark the lead verified, rejected or unresolved, with the reviewer's rationale",
+        "operationId": "decide_lead_v1_cases__case_id__lead_reviews__review_id__decision_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadDecisionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/lead-reviews/{review_id}/promote": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Promote a lead the reviewer verified in this round (the only way to promote)",
+        "operationId": "promote_lead_v1_cases__case_id__lead_reviews__review_id__promote_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "review_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Review Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadRoundIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadReviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
       "post": {
         "tags": [
@@ -17923,6 +18532,12 @@
               "objections_reviewed",
               "objection_decided",
               "fragility_run_saved",
+              "lead_review_queued",
+              "lead_review_started",
+              "lead_interpretation_revealed",
+              "lead_review_decided",
+              "lead_promoted",
+              "lead_review_invalidated",
               "case_clock_declaration_saved"
             ],
             "title": "Event"
@@ -18969,6 +19584,151 @@
               }
             ],
             "title": "N Not Current"
+          },
+          "lead_review_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Review Id"
+          },
+          "lead_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Id"
+          },
+          "investigation_job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigation Job Id"
+          },
+          "lead_round": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Round"
+          },
+          "lead_draft_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Draft Digest"
+          },
+          "lead_snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Snapshot Id"
+          },
+          "n_cited": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Cited"
+          },
+          "n_opened": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Opened"
+          },
+          "lead_decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "rejected",
+                  "unresolved"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead Decision"
+          },
+          "rationale_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale Length"
+          },
+          "invalidation_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "snapshot_changed",
+                  "cited_artifact_changed",
+                  "draft_changed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invalidation Reason"
+          },
+          "changed_artifact_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Changed Artifact Ids"
           }
         },
         "additionalProperties": false,
@@ -31457,6 +32217,526 @@
         ],
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
+      },
+      "LeadCitation": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "supporting",
+              "contrary"
+            ],
+            "title": "Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "role"
+        ],
+        "title": "LeadCitation"
+      },
+      "LeadDecisionIn": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Round"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected",
+              "unresolved"
+            ],
+            "title": "Decision"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round",
+          "decision",
+          "rationale"
+        ],
+        "title": "LeadDecisionIn"
+      },
+      "LeadDecisionOut": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "rejected",
+              "unresolved"
+            ],
+            "title": "Decision"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Decided At"
+          },
+          "draft_digest": {
+            "type": "string",
+            "title": "Draft Digest"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "opened_originals": {
+            "type": "boolean",
+            "title": "Opened Originals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round",
+          "decision",
+          "rationale",
+          "decided_at",
+          "draft_digest",
+          "snapshot_id",
+          "opened_originals"
+        ],
+        "title": "LeadDecisionOut"
+      },
+      "LeadDraft": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "investigation-v1",
+            "title": "Schema Version",
+            "default": "investigation-v1"
+          },
+          "lead_id": {
+            "type": "string",
+            "pattern": "^L[1-9][0-9]{0,2}$",
+            "title": "Lead Id"
+          },
+          "job_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Job Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "scoped_claim": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scoped Claim"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Observed Facts",
+            "default": []
+          },
+          "uncertainty": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Uncertainty"
+          },
+          "supporting_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Supporting Refs",
+            "default": []
+          },
+          "contrary_refs": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Contrary Refs",
+            "default": []
+          },
+          "alternative_explanation": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Alternative Explanation"
+          },
+          "discriminator": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Discriminator"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "unresolved"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lead_id",
+          "job_id",
+          "case_id",
+          "snapshot_id",
+          "question",
+          "scoped_claim",
+          "uncertainty",
+          "alternative_explanation",
+          "discriminator",
+          "status"
+        ],
+        "title": "LeadDraft",
+        "description": "A typed lead proposed by an agent. A draft, not verified: never a finding."
+      },
+      "LeadInterpretation": {
+        "properties": {
+          "draft_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "unresolved"
+            ],
+            "title": "Draft Status"
+          },
+          "scoped_claim": {
+            "type": "string",
+            "title": "Scoped Claim"
+          },
+          "uncertainty": {
+            "type": "string",
+            "title": "Uncertainty"
+          },
+          "alternative_explanation": {
+            "type": "string",
+            "title": "Alternative Explanation"
+          },
+          "discriminator": {
+            "type": "string",
+            "title": "Discriminator"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/LeadCitation"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft_status",
+          "scoped_claim",
+          "uncertainty",
+          "alternative_explanation",
+          "discriminator",
+          "citations"
+        ],
+        "title": "LeadInterpretation",
+        "description": "The agent's reading of the originals: shown only after every original was opened in\nthe current round (and the reveal recorded)."
+      },
+      "LeadInvalidationOut": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "snapshot_changed",
+              "cited_artifact_changed",
+              "draft_changed"
+            ],
+            "title": "Reason"
+          },
+          "changed_artifact_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changed Artifact Ids"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round",
+          "reason",
+          "changed_artifact_ids",
+          "at"
+        ],
+        "title": "LeadInvalidationOut"
+      },
+      "LeadOriginal": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ref_other_case",
+              "source_deleted",
+              "revision_incompatible",
+              "source_unavailable",
+              "locator_unsupported",
+              "locator_out_of_range"
+            ],
+            "title": "Status"
+          },
+          "opened": {
+            "type": "boolean",
+            "title": "Opened"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "ref",
+          "status",
+          "opened"
+        ],
+        "title": "LeadOriginal",
+        "description": "One cited original, without its role until the interpretation is shown."
+      },
+      "LeadReviewOut": {
+        "properties": {
+          "review_id": {
+            "type": "string",
+            "title": "Review Id"
+          },
+          "lead_id": {
+            "type": "string",
+            "title": "Lead Id"
+          },
+          "job_id": {
+            "type": "string",
+            "title": "Job Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "queued_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Queued At"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "reopened",
+              "opening_originals",
+              "interpretation_shown",
+              "verified",
+              "rejected",
+              "unresolved",
+              "promoted"
+            ],
+            "title": "State"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "current_snapshot_id": {
+            "type": "string",
+            "title": "Current Snapshot Id"
+          },
+          "draft_digest": {
+            "type": "string",
+            "title": "Draft Digest"
+          },
+          "originals": {
+            "items": {
+              "$ref": "#/components/schemas/LeadOriginal"
+            },
+            "type": "array",
+            "title": "Originals"
+          },
+          "n_opened": {
+            "type": "integer",
+            "title": "N Opened"
+          },
+          "interpretation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeadInterpretation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/LeadDecisionOut"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "invalidations": {
+            "items": {
+              "$ref": "#/components/schemas/LeadInvalidationOut"
+            },
+            "type": "array",
+            "title": "Invalidations"
+          },
+          "promoted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Promoted At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "review_id",
+          "lead_id",
+          "job_id",
+          "question",
+          "queued_at",
+          "round",
+          "state",
+          "snapshot_id",
+          "current_snapshot_id",
+          "draft_digest",
+          "originals",
+          "n_opened",
+          "interpretation",
+          "decisions",
+          "invalidations",
+          "promoted_at"
+        ],
+        "title": "LeadReviewOut"
+      },
+      "LeadReviewQueueIn": {
+        "properties": {
+          "draft": {
+            "$ref": "#/components/schemas/LeadDraft"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draft"
+        ],
+        "title": "LeadReviewQueueIn",
+        "description": "A drafted lead to verify. It must be of this case and drafted on the case's current\nsnapshot, and every cited ref must resolve now."
+      },
+      "LeadReviewsResponse": {
+        "properties": {
+          "observation_class": {
+            "type": "string",
+            "const": "agent_draft_under_review",
+            "title": "Observation Class",
+            "default": "agent_draft_under_review"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/LeadReviewOut"
+            },
+            "type": "array",
+            "title": "Reviews"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "reviews"
+        ],
+        "title": "LeadReviewsResponse"
+      },
+      "LeadRoundIn": {
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Round"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "round"
+        ],
+        "title": "LeadRoundIn"
       },
       "LeakageCheck": {
         "properties": {
