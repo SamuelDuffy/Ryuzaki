@@ -17,7 +17,7 @@ import { Heatmap, WEEKDAYS } from "./Heatmap";
 import { Histogram, type Span } from "./Histogram";
 import { LatencyTable } from "./LatencyTable";
 import { LoadNote, ModuleHead, PartialNote, PolicyTag, RecordsTable, type RecordsPage } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, sentCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const GRANULARITY: [string, string][] = [
   ["hour", "Hour"],
@@ -42,7 +42,7 @@ export function TimelinePanel() {
   const g = loc.params.g ?? "day";
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
   const ready = caseData.files.length > 0 && !badDates;
-  const base = JSON.stringify([caseData.case_id, scope]);
+  const base = JSON.stringify([caseData.case_id, scopeSansCoverage(scope)]);
 
   const [tl, retryTl] = useLoad<CaseTimelineResponse>(
     ready ? `${base}|${g}` : null,
@@ -50,9 +50,10 @@ export function TimelinePanel() {
     "The timeline could not be read.",
   );
   const [hm, retryHm] = useLoad<CaseHeatmapResponse>(
-    ready ? base : null,
+    ready ? JSON.stringify([base, sentCoverage(scope)]) : null,
     () => api.heatmap(caseData.case_id, moduleQuery(scope, w.pin)),
     "The heatmap could not be read.",
+    { coverage: true },
   );
   const data = shown(tl);
   const heat = shown(hm);

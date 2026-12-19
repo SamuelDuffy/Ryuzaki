@@ -20,7 +20,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
 import { LoadNote, ModuleHead, PartialNote } from "./ModuleParts";
-import { moduleQuery, shown, useLoad, useWorkspace } from "./workspace";
+import { moduleQuery, scopeSansCoverage, shown, useLoad, useWorkspace } from "./workspace";
 
 const CLASSES = ["exact", "normalized", "near_copy"] as const;
 const CLASS: Record<string, string> = { exact: "Exact", normalized: "Normalized", near_copy: "Near copy" };
@@ -189,7 +189,7 @@ export function ReusePanel() {
   const templates = loc.params.rt ?? "include";
   const anchor = parseAnchor(loc.params.ra);
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
-  const key = run && !badDates ? JSON.stringify([caseData.case_id, scope, classes, templates, loc.params.ra ?? null]) : null;
+  const key = run && !badDates ? JSON.stringify([caseData.case_id, scopeSansCoverage(scope), classes, templates, loc.params.ra ?? null]) : null;
   // A kept answer for this key and the pinned snapshot is shown at once; the search runs only
   // when there is none, or on "Run again".
   const hit = key ? kept.get(key) : undefined;

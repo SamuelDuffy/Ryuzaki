@@ -527,7 +527,14 @@ export function CommunicationsPanel() {
               // Focus goes back to the edge's Evidence button, not to the page.
               const id = edge.edge_id;
               go({ merge: { edge: undefined } });
-              requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-edge-button="${id}"]`)?.focus());
+              // The edge table may still be reading its page (after Back): wait for the button.
+              const until = Date.now() + 3000;
+              const refocus = () => {
+                const b = document.querySelector<HTMLElement>(`[data-edge-button="${id}"]`);
+                if (b) b.focus();
+                else if (Date.now() < until) requestAnimationFrame(refocus);
+              };
+              requestAnimationFrame(refocus);
             }}
           />
         )}

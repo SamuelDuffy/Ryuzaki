@@ -2,8 +2,9 @@
 // Timeline, Communications, Style change) reads the same selection and a reload or Back keeps it:
 //   #timeline?f=E1,E2&a=<account_ref>&from=2026-03-01&to=2026-03-02&tz=Europe/London&tp=all&g=hour
 // Shared keys: exhibits (f), accounts (a), calendar days in the display zone (from/to), the
-// display zone (tz), the time policy (tp=all: assumed times included) and the evidence types
-// (k=record,image: artifact kinds; RP03). Module keys follow,
+// display zone (tz), the time policy (tp=all: assumed times included), the evidence types
+// (k=record,image: artifact kinds; RP03) and the examiner's declared export coverage
+// (cov=E1/<start>/<end>,...: half-open UTC intervals). Module keys follow,
 // each with its own pattern; anything that doesn't match is dropped. Only exhibit ids, opaque
 // refs, digests, dates and numbers go here: never a label or any message text.
 
@@ -23,12 +24,15 @@ export type CaseScope = {
   /** Evidence types (artifact kinds); empty = every type. Message-only modules read messages
    *  only, so a list without "message" leaves them nothing to show. */
   kinds: ArtifactKindParam[];
+  /** Declared export coverage, the examiner's statement (never inferred): "E1/<start>/<end>",
+   *  half-open, both bounds UTC instants; sorted, no repeats. The activity routes take it. */
+  coverage: string[];
 };
 
 export const ARTIFACT_KIND_PARAMS = ["message", "record", "image", "document", "video", "audio", "unsupported"] as const;
 export type ArtifactKindParam = (typeof ARTIFACT_KIND_PARAMS)[number];
 
-export const EMPTY_SCOPE: CaseScope = { fileIds: [], accountRefs: [], from: "", to: "", tz: "UTC", assumed: false, kinds: [] };
+export const EMPTY_SCOPE: CaseScope = { fileIds: [], accountRefs: [], from: "", to: "", tz: "UTC", assumed: false, kinds: [], coverage: [] };
 
 /** True when the scope's evidence types leave out messages (message-only modules then show a
  *  note instead of counts). */
@@ -40,6 +44,11 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ZONE = /^(UTC|[A-Za-z]+(?:\/[A-Za-z0-9_+-]+){1,2})$/;
 const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z$/;
 const KIND = new RegExp(`^(${ARTIFACT_KIND_PARAMS.join("|")})$`);
+/** One coverage declaration in the URL. Only its shape is checked here: an impossible date or a
+ *  start after the end reaches the API, which answers 400 `invalid_coverage` (shown inline). */
+export const COVERAGE_ITEM = new RegExp(`^E[1-9][0-9]{0,3}/${UTC_INSTANT.source.slice(1, -1)}/${UTC_INSTANT.source.slice(1, -1)}$`);
+/** Declarations the URL keeps (the API takes up to 200 per request). */
+export const COVERAGE_MAX = 50;
 const OFFSET_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})$/;
 
 /** Module keys and their patterns, in the order they are written (m last). */
@@ -112,7 +121,8 @@ export function parseCaseHash(hash: string): CaseLocation {
   const h = hash.replace(/^#/, "");
   const [tabPart = "", query = ""] = h.split("?", 2);
   const tab = (CASE_TABS as string[]).includes(tabPart) ? (tabPart as CaseTab) : "overview";
-  const q = new URLSearchParams(query);
+  // A "+" in the hash is literal (a UTC offset such as ev=...+01:00), not a space.
+  const q = new URLSearchParams(query.replace(/\+/g, "%2B"));
   const day = (k: string) => (DAY.test(q.get(k) ?? "") ? (q.get(k) as string) : "");
   const tz = q.get("tz") ?? "UTC";
   const params: CaseParams = {};
@@ -130,6 +140,7 @@ export function parseCaseHash(hash: string): CaseLocation {
       tz: validZone(tz) ? tz : "UTC",
       assumed: q.get("tp") === "all",
       kinds: list(q.get("k"), KIND) as ArtifactKindParam[],
+      coverage: list(q.get("cov"), COVERAGE_ITEM).slice(0, COVERAGE_MAX),
     },
     params,
   };
@@ -145,6 +156,7 @@ export function caseHash(loc: CaseLocation): string {
   if (s.tz !== "UTC") parts.push(`tz=${s.tz}`);
   if (s.assumed) parts.push("tp=all");
   if (s.kinds.length) parts.push(`k=${[...s.kinds].sort().join(",")}`);
+  if (s.coverage.length) parts.push(`cov=${s.coverage.join(",")}`);
   for (const [k, re] of PARAMS) {
     const x = params[k];
     if (x && re.test(x)) parts.push(`${k}=${x}`);
