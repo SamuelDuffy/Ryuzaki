@@ -221,14 +221,18 @@ def list_derivatives(case_id: CaseIdPath, response: Response, store: Store) -> D
     summary="Approve a pending derivative: its words become searchable, with provenance",
 )
 def approve_derivative(
-    case_id: CaseIdPath, derivative_id: DerivativeIdPath, store: Store
+    case_id: CaseIdPath, derivative_id: DerivativeIdPath, svc: Svc, store: Store
 ) -> DerivativeRecord:
-    _get(store, case_id)
+    case = _get(store, case_id)
     rec = _get_record(store, case_id, derivative_id)
     if rec.status != "pending":
         raise ApiError(
             409, "derivative_state", f"Only a pending derivative can be approved ({rec.status})."
         )
+    if rec.kind == "redacted":
+        from . import redaction  # RP10: its leakage checks run again; a failure blocks approval
+
+        redaction.require_clean(svc, store, case, rec)
     seq = _audit(store, case_id, "derivative_approved", rec)
     rec = rec.model_copy(update={"status": "approved", "approved_seq": seq})
     _save(store, case_id, rec)
@@ -254,6 +258,10 @@ def revoke_derivative(
         with search_index.open_index(store._case_dir(case_id), create=False) as db:
             if db is not None:
                 search_index.remove_source(db, rec.file_id, rec.derivative_id)
+        if rec.kind == "redacted":
+            from . import redaction  # RP10: the sanitized bytes are deleted, provenance stays
+
+            redaction.discard(store, case_id, rec)
         seq = _audit(store, case_id, "derivative_revoked", rec)
         rec = rec.model_copy(update={"status": "revoked", "revoked_seq": seq})
         _save(store, case_id, rec)
@@ -261,7 +269,8 @@ def revoke_derivative(
 
 
 def approved(store: CaseStore, case_id: str) -> list[DerivativeRecord]:
-    return [r for r in records(store, case_id) if r.status == "approved"]
+    """The approved OCR derivatives (the searched ones; RP10 redactions are never indexed)."""
+    return [r for r in records(store, case_id) if r.status == "approved" and r.kind == "text_ocr"]
 
 
 def provenance(rec: DerivativeRecord) -> dict[str, Any]:

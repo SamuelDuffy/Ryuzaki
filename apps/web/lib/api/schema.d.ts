@@ -1373,6 +1373,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/redactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The case's redacted copies (instructions, status and reports; never content) */
+        get: operations["list_redactions_v1_cases__case_id__redactions_get"];
+        put?: never;
+        /** Make a redacted copy of one artifact (pending, with its leakage report) */
+        post: operations["create_redaction_v1_cases__case_id__redactions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/redactions/{derivative_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run a redacted copy's leakage checks again (the report is kept) */
+        post: operations["check_redaction_v1_cases__case_id__redactions__derivative_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/redactions/{derivative_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A redacted text or record copy (recorded as viewed before it is returned) */
+        post: operations["redaction_content_v1_cases__case_id__redactions__derivative_id__content_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/redactions/{derivative_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A redacted image copy's PNG (recorded as viewed before it is returned) */
+        post: operations["redaction_image_v1_cases__case_id__redactions__derivative_id__image_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/redactions/{derivative_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Export an approved redacted copy (checked again; recorded before it is returned) */
+        post: operations["export_redaction_v1_cases__case_id__redactions__derivative_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -4432,15 +4518,18 @@ export interface components {
          * DerivativeRecord
          * @description One uploaded text derivative (OCR words with polygons) of one image revision. Only an
          *     approved one is indexed; a revoked one leaves the index at once and stays listed.
+         *     RP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it
+         *     is never indexed, `n_words` counts its instructions, and it is approved only when its
+         *     leakage checks pass.
          */
         DerivativeRecord: {
             /** Derivative Id */
             derivative_id: string;
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "text_ocr";
+            kind: "text_ocr" | "redacted";
             /** Derivative Sha256 */
             derivative_sha256: string;
             /** File Id */
@@ -6327,6 +6416,51 @@ export interface components {
             seconds: number;
         };
         /**
+         * LeakageCheck
+         * @description One check of the report: what was looked at, and how many redacted values (or covered
+         *     pixels, or chunks) were found there. Fixed text only.
+         */
+        LeakageCheck: {
+            /** Check Id */
+            check_id: string;
+            /** Target */
+            target: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail" | "not_applicable";
+            /** N Checked */
+            n_checked: number;
+            /** N Found */
+            n_found: number;
+            /** Detail */
+            detail: string;
+        };
+        /**
+         * LeakageReport
+         * @description The deterministic leakage report of one redacted derivative: the same derivative,
+         *     original and instructions always give the same report and `report_sha256`.
+         */
+        LeakageReport: {
+            /** Check Revision */
+            check_revision: string;
+            /** Derivative Id */
+            derivative_id: string;
+            /** Derivative Sha256 */
+            derivative_sha256: string;
+            /** Source File Sha256 */
+            source_file_sha256: string;
+            /** N Values */
+            n_values: number;
+            /** Checks */
+            checks: components["schemas"]["LeakageCheck"][];
+            /** Passed */
+            passed: boolean;
+            /** Report Sha256 */
+            report_sha256: string;
+        };
+        /**
          * LocalCell
          * @description A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST
          *     fall-back) holds the records of both of its instances; a skipped hour holds none.
@@ -7475,6 +7609,91 @@ export interface components {
             native_record_id?: string | null;
             /** Native Time */
             native_time?: string | null;
+        };
+        /** RedactedCell */
+        RedactedCell: {
+            /** Column */
+            column: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * RedactedContent
+         * @description The redacted copy's content (text or cells; an image comes as bytes from the same
+         *     route). Shown only after the viewing was recorded.
+         */
+        RedactedContent: {
+            /** Derivative Id */
+            derivative_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "message" | "record" | "image";
+            /** Text */
+            text?: string | null;
+            /** Cells */
+            cells?: components["schemas"]["RedactedCell"][] | null;
+            /** Alt Text */
+            alt_text: string;
+        };
+        /**
+         * Redaction
+         * @description One redacted derivative: its derivative-store record, the artifact it was made from,
+         *     the instructions and the latest leakage report.
+         */
+        Redaction: {
+            derivative: components["schemas"]["DerivativeRecord"];
+            source: components["schemas"]["ArtifactRef"];
+            /** Source Artifact Id */
+            source_artifact_id: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "message" | "record" | "image";
+            instructions: components["schemas"]["RedactionInstructions"];
+            /** Media Type */
+            media_type: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Available */
+            available: boolean;
+            /** Alt Text */
+            alt_text: string;
+            report: components["schemas"]["LeakageReport"];
+        };
+        /**
+         * RedactionInstructions
+         * @description What was redacted, as positions only (never the removed text).
+         */
+        RedactionInstructions: {
+            /** Spans */
+            spans: components["schemas"]["TextSpan"][];
+            /** Fields */
+            fields: string[];
+            /** Regions */
+            regions: components["schemas"]["Polygon"][];
+        };
+        /** RedactionList */
+        RedactionList: {
+            /** Redactions */
+            redactions: components["schemas"]["Redaction"][];
+        };
+        /**
+         * RedactionRequest
+         * @description Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound
+         *     to that view's hash), a record `fields` (column names), a whole image `regions` (polygons
+         *     in original pixels). Exactly the list that fits the artifact's kind may be given.
+         */
+        RedactionRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Spans */
+            spans?: components["schemas"]["TextSpan"][];
+            /** Fields */
+            fields?: string[];
+            /** Regions */
+            regions?: components["schemas"]["Polygon"][];
         };
         /** RegisterRules */
         RegisterRules: {
@@ -15639,6 +15858,364 @@ export interface operations {
             };
             /** @description unusable_content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_redactions_v1_cases__case_id__redactions_get: {
+        parameters: {
+            query?: {
+                artifact_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedactionList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_redaction_v1_cases__case_id__redactions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedactionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redaction"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    check_redaction_v1_cases__case_id__redactions__derivative_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redaction"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    redaction_content_v1_cases__case_id__redactions__derivative_id__content_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedactedContent"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    redaction_image_v1_cases__case_id__redactions__derivative_id__image_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The redacted PNG */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_redaction_v1_cases__case_id__redactions__derivative_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                derivative_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The export package */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -21,6 +21,7 @@ import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import mo from "./modules.module.css";
 import { ArtifactDetail, type Pivot } from "./ArtifactDetail";
+import { RedactPanel } from "./RedactPanel";
 import { ArtifactTable, rowKey, type ArtifactColumn, type RowGroup } from "./ArtifactTable";
 import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
@@ -839,13 +840,16 @@ export function EvidencePanel() {
                 messagesOnly={!mixed}
                 review={
                   selected && (
-                    <ReviewDetail
-                      key={selected.artifact_id}
-                      caseId={caseId}
-                      row={selected}
-                      searchId={searchId}
-                      viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
-                    />
+                    <>
+                      <ReviewDetail
+                        key={selected.artifact_id}
+                        caseId={caseId}
+                        row={selected}
+                        searchId={searchId}
+                        viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
+                      />
+                      <RedactPanel key={`redact:${selected.artifact_id}`} caseId={caseId} row={selected} />
+                    </>
                   )
                 }
               />

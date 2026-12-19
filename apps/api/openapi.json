@@ -9126,6 +9126,501 @@
         }
       }
     },
+    "/v1/cases/{case_id}/redactions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Make a redacted copy of one artifact (pending, with its leakage report)",
+        "operationId": "create_redaction_v1_cases__case_id__redactions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedactionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's redacted copies (instructions, status and reports; never content)",
+        "operationId": "list_redactions_v1_cases__case_id__redactions_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/check": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run a redacted copy's leakage checks again (the report is kept)",
+        "operationId": "check_redaction_v1_cases__case_id__redactions__derivative_id__check_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Redaction"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/content": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted text or record copy (recorded as viewed before it is returned)",
+        "operationId": "redaction_content_v1_cases__case_id__redactions__derivative_id__content_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RedactedContent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/image": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A redacted image copy's PNG (recorded as viewed before it is returned)",
+        "operationId": "redaction_image_v1_cases__case_id__redactions__derivative_id__image_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The redacted PNG",
+            "content": {
+              "image/png": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/redactions/{derivative_id}/export": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Export an approved redacted copy (checked again; recorded before it is returned)",
+        "operationId": "export_redaction_v1_cases__case_id__redactions__derivative_id__export_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "derivative_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Derivative Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The export package",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -18042,7 +18537,10 @@
           },
           "kind": {
             "type": "string",
-            "const": "text_ocr",
+            "enum": [
+              "text_ocr",
+              "redacted"
+            ],
             "title": "Kind"
           },
           "derivative_sha256": {
@@ -18137,7 +18635,7 @@
           "added_seq"
         ],
         "title": "DerivativeRecord",
-        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed."
+        "description": "One uploaded text derivative (OCR words with polygons) of one image revision. Only an\napproved one is indexed; a revoked one leaves the index at once and stays listed.\nRP10: a `redacted` derivative (method `redaction`) is a sanitized copy of one artifact; it\nis never indexed, `n_words` counts its instructions, and it is approved only when its\nleakage checks pass."
       },
       "DerivativeRef": {
         "properties": {
@@ -23191,6 +23689,104 @@
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
       },
+      "LeakageCheck": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "title": "Check Id"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "not_applicable"
+            ],
+            "title": "Status"
+          },
+          "n_checked": {
+            "type": "integer",
+            "title": "N Checked"
+          },
+          "n_found": {
+            "type": "integer",
+            "title": "N Found"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_id",
+          "target",
+          "status",
+          "n_checked",
+          "n_found",
+          "detail"
+        ],
+        "title": "LeakageCheck",
+        "description": "One check of the report: what was looked at, and how many redacted values (or covered\npixels, or chunks) were found there. Fixed text only."
+      },
+      "LeakageReport": {
+        "properties": {
+          "check_revision": {
+            "type": "string",
+            "title": "Check Revision"
+          },
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "derivative_sha256": {
+            "type": "string",
+            "title": "Derivative Sha256"
+          },
+          "source_file_sha256": {
+            "type": "string",
+            "title": "Source File Sha256"
+          },
+          "n_values": {
+            "type": "integer",
+            "title": "N Values"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/LeakageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "report_sha256": {
+            "type": "string",
+            "title": "Report Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_revision",
+          "derivative_id",
+          "derivative_sha256",
+          "source_file_sha256",
+          "n_values",
+          "checks",
+          "passed",
+          "report_sha256"
+        ],
+        "title": "LeakageReport",
+        "description": "The deterministic leakage report of one redacted derivative: the same derivative,\noriginal and instructions always give the same report and `report_sha256`."
+      },
       "LocalCell": {
         "properties": {
           "timezone": {
@@ -26393,6 +26989,230 @@
         ],
         "title": "RecordLocator",
         "description": "One record of a record-reading exhibit (a device log). `record_index` (the reader's\n0-based ordinal) is the identity; the other fields are what the source says about the\nrecord and must match it when the ref resolves."
+      },
+      "RedactedCell": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RedactedCell"
+      },
+      "RedactedContent": {
+        "properties": {
+          "derivative_id": {
+            "type": "string",
+            "title": "Derivative Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "cells": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RedactedCell"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cells"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative_id",
+          "target",
+          "alt_text"
+        ],
+        "title": "RedactedContent",
+        "description": "The redacted copy's content (text or cells; an image comes as bytes from the same\nroute). Shown only after the viewing was recorded."
+      },
+      "Redaction": {
+        "properties": {
+          "derivative": {
+            "$ref": "#/components/schemas/DerivativeRecord"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source_artifact_id": {
+            "type": "string",
+            "title": "Source Artifact Id"
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image"
+            ],
+            "title": "Target"
+          },
+          "instructions": {
+            "$ref": "#/components/schemas/RedactionInstructions"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "alt_text": {
+            "type": "string",
+            "title": "Alt Text"
+          },
+          "report": {
+            "$ref": "#/components/schemas/LeakageReport"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derivative",
+          "source",
+          "source_artifact_id",
+          "target",
+          "instructions",
+          "media_type",
+          "n_bytes",
+          "available",
+          "alt_text",
+          "report"
+        ],
+        "title": "Redaction",
+        "description": "One redacted derivative: its derivative-store record, the artifact it was made from,\nthe instructions and the latest leakage report."
+      },
+      "RedactionInstructions": {
+        "properties": {
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "spans",
+          "fields",
+          "regions"
+        ],
+        "title": "RedactionInstructions",
+        "description": "What was redacted, as positions only (never the removed text)."
+      },
+      "RedactionList": {
+        "properties": {
+          "redactions": {
+            "items": {
+              "$ref": "#/components/schemas/Redaction"
+            },
+            "type": "array",
+            "title": "Redactions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "redactions"
+        ],
+        "title": "RedactionList"
+      },
+      "RedactionRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "spans": {
+            "items": {
+              "$ref": "#/components/schemas/TextSpan"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Spans"
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Fields"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/Polygon"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Regions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "RedactionRequest",
+        "description": "Redact one artifact. A message takes `spans` (UTF-16 ranges of its audited view, bound\nto that view's hash), a record `fields` (column names), a whole image `regions` (polygons\nin original pixels). Exactly the list that fits the artifact's kind may be given."
       },
       "RegisterRules": {
         "properties": {

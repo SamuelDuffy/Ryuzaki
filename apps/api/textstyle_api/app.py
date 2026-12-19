@@ -66,6 +66,7 @@ from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
+from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 
 log = logging.getLogger("textstyle_api.access")
