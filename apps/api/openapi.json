@@ -4572,64 +4572,13 @@
         }
       }
     },
-    "/v1/cases/{case_id}/hypotheses": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's competing hypothesis matrices (examiner assertions, never computed)",
-        "operationId": "list_hypotheses_v1_cases__case_id__hypotheses_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HypothesisMatricesResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
+    "/v1/cases/{case_id}/locations": {
       "post": {
         "tags": [
           "cases"
         ],
-        "summary": "Create a hypothesis matrix (recorded as counts and a hash, never its text)",
-        "operationId": "create_hypotheses_v1_cases__case_id__hypotheses_post",
+        "summary": "Location points in scope with their stated precision (recorded as viewed first)",
+        "operationId": "case_locations_v1_cases__case_id__locations_post",
         "parameters": [
           {
             "name": "case_id",
@@ -4647,18 +4596,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HypothesisMatrixIn"
+                "$ref": "#/components/schemas/CaseLocationsRequest"
               }
             }
           }
         },
         "responses": {
-          "201": {
+          "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                  "$ref": "#/components/schemas/CaseLocationsResponse"
                 }
               }
             }
@@ -4716,13 +4665,13 @@
         }
       }
     },
-    "/v1/cases/{case_id}/hypotheses/{matrix_id}": {
-      "put": {
+    "/v1/cases/{case_id}/artifacts/previews": {
+      "post": {
         "tags": [
           "cases"
         ],
-        "summary": "Replace a hypothesis matrix's entries (refused if saved elsewhere since)",
-        "operationId": "update_hypotheses_v1_cases__case_id__hypotheses__matrix_id__put",
+        "summary": "Preview status of image refs (made locally on first use; metadata only)",
+        "operationId": "artifact_previews_v1_cases__case_id__artifacts_previews_post",
         "parameters": [
           {
             "name": "case_id",
@@ -4733,16 +4682,6 @@
               "pattern": "^[0-9a-f]{32}$",
               "title": "Case Id"
             }
-          },
-          {
-            "name": "matrix_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Matrix Id"
-            }
           }
         ],
         "requestBody": {
@@ -4750,7 +4689,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/HypothesisMatrixUpdate"
+                "$ref": "#/components/schemas/PreviewsRequest"
               }
             }
           }
@@ -4761,9 +4700,88 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HypothesisMatrixOut"
+                  "$ref": "#/components/schemas/PreviewsResponse"
                 }
               }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/preview": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "An image preview's bytes by its ref (recorded as viewed before they are returned)",
+        "operationId": "artifact_preview_v1_cases__case_id__artifacts_preview_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The preview bytes (PNG)",
+            "content": {
+              "image/png": {}
             }
           },
           "400": {
@@ -4798,90 +4816,6 @@
           },
           "422": {
             "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Delete a hypothesis matrix (refused if saved elsewhere since)",
-        "operationId": "delete_hypotheses_v1_cases__case_id__hypotheses__matrix_id__delete",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "matrix_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Matrix Id"
-            }
-          },
-          {
-            "name": "base_revision",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "title": "Base Revision"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -5161,587 +5095,6 @@
           },
           "422": {
             "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/style-change": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Exploratory within-account style-change scan (no claim, no message text)",
-        "operationId": "case_style_change_v1_cases__case_id__style_change_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "account_ref",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "description": "The one account to scan.",
-              "title": "Account Ref"
-            },
-            "description": "The one account to scan."
-          },
-          {
-            "name": "start",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "description": "Reference start, inclusive (UTC offset).",
-              "title": "Start"
-            },
-            "description": "Reference start, inclusive (UTC offset)."
-          },
-          {
-            "name": "reference_end",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "description": "End of the reference interval; the scan starts here.",
-              "title": "Reference End"
-            },
-            "description": "End of the reference interval; the scan starts here."
-          },
-          {
-            "name": "end",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "date-time",
-              "description": "Scan end, exclusive (UTC offset).",
-              "title": "End"
-            },
-            "description": "Scan end, exclusive (UTC offset)."
-          },
-          {
-            "name": "include_assumed",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "boolean",
-              "description": "Also use times read as UTC from a zoneless source.",
-              "default": false,
-              "title": "Include Assumed"
-            },
-            "description": "Also use times read as UTC from a zoneless source."
-          },
-          {
-            "name": "snapshot_id",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Snapshot Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseStyleChangeResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/objections": {
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's opposing-expert objections and the examiner's decisions on them",
-        "operationId": "list_objections_v1_cases__case_id__objections_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectionsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/objections/review": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Propose objections by fixed rules over what the case records (no model, no text)",
-        "operationId": "review_objections_v1_cases__case_id__objections_review_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ObjectionReviewIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectionsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/objections/{objection_id}": {
-      "put": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Accept, edit or dismiss one objection, with a reason (recorded as a hash)",
-        "operationId": "decide_objection_v1_cases__case_id__objections__objection_id__put",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "objection_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Objection Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ObjectionDecisionIn"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectionOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/artifacts/previews": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Preview status of image refs (made locally on first use; metadata only)",
-        "operationId": "artifact_previews_v1_cases__case_id__artifacts_previews_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PreviewsRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PreviewsResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/artifacts/preview": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "An image preview's bytes by its ref (recorded as viewed before they are returned)",
-        "operationId": "artifact_preview_v1_cases__case_id__artifacts_preview_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PreviewContentRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The preview bytes (PNG)",
-            "content": {
-              "image/png": {}
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
             "content": {
               "application/json": {
                 "schema": {
@@ -7273,6 +6626,156 @@
           },
           "500": {
             "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/style-change": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Exploratory within-account style-change scan (no claim, no message text)",
+        "operationId": "case_style_change_v1_cases__case_id__style_change_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "The one account to scan.",
+              "title": "Account Ref"
+            },
+            "description": "The one account to scan."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Reference start, inclusive (UTC offset).",
+              "title": "Start"
+            },
+            "description": "Reference start, inclusive (UTC offset)."
+          },
+          {
+            "name": "reference_end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "End of the reference interval; the scan starts here.",
+              "title": "Reference End"
+            },
+            "description": "End of the reference interval; the scan starts here."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Scan end, exclusive (UTC offset).",
+              "title": "End"
+            },
+            "description": "Scan end, exclusive (UTC offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also use times read as UTC from a zoneless source.",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also use times read as UTC from a zoneless source."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseStyleChangeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -9033,6 +8536,130 @@
         }
       }
     },
+    "/v1/cases/{case_id}/fragility": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Run and store a fragility report under a frozen perturbation plan (descriptive)",
+        "operationId": "create_fragility_run_v1_cases__case_id__fragility_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FragilityRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FragilityRunOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The case's stored fragility runs (descriptive)",
+        "operationId": "list_fragility_runs_v1_cases__case_id__fragility_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FragilityRunsResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/intake/batches": {
       "post": {
         "tags": [
@@ -9669,6 +9296,89 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaseParserCompareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/measure/plane": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Measure lengths on one calibrated scene plane of an image (experimental)",
+        "operationId": "measure_plane_route_v1_cases__case_id__measure_plane_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaneMeasureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasePlaneMeasureResponse"
                 }
               }
             }
@@ -11153,6 +10863,113 @@
         ],
         "title": "AlternativesPhrasingResponse"
       },
+      "AnalysisOutcome": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "computed",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_view_measured",
+                "view_abstained",
+                "view_excluded",
+                "no_dated_record",
+                "source_unavailable",
+                "too_many_buckets",
+                "invalid_timezone"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "standard_uncertainty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Uncertainty"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unit"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "eligible": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Eligible"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomePart"
+            },
+            "type": "array",
+            "title": "Parts"
+          },
+          "analysis_version": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Analysis Version"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "unit",
+          "eligible",
+          "parts",
+          "analysis_version",
+          "config_sha256"
+        ],
+        "title": "AnalysisOutcome",
+        "description": "One evaluation of the analysis: the baseline or one perturbation."
+      },
       "AnalysisResult": {
         "properties": {
           "schema_version": {
@@ -12591,6 +12408,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -13964,10 +13782,7 @@
               "review_bulk_applied",
               "review_note_saved",
               "review_note_deleted",
-              "hypotheses_saved",
-              "hypotheses_deleted",
-              "objections_reviewed",
-              "objection_decided"
+              "fragility_run_saved"
             ],
             "title": "Event"
           },
@@ -14189,6 +14004,7 @@
                   "evidence_message",
                   "artifact_image",
                   "artifact_record",
+                  "artifact_locations",
                   "search_context"
                 ]
               },
@@ -14647,160 +14463,6 @@
               }
             ],
             "title": "Note Id"
-          },
-          "matrix_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Matrix Id"
-          },
-          "matrix_revision": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Matrix Revision"
-          },
-          "n_hypotheses": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Hypotheses"
-          },
-          "n_observations": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Observations"
-          },
-          "n_tests": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Tests"
-          },
-          "n_uncertainties": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Uncertainties"
-          },
-          "n_sources": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Sources"
-          },
-          "objection_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Objection Id"
-          },
-          "objection_rule": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Objection Rule"
-          },
-          "objection_state": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Objection State"
-          },
-          "objection_revision": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Objection Revision"
-          },
-          "n_objections": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Objections"
-          },
-          "n_new": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N New"
-          },
-          "n_not_current": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "N Not Current"
           }
         },
         "additionalProperties": false,
@@ -14932,16 +14594,12 @@
                 },
                 {
                   "$ref": "#/components/schemas/ExportMessageIn"
-                },
-                {
-                  "$ref": "#/components/schemas/ExportHypothesesIn"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
                   "coverage": "#/components/schemas/ExportCoverageIn",
-                  "hypotheses": "#/components/schemas/ExportHypothesesIn",
                   "message": "#/components/schemas/ExportMessageIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
@@ -15200,6 +14858,110 @@
         ],
         "title": "CaseListResponse"
       },
+      "CaseLocationsRequest": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids"
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Kinds"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CaseLocationsRequest",
+        "description": "The scope to read points for (exhibits, kinds, UTC dates, undated policy, snapshot)."
+      },
+      "CaseLocationsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LocationsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseLocationsResponse"
+      },
       "CaseManifest": {
         "properties": {
           "schema_version": {
@@ -15251,6 +15013,24 @@
         ],
         "title": "CaseParserCompareResponse",
         "description": "The comparison of one exhibit, bound to the case snapshot it was read in."
+      },
+      "CasePlaneMeasureResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PlaneMeasureResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CasePlaneMeasureResponse",
+        "description": "A `plane_measurement` result (experimental) on one image of the case snapshot."
       },
       "CaseResponse": {
         "properties": {
@@ -15863,6 +15643,110 @@
         ],
         "title": "CaseWritingFeaturesSensitivityResponse",
         "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
+      },
+      "CheckLengthDeclaration": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Check Id"
+          },
+          "known_length": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Known Length"
+          },
+          "known_tolerance": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Known Tolerance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "check_id",
+          "known_length",
+          "known_tolerance"
+        ],
+        "title": "CheckLengthDeclaration",
+        "description": "An independently known length on the plane, withheld from the fit. `known_tolerance` is\nthe half-width of its own measurement uncertainty, in the declared unit."
+      },
+      "CheckLengthResult": {
+        "properties": {
+          "check_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Check Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "disagrees",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_plane_fit",
+                "off_plane_declared",
+                "membership_unknown",
+                "outside_control_region",
+                "beyond_horizon",
+                "unstable_fit",
+                "uncertainty_too_large",
+                "check_length_disagreement"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "known_length": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Known Length"
+          },
+          "known_tolerance": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Known Tolerance"
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LengthEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "check_id",
+          "status",
+          "known_length",
+          "known_tolerance"
+        ],
+        "title": "CheckLengthResult",
+        "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -20911,6 +20795,56 @@
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
       },
+      "ExcludeControl": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exclude_control",
+            "title": "Kind",
+            "default": "exclude_control"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "point_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Point Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "point_id"
+        ],
+        "title": "ExcludeControl",
+        "description": "`plane_measurement` only: re-run without one control point of one view."
+      },
+      "ExcludeExhibit": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exclude_exhibit",
+            "title": "Kind",
+            "default": "exclude_exhibit"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ExcludeExhibit",
+        "description": "Re-run without one exhibit (a view for `plane_measurement`, a source for\n`timeline_counts`)."
+      },
       "ExclusionCount": {
         "properties": {
           "reason": {
@@ -21053,29 +20987,6 @@
         "title": "ExifCaptureTime",
         "description": "The capture time an image's EXIF metadata records: device metadata as written, never\nplaced on the case clock. `utc` is derived only when the file records the offset\n(`offset_status: recorded`); without one the time is local to an unknown zone."
       },
-      "ExpectedOutcome": {
-        "properties": {
-          "hypothesis_id": {
-            "type": "string",
-            "pattern": "^H[1-9][0-9]{0,2}$",
-            "title": "Hypothesis Id"
-          },
-          "outcome": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Outcome"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "hypothesis_id",
-          "outcome"
-        ],
-        "title": "ExpectedOutcome",
-        "description": "What a hypothesis predicts a test will show (examiner text)."
-      },
       "ExportAuditRef": {
         "properties": {
           "event": {
@@ -21141,40 +21052,6 @@
         ],
         "title": "ExportCoverageIn"
       },
-      "ExportHypothesesIn": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "hypotheses",
-            "title": "Kind"
-          },
-          "matrix_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Matrix Id"
-          },
-          "revision": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Revision"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind",
-          "matrix_id"
-        ],
-        "title": "ExportHypothesesIn",
-        "description": "One hypothesis matrix of the case (ER04), at the revision the examiner saw."
-      },
       "ExportItem": {
         "properties": {
           "index": {
@@ -21186,8 +21063,7 @@
             "enum": [
               "coverage",
               "timeline",
-              "message",
-              "hypotheses"
+              "message"
             ],
             "title": "Kind"
           },
@@ -21218,9 +21094,7 @@
                   "source_unreadable",
                   "revision_incompatible",
                   "ref_not_found",
-                  "ref_other_case",
-                  "hypotheses_deleted",
-                  "hypotheses_changed"
+                  "ref_other_case"
                 ]
               },
               {
@@ -21233,8 +21107,7 @@
             "type": "string",
             "enum": [
               "observed_fact",
-              "derived_measurement",
-              "examiner_assertion"
+              "derived_measurement"
             ],
             "title": "Observation Class"
           },
@@ -21280,48 +21153,6 @@
             },
             "type": "array",
             "title": "Views"
-          },
-          "hypotheses": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HypothesisMatrix"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "hypothesis_revision": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hypothesis Revision"
-          },
-          "hypothesis_sources": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/HypothesisSourceStatus"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hypothesis Sources"
-          },
-          "saved": {
-            "items": {
-              "$ref": "#/components/schemas/ExportAuditRef"
-            },
-            "type": "array",
-            "title": "Saved"
           }
         },
         "additionalProperties": false,
@@ -22395,6 +22226,355 @@
         ],
         "title": "FocusCounts"
       },
+      "FragilityDriver": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "point_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Point Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "excluded_input",
+              "largest_part_change"
+            ],
+            "title": "Basis"
+          },
+          "same_source_as": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Same Source As",
+            "default": []
+          },
+          "source_relation": {
+            "type": "string",
+            "const": "identical_bytes",
+            "title": "Source Relation",
+            "default": "identical_bytes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "basis"
+        ],
+        "title": "FragilityDriver",
+        "description": "What drove a change: the excluded exhibit (and control point), or for a parameter\nchange the exhibit whose part moved most. `same_source_as` names other exhibits of the\ncase with byte-identical content (one source counted twice); `source_relation` says how\nthat was established."
+      },
+      "FragilityPlan": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "fragility-v1",
+            "title": "Schema Version",
+            "default": "fragility-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaneFragilityInput"
+              },
+              {
+                "$ref": "#/components/schemas/TimelineFragilityInput"
+              }
+            ],
+            "title": "Input",
+            "discriminator": {
+              "propertyName": "analysis",
+              "mapping": {
+                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
+                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
+              }
+            }
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/Tolerance"
+          },
+          "perturbations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExcludeExhibit"
+                },
+                {
+                  "$ref": "#/components/schemas/ExcludeControl"
+                },
+                {
+                  "$ref": "#/components/schemas/SetPlacementSigma"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimezone"
+                },
+                {
+                  "$ref": "#/components/schemas/SetIncludeAssumed"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "exclude_control": "#/components/schemas/ExcludeControl",
+                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                  "timezone": "#/components/schemas/SetTimezone"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Perturbations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "input",
+          "tolerance",
+          "perturbations"
+        ],
+        "title": "FragilityPlan",
+        "description": "Everything a fragility run computes, declared before the baseline is seen."
+      },
+      "FragilityRun": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "fragility-v1",
+            "title": "Schema Version",
+            "default": "fragility-v1"
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Run Id"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "plan_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Plan Id"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/FragilityPlan"
+          },
+          "adapter_revision": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Adapter Revision"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "observation_class": {
+            "type": "string",
+            "const": "derived_measurement",
+            "title": "Observation Class",
+            "default": "derived_measurement"
+          },
+          "status": {
+            "type": "string",
+            "const": "descriptive",
+            "title": "Status",
+            "default": "descriptive"
+          },
+          "experimental": {
+            "type": "boolean",
+            "title": "Experimental"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/AnalysisOutcome"
+          },
+          "perturbations": {
+            "items": {
+              "$ref": "#/components/schemas/PerturbationOutcome"
+            },
+            "type": "array",
+            "title": "Perturbations"
+          },
+          "n_beyond_tolerance": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Beyond Tolerance"
+          },
+          "n_status_changed": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Status Changed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "case_id",
+          "snapshot_id",
+          "plan_id",
+          "plan",
+          "adapter_revision",
+          "created_at",
+          "experimental",
+          "baseline",
+          "perturbations",
+          "n_beyond_tolerance",
+          "n_status_changed"
+        ],
+        "title": "FragilityRun",
+        "description": "One stored fragility run. Descriptive `derived_measurement`s; never a conclusion."
+      },
+      "FragilityRunOut": {
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/FragilityRun"
+          },
+          "current": {
+            "type": "boolean",
+            "title": "Current"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run",
+          "current"
+        ],
+        "title": "FragilityRunOut"
+      },
+      "FragilityRunRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PlaneFragilityInput"
+              },
+              {
+                "$ref": "#/components/schemas/TimelineFragilityInput"
+              }
+            ],
+            "title": "Input",
+            "discriminator": {
+              "propertyName": "analysis",
+              "mapping": {
+                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
+                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
+              }
+            }
+          },
+          "tolerance": {
+            "$ref": "#/components/schemas/Tolerance"
+          },
+          "perturbations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExcludeExhibit"
+                },
+                {
+                  "$ref": "#/components/schemas/ExcludeControl"
+                },
+                {
+                  "$ref": "#/components/schemas/SetPlacementSigma"
+                },
+                {
+                  "$ref": "#/components/schemas/SetTimezone"
+                },
+                {
+                  "$ref": "#/components/schemas/SetIncludeAssumed"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "exclude_control": "#/components/schemas/ExcludeControl",
+                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                  "timezone": "#/components/schemas/SetTimezone"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Perturbations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "input",
+          "tolerance",
+          "perturbations"
+        ],
+        "title": "FragilityRunRequest"
+      },
+      "FragilityRunsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/FragilityRunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "runs"
+        ],
+        "title": "FragilityRunsResponse"
+      },
       "GenreCheck": {
         "properties": {
           "declared": {
@@ -23223,292 +23403,6 @@
         ],
         "title": "HistogramGroup"
       },
-      "Hypothesis": {
-        "properties": {
-          "hypothesis_id": {
-            "type": "string",
-            "pattern": "^H[1-9][0-9]{0,2}$",
-            "title": "Hypothesis Id"
-          },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "hypothesis_id",
-          "statement"
-        ],
-        "title": "Hypothesis"
-      },
-      "HypothesisExpectation": {
-        "properties": {
-          "hypothesis_id": {
-            "type": "string",
-            "pattern": "^H[1-9][0-9]{0,2}$",
-            "title": "Hypothesis Id"
-          },
-          "expectation": {
-            "type": "string",
-            "enum": [
-              "expected",
-              "not_expected",
-              "indifferent"
-            ],
-            "title": "Expectation"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "hypothesis_id",
-          "expectation"
-        ],
-        "title": "HypothesisExpectation"
-      },
-      "HypothesisMatricesResponse": {
-        "properties": {
-          "observation_class": {
-            "type": "string",
-            "const": "examiner_assertion",
-            "title": "Observation Class",
-            "default": "examiner_assertion"
-          },
-          "matrices": {
-            "items": {
-              "$ref": "#/components/schemas/HypothesisMatrixOut"
-            },
-            "type": "array",
-            "title": "Matrices"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "matrices"
-        ],
-        "title": "HypothesisMatricesResponse"
-      },
-      "HypothesisMatrix": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "hypothesis-matrix-v1",
-            "title": "Schema Version",
-            "default": "hypothesis-matrix-v1"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "matrix_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Matrix Id"
-          },
-          "observation_class": {
-            "type": "string",
-            "const": "examiner_assertion",
-            "title": "Observation Class",
-            "default": "examiner_assertion"
-          },
-          "question": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Question"
-          },
-          "hypotheses": {
-            "items": {
-              "$ref": "#/components/schemas/Hypothesis"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Hypotheses",
-            "default": []
-          },
-          "observations": {
-            "items": {
-              "$ref": "#/components/schemas/Observation"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Observations",
-            "default": []
-          },
-          "tests": {
-            "items": {
-              "$ref": "#/components/schemas/MissingTest"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Tests",
-            "default": []
-          },
-          "uncertainties": {
-            "items": {
-              "$ref": "#/components/schemas/Uncertainty"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Uncertainties",
-            "default": []
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "matrix_id",
-          "question"
-        ],
-        "title": "HypothesisMatrix"
-      },
-      "HypothesisMatrixIn": {
-        "properties": {
-          "question": {
-            "type": "string",
-            "maxLength": 300,
-            "minLength": 1,
-            "title": "Question"
-          },
-          "hypotheses": {
-            "items": {
-              "$ref": "#/components/schemas/Hypothesis"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Hypotheses"
-          },
-          "observations": {
-            "items": {
-              "$ref": "#/components/schemas/Observation"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Observations"
-          },
-          "tests": {
-            "items": {
-              "$ref": "#/components/schemas/MissingTest"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Tests"
-          },
-          "uncertainties": {
-            "items": {
-              "$ref": "#/components/schemas/Uncertainty"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Uncertainties"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "question"
-        ],
-        "title": "HypothesisMatrixIn",
-        "description": "The examiner's entries; the server adds the case and matrix ids and validates the\nwhole matrix (`HypothesisMatrix`) before it is kept."
-      },
-      "HypothesisMatrixOut": {
-        "properties": {
-          "matrix": {
-            "$ref": "#/components/schemas/HypothesisMatrix"
-          },
-          "revision": {
-            "type": "integer",
-            "title": "Revision"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "saved_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Saved At"
-          },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/HypothesisSourceStatus"
-            },
-            "type": "array",
-            "title": "Sources"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "matrix",
-          "revision",
-          "created_at",
-          "saved_at",
-          "sources"
-        ],
-        "title": "HypothesisMatrixOut"
-      },
-      "HypothesisMatrixUpdate": {
-        "properties": {
-          "base_revision": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Base Revision"
-          },
-          "matrix": {
-            "$ref": "#/components/schemas/HypothesisMatrixIn"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_revision",
-          "matrix"
-        ],
-        "title": "HypothesisMatrixUpdate"
-      },
-      "HypothesisSourceStatus": {
-        "properties": {
-          "artifact_id": {
-            "type": "string",
-            "title": "Artifact Id"
-          },
-          "file_id": {
-            "type": "string",
-            "title": "File Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ok",
-              "ref_other_case",
-              "source_deleted",
-              "revision_incompatible",
-              "source_unavailable",
-              "locator_unsupported",
-              "locator_out_of_range"
-            ],
-            "title": "Status"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "artifact_id",
-          "file_id",
-          "status"
-        ],
-        "title": "HypothesisSourceStatus",
-        "description": "Whether one source reference of a hypothesis matrix still resolves in the case (RP01\n`resolve_ref`; ER04)."
-      },
       "ImageDimensions": {
         "properties": {
           "width": {
@@ -23848,6 +23742,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -24089,6 +23984,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -24332,6 +24228,76 @@
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
       },
+      "LengthEstimate": {
+        "properties": {
+          "length": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Length"
+          },
+          "standard_uncertainty": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Standard Uncertainty"
+          },
+          "interval_low": {
+            "type": "number",
+            "title": "Interval Low"
+          },
+          "interval_high": {
+            "type": "number",
+            "title": "Interval High"
+          },
+          "coverage": {
+            "type": "number",
+            "exclusiveMaximum": 1.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Coverage"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/UncertaintyBudget"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "length",
+          "standard_uncertainty",
+          "interval_low",
+          "interval_high",
+          "coverage",
+          "budget"
+        ],
+        "title": "LengthEstimate",
+        "description": "The length, the standard uncertainty of its random sources, and the 95% interval\n(length +/- 1.96 x standard uncertainty + distortion bound)."
+      },
+      "LensDistortionDeclaration": {
+        "properties": {
+          "max_displacement_px": {
+            "type": "number",
+            "maximum": 200.0,
+            "minimum": 0.0,
+            "title": "Max Displacement Px"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "calibration_report",
+              "lens_profile",
+              "examiner_estimate"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_displacement_px",
+          "basis"
+        ],
+        "title": "LensDistortionDeclaration",
+        "description": "A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at\nthe image corner, growing with the cube of the distance from the image centre. Treated as\na systematic bound added to each interval (the image is not undistorted)."
+      },
       "LocalCell": {
         "properties": {
           "timezone": {
@@ -24362,6 +24328,441 @@
         ],
         "title": "LocalCell",
         "description": "A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST\nfall-back) holds the records of both of its instances; a skipped hour holds none."
+      },
+      "LocationExhibit": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "reader": {
+            "type": "string",
+            "title": "Reader"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "unsupported",
+              "source_missing",
+              "source_inaccessible",
+              "source_changed",
+              "source_unreadable"
+            ],
+            "title": "State"
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "provided",
+              "absent_in_source",
+              "unsupported_by_reader",
+              "unknown"
+            ],
+            "title": "Location"
+          },
+          "n_points": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "reader",
+          "state",
+          "location",
+          "n_points"
+        ],
+        "title": "LocationExhibit",
+        "description": "A scoped exhibit whose reader can read location, and what it gave."
+      },
+      "LocationPoint": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "record",
+              "image"
+            ],
+            "title": "Kind"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "source_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line"
+          },
+          "coordinate_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "absent",
+              "incomplete",
+              "unreadable",
+              "out_of_range"
+            ],
+            "title": "Coordinate Status"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat Written"
+          },
+          "lon_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon Written"
+          },
+          "accuracy_status": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "not_stated",
+              "unreadable"
+            ],
+            "title": "Accuracy Status"
+          },
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "accuracy_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Written"
+          },
+          "coordinate_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coordinate Source"
+          },
+          "source_basis": {
+            "type": "string",
+            "enum": [
+              "source_column",
+              "exif_gps_ifd"
+            ],
+            "title": "Source Basis"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "time_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Written"
+          },
+          "time_status": {
+            "type": "string",
+            "enum": [
+              "explicit_offset",
+              "utc_by_format",
+              "no_offset",
+              "absent",
+              "unreadable"
+            ],
+            "title": "Time Status"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "conversions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "decimal_from_dms",
+                "utc_from_offset",
+                "utc_from_gps_stamp"
+              ]
+            },
+            "type": "array",
+            "title": "Conversions",
+            "default": []
+          },
+          "conflict": {
+            "type": "boolean",
+            "title": "Conflict",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "kind",
+          "coordinate_status",
+          "accuracy_status",
+          "source_basis",
+          "time_status"
+        ],
+        "title": "LocationPoint"
+      },
+      "LocationsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "locations-v1",
+            "title": "Payload Version",
+            "default": "locations-v1"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LocationPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/LocationExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "n_outside_dates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Outside Dates"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "points",
+          "exhibits",
+          "n_outside_dates"
+        ],
+        "title": "LocationsPayload"
+      },
+      "LocationsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/LocationsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "LocationsResult",
+        "description": "`AnalysisResult` with the locations payload typed (same JSON and `result_id`)."
       },
       "LrBounds": {
         "properties": {
@@ -25210,6 +25611,39 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
+      "MeasurementDeclaration": {
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "end": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "membership": {
+            "type": "string",
+            "enum": [
+              "on_plane",
+              "unknown",
+              "off_plane"
+            ],
+            "title": "Membership"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "measurement_id",
+          "membership"
+        ],
+        "title": "MeasurementDeclaration"
+      },
       "MediaPreview": {
         "properties": {
           "ref": {
@@ -25623,95 +26057,6 @@
         ],
         "title": "MethodFailure"
       },
-      "MethodLimitation": {
-        "properties": {
-          "method": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{0,59}$",
-            "title": "Method"
-          },
-          "code": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{0,59}$",
-            "title": "Code"
-          },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "method",
-          "code",
-          "statement"
-        ],
-        "title": "MethodLimitation",
-        "description": "A limitation the analysed method records about itself (its own code)."
-      },
-      "MissingTest": {
-        "properties": {
-          "test_id": {
-            "type": "string",
-            "pattern": "^T[1-9][0-9]{0,2}$",
-            "title": "Test Id"
-          },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "pending",
-              "done",
-              "not_possible"
-            ],
-            "title": "Status"
-          },
-          "hypothesis_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Hypothesis Ids",
-            "default": []
-          },
-          "expected_outcomes": {
-            "items": {
-              "$ref": "#/components/schemas/ExpectedOutcome"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Expected Outcomes",
-            "default": []
-          },
-          "sources": {
-            "items": {
-              "$ref": "#/components/schemas/ArtifactRef"
-            },
-            "type": "array",
-            "maxItems": 50,
-            "title": "Sources",
-            "default": []
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "test_id",
-          "statement",
-          "status"
-        ],
-        "title": "MissingTest",
-        "description": "A test or check not yet done (or done, or not possible), the hypotheses it bears on and\nwhat each of them predicts it will show."
-      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -25910,539 +26255,88 @@
         ],
         "title": "NotValidatedCell"
       },
-      "Objection": {
+      "OutcomePart": {
         "properties": {
-          "schema_version": {
+          "file_id": {
             "type": "string",
-            "const": "objection-v1",
-            "title": "Schema Version",
-            "default": "objection-v1"
-          },
-          "objection_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Objection Id"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "observation_class": {
-            "type": "string",
-            "const": "review_prompt",
-            "title": "Observation Class",
-            "default": "review_prompt"
-          },
-          "rule": {
-            "type": "string",
-            "enum": [
-              "observation_shared_by_all",
-              "test_pending",
-              "uncertainty_open",
-              "comparison_condition_not_validated",
-              "times_assumed",
-              "coverage_not_declared",
-              "shared_source_reuse",
-              "reuse_partial_recall",
-              "style_change_confound",
-              "style_change_confounds_not_measured"
-            ],
-            "title": "Rule"
-          },
-          "rules_revision": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
-            "title": "Rules Revision"
-          },
-          "subject": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 12,
-            "minItems": 1,
-            "title": "Subject"
-          },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
-          },
-          "basis": {
-            "$ref": "#/components/schemas/ObjectionBasis"
-          },
-          "exhibits": {
-            "items": {
-              "$ref": "#/components/schemas/ArtifactRef"
-            },
-            "type": "array",
-            "maxItems": 12,
-            "title": "Exhibits",
-            "default": []
-          },
-          "limitation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MethodLimitation"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "proposed_test": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Proposed Test"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "objection_id",
-          "case_id",
-          "rule",
-          "rules_revision",
-          "subject",
-          "statement",
-          "basis",
-          "proposed_test"
-        ],
-        "title": "Objection"
-      },
-      "ObjectionBasis": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "hypothesis_entry",
-              "analysis_result",
-              "comparison"
-            ],
-            "title": "Kind"
-          },
-          "feature": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{0,59}$",
-            "title": "Feature"
-          },
-          "record_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{1,80}$",
-            "title": "Record Id"
-          },
-          "record_revision": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": 1.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Record Revision"
-          },
-          "entry_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[HOTU][1-9][0-9]{0,2}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entry Id"
-          },
-          "code": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]{0,59}$",
-            "title": "Code"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "kind",
-          "feature",
-          "record_id",
-          "code"
-        ],
-        "title": "ObjectionBasis",
-        "description": "The case record the rule read: what the objection is raised against."
-      },
-      "ObjectionDecisionIn": {
-        "properties": {
-          "base_revision": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Base Revision"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "accept",
-              "edit",
-              "dismiss"
-            ],
-            "title": "Action"
-          },
-          "reason": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Reason"
-          },
-          "statement": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Statement"
-          },
-          "proposed_test": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Proposed Test"
-          },
-          "exhibits": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/ArtifactRef"
-                },
-                "type": "array",
-                "maxItems": 12
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exhibits"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "base_revision",
-          "action",
-          "reason"
-        ],
-        "title": "ObjectionDecisionIn"
-      },
-      "ObjectionOut": {
-        "properties": {
-          "objection": {
-            "$ref": "#/components/schemas/Objection"
-          },
-          "review": {
-            "$ref": "#/components/schemas/ObjectionReview"
-          },
-          "revision": {
-            "type": "integer",
-            "title": "Revision"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          },
-          "proposed_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Proposed At"
-          },
-          "reviewed_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Reviewed At"
-          },
-          "decided_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Decided At"
-          },
-          "changed_since_decision": {
-            "type": "boolean",
-            "title": "Changed Since Decision"
-          },
-          "exhibits": {
-            "items": {
-              "$ref": "#/components/schemas/HypothesisSourceStatus"
-            },
-            "type": "array",
-            "title": "Exhibits"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "objection",
-          "review",
-          "revision",
-          "current",
-          "proposed_at",
-          "reviewed_at",
-          "changed_since_decision",
-          "exhibits"
-        ],
-        "title": "ObjectionOut"
-      },
-      "ObjectionReview": {
-        "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "proposed",
-              "accepted",
-              "edited",
-              "dismissed"
-            ],
-            "title": "State",
-            "default": "proposed"
-          },
-          "reason": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reason"
-          },
-          "statement": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Statement"
-          },
-          "proposed_test": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 2000,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Proposed Test"
-          },
-          "exhibits": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/ArtifactRef"
-                },
-                "type": "array",
-                "maxItems": 12
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Exhibits"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "ObjectionReview",
-        "description": "The examiner's decision on one objection. Edits replace the proposal's statement, test\nor cited exhibits for this case; the proposal itself is kept as the rule produced it."
-      },
-      "ObjectionReviewIn": {
-        "properties": {
-          "snapshot_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{32}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Snapshot Id"
-          },
-          "coverage": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 200,
-            "title": "Coverage"
-          },
-          "style_change": {
-            "items": {
-              "$ref": "#/components/schemas/StyleChangeTarget"
-            },
-            "type": "array",
-            "maxItems": 5,
-            "title": "Style Change"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "ObjectionReviewIn"
-      },
-      "ObjectionReviewRun": {
-        "properties": {
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "At"
-          },
-          "snapshot_id": {
-            "type": "string",
-            "title": "Snapshot Id"
-          },
-          "n_style_change": {
-            "type": "integer",
-            "title": "N Style Change"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "at",
-          "snapshot_id",
-          "n_style_change"
-        ],
-        "title": "ObjectionReviewRun"
-      },
-      "ObjectionsResponse": {
-        "properties": {
-          "observation_class": {
-            "type": "string",
-            "const": "review_prompt",
-            "title": "Observation Class",
-            "default": "review_prompt"
-          },
-          "rules_revision": {
-            "type": "string",
-            "title": "Rules Revision"
-          },
-          "last_review": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ObjectionReviewRun"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "objections": {
-            "items": {
-              "$ref": "#/components/schemas/ObjectionOut"
-            },
-            "type": "array",
-            "title": "Objections"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "rules_revision",
-          "last_review",
-          "objections"
-        ],
-        "title": "ObjectionsResponse"
-      },
-      "Observation": {
-        "properties": {
-          "observation_id": {
-            "type": "string",
-            "pattern": "^O[1-9][0-9]{0,2}$",
-            "title": "Observation Id"
-          },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
           },
           "status": {
             "type": "string",
             "enum": [
-              "observed",
-              "predicted"
+              "included",
+              "abstained",
+              "excluded"
             ],
             "title": "Status"
           },
-          "role": {
-            "type": "string",
-            "enum": [
-              "shared",
-              "discriminating",
-              "unassigned"
-            ],
-            "title": "Role"
-          },
-          "expectations": {
+          "reasons": {
             "items": {
-              "$ref": "#/components/schemas/HypothesisExpectation"
+              "type": "string"
             },
             "type": "array",
-            "maxItems": 50,
-            "title": "Expectations",
+            "title": "Reasons",
             "default": []
           },
-          "sources": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "standard_uncertainty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard Uncertainty"
+          },
+          "weight_share": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Share"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution",
+            "default": 0.0
+          },
+          "eligible": {
             "items": {
-              "$ref": "#/components/schemas/ArtifactRef"
+              "$ref": "#/components/schemas/CoverageCount"
             },
             "type": "array",
-            "maxItems": 50,
-            "title": "Sources",
+            "title": "Eligible",
             "default": []
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "observation_id",
-          "statement",
-          "status",
-          "role"
+          "file_id",
+          "status"
         ],
-        "title": "Observation"
+        "title": "OutcomePart",
+        "description": "One exhibit's share of the quantity: for `plane_measurement` the view's weighted length\n(weight share times its length, so the parts sum to the combined length), for\n`timeline_counts` the exhibit's records in the counted range or peak bucket."
       },
       "OutcomeRates": {
         "properties": {
@@ -26925,6 +26819,82 @@
         ],
         "title": "Passage"
       },
+      "PerturbationOutcome": {
+        "properties": {
+          "perturbation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExcludeExhibit"
+              },
+              {
+                "$ref": "#/components/schemas/ExcludeControl"
+              },
+              {
+                "$ref": "#/components/schemas/SetPlacementSigma"
+              },
+              {
+                "$ref": "#/components/schemas/SetTimezone"
+              },
+              {
+                "$ref": "#/components/schemas/SetIncludeAssumed"
+              }
+            ],
+            "title": "Perturbation",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "exclude_control": "#/components/schemas/ExcludeControl",
+                "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
+                "include_assumed": "#/components/schemas/SetIncludeAssumed",
+                "placement_sigma": "#/components/schemas/SetPlacementSigma",
+                "timezone": "#/components/schemas/SetTimezone"
+              }
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/AnalysisOutcome"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "within_tolerance",
+              "beyond_tolerance",
+              "status_changed",
+              "not_comparable"
+            ],
+            "title": "Verdict"
+          },
+          "driver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FragilityDriver"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "perturbation",
+          "outcome",
+          "verdict"
+        ],
+        "title": "PerturbationOutcome"
+      },
       "PhrasedLine": {
         "properties": {
           "id": {
@@ -27162,6 +27132,544 @@
           "phrasing"
         ],
         "title": "PlanReviewResponse"
+      },
+      "PlaneControlPoint": {
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Point Id"
+          },
+          "at": {
+            "$ref": "#/components/schemas/Point"
+          },
+          "x": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Y"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "point_id",
+          "at",
+          "x",
+          "y"
+        ],
+        "title": "PlaneControlPoint",
+        "description": "A control point: where it is in the image and its known plane coordinates."
+      },
+      "PlaneFit": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "fitted",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "too_few_controls",
+                "degenerate_controls",
+                "controls_inconsistent",
+                "duplicate_control"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "n_controls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Controls"
+          },
+          "degrees_of_freedom": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Degrees Of Freedom"
+          },
+          "rms_residual_px": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rms Residual Px"
+          },
+          "consistency_p_value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consistency P Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "n_controls",
+          "degrees_of_freedom"
+        ],
+        "title": "PlaneFit"
+      },
+      "PlaneFragilityInput": {
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "const": "plane_measurement",
+            "title": "Analysis",
+            "default": "plane_measurement"
+          },
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneView"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Views"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measurement_id",
+          "views"
+        ],
+        "title": "PlaneFragilityInput",
+        "description": "The same length (`measurement_id`, declared in every view) measured on several views\nand combined by inverse-variance weighting of the views that measured it."
+      },
+      "PlaneLength": {
+        "properties": {
+          "measurement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
+            "title": "Measurement Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "abstained"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_plane_fit",
+                "off_plane_declared",
+                "membership_unknown",
+                "outside_control_region",
+                "beyond_horizon",
+                "unstable_fit",
+                "uncertainty_too_large",
+                "check_length_disagreement"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "estimate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LengthEstimate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "measurement_id",
+          "status"
+        ],
+        "title": "PlaneLength",
+        "description": "One measurement's result."
+      },
+      "PlaneMeasureDeclaration": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "title": "Unit"
+          },
+          "placement_sigma_px": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Placement Sigma Px"
+          },
+          "control_sigma": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Control Sigma"
+          },
+          "distortion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LensDistortionDeclaration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneControlPoint"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Controls"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Measurements",
+            "default": []
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckLengthDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Checks",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "placement_sigma_px",
+          "control_sigma",
+          "controls"
+        ],
+        "title": "PlaneMeasureDeclaration",
+        "description": "Everything the examiner declares for one plane measurement."
+      },
+      "PlaneMeasureMethod": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "planar_homography_dlt",
+            "title": "Model",
+            "default": "planar_homography_dlt"
+          },
+          "coverage": {
+            "type": "number",
+            "title": "Coverage"
+          },
+          "simulation_samples": {
+            "type": "integer",
+            "title": "Simulation Samples"
+          },
+          "simulation_seed": {
+            "type": "integer",
+            "title": "Simulation Seed"
+          },
+          "consistency_alpha": {
+            "type": "number",
+            "title": "Consistency Alpha"
+          },
+          "max_relative_half_width": {
+            "type": "number",
+            "title": "Max Relative Half Width"
+          },
+          "min_triangle_fraction": {
+            "type": "number",
+            "title": "Min Triangle Fraction"
+          },
+          "hull_tolerance_px": {
+            "type": "number",
+            "title": "Hull Tolerance Px"
+          },
+          "max_unstable_fraction": {
+            "type": "number",
+            "title": "Max Unstable Fraction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "coverage",
+          "simulation_samples",
+          "simulation_seed",
+          "consistency_alpha",
+          "max_relative_half_width",
+          "min_triangle_fraction",
+          "hull_tolerance_px",
+          "max_unstable_fraction"
+        ],
+        "title": "PlaneMeasureMethod",
+        "description": "The predeclared settings every result was computed with."
+      },
+      "PlaneMeasurePayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "plane-measure-v1",
+            "title": "Version",
+            "default": "plane-measure-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "m",
+              "in",
+              "ft"
+            ],
+            "title": "Unit"
+          },
+          "distortion_declared": {
+            "type": "boolean",
+            "title": "Distortion Declared"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PlaneMeasureMethod"
+          },
+          "fit": {
+            "$ref": "#/components/schemas/PlaneFit"
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/PlaneLength"
+            },
+            "type": "array",
+            "title": "Measurements"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckLengthResult"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "unit",
+          "distortion_declared",
+          "method",
+          "fit",
+          "measurements",
+          "checks"
+        ],
+        "title": "PlaneMeasurePayload"
+      },
+      "PlaneMeasureRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "declaration"
+        ],
+        "title": "PlaneMeasureRequest"
+      },
+      "PlaneMeasureResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/PlaneMeasurePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "PlaneMeasureResult",
+        "description": "`AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`)."
+      },
+      "PlaneView": {
+        "properties": {
+          "image": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image",
+          "declaration"
+        ],
+        "title": "PlaneView",
+        "description": "One image of the scene plane with the examiner's BT04 declaration for it."
       },
       "Point": {
         "properties": {
@@ -31995,6 +32503,85 @@
         "title": "SensitivitySlice",
         "description": "Exclusion and denominators for one slice: the whole scope, or one account."
       },
+      "SetIncludeAssumed": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "include_assumed",
+            "title": "Kind",
+            "default": "include_assumed"
+          },
+          "value": {
+            "type": "boolean",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SetIncludeAssumed",
+        "description": "`timeline_counts` only: re-run counting (or not counting) assumed times."
+      },
+      "SetPlacementSigma": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "placement_sigma",
+            "title": "Kind",
+            "default": "placement_sigma"
+          },
+          "value_px": {
+            "type": "number",
+            "maximum": 50.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Value Px"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value_px"
+        ],
+        "title": "SetPlacementSigma",
+        "description": "`plane_measurement` only: re-run with this placement uncertainty (px) in one view\n(`file_id`) or, without one, in every view."
+      },
+      "SetTimezone": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "timezone",
+            "title": "Kind",
+            "default": "timezone"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone"
+        ],
+        "title": "SetTimezone",
+        "description": "`timeline_counts` only: re-run with another IANA display zone."
+      },
       "SizeBandRules": {
         "properties": {
           "min_known": {
@@ -33506,45 +34093,6 @@
         "title": "StyleChangeSelection",
         "description": "The pinned selection: one account, its range and the reference split."
       },
-      "StyleChangeTarget": {
-        "properties": {
-          "account_ref": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Account Ref"
-          },
-          "start": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Start"
-          },
-          "reference_end": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Reference End"
-          },
-          "end": {
-            "type": "string",
-            "format": "date-time",
-            "title": "End"
-          },
-          "include_assumed": {
-            "type": "boolean",
-            "title": "Include Assumed",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "account_ref",
-          "start",
-          "reference_end",
-          "end"
-        ],
-        "title": "StyleChangeTarget",
-        "description": "A style-change scan to review, named by the parameters it was run with (the scan is\nre-run on the case's current snapshot; nothing is taken from the client)."
-      },
       "StyleChangeWindow": {
         "properties": {
           "index": {
@@ -34306,6 +34854,95 @@
         "title": "TimelineBucket",
         "description": "One local calendar bucket as a half-open UTC instant range."
       },
+      "TimelineFragilityInput": {
+        "properties": {
+          "analysis": {
+            "type": "string",
+            "const": "timeline_counts",
+            "title": "Analysis",
+            "default": "timeline_counts"
+          },
+          "quantity": {
+            "type": "string",
+            "enum": [
+              "counted_records",
+              "peak_bucket_count"
+            ],
+            "title": "Quantity",
+            "default": "peak_bucket_count"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids",
+            "default": []
+          },
+          "account_refs": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs",
+            "default": []
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "default": "UTC"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Granularity",
+            "default": "day"
+          },
+          "include_assumed": {
+            "type": "boolean",
+            "title": "Include Assumed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TimelineFragilityInput",
+        "description": "A timeline scope and policy, as `GET /timeline` takes them."
+      },
       "TimelinePayload": {
         "properties": {
           "payload_version": {
@@ -34778,6 +35415,30 @@
         "title": "Timestamp",
         "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
       },
+      "Tolerance": {
+        "properties": {
+          "absolute": {
+            "type": "number",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Absolute"
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Unit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "absolute",
+          "unit"
+        ],
+        "title": "Tolerance",
+        "description": "The largest change of the quantity the examiner declares immaterial, in its unit."
+      },
       "TurnLatencyPayload": {
         "properties": {
           "payload_version": {
@@ -35002,36 +35663,45 @@
         ],
         "title": "TurnLatencyResult"
       },
-      "Uncertainty": {
+      "UncertaintyBudget": {
         "properties": {
-          "uncertainty_id": {
-            "type": "string",
-            "pattern": "^U[1-9][0-9]{0,2}$",
-            "title": "Uncertainty Id"
+          "placement": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Placement"
           },
-          "statement": {
-            "type": "string",
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Statement"
+          "resolution": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Resolution"
           },
-          "applies_to": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 200,
-            "title": "Applies To",
-            "default": []
+          "control_coordinates": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Control Coordinates"
+          },
+          "distortion_bound": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distortion Bound"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "uncertainty_id",
-          "statement"
+          "placement",
+          "resolution",
+          "control_coordinates"
         ],
-        "title": "Uncertainty"
+        "title": "UncertaintyBudget",
+        "description": "Standard uncertainty of a length from each random source alone (same unit), by\nsimulation, and the systematic distortion bound added linearly to the interval."
       },
       "UnsupportedField": {
         "properties": {

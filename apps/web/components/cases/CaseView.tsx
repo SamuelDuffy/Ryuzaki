@@ -29,6 +29,7 @@ import { EvidencePanel } from "./EvidencePanel";
 import { AcquisitionsPanel } from "./AcquisitionsPanel";
 import { HypothesesPanel } from "./HypothesesPanel";
 import { ObjectionsPanel } from "./ObjectionsPanel";
+import { FragilityPanel } from "./FragilityPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
 import { ScopeSidebar } from "./ScopeSidebar";
@@ -711,6 +712,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         <HypothesesPanel caseId={caseId} />
         <AcquisitionsPanel caseId={caseId} />
         <ObjectionsPanel caseId={caseId} loc={loc} go={go} />
+        <FragilityPanel caseId={caseId} messageFiles={k.files.map((x) => x.file_id)} go={go} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">

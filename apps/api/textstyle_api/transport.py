@@ -702,6 +702,7 @@ CaseEventName = Literal[
     "acquisitions_deleted",
     "objections_reviewed",
     "objection_decided",
+    "fragility_run_saved",
 ]
 
 
