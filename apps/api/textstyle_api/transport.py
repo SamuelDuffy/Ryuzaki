@@ -1648,6 +1648,7 @@ class CommunicationAccountsPage(_Out):
     sources: list[EvidenceSourceStatus]
     accounts: list[CommunicationAccountSummary]
     n_accounts: int
+    next_cursor: str | None = None
 
 
 class CaseWritingFeaturesResponse(_Out):

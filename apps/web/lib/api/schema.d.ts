@@ -2143,6 +2143,8 @@ export interface components {
             accounts: components["schemas"]["CommunicationAccountSummary"][];
             /** N Accounts */
             n_accounts: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
         };
         /**
          * CommunicationEdge

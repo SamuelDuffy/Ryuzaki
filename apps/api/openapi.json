@@ -9411,6 +9411,17 @@
           "n_accounts": {
             "type": "integer",
             "title": "N Accounts"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
           }
         },
         "additionalProperties": false,
