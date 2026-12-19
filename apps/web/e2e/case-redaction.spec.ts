@@ -174,6 +174,41 @@ test("record: a ticked field is absent from the copy and its export", async ({ p
   expect(pkg).not.toContain(RECORD_SECRET);
 });
 
+// Regression: a whole drag can reach the page before React renders in between (input outranks
+// rendering on a busy main thread). The gesture is dispatched in one task here, so nothing can
+// render mid-drag; the region must still be the one drawn, start to end.
+test("image: a region drawn faster than the page renders is kept whole", async ({ page }) => {
+  await page.goto(`/case/${caseId}#evidence`);
+  await page.locator('[data-artifact="E7:i"]').click({ timeout: 30_000 });
+  await redactMode(page, "Open image to redact");
+  const svg = page.getByTestId("redact-draw");
+  await expect(svg).toBeVisible({ timeout: 30_000 });
+  await svg.evaluate((el) => {
+    const [, , w, h] = el.getAttribute("viewBox")!.split(" ").map(Number) as [number, number, number, number];
+    const r = el.getBoundingClientRect();
+    const fire = (type: string, px: number, py: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: "mouse",
+          isPrimary: true,
+          buttons: type === "pointerup" ? 0 : 1,
+          clientX: r.left + (px / w) * r.width,
+          clientY: r.top + (py / h) * r.height,
+        }),
+      );
+    fire("pointerdown", 10.5, 10.5);
+    fire("pointermove", 20.5, 15.5);
+    fire("pointermove", 30.5, 20.5);
+    fire("pointerup", 30.5, 20.5);
+  });
+  const rows = page.getByRole("table", { name: "Regions to redact" }).getByRole("row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Region x 10–31, y 10–21 px");
+});
+
 test("image: an incomplete region fails and can't be approved; a full one passes; revoke removes it", async ({ page, request }) => {
   await page.goto(`/case/${caseId}#evidence`);
   await page.locator('[data-artifact="E7:i"]').click({ timeout: 30_000 });
