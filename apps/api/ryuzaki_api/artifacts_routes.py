@@ -65,6 +65,7 @@ from ryuzaki_core.schemas.evidence import (
     digest_id,
     exhibit_number,
 )
+from ryuzaki_core.schemas.file_checks import FileCheckFilter
 
 from . import artifact_cache
 from .audit import canonical, sha256_hex
@@ -88,6 +89,7 @@ from .evidence_events import (
     scoped_events,
     view_evidence_message,
 )
+from .file_checks import file_check_filter
 from .review_store import ReviewFilter, ReviewView, review_facets, review_view
 from .routes import Services, Svc
 from .timeline import _cached_load
@@ -677,6 +679,9 @@ def case_artifacts(
             description="Optional 11: rows with a mention of this type, linked to this entity "
             "(e.<id>) or of this string group (g.<id>).",
         ),
+    file_check: Annotated[
+        list[FileCheckFilter] | None,
+        Query(description="file-triage: type mismatches, flag-set matches, hide known good."),
     ] = None,
 ) -> ArtifactsPage:
     response.headers["Cache-Control"] = "no-store"
@@ -700,6 +705,10 @@ def case_artifacts(
     digest = rf.digest(digest)
     if mention is not None:
         digest = digest_id({"scope": digest, "mention": mention})
+    # file-triage: the file-check filter also binds the cursor (and the hash sets it read).
+    fc = file_check_filter(svc, store, case, file_check)
+    if fc is not None:
+        digest = fc.digest(digest)
     position = 0
     c_availability: str | None = None
     if cursor is not None:
@@ -714,6 +723,7 @@ def case_artifacts(
     # Optional 11: the mention filter (URL key mn) narrows the rows like the review filter.
     keep = None if mention is None else mention_rows(svc, store, case, mention)
     if rf.empty and keep is None:
+    if rf.empty and fc is None:
         in_scope = sr.in_scope
         facets = sr.facets()
         coverage = sr.coverage()
@@ -722,6 +732,7 @@ def case_artifacts(
             r
             for r in sr.based
             if rf.admits(rv, r.artifact_id) and (keep is None or r.artifact_id in keep)
+            r for r in sr.based if rf.admits(rv, r.artifact_id) and (fc is None or fc.admits(r))
         ]
         in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
         facets = _facets(scope, unkinded, list(in_scope))

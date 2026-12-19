@@ -41,6 +41,8 @@ export type ArtifactQuery = {
   searchId?: string;
   /** Optional 11: rows with a mention of a type, entity or string group (URL key mn). */
   mention?: string;
+  /** file-triage filters (URL key fc). */
+  fileChecks?: string[];
 };
 
 const path = (caseId: string, rest: string) => `/v1/cases/${encodeURIComponent(caseId)}${rest}`;
@@ -64,6 +66,7 @@ export const artifactsApi = {
     if (q.snapshotId) p.set("snapshot_id", q.snapshotId);
     if (q.searchId) p.set("search_id", q.searchId);
     if (q.mention) p.set("mention", q.mention);
+    for (const f of q.fileChecks ?? []) p.append("file_check", f);
     const qs = p.toString();
     return request("GET", path(caseId, `/artifacts${qs ? `?${qs}` : ""}`));
   },

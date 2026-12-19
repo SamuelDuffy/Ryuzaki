@@ -94,6 +94,7 @@ from .correlation import correlate_artifact as _correlation  # noqa: F401  (XCAS
 from .investigations import list_investigations as _investigations  # noqa: F401  (AI-1)
 from .entities import entities_overview as _entities  # noqa: F401  (optional 11)
 from .lab import lab_router  # lab slice: requests, runs, retention (also on cases_router)
+from .file_checks import case_file_checks as _file_checks  # noqa: F401  (file-triage)
 
 log = logging.getLogger("ryuzaki_api.access")
 

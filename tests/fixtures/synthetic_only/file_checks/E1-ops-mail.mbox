@@ -1,0 +1,50 @@
+From ops@harbour.example Mon Jan  5 09:00:00 2026
+From: Ops Desk <ops@harbour.example>
+To: Berth Crew <crew@harbour.example>
+Subject: Gate photos
+Date: Mon, 05 Jan 2026 09:00:00 +0000
+Message-ID: <fc-1@harbour.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="fc1"
+
+--fc1
+Content-Type: text/plain; charset=utf-8
+
+Gate photos and the crew list are attached.
+--fc1
+Content-Type: image/jpeg; name="gate-photo.jpg"
+Content-Disposition: attachment; filename="gate-photo.jpg"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQKMSAwIG9iaiA8PCAvVHlwZSAvQ2F0YWxvZyA+PiBlbmRvYmoKdHJhaWxlciA8PCAv
+Um9vdCAxIDAgUiA+PgolJUVPRgo=
+--fc1
+Content-Type: text/plain; name="crew-list.txt"
+Content-Disposition: attachment; filename="crew-list.txt"
+Content-Transfer-Encoding: base64
+
+U3ludGhldGljIGNyZXcgbGlzdDogQWRhLCBCcmFtLCBDbGVvLgo=
+--fc1--
+
+From crew@harbour.example Mon Jan  5 10:30:00 2026
+From: Berth Crew <crew@harbour.example>
+To: Ops Desk <ops@harbour.example>
+Subject: Re: Gate photos
+Date: Mon, 05 Jan 2026 10:30:00 +0000
+Message-ID: <fc-2@harbour.example>
+In-Reply-To: <fc-1@harbour.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="fc2"
+
+--fc2
+Content-Type: text/plain; charset=utf-8
+
+Thanks. The berth map scan is attached.
+--fc2
+Content-Type: image/png; name="map-scan.png"
+Content-Disposition: attachment; filename="map-scan.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAEElEQVR42mPgqjgBQQxwFgBI+Ae9
+CJ2f5AAAAABJRU5ErkJggg==
+--fc2--

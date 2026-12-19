@@ -521,6 +521,11 @@ def _probes(
                 ("POST", "/lab/requests/{request_id}/runs/{run_id}/cancel", {"json": {}}),
                 ("GET", "/retention", snap),
                 ("PUT", "/retention", {"json": {}}),
+                # file-triage: file checks read every exhibit's bytes; hash sets their storage.
+                ("GET", "/file-checks", snap),
+                ("GET", "/hash-sets", snap),
+                ("POST", "/hash-sets", {"json": {}}),
+                ("DELETE", "/hash-sets/{set_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

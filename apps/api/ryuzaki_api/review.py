@@ -51,6 +51,7 @@ from .cases import (
 )
 from .errors import ApiError, error_responses, not_found
 from .evidence_events import case_snapshot, resolve_scope
+from .file_checks import file_check_filter
 from .review_store import (
     ReviewFilter,
     ReviewView,
@@ -225,6 +226,9 @@ def _range_targets(
     scope = ArtifactScope(base=base, kinds=sc.kinds, has=sc.has, lacks=sc.lacks)
     rf = ReviewFilter.of(sc.review_states, sc.bookmarked, sc.tag_id)
     rows = _ordered_rows(_load_exhibits(svc, store, case, scope), scope, rf, view)
+    fc = file_check_filter(svc, store, case, list(sc.file_checks))
+    if fc is not None:
+        rows = [r for r in rows if fc.admits(r)]
     if sc.search_id is not None:
         hits = page_filter(store, case, sc.search_id).rows
         rows = [r for r in rows if r.artifact_id in hits]

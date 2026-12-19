@@ -95,6 +95,8 @@ const PARAMS: [string, RegExp][] = [
   ["op", DIGEST],
   // Mentions (optional 11): a mention type, an entity (e.<id>) or a string group (g.<id>).
   ["mn", /^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$/],
+  // File checks (file-triage): type mismatches, flag-set matches, hide known-good files.
+  ["fc", /^(hash_flagged|hide_known_good|type_mismatch)(,(hash_flagged|hide_known_good|type_mismatch)){0,2}$/],
   // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
   // Overview: the drafted lead under review (AI-3; its review id, never its text).

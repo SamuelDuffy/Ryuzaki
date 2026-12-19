@@ -30,6 +30,7 @@ from email.message import EmailMessage, Message
 from email.utils import parseaddr
 from typing import Any
 
+from ryuzaki_core.file_checks import Detection, detect_type
 from ryuzaki_core.normalize import style_view
 from ryuzaki_core.schemas.context import AttachmentBasis, CallBasis, ContentStatus
 
@@ -64,6 +65,8 @@ class SourceAttachment:
     media_type: str | None = None
     n_bytes: int | None = None
     sha256: str | None = None
+    file_type: Detection | None = None
+    """The content type by signature (file triage), for bytes inside the exhibit only."""
 
 
 @dataclass(frozen=True)
@@ -133,6 +136,7 @@ def _mime_attachment(i: int, part: Message) -> SourceAttachment:
         media_type=media_type,
         n_bytes=None if data is None else len(data),
         sha256=None if data is None else hashlib.sha256(data).hexdigest(),
+        file_type=None if data is None else detect_type(data),
     )
 
 

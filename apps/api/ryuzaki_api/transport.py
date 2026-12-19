@@ -32,6 +32,7 @@ from ryuzaki_core.schemas.clocks import (
     DeviceRecordRef,
 )
 from ryuzaki_core.schemas.evidence import DIGEST_ID_PATTERN as _DIGEST
+from ryuzaki_core.schemas.file_checks import FileCheckFilter
 from ryuzaki_core.schemas.hypotheses import HypothesisMatrix
 from ryuzaki_core.schemas.relationships import (
     CommunicationAccount,
@@ -732,6 +733,8 @@ CaseEventName = Literal[
     "lab_run_cancelled",
     "retention_declared",
     "retention_enforced",
+    "hash_set_imported",
+    "hash_set_removed",
     "case_clock_declaration_saved",
     "investigation_job_created",
     "investigation_job_run",
@@ -983,6 +986,11 @@ class CaseEvent(_Out):
     retention_rule: str | None = None
     """retention_enforced: export or share, what the policy did (refused, ack_required,
     acknowledged) and why (policy_refuses, policy_warns, retention_period_ended)."""
+    hash_set_id: str | None = None
+    hash_set_disposition: Literal["known_good", "flag"] | None = None
+    n_hashes: int | None = None
+    """hash_set_imported / hash_set_removed (file-triage): the set, its disposition and how many
+    hashes it lists (the CSV's SHA-256 stays in the trail; never the set's name)."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1762,6 +1770,8 @@ class ReviewRangeScope(_In):
         default=None, pattern=r"^(email|handle|name|other|e\.[0-9a-f]{32}|g\.[0-9a-f]{32})$"
     )
     """Optional 11: the table lists rows with a mention of this type, entity or string group."""
+    file_checks: tuple[FileCheckFilter, ...] = ()
+    """file-triage: the table's file-check filters (GET /artifacts `file_check`)."""
 
 
 class ReviewRangeIn(_In):

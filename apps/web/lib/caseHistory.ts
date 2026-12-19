@@ -290,6 +290,11 @@ export function describeEvent(e: CaseEvent): string {
       return `Retention policy revision ${e.policy_revision ?? 1} declared by the ${role(e.actor_role)} (export: ${e.export_rule ?? "allow"}, sharing: ${e.share_rule ?? "allow"}${e.retain_until ? `, retain until ${e.retain_until}` : ""})`;
     case "retention_enforced":
       return `${e.retention_action === "share" ? "Sharing" : "Export"} ${RETENTION_OUTCOME[e.retention_outcome ?? ""] ?? "checked"} under retention policy revision ${e.policy_revision ?? 1}${e.retention_rule === "retention_period_ended" ? " (retention period ended)" : ""}`;
+    // file-triage: hash sets (id, use and count; never the set's name).
+    case "hash_set_imported":
+      return `Imported a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set (${e.n_hashes ?? 0} hashes)`;
+    case "hash_set_removed":
+      return `Removed a ${e.hash_set_disposition === "known_good" ? "known-good" : "flag"} hash set`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
