@@ -1,0 +1,13 @@
+/* ER05 method failures. Builds on the classic globals (.card, .hint, .table-wrap). */
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: flex-end; margin: 0.5rem 0 1rem; }
+.controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; min-width: 0; }
+.controls fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.controls legend { font-size: 0.9rem; padding: 0; margin-bottom: 0.25rem; }
+.controls fieldset label { flex-direction: row; align-items: center; gap: 0.4rem; }
+.label { font-weight: 600; }
+.reused { color: var(--warn); font-weight: 600; }
+.sub { display: block; color: var(--muted); font-size: 0.8rem; }
+.rowButton { font: inherit; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; text-align: left; }
+.passage { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+.passage p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
+.table td, .table th { overflow-wrap: anywhere; }

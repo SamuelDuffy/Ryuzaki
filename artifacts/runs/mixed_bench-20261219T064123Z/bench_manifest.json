@@ -1,0 +1,34 @@
+{
+ "run_id": "mixed_bench-20261219T064123Z",
+ "kind": "mixed_evidence_benchmark",
+ "started_utc": "2026-12-19T06:41:23.595477+00:00",
+ "git_commit": "be870743fef50a7f0a3d06048faa18e0d38cce8f",
+ "argv": [
+  "--artifacts",
+  "10000",
+  "100000",
+  "--cold",
+  "5",
+  "--warm",
+  "20"
+ ],
+ "seed": 12,
+ "sizes": [
+  10000,
+  100000
+ ],
+ "cold_runs": 5,
+ "warm_runs": 20,
+ "method": "in-process FastAPI TestClient; no network; synthetic data only",
+ "host": {
+  "machine": "arm64",
+  "system": "Darwin 25.6.0",
+  "python": "3.11.16",
+  "processor": "arm"
+ },
+ "all_checks_passed": true,
+ "files_sha256": {
+  "metrics.json": "c42bdfa4360d952fee5bdfe1f45e30e3122a0039ba4ecafc81ca366687573257",
+  "workload.json": "ba8bff9f4e8cc054aadd017240a084ea65add0c633c79443e6f7c4578b1c7aaa"
+ }
+}
