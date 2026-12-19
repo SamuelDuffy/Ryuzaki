@@ -73,7 +73,12 @@ It fails before the fix and passes after.
     reload.
   - Test 2: form validation (start after end, missing offset, only exhibits in scope), the
     API's 400 for 30 February and its 422 for E9 shown inline, and Remove clearing the refusal.
-- Full Playwright suite: 159 passed (production build, live API).
+- Full Playwright suite after merging main: 167 passed (production build, live API).
+  `uv run pytest -m "not slow"`: 1752 passed.
+- The Communications edge drawer's focus return now retries until the edge table's button
+  exists. It focused the button one frame after closing, and after Back the table could still
+  be reading, which made the integration walkthrough fail about 1 time in 6. It passed 8 of 8
+  after the change.
 - `npm run lint`: 0 errors (110 warnings, up from 106: complexity and length warnings in the
   touched panels). `npx tsc --noEmit` is clean.
 - `uv run ruff check .`, `ruff format --check` on the touched files and `uv run mypy` are clean.
