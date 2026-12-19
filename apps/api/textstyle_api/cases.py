@@ -119,6 +119,9 @@ _CASE_EVENTS = frozenset(
         "review_bulk_applied",
         "review_note_saved",
         "review_note_deleted",
+        # ER09: examiner-declared derived-from links.
+        "dependency_declared",
+        "dependency_withdrawn",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

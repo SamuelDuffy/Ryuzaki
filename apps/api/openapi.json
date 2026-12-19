@@ -5218,6 +5218,218 @@
         }
       }
     },
+    "/v1/cases/{case_id}/dependencies": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Sources, derivatives, duplicates and shared inputs, with distinct-source counts",
+        "operationId": "case_dependencies_v1_cases__case_id__dependencies_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDependenciesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/dependencies/declarations": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Declare that one whole exhibit was derived from another (examiner assertion)",
+        "operationId": "declare_dependency_v1_cases__case_id__dependencies_declarations_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DependencyDeclarationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DependencyDeclaration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/dependencies/declarations/{declaration_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Withdraw a declared derived-from link (kept in the audit trail)",
+        "operationId": "withdraw_dependency_v1_cases__case_id__dependencies_declarations__declaration_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "declaration_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Declaration Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/exports": {
       "post": {
         "tags": [
@@ -7590,6 +7802,68 @@
           "phrasing"
         ],
         "title": "AlternativesPhrasingResponse"
+      },
+      "AnalysisInputs": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Node Id"
+          },
+          "analysis_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Analysis Id"
+          },
+          "questioned": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Questioned"
+          },
+          "known": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known"
+          },
+          "missing_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Inputs",
+            "default": []
+          },
+          "n_distinct_sources": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Distinct Sources"
+          },
+          "shared_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Shared Sources",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "analysis_id",
+          "questioned",
+          "known",
+          "n_distinct_sources"
+        ],
+        "title": "AnalysisInputs",
+        "description": "One analysis's inputs and the distinct sources behind them (declarations included)."
       },
       "AnalysisResult": {
         "properties": {
@@ -10016,6 +10290,23 @@
         ],
         "title": "CaseCreateRequest"
       },
+      "CaseDependenciesResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DependencyResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseDependenciesResponse"
+      },
       "CaseEvent": {
         "properties": {
           "seq": {
@@ -10062,7 +10353,9 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "dependency_declared",
+              "dependency_withdrawn"
             ],
             "title": "Event"
           },
@@ -10873,12 +11166,16 @@
                 },
                 {
                   "$ref": "#/components/schemas/ExportMessageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportDependenciesIn"
                 }
               ],
               "discriminator": {
                 "propertyName": "kind",
                 "mapping": {
                   "coverage": "#/components/schemas/ExportCoverageIn",
+                  "dependencies": "#/components/schemas/ExportDependenciesIn",
                   "message": "#/components/schemas/ExportMessageIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
@@ -13695,6 +13992,45 @@
         "title": "ConditionEligibility",
         "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
       },
+      "ContentShare": {
+        "properties": {
+          "n_pairs": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Pairs"
+          },
+          "n_exact": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Exact"
+          },
+          "n_normalized": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Normalized"
+          },
+          "n_near_copy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Near Copy"
+          },
+          "partial_recall": {
+            "type": "boolean",
+            "title": "Partial Recall"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_pairs",
+          "n_exact",
+          "n_normalized",
+          "n_near_copy",
+          "partial_recall"
+        ],
+        "title": "ContentShare",
+        "description": "What a `shares_content` relation rests on (counts of verified reuse pairs, no text)."
+      },
       "ConversationLatency": {
         "properties": {
           "conversation_ref": {
@@ -14269,6 +14605,518 @@
         ],
         "title": "DecisionRates",
         "description": "Decision rates for one kind of validation pair in a mismatch cell (R7)."
+      },
+      "DependencyDeclaration": {
+        "properties": {
+          "declaration_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Declaration Id"
+          },
+          "derived": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "derived_kind": {
+            "type": "string",
+            "enum": [
+              "text_ocr",
+              "text_transcript",
+              "preview",
+              "redacted",
+              "copy",
+              "other"
+            ],
+            "title": "Derived Kind"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "acquisition_record",
+              "case_documents",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Declared Seq"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale",
+              "withdrawn"
+            ],
+            "title": "State"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "source_deleted",
+                  "revision_incompatible"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          },
+          "withdrawn_seq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration_id",
+          "derived",
+          "source",
+          "derived_kind",
+          "basis",
+          "declared_seq",
+          "state"
+        ],
+        "title": "DependencyDeclaration",
+        "description": "An examiner's \"derived from\" link between two whole exhibits, bound to their exact\nrevisions. `stale` when either exhibit was deleted or changed since; it is then kept for\nthe record but not used."
+      },
+      "DependencyDeclarationRequest": {
+        "properties": {
+          "derived": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "derived_kind": {
+            "type": "string",
+            "enum": [
+              "text_ocr",
+              "text_transcript",
+              "preview",
+              "redacted",
+              "copy",
+              "other"
+            ],
+            "title": "Derived Kind"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "acquisition_record",
+              "case_documents",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "derived",
+          "source",
+          "derived_kind",
+          "basis"
+        ],
+        "title": "DependencyDeclarationRequest",
+        "description": "Declare that `derived` (a whole exhibit) was derived from `source` (a whole exhibit)."
+      },
+      "DependencyNode": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Node Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exhibit",
+              "derivative",
+              "analysis"
+            ],
+            "title": "Kind"
+          },
+          "file_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Id"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "artifact_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Kind"
+          },
+          "analysis_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Id"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources",
+            "default": []
+          },
+          "sources_computed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sources Computed",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "kind"
+        ],
+        "title": "DependencyNode",
+        "description": "One exhibit, derivative or analysis. `sources` are the upstream source ids (exhibit\nlabels) the node counts as; `sources_computed` the same using computed relations only."
+      },
+      "DependencyPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "dependencies-v1",
+            "title": "Payload Version",
+            "default": "dependencies-v1"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyNode"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Nodes"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyRelation"
+            },
+            "type": "array",
+            "maxItems": 20000,
+            "title": "Relations"
+          },
+          "source_counts": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCount"
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Source Counts"
+          },
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisInputs"
+            },
+            "type": "array",
+            "title": "Analyses",
+            "default": []
+          },
+          "declarations": {
+            "items": {
+              "$ref": "#/components/schemas/DependencyDeclaration"
+            },
+            "type": "array",
+            "title": "Declarations",
+            "default": []
+          },
+          "derivative_store": {
+            "type": "string",
+            "enum": [
+              "available",
+              "not_installed"
+            ],
+            "title": "Derivative Store"
+          },
+          "reuse_status": {
+            "type": "string",
+            "enum": [
+              "searched",
+              "partial",
+              "no_message_exhibits",
+              "unavailable"
+            ],
+            "title": "Reuse Status"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "nodes",
+          "relations",
+          "source_counts",
+          "derivative_store",
+          "reuse_status",
+          "limits"
+        ],
+        "title": "DependencyPayload",
+        "description": "The dependency feature's payload inside `AnalysisResult`."
+      },
+      "DependencyRelation": {
+        "properties": {
+          "relation_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Relation Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "duplicate_of",
+              "derived_from",
+              "shares_content",
+              "input_to"
+            ],
+            "title": "Kind"
+          },
+          "from_node": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "From Node"
+          },
+          "to_node": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "To Node"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/RelationBasis"
+          },
+          "derived_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "text_ocr",
+                  "text_transcript",
+                  "preview",
+                  "redacted",
+                  "copy",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Derived Kind"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContentShare"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "side": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "questioned",
+                  "known"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relation_id",
+          "kind",
+          "from_node",
+          "to_node",
+          "basis"
+        ],
+        "title": "DependencyRelation"
+      },
+      "DependencyResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/DependencyPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "DependencyResult",
+        "description": "`AnalysisResult` with the dependency payload typed (same JSON and `result_id`)."
       },
       "DerivativeRef": {
         "properties": {
@@ -16297,6 +17145,34 @@
         ],
         "title": "ExportCoverageIn"
       },
+      "ExportDependenciesIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "dependencies",
+            "title": "Kind"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ExportDependenciesIn",
+        "description": "ER09: the case's evidence dependency graph and its distinct-source counts."
+      },
       "ExportItem": {
         "properties": {
           "index": {
@@ -16308,7 +17184,8 @@
             "enum": [
               "coverage",
               "timeline",
-              "message"
+              "message",
+              "dependencies"
             ],
             "title": "Kind"
           },
@@ -20548,6 +21425,107 @@
         "title": "RegisterVerdict",
         "description": "The deployed register gate's reading of one message collection (a whole file, or one\nspeaker in it). No text is returned. A comparison runs the gate again on the chosen\nspeaker of each side and also checks that both sides are the same kind of writing."
       },
+      "RelationBasis": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "computed",
+              "examiner_declared"
+            ],
+            "title": "Kind"
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "identical_sha256",
+                  "derivative_store",
+                  "text_reuse",
+                  "comparison_inputs"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "method_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Version"
+          },
+          "declaration_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Id"
+          },
+          "declared_basis": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "acquisition_record",
+                  "case_documents",
+                  "examiner_knowledge",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Basis"
+          },
+          "audit_seq": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "observation_class"
+        ],
+        "title": "RelationBasis",
+        "description": "Where a relation comes from. Computed: the method and its version. Declared: the\nexaminer's declaration, its basis code and the audit position that recorded it."
+      },
       "RemovedExample": {
         "properties": {
           "position": {
@@ -22692,6 +23670,57 @@
         ],
         "title": "SourceCapability",
         "description": "One scoped exhibit: its importer's capability and what the exhibit can produce."
+      },
+      "SourceCount": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "enum": [
+              "computed_only",
+              "computed_and_declared"
+            ],
+            "title": "Basis"
+          },
+          "n_exhibits": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Exhibits"
+          },
+          "n_distinct_sources": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Distinct Sources"
+          },
+          "relations_used": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "duplicate_of",
+                "derived_from",
+                "shares_content",
+                "input_to"
+              ]
+            },
+            "type": "array",
+            "title": "Relations Used"
+          },
+          "n_declarations_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Declarations Used"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basis",
+          "n_exhibits",
+          "n_distinct_sources",
+          "relations_used",
+          "n_declarations_used"
+        ],
+        "title": "SourceCount",
+        "description": "Distinct upstream sources among the case's exhibits, on one basis."
       },
       "SpeakerSummary": {
         "properties": {

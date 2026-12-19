@@ -8,7 +8,9 @@ or a timeline over a scope, or one message by its `MessageRef`) and returns one 
 - per exhibit, its revision and the audit entries that added or deleted it (provenance);
 - per selected result, its selection, status and reason, its observation class, and either
   the sealed `AnalysisResult` (recomputed from the case's bytes, as the evidence routes do) or
-  the message's metadata, with the audit entries of any viewing of its text.
+  the message's metadata, with the audit entries of any viewing of its text. An ER09
+  `dependencies` item is the case's dependency graph with its distinct-source counts and the
+  basis of every relation.
 
 The document is a fixed function of the case state and the selection: no export time, no
 examiner, and canonical JSON (the audit trail's form: sorted keys, compact, UTF-8), so the
@@ -43,6 +45,7 @@ from textstyle_core.timeline import TIMELINE_REVISION
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, Store, _audit_failed, _get, cases_router
+from .dependencies import build_dependencies
 from .errors import ApiError, error_responses
 from .evidence_events import (
     _Loaded,
@@ -63,6 +66,7 @@ from .transport import (
     CaseExportResponse,
     ExportAuditRef,
     ExportCoverageIn,
+    ExportDependenciesIn,
     ExportItem,
     ExportItemReason,
     ExportMessageIn,
@@ -114,9 +118,12 @@ def _check_scope(x: ExportCoverageIn | ExportTimelineIn) -> None:
         raise ApiError(400, "invalid_scope", "The evidence scope is not valid.")
 
 
-def _selection(x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn) -> dict[str, Any]:
+_Item = ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportDependenciesIn
+
+
+def _selection(x: _Item) -> dict[str, Any]:
     body = x.model_dump(mode="json", exclude={"kind"})
-    if isinstance(x, ExportMessageIn):
+    if isinstance(x, ExportMessageIn | ExportDependenciesIn):
         return body
     scope = body["scope"]
     for k in ("start", "end"):
@@ -129,7 +136,7 @@ def _selection(x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn) -> dict
 
 def _unavailable(
     index: int,
-    x: ExportCoverageIn | ExportTimelineIn | ExportMessageIn,
+    x: _Item,
     reason: ExportItemReason,
     **extra: Any,
 ) -> ExportItem:
@@ -139,8 +146,36 @@ def _unavailable(
         selection=_selection(x),
         status="unavailable",
         reason=reason,
-        observation_class="derived_measurement" if x.kind == "timeline" else "observed_fact",
+        observation_class=_observation_class(x),
         **extra,
+    )
+
+
+def _observation_class(x: _Item) -> Any:
+    return "derived_measurement" if x.kind in ("timeline", "dependencies") else "observed_fact"
+
+
+def _dependencies_item(
+    index: int,
+    x: ExportDependenciesIn,
+    svc: Svc,
+    store: Store,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    selected_snapshot: str | None,
+) -> ExportItem:
+    if selected_snapshot is not None and selected_snapshot != snapshot.snapshot_id:
+        return _unavailable(index, x, "snapshot_changed")
+    result = build_dependencies(svc, store, case, snapshot)
+    if x.result_id is not None and x.result_id != result.result_id:
+        return _unavailable(index, x, "result_changed")
+    return ExportItem(
+        index=index,
+        kind="dependencies",
+        selection=_selection(x),
+        status="available",
+        observation_class="derived_measurement",
+        result=AnalysisResult.model_validate(result.model_dump(mode="json")),
     )
 
 
@@ -248,7 +283,7 @@ def _named_files(body: CaseExportRequest, snapshot: CaseSnapshot) -> list[str]:
     for x in body.items:
         if isinstance(x, ExportMessageIn):
             named.add(x.ref.file_id)
-        else:
+        elif not isinstance(x, ExportDependenciesIn):
             named.update(x.scope.file_ids)
     return sorted(named, key=exhibit_number)
 
@@ -258,13 +293,15 @@ def build_export(
 ) -> CaseExportDocument:
     """The export document of a selection (no side effects; the route records it)."""
     for x in body.items:
-        if not isinstance(x, ExportMessageIn):
+        if isinstance(x, ExportCoverageIn | ExportTimelineIn):
             _check_scope(x)
     snapshot = case_snapshot(case)
     trail = _Trail(svc.audit.entries(), case["case_id"])
     items = [
         _message_item(i, x, svc, store, case, trail)
         if isinstance(x, ExportMessageIn)
+        else _dependencies_item(i, x, svc, store, case, snapshot, body.snapshot_id)
+        if isinstance(x, ExportDependenciesIn)
         else _scoped_item(i, x, svc, store, case, snapshot, body.snapshot_id, trail)
         for i, x in enumerate(body.items)
     ]

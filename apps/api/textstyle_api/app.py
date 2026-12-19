@@ -60,6 +60,9 @@ from .communications import case_communications as _comms  # noqa: F401  (on cas
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
 
+# isort: split
+from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+
 log = logging.getLogger("textstyle_api.access")
 
 
