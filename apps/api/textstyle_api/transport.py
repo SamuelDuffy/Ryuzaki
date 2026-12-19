@@ -29,6 +29,12 @@ from textstyle_core.schemas.relationships import (
 )
 from textstyle_core.schemas.style_change import StyleChangeResult
 from textstyle_core.schemas.timeline import TimelineResult, TimelineSelection
+from textstyle_core.schemas.writing_features import (
+    Applicability,
+    EligibilityPolicy,
+    WritingFeatureRecord,
+    WritingFeaturesResult,
+)
 
 # Outline 12.5 job states.
 JobStatus = Literal[
@@ -1631,4 +1637,29 @@ class CommunicationAccountsPage(_Out):
     sources: list[EvidenceSourceStatus]
     accounts: list[CommunicationAccountSummary]
     n_accounts: int
+
+
+class CaseWritingFeaturesResponse(_Out):
+    """Descriptive writing-feature profile for one scope of the case's current snapshot
+    (Phase 09). `result` is a `writing_features` AnalysisResult; it states that it is
+    descriptive only and has no reference cohort. No message text is returned."""
+
+    snapshot: CaseSnapshot
+    sources: list[EvidenceSourceStatus]
+    result: WritingFeaturesResult
+
+
+class WritingFeatureRecordsPage(_Out):
+    """One page of the messages behind a writing-feature row: references with their
+    numerator and denominator (metadata only, no text), in evidence order (UTC time, exhibit
+    number, source ordinal). Text is read per message through the audited message view."""
+
+    snapshot_id: str
+    scope: EvidenceScope
+    feature: str
+    eligibility: EligibilityPolicy
+    applicability: Applicability
+    sources: list[EvidenceSourceStatus]
+    records: list[WritingFeatureRecord]
+    n_records: int
     next_cursor: str | None = None
