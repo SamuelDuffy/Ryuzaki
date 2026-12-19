@@ -12,6 +12,7 @@ import { fmtDateTime, fmtDay, scopeBounds, zoneName } from "@/lib/caseScope";
 import v from "./caseView.module.css";
 import e from "./evidence.module.css";
 import m from "./modules.module.css";
+import { ContactsSection } from "./ContactsSection";
 import { DASH, DIR, EgoView, TYPE } from "./EgoView";
 import { LoadNote, ModuleHead, PartialNote, RecordsTable, type RecordsPage } from "./ModuleParts";
 import { shown, useLoad, useWorkspace } from "./workspace";
@@ -539,6 +540,7 @@ export function CommunicationsPanel() {
           />
         )}
         {focus && data && <EdgeTable focus={focus} snapshot={data.snapshot.snapshot_id} edgeTypes={edgeTypes} selected={selected} onSelect={(x) => choose(x, true)} />}
+        <ContactsSection />
       </div>
     </div>
   );
