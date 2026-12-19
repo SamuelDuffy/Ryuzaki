@@ -3,9 +3,12 @@
 - `GET /v1/cases/{case_id}/artifacts`: bounded metadata pages over every exhibit of the case
   (messages, device-log records, images, unsupported files) in the one case snapshot. The scope
   is the Phase 01 `EvidenceScope` plus kinds and field filters (`ArtifactScope`, own digest).
-  A message row carries exactly the `/evidence/events` event, in the same relative order. Rows
-  with no UTC time (undated messages, device-local record times, images, unsupported files) are
-  kept in the undated group, last. Facets count the whole scope. The cursor is the events
+  A message row carries exactly the `/evidence/events` event, in the same relative order. A
+  non-message row's time is placed by `textstyle_core.artifact_times` (RP11): an image's EXIF
+  time with its offset is explicit, a device-local record time is assumed (read as UTC, as a
+  zoneless message time is), a device counter is native only. Rows with no UTC time (undated
+  messages, native-only device times, images without a readable EXIF time, unsupported files)
+  are kept in the undated group, last. Facets count the whole scope. The cursor is the events
   route's (snapshot, scope digest, source availability), so a changed case, query or
   availability never continues a page.
 - `POST /v1/cases/{case_id}/artifacts/content`: an image's original bytes (PNG or JPEG only),
@@ -29,9 +32,21 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Annotated, Any, cast, get_args
 
 from fastapi import Query, Response
+from textstyle_core.artifact_times import (
+    ARTIFACT_TIME_REVISION,
+    PlacedTime,
+    image_time,
+    record_time,
+)
 from textstyle_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION, PNG_SIGNATURE
 from textstyle_core.ingest.projection import PROJECTION_REVISION
-from textstyle_core.schemas import AnalysisResult, CaseSnapshot, EvidenceEvent, UndatedPolicy
+from textstyle_core.schemas import (
+    AnalysisResult,
+    CaseSnapshot,
+    EvidenceEvent,
+    Timestamp,
+    UndatedPolicy,
+)
 from textstyle_core.schemas.artifacts import (
     ArtifactKind,
     ArtifactRef,
@@ -42,6 +57,7 @@ from textstyle_core.schemas.artifacts import (
     RecordLocator,
     WholeLocator,
 )
+from textstyle_core.schemas.clocks import DeviceLogDeclaration
 from textstyle_core.schemas.evidence import (
     DIGEST_ID_PATTERN,
     CoverageCount,
@@ -120,11 +136,14 @@ class _Exhibit:
 
 
 def _field_split(
-    caps: Iterable[FieldCapability], provided: set[str]
+    caps: Iterable[FieldCapability], provided: set[str], reads: frozenset[str] = frozenset()
 ) -> tuple[tuple[FieldName, ...], tuple[FieldName, ...]]:
     """(missing, unsupported) of one row: unsupported = the reader can't read the field;
-    missing = it can (or it is not established) but this row has none."""
-    unsupported = {c.name for c in caps if c.status == "unsupported_by_reader"}
+    missing = it can (or it is not established) but this row has none. `reads`: fields read
+    beside the reader (an image's EXIF time, RP11)."""
+    unsupported = {
+        c.name for c in caps if c.status == "unsupported_by_reader" and c.name not in reads
+    }
     return (
         tuple(f for f in FIELDS if f not in unsupported and f not in provided),
         tuple(f for f in FIELDS if f in unsupported),
@@ -177,11 +196,22 @@ def _message_rows(events: tuple[EvidenceEvent, ...]) -> tuple[ArtifactRow, ...]:
     return tuple(out)
 
 
-_RECORD_TIME: dict[str, ArtifactTimeStatus] = {
-    "read": "native_only",
-    "absent": "absent",
-    "unreadable": "unreadable",
-}
+def _time_status(placed: PlacedTime, none: ArtifactTimeStatus) -> ArtifactTimeStatus:
+    """A placed time's status; `none` when it has no calendar time."""
+    ts = placed.timestamp
+    if ts is None:
+        return none
+    return ts.status if ts.status != "unknown" else cast(ArtifactTimeStatus, ts.reason)
+
+
+def _image_time(store: CaseStore, case_id: str, src: Any) -> PlacedTime:
+    try:
+        data = store.file_bytes(case_id, src.file_id)
+    except OSError:
+        data = None
+    if data is None or sha256_hex(data) != src.file_sha256:
+        return PlacedTime(Timestamp(utc=None, status="unknown", reason="unreadable"), None)
+    return image_time(data)
 
 
 def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, Any]) -> _Exhibit:
@@ -228,8 +258,10 @@ def _artifact_rows(case: dict[str, Any], read: ExhibitRead) -> tuple[ArtifactRow
 
     rows: list[ArtifactRow] = []
     if x.artifact_kind == "record":
+        fmt = DeviceLogDeclaration.model_validate(entry["declaration"]).time_format
         ids = Counter(r.native_record_id for r in read.records if r.native_record_id is not None)
         for r in read.records:
+            placed = record_time(r.native_time, r.time_status, fmt)
             provided = set()
             if r.time_status == "read":
                 provided.add("time")
@@ -251,7 +283,8 @@ def _artifact_rows(case: dict[str, Any], read: ExhibitRead) -> tuple[ArtifactRow
                     ref=a,
                     artifact_id=a.artifact_id(),
                     kind="record",
-                    time_status=_RECORD_TIME[r.time_status],
+                    timestamp=placed.timestamp,
+                    time_status=_time_status(placed, "native_only"),
                     native_time=r.native_time,
                     source_line=r.source_line,
                     native_id=r.native_record_id,
@@ -263,18 +296,26 @@ def _artifact_rows(case: dict[str, Any], read: ExhibitRead) -> tuple[ArtifactRow
                 )
             )
     else:
-        locator = ImageLocator() if x.artifact_kind == "image" else WholeLocator()
+        image = x.artifact_kind == "image"
+        locator = ImageLocator() if image else WholeLocator()
+        placed = _image_time(store, case["case_id"], src) if image else PlacedTime(None, None)
         provided = {"dimensions"} if x.dimensions is not None else set()
         if any(c.name == "location" and c.status == "provided" for c in caps):
             provided.add("location")
-        missing, unsupported = _field_split(caps, provided)
+        if placed.timestamp is not None and placed.timestamp.utc is not None:
+            provided.add("time")
+        missing, unsupported = _field_split(
+            caps, provided, frozenset({"time"}) if image else frozenset()
+        )
         a = ref(locator)
         rows.append(
             ArtifactRow(
                 ref=a,
                 artifact_id=a.artifact_id(),
                 kind=x.artifact_kind,
-                time_status="not_read",
+                timestamp=placed.timestamp,
+                time_status=_time_status(placed, "not_read"),
+                native_time=placed.written,
                 native_id_status="absent",
                 missing=missing,
                 unsupported=unsupported,
@@ -336,6 +377,8 @@ def _admits_base(scope: ArtifactScope, row: ArtifactRow) -> bool:
         return False
     if b.account_refs:
         return False
+    if row.timestamp is not None:
+        return b.admits(row.ref.file_id, "", row.timestamp)
     return b.undated != "exclude"
 
 
@@ -408,6 +451,7 @@ def _coverage(
             canonical(
                 {
                     "artifact_projection": ARTIFACT_PROJECTION_REVISION,
+                    "artifact_time": ARTIFACT_TIME_REVISION,
                     "projection": PROJECTION_REVISION,
                     "kinds": list(scope.kinds),
                     "has": list(scope.has),

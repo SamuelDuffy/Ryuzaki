@@ -51,6 +51,9 @@ const SOURCE_PROBLEM: Record<string, string> = {
 };
 
 const NO_TIME: Record<string, string> = { unreadable: "time unreadable", absent: "no time" };
+/** How a record's or an image's time is known (RP11 placement). */
+const RECORD_TIME: Record<string, string> = { ...NO_TIME, native_only: "device time only", assumed: "device time read as UTC (assumed)" };
+const IMAGE_TIME: Record<string, string> = { unreadable: "EXIF time unreadable", explicit: "EXIF time with offset", assumed: "EXIF time read as UTC (assumed)" };
 const KIND_SHORT: Record<string, string> = {
   message: "Message",
   record: "Record",
@@ -181,9 +184,9 @@ function rowFlags(r: ArtifactRow): string[] {
     return [
       r.native_id ? `id ${r.native_id}` : "no id",
       r.native_id_status === "duplicate" ? "id repeated" : null,
-      r.time_status === "native_only" ? "device time only" : (NO_TIME[r.time_status] ?? null),
+      RECORD_TIME[r.time_status] ?? null,
     ].filter((x): x is string => !!x);
-  if (r.dimensions) return [`${r.dimensions.width} × ${r.dimensions.height} px`, "time not read"];
+  if (r.dimensions) return [`${r.dimensions.width} × ${r.dimensions.height} px`, IMAGE_TIME[r.time_status] ?? "no EXIF time"];
   return ["not read"];
 }
 
@@ -614,8 +617,8 @@ export function EvidencePanel() {
   // A row picked in another module (or restored from the URL) may lie past the first page: read
   // on, page by page, until it is listed, then bring the row into the table's view. When every
   // page is read and it is not listed, it is outside the current filters.
-  // Non-message rows never have a UTC time, so only the undated pages can hold them; a kind or
-  // exhibit the filters leave out is outside them at once.
+  // Non-message rows can be dated too (RP11: an EXIF time, a device-local time read as UTC), so
+  // both parts are read on; a kind or exhibit the filters leave out is outside them at once.
   const wantedKind = sel.message ? "message" : (WANTED_KIND[(wantedX ?? "").split(".")[2]?.[0] ?? ""] ?? null);
   const wantedFile = sel.message?.fileId ?? (wantedX ?? "").split(".")[0] ?? "";
   const filteredOut =
@@ -624,7 +627,7 @@ export function EvidencePanel() {
       (sel.fileIds.length > 0 && !sel.fileIds.includes(wantedFile)));
   let nextPart: "dated" | "undated" | null = null;
   if (data && !filteredOut) {
-    if (sel.message && data.dated.next) nextPart = "dated";
+    if (data.dated.next) nextPart = "dated";
     else if (data.undated.next) nextPart = "undated";
   }
   const paging = useRef(false);
