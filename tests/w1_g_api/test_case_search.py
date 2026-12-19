@@ -240,9 +240,7 @@ def test_ocr_is_searched_only_once_approved(cc: TestClient, case_id: str) -> Non
     assert after["search_id"] != pending["search_id"]  # the derivative set is in the id
 
 
-def test_revoked_derivative_leaves_the_index(
-    cc: TestClient, case_id: str, store_dir: Path
-) -> None:
+def test_revoked_derivative_leaves_the_index(cc: TestClient, case_id: str, store_dir: Path) -> None:
     ocr = SX["derivative_text"]["match_source"]
     d = _approve(cc, case_id)
     queries = [q["query"] for q in QUERIES.values()]
@@ -255,7 +253,9 @@ def test_revoked_derivative_leaves_the_index(
     assert db.execute("SELECT COUNT(*) FROM docs WHERE derivative_id != ''").fetchone() == (0,)
     assert db.execute("SELECT COUNT(*) FROM sources WHERE derivative_id != ''").fetchone() == (0,)
     for w in tokenize(OCR_TEXT):
-        orphan = "SELECT COUNT(*) FROM {t} WHERE {t} MATCH ? AND rowid NOT IN (SELECT rowid FROM docs)"
+        orphan = (
+            "SELECT COUNT(*) FROM {t} WHERE {t} MATCH ? AND rowid NOT IN (SELECT rowid FROM docs)"
+        )
         assert db.execute(orphan.format(t="w"), (f'"{w.text}"',)).fetchone() == (0,)
         assert db.execute(orphan.format(t="g"), (f'"{w.text}"',)).fetchone() == (0,)
     db.close()
@@ -267,7 +267,8 @@ def test_revoked_derivative_leaves_the_index(
     assert cc.get(f"/v1/cases/{case_id}/artifacts?search_id={old}").status_code == 409
     again = cc.post(f"/v1/cases/{case_id}/search/runs/{old}/rerun", json={})
     assert again.status_code == 200 and all(h["match_source"] != ocr for h in again.json()["hits"])
-    assert cc.post(f"/v1/cases/{case_id}/artifacts/derivatives/{d['derivative_id']}/revoke").status_code == 409
+    twice = cc.post(f"/v1/cases/{case_id}/artifacts/derivatives/{d['derivative_id']}/revoke")
+    assert twice.status_code == 409
     names = [e["event"] for e in _history(cc, case_id) if e.get("derivative_id")]
     assert names == ["derivative_added", "derivative_approved", "derivative_revoked"]
 
@@ -278,9 +279,10 @@ def test_derivative_checks(cc: TestClient, case_id: str) -> None:
     side = json.loads(OCR_BYTES)
 
     def post(data: bytes, r: dict[str, Any] = ref) -> int:
-        return cc.post(
+        code: int = cc.post(
             url, files={"file": ("s.json", data, "application/json")}, data={"ref": json.dumps(r)}
         ).status_code
+        return code
 
     other = dict(side, source=dict(side["source"], file_sha256="0" * 64))
     assert post(json.dumps(other).encode()) == 422
@@ -338,7 +340,7 @@ def test_pathological_queries_are_refused_with_a_position(
 
 def test_fts_syntax_in_user_text_is_only_ever_a_literal(cc: TestClient, case_id: str) -> None:
     """FTS5 operators and quotes typed by the user are words or separators, never syntax."""
-    for q in ['NEAR(alpha beta)', 'alpha "" beta', "title:alpha", "{alpha} ^beta", 'a"b"c']:
+    for q in ["NEAR(alpha beta)", 'alpha "" beta', "title:alpha", "{alpha} ^beta", 'a"b"c']:
         r = cc.post(f"/v1/cases/{case_id}/search", json={"query": q})
         assert r.status_code in (200, 400), q
         if r.status_code == 400:
@@ -429,7 +431,8 @@ def test_index_revision_checks(cc: TestClient, case_id: str, store_dir: Path) ->
     third = _search(cc, case_id, QUERIES[sorted(QUERIES)[0]]["query"])
     assert {s["file_id"]: s["status"] for s in third["sources"]}["E1"] == "reindexed"
     # A stale run: the exhibits changed since.
-    assert cc.get(f"/v1/cases/{case_id}/artifacts?search_id={first['search_id']}").status_code == 409
+    stale = cc.get(f"/v1/cases/{case_id}/artifacts?search_id={first['search_id']}")
+    assert stale.status_code == 409 and stale.json()["code"] == "search_stale"
 
 
 # -- case boundaries and retention ------------------------------------------------------------
