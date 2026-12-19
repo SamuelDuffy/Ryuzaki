@@ -76,6 +76,7 @@ export function ArtifactDetail({
   onClear,
   onFindMatches,
   messagesOnly,
+  review,
 }: {
   caseId: string;
   /** The case holds messages only: the hint keeps its Phase 01 words. */
@@ -98,6 +99,8 @@ export function ArtifactDetail({
   onClear: () => void;
   /** Messages: the Reuse search anchored on this message. */
   onFindMatches?: () => void;
+  /** RP05: the Review section (state, tags, bookmark, notes) of the selected row. */
+  review?: ReactNode;
 }) {
   if (message)
     return (
@@ -113,6 +116,7 @@ export function ArtifactDetail({
           <>
             {outside && <Outside onClear={onClear} />}
             <Pivots row={row} onPivot={onPivot} />
+            {review}
           </>
         }
       />
@@ -152,6 +156,7 @@ export function ArtifactDetail({
       )}
       {outside && <Outside onClear={onClear} />}
       <Pivots row={row} onPivot={onPivot} />
+      {review}
     </Frame>
   );
 }

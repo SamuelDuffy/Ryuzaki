@@ -250,3 +250,9 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cWho { max-width: 8rem; }
   .cConv { max-width: 6rem; }
 }
+/* RP05 adds a selection column: up to 1500 px the account and conversation columns stay narrow
+   too, so the Notes column (with the review record) stays in view. */
+@media (min-width: 1361px) and (max-width: 1500px) {
+  .cWho { max-width: 8rem; }
+  .cConv { max-width: 6.5rem; }
+}

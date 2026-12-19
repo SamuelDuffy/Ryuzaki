@@ -58,6 +58,7 @@ from .evidence_events import (
     scoped_events,
     view_evidence_message,
 )
+from .review_store import ReviewFilter, review_facets, review_view
 from .routes import Services, Svc
 from .timeline import _cached_load
 from .transport import EvidenceMessageViewRequest
@@ -80,6 +81,7 @@ from .transport_artifacts import (
     ArtifactViewRequest,
     RecordCell,
 )
+from .transport_review import ReviewStateFilter
 
 COVERAGE_FEATURE = "artifact_coverage"
 FIELDS: tuple[FieldName, ...] = get_args(FieldName)
@@ -461,6 +463,13 @@ def case_artifacts(
     lacks: Annotated[
         list[FieldName] | None, Query(description="Only rows that provide none of these.")
     ] = None,
+    review_state: Annotated[
+        list[ReviewStateFilter] | None, Query(description="RP05: review states to include.")
+    ] = None,
+    bookmarked: Annotated[bool, Query(description="RP05: bookmarked rows only.")] = False,
+    tag_id: Annotated[
+        str | None, Query(pattern=DIGEST_ID_PATTERN, description="RP05: rows with this tag.")
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=ARTIFACT_PAGE_MAX)] = 50,
     cursor: Annotated[str | None, Query(max_length=400)] = None,
     snapshot_id: Annotated[
@@ -480,14 +489,17 @@ def case_artifacts(
     scope = ArtifactScope(
         base=base, kinds=tuple(kind or ()), has=tuple(has or ()), lacks=tuple(lacks or ())
     )
+    # RP05: the review filter (URL keys rv, bm, tg) also binds the cursor.
+    rf = ReviewFilter.of(review_state, bookmarked, tag_id)
+    query_digest = rf.digest(scope.digest())
     position = 0
     c_availability: str | None = None
     if cursor is not None:
-        position, c_availability = cursor_position(cursor, snapshot.snapshot_id, scope.digest())
+        position, c_availability = cursor_position(cursor, snapshot.snapshot_id, query_digest)
     exhibits = _load_exhibits(svc, store, case, scope)
     availability = check_availability([x.loaded for x in exhibits], cursor, c_availability)
 
-    unkinded = sorted(
+    based = sorted(
         (
             r
             for x in exhibits
@@ -496,6 +508,9 @@ def case_artifacts(
         ),
         key=_sort_key,
     )
+    # RP05: review filter block (review facets count the scope without it).
+    rv = review_view(store, case_id)
+    unkinded = [r for r in based if rf.admits(rv, r.artifact_id)]
     in_scope = [r for r in unkinded if not scope.kinds or r.kind in scope.kinds]
     page = in_scope[position : position + limit]
     end_pos = position + len(page)
@@ -508,7 +523,7 @@ def case_artifacts(
         sources=[x.status for x in exhibits],
         rows=page,
         n_in_scope=len(in_scope),
-        next_cursor=_encode_cursor(snapshot.snapshot_id, scope.digest(), availability, end_pos)
+        next_cursor=_encode_cursor(snapshot.snapshot_id, query_digest, availability, end_pos)
         if end_pos < len(in_scope)
         else None,
         facets=_facets(scope, unkinded, in_scope),
@@ -519,6 +534,9 @@ def case_artifacts(
             [x.loaded for x in messages],
             available,
             scoped_events(available, base),
+        ),
+        review=review_facets(
+            rv, [r for r in based if not scope.kinds or r.kind in scope.kinds], page
         ),
     )
 

@@ -20,6 +20,7 @@ from textstyle_core.schemas.clocks import NativeTimeStatus
 from textstyle_core.schemas.evidence import AccountRef, Timestamp, digest_id
 
 from .transport import EvidenceMessageView, _In, _Out
+from .transport_review import ReviewFacets
 
 
 class ArtifactResolveRequest(_In):
@@ -174,8 +175,8 @@ class ArtifactsPage(_Out):
     gives for that scope (exportable by its id)."""
     search: dict[str, Any] | None = None
     """Reserved for RP04 (search facets)."""
-    review: dict[str, Any] | None = None
-    """Reserved for RP05 (review facets)."""
+    review: ReviewFacets | None = None
+    """RP05: review counts over the scope (review filters removed) and the page rows' records."""
 
 
 class ArtifactContentRequest(_In):

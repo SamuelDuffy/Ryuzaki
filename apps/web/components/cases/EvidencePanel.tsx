@@ -9,7 +9,7 @@
 // next selection. The selection is the workspace's shared scope (exhibits, accounts, days in the
 // display zone, evidence types) plus one message ref (`m`) or one artifact (`x`), kept in the URL
 // hash by the Case View: never a label, value or any text.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
 import { artifactParam, artifactsApi, type ArtifactFacets, type ArtifactRow, type ArtifactsPage, type FieldName } from "@/lib/api/artifacts";
 import type { EvidenceEventsPage } from "@/lib/api/types";
@@ -26,6 +26,9 @@ import type { Opened } from "./EvidenceDetail";
 import { ExportSelected, type ExportChoice } from "./ExportSelected";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useWorkspace } from "./workspace";
+import type { ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
+import { ReviewDetail } from "./ReviewDetail";
+import { useReview } from "./ReviewToolbar";
 
 const PAGE = 50;
 
@@ -69,7 +72,11 @@ type Loaded = {
   undated: Part;
   facets: ArtifactFacets;
   coverage: ArtifactsPage["message_coverage"];
+  /** RP05: review records of the loaded rows. */
+  review: ReviewItemState[];
 };
+/** RP05: the table's review filters (URL keys rv, bm, tg). */
+type ReviewQuery = { reviewStates: ReviewStateFilter[]; bookmarked: boolean; tagId?: string };
 type State =
   | { kind: "loading" }
   | { kind: "ready"; data: Loaded }
@@ -220,7 +227,7 @@ function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[]
 }
 
 /** Loads the dated and undated pages of a selection, pinned to the snapshot first read. */
-function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: EvidenceSelection) => void, epoch: number) {
+function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: EvidenceSelection) => void, { epoch, rq }: { epoch: number; rq: ReviewQuery }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [note, setNote] = useState("");
   const [reload, setReload] = useState(0);
@@ -228,6 +235,9 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
   const snapshot = useRef<string | null>(null);
   const selRef = useRef(sel);
   selRef.current = sel;
+  const rqRef = useRef(rq);
+  rqRef.current = rq;
+  const reviewKey = JSON.stringify(rq);
   const badDates = !!(sel.from && sel.to && sel.from > sel.to);
   const fileKey = sel.fileIds.join(",");
   const accountKey = sel.accountRefs.join(",");
@@ -237,6 +247,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
       fileIds: selRef.current.fileIds,
       accountRefs: selRef.current.accountRefs,
       kinds: selRef.current.kinds,
+      ...rqRef.current,
       ...scopeBounds(selRef.current),
       undated: part === "dated" ? ("exclude" as const) : ("only" as const),
       limit: PAGE,
@@ -264,6 +275,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
             undated: { rows: undated.rows, n: undated.n_in_scope, next: undated.next_cursor ?? null },
             facets: mergeFacets(dated.facets, undated.facets),
             coverage: dated.message_coverage,
+            review: [...(dated.review?.items ?? []), ...(undated.review?.items ?? [])],
           },
         });
       })
@@ -285,7 +297,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     };
     // The selection's values, not its identity, decide a new read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates]);
+  }, [caseId, fileKey, accountKey, kindKey, sel.from, sel.to, sel.tz, reload, badDates, reviewKey]);
 
   // A case change elsewhere in the workspace (a new exhibit, "Read the current exhibits").
   const firstEpoch = useRef(epoch);
@@ -307,7 +319,7 @@ function useEvidencePages(caseId: string, sel: EvidenceSelection, onSelect: (s: 
     try {
       const p = await artifactsApi.page(caseId, query(part, data[part].next ?? undefined));
       const cur = stateRef.current.kind === "ready" ? stateRef.current.data : data;
-      setState({ kind: "ready", data: { ...cur, [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
+      setState({ kind: "ready", data: { ...cur, review: [...cur.review, ...(p.review?.items ?? [])], [part]: { ...cur[part], rows: [...cur[part].rows, ...p.rows], next: p.next_cursor ?? null } } });
     } catch (err) {
       setState(failure(err));
     }
@@ -408,7 +420,15 @@ export function EvidencePanel() {
     },
     [go, loc.scope],
   );
-  const pages = useEvidencePages(caseId, sel, onSelect, epoch);
+  const rq = useMemo<ReviewQuery>(
+    () => ({
+      reviewStates: (loc.params.rv ?? "").split(",").filter(Boolean) as ReviewStateFilter[],
+      bookmarked: loc.params.bm === "1",
+      tagId: loc.params.tg,
+    }),
+    [loc.params.rv, loc.params.bm, loc.params.tg],
+  );
+  const pages = useEvidencePages(caseId, sel, onSelect, { epoch, rq });
   const { state, setNote } = pages;
   const [opened, setOpened] = useState<Opened | null>(null);
   const [openReq, setOpenReq] = useState<{ key: string; n: number } | null>(null);
@@ -473,6 +493,7 @@ export function EvidencePanel() {
   };
 
   const onRowKey = (k: KeyboardEvent<HTMLTableRowElement>, i: number) => {
+    if (review.onRowKey(k, i)) return;
     const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[k.key];
     const here = all[i];
     if (to !== undefined) {
@@ -496,6 +517,44 @@ export function EvidencePanel() {
   };
 
   const selected = all.find(isCurrent) ?? null;
+
+  // RP05: selection, review columns, toolbar and shortcuts. Positions are in the table's whole
+  // order (dated rows, then undated ones), so a Shift-range over unloaded pages is exact.
+  const posOf = useMemo(() => {
+    const at = new Map<string, number>();
+    if (data) {
+      data.dated.rows.forEach((r, i) => at.set(r.artifact_id, i));
+      data.undated.rows.forEach((r, j) => at.set(r.artifact_id, data.dated.n + j));
+    }
+    return (r: ArtifactRow) => at.get(r.artifact_id) ?? null;
+  }, [data]);
+  const bounds = scopeBounds(sel);
+  const rangeScope: ReviewRangeScope = {
+    file_ids: sel.fileIds,
+    account_refs: sel.accountRefs,
+    start: bounds.start,
+    end: bounds.end,
+    undated: "include",
+    kinds: sel.kinds,
+    has: [],
+    lacks: [],
+    review_states: rq.reviewStates,
+    bookmarked: rq.bookmarked,
+    tag_id: rq.tagId,
+  };
+  const review = useReview({
+    caseId,
+    rows: all,
+    posOf,
+    rangeScope,
+    snapshotId: data?.snapshot.snapshot_id ?? null,
+    pageItems: data?.review ?? [],
+    current: selected,
+    choose: (r, focus) => choose(r, focus),
+    op: loc.params.op ?? null,
+    setOp: (op) => go({ merge: { op } }),
+    scopeKey: JSON.stringify([sel.fileIds, sel.accountRefs, sel.kinds, sel.from, sel.to, rq]),
+  });
   const wanted = sel.message ? keyOf(sel.message) : (wantedX ?? "");
 
   // A row picked in another module (or restored from the URL) may lie past the first page: read
@@ -580,12 +639,15 @@ export function EvidencePanel() {
   const table = (labelledBy: string, gs: RowGroup[], undated: boolean) => (
     <ArtifactTable
       labelledBy={labelledBy}
-      columns={columns(sel.tz, mixed, undated)}
+      columns={review.columns(columns(sel.tz, mixed, undated))}
       groups={gs}
       isCurrent={isCurrent}
       tabIndexAt={tabRow}
       rowRef={setRowRef}
-      onPick={(r) => choose(r)}
+      onPick={(r, ev: MouseEvent) => {
+        review.onPick(r, ev);
+        choose(r);
+      }}
       onKey={onRowKey}
     />
   );
@@ -646,6 +708,7 @@ export function EvidencePanel() {
           {all.length || wanted ? (
             <div className={mo.evBody}>
               <div className={mo.evList}>
+                {review.toolbar}
                 <div className={mo.evHead}>
                   <h3 id="ev-dated">{noun} in time order</h3>
                   <span className={mo.muted}>
@@ -716,6 +779,16 @@ export function EvidencePanel() {
                     : undefined
                 }
                 messagesOnly={!mixed}
+                review={
+                  selected && (
+                    <ReviewDetail
+                      key={selected.artifact_id}
+                      caseId={caseId}
+                      row={selected}
+                      viewed={opened?.status === "shown" && sel.message && opened.key === keyOf(sel.message) ? opened.view : null}
+                    />
+                  )
+                }
               />
             </div>
           ) : (

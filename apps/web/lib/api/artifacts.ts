@@ -29,6 +29,10 @@ export type ArtifactQuery = {
   kinds?: ArtifactKind[];
   has?: FieldName[];
   lacks?: FieldName[];
+  /** RP05 review filters (URL keys rv, bm, tg). */
+  reviewStates?: string[];
+  bookmarked?: boolean;
+  tagId?: string;
   limit?: number;
   cursor?: string;
   snapshotId?: string;
@@ -44,6 +48,9 @@ export const artifactsApi = {
     for (const k of q.kinds ?? []) p.append("kind", k);
     for (const h of q.has ?? []) p.append("has", h);
     for (const l of q.lacks ?? []) p.append("lacks", l);
+    for (const r of q.reviewStates ?? []) p.append("review_state", r);
+    if (q.bookmarked) p.set("bookmarked", "true");
+    if (q.tagId) p.set("tag_id", q.tagId);
     if (q.start) p.set("start", q.start);
     if (q.end) p.set("end", q.end);
     if (q.undated) p.set("undated", q.undated);
