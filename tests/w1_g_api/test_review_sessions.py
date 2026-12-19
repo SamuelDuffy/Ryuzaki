@@ -472,6 +472,9 @@ def _probes(
                 ("POST", "/dependencies/declarations", {"json": {}}),
                 ("DELETE", "/dependencies/declarations/{declaration_id}", snap),
                 ("POST", "/exhibits/{file_id}/video-timing", {"json": {}}),
+                # LOWLEVEL SQLite inspection: refused during a session (not yet shown to filter).
+                ("POST", "/exhibits/{file_id}/sqlite-inspect", {"json": {}}),
+                ("POST", "/exhibits/{file_id}/sqlite-page", {"json": {"source": "db", "page": 1}}),
                 ("POST", "/measure/plane", {"json": {}}),
                 ("POST", "/sectors/check", {"json": {}}),
                 ("GET", "/timeline/mixed", snap),

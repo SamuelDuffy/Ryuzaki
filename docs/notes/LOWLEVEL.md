@@ -64,6 +64,8 @@ Wave 4 lane (competitor gap: Belkasoft X, Physical Analyzer low-level views). Br
   audited hex view.
 - **Observation class `observed_fact`**: offsets and states are read from the bytes, nothing is
   estimated.
+- **ER07 review sessions**: both routes are refused while a blinded review session is active
+  (they read the whole exhibit, not the session view), like BT02 video timing.
 - Lists are capped at 2000 entries each, with full counts and truncation flags.
 
 ## Fixtures and tests
