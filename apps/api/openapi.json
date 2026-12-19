@@ -3911,6 +3911,202 @@
         }
       }
     },
+    "/v1/cases/{case_id}/context/thread": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The selected message's thread in its exhibit: replies, recipients, attachments",
+        "operationId": "case_thread_v1_cases__case_id__context_thread_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseThreadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/context/contacts": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Exhibit-scoped contact records and explicit calls (never merged, no message text)",
+        "operationId": "case_contacts_v1_cases__case_id__context_contacts_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The snapshot being read (409 if it changed).",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot being read (409 if it changed)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseContactsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/specs": {
       "post": {
         "tags": [
@@ -8618,6 +8814,146 @@
         "title": "ArtifactsPage",
         "description": "One bounded page of the artifact table. Rows sort undated last, then UTC time, then\nexhibit number, then locator ordinal; `next_cursor` is bound to the snapshot, this exact\nArtifactScope and which exhibits were readable."
       },
+      "AttachmentEntry": {
+        "properties": {
+          "attachment_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Attachment Id"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "source_item": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Item"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ordinal"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "mime_part",
+              "telegram_media",
+              "discord_attachment"
+            ],
+            "title": "Basis"
+          },
+          "parent_native_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Native Id"
+          },
+          "link": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "parent_ambiguous",
+              "parent_not_imported",
+              "parent_id_absent"
+            ],
+            "title": "Link"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "n_candidates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Candidates"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "content": {
+            "type": "string",
+            "enum": [
+              "in_source",
+              "referenced",
+              "not_included"
+            ],
+            "title": "Content"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attachment_id",
+          "file_id",
+          "source_item",
+          "ordinal",
+          "basis",
+          "link",
+          "n_candidates",
+          "content"
+        ],
+        "title": "AttachmentEntry"
+      },
       "AudioRangeLocator": {
         "properties": {
           "kind": {
@@ -9810,6 +10146,128 @@
         ],
         "title": "Body_verify_manifest_route_v1_manifests_verify_post"
       },
+      "CallRecord": {
+        "properties": {
+          "call_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Call Id"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "source_item": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Item"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "telegram_phone_call",
+              "discord_call"
+            ],
+            "title": "Basis"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "native_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Time"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "caller": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "caller_label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caller Label"
+          },
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "ended_native_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended Native Time"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "call_id",
+          "file_id",
+          "source_item",
+          "basis",
+          "timestamp"
+        ],
+        "title": "CallRecord"
+      },
       "CaseChoice": {
         "properties": {
           "file_id": {
@@ -9975,6 +10433,32 @@
         ],
         "title": "CaseComparison",
         "description": "A comparison run from the case, kept with the case (not in the audit trail, which holds\naccount hashes only): which accounts were compared and the answer."
+      },
+      "CaseContactsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ContactsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseContactsResponse",
+        "description": "Exhibit-scoped contact records and explicit call records of the scoped exhibits."
       },
       "CaseCreateRequest": {
         "properties": {
@@ -11444,6 +11928,32 @@
           "n_files"
         ],
         "title": "CaseSummary"
+      },
+      "CaseThreadResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ThreadResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseThreadResponse",
+        "description": "The selected message's thread inside its exhibit (metadata only, never message text)."
       },
       "CaseTimelineResponse": {
         "properties": {
@@ -13694,6 +14204,283 @@
         ],
         "title": "ConditionEligibility",
         "description": "Whether one condition of this case is inside what validation covered (schema 1.5)."
+      },
+      "ContactRecord": {
+        "properties": {
+          "contact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Contact Id"
+          },
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Namespace"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 320,
+            "title": "Label"
+          },
+          "display_names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Display Names",
+            "default": []
+          },
+          "native_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Native Ids",
+            "default": []
+          },
+          "ambiguity": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "name_has_several_native_ids",
+                "display_name_shared"
+              ]
+            },
+            "type": "array",
+            "title": "Ambiguity",
+            "default": []
+          },
+          "n_sent": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Sent"
+          },
+          "n_to": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N To"
+          },
+          "n_cc": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Cc"
+          },
+          "n_bcc": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bcc"
+          },
+          "n_calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Calls"
+          },
+          "same_label_elsewhere": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Same Label Elsewhere",
+            "default": []
+          },
+          "merge_basis": {
+            "type": "string",
+            "const": "none",
+            "title": "Merge Basis",
+            "default": "none"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contact_id",
+          "file_id",
+          "namespace",
+          "importer",
+          "account",
+          "label",
+          "n_sent",
+          "n_to",
+          "n_cc",
+          "n_bcc",
+          "n_calls"
+        ],
+        "title": "ContactRecord"
+      },
+      "ContactsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "context-v1",
+            "title": "Payload Version",
+            "default": "context-v1"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/ContactRecord"
+            },
+            "type": "array",
+            "title": "Contacts"
+          },
+          "calls": {
+            "items": {
+              "$ref": "#/components/schemas/CallRecord"
+            },
+            "type": "array",
+            "title": "Calls"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitContextSupport"
+            },
+            "type": "array",
+            "title": "Support"
+          },
+          "unsupported_fields": {
+            "items": {
+              "$ref": "#/components/schemas/UnsupportedField"
+            },
+            "type": "array",
+            "title": "Unsupported Fields",
+            "default": []
+          },
+          "time_scope": {
+            "type": "string",
+            "const": "all_observations",
+            "title": "Time Scope",
+            "default": "all_observations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "contacts",
+          "calls",
+          "support"
+        ],
+        "title": "ContactsPayload"
+      },
+      "ContactsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ContactsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ContactsResult"
       },
       "ConversationLatency": {
         "properties": {
@@ -16231,6 +17018,65 @@
           "count"
         ],
         "title": "ExclusionCount"
+      },
+      "ExhibitContextSupport": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "attachments": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unsupported_by_reader"
+            ],
+            "title": "Attachments"
+          },
+          "calls": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unsupported_by_reader"
+            ],
+            "title": "Calls"
+          },
+          "native_user_ids": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unsupported_by_reader"
+            ],
+            "title": "Native User Ids"
+          },
+          "recipients": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unsupported_by_reader"
+            ],
+            "title": "Recipients"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "importer",
+          "attachments",
+          "calls",
+          "native_user_ids",
+          "recipients"
+        ],
+        "title": "ExhibitContextSupport",
+        "description": "What the exhibit's context reader can state (never inferred from absence)."
       },
       "ExportAuditRef": {
         "properties": {
@@ -24294,6 +25140,381 @@
         "title": "TextEligibility",
         "description": "Whether the message's text would enter style scoring (core `classify`). The event itself\nis kept either way: the original event and its scoring eligibility are distinct."
       },
+      "ThreadItem": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "account_label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Account Label"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "native_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Message Id"
+          },
+          "native_id_status": {
+            "type": "string",
+            "enum": [
+              "unique",
+              "duplicate",
+              "absent"
+            ],
+            "title": "Native Id Status"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReplyLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "children": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Children",
+            "default": []
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Depth"
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected",
+            "default": false
+          },
+          "recipients": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ThreadRecipient"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recipients"
+          },
+          "n_unreadable_recipients": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Unreadable Recipients",
+            "default": 0
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentEntry"
+            },
+            "type": "array",
+            "title": "Attachments",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "account",
+          "account_label",
+          "timestamp",
+          "native_id_status",
+          "depth"
+        ],
+        "title": "ThreadItem"
+      },
+      "ThreadPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "context-v1",
+            "title": "Payload Version",
+            "default": "context-v1"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "namespace": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Namespace"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "email_thread",
+              "reply_links",
+              "single_message"
+            ],
+            "title": "Basis"
+          },
+          "native_conversation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Conversation Id"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ThreadItem"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Items"
+          },
+          "n_items": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Items"
+          },
+          "n_missing_parents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Missing Parents"
+          },
+          "n_ambiguous_parents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Ambiguous Parents"
+          },
+          "unlinked_attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentEntry"
+            },
+            "type": "array",
+            "title": "Unlinked Attachments",
+            "default": []
+          },
+          "support": {
+            "$ref": "#/components/schemas/ExhibitContextSupport"
+          },
+          "unsupported_fields": {
+            "items": {
+              "$ref": "#/components/schemas/UnsupportedField"
+            },
+            "type": "array",
+            "title": "Unsupported Fields",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "focus",
+          "namespace",
+          "basis",
+          "items",
+          "n_items",
+          "n_missing_parents",
+          "n_ambiguous_parents",
+          "support"
+        ],
+        "title": "ThreadPayload"
+      },
+      "ThreadRecipient": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountRef"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Address"
+          },
+          "fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "To",
+                "Cc",
+                "Bcc"
+              ]
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Fields"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "account",
+          "address",
+          "fields"
+        ],
+        "title": "ThreadRecipient",
+        "description": "One explicit recipient the email states (Phase 05 data, the same exhibit-scoped key)."
+      },
+      "ThreadRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "snapshot_id"
+        ],
+        "title": "ThreadRequest"
+      },
+      "ThreadResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ThreadPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ThreadResult",
+        "description": "`AnalysisResult` with the thread payload typed (same JSON and `result_id`)."
+      },
       "TimelineBucket": {
         "properties": {
           "index": {
@@ -25077,6 +26298,35 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
+      },
+      "UnsupportedField": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Records"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "name",
+          "n_records"
+        ],
+        "title": "UnsupportedField",
+        "description": "A source field present in this exhibit that no context reader interprets."
       },
       "ValidatedCell": {
         "properties": {

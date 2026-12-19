@@ -27,6 +27,7 @@ from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
 from .case_manifest import case_manifest as _case_manifest  # noqa: F401  (on cases_router)
 from .cases import CaseStore, cases_router
+from .context_views import case_thread as _case_thread  # noqa: F401  (on cases_router)
 from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
 from .evidence_events import evidence_events as _evidence_events  # noqa: F401  (on cases_router)

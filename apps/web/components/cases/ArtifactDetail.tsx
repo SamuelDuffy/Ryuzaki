@@ -17,6 +17,7 @@ import e from "./evidence.module.css";
 import { EvidenceDetail, type Opened } from "./EvidenceDetail";
 import { ImageView } from "./ImageView";
 import { RecordView } from "./RecordView";
+import { ThreadSection } from "./ThreadSection";
 import { rowKey } from "./ArtifactTable";
 
 export type Pivot = "source" | "timeline" | "communications";
@@ -113,6 +114,7 @@ export function ArtifactDetail({
           <>
             {outside && <Outside onClear={onClear} />}
             <Pivots row={row} onPivot={onPivot} />
+            <ThreadSection caseId={caseId} message={message} tz={tz} />
           </>
         }
       />
