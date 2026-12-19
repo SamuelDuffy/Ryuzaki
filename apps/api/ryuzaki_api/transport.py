@@ -46,7 +46,7 @@ from ryuzaki_core.schemas.relationships import (
 )
 from ryuzaki_core.schemas.reuse import ReuseResult
 from ryuzaki_core.schemas.style_change import StyleChangeResult
-from ryuzaki_core.schemas.timeline import TimelineResult, TimelineSelection
+from ryuzaki_core.schemas.timeline import TimelineResult, TimelineSelection, TimelineTimePolicy
 from ryuzaki_core.schemas.writing_features import (
     Applicability,
     EligibilityPolicy,
@@ -713,6 +713,7 @@ CaseEventName = Literal[
     "fragility_run_saved",
     "hash_set_imported",
     "hash_set_removed",
+    "case_clock_declaration_saved",
 ]
 
 
@@ -730,6 +731,8 @@ class CaseEvent(_Out):
     """case_updated: names of the fields that changed (never their values)."""
     note_revision: int | None = None
     """note_saved: which save of the case's notes this was (1 = the first)."""
+    declaration_version: int | None = None
+    """case_clock_declaration_saved (BT01): the device's declaration version saved."""
     note_length: int | None = None
     """note_saved: length of the saved notes in characters (never the text; its SHA-256 stays
     in the trail and is not returned)."""
@@ -1885,6 +1888,9 @@ class CaseCommunicationsResponse(_Out):
     snapshot: CaseSnapshot
     sources: list[EvidenceSourceStatus]
     result: CommunicationsResult
+    time_policy: TimelineTimePolicy
+    """The case time policy the view was read under: in a dated range, assumed times count
+    only under `explicit_and_assumed`."""
 
 
 class CommunicationEdgesPage(_Out):

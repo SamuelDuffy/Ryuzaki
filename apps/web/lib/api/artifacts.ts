@@ -13,7 +13,8 @@ export type ArtifactFacets = S["ArtifactFacets"];
 export type ArtifactSourceStatus = S["ArtifactSourceStatus"];
 export type ArtifactView = S["ArtifactView"];
 export type ArtifactRecordView = S["ArtifactRecordView"];
-export type CaseManifest = S["CaseManifest"];
+/** manifest-v1 plus every exhibit's file name (`exhibit_files`, exhibit-files-v1). */
+export type CaseManifest = S["NamedCaseManifest"];
 export type ManifestExhibit = S["ManifestExhibit"];
 export type Polygon = S["Polygon"];
 export type FieldName = NonNullable<ArtifactRow["missing"]>[number];

@@ -1,7 +1,8 @@
 """The mixed-source case manifest and artifact references (review platform RP01).
 
 - `GET /v1/cases/{case_id}/manifest`: every exhibit of the case (message or not) in the one
-  case snapshot, with its reader, state, capabilities and artifact count. Metadata only.
+  case snapshot, with its reader, state, capabilities and artifact count, plus each exhibit's
+  file name (`exhibit_files`, `exhibit-files-v1`, additive). Metadata only.
 - `POST /v1/cases/{case_id}/artifacts/resolve`: check an `ArtifactRef` against the case and
   the exhibit's current revision (`resolve_ref`, the one resolve function every ref-taking
   route uses). Metadata only, so nothing is recorded as viewed.
@@ -49,6 +50,7 @@ from ryuzaki_core.schemas.artifacts import (
     WholeLocator,
 )
 from ryuzaki_core.schemas.evidence import EvidenceEvent, exhibit_number
+from ryuzaki_core.schemas.exhibit_files import ExhibitFile, ExhibitFiles, NamedCaseManifest
 
 from . import artifact_cache
 from .audit import sha256_hex
@@ -251,6 +253,21 @@ def build_manifest(svc: Services, store: CaseStore, case: dict[str, Any]) -> Cas
     )
 
 
+def build_named_manifest(
+    svc: Services, store: CaseStore, case: dict[str, Any]
+) -> NamedCaseManifest:
+    """The manifest plus every exhibit's file name (`exhibit-files-v1`), as the case holds
+    it: blinded to label + extension while a review session is active (`session_view`)."""
+    manifest = build_manifest(svc, store, case)
+    names = {f["file_id"]: f.get("filename") or "" for f in case["files"]}
+    names |= {a["file_id"]: a.get("filename") or "" for a in artifact_entries(case)}
+    files = tuple(
+        ExhibitFile(file_id=x.source.file_id, filename=names.get(x.source.file_id, "")[-255:])
+        for x in manifest.exhibits
+    )
+    return NamedCaseManifest(**dict(manifest), exhibit_files=ExhibitFiles(files=files))
+
+
 # -- resolving a ref --------------------------------------------------------------------------
 
 
@@ -327,13 +344,15 @@ def resolve_ref(
 
 @cases_router.get(
     "/{case_id}/manifest",
-    response_model=CaseManifest,
+    response_model=NamedCaseManifest,
     responses=error_responses(400, 404),
-    summary="Every exhibit of the case (message or not) in one snapshot (metadata only)",
+    summary="Every exhibit of the case (message or not) in one snapshot, with its file name",
 )
-def case_manifest(case_id: CaseIdPath, response: Response, svc: Svc, store: Store) -> CaseManifest:
+def case_manifest(
+    case_id: CaseIdPath, response: Response, svc: Svc, store: Store
+) -> NamedCaseManifest:
     response.headers["Cache-Control"] = "no-store"
-    return build_manifest(svc, store, _get(store, case_id))
+    return build_named_manifest(svc, store, _get(store, case_id))
 
 
 @cases_router.post(

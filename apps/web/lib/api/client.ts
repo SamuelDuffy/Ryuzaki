@@ -1,6 +1,14 @@
 import type {
   CaseClocksResponse,
+  CaseClockFitResponse,
+  CaseDeclaredClocksResponse,
+  ClockDeclarationBody,
+  ClockDeclarationList,
+  ClockDeclarationSaved,
+  ClockFitRequest,
   ClockReconcileRequest,
+  DeviceLogDeclaration,
+  DeviceLogOut,
   DeviceRecordsPage,
   AccountMessages,
   AccountSample,
@@ -206,7 +214,7 @@ export type ModuleQuery = {
   /** Declared export coverage, `E1/<start>/<end>` (heatmap, event and latency routes only). */
   coverage?: string[];
 };
-export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "includeAssumed" | "coverage"> & {
+export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "coverage"> & {
   focus: string;
   edgeTypes?: string[];
 };
@@ -477,19 +485,50 @@ export const api = {
     return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/reconcile`, body);
   },
 
+  /** BT01 (experimental): fit clocks under a declared model (offset, or linear drift). */
+  fitClocks(caseId: string, body: ClockFitRequest): Promise<CaseClockFitResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/fit`, body);
+  },
+
+  /** BT01 (experimental): add a device-log CSV with the examiner's declared reading. */
+  addDeviceLog(caseId: string, file: File, declaration: DeviceLogDeclaration, fileId?: string): Promise<DeviceLogOut> {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("declaration", JSON.stringify(declaration));
+    if (fileId) form.append("file_id", fileId);
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/device-logs`, form);
+  },
+
+  /** BT01 (experimental): save the next version of a device's clock declaration. */
+  saveClockDeclaration(caseId: string, declaration: ClockDeclarationBody, snapshotId?: string): Promise<ClockDeclarationSaved> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clock-declarations`, { snapshot_id: snapshotId ?? null, declaration });
+  },
+
+  clockDeclarations(caseId: string): Promise<ClockDeclarationList> {
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/clock-declarations`);
+  },
+
+  /** BT01 (experimental): saved declarations fitted under an explicit policy. */
+  declaredClocks(caseId: string, snapshotId?: string): Promise<CaseDeclaredClocksResponse> {
+    const p = new URLSearchParams({ policy: "latest_saved" });
+    if (snapshotId) p.set("snapshot_id", snapshotId);
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/clocks/declared?${p}`);
+  },
+
   turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {
     return get(caseId, "timeline/latency", q, { include_assumed: q.includeAssumed, coverage: q.coverage });
   },
 
   /** Phase 05: the focus account's observed edges and the capped one-hop view. */
   communications(caseId: string, q: CommsQuery & { graphLimit?: number }): Promise<CaseCommunicationsResponse> {
-    return get(caseId, "communications", q, { focus: q.focus, edge_type: q.edgeTypes, graph_limit: q.graphLimit });
+    return get(caseId, "communications", q, { focus: q.focus, edge_type: q.edgeTypes, graph_limit: q.graphLimit, include_assumed: q.includeAssumed || undefined });
   },
 
   communicationEdges(caseId: string, q: CommsQuery & { sort?: string; search?: string; limit?: number; cursor?: string }): Promise<CommunicationEdgesPage> {
     return get(caseId, "communications/edges", q, {
       focus: q.focus,
       edge_type: q.edgeTypes,
+      include_assumed: q.includeAssumed || undefined,
       sort: q.sort,
       q: q.search || undefined,
       limit: q.limit,
@@ -500,6 +539,7 @@ export const api = {
   communicationEdgeRecords(caseId: string, edgeId: string, q: CommsQuery & { limit?: number; cursor?: string }): Promise<CommunicationEdgeRecordsPage> {
     return get(caseId, `communications/edges/${encodeURIComponent(edgeId)}/records`, q, {
       focus: q.focus,
+      include_assumed: q.includeAssumed || undefined,
       limit: q.limit,
       cursor: q.cursor,
     });
