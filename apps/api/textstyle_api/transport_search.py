@@ -15,7 +15,14 @@ from typing import Literal
 from pydantic import ConfigDict, Field
 from textstyle_core.schemas import CaseSnapshot
 from textstyle_core.schemas.artifacts import ArtifactKind, ArtifactRef, ImageLocator, Point
-from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, SHA256_PATTERN, UndatedPolicy
+
+# RP09: the breadcrumb and the search scope it carries live in the shared schemas now; they are
+# re-exported here so RP04/RP05 code importing them from this module keeps working.
+from textstyle_core.schemas.discovery import DiscoveryBreadcrumb as DiscoveryBreadcrumb
+from textstyle_core.schemas.discovery import SearchFilters as SearchFilters
+from textstyle_core.schemas.discovery import SearchScope as SearchScope
+from textstyle_core.schemas.discovery import SearchSort as SearchSort
+from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, SHA256_PATTERN
 
 from .transport import _In, _Out
 
@@ -26,28 +33,8 @@ SEARCH_RUNS_KEPT = 200
 SAVED_QUERIES_MAX = 100
 
 MatchSourceKind = Literal["original:text", "original:field", "derivative:text_ocr"]
-SearchSort = Literal["evidence_order"]
-"""Hits follow the Evidence table: undated last, then UTC, exhibit number, locator ordinal."""
 IndexSourceState = Literal["indexed", "reindexed", "unavailable"]
 DerivativeStatus = Literal["pending", "approved", "revoked"]
-
-
-class SearchScope(_In):
-    """The workspace's shared scope (exhibits, accounts, UTC bounds, undated policy, kinds)."""
-
-    file_ids: list[str] = Field(default_factory=list, max_length=200)
-    account_refs: list[str] = Field(default_factory=list, max_length=200)
-    start: datetime | None = None
-    end: datetime | None = None
-    undated: UndatedPolicy = "include"
-    kinds: list[ArtifactKind] = Field(default_factory=list, max_length=7)
-
-
-class SearchFilters(_In):
-    """Facet filters: keep only hits from these match sources or fields (empty: all)."""
-
-    match_sources: list[str] = Field(default_factory=list, max_length=20)
-    fields: list[str] = Field(default_factory=list, max_length=20)
 
 
 class SearchRequest(_In):
@@ -161,26 +148,6 @@ class SearchResponse(_Out):
     hits: list[SearchHit]
     hits_truncated: bool
     sources: list[IndexSourceStatus]
-
-
-class DiscoveryBreadcrumb(_Out):
-    """How an item was found, enough to run the search again: the exact query (kept in case
-    storage only), scope, facet filters, sort, snapshot and index revision, and the item's rank
-    in the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."""
-
-    search_id: str
-    query: str
-    scope: SearchScope
-    filters: SearchFilters
-    sort: SearchSort
-    snapshot_id: str
-    index_revision: str
-    derivatives: list[str]
-    """The approved derivatives the index held for the run."""
-    rank: int | None = None
-    """1-based position of the artifact among the artifacts hit."""
-    artifact_id: str | None = None
-    created_at: datetime
 
 
 class SearchRun(_Out):

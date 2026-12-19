@@ -9,7 +9,7 @@
 // A bulk action puts its operation id in the URL (`op`), so a reload reopens the same selection.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
-import type { ArtifactRow } from "@/lib/api/artifacts";
+import type { ArtifactRef, ArtifactRow } from "@/lib/api/artifacts";
 import {
   announceReview,
   bulkSummary,
@@ -74,6 +74,8 @@ export type ReviewTable = {
   onRowKey: (k: KeyboardEvent<HTMLTableRowElement>, i: number) => boolean;
   onPick: (row: ArtifactRow, ev: MouseEvent) => void;
   toolbar: ReactNode;
+  /** RP09: the selection as listed refs or a server-resolved range (null: nothing selected). */
+  picked: () => { items: ArtifactRef[] } | { range: ReviewBulkRequest["range"] & object } | null;
 };
 
 export function useReview({
@@ -89,6 +91,7 @@ export function useReview({
   setOp,
   scopeKey,
   searchId,
+  actions,
 }: {
   caseId: string;
   /** Every loaded row, in table order. */
@@ -107,6 +110,8 @@ export function useReview({
   scopeKey: string;
   /** RP04: the search run the table lists (`s`); a bookmark made here keeps its breadcrumb. */
   searchId: string | null;
+  /** RP09: more selection actions, shown after Bookmark while rows are selected. */
+  actions?: ReactNode;
 }): ReviewTable {
   const [local, setLocal] = useState<Map<string, ReviewItemState>>(new Map());
   const [status, setStatus] = useState("");
@@ -314,6 +319,7 @@ export function useReview({
             <button type="button" className={r.btn} disabled={busy} onClick={() => void run("bookmark")}>
               Bookmark
             </button>
+            {actions}
             <button type="button" className={r.btnQuiet} onClick={() => sel.clear()}>
               Clear
             </button>
@@ -400,6 +406,13 @@ export function useReview({
       } else sel.setAnchor(row);
     },
     toolbar,
+    picked: () => {
+      const s = sel.sel;
+      if (s.mode === "items") return { items: [...s.items.values()] };
+      if (s.mode === "range" && snapshotId)
+        return { range: { anchor_id: s.anchor, focus_id: s.focus, scope: rangeScope, snapshot_id: snapshotId } };
+      return null;
+    },
   };
 }
 

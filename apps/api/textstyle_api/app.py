@@ -70,6 +70,9 @@ from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 
+# isort: split
+from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
+
 log = logging.getLogger("textstyle_api.access")
 
 

@@ -265,6 +265,10 @@ export function describeEvent(e: CaseEvent): string {
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+    case "exhibit_package_created":
+      return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
+        e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""
+      }, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }

@@ -1476,6 +1476,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/exhibit-packages/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The exhibit builder's items: resolved selection and review records (metadata only) */
+        post: operations["plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibit-packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build an offline exhibit package of the selected items (verified, recorded) */
+        post: operations["create_exhibit_package_v1_cases__case_id__exhibit_packages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account-sample": {
         parameters: {
             query?: never;
@@ -2908,7 +2942,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "exhibit_package_created";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3026,6 +3060,14 @@ export interface components {
             n_conflict?: number | null;
             /** Note Id */
             note_id?: string | null;
+            /** N Originals */
+            n_originals?: number | null;
+            /** N Previews */
+            n_previews?: number | null;
+            /** Package Includes */
+            package_includes?: string[] | null;
+            /** Contains Message Text */
+            contains_message_text?: boolean | null;
         };
         /**
          * CaseEventWindowsResponse
@@ -5401,6 +5443,127 @@ export interface components {
             recipients: "available" | "unsupported_by_reader";
         };
         /**
+         * ExhibitPackageRequest
+         * @description What goes into the package. Nothing beyond metadata is included unless named here.
+         */
+        ExhibitPackageRequest: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Items */
+            items?: components["schemas"]["ArtifactRef"][] | null;
+            range?: components["schemas"]["ReviewRangeIn"] | null;
+            /** Include Originals */
+            include_originals?: string[];
+            /** Include Previews */
+            include_previews?: string[];
+            /** Include */
+            include?: ("note_text" | "tag_labels" | "query_text")[];
+            /** Results */
+            results?: (components["schemas"]["ExportCoverageIn"] | components["schemas"]["ExportTimelineIn"])[];
+        };
+        /**
+         * ExhibitPackageResponse
+         * @description The package ZIP (base64) with its hashes, the offline check run on it before it was
+         *     returned, and the `exhibit_package_created` trail entry that recorded it.
+         */
+        ExhibitPackageResponse: {
+            /** File Name */
+            file_name: string;
+            /** Manifest Sha256 */
+            manifest_sha256: string;
+            /** Package Sha256 */
+            package_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** N Items */
+            n_items: number;
+            /** Contains Message Text */
+            contains_message_text: boolean;
+            /** Checks */
+            checks: components["schemas"]["PackageCheck"][];
+            audit: components["schemas"]["ExportAuditRef"];
+            /** Package Base64 */
+            package_base64: string;
+        };
+        /** ExhibitPlan */
+        ExhibitPlan: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Selection Sha256 */
+            selection_sha256: string;
+            /** Items */
+            items: components["schemas"]["ExhibitPlanItem"][];
+            /** N Available */
+            n_available: number;
+            /** N Unavailable */
+            n_unavailable: number;
+        };
+        /** ExhibitPlanItem */
+        ExhibitPlanItem: {
+            /** Index */
+            index: number;
+            /** Artifact Id */
+            artifact_id: string;
+            ref: components["schemas"]["ArtifactRef"];
+            /** Kind */
+            kind: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported") | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("ref_other_case" | "source_deleted" | "revision_incompatible" | "source_unavailable" | "locator_unsupported" | "ref_not_found") | null;
+            /** Original Bytes */
+            original_bytes?: number | null;
+            /**
+             * Original Has Message Text
+             * @default false
+             */
+            original_has_message_text: boolean;
+            /** Media Type */
+            media_type?: string | null;
+            /**
+             * Preview Possible
+             * @default false
+             */
+            preview_possible: boolean;
+            /** Review State */
+            review_state?: ("reviewed" | "needs_follow_up" | "not_relevant") | null;
+            /**
+             * Bookmarked
+             * @default false
+             */
+            bookmarked: boolean;
+            /**
+             * Has Breadcrumb
+             * @default false
+             */
+            has_breadcrumb: boolean;
+            /**
+             * N Notes
+             * @default 0
+             */
+            n_notes: number;
+            /**
+             * N Tags
+             * @default 0
+             */
+            n_tags: number;
+        };
+        /**
+         * ExhibitSelectionIn
+         * @description The artifacts of an exhibit: listed refs (as the Evidence table lists them) or a
+         *     Shift-range resolved on the server exactly as RP05 resolves it.
+         */
+        ExhibitSelectionIn: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            /** Items */
+            items?: components["schemas"]["ArtifactRef"][] | null;
+            range?: components["schemas"]["ReviewRangeIn"] | null;
+        };
+        /**
          * ExifCaptureTime
          * @description The capture time an image's EXIF metadata records: device metadata as written, never
          *     placed on the case clock. `utc` is derived only when the file records the offset
@@ -7173,6 +7336,15 @@ export interface components {
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
             misleading_lr: components["schemas"]["ValidatedRate"];
+        };
+        /** PackageCheck */
+        PackageCheck: {
+            /** Name */
+            name: string;
+            /** Ok */
+            ok: boolean;
+            /** Detail */
+            detail: string;
         };
         /** PageLocator */
         PageLocator: {
@@ -16482,6 +16654,139 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExhibitSelectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExhibitPlan"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_exhibit_package_v1_cases__case_id__exhibit_packages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExhibitPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExhibitPackageResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
