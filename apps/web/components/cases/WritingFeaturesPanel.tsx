@@ -32,6 +32,26 @@ function num(x: number | null | undefined, d = 3): string {
   return Number.isInteger(x) ? String(x) : x.toFixed(d);
 }
 
+type Stability = CaseWritingFeaturesResponse["result"]["payload"]["stability"]["rows"][number];
+
+function halvesText(s: Stability): string {
+  return s.uncertainty.state === "estimated" ? `[${num(s.uncertainty.lower)}, ${num(s.uncertainty.upper)}]` : CANNOT[s.uncertainty.reason ?? ""] ?? "no interval";
+}
+
+/** First half → second with its interval. When neither half has a value (an unavailable
+ *  feature), the reason alone, not "– → – feature unavailable". */
+function Halves({ s }: { s: Stability | undefined }) {
+  if (!s) return <>–</>;
+  if (s.first.rate == null && s.second.rate == null)
+    return <span className={m.small}>{CANNOT[s.uncertainty.reason ?? ""] ?? "no value in either half"}</span>;
+  return (
+    <>
+      {num(s.first.rate)} → {num(s.second.rate)}
+      <span className={m.small}> {halvesText(s)}</span>
+    </>
+  );
+}
+
 type Page = { rows: { ref: MessageRef; account_ref: string; utc: string | null; status: string; numerator: number; denominator: number; applicable: boolean }[]; total: number; next: string | null };
 
 function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }) {
@@ -359,19 +379,7 @@ export function WritingFeaturesPanel() {
                           </td>
                         )}
                         <td className={m.num}>
-                          {s ? (
-                            <>
-                              {num(s.first.rate)} → {num(s.second.rate)}
-                              <span className={m.small}>
-                                {" "}
-                                {s.uncertainty.state === "estimated"
-                                  ? `[${num(s.uncertainty.lower)}, ${num(s.uncertainty.upper)}]`
-                                  : CANNOT[s.uncertainty.reason ?? ""] ?? "no interval"}
-                              </span>
-                            </>
-                          ) : (
-                            "–"
-                          )}
+                          <Halves s={s} />
                         </td>
                         <td className={m.right}>
                           {f.status === "available" && (

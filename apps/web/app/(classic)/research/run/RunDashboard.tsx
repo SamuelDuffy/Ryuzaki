@@ -632,6 +632,7 @@ export function RunDashboard() {
     return (
       <>
         {back}
+        <h1>Run dashboard</h1>
         <p>No run chosen. Pick one from the registry.</p>
       </>
     );
@@ -640,6 +641,7 @@ export function RunDashboard() {
     return (
       <>
         {back}
+        <h1>Run dashboard</h1>
         <p className="error" role="alert">{data}</p>
       </>
     );

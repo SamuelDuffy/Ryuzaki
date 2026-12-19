@@ -122,7 +122,8 @@ export function MethodFailures() {
           </label>
           {Object.entries(info.conditions).map(([factor, values]) => (
             <label key={factor}>
-              {factor.replace(/_/g, " ")}
+              {/* Sentence case, like "Search text" and "Method" beside it. */}
+              {factor.charAt(0).toUpperCase() + factor.slice(1).replace(/_/g, " ")}
               <select
                 value={conditions[factor] ?? ""}
                 onChange={(e) => setConditions((c) => ({ ...c, [factor]: e.target.value }))}
@@ -174,7 +175,7 @@ export function MethodFailures() {
                   const reused = r.independence.label.startsWith("reused") || r.independence.label === "same_investigators";
                   return (
                     <tr key={r.record_id} data-testid={`failure-${r.record_id}`}>
-                      <th scope="row">
+                      <th scope="row" className={styles.recordId}>
                         {r.record_id}
                         <span className={styles.sub}>{r.kind === "null_result" ? "null result" : "failure"}</span>
                       </th>

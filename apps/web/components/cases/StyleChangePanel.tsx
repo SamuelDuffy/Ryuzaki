@@ -126,11 +126,11 @@ export function StyleChangePanel() {
           <input type="datetime-local" value={form.start} onChange={(x) => setForm({ ...form, start: x.target.value })} />
         </label>
         <label className={m.field}>
-          <span>Reference ends</span>
+          <span>Reference ends ({zoneName(tz)})</span>
           <input type="datetime-local" value={form.ref} onChange={(x) => setForm({ ...form, ref: x.target.value })} />
         </label>
         <label className={m.field}>
-          <span>Scan to</span>
+          <span>Scan to ({zoneName(tz)})</span>
           <input type="datetime-local" value={form.end} onChange={(x) => setForm({ ...form, end: x.target.value })} />
         </label>
         <button type="submit" className={e.action}>

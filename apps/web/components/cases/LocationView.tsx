@@ -371,13 +371,13 @@ function PointTable({
                   }
                 }}
               >
-                <td>
+                <td className={l.item}>
                   <span className={v.ex}>{p.ref.file_id}</span> <span className={mo.small}>{itemText(p)}</span>
                   {p.native_id && <div className={mo.small}>id {p.native_id}</div>}
                 </td>
                 <td>
                   {p.utc ? fmtSeconds(p.utc, tz) : "no UTC time"}
-                  <div className={mo.small}>
+                  <div className={`${mo.small} ${l.written}`}>
                     {p.time_written ? `${p.time_written} · ` : ""}
                     {TIME[p.time_status]}
                   </div>

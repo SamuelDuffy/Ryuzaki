@@ -488,7 +488,7 @@ export function MixedRecords({
                     return (
                       <tr key={item} data-item={item} data-kind={r.kind} aria-selected={current === item}>
                         <td className={m.cTime}>{r.timestamp?.utc ? fmtDateTime(r.timestamp.utc, tz) : "–"}</td>
-                        <td>{KIND_ONE[r.kind]}</td>
+                        <td>{KIND_ONE[r.kind].charAt(0).toUpperCase() + KIND_ONE[r.kind].slice(1)}</td>
                         <td>
                           <button
                             type="button"

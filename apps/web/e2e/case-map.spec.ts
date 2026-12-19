@@ -35,7 +35,7 @@ test("case map: a stack of grids, one per pair of files, Supports pairs open fir
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
   await page.goto(`/case/${CASE_ID}`);
-  const map = page.locator("section", { has: page.getByRole("heading", { name: "Map", exact: true }) });
+  const map = page.locator("section", { has: page.getByRole("heading", { name: "Comparison map", exact: true }) });
   const blocks = map.locator("details");
   const heads = blocks.locator("summary");
   // Pairs holding a Supports come first, and start open; the rest start closed with a tally.

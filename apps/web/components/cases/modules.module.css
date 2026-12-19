@@ -273,3 +273,27 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .colsHeat > * { min-width: 0; }
 .table.wrapHead thead th { white-space: normal; }
 .table th .rowSub { display: block; font-weight: 400; }
+
+/* Full-site review. The heatmap cells are buttons, so the shell's `button { font: inherit }` gave
+   their digits the card's 16 px instead of the authored 10.5 px: two digits spilled over the
+   20 px cell. Restated at a higher specificity, like the controls above. */
+.cell.cell { font-size: 10.5px; font-weight: 700; }
+/* Exhibit tags in the scope sidebar share one width, so "E10" and later do not push their file
+   names right of the "E1"-"E9" rows. */
+.rowLabel .noShrink { min-width: 2.6rem; text-align: center; box-sizing: border-box; }
+/* Beside the heatmap (1101-1500 px) the event form is about 230 px wide: its date-time input and
+   window row overflowed the card. Fields now shrink to the column. */
+.colsHeat .form > * { min-width: 0; max-width: 100%; }
+.colsHeat .field input, .colsHeat .field select { max-width: 100%; min-width: 0; }
+.colsHeat .field input[type="datetime-local"] { width: 100%; }
+/* RP11 added the Type column: at 1101-1500 px the Evidence table was again wider than its box
+   (588 px in 522 at 1280), hiding Notes behind a sideways scroll. Tighter cell padding, wrapping
+   headers and narrower name columns keep every column in view. */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .evTable th, .evTable td { padding-left: 6px; padding-right: 6px; }
+  .evTable thead th { white-space: normal; }
+}
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .cWho { max-width: 6rem; }
+  .cConv { max-width: 4.5rem; }
+}

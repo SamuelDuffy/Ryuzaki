@@ -11,3 +11,5 @@
 .passage { margin: 0.5rem 0; padding: 0.5rem 0.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
 .passage p { margin: 0.25rem 0 0; overflow-wrap: anywhere; }
 .table td, .table th { overflow-wrap: anywhere; }
+/* A record id stays whole ("syn-f-001", not "syn-f- / 001"). */
+.table th.recordId { overflow-wrap: normal; white-space: nowrap; }
