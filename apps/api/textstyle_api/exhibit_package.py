@@ -453,7 +453,6 @@ def _derivatives(
     it: _Item,
     store: CaseStore,
     case_id: str,
-    trail: _Trail,
     ocr: list[Any],
     preview: bool,
     payload: _Payload,
@@ -497,7 +496,6 @@ def _derivatives(
                     method="preview",
                     engine="stdlib",
                     engine_version=PREVIEW_REVISION,
-                    audit=trail.get("derivative", d.derivative_id),
                 )
             )
     for rec in ocr:
@@ -515,7 +513,6 @@ def _derivatives(
                 method=rec.method,
                 engine=rec.engine,
                 engine_version=rec.engine_version,
-                audit=trail.get("derivative", rec.derivative_id),
             )
         )
     return out
@@ -589,9 +586,7 @@ def build_package(
     payload = _Payload()
     ocr = derivative_store.records(store, case_id)
     derived = {
-        it.artifact_id: _derivatives(
-            it, store, case_id, _Trail([], case_id), ocr, it.artifact_id in previews, payload
-        )
+        it.artifact_id: _derivatives(it, store, case_id, ocr, it.artifact_id in previews, payload)
         for it in sel.items
     }
     trail = _Trail(svc.audit.entries(), case_id)
