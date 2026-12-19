@@ -8,7 +8,7 @@
 // listed in the table with the reason. Nothing is snapped, rounded, interpolated or inferred; the
 // written values are shown as written. Every point is an artifact ref: picking one selects its
 // record (or image) in the shared selection, so the detail pane opens the source.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import { artifactParam, type ArtifactRef } from "@/lib/api/artifacts";
 import { locationsApi, type CaseLocations, type LocationPoint } from "@/lib/api/locations";
@@ -36,10 +36,28 @@ const COORD: Record<LocationPoint["coordinate_status"], string> = {
 const TIME: Record<LocationPoint["time_status"], string> = {
   explicit_offset: "offset stated",
   utc_by_format: "GPS time, UTC by the EXIF standard",
-  no_offset: "no offset stated: read as UTC (assumed), counted only with assumed times",
+  no_offset: "no offset (read as UTC)",
   absent: "no time in the source",
   unreadable: "time unreadable",
 };
+/** The full reading of a time status, on hover (the cell keeps the short form). */
+const TIME_LONG: Partial<Record<LocationPoint["time_status"], string>> = {
+  no_offset: "No offset stated: read as UTC (assumed), counted only with assumed times.",
+};
+/** A time as written may break after its date and before its offset, never mid-number. */
+function written(t: string): ReactNode {
+  const m = /^(\d{4}-\d{2}-\d{2}[T ])(\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(.*)$/.exec(t);
+  if (!m) return t;
+  return (
+    <>
+      {m[1]}
+      <wbr />
+      {m[2]}
+      <wbr />
+      {m[3]}
+    </>
+  );
+}
 const CONVERSION: Record<string, string> = {
   decimal_from_dms: "decimal degrees converted from degrees, minutes, seconds",
   utc_from_offset: "UTC computed from the stated offset",
@@ -377,9 +395,15 @@ function PointTable({
                 </td>
                 <td>
                   {/* One rule with the table and the Timeline: the point's placed time. */}
-                  {p.timestamp.utc ? `${fmtSeconds(p.timestamp.utc, tz)}${p.timestamp.status === "assumed" ? " (assumed)" : ""}` : "no UTC time"}
-                  <div className={`${mo.small} ${l.written}`}>
-                    {p.time_written ? `${p.time_written} · ` : ""}
+                  <span className={l.placed}>{p.timestamp.utc ? fmtSeconds(p.timestamp.utc, tz) : "no UTC time"}</span>
+                  {p.timestamp.utc && p.timestamp.status === "assumed" && " (assumed)"}
+                  <div className={`${mo.small} ${l.written}`} title={TIME_LONG[p.time_status]}>
+                    {p.time_written && (
+                      <>
+                        {written(p.time_written)}
+                        {" · "}
+                      </>
+                    )}
                     {TIME[p.time_status]}
                   </div>
                 </td>

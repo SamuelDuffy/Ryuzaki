@@ -206,7 +206,7 @@ export type ModuleQuery = {
   /** Declared export coverage, `E1/<start>/<end>` (heatmap, event and latency routes only). */
   coverage?: string[];
 };
-export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "includeAssumed" | "coverage"> & {
+export type CommsQuery = Omit<ModuleQuery, "accountRefs" | "tz" | "coverage"> & {
   focus: string;
   edgeTypes?: string[];
 };
@@ -483,13 +483,14 @@ export const api = {
 
   /** Phase 05: the focus account's observed edges and the capped one-hop view. */
   communications(caseId: string, q: CommsQuery & { graphLimit?: number }): Promise<CaseCommunicationsResponse> {
-    return get(caseId, "communications", q, { focus: q.focus, edge_type: q.edgeTypes, graph_limit: q.graphLimit });
+    return get(caseId, "communications", q, { focus: q.focus, edge_type: q.edgeTypes, graph_limit: q.graphLimit, include_assumed: q.includeAssumed || undefined });
   },
 
   communicationEdges(caseId: string, q: CommsQuery & { sort?: string; search?: string; limit?: number; cursor?: string }): Promise<CommunicationEdgesPage> {
     return get(caseId, "communications/edges", q, {
       focus: q.focus,
       edge_type: q.edgeTypes,
+      include_assumed: q.includeAssumed || undefined,
       sort: q.sort,
       q: q.search || undefined,
       limit: q.limit,
@@ -500,6 +501,7 @@ export const api = {
   communicationEdgeRecords(caseId: string, edgeId: string, q: CommsQuery & { limit?: number; cursor?: string }): Promise<CommunicationEdgeRecordsPage> {
     return get(caseId, `communications/edges/${encodeURIComponent(edgeId)}/records`, q, {
       focus: q.focus,
+      include_assumed: q.includeAssumed || undefined,
       limit: q.limit,
       cursor: q.cursor,
     });
