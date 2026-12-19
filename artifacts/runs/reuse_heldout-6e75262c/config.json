@@ -1,0 +1,35 @@
+{
+ "bench_version": "reuse-bench-v1",
+ "git_commit": "1c844b0e31f00baa846681c6b99478a8d39e4a31",
+ "host": {
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.11.16",
+  "system": "Darwin 25.6.0"
+ },
+ "n_bootstrap": 2000,
+ "operating_point": {
+  "band": 2,
+  "margin": 16,
+  "min_index_tokens": 8,
+  "mismatch_penalty": 1,
+  "near_copy": true,
+  "near_max_edit_ratio": 0.2,
+  "near_min_tokens": 12,
+  "normalization": "nfc-casefold-nfc-wscollapse-v1",
+  "posting_cap": 64,
+  "seed_pair_budget": 2000000,
+  "shingle_tokens": 4,
+  "template_min_occurrences": 10,
+  "tokenizer": "unicode-nonspace-runs-v1"
+ },
+ "operating_point_from": "artifacts/runs/reuse_calibration-bfb3b51e",
+ "seeds": [
+  201,
+  202,
+  203,
+  204
+ ],
+ "split": "heldout",
+ "template_seed": 205
+}

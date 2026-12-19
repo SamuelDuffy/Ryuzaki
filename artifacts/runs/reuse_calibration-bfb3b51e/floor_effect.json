@@ -1,0 +1,41 @@
+{
+ "10": {
+  "false_positive_pairs": 0,
+  "messages_below_floor": 19,
+  "n_messages": 460,
+  "note": "envelope pairs are defined with the same floor, so recall rows compare different denominators; the short stratum shows what each floor admits",
+  "predicted_pairs": 257,
+  "short_stratum": {
+   "found": 36,
+   "in_envelope": 32,
+   "in_envelope_found": 32,
+   "truth_pairs": 144
+  }
+ },
+ "6": {
+  "false_positive_pairs": 200,
+  "messages_below_floor": 0,
+  "n_messages": 460,
+  "note": "envelope pairs are defined with the same floor, so recall rows compare different denominators; the short stratum shows what each floor admits",
+  "predicted_pairs": 518,
+  "short_stratum": {
+   "found": 82,
+   "in_envelope": 47,
+   "in_envelope_found": 47,
+   "truth_pairs": 144
+  }
+ },
+ "8": {
+  "false_positive_pairs": 0,
+  "messages_below_floor": 1,
+  "n_messages": 460,
+  "note": "envelope pairs are defined with the same floor, so recall rows compare different denominators; the short stratum shows what each floor admits",
+  "predicted_pairs": 290,
+  "short_stratum": {
+   "found": 64,
+   "in_envelope": 44,
+   "in_envelope_found": 44,
+   "truth_pairs": 144
+  }
+ }
+}

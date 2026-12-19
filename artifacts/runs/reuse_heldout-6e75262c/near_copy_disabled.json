@@ -1,0 +1,118 @@
+{
+ "candidate_recall": {
+  "ci95": null,
+  "denominator": 0,
+  "numerator": 0,
+  "value": null
+ },
+ "n_bootstrap": 0,
+ "n_false_positive_pairs": 1,
+ "n_families": 108,
+ "n_messages": 443,
+ "n_predicted_pairs": 254,
+ "n_units": 88,
+ "pair_precision": {
+  "ci95": null,
+  "denominator": 254,
+  "numerator": 253,
+  "value": 0.9960629921259843
+ },
+ "pair_recall": {
+  "ci95": null,
+  "denominator": 217,
+  "numerator": 208,
+  "value": 0.9585253456221198
+ },
+ "span_iou_share": {
+  "ci95": null,
+  "denominator": 208,
+  "numerator": 130,
+  "value": 0.625
+ },
+ "strata": {
+  "kind:delete1": {
+   "found": 30,
+   "in_envelope": 31,
+   "in_envelope_found": 28,
+   "truth_pairs": 43
+  },
+  "kind:exact": {
+   "found": 40,
+   "in_envelope": 40,
+   "in_envelope_found": 40,
+   "truth_pairs": 40
+  },
+  "kind:format": {
+   "found": 33,
+   "in_envelope": 33,
+   "in_envelope_found": 33,
+   "truth_pairs": 33
+  },
+  "kind:heavy": {
+   "found": 2,
+   "in_envelope": 0,
+   "in_envelope_found": 0,
+   "truth_pairs": 27
+  },
+  "kind:insert2": {
+   "found": 23,
+   "in_envelope": 25,
+   "in_envelope_found": 23,
+   "truth_pairs": 42
+  },
+  "kind:mixed3": {
+   "found": 18,
+   "in_envelope": 19,
+   "in_envelope_found": 15,
+   "truth_pairs": 43
+  },
+  "kind:reorder": {
+   "found": 30,
+   "in_envelope": 0,
+   "in_envelope_found": 0,
+   "truth_pairs": 42
+  },
+  "kind:replace1": {
+   "found": 41,
+   "in_envelope": 33,
+   "in_envelope_found": 33,
+   "truth_pairs": 52
+  },
+  "kind:unicode": {
+   "found": 36,
+   "in_envelope": 36,
+   "in_envelope_found": 36,
+   "truth_pairs": 36
+  },
+  "length:long": {
+   "found": 97,
+   "in_envelope": 81,
+   "in_envelope_found": 81,
+   "truth_pairs": 110
+  },
+  "length:medium": {
+   "found": 102,
+   "in_envelope": 99,
+   "in_envelope_found": 90,
+   "truth_pairs": 131
+  },
+  "length:short": {
+   "found": 54,
+   "in_envelope": 37,
+   "in_envelope_found": 37,
+   "truth_pairs": 117
+  },
+  "multilingual:False": {
+   "found": 196,
+   "in_envelope": 158,
+   "in_envelope_found": 152,
+   "truth_pairs": 283
+  },
+  "multilingual:True": {
+   "found": 57,
+   "in_envelope": 59,
+   "in_envelope_found": 56,
+   "truth_pairs": 75
+  }
+ }
+}

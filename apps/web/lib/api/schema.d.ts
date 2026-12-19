@@ -604,6 +604,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verified repeated or lightly edited passages in the case (refs and spans, no text) */
+        get: operations["case_reuse_v1_cases__case_id__reuse_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/style-change": {
         parameters: {
             query?: never;
@@ -613,6 +630,40 @@ export interface paths {
         };
         /** Exploratory within-account style-change scan (no claim, no message text) */
         get: operations["case_style_change_v1_cases__case_id__style_change_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/writing-features": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Descriptive writing-feature profile of a scope (numbers only, no message text) */
+        get: operations["case_writing_features_v1_cases__case_id__writing_features_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/writing-features/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The messages behind a writing-feature row, as metadata pages (never message text) */
+        get: operations["case_writing_feature_records_v1_cases__case_id__writing_features_records_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1868,6 +1919,18 @@ export interface components {
             comparisons: components["schemas"]["CaseComparison"][];
         };
         /**
+         * CaseReuseResponse
+         * @description Verified reuse for one scope of the case's current snapshot (Phase 03). `result` is a
+         *     `text_reuse` AnalysisResult whose matches are refs and spans (no text); `sources` lists
+         *     every scoped exhibit, and an unreadable one makes `result.status` `partial`.
+         */
+        CaseReuseResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["ReuseResult"];
+        };
+        /**
          * CaseSnapshot
          * @description The sources (and any consumed metadata version) a result or page was computed on.
          *     `snapshot_id` is the digest of every other field, so a relevant source change gives a new
@@ -2014,6 +2077,18 @@ export interface components {
             cllr_cal?: number | null;
             /** Note */
             note: string;
+        };
+        /**
+         * CaseWritingFeaturesResponse
+         * @description Descriptive writing-feature profile for one scope of the case's current snapshot
+         *     (Phase 09). `result` is a `writing_features` AnalysisResult; it states that it is
+         *     descriptive only and has no reference cohort. No message text is returned.
+         */
+        CaseWritingFeaturesResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["WritingFeaturesResult"];
         };
         /**
          * CoPostConversation
@@ -3224,6 +3299,13 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /** ExclusionCount */
+        ExclusionCount: {
+            /** Reason */
+            reason: string;
+            /** Count */
+            count: number;
+        };
         /**
          * ExportAuditRef
          * @description One audit-trail entry (its position and hash; the entry itself stays in the trail).
@@ -3379,6 +3461,53 @@ export interface components {
             include_assumed: boolean;
             /** Result Id */
             result_id?: string | null;
+        };
+        /**
+         * FeatureRow
+         * @description One registry feature over the eligible messages.
+         */
+        FeatureRow: {
+            /** Name */
+            name: string;
+            /** Group */
+            group: string;
+            /** Definition */
+            definition: string;
+            /** Version */
+            version: string;
+            /** Units */
+            units: string;
+            /** Denominator Unit */
+            denominator_unit: string;
+            /** Language */
+            language?: string | null;
+            /**
+             * Statistic
+             * @default pooled_ratio
+             * @constant
+             */
+            statistic: "pooled_ratio";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Reason */
+            reason?: ("no_applicable_messages" | "language_not_declared" | "language_not_supported") | null;
+            /** Numerator */
+            numerator?: number | null;
+            /** Denominator */
+            denominator?: number | null;
+            /** Rate */
+            rate?: number | null;
+            /** N Eligible */
+            n_eligible: number;
+            /** N Applicable */
+            n_applicable: number;
+            /** N Not Applicable */
+            n_not_applicable: number;
+            /** Thin */
+            thin: boolean;
         };
         /** FieldInfo */
         FieldInfo: {
@@ -3576,6 +3705,48 @@ export interface components {
             neighbor: components["schemas"]["CommunicationAccount"];
             /** Edges */
             edges: components["schemas"]["CommunicationEdge"][];
+        };
+        /**
+         * HalfDifferenceUncertainty
+         * @description Block-bootstrap interval of the (second minus first) difference, or why none exists.
+         */
+        HalfDifferenceUncertainty: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "estimated" | "cannot_estimate";
+            /** Reason */
+            reason?: ("too_few_blocks" | "feature_unavailable" | "undefined_in_resamples") | null;
+            /** Level */
+            level?: number | null;
+            /** Lower */
+            lower?: number | null;
+            /** Upper */
+            upper?: number | null;
+        };
+        /**
+         * HalfSide
+         * @description One chronological half for one feature.
+         */
+        HalfSide: {
+            /** Numerator */
+            numerator?: number | null;
+            /** Denominator */
+            denominator?: number | null;
+            /** Rate */
+            rate?: number | null;
+            /** N Applicable */
+            n_applicable: number;
+        };
+        /** HalfSpan */
+        HalfSpan: {
+            /** N Messages */
+            n_messages: number;
+            /** Start Utc */
+            start_utc?: string | null;
+            /** End Utc */
+            end_utc?: string | null;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -4733,6 +4904,302 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["ResearchRun"][];
         };
+        /**
+         * ReuseConfig
+         * @description Every setting that changes the result, versioned together (its digest is the
+         *     envelope's `config_sha256` input with the source revisions).
+         */
+        ReuseConfig: {
+            /** Reuse Revision */
+            reuse_revision: string;
+            /** Normalization */
+            normalization: string;
+            /** Tokenizer */
+            tokenizer: string;
+            /** Min Index Tokens */
+            min_index_tokens: number;
+            /** Shingle Tokens */
+            shingle_tokens: number;
+            /** Near Min Tokens */
+            near_min_tokens: number;
+            /** Near Max Edit Ratio */
+            near_max_edit_ratio: number;
+            /** Mismatch Penalty */
+            mismatch_penalty: number;
+            /** Band */
+            band: number;
+            /** Margin */
+            margin: number;
+            /** Posting Cap */
+            posting_cap: number;
+            /** Seed Pair Budget */
+            seed_pair_budget: number;
+            /** Template Min Occurrences */
+            template_min_occurrences: number;
+            /** Near Copy Enabled */
+            near_copy_enabled: boolean;
+        };
+        /** ReuseFilters */
+        ReuseFilters: {
+            /** Match Classes */
+            match_classes: ("exact" | "normalized" | "near_copy")[];
+            /**
+             * Templates
+             * @enum {string}
+             */
+            templates: "include" | "exclude" | "only";
+            anchor?: components["schemas"]["MessageRef"] | null;
+        };
+        /**
+         * ReuseFirstObserved
+         * @description The earliest explicit source time among the occurrences (within the scope only).
+         */
+        ReuseFirstObserved: {
+            /**
+             * Basis
+             * @default explicit_times_only
+             * @constant
+             */
+            basis: "explicit_times_only";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "single" | "tied" | "none";
+            /** Utc */
+            utc: string | null;
+            /** Refs */
+            refs: components["schemas"]["MessageRef"][];
+            /** N Explicit */
+            n_explicit: number;
+            /** N Assumed */
+            n_assumed: number;
+            /** N Undated */
+            n_undated: number;
+        };
+        /**
+         * ReuseGroup
+         * @description Occurrences of one canonical (normalized) passage or whole message.
+         */
+        ReuseGroup: {
+            /** Group Id */
+            group_id: string;
+            /**
+             * Match Class
+             * @enum {string}
+             */
+            match_class: "exact" | "normalized";
+            /**
+             * Extent
+             * @enum {string}
+             */
+            extent: "whole_message" | "passage";
+            /** N Tokens */
+            n_tokens: number;
+            /** Template */
+            template: boolean;
+            /** Template Basis */
+            template_basis: ("high_frequency_shingles" | "repeated_passage") | null;
+            /** Pairs Enumerated */
+            pairs_enumerated: boolean;
+            /** Occurrences */
+            occurrences: components["schemas"]["ReuseOccurrence"][];
+            /** N Occurrences */
+            n_occurrences: number;
+            /** Occurrences Truncated */
+            occurrences_truncated: boolean;
+            /** N Sources */
+            n_sources: number;
+            /** N Accounts */
+            n_accounts: number;
+            first_observed: components["schemas"]["ReuseFirstObserved"];
+        };
+        /**
+         * ReuseOccurrence
+         * @description One message's side of a match.
+         */
+        ReuseOccurrence: {
+            ref: components["schemas"]["MessageRef"];
+            /** Account Ref */
+            account_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            span: components["schemas"]["ReuseSpan"];
+        };
+        /**
+         * ReusePair
+         * @description One verified match edge between two messages (left before right in source order).
+         */
+        ReusePair: {
+            /** Pair Id */
+            pair_id: string;
+            /**
+             * Match Class
+             * @enum {string}
+             */
+            match_class: "exact" | "normalized" | "near_copy";
+            /**
+             * Extent
+             * @enum {string}
+             */
+            extent: "whole_message" | "passage";
+            left: components["schemas"]["ReuseOccurrence"];
+            right: components["schemas"]["ReuseOccurrence"];
+            /** N Tokens Left */
+            n_tokens_left: number;
+            /** N Tokens Right */
+            n_tokens_right: number;
+            /** N Token Edits */
+            n_token_edits: number;
+            /** Longest Exact Run */
+            longest_exact_run: number;
+            /** Template */
+            template: boolean;
+            /** Group Id */
+            group_id?: string | null;
+            first_observed: components["schemas"]["ReuseFirstObserved"];
+        };
+        /**
+         * ReusePayload
+         * @description The reuse feature's payload inside `AnalysisResult`.
+         */
+        ReusePayload: {
+            /**
+             * Payload Version
+             * @default reuse-v1
+             * @constant
+             */
+            payload_version: "reuse-v1";
+            /**
+             * Text View
+             * @default parsed
+             * @constant
+             */
+            text_view: "parsed";
+            /**
+             * View Notes
+             * @default []
+             */
+            view_notes: string[];
+            config: components["schemas"]["ReuseConfig"];
+            filters: components["schemas"]["ReuseFilters"];
+            work: components["schemas"]["ReuseWork"];
+            /** Groups */
+            groups: components["schemas"]["ReuseGroup"][];
+            /** N Groups */
+            n_groups: number;
+            /** Pairs */
+            pairs: components["schemas"]["ReusePair"][];
+            /** N Pairs */
+            n_pairs: number;
+            /** Truncated */
+            truncated: boolean;
+        };
+        /**
+         * ReuseResult
+         * @description `AnalysisResult` with the reuse payload typed (same JSON and `result_id`).
+         */
+        ReuseResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ReusePayload"];
+        };
+        /**
+         * ReuseSpan
+         * @description A token-aligned half-open interval of one message's parsed view.
+         */
+        ReuseSpan: {
+            /** Token Start */
+            token_start: number;
+            /** Token End */
+            token_end: number;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Start Utf16 */
+            start_utf16: number;
+            /** End Utf16 */
+            end_utf16: number;
+        };
+        /**
+         * ReuseWork
+         * @description What the search looked at and what it skipped (no text).
+         */
+        ReuseWork: {
+            /** N Messages */
+            n_messages: number;
+            /** N Below Floor */
+            n_below_floor: number;
+            /** N Indexed */
+            n_indexed: number;
+            /** N Distinct Shingles */
+            n_distinct_shingles: number;
+            /** Max Shingle Df */
+            max_shingle_df: number;
+            /** N High Frequency Shingles */
+            n_high_frequency_shingles: number;
+            /** N Postings Skipped */
+            n_postings_skipped: number;
+            /** N Seed Pairs */
+            n_seed_pairs: number;
+            /** N Candidate Pairs */
+            n_candidate_pairs: number;
+            /** N Candidate Regions */
+            n_candidate_regions: number;
+            /** N Verified Hits */
+            n_verified_hits: number;
+            /** Seed Budget Exhausted */
+            seed_budget_exhausted: boolean;
+            /** Partial Recall */
+            partial_recall: boolean;
+            /**
+             * Partial Reasons
+             * @default []
+             */
+            partial_reasons: string[];
+        };
         /** ReviewLink */
         ReviewLink: {
             a: components["schemas"]["ReviewRef"];
@@ -5019,6 +5486,70 @@ export interface components {
             mapping?: components["schemas"]["FieldMapping"] | null;
             /** Mapping Source */
             mapping_source?: ("assistant" | "heuristic" | "examiner") | null;
+        };
+        /**
+         * StabilityMethod
+         * @description The predeclared rules, echoed so the result is reproducible.
+         */
+        StabilityMethod: {
+            /**
+             * Split
+             * @default equal_halves_by_time_rank
+             * @constant
+             */
+            split: "equal_halves_by_time_rank";
+            /** Min Messages Per Half */
+            min_messages_per_half: number;
+            /** Blocks Per Half */
+            blocks_per_half: number;
+            /** Min Messages Per Block */
+            min_messages_per_block: number;
+            /**
+             * Interval
+             * @default block_bootstrap_percentile
+             * @constant
+             */
+            interval: "block_bootstrap_percentile";
+            /** Level */
+            level: number;
+            /** Replicates */
+            replicates: number;
+            /** Seed */
+            seed: number;
+        };
+        /** StabilityRow */
+        StabilityRow: {
+            /** Name */
+            name: string;
+            first: components["schemas"]["HalfSide"];
+            second: components["schemas"]["HalfSide"];
+            /** Difference */
+            difference?: number | null;
+            uncertainty: components["schemas"]["HalfDifferenceUncertainty"];
+        };
+        /** StabilitySection */
+        StabilitySection: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "insufficient_dated_messages";
+            /** Reason */
+            reason?: string | null;
+            method: components["schemas"]["StabilityMethod"];
+            /** N Dated Used */
+            n_dated_used: number;
+            /** N Undated Or Unusable */
+            n_undated_or_unusable: number;
+            /** N Dropped Middle */
+            n_dropped_middle: number;
+            first_half: components["schemas"]["HalfSpan"];
+            second_half: components["schemas"]["HalfSpan"];
+            /**
+             * Rows
+             * @default []
+             */
+            rows: components["schemas"]["StabilityRow"][];
         };
         /**
          * StyleChangeBoundary
@@ -5931,6 +6462,188 @@ export interface components {
             words?: number | null;
             /** Items */
             items?: number | null;
+        };
+        /**
+         * WritingFeatureRecord
+         * @description One message's measurement for one feature: metadata and numbers, never text.
+         */
+        WritingFeatureRecord: {
+            ref: components["schemas"]["MessageRef"];
+            /** Account Ref */
+            account_ref: string;
+            timestamp: components["schemas"]["Timestamp"];
+            /** Numerator */
+            numerator: number;
+            /** Denominator */
+            denominator: number;
+            /** Applicable */
+            applicable: boolean;
+        };
+        /**
+         * WritingFeatureRecordsPage
+         * @description One page of the messages behind a writing-feature row: references with their
+         *     numerator and denominator (metadata only, no text), in evidence order (UTC time, exhibit
+         *     number, source ordinal). Text is read per message through the audited message view.
+         */
+        WritingFeatureRecordsPage: {
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Feature */
+            feature: string;
+            /**
+             * Eligibility
+             * @enum {string}
+             */
+            eligibility: "scoring_eligible" | "all_messages";
+            /**
+             * Applicability
+             * @enum {string}
+             */
+            applicability: "applicable" | "not_applicable" | "all";
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            /** Records */
+            records: components["schemas"]["WritingFeatureRecord"][];
+            /** N Records */
+            n_records: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
+        /** WritingFeaturesPayload */
+        WritingFeaturesPayload: {
+            /**
+             * Payload Version
+             * @default writing-features-v1
+             * @constant
+             */
+            payload_version: "writing-features-v1";
+            /** Registry Version */
+            registry_version: string;
+            /**
+             * Scope Of Claim
+             * @default descriptive_only
+             * @constant
+             */
+            scope_of_claim: "descriptive_only";
+            /**
+             * Not Claimed
+             * @default [
+             *       "uniqueness",
+             *       "identification",
+             *       "authorship",
+             *       "likelihood_ratio"
+             *     ]
+             */
+            not_claimed: ("uniqueness" | "identification" | "authorship" | "likelihood_ratio")[];
+            /**
+             * Statement
+             * @default Descriptive profile of observed writing habits in the selected messages. It does not show uniqueness, identify a person, support an authorship conclusion or give a likelihood ratio.
+             */
+            statement: string;
+            /**
+             * Reference
+             * @default no_comparable_reference
+             * @constant
+             */
+            reference: "no_comparable_reference";
+            policy: components["schemas"]["WritingPolicy"];
+            /** Thin Below */
+            thin_below: number;
+            volume: components["schemas"]["WritingVolume"];
+            /** Features */
+            features: components["schemas"]["FeatureRow"][];
+            stability: components["schemas"]["StabilitySection"];
+        };
+        /**
+         * WritingFeaturesResult
+         * @description `AnalysisResult` with the writing-features payload typed (same JSON and `result_id`).
+         */
+        WritingFeaturesResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["WritingFeaturesPayload"];
+        };
+        /**
+         * WritingPolicy
+         * @description What was measured: the message policy, the time policy and the declared language.
+         */
+        WritingPolicy: {
+            /**
+             * Eligibility
+             * @enum {string}
+             */
+            eligibility: "scoring_eligible" | "all_messages";
+            /**
+             * Include Assumed Times
+             * @default false
+             */
+            include_assumed_times: boolean;
+            /** Language */
+            language?: string | null;
+        };
+        /**
+         * WritingVolume
+         * @description What the rows are computed over.
+         */
+        WritingVolume: {
+            /** N Parsed In Scope */
+            n_parsed_in_scope: number;
+            /** N Eligible */
+            n_eligible: number;
+            /** N Excluded */
+            n_excluded: number;
+            /**
+             * Exclusions
+             * @default []
+             */
+            exclusions: components["schemas"]["ExclusionCount"][];
+            /** N Tokens */
+            n_tokens: number;
+            /** N Accounts */
+            n_accounts: number;
         };
     };
     responses: never;
@@ -8062,6 +8775,84 @@ export interface operations {
             };
         };
     };
+    case_reuse_v1_cases__case_id__reuse_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Undated messages: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                /** @description Match classes to list (repeat); omit for all. */
+                match_class?: ("exact" | "normalized" | "near_copy")[] | null;
+                /** @description Recurring templates: include, exclude, or only them. */
+                templates?: "include" | "exclude" | "only";
+                /** @description Find matches for this message: exhibit. */
+                anchor_file_id?: string | null;
+                /** @description ... and its row index. */
+                anchor_row_index?: number | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseReuseResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     case_style_change_v1_cases__case_id__style_change_get: {
         parameters: {
             query: {
@@ -8092,6 +8883,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseStyleChangeResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_writing_features_v1_cases__case_id__writing_features_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Which messages are measured: those the style pipeline would score, or every parsed message. */
+                eligibility?: "scoring_eligible" | "all_messages";
+                /** @description Let messages with an assumed time (zoneless, read as UTC) form halves. */
+                include_assumed?: boolean;
+                /** @description Declared language (ISO 639 code). Language-bound features need it; nothing is detected. */
+                language?: string | null;
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseWritingFeaturesResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_writing_feature_records_v1_cases__case_id__writing_features_records_get: {
+        parameters: {
+            query: {
+                /** @description The snapshot of the profile being drilled into (409 if it changed). */
+                snapshot_id: string;
+                /** @description A feature row's name. */
+                feature: string;
+                applicability?: "applicable" | "not_applicable" | "all";
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); omit for all. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Which messages are measured: those the style pipeline would score, or every parsed message. */
+                eligibility?: "scoring_eligible" | "all_messages";
+                /** @description Declared language (ISO 639 code). Language-bound features need it; nothing is detected. */
+                language?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WritingFeatureRecordsPage"];
                 };
             };
             /** @description malformed_request */

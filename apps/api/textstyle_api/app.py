@@ -36,6 +36,7 @@ from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
+from .reuse import case_reuse as _case_reuse  # noqa: F401  (on cases_router)
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
@@ -44,6 +45,7 @@ from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 from .style_change import case_style_change as _case_style_change  # noqa: F401  (on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
+from .writing_features import case_writing_features as _case_writing_features  # noqa: F401  (on cases_router)
 
 # isort: split
 # Registered last so the earlier routes keep their order on cases_router (and in openapi.json).

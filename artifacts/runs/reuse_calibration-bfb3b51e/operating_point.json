@@ -1,0 +1,15 @@
+{
+ "band": 2,
+ "margin": 16,
+ "min_index_tokens": 8,
+ "mismatch_penalty": 1,
+ "near_copy": true,
+ "near_max_edit_ratio": 0.2,
+ "near_min_tokens": 12,
+ "normalization": "nfc-casefold-nfc-wscollapse-v1",
+ "posting_cap": 64,
+ "seed_pair_budget": 2000000,
+ "shingle_tokens": 4,
+ "template_min_occurrences": 10,
+ "tokenizer": "unicode-nonspace-runs-v1"
+}

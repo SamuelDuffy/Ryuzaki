@@ -10,18 +10,21 @@ evaluate. Do not deploy.
 | Phase | Work | PR | Tests at merge |
 | --- | --- | --- | --- |
 | 01 | Steps 1–3: evidence contracts, import projection, evidence events API | #10 | CI green |
+| 01 | Step 4 Evidence tab, step 5 export boundary (`POST /exports`) | #17 via #20 | 1,649 fast, 148 e2e |
 | 02 | Handoff 1: timeline buckets, drilldown API | #12 | CI green |
-| — | Round-3 web fixes (stale pool, URL case, huge LR) | #14 | CI green; 32 bench/cross e2e |
-| 02 | Handoff 3 API: heatmap, event windows, turn latency | #15 | CI green; 1,342 fast tests |
-| — | Forum same-conversation SUPPORTS withhold (no-ids case withheld too) | #13 | CI green; 142 e2e |
+| 02 | Handoff 3 API: heatmap, event windows, turn latency | #15 | 1,342 fast |
+| 04 | Style-change contracts, scan, route; synthetic smoke; claim OFF | #18 via #20 | 1,649 fast, 148 e2e |
+| 05 | Communications edges, ego query, drilldown, capabilities | #19 via #20 | 1,649 fast, 148 e2e |
+| — | Forum same-conversation SUPPORTS withhold | #13 | 142 e2e |
+| — | Round-3 web fixes | #14 | 32 e2e |
 
 ## In progress
 | Phase | Work | PR / lane |
 | --- | --- | --- |
-| 01 | Step 4 Evidence tab (landing on main) + step 5 export boundary | agent lane `phase-01-evidence-export` |
-| 03 | Handoffs 1–2: reuse retrieval, benchmark, API | agent lane `phase-03-reuse` |
-| 04 | Contracts, computation, route; synthetic smoke only | agent lane `phase-04-style-change` |
-| 05 | Handoff 1 + scale: edges, ego query, API | agent lane `phase-05-relationships` |
+| 03 | Reuse retrieval + benchmark (held-out gate passed) + API | #22 via wave2 |
+| 09 | Writing-features profile + records API (descriptive only) | #21 via wave2 |
+| UI | Case workspace: Timeline, Communications, Style change, Reuse, Writing features on one shared scope | lane `case-workspace-ui` |
+| Demo | Harbour Dispatch demonstration case + walkthrough test | lane `harbour-demo` |
 
 ## Outstanding (this sprint)
 1. Case workspace UI: Timeline (02 h2 + h3 views), Reuse (03 h3), Communications (05 h2–3),
@@ -34,7 +37,9 @@ evaluate. Do not deploy.
 - Phase 03 near-copy operating point: held-out gate results decide whether near-copy is on.
 - Phase 04 style change: evaluation protocol and gate before any case-facing claim
   (see docs/notes/04-style-change.md, "For Codex evaluation").
-- Phase 09: any claim beyond descriptive feature display.
+- Phase 09: any claim beyond descriptive display (docs/notes/09-writing-features.md, "For Codex evaluation").
+- Phase 03: results are synthetic-generator only; real-export validation pending. 100k search is 11 s (no cache by design).
+- Phase 05: Discord chat-type mapping unverified on a real export; email To/Cc not imported.
 - Forum route: same-conversation evidence for other routes (email, IRC, SMS) not measured.
 
 ## Rules for agents
