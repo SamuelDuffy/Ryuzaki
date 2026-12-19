@@ -32,6 +32,7 @@ from .errors import install_error_handlers
 from .evidence_events import evidence_events as _evidence_events  # noqa: F401  (on cases_router)
 from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (registers on router)
 from .explain_messages import explain_messages_router
+from .failures import failures_router
 from .lambdag_view import grammar_router
 from .log_redaction import SafeStr, install_log_redaction
 from .precedents import default_precedents_dir, precedents_router
@@ -170,6 +171,7 @@ def create_app(
     app.include_router(mapping_router)
     app.include_router(research_router)
     app.include_router(precedents_router)
+    app.include_router(failures_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     # Added last = outermost: request id wraps everything, so every response carries it.

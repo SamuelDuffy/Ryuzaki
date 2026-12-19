@@ -12,6 +12,10 @@ export default function WorkbenchPage() {
         <Link href="/research/errors">Error explorer</Link>: where the model went wrong on validation pairs.{" "}
         <Link href="/research/precedents">Precedents</Link>: published decisions held locally, for research and citation.
       </p>
+      <p className="hint">
+        <Link href="/research/failures">Method failures</Link>: documented failures and null results from a local
+        reference corpus, with independence labels.
+      </p>
     </>
   );
 }

@@ -2,11 +2,13 @@
 
 Research and citation only. It is not case evidence (nothing here is added to a case) and it
 makes no admissibility or outcome prediction. Decisions come from a corpus directory whose
-manifest records each decision's source and redistribution terms (schemas/precedents.py).
+manifest records each source's rights (the shared reference-corpus tooling, corpus_kind
+"precedents"; the decision record is schemas/precedents.py).
 
-Bundle rule: only a decision whose redistribution is "permitted" with a compatible licence id,
-whose file matches the manifest's sha256 and which parses, is bundled. Every other decision is
-listed as excluded with a reason, and its text is never read, indexed or served.
+Bundle rule: the records file must match the manifest hash (else the whole corpus is refused). A
+decision is bundled only when its source has verified rights to store the full text and its
+licence id is compatible. Every other decision is listed as excluded with a reason, and its text
+is never indexed or served.
 
 Search reuses the RP04 query grammar and verifier (`textstyle_core.search`) over a small in-memory
 FTS5 index of the bundled paragraphs (rebuilt when the manifest changes), built like the RP04 case
@@ -16,7 +18,6 @@ the query is never in a URL or an access log.
 
 from __future__ import annotations
 
-import hashlib
 import sqlite3
 import threading
 from dataclasses import dataclass
@@ -26,12 +27,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
-from textstyle_core.schemas.precedents import (
-    COMPATIBLE_LICENSES,
-    CorpusManifest,
-    DecisionFile,
-    ManifestDecision,
-)
+from textstyle_core.reference_corpus import CorpusError, load_corpus
+from textstyle_core.schemas.precedents import COMPATIBLE_LICENSES, DecisionRecord
+from textstyle_core.schemas.reference_corpus import CorpusManifest, SourceRights
 from textstyle_core.search import (
     MAX_QUERY_CHARS,
     QueryError,
@@ -44,6 +42,7 @@ from textstyle_core.search import (
 from .errors import ApiError, error_responses
 
 PRECEDENTS_DIR_ENV = "TEXTSTYLE_PRECEDENTS_DIR"
+KIND = "precedents"
 SNIPPET_CONTEXT = 160  # characters either side of the first match
 MAX_HITS_PER_DECISION = 5
 HL_OPEN, HL_CLOSE = "⟦", "⟧"
@@ -59,64 +58,74 @@ NOT_ADVICE = (
 class Excluded:
     decision_id: str
     citation: str
-    reason: str  # redistribution_not_permitted | redistribution_unknown | incompatible_license
-    #            | file_missing | hash_mismatch | file_invalid
+    reason: str  # rights_not_verified | stored_form_not_full_text | incompatible_license
+    #            | record_invalid | source_not_in_manifest
 
 
 @dataclass(frozen=True)
 class Bundle:
     corpus_id: str
     description: str
-    decisions: dict[str, ManifestDecision]
-    paragraphs: dict[str, tuple[tuple[int, str], ...]]
+    decisions: dict[str, DecisionRecord]
+    rights: dict[str, SourceRights]
+    titles: dict[str, str]
     excluded: tuple[Excluded, ...]
 
+    @property
+    def paragraphs(self) -> dict[str, tuple[tuple[int, str], ...]]:
+        return {
+            k: tuple((p.number, p.text) for p in d.paragraphs) for k, d in self.decisions.items()
+        }
 
-def _license_reason(d: ManifestDecision) -> str | None:
-    lic = d.license
-    if lic.redistribution == "not_permitted":
-        return "redistribution_not_permitted"
-    if lic.redistribution != "permitted":
-        return "redistribution_unknown"
-    if lic.license_id not in COMPATIBLE_LICENSES:
+
+def _exclusion(manifest: CorpusManifest, d: DecisionRecord) -> str | None:
+    """Why a rights-checked decision may still not be bundled."""
+    src = next(s for s in manifest.sources if s.source_id == d.source_id)
+    if src.rights.stored_form != "full_text":
+        return "stored_form_not_full_text"
+    if d.license_id not in COMPATIBLE_LICENSES:
         return "incompatible_license"
     return None
 
 
+def _reason(code: str) -> str:
+    return {
+        "source not in manifest": "source_not_in_manifest",
+        "source rights not verified": "rights_not_verified",
+    }.get(code, code.replace(" ", "_"))
+
+
 def build_bundle(corpus_dir: Path) -> Bundle:
-    """Read the manifest and keep only decisions that may be redistributed. Raises ValueError."""
-    root = corpus_dir.resolve()
-    mpath = root / "manifest.json"
-    try:
-        manifest = CorpusManifest.model_validate_json(mpath.read_bytes())
-    except (OSError, ValueError) as exc:
-        raise ValueError("manifest_invalid") from exc
-    kept: dict[str, ManifestDecision] = {}
-    paras: dict[str, tuple[tuple[int, str], ...]] = {}
-    excluded: list[Excluded] = []
-    for d in manifest.decisions:
-        reason = _license_reason(d)
-        if reason is None:
-            path = (root / d.file).resolve()
-            if root not in path.parents or path.is_symlink() or not path.is_file():
-                reason = "file_missing"
-            else:
-                raw = path.read_bytes()
-                if hashlib.sha256(raw).hexdigest() != d.file_sha256:
-                    reason = "hash_mismatch"
-                else:
-                    try:
-                        df = DecisionFile.model_validate_json(raw)
-                    except ValueError:
-                        df = None
-                    if df is None or df.decision_id != d.decision_id:
-                        reason = "file_invalid"
-                    else:
-                        kept[d.decision_id] = d
-                        paras[d.decision_id] = tuple((p.number, p.text) for p in df.paragraphs)
-        if reason is not None:
-            excluded.append(Excluded(d.decision_id, d.citation, reason))
-    return Bundle(manifest.corpus_id, manifest.description, kept, paras, tuple(excluded))
+    """Load the shared reference corpus (kind "precedents") and keep only decisions whose source
+    has verified rights to the full text under a compatible licence. Raises CorpusError."""
+    corpus = load_corpus(corpus_dir, KIND)
+    m = corpus.manifest
+    cite = {s.source_id: s.citation for s in m.sources}
+    kept: dict[str, DecisionRecord] = {}
+    excluded = [
+        Excluded(rid, cite.get(rid, rid), _reason(why)) for rid, why in corpus.rejected.items()
+    ]
+    for raw in corpus.records:
+        try:
+            d = DecisionRecord.model_validate(raw)
+        except ValueError:
+            excluded.append(Excluded(str(raw.get("record_id", "?")), "?", "record_invalid"))
+            continue
+        why = _exclusion(m, d)
+        if why is None and d.record_id != d.source_id:
+            why = "record_invalid"
+        if why is None:
+            kept[d.record_id] = d
+        else:
+            excluded.append(Excluded(d.record_id, d.citation, why))
+    return Bundle(
+        m.corpus_id,
+        f"{m.corpus_id} version {m.version}" + (" (synthetic)" if m.synthetic else ""),
+        kept,
+        {s.source_id: s.rights for s in m.sources if s.source_id in kept},
+        {s.source_id: s.title for s in m.sources if s.source_id in kept},
+        tuple(excluded),
+    )
 
 
 # ------------------------------------------------------------------------------- the index
@@ -145,6 +154,7 @@ class Library:
 
     def __init__(self, bundle: Bundle) -> None:
         self.bundle = bundle
+        self._paras = {k: dict(v) for k, v in bundle.paragraphs.items()}
         self._lock = threading.Lock()
         db = sqlite3.connect(":memory:", check_same_thread=False)
         db.execute(
@@ -158,7 +168,7 @@ class Library:
             "decided_on TEXT NOT NULL)"
         )
         for did, d in bundle.decisions.items():
-            for n, text in bundle.paragraphs[did]:
+            for n, text in self._paras[did].items():
                 c = db.execute(
                     "INSERT INTO docs (field, decision_id, number, jurisdiction, decided_on) "
                     "VALUES ('text', ?, ?, ?, ?)",
@@ -193,10 +203,9 @@ class Library:
                 "ORDER BY decided_on DESC, decision_id, number",
                 args,
             ).fetchall()
-        paragraphs = {did: dict(ps) for did, ps in self.bundle.paragraphs.items()}
         out = []
         for did, n in rows:
-            text = paragraphs[did][n]
+            text = self._paras[did][n]
             spans = evaluate(node, "text", tokenize(text))
             if spans:  # the verifier is the authority; the index only narrows
                 out.append((str(did), int(n), _snippet(text, spans)))
@@ -222,7 +231,7 @@ class _Cache:
             if self._key != key or self._lib is None:
                 try:
                     self._lib = Library(build_bundle(corpus_dir))
-                except ValueError as exc:
+                except CorpusError as exc:
                     raise ApiError(
                         422, "unusable_content", "The precedent corpus manifest is not valid."
                     ) from exc
@@ -251,7 +260,6 @@ def _library(request: Request) -> Library:
 
 
 class PrecedentSourceOut(BaseModel):
-    kind: str
     description: str
     uri: str | None
     retrieved_on: date
@@ -260,7 +268,8 @@ class PrecedentSourceOut(BaseModel):
 
 class PrecedentLicenseOut(BaseModel):
     license_id: str
-    redistribution: str
+    rights_status: str
+    stored_form: str
     terms: str
 
 
@@ -328,9 +337,9 @@ class PrecedentDecisionResponse(PrecedentDecisionMeta):
     paragraphs: list[PrecedentParagraphOut]
 
 
-def _meta(d: ManifestDecision) -> PrecedentDecisionMeta:
+def _meta(d: DecisionRecord) -> PrecedentDecisionMeta:
     return PrecedentDecisionMeta(
-        decision_id=d.decision_id,
+        decision_id=d.record_id,
         case_name=d.case_name,
         citation=d.citation,
         court=d.court,
@@ -407,10 +416,22 @@ def decision(decision_id: str, request: Request) -> PrecedentDecisionResponse:
     return PrecedentDecisionResponse(
         **_meta(d).model_dump(),
         notice=NOT_ADVICE,
-        source=PrecedentSourceOut(**d.source.model_dump(), local_pointer=d.file),
-        license=PrecedentLicenseOut(**d.license.model_dump()),
+        source=PrecedentSourceOut(
+            description=b.titles[decision_id],
+            uri=d.source_uri,
+            retrieved_on=d.retrieved_on,
+            local_pointer=d.source_pointer,
+        ),
+        license=PrecedentLicenseOut(
+            license_id=d.license_id,
+            rights_status=b.rights[decision_id].status,
+            stored_form=b.rights[decision_id].stored_form,
+            terms=b.rights[decision_id].basis,
+        ),
         paragraphs=[
-            PrecedentParagraphOut(number=n, pinpoint=f"{d.citation} at [{n}]", text=t)
-            for n, t in b.paragraphs[decision_id]
+            PrecedentParagraphOut(
+                number=p.number, pinpoint=f"{d.citation} at [{p.number}]", text=p.text
+            )
+            for p in d.paragraphs
         ],
     )

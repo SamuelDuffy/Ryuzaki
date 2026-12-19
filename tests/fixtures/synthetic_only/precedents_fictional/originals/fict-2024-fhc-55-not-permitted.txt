@@ -1,0 +1,3 @@
+[1] This is an invented decision for software tests whose licence forbids redistribution.
+
+[2] The reliability of the kestrelplum method was discussed at length. This paragraph must never appear in a bundle or a search result.

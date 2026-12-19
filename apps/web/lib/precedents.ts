@@ -49,12 +49,11 @@ export const precedents = {
 };
 
 export const EXCLUSION_LABELS: Record<string, string> = {
-  redistribution_not_permitted: "Redistribution not permitted",
-  redistribution_unknown: "Redistribution terms unknown",
+  rights_not_verified: "Redistribution rights not verified",
+  stored_form_not_full_text: "Rights do not cover the full text",
   incompatible_license: "Licence not compatible",
-  file_missing: "Decision file missing",
-  hash_mismatch: "File does not match its recorded hash",
-  file_invalid: "Decision file invalid",
+  source_not_in_manifest: "Source missing from the manifest",
+  record_invalid: "Decision record invalid",
 };
 
 /** Split a snippet at the API's match markers (U+27E6 / U+27E7) into plain and matched parts. */
