@@ -1,0 +1,12 @@
+{
+ "synthetic_only": true,
+ "export": "contacts",
+ "contacts": [
+  {
+   "contact_id": "K-9",
+   "label": "tide-replies",
+   "number": "+1-555-0109"
+  },
+  {
+   "contact_id": "K-10",
+   "label": "ni

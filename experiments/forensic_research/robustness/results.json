@@ -1,0 +1,236 @@
+{
+  "score_kind": "synthetic terminal-exclamation similarity",
+  "fragility_false_support": {
+    "baseline": {
+      "score": 0.8,
+      "shift": 0.0,
+      "crossing": false,
+      "error": true
+    },
+    "scenarios": {
+      "copied": {
+        "removed": 8,
+        "target": {
+          "score": 0.0,
+          "shift": -0.8,
+          "crossing": true,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.22812499999999997,
+          "crossing_rate": 0.28125,
+          "error_rate": 0.71875
+        }
+      },
+      "influence": {
+        "removed": 8,
+        "target": {
+          "score": 1.0,
+          "shift": 0.19999999999999996,
+          "crossing": false,
+          "error": true
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.24062499999999998,
+          "crossing_rate": 0.40625,
+          "error_rate": 0.59375
+        }
+      },
+      "leave_chat_out_one": {
+        "removed": 8,
+        "target": {
+          "score": 0.0,
+          "shift": -0.8,
+          "crossing": true,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.234375,
+          "crossing_rate": 0.34375,
+          "error_rate": 0.65625
+        }
+      },
+      "leave_chat_out_two": {
+        "removed": 2,
+        "target": {
+          "score": 1.0,
+          "shift": 0.19999999999999996,
+          "crossing": false,
+          "error": true
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.06328125000000001,
+          "crossing_rate": 0.625,
+          "error_rate": 0.375
+        }
+      }
+    }
+  },
+  "fragility_same_author": {
+    "baseline": {
+      "score": 1.0,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "scenarios": {
+      "copied": {
+        "removed": 0,
+        "target": {
+          "score": 1.0,
+          "shift": 0.0,
+          "crossing": false,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.0,
+          "crossing_rate": 0,
+          "error_rate": 0
+        }
+      },
+      "influence": {
+        "removed": 2,
+        "target": {
+          "score": 1.0,
+          "shift": 0.0,
+          "crossing": false,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.0,
+          "crossing_rate": 0,
+          "error_rate": 0
+        }
+      },
+      "leave_chat_out_one": {
+        "removed": 4,
+        "target": {
+          "score": 1.0,
+          "shift": 0.0,
+          "crossing": false,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.0,
+          "crossing_rate": 0,
+          "error_rate": 0
+        }
+      },
+      "leave_chat_out_two": {
+        "removed": 4,
+        "target": {
+          "score": 1.0,
+          "shift": 0.0,
+          "crossing": false,
+          "error": false
+        },
+        "matched_random": {
+          "n": 32,
+          "mean_absolute_shift": 0.0,
+          "crossing_rate": 0,
+          "error_rate": 0
+        }
+      }
+    }
+  },
+  "accommodation_uptake": {
+    "n_pre": 8,
+    "n_post": 8,
+    "excluded": 0,
+    "contrast": 1.25,
+    "shuffle_upper_tail": 0.02734375,
+    "partner_pre": {
+      "score": 0.25,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "partner_post": {
+      "score": 0.875,
+      "shift": 0.625,
+      "crossing": true,
+      "error": true
+    },
+    "nonpartner_pre": {
+      "score": 0.75,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "nonpartner_post": {
+      "score": 0.125,
+      "shift": -0.625,
+      "crossing": false,
+      "error": false
+    }
+  },
+  "accommodation_nonpartner": {
+    "n_pre": 8,
+    "n_post": 8,
+    "excluded": 0,
+    "contrast": -0.5,
+    "shuffle_upper_tail": 1.0,
+    "partner_pre": {
+      "score": 0.25,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "partner_post": {
+      "score": 0.0,
+      "shift": -0.25,
+      "crossing": false,
+      "error": false
+    },
+    "nonpartner_pre": {
+      "score": 0.75,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "nonpartner_post": {
+      "score": 1.0,
+      "shift": 0.25,
+      "crossing": true,
+      "error": true
+    }
+  },
+  "accommodation_quote_only": {
+    "n_pre": 8,
+    "n_post": 8,
+    "excluded": 8,
+    "contrast": 0.0,
+    "shuffle_upper_tail": 0.7109375,
+    "partner_pre": {
+      "score": 0.25,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "partner_post": {
+      "score": 0.25,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "nonpartner_pre": {
+      "score": 0.75,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    },
+    "nonpartner_post": {
+      "score": 0.75,
+      "shift": 0.0,
+      "crossing": false,
+      "error": false
+    }
+  }
+}

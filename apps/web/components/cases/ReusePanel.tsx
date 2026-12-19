@@ -11,7 +11,7 @@
 // search on one message. The last answers are kept in this browser tab's memory only (refs and
 // spans, never text), so returning to the tab is instant; nothing text-derived is kept by the
 // server.
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
 import type { CaseReuseResponse, EvidenceMessageView, MessageRef, ReuseFirstObserved, ReuseOccurrence, ReusePair } from "@/lib/api/types";
 import { fmtDateTime, zoneName } from "@/lib/caseScope";
@@ -65,7 +65,19 @@ function firstText(f: ReuseFirstObserved, tz: string): string {
 function Side({ o, label }: { o: ReuseOccurrence; label: string }) {
   return (
     <>
-      <span className={v.ex}>{o.ref.file_id}</span> <span className={m.small}>row {o.ref.row_index}</span> <span className={m.who}>{label}</span>
+      {/* The reference and the account each stay whole (an address may break only before its
+          "@"); a narrow cell puts the account below. */}
+      <span className={m.nowrap}>
+        <span className={v.ex}>{o.ref.file_id}</span> <span className={m.small}>row {o.ref.row_index}</span>
+      </span>{" "}
+      <span className={m.who}>
+        {label.split(/(?=@)/).map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && <wbr />}
+            <span className={m.nowrap}>{part}</span>
+          </Fragment>
+        ))}
+      </span>
     </>
   );
 }
@@ -84,8 +96,16 @@ function Marked({ view, o }: { view: EvidenceMessageView; o: ReuseOccurrence }) 
   );
 }
 
-function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void }) {
+function PairDrawer({ pair, reveal, onClose }: { pair: ReusePair; reveal: boolean; onClose: () => void }) {
   const { caseData, loc, go, accounts } = useWorkspace();
+  const box = useRef<HTMLElement>(null);
+  // Opened from the pair table above: bring the pair into view (the table keeps the focus).
+  useEffect(() => {
+    const el = box.current;
+    if (!reveal || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight - 160) el.scrollIntoView({ block: "start" });
+  }, [reveal, pair.pair_id]);
   const tz = loc.scope.tz;
   const label = (ref: string) => accounts?.list.find((a) => a.ref === ref)?.label ?? `account ${ref.slice(0, 6)}`;
   const [views, setViews] = useState<{ status: "idle" | "loading" | "failed"; message?: string } | { status: "shown"; left: EvidenceMessageView; right: EvidenceMessageView }>({ status: "idle" });
@@ -105,7 +125,7 @@ function PairDrawer({ pair, onClose }: { pair: ReusePair; onClose: () => void })
     ["Later in source order", pair.right, pair.n_tokens_right],
   ];
   return (
-    <section className={`${m.card} ${m.drawer}`} aria-labelledby="pair-h" data-testid="reuse-pair">
+    <section ref={box} className={`${m.card} ${m.drawer}`} aria-labelledby="pair-h" data-testid="reuse-pair">
       <ModuleHead id="pair-h" title="Pair" meta={`${CLASS[pair.match_class]} · ${EXTENT[pair.extent]}`}>
         <button type="button" className={m.link} onClick={onClose}>
           Close
@@ -164,6 +184,7 @@ export function ReusePanel() {
   const scope = loc.scope;
   const tz = scope.tz;
   const run = !!loc.params.rr;
+  const [reveal, setReveal] = useState(false);
   const classes = (loc.params.rc ?? CLASSES.join(",")).split(",");
   const templates = loc.params.rt ?? "include";
   const anchor = parseAnchor(loc.params.ra);
@@ -331,28 +352,32 @@ export function ReusePanel() {
                   <tbody>
                     {p.pairs.map((x) => (
                       <tr key={x.pair_id} aria-selected={x.pair_id === selected?.pair_id} className={x.pair_id === selected?.pair_id ? m.rowSel : undefined} data-pair={x.match_class}>
-                        <td className={m.nowrap}>
+                        <td className={m.classCell}>
                           {CLASS[x.match_class]} <span className={m.small}>{EXTENT[x.extent]}</span>
                           {x.template && <span className={m.tag}>template</span>}
                         </td>
-                        <td>
+                        <td className={m.wrap}>
                           <Side o={x.left} label={label(x.left.account_ref)} />
                         </td>
-                        <td>
+                        <td className={m.wrap}>
                           <Side o={x.right} label={label(x.right.account_ref)} />
                         </td>
                         <td className={m.num}>
                           {x.n_tokens_left === x.n_tokens_right ? x.n_tokens_left : `${x.n_tokens_left} / ${x.n_tokens_right}`}
                         </td>
                         <td className={m.num}>{x.n_token_edits}</td>
-                        <td className={m.small}>{firstText(x.first_observed, tz)}</td>
+                        <td className={`${m.small} ${m.wrap}`}>{firstText(x.first_observed, tz)}</td>
                         <td className={m.right}>
                           <button
                             type="button"
                             className={m.link}
                             aria-pressed={x.pair_id === selected?.pair_id}
+                            data-pair-button={x.pair_id}
                             aria-label={`Compare ${x.left.ref.file_id} row ${x.left.ref.row_index} with ${x.right.ref.file_id} row ${x.right.ref.row_index}`}
-                            onClick={() => go({ merge: { rp: x.pair_id === selected?.pair_id ? undefined : x.pair_id } })}
+                            onClick={() => {
+                              setReveal(x.pair_id !== selected?.pair_id);
+                              go({ merge: { rp: x.pair_id === selected?.pair_id ? undefined : x.pair_id } });
+                            }}
                           >
                             Compare
                           </button>
@@ -454,7 +479,18 @@ export function ReusePanel() {
           </>
         )}
       </section>
-      {selected && <PairDrawer pair={selected} onClose={() => go({ merge: { rp: undefined } })} />}
+      {selected && (
+        <PairDrawer
+          pair={selected}
+          reveal={reveal}
+          onClose={() => {
+            // Focus goes back to the pair's Compare button, not to the page.
+            const id = selected.pair_id;
+            go({ merge: { rp: undefined } });
+            requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-pair-button="${id}"]`)?.focus());
+          }}
+        />
+      )}
     </>
   );
 }

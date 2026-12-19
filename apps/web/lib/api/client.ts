@@ -18,6 +18,7 @@ import type {
   TimelineSelection,
   CaseReuseResponse,
   CaseWritingFeaturesResponse,
+  WritingSensitivity,
   WritingFeatureRecordsPage,
   CaseExportRequest,
   CaseFileOut,
@@ -516,8 +517,16 @@ export const api = {
   },
 
   /** Phase 09 (descriptive only): the scope's writing-feature rows and stability halves. */
-  writingFeatures(caseId: string, q: ModuleQuery & { eligibility?: string; language?: string }): Promise<CaseWritingFeaturesResponse> {
-    return get(caseId, "writing-features", q, { eligibility: q.eligibility, language: q.language, include_assumed: q.includeAssumed });
+  writingFeatures(
+    caseId: string,
+    q: ModuleQuery & { eligibility?: string; language?: string; sensitivity?: "exclude_verified_reuse" },
+  ): Promise<CaseWritingFeaturesResponse & { sensitivity?: WritingSensitivity }> {
+    return get(caseId, "writing-features", q, {
+      eligibility: q.eligibility,
+      language: q.language,
+      include_assumed: q.includeAssumed,
+      sensitivity: q.sensitivity,
+    });
   },
 
   writingFeatureRecords(

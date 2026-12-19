@@ -1,0 +1,83 @@
+{
+  "archive_sha256": "6aa022e9ec953c6345e279745319e1bcdb0c54a66d840aab1bac4971f40cb4ed",
+  "slices": [
+    {
+      "training_subtask": "easy/train",
+      "eligible": 4200,
+      "short": 0,
+      "unaligned": 0,
+      "exact": {
+        "matched": 168,
+        "predicted": 577,
+        "truth": 10224,
+        "f1": 0.031108230719377836
+      },
+      "no_boundary_control": {
+        "matched": 0,
+        "predicted": 0,
+        "truth": 10224,
+        "f1": 0.0
+      },
+      "all_boundary_control": {
+        "matched": 10224,
+        "predicted": 48402,
+        "truth": 10224,
+        "f1": 0.3487872275099785
+      },
+      "boundary_free": 0,
+      "false_flags": 0
+    },
+    {
+      "training_subtask": "hard/train",
+      "eligible": 4199,
+      "short": 0,
+      "unaligned": 1,
+      "exact": {
+        "matched": 71,
+        "predicted": 911,
+        "truth": 8814,
+        "f1": 0.014601542416452442
+      },
+      "no_boundary_control": {
+        "matched": 0,
+        "predicted": 0,
+        "truth": 8814,
+        "f1": 0.0
+      },
+      "all_boundary_control": {
+        "matched": 8814,
+        "predicted": 51049,
+        "truth": 8814,
+        "f1": 0.2944723785977983
+      },
+      "boundary_free": 0,
+      "false_flags": 0
+    },
+    {
+      "training_subtask": "medium/train",
+      "eligible": 4194,
+      "short": 6,
+      "unaligned": 0,
+      "exact": {
+        "matched": 106,
+        "predicted": 451,
+        "truth": 12497,
+        "f1": 0.016373185047883845
+      },
+      "no_boundary_control": {
+        "matched": 0,
+        "predicted": 0,
+        "truth": 12497,
+        "f1": 0.0
+      },
+      "all_boundary_control": {
+        "matched": 12497,
+        "predicted": 58811,
+        "truth": 12497,
+        "f1": 0.3505076569248892
+      },
+      "boundary_free": 0,
+      "false_flags": 0
+    }
+  ]
+}

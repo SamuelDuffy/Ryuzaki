@@ -1,0 +1,110 @@
+{
+ "guild": {
+  "id": "guild-harbour-mixed",
+  "name": "Harbour Ops mixed (synthetic)"
+ },
+ "channel": {
+  "id": "chan-dispatch-notes",
+  "type": "GuildTextChat",
+  "name": "dispatch-notes"
+ },
+ "messages": [
+  {
+   "id": "3001",
+   "type": "Default",
+   "timestamp": "2026-03-12T21:35:00-04:00",
+   "content": "Alarm logged at Harbour Gate.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "3002",
+   "type": "Default",
+   "timestamp": "2026-03-12T21:36:30-04:00",
+   "content": "Maintenance dispatch is on the way to Skerrin berth, ETA twenty minutes.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   }
+  },
+  {
+   "id": "3003",
+   "type": "Reply",
+   "timestamp": "2026-03-12T21:38:00-04:00",
+   "content": "Confirmed, meet them at the lantern pier gate and sign the log.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "3002"
+   }
+  },
+  {
+   "id": "3004",
+   "type": "Default",
+   "timestamp": "2026-03-12T21:44:00-04:00",
+   "content": "Skerrick quay is clear of traffic.",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "3005",
+   "type": "Reply",
+   "timestamp": "2026-03-12T21:47:00-04:00",
+   "content": "Good, keep the lane open.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "3004"
+   }
+  },
+  {
+   "id": "3006",
+   "type": "Default",
+   "timestamp": "2026-03-12T21:58:00-04:00",
+   "content": "Dispatch to Skerrin cancelled, the crew was redirected.",
+   "author": {
+    "id": "user-pilot-line",
+    "name": "pilot-line",
+    "isBot": false
+   }
+  },
+  {
+   "id": "3007",
+   "type": "Reply",
+   "timestamp": "2026-03-12T22:01:00-04:00",
+   "content": "Understood, standing down.",
+   "author": {
+    "id": "user-harbour-desk",
+    "name": "harbour-desk",
+    "isBot": false
+   },
+   "reference": {
+    "messageId": "3006"
+   }
+  },
+  {
+   "id": "3008",
+   "type": "Default",
+   "timestamp": "2026-03-12T22:04:00-04:00",
+   "content": "Gate log is up to date.",
+   "author": {
+    "id": "user-quay-watch",
+    "name": "quay-watch",
+    "isBot": false
+   }
+  }
+ ]
+}

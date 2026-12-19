@@ -225,3 +225,28 @@ ol.tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .side { position: static; max-height: none; }
   .evBody { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The workspace shell sets `.root button { font: inherit }` (specificity 0,1,1), which beat the
+   one-class button rules above, so the controls took the size of whatever held them (16 px in a
+   module head, 12.5 px in the sidebar). Restate their type at a higher specificity. */
+.seg.seg { font-size: 13px; font-weight: 600; }
+.link.link { font-size: 13.5px; }
+.win.win { font-size: 11.5px; }
+.sideToggle.sideToggle { font-size: 13px; font-weight: 600; }
+.muted.muted { font-size: 13.5px; }
+.warnNote.warnNote { font-size: 13px; }
+.table .link { font-size: inherit; }
+.noShrink { flex: none; font-variant-numeric: tabular-nums; }
+.evTable td.wrap { white-space: normal; }
+.classCell { white-space: nowrap; }
+@media (max-width: 1400px) { .evTable td.classCell { white-space: normal; } }
+.start { justify-self: start; }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.num.wrapNum { white-space: normal; }
+/* At 1280-1360 px the message table and the detail pane share about 800 px: narrow both so the
+   Notes column stays in view without a sideways scroll. */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .evBody { grid-template-columns: minmax(0, 1fr) 16rem; }
+  .cWho { max-width: 8rem; }
+  .cConv { max-width: 6rem; }
+}

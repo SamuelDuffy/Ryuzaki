@@ -27,14 +27,22 @@ from fastapi import Query, Response
 from textstyle_core.ingest import PARSER_VERSION
 from textstyle_core.ingest.projection import PROJECTION_REVISION, coverage_counts
 from textstyle_core.normalize import classify
+from textstyle_core.reuse import find_reuse
 from textstyle_core.schemas import EvidenceEvent, EvidenceScope
 from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN, digest_id
 from textstyle_core.schemas.writing_features import (
+    SENSITIVITY_VERSION,
     WRITING_FEATURES_FEATURE,
     Applicability,
     EligibilityPolicy,
+    ReuseExclusionClass,
+    SensitivityExclusion,
+    SensitivityMode,
+    SensitivityPolicy,
+    SensitivitySlice,
     WritingFeaturesResult,
     WritingPolicy,
+    WritingSensitivity,
 )
 from textstyle_core.writing_features import (
     ENABLED,
@@ -67,8 +75,14 @@ from .evidence_events import (
     load_scope,
     resolve_scope,
 )
+from .reuse import REUSE_PARAMS, _scoped_messages, reuse_config
 from .routes import Svc
-from .transport import EVIDENCE_PAGE_MAX, CaseWritingFeaturesResponse, WritingFeatureRecordsPage
+from .transport import (
+    EVIDENCE_PAGE_MAX,
+    CaseWritingFeaturesResponse,
+    CaseWritingFeaturesSensitivityResponse,
+    WritingFeatureRecordsPage,
+)
 
 FileIds = Annotated[
     list[str] | None, Query(description="Exhibits to include (repeat); omit for all.")
@@ -95,6 +109,16 @@ Language = Annotated[
         pattern=r"^[a-z]{2,3}$",
         description="Declared language (ISO 639 code). Language-bound features need it; "
         "nothing is detected.",
+    ),
+]
+
+
+Sensitivity = Annotated[
+    SensitivityMode | None,
+    Query(
+        description="Optional, separately versioned sensitivity view: also return the profile "
+        "recomputed without complete messages that carry verified reused passages. The baseline "
+        "is unchanged by it."
     ),
 ]
 
@@ -138,7 +162,7 @@ def _measure(
 
 @cases_router.get(
     "/{case_id}/writing-features",
-    response_model=CaseWritingFeaturesResponse,
+    response_model=CaseWritingFeaturesSensitivityResponse | CaseWritingFeaturesResponse,
     responses=error_responses(400, 404, 409, 422),
     summary="Descriptive writing-feature profile of a scope (numbers only, no message text)",
 )
@@ -154,8 +178,9 @@ def case_writing_features(
     eligibility: Policy = "scoring_eligible",
     include_assumed: IncludeAssumed = False,
     language: Language = None,
+    sensitivity: Sensitivity = None,
     snapshot_id: Annotated[str | None, Query(pattern=DIGEST_ID_PATTERN)] = None,
-) -> CaseWritingFeaturesResponse:
+) -> CaseWritingFeaturesSensitivityResponse | CaseWritingFeaturesResponse:
     response.headers["Cache-Control"] = "no-store"
     case = _get(store, case_id)
     snapshot, scope = resolve_scope(
@@ -190,8 +215,116 @@ def case_writing_features(
         coverage=coverage_counts(measured.in_scope, (x.n_unparsed for x in available)),
         payload=payload,
     )
-    return CaseWritingFeaturesResponse(
+    baseline = CaseWritingFeaturesResponse(
         snapshot=snapshot, sources=[_status(x) for x in loaded], result=result
+    )
+    if sensitivity is None:
+        return baseline
+    view = _sensitivity(
+        available,
+        scope,
+        measured,
+        WritingPolicy(
+            eligibility=eligibility, include_assumed_times=include_assumed, language=language
+        ),
+    )
+    return CaseWritingFeaturesSensitivityResponse(**dict(baseline), sensitivity=view)
+
+
+_PRECEDENCE: tuple[ReuseExclusionClass, ...] = ("exact", "normalized", "near_copy", "template")
+
+
+def _sensitivity(
+    available: Sequence[_Loaded],
+    scope: EvidenceScope,
+    measured: _Measured,
+    policy: WritingPolicy,
+) -> WritingSensitivity:
+    """The profile without complete messages that carry verified reused passages (Phase 03
+    engine, same snapshot and scope). Text is used inside the reuse search and dropped."""
+    events, texts, _ = _scoped_messages(
+        available, lambda e: scope.admits(e.ref.file_id, e.account.account_ref, e.timestamp)
+    )
+    findings = find_reuse(texts, REUSE_PARAMS, None)
+    del texts
+    found: dict[int, set[str]] = {}
+    for h in findings.hits:
+        for doc in (h.a, h.b):
+            found.setdefault(doc, set()).add(h.match_class)
+    for g in findings.groups:
+        if g.template:
+            for o in g.occurrences:
+                found.setdefault(o.doc, set()).add("template")
+    reused: dict[tuple[str, int], ReuseExclusionClass] = {}
+    for doc, classes in found.items():
+        reused[(events[doc].ref.file_id, events[doc].ref.row_index)] = next(
+            c for c in _PRECEDENCE if c in classes
+        )
+    kept = [(e, o) for e, o in measured.pairs if (e.ref.file_id, e.ref.row_index) not in reused]
+    dropped = [
+        (e, reused[(e.ref.file_id, e.ref.row_index)])
+        for e, _ in measured.pairs
+        if (e.ref.file_id, e.ref.row_index) in reused
+    ]
+    exclusions = Counter(measured.exclusions)
+    if dropped:
+        exclusions["verified_reuse"] += len(dropped)
+    profile = build_payload(
+        [o for _, o in kept],
+        n_parsed_in_scope=measured.n_parsed,
+        exclusions=exclusions,
+        policy=policy,
+    )
+    cfg = reuse_config()
+    w = findings.work
+    sens_policy = SensitivityPolicy(
+        reuse_revision=cfg.reuse_revision,
+        near_copy_enabled=cfg.near_copy_enabled,
+        reuse_partial=bool(w.partial_reasons),
+        reuse_partial_reasons=tuple(w.partial_reasons),
+    )
+    by_account: dict[str | None, list[ReuseExclusionClass]] = {None: [c for _, c in dropped]}
+    retained: dict[str | None, int] = {None: len(kept)}
+    for e, _ in kept:
+        retained[e.account.account_ref] = retained.get(e.account.account_ref, 0) + 1
+    for e, c in dropped:
+        by_account.setdefault(e.account.account_ref, []).append(c)
+    accounts = sorted({e.account.account_ref for e, _ in measured.pairs})
+    slices = tuple(_slice(a, retained.get(a, 0), by_account.get(a, [])) for a in (None, *accounts))
+    return WritingSensitivity(
+        policy=sens_policy,
+        config_sha256=sha256_hex(
+            canonical(
+                {
+                    "sensitivity": SENSITIVITY_VERSION,
+                    "policy": sens_policy.model_dump(mode="json"),
+                    "reuse": cfg.model_dump(mode="json"),
+                    "baseline": _config_sha256(
+                        profile.registry_version,
+                        policy.eligibility,
+                        policy.include_assumed_times,
+                        policy.language,
+                    ),
+                }
+            )
+        ),
+        slices=slices,
+        profile=profile,
+    )
+
+
+def _slice(
+    account_ref: str | None, n_retained: int, classes: Sequence[ReuseExclusionClass]
+) -> SensitivitySlice:
+    counts = Counter(classes)
+    return SensitivitySlice(
+        account_ref=account_ref,
+        n_baseline_eligible=n_retained + len(classes),
+        n_excluded=len(classes),
+        n_retained=n_retained,
+        exclusions=tuple(
+            SensitivityExclusion(reuse_class=c, count=counts[c]) for c in _PRECEDENCE if counts[c]
+        ),
     )
 
 

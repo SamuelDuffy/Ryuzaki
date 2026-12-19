@@ -2091,6 +2091,18 @@ export interface components {
             result: components["schemas"]["WritingFeaturesResult"];
         };
         /**
+         * CaseWritingFeaturesSensitivityResponse
+         * @description The baseline response plus the reuse-sensitivity view (only when `sensitivity` is
+         *     requested). The baseline fields are exactly those of a request without it.
+         */
+        CaseWritingFeaturesSensitivityResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["EvidenceSourceStatus"][];
+            result: components["schemas"]["WritingFeaturesResult"];
+            sensitivity: components["schemas"]["WritingSensitivity"];
+        };
+        /**
          * CoPostConversation
          * @description One group conversation shared by the focus and a neighbour under the active filters.
          */
@@ -5346,6 +5358,96 @@ export interface components {
             /** N Pairs */
             n_pairs: number;
         };
+        /** SensitivityExclusion */
+        SensitivityExclusion: {
+            /**
+             * Reuse Class
+             * @enum {string}
+             */
+            reuse_class: "exact" | "normalized" | "near_copy" | "template";
+            /** Count */
+            count: number;
+        };
+        /**
+         * SensitivityPolicy
+         * @description The declared exclusion policy. A message is excluded whole when it carries at least one
+         *     verified reused passage, whatever the passage's length or share of the message.
+         */
+        SensitivityPolicy: {
+            /**
+             * Mode
+             * @default exclude_verified_reuse
+             * @constant
+             */
+            mode: "exclude_verified_reuse";
+            /**
+             * Version
+             * @default reuse-sensitivity-v1
+             * @constant
+             */
+            version: "reuse-sensitivity-v1";
+            /**
+             * Unit
+             * @default complete_message
+             * @constant
+             */
+            unit: "complete_message";
+            /**
+             * Classes
+             * @default [
+             *       "exact",
+             *       "normalized",
+             *       "near_copy"
+             *     ]
+             */
+            classes: ("exact" | "normalized" | "near_copy")[];
+            /**
+             * Templates
+             * @default excluded
+             * @constant
+             */
+            templates: "excluded";
+            /**
+             * Precedence
+             * @default [
+             *       "exact",
+             *       "normalized",
+             *       "near_copy",
+             *       "template"
+             *     ]
+             */
+            precedence: ("exact" | "normalized" | "near_copy" | "template")[];
+            /** Reuse Revision */
+            reuse_revision: string;
+            /** Near Copy Enabled */
+            near_copy_enabled: boolean;
+            /** Reuse Partial */
+            reuse_partial: boolean;
+            /**
+             * Reuse Partial Reasons
+             * @default []
+             */
+            reuse_partial_reasons: string[];
+        };
+        /**
+         * SensitivitySlice
+         * @description Exclusion and denominators for one slice: the whole scope, or one account.
+         */
+        SensitivitySlice: {
+            /** Account Ref */
+            account_ref?: string | null;
+            /** N Baseline Eligible */
+            n_baseline_eligible: number;
+            /** N Excluded */
+            n_excluded: number;
+            /** N Retained */
+            n_retained: number;
+            /**
+             * Exclusions
+             * @default []
+             */
+            exclusions: components["schemas"]["SensitivityExclusion"][];
+        };
         /**
          * SizeBandRules
          * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
@@ -6623,6 +6725,37 @@ export interface components {
             include_assumed_times: boolean;
             /** Language */
             language?: string | null;
+        };
+        /**
+         * WritingSensitivity
+         * @description The sensitivity profile beside the baseline. `profile` has the baseline's shape (rows,
+         *     volume, stability) over the retained messages; its volume lists the exclusions as
+         *     `verified_reuse`.
+         */
+        WritingSensitivity: {
+            /**
+             * Payload Version
+             * @default writing-features-sensitivity-v1
+             * @constant
+             */
+            payload_version: "writing-features-sensitivity-v1";
+            /**
+             * Scope Of Claim
+             * @default descriptive_only
+             * @constant
+             */
+            scope_of_claim: "descriptive_only";
+            /**
+             * Statement
+             * @default Sensitivity view: the same descriptive profile recomputed without complete messages that carry verified reused passages. It shows how much recurring text drives each rate. It is not a correction and not a comparison reference.
+             */
+            statement: string;
+            policy: components["schemas"]["SensitivityPolicy"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /** Slices */
+            slices: components["schemas"]["SensitivitySlice"][];
+            profile: components["schemas"]["WritingFeaturesPayload"];
         };
         /**
          * WritingVolume
@@ -8940,6 +9073,8 @@ export interface operations {
                 include_assumed?: boolean;
                 /** @description Declared language (ISO 639 code). Language-bound features need it; nothing is detected. */
                 language?: string | null;
+                /** @description Optional, separately versioned sensitivity view: also return the profile recomputed without complete messages that carry verified reused passages. The baseline is unchanged by it. */
+                sensitivity?: "exclude_verified_reuse" | null;
                 snapshot_id?: string | null;
             };
             header?: never;
@@ -8956,7 +9091,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseWritingFeaturesResponse"];
+                    "application/json": components["schemas"]["CaseWritingFeaturesSensitivityResponse"] | components["schemas"]["CaseWritingFeaturesResponse"];
                 };
             };
             /** @description malformed_request */

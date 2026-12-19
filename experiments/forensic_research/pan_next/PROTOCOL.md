@@ -1,0 +1,5 @@
+# PAN adjacent-sentence pilot
+
+Use PAN 2025 v4 official training files only. Reuse strict alignment, exclude short documents and unaligned files, and assign documents by SHA-256 of a fixed salt and archive path modulo 10 (0–5 training, 6–7 development, 8–9 evaluation). Stratify reporting by subtask. Document assignment is independent of labels. Contributor identity and original source overlap are unverified.
+
+Fit word unigram/bigram and case-preserving character 3–5 gram TF-IDF on training sentences only (minimum frequency 3, maximum 25,000 features each). Model adjacent-pair cosine similarities and absolute differences of style features and log sentence length with standardized, L2 logistic regression (C=1). Train one pooled model, without subtask labels. Among exact empirical development score cutoffs, choose the maximum-F1 rule, break ties toward the higher threshold, and freeze one threshold. No tuning after evaluation. Report counts and exact micro F1 and accuracy by subtask and pooled, including all-boundary and no-boundary comparators. Evaluate only on held-out training documents. Aggregate outputs contain no text or document IDs.

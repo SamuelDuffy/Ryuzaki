@@ -53,3 +53,31 @@ test("writing features: registry rows, unavailable rows kept, records drilldown,
   await expect(page.locator('[data-state="empty"]')).toHaveText("No exhibits yet. Add one to describe its writing.");
   await shot(page, "writing-features-empty");
 });
+
+test("writing features: sensitivity toggle shows baseline and without-reuse columns, descriptive only", async ({ page, request }) => {
+  const caseId = await makeCase(request, ["E1", "E2"]);
+  await page.goto(`/case/${caseId}#writing`);
+  const panel = page.getByTestId("writing-features");
+  await expect(panel.locator("[data-feature]").first()).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByTestId("sensitivity-note")).toHaveCount(0);
+  await expect(panel.getByRole("columnheader", { name: "Without verified reuse" })).toHaveCount(0);
+
+  const toggle = panel.getByTestId("sensitivity-toggle");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(page).toHaveURL(/ws=1/);
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  const note = panel.getByTestId("sensitivity-note");
+  await expect(note).toContainText(/Sensitivity: \d+ of \d+ measured messages left out, \d+ kept/, { timeout: 30_000 });
+  await expect(note).toContainText("Descriptive only");
+  await expect(panel).toContainText("No comparable reference");
+  await expect(panel.getByRole("columnheader", { name: "Without verified reuse" })).toBeVisible();
+  const cell = panel.locator('[data-feature="char_count"] [data-testid="sensitivity-cell"]');
+  await expect(cell).toContainText(/\d/);
+  await shot(page, "writing-features-sensitivity", panel);
+
+  // Back to the baseline: the columns go away and the baseline table is unchanged.
+  await toggle.click();
+  await expect(panel.getByTestId("sensitivity-note")).toHaveCount(0);
+  await expect(panel.getByRole("columnheader", { name: "Without verified reuse" })).toHaveCount(0);
+});

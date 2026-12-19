@@ -35,6 +35,7 @@ from textstyle_core.schemas.writing_features import (
     EligibilityPolicy,
     WritingFeatureRecord,
     WritingFeaturesResult,
+    WritingSensitivity,
 )
 
 # Outline 12.5 job states.
@@ -1659,6 +1660,13 @@ class CaseWritingFeaturesResponse(_Out):
     snapshot: CaseSnapshot
     sources: list[EvidenceSourceStatus]
     result: WritingFeaturesResult
+
+
+class CaseWritingFeaturesSensitivityResponse(CaseWritingFeaturesResponse):
+    """The baseline response plus the reuse-sensitivity view (only when `sensitivity` is
+    requested). The baseline fields are exactly those of a request without it."""
+
+    sensitivity: WritingSensitivity
 
 
 class WritingFeatureRecordsPage(_Out):

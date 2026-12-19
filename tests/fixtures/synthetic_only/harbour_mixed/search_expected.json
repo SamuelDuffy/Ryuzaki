@@ -1,0 +1,612 @@
+{
+ "synthetic_only": true,
+ "generator": "scripts/make_harbour_mixed.py",
+ "note": "Matches are case-insensitive on whole words; a phrase is consecutive words; `~` marks a glob (`*` = any word characters, `?` = one). Original text: `byte_*` are offsets in the file bytes (ASCII), `char_*` offsets in the searched unit (message content or the note cell). Derivative E7: `char_*` are offsets in the words joined by one space, `regions` are the matched word polygons in E7 pixel coordinates. Expected sets cover E7, E8 and E10 only: the terms occur nowhere in harbour_demo E1-E6. `excluded_by_not` lists units that matched every positive term but a NOT term.",
+ "derivative_text": {
+  "file_id": "E7",
+  "match_source": "derivative:text_ocr",
+  "text": "SKERRIN BERTH MAINTENANCE DISPATCH LANTERN PIER GATE"
+ },
+ "queries": {
+  "S1-literal": {
+   "kind": "literal",
+   "query": "Skerrin",
+   "case_sensitive": false,
+   "n_hits": 4,
+   "n_artifacts_hit": 4,
+   "hits_by_match_source": {
+    "original:text": 2,
+    "derivative:text_ocr": 1,
+    "original:field:note": 1
+   },
+   "artifacts": [
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     }
+    },
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3006",
+      "row_index": 5
+     }
+    },
+    {
+     "file_id": "E8",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     }
+    },
+    {
+     "file_id": "E7",
+     "locator": {
+      "kind": "image"
+     }
+    }
+   ],
+   "excluded_by_not": [],
+   "hits": [
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3006",
+      "row_index": 5
+     },
+     "matched": "Skerrin",
+     "char_start": 12,
+     "char_end": 19,
+     "byte_start": 1672,
+     "byte_end": 1679
+    },
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     },
+     "matched": "Skerrin",
+     "char_start": 38,
+     "char_end": 45,
+     "byte_start": 588,
+     "byte_end": 595
+    },
+    {
+     "file_id": "E7",
+     "filename": "E7-gate-camera.png",
+     "match_source": "derivative:text_ocr",
+     "locator": {
+      "kind": "image"
+     },
+     "matched": "SKERRIN",
+     "char_start": 0,
+     "char_end": 7,
+     "word_indexes": [
+      0
+     ],
+     "regions": [
+      [
+       {
+        "x": 20,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 44
+       },
+       {
+        "x": 20,
+        "y": 44
+       }
+      ]
+     ]
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     },
+     "matched": "Skerrin",
+     "char_start": 0,
+     "char_end": 7,
+     "byte_start": 285,
+     "byte_end": 292
+    }
+   ]
+  },
+  "S2-phrase": {
+   "kind": "phrase",
+   "query": "\"lantern pier gate\"",
+   "case_sensitive": false,
+   "n_hits": 3,
+   "n_artifacts_hit": 3,
+   "hits_by_match_source": {
+    "original:text": 1,
+    "derivative:text_ocr": 1,
+    "original:field:note": 1
+   },
+   "artifacts": [
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3003",
+      "row_index": 2
+     }
+    },
+    {
+     "file_id": "E8",
+     "locator": {
+      "record_index": 2,
+      "source_line": 4,
+      "native_record_id": "DC-0003"
+     }
+    },
+    {
+     "file_id": "E7",
+     "locator": {
+      "kind": "image"
+     }
+    }
+   ],
+   "excluded_by_not": [],
+   "hits": [
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3003",
+      "row_index": 2
+     },
+     "matched": "lantern pier gate",
+     "char_start": 28,
+     "char_end": 45,
+     "byte_start": 857,
+     "byte_end": 874
+    },
+    {
+     "file_id": "E7",
+     "filename": "E7-gate-camera.png",
+     "match_source": "derivative:text_ocr",
+     "locator": {
+      "kind": "image"
+     },
+     "matched": "LANTERN PIER GATE",
+     "char_start": 35,
+     "char_end": 52,
+     "word_indexes": [
+      4,
+      5,
+      6
+     ],
+     "regions": [
+      [
+       {
+        "x": 20,
+        "y": 120
+       },
+       {
+        "x": 110,
+        "y": 120
+       },
+       {
+        "x": 110,
+        "y": 144
+       },
+       {
+        "x": 20,
+        "y": 144
+       }
+      ],
+      [
+       {
+        "x": 120,
+        "y": 120
+       },
+       {
+        "x": 170,
+        "y": 120
+       },
+       {
+        "x": 170,
+        "y": 144
+       },
+       {
+        "x": 120,
+        "y": 144
+       }
+      ],
+      [
+       {
+        "x": 180,
+        "y": 120
+       },
+       {
+        "x": 240,
+        "y": 120
+       },
+       {
+        "x": 240,
+        "y": 144
+       },
+       {
+        "x": 180,
+        "y": 144
+       }
+      ]
+     ]
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 2,
+      "source_line": 4,
+      "native_record_id": "DC-0003"
+     },
+     "matched": "lantern pier gate",
+     "char_start": 18,
+     "char_end": 35,
+     "byte_start": 236,
+     "byte_end": 253
+    }
+   ]
+  },
+  "S3-boolean": {
+   "kind": "boolean",
+   "query": "Skerrin AND dispatch AND NOT cancelled",
+   "case_sensitive": false,
+   "n_hits": 6,
+   "n_artifacts_hit": 3,
+   "hits_by_match_source": {
+    "original:text": 2,
+    "derivative:text_ocr": 2,
+    "original:field:note": 2
+   },
+   "artifacts": [
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     }
+    },
+    {
+     "file_id": "E8",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     }
+    },
+    {
+     "file_id": "E7",
+     "locator": {
+      "kind": "image"
+     }
+    }
+   ],
+   "excluded_by_not": [
+    {
+     "file_id": "E10",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3006",
+      "row_index": 5
+     }
+    }
+   ],
+   "hits": [
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     },
+     "matched": "dispatch",
+     "char_start": 12,
+     "char_end": 20,
+     "byte_start": 562,
+     "byte_end": 570
+    },
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     },
+     "matched": "Skerrin",
+     "char_start": 38,
+     "char_end": 45,
+     "byte_start": 588,
+     "byte_end": 595
+    },
+    {
+     "file_id": "E7",
+     "filename": "E7-gate-camera.png",
+     "match_source": "derivative:text_ocr",
+     "locator": {
+      "kind": "image"
+     },
+     "matched": "SKERRIN",
+     "char_start": 0,
+     "char_end": 7,
+     "word_indexes": [
+      0
+     ],
+     "regions": [
+      [
+       {
+        "x": 20,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 44
+       },
+       {
+        "x": 20,
+        "y": 44
+       }
+      ]
+     ]
+    },
+    {
+     "file_id": "E7",
+     "filename": "E7-gate-camera.png",
+     "match_source": "derivative:text_ocr",
+     "locator": {
+      "kind": "image"
+     },
+     "matched": "DISPATCH",
+     "char_start": 26,
+     "char_end": 34,
+     "word_indexes": [
+      3
+     ],
+     "regions": [
+      [
+       {
+        "x": 180,
+        "y": 70
+       },
+       {
+        "x": 290,
+        "y": 70
+       },
+       {
+        "x": 290,
+        "y": 94
+       },
+       {
+        "x": 180,
+        "y": 94
+       }
+      ]
+     ]
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     },
+     "matched": "Skerrin",
+     "char_start": 0,
+     "char_end": 7,
+     "byte_start": 285,
+     "byte_end": 292
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     },
+     "matched": "dispatch",
+     "char_start": 14,
+     "char_end": 22,
+     "byte_start": 299,
+     "byte_end": 307
+    }
+   ]
+  },
+  "S4-glob": {
+   "kind": "glob",
+   "query": "~skerr*",
+   "case_sensitive": false,
+   "n_hits": 6,
+   "n_artifacts_hit": 6,
+   "hits_by_match_source": {
+    "original:text": 3,
+    "derivative:text_ocr": 1,
+    "original:field:note": 2
+   },
+   "artifacts": [
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     }
+    },
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3004",
+      "row_index": 3
+     }
+    },
+    {
+     "file_id": "E10",
+     "locator": {
+      "native_id": "3006",
+      "row_index": 5
+     }
+    },
+    {
+     "file_id": "E8",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     }
+    },
+    {
+     "file_id": "E8",
+     "locator": {
+      "record_index": 4,
+      "source_line": 6,
+      "native_record_id": "DC-0005"
+     }
+    },
+    {
+     "file_id": "E7",
+     "locator": {
+      "kind": "image"
+     }
+    }
+   ],
+   "excluded_by_not": [],
+   "hits": [
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3004",
+      "row_index": 3
+     },
+     "matched": "Skerrick",
+     "char_start": 0,
+     "char_end": 8,
+     "byte_start": 1145,
+     "byte_end": 1153
+    },
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3006",
+      "row_index": 5
+     },
+     "matched": "Skerrin",
+     "char_start": 12,
+     "char_end": 19,
+     "byte_start": 1672,
+     "byte_end": 1679
+    },
+    {
+     "file_id": "E10",
+     "filename": "E10-dispatch-notes.json",
+     "match_source": "original:text",
+     "locator": {
+      "native_id": "3002",
+      "row_index": 1
+     },
+     "matched": "Skerrin",
+     "char_start": 38,
+     "char_end": 45,
+     "byte_start": 588,
+     "byte_end": 595
+    },
+    {
+     "file_id": "E7",
+     "filename": "E7-gate-camera.png",
+     "match_source": "derivative:text_ocr",
+     "locator": {
+      "kind": "image"
+     },
+     "matched": "SKERRIN",
+     "char_start": 0,
+     "char_end": 7,
+     "word_indexes": [
+      0
+     ],
+     "regions": [
+      [
+       {
+        "x": 20,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 20
+       },
+       {
+        "x": 110,
+        "y": 44
+       },
+       {
+        "x": 20,
+        "y": 44
+       }
+      ]
+     ]
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 3,
+      "source_line": 5,
+      "native_record_id": "DC-0004"
+     },
+     "matched": "Skerrin",
+     "char_start": 0,
+     "char_end": 7,
+     "byte_start": 285,
+     "byte_end": 292
+    },
+    {
+     "file_id": "E8",
+     "filename": "E8-door-controller.csv",
+     "match_source": "original:field:note",
+     "locator": {
+      "record_index": 4,
+      "source_line": 6,
+      "native_record_id": "DC-0005"
+     },
+     "matched": "Skerrick",
+     "char_start": 0,
+     "char_end": 8,
+     "byte_start": 361,
+     "byte_end": 369
+    }
+   ]
+  }
+ }
+}

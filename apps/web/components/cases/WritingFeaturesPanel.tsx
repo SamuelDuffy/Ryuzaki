@@ -7,7 +7,7 @@
 // that contribute to it; their text opens in the Evidence tab (the audited message view).
 import { useCallback, useEffect, useState } from "react";
 import { api, errorText } from "@/lib/api/client";
-import type { CaseWritingFeaturesResponse, FeatureRow, MessageRef } from "@/lib/api/types";
+import type { CaseWritingFeaturesResponse, FeatureRow, MessageRef, WritingSensitivity } from "@/lib/api/types";
 import { fmtDateTime, fmtDay, zoneName } from "@/lib/caseScope";
 import { messageParam, refKey } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
@@ -120,10 +120,10 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
                   <th scope="col">Row</th>
                   <th scope="col">Account</th>
                   <th scope="col" className={m.right}>
-                    {row.units}
+                    Numerator
                   </th>
                   <th scope="col" className={m.right}>
-                    {row.denominator_unit}
+                    Denominator ({row.denominator_unit})
                   </th>
                   <th scope="col">
                     <span className={m.srOnly}>Open</span>
@@ -180,16 +180,26 @@ export function WritingFeaturesPanel() {
   const tz = scope.tz;
   const eligibility = loc.params.we ? "all_messages" : "scoring_eligible";
   const language = loc.params.wl;
+  const sensitive = loc.params.ws === "1";
   const badDates = !!(scope.from && scope.to && scope.from > scope.to);
-  const key = caseData.files.length && !badDates ? JSON.stringify([caseData.case_id, scope, eligibility, language ?? ""]) : null;
-  const [state, retry] = useLoad<CaseWritingFeaturesResponse>(
+  const key = caseData.files.length && !badDates ? JSON.stringify([caseData.case_id, scope, eligibility, language ?? "", sensitive]) : null;
+  const [state, retry] = useLoad<CaseWritingFeaturesResponse & { sensitivity?: WritingSensitivity }>(
     key,
-    () => api.writingFeatures(caseData.case_id, { ...moduleQuery(scope, w.pin), eligibility, language }),
+    () =>
+      api.writingFeatures(caseData.case_id, {
+        ...moduleQuery(scope, w.pin),
+        eligibility,
+        language,
+        sensitivity: sensitive ? "exclude_verified_reuse" : undefined,
+      }),
     "The writing features could not be read.",
   );
   const data = shown(state);
   const p = data?.result.payload;
   const row = p?.features.find((f) => f.name === loc.params.wf) ?? null;
+  const sens = sensitive ? data?.sensitivity : undefined;
+  const sensRows = new Map((sens?.profile.features ?? []).map((r) => [r.name, r]));
+  const whole = sens?.slices[0];
   const stab = new Map((p?.stability.rows ?? []).map((r) => [r.name, r]));
 
   if (!caseData.files.length)
@@ -215,11 +225,14 @@ export function WritingFeaturesPanel() {
           </span>
           <label className={m.inline}>
             <span className={m.muted}>Language</span>
-            <select value={language ?? ""} onChange={(x) => go({ merge: { wl: x.target.value || undefined } })}>
+            <select aria-label="Language" value={language ?? ""} onChange={(x) => go({ merge: { wl: x.target.value || undefined } })}>
               <option value="">not declared</option>
               <option value="en">English (declared)</option>
             </select>
           </label>
+          <button type="button" className={m.seg} aria-pressed={sensitive} data-testid="sensitivity-toggle" onClick={() => go({ merge: { ws: sensitive ? undefined : "1" } })}>
+            Sensitivity: exclude verified reuse
+          </button>
         </ModuleHead>
         <LoadNote state={state} what="writing features" onRetry={retry} />
         {data && p && (
@@ -254,6 +267,24 @@ export function WritingFeaturesPanel() {
                 <span>Accounts</span>
               </li>
             </ol>
+            {sens && whole && (
+              <div className={m.outcome} data-testid="sensitivity-note">
+                <b>
+                  Sensitivity: {whole.n_excluded} of {whole.n_baseline_eligible} measured messages left out, {whole.n_retained} kept
+                </b>
+                <span className={m.muted}>
+                  Left out: complete messages that carry a verified reused passage ({whole.exclusions.map((x) => `${x.count} ${x.reuse_class.replace(/_/g, " ")}`).join(", ") || "none"}). Templates count as reuse.
+                  This shows how much recurring text drives each value. Descriptive only, not a correction or a reference.
+                  {sens.policy.reuse_partial && " The reuse search was bounded, so some reused messages may remain."} Policy {sens.policy.version}, reuse engine {sens.policy.reuse_revision}.
+                </span>
+                {sens.slices.length > 2 && (
+                  <span className={m.small} data-testid="sensitivity-slices">
+                    By account:{" "}
+                    {sens.slices.slice(1).map((x) => `${w.accounts?.list.find((a) => a.ref === x.account_ref)?.label ?? `account ${(x.account_ref ?? "").slice(0, 6)}`} ${x.n_excluded} of ${x.n_baseline_eligible}`).join("; ")}
+                  </span>
+                )}
+              </div>
+            )}
             {data.result.status === "insufficient" && <p className={m.muted}>No message in this scope can be measured.</p>}
             <div className={m.tableWrap}>
               <table className={m.table} aria-label="Writing features in registry order">
@@ -270,6 +301,11 @@ export function WritingFeaturesPanel() {
                     <th scope="col" className={m.right}>
                       Applies to
                     </th>
+                    {sens && (
+                      <th scope="col" className={m.right}>
+                        Without verified reuse
+                      </th>
+                    )}
                     <th scope="col" className={m.right}>
                       First half → second
                     </th>
@@ -290,12 +326,38 @@ export function WritingFeaturesPanel() {
                         </td>
                         <td className={m.num}>{f.status === "available" ? num(f.rate) : "unavailable"}</td>
                         <td className={m.small}>{f.status === "available" ? f.units : UNAVAILABLE[f.reason ?? ""] ?? f.reason}</td>
-                        <td className={m.num}>
-                          {f.status === "available" ? `${num(f.numerator, 1)} / ${num(f.denominator, 1)} ${f.denominator_unit}` : "–"}
+                        <td className={`${m.num} ${m.wrapNum}`}>
+                          {f.status === "available" ? (
+                            <>
+                              <span className={m.nowrap}>
+                                {num(f.numerator, 1)} / {num(f.denominator, 1)}
+                              </span>{" "}
+                              {f.denominator_unit}
+                            </>
+                          ) : (
+                            "–"
+                          )}
                         </td>
                         <td className={m.num}>
                           {f.n_applicable} of {f.n_eligible}
                         </td>
+                        {sens && (
+                          <td className={m.num} data-testid="sensitivity-cell">
+                            {(() => {
+                              const x = sensRows.get(f.name);
+                              if (!x || x.status !== "available") return "unavailable";
+                              return (
+                                <>
+                                  {num(x.rate)}
+                                  <span className={m.small}>
+                                    {" "}
+                                    {num(x.numerator, 1)} / {num(x.denominator, 1)}, {x.n_applicable} of {x.n_eligible}
+                                  </span>
+                                </>
+                              );
+                            })()}
+                          </td>
+                        )}
                         <td className={m.num}>
                           {s ? (
                             <>

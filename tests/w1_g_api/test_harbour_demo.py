@@ -214,7 +214,7 @@ def test_import_matches_the_generator_ground_truth(cc: TestClient, case_id: str)
 
 
 def test_reuse_ground_truth_is_in_the_exhibits() -> None:
-    """The text-reuse module lands separately; the planted passages are checked in the files."""
+    """The planted passages are in the exhibit files as the ground truth says."""
     gen = _load("make_harbour_demo")
     raw = {
         k: (DEMO / v["filename"]).read_text(encoding="utf-8") for k, v in EXP["exhibits"].items()
@@ -283,6 +283,79 @@ def test_reuse_finds_each_planted_passage_from_one_occurrence(cc: TestClient, ca
             assert {_pair_key(p) for p in pairs} <= full_keys, (pid, anchor)
             partners = {_ref_key(p[s]["ref"]) for p in pairs for s in ("left", "right")}
             assert set(occs) <= partners, (pid, anchor)
+
+
+def test_reuse_finds_the_planted_passages(cc: TestClient, case_id: str) -> None:
+    """Every planted place of P1-P3 is in a verified reuse pair, linked across its exhibits.
+
+    The scope is each passage's own accounts, so the 500-pair list cap is not reached. The
+    pair texts are read back through the audited message view (which the no-text check
+    exempts) to tell the planted messages from other repeats in the demo's stock phrases."""
+    gen = _load("make_harbour_demo")
+    events = _events(cc, case_id)
+    place_of = {
+        e["account"]["account_ref"]: (e["ref"]["file_id"], e["account_label"]) for e in events
+    }
+    texts: dict[tuple[str, int], str] = {}
+
+    def text(ref: dict[str, Any]) -> str:
+        key = (ref["file_id"], ref["row_index"])
+        if key not in texts:
+            r = cc.post(f"/v1/cases/{case_id}/evidence/message-view", json={"ref": ref})
+            assert r.status_code == 200, r.text
+            texts[key] = r.json()["text"]
+        return texts[key]
+
+    for pid, places in EXP["reuse"]["passages"].items():
+        exact, edited = gen.PASSAGES[pid], gen.EDITED.get(pid)
+        accounts = sorted({_account(events, f, label) for f, label, _ in places})
+        result = _get(cc, f"/v1/cases/{case_id}/reuse", account_ref=accounts)["result"]
+        assert (result["status"], result["observation_class"]) == ("ready", "algorithmic_candidate")
+        payload = result["payload"]
+        assert payload["n_pairs"] == len(payload["pairs"]), pid  # the list is complete
+
+        def kind(
+            occ: dict[str, Any], exact: str = exact, edited: str | None = edited
+        ) -> str | None:
+            t = text(occ["ref"])
+            if exact in t:
+                return "exact"
+            return "edited" if edited is not None and edited in t else None
+
+        found: set[tuple[str, str, str]] = set()
+        linked: dict[tuple[str, int], set[tuple[str, int]]] = {}
+        classes: set[tuple[str, str, str]] = set()
+        for pair in payload["pairs"]:
+            sides = [(pair["left"], kind(pair["left"])), (pair["right"], kind(pair["right"]))]
+            if any(k is None for _, k in sides):
+                continue  # a repeat of a stock phrase, not this passage
+            (lo, lk), (ro, rk) = sides
+            a, b = (
+                (lo["ref"]["file_id"], lo["ref"]["row_index"]),
+                (ro["ref"]["file_id"], ro["ref"]["row_index"]),
+            )
+            linked.setdefault(a, {a}).add(b)
+            linked.setdefault(b, {b}).add(a)
+            for occ, k in sides:
+                found.add((occ["ref"]["file_id"], place_of[occ["account_ref"]][1], str(k)))
+            classes.add((str(lk), str(rk), pair["match_class"]))
+        # Every planted place is found, and nothing else is matched as this passage.
+        assert found == {tuple(p) for p in places}, pid
+        # One connected group spans all the planted messages (and so every exhibit).
+        group: set[tuple[str, int]] = set()
+        todo = [next(iter(linked))]
+        while todo:
+            node = todo.pop()
+            if node not in group:
+                group.add(node)
+                todo += linked[node] - group
+        assert group == set(linked), pid
+        assert {f for f, _ in group} == {f for f, _, _ in places}, pid
+        assert len(group) == len(places), pid
+        # Verbatim copies are exact matches; an edited copy pairs with the original as a near copy.
+        assert ("exact", "exact", "exact") in classes or sum(k == "exact" for *_, k in places) < 2
+        if edited is not None:
+            assert {c for a, b, c in classes if {a, b} == {"exact", "edited"}} == {"near_copy"}, pid
 
 
 def _local_counts(fixture_events: list[datetime], fmt: Callable[[datetime], Any]) -> Counter[Any]:
