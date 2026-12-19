@@ -413,7 +413,15 @@ class InvestigationTools:
                 undated="include",
             )
             _loaded, _available, view = _view(
-                self._svc, self._store, case, escope, account_ref, _types(None)
+                self._svc,
+                self._store,
+                case,
+                escope,
+                account_ref,
+                _types(None),
+                # No date range here, so the time policy changes nothing; explicit-only is the
+                # conservative default, as on the Timeline.
+                include_assumed=False,
             )
         except ApiError as e:
             return self._api("relationships", params, scope, e)
