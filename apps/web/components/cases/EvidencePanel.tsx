@@ -247,6 +247,7 @@ function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[]
           <span className={v.ex}>{r.ref.file_id}</span> <span className={mo.small}>{itemText(r)}</span>
         </>
       ),
+      className: mo.cItem,
     },
   ];
   if (mixed) cols.push({ key: "type", head: "Type", cell: (r) => KIND_SHORT[r.kind] ?? r.kind, className: a.kind });

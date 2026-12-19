@@ -5,12 +5,15 @@
 its outputs. For a positive affine slope, each anchor gives two linear inequalities requiring
 the mapped native interval to meet the reference interval; the target's lower and upper limits
 are optimized over every feasible map. Offset-only is the default (slope exactly 1). Drift
-needs at least two anchors spanning `minimum_span` native seconds and a declared bound in ppm;
-the product route keeps it off in this slice.
+needs at least two anchors spanning `minimum_span` native seconds and a declared bound in ppm.
 
 `reconcile` is the product layer: it turns examiner-declared anchors, resets and targets over
-`DeviceRecord`s into a `ClocksPayload`. Every interval names the anchors it used and the
-records behind them. Nothing is matched, detected or inferred automatically.
+`DeviceRecord`s into a `ClocksPayload` (offset only, `clocks-v1`). `fit` is the same layer
+under a declared model (`offset`, or `drift` within a declared ppm bound) and adds a drift
+estimate per clock segment (`estimate_drift`: least-squares rate through the anchor midpoints
+and the range of rates every feasible affine map allows, withheld when the anchors are
+insufficient). Every interval names the anchors it used and the records behind them. Nothing
+is matched, detected or inferred automatically.
 """
 
 from __future__ import annotations
@@ -26,6 +29,13 @@ from typing import Any
 from scipy.optimize import linprog  # type: ignore[import-untyped]
 
 from .ingest.device_records import NATIVE_EPOCH
+from .schemas.clock_fit import (
+    DRIFT_PPM_MAX,
+    ClockFitPayload,
+    ClockModel,
+    DriftEstimate,
+    DriftReason,
+)
 from .schemas.clocks import (
     ClockAnchorDeclaration,
     ClockInterval,
@@ -45,6 +55,9 @@ from .schemas.clocks import (
 )
 
 CLOCKS_REVISION = "1"
+CLOCK_FIT_REVISION = "2"
+"""`clocks-v2` fits (`fit`): the offset method of revision 1, an optional drift model and drift
+estimates."""
 ORDER_TOLERANCE = 1e-7
 """The research proof's separation tolerance (seconds)."""
 PRODUCT_ORDER_TOLERANCE = 1e-3
@@ -53,6 +66,14 @@ so two intervals closer than 1 ms are reported as ambiguous, never ordered."""
 LIMITS = (
     "experimental",
     "offset_only_model",
+    "reference_clock_not_verified_to_utc",
+    "anchors_and_resets_examiner_declared",
+    "bounds_depend_on_declared_uncertainty",
+    "no_media_decoding",
+)
+DRIFT_LIMITS = (
+    "experimental",
+    "linear_drift_within_declared_bound",
     "reference_clock_not_verified_to_utc",
     "anchors_and_resets_examiner_declared",
     "bounds_depend_on_declared_uncertainty",
@@ -153,6 +174,68 @@ def order(
     return "ambiguous"
 
 
+@dataclass(frozen=True)
+class DriftFit:
+    """`estimate_drift`'s answer: slopes are reference seconds per native second."""
+
+    reason: DriftReason | None
+    anchors: tuple[str, ...]
+    span: float | None
+    slope: float | None = None
+    slope_range: tuple[float, float] | None = None
+
+
+def estimate_drift(
+    anchors: Sequence[Anchor],
+    *,
+    minimum_span: float,
+    search: float = DRIFT_PPM_MAX / 1_000_000,
+) -> DriftFit:
+    """The clock rate of one segment from its fit anchors.
+
+    The range is exact for the anchors' intervals: the least and greatest slope of any affine
+    map whose mapped native interval meets the reference interval of every anchor (the same
+    constraints as `bounds`), searched within `1 +- search`. A range that reaches either end
+    of the search is `rate_unconstrained`. The point estimate is the least-squares slope through
+    the anchor midpoints. Withheld with a reason when there are fewer than two anchors, their
+    span is below `minimum_span`, an id repeats, or no map fits them all."""
+    ids = tuple(a.reading.event_id for a in anchors)
+    if len(ids) != len(set(ids)):
+        return DriftFit("ambiguous_anchors", ids, None)
+    if len(ids) < 2:
+        return DriftFit("too_few_anchors", ids, None)
+    times = [a.reading.native for a in anchors]
+    span = max(times) - min(times)
+    if span < minimum_span:
+        return DriftFit("anchor_span_too_short", ids, span)
+    origin = min(times)
+    matrix: list[list[float]] = []
+    limits: list[float] = []
+    for a in anchors:
+        native = a.reading.native - origin
+        radius = a.reading.radius
+        matrix.extend([[1, native - radius], [-1, -(native + radius)]])
+        limits.extend([a.reference + a.radius, -a.reference + a.radius])
+    domain = [(None, None), (1 - search, 1 + search)]
+    low = linprog([0, 1], A_ub=matrix, b_ub=limits, bounds=domain)
+    high = linprog([0, -1], A_ub=matrix, b_ub=limits, bounds=domain)
+    if low.status == 2 and high.status == 2:
+        return DriftFit("inconsistent_anchors", ids, span)
+    if not low.success or not high.success:
+        return DriftFit("solver_unavailable", ids, span)
+    lo, hi = float(low.x[1]), float(high.x[1])
+    edge = search * 1e-6
+    if lo <= 1 - search + edge or hi >= 1 + search - edge:
+        return DriftFit("rate_unconstrained", ids, span)
+    xs = [t - origin for t in times]
+    ys = [a.reference for a in anchors]
+    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum(
+        (x - mx) ** 2 for x in xs
+    )
+    return DriftFit(None, ids, span, slope, (lo, hi))
+
+
 # -- product layer ----------------------------------------------------------------------------
 
 
@@ -221,7 +304,11 @@ class _Reconciler:
         declarations: Mapping[str, DeviceLogDeclaration],
         reference_file_id: str,
         resets: Sequence[ClockResetDeclaration],
+        drift_ppm: float = 0.0,
+        minimum_span: float = 30.0,
     ) -> None:
+        self.drift_ppm = drift_ppm
+        self.minimum_span = minimum_span
         self.records = records
         self.decl = declarations
         self.ref_file = reference_file_id
@@ -300,7 +387,9 @@ class _Reconciler:
             return None, excluded
         n, r = _native(record, self.decl[key[0]])
         target = Reading(f"target:{key[0]}:{key[1]}", self.seg_name(key), n, r)
-        return bounds(usable, target), excluded
+        return bounds(
+            usable, target, drift_ppm=self.drift_ppm, minimum_span=self.minimum_span
+        ), excluded
 
 
 def _segments(
@@ -321,7 +410,12 @@ def _segments(
                 x for a, x, _ in prepared.by_segment.get(name, []) if a.anchor_id not in held_out
             ]
             origin = min((x.reading.native for x in fit), default=0.0)
-            b = bounds(fit, Reading("", name, origin, 0.0))
+            b = bounds(
+                fit,
+                Reading("", name, origin, 0.0),
+                drift_ppm=rec.drift_ppm,
+                minimum_span=rec.minimum_span,
+            )
             status, ids = b.status, b.anchors
             offset = (
                 None
@@ -374,7 +468,18 @@ def _placement(
     )
 
 
-def reconcile(
+@dataclass(frozen=True)
+class _Parts:
+    rec: _Reconciler
+    prepared: _Prepared
+    held_out: set[str]
+    segments: tuple[ClockSegment, ...]
+    placements: tuple[ClockPlacement, ...]
+    checks: tuple[HeldOutCheck, ...]
+    order: tuple[ClockOrder, ...]
+
+
+def _compute(
     records: Sequence[DeviceRecord],
     declarations: Mapping[str, DeviceLogDeclaration],
     *,
@@ -382,14 +487,11 @@ def reconcile(
     anchors: Sequence[ClockAnchorDeclaration],
     resets: Sequence[ClockResetDeclaration],
     targets: Sequence[DeviceRecordRef],
-) -> ClocksPayload:
-    """Place each target (and each held-out anchor record) on the reference clock.
-
-    The caller has resolved every ref to a record of `records`. Anchors with the same id are
-    passed through, so the method reports `ambiguous_anchors` on every segment they share,
-    as the research proof does."""
+    drift_ppm: float = 0.0,
+    minimum_span: float = 30.0,
+) -> _Parts:
     by_key = {_key(r.ref): r for r in records}
-    rec = _Reconciler(by_key, declarations, reference_file_id, resets)
+    rec = _Reconciler(by_key, declarations, reference_file_id, resets, drift_ppm, minimum_span)
     prepared = rec.prepare(anchors)
     held_out = {a.anchor_id for a in anchors if a.role == "held_out"}
     placements = [_placement(rec, _key(t), "target", prepared, held_out) for t in targets]
@@ -432,13 +534,117 @@ def reconcile(
         )
         for x, y in combinations(targets_placed, 2)
     ]
+    return _Parts(
+        rec,
+        prepared,
+        held_out,
+        _segments(rec, prepared, held_out),
+        tuple(placements),
+        tuple(checks),
+        tuple(pairs),
+    )
+
+
+def reconcile(
+    records: Sequence[DeviceRecord],
+    declarations: Mapping[str, DeviceLogDeclaration],
+    *,
+    reference_file_id: str,
+    anchors: Sequence[ClockAnchorDeclaration],
+    resets: Sequence[ClockResetDeclaration],
+    targets: Sequence[DeviceRecordRef],
+) -> ClocksPayload:
+    """Place each target (and each held-out anchor record) on the reference clock.
+
+    The caller has resolved every ref to a record of `records`. Anchors with the same id are
+    passed through, so the method reports `ambiguous_anchors` on every segment they share,
+    as the research proof does."""
+    x = _compute(
+        records,
+        declarations,
+        reference_file_id=reference_file_id,
+        anchors=anchors,
+        resets=resets,
+        targets=targets,
+    )
     return ClocksPayload(
-        reference=ClockReference(file_id=reference_file_id, segment=0, time_format=rec.fmt),
+        reference=ClockReference(file_id=reference_file_id, segment=0, time_format=x.rec.fmt),
         anchors=tuple(anchors),
         resets=tuple(resets),
-        segments=_segments(rec, prepared, held_out),
-        placements=tuple(placements),
-        held_out_checks=tuple(checks),
-        order=tuple(pairs),
+        segments=x.segments,
+        placements=x.placements,
+        held_out_checks=x.checks,
+        order=x.order,
         limits=LIMITS,
+    )
+
+
+def _drift_estimates(x: _Parts) -> tuple[DriftEstimate, ...]:
+    out = []
+    for s in x.segments:
+        if s.status == "reference":
+            continue
+        name = f"{s.file_id}:{s.segment}"
+        fit_anchors = [
+            a for d, a, _ in x.prepared.by_segment.get(name, []) if d.anchor_id not in x.held_out
+        ]
+        d = estimate_drift(fit_anchors, minimum_span=x.rec.minimum_span)
+        out.append(
+            DriftEstimate(
+                file_id=s.file_id,
+                segment=s.segment,
+                status="inconclusive" if d.reason else "estimated",
+                reason=d.reason,
+                anchor_ids=tuple(sorted(set(d.anchors))),
+                anchor_span_s=d.span,
+                rate_ppm=None if d.slope is None else (d.slope - 1) * 1_000_000,
+                rate_ppm_range=None
+                if d.slope_range is None
+                else ((d.slope_range[0] - 1) * 1_000_000, (d.slope_range[1] - 1) * 1_000_000),
+            )
+        )
+    return tuple(out)
+
+
+def fit(
+    records: Sequence[DeviceRecord],
+    declarations: Mapping[str, DeviceLogDeclaration],
+    *,
+    reference_file_id: str,
+    anchors: Sequence[ClockAnchorDeclaration],
+    resets: Sequence[ClockResetDeclaration],
+    targets: Sequence[DeviceRecordRef],
+    model: ClockModel,
+    drift_ppm_max: float | None,
+    minimum_span_s: float,
+) -> ClockFitPayload:
+    """`reconcile` under a declared model, with a drift estimate for every non-reference
+    segment (under either model: with `offset`, a range of rates that excludes zero shows the
+    offset model does not fit). Under `drift`, placements allow any rate within
+    `drift_ppm_max` and need fit anchors spanning `minimum_span_s` native seconds."""
+    if (model == "drift") != (drift_ppm_max is not None):
+        raise ValueError("a drift bound goes with the drift model only")
+    x = _compute(
+        records,
+        declarations,
+        reference_file_id=reference_file_id,
+        anchors=anchors,
+        resets=resets,
+        targets=targets,
+        drift_ppm=drift_ppm_max or 0.0,
+        minimum_span=minimum_span_s,
+    )
+    return ClockFitPayload(
+        model=model,
+        drift_ppm_max=drift_ppm_max,
+        minimum_span_s=minimum_span_s,
+        reference=ClockReference(file_id=reference_file_id, segment=0, time_format=x.rec.fmt),
+        anchors=tuple(anchors),
+        resets=tuple(resets),
+        segments=x.segments,
+        drift=_drift_estimates(x),
+        placements=x.placements,
+        held_out_checks=x.checks,
+        order=x.order,
+        limits=DRIFT_LIMITS if model == "drift" else LIMITS,
     )

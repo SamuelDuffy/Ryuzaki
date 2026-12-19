@@ -418,6 +418,79 @@ test("empty, error and gone states", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Cases" })).toBeVisible();
 });
 
+test("review leftovers: transcodes, unrelated exhibits, file names and the Communications time policy", async ({ page, request }) => {
+  const errors = watch(page);
+  await openCase(page);
+  // Sources and derivatives: the intake transcode declarations are declared derived-from links
+  // (E20 and E21 from E19, E26 from E23); an exhibit with no relation is listed, not drawn.
+  const deps = page.getByTestId("dependencies");
+  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("transcode of E19", { timeout: 60_000 });
+  await expect(deps.locator('[data-testid="dependency-row"][data-node="E26"]')).toContainText("transcode of E23");
+  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]')).toContainText("Declared by you when the video was added");
+  await expect(deps.locator('[data-testid="dependency-row"][data-node="E20"]').getByRole("button", { name: "Withdraw" })).toHaveCount(0);
+  await expect(page.getByTestId("dependency-counts")).toContainText("with your 3 declared links");
+  const graph = page.getByTestId("dependency-graph");
+  await expect(graph.locator('[data-node="E20"]')).toHaveCount(1);
+  await expect(graph.locator('[data-node="E22"]')).toHaveCount(0);
+  const loose = page.getByTestId("dependency-unrelated");
+  await expect(loose.locator('a[data-node="E22"]')).toBeVisible();
+  await expect(loose.locator('a[data-node="E20"]')).toHaveCount(0);
+  await g(page, "dependencies", "Case · Overview · Sources and derivatives", "loaded", "Transcodes drawn as declared links; exhibits with no relation listed in one line.", deps);
+
+  // The review-session plan names every exhibit by its file (the manifest's exhibit_files).
+  await page.getByRole("button", { name: "Review session" }).click();
+  const plan = page.getByRole("region", { name: "Plan a review session" });
+  await expect(plan.getByRole("rowheader", { name: "E19 original-vfr.mp4" })).toBeVisible({ timeout: 30_000 });
+  await expect(plan.getByRole("rowheader", { name: "E7 E7-gate-camera.png" })).toBeVisible();
+  await g(page, "session-plan-names", "Case · review session", "plan", "The session plan names each exhibit by its file.", plan);
+  await page.getByRole("button", { name: "Review session", exact: true }).click();
+
+  // Communications follows the case time policy in a dated range, like the Timeline.
+  const accounts = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/manifest`)).json();
+  const snapshot: string = accounts.snapshot.snapshot_id;
+  const page1 = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/communications/accounts?snapshot_id=${snapshot}&limit=200`)).json();
+  const focus: string = page1.accounts.find((a: { account: { file_id: string; label: string } }) => a.account.file_id === "E1" && a.account.label === "harbour-desk").account.account.account_ref;
+  await page.goto(`/case/${caseId}#communications?focus=${focus}&from=2000-01-01&to=2099-12-31`);
+  const comms = page.getByTestId("communications");
+  await expect(comms.getByTestId("policy")).toHaveText("Explicit times only", { timeout: 30_000 });
+  await page.getByTestId("scope-bar").getByRole("button", { name: "Explicit + assumed" }).click();
+  await expect(comms.getByTestId("policy")).toHaveText("Explicit + assumed times", { timeout: 30_000 });
+  await page.goto(`/case/${caseId}#communications?focus=${focus}`);
+  await expect(comms.getByText(/all records, undated included/)).toBeVisible({ timeout: 30_000 });
+  await expect(comms.getByTestId("policy")).toHaveCount(0);
+
+  // 1280 px: Evidence notes keep a readable width, and no Map time cell is the tallest cell of
+  // its row any more (the placed time on one line, the written time broken at date and offset).
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/case/${caseId}#evidence`);
+  const ev = page.getByRole("table", { name: "Evidence in time order" });
+  await expect(ev.locator("tbody tr[data-artifact]").first()).toBeVisible({ timeout: 30_000 });
+  const notesW = await ev.locator("thead th").last().evaluate((el) => el.getBoundingClientRect().width);
+  expect(notesW).toBeGreaterThanOrEqual(120);
+  for (const s of await page.locator("[data-scroll]").all()) expect(await s.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  const pts = page.getByRole("table", { name: "Location points" });
+  await expect(pts.locator("tbody tr").first()).toBeVisible({ timeout: 30_000 });
+  const tallest = await pts.evaluate((el) =>
+    [...el.querySelectorAll("tbody tr")].map((tr) => {
+      // Each cell's content height (the row stretches every cell to the tallest).
+      const h = [...tr.querySelectorAll("td")].map((td) => {
+        const r = document.createRange();
+        r.selectNodeContents(td);
+        return r.getBoundingClientRect().height;
+      });
+      return `${tr.getAttribute("data-point")}: ${h.map(Math.round).join(",")}`;
+    }),
+  );
+  // No time cell is taller than the tallest other cell of the table (it was 249 px, twice that).
+  const heights = tallest.map((t) => t.split(": ")[1]!.split(",").map(Number));
+  const others = Math.max(...heights.flatMap((h) => h.filter((_, i) => i !== 1)));
+  expect(Math.max(...heights.map((h) => h[1]!)), tallest.join(" | ")).toBeLessThanOrEqual(others + 1);
+  expect(await pts.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true);
+  await g(page, "map-1280-tidy", "Case · Evidence · Map", "1280 px", "The point table at 1280 px: no time cell is taller than the other cells.", pts);
+  expect(errors).toEqual([]);
+});
+
 test("a blinded review session releases one stage at a time", async ({ page }) => {
   await openCase(page);
   await page.getByRole("button", { name: "Review session" }).click();

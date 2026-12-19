@@ -162,6 +162,8 @@ export function describeEvent(e: CaseEvent): string {
       }${e.reader ? ` (${e.artifact_kind ?? "exhibit"}, read as ${e.reader})` : ""}`;
     case "case_device_log_added":
       return `Added ${e.file_id ?? "a file"} (device log)`;
+    case "case_clock_declaration_saved":
+      return `Saved clock declaration version ${e.declaration_version ?? "?"} for ${e.file_id ?? "a device log"} (experimental)`;
     // RP02 intake: ids, digests, sizes, types and fixed codes only (never a file name).
     case "intake_batch_opened":
       return `Intake batch opened for ${plural(e.n_items ?? 0, "file")}`;

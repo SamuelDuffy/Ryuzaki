@@ -921,3 +921,72 @@ def test_cached_view_never_outlives_its_source(cc: TestClient, tmp_path: Path) -
     assert cc.delete(f"/v1/cases/{case_id}").status_code in (200, 204)
     r = cc.get(f"/v1/cases/{case_id}/communications", params={"focus": focus})
     assert r.status_code == 404
+
+
+# -- the case time policy (full-site review: Communications follows it, like the Timeline) ----
+
+
+def test_dated_range_follows_the_time_policy() -> None:
+    """In a dated range a zoneless (assumed) time counts only when the policy includes assumed
+    times; with no range every observation counts whatever the policy."""
+    d = Exhibit(
+        "E1",
+        "discord",
+        (
+            Msg("A", "D", _at(0), mid="1"),
+            Msg("B", "D", _at(1), mid="2", reply_to="1"),
+            Msg("B", "D", _at(2), basis="zoneless", mid="3", reply_to="1"),
+        ),
+        (("D", "direct"),),
+    )
+    sources = [_source(d)]
+    focus = _ref(sources, "E1", "A")
+    dated = _scope(start=_at(-60), end=_at(60))
+
+    def incoming(scope: EvidenceScope, include_assumed: bool) -> tuple[int, int]:
+        view = ego_view(sources, [], focus, scope, EDGE_TYPES, include_assumed)
+        assert view is not None
+        e = _edges(view)[("direct", "incoming", "B")]
+        return e.count, e.n_time_assumed
+
+    assert incoming(dated, True) == (2, 1)
+    assert incoming(dated, False) == (1, 0)
+    assert incoming(_scope(), False) == incoming(_scope(), True) == (2, 1)
+
+
+def test_api_time_policy_in_every_communications_route(cc: TestClient) -> None:
+    case_id = _case(cc, HARBOUR)
+    snap = _snapshot(cc, case_id)
+    rng = {"start": "2000-01-01T00:00:00Z", "end": "2100-01-01T00:00:00Z"}
+    changed = 0
+    for row in _accounts(cc, case_id, snap):
+        focus = row["account"]["account"]["account_ref"]
+        both = _comms(cc, case_id, focus=focus, include_assumed=True, **rng)
+        explicit = _comms(cc, case_id, focus=focus, **rng)
+        assert both["time_policy"] == {"include_assumed": True, "label": "explicit_and_assumed"}
+        assert explicit["time_policy"] == {"include_assumed": False, "label": "explicit_only"}
+        fb = both["result"]["payload"]["focus_counts"]
+        fe = explicit["result"]["payload"]["focus_counts"]
+        assert fe["n_time_assumed"] == 0
+        assert fe["n_records"] == fb["n_records"] - fb["n_time_assumed"]
+        assert both["result"]["result_id"] != explicit["result"]["result_id"]
+        for g in explicit["result"]["payload"]["graph"]:
+            assert all(x["n_time_assumed"] == 0 for x in g["edges"])
+        changed += fb["n_time_assumed"] > 0
+        # Without a range the policy changes nothing that is counted.
+        nb = _comms(cc, case_id, focus=focus, include_assumed=True)["result"]["payload"]
+        ne = _comms(cc, case_id, focus=focus)["result"]["payload"]
+        assert nb["focus_counts"] == ne["focus_counts"]
+        # The edge table reads the same policy.
+        page = cc.get(
+            f"/v1/cases/{case_id}/communications/edges",
+            params={"focus": focus, "snapshot_id": snap, **rng},
+        ).json()
+        assert all(e["n_time_assumed"] == 0 for e in page["edges"])
+    assert changed, "the fixture must hold an account with assumed times"
+    # So does the account picker's per-account count.
+    totals = {
+        p: sum(a["n_records"] for a in _accounts(cc, case_id, snap, include_assumed=p, **rng))
+        for p in (True, False)
+    }
+    assert totals[False] < totals[True]
