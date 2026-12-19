@@ -202,6 +202,8 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
                 provided.add("time")
             if r.native_record_id is not None:
                 provided.add("native_id")
+            if r.has_location:
+                provided.add("location")
             missing, unsupported = _field_split(caps, provided)
             a = ref(
                 RecordLocator(
@@ -230,6 +232,8 @@ def _artifact_exhibit(store: CaseStore, case: dict[str, Any], entry: dict[str, A
     else:
         locator = ImageLocator() if x.artifact_kind == "image" else WholeLocator()
         provided = {"dimensions"} if x.dimensions is not None else set()
+        if any(c.name == "location" and c.status == "provided" for c in caps):
+            provided.add("location")
         missing, unsupported = _field_split(caps, provided)
         a = ref(locator)
         rows.append(

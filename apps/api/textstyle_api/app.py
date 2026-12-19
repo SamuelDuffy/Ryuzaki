@@ -33,6 +33,7 @@ from .evidence_events import evidence_events as _evidence_events  # noqa: F401  
 from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (registers on router)
 from .explain_messages import explain_messages_router
 from .lambdag_view import grammar_router
+from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
 from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
