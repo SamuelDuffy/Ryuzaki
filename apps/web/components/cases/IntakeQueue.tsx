@@ -1,0 +1,383 @@
+"use client";
+
+// RP02: the intake queue behind "+ Add exhibit". Each chosen file is one row: its type (from
+// the magic bytes), digest prefix, state and reason, with Retry / Cancel where they apply. The
+// queue lives on the server (it survives a reload or an API restart): a file the server still
+// needs and this tab no longer holds asks to be chosen again, and only that file.
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, errorText } from "@/lib/api/client";
+import { intakeApi, type IntakeBatch, type IntakeItem, type IntakeRetry } from "@/lib/api/intake";
+import type { FieldMapping, FileStructure, MappingSource } from "@/lib/api/types";
+import { FieldMappingPanel } from "@/components/workspace/FieldMappingPanel";
+import e from "./evidence.module.css";
+import q from "./intake.module.css";
+
+const WORKING = new Set(["receiving", "stored", "probing", "ready", "committing"]);
+const PRE_COMMIT = new Set([
+  "pending_upload",
+  "receiving",
+  "stored",
+  "probing",
+  "needs_mapping",
+  "needs_declaration",
+  "needs_label",
+  "ready",
+  "failed",
+  "duplicate",
+]);
+const FAIL: Record<string, string> = {
+  too_large: "too large",
+  digest_mismatch: "digest mismatch",
+  unreadable: "unreadable",
+  not_utf8: "not UTF-8",
+  invalid_json: "invalid JSON",
+  type_mismatch_refused: "type refused",
+  label_unavailable: "no label free",
+  case_full: "case full",
+};
+const STATE: Record<string, string> = {
+  pending_upload: "waiting for the file",
+  receiving: "receiving",
+  stored: "received",
+  probing: "reading",
+  needs_mapping: "needs a field mapping",
+  needs_declaration: "needs a declaration",
+  needs_label: "label taken",
+  ready: "ready",
+  committing: "adding",
+  cancelled: "cancelled",
+};
+const DETECTED: Record<string, string> = { png: "PNG", jpeg: "JPEG", pdf: "PDF", text: "Text", binary: "Binary" };
+const READER: Record<string, string> = { image_png: "Image (PNG)", device_log_csv: "Device log", mapped: "Records", email: "Email" };
+const UNREAD_AFTER = new Set(["unreadable", "invalid_json", "not_utf8", "type_mismatch_refused"]);
+const CLOSED_BATCH = new Set(["cancelled", "abandoned"]);
+
+const key = (batchId: string, itemId: string) => `${batchId}/${itemId}`;
+
+function typeOf(i: IntakeItem): string {
+  const detected = i.detected_type ? DETECTED[i.detected_type] : null;
+  if (i.reader === "unsupported") return detected ? `Unread (${detected})` : "Unread";
+  if (i.reader) return READER[i.reader] ?? `Chat (${i.reader})`;
+  return detected ?? "—";
+}
+
+export function stateOf(i: IntakeItem): string {
+  if (i.state === "failed") return `failed: ${FAIL[i.failure_code ?? ""] ?? "error"}`;
+  if (i.state === "duplicate") return `duplicate of ${i.duplicate_of ?? "another file"}`;
+  if (i.state === "committed") return `added as ${i.file_id ?? "an exhibit"}`;
+  return STATE[i.state] ?? i.state;
+}
+
+function reasonOf(i: IntakeItem): string {
+  const out: string[] = [];
+  const names = i.name_collision ?? [];
+  if (names.length) out.push(`name collision with ${names.join(", ")}`);
+  if (i.type_mismatch) out.push("name disagrees with content");
+  if (i.reader === "unsupported" && (i.state === "committed" || i.state === "ready")) out.push("kept unread");
+  return out.join("; ");
+}
+
+function added(batches: IntakeBatch[]): number {
+  return batches.reduce((n, b) => n + b.items.filter((i) => i.state === "committed").length, 0);
+}
+
+function batchStatus(b: IntakeBatch): string {
+  if (b.state === "cancelled") return "cancelled";
+  if (b.state === "abandoned") return "abandoned after a day idle";
+  return `${b.items.filter((i) => i.state === "committed").length} of ${b.items.length} added`;
+}
+
+/** What the row's buttons do (each reads the batch back from the server). */
+type Handlers = {
+  choose: (b: string, i: string, f: File | undefined) => void;
+  retry: (b: string, i: string, body?: IntakeRetry) => void;
+  cancel: (b: string, i: string) => void;
+  map: (b: string, i: string) => void;
+};
+
+function ItemActions({ b, i, held, declined, on }: { b: string; i: IntakeItem; held: boolean; declined: boolean; on: Handlers }) {
+  const acts: ReactNode[] = [];
+  const btn = (k: string, label: string, run: () => void) => (
+    <button key={k} type="button" className={q.act} onClick={run}>
+      {label}
+    </button>
+  );
+  if (i.state === "pending_upload" && !held)
+    acts.push(
+      <label key="choose" className={q.act}>
+        Choose file
+        <input type="file" className={q.hidden} aria-label={`Choose ${i.client_name} again`} onChange={(x) => on.choose(b, i.item_id, x.target.files?.[0])} />
+      </label>,
+    );
+  if (i.state === "failed") acts.push(btn("retry", "Retry", () => on.retry(b, i.item_id)));
+  if (i.state === "needs_mapping" && held && declined) acts.push(btn("map", "Map fields", () => on.map(b, i.item_id)));
+  const unread = i.state === "needs_mapping" || i.state === "needs_declaration" || (i.state === "failed" && UNREAD_AFTER.has(i.failure_code ?? ""));
+  if (unread) acts.push(btn("unread", "Add unread", () => on.retry(b, i.item_id, { reader: "unsupported" })));
+  if (i.state === "needs_label") acts.push(btn("label", "Use next label", () => on.retry(b, i.item_id, { file_id: null })));
+  if (i.state === "duplicate") acts.push(btn("sep", "Add as separate exhibit", () => on.retry(b, i.item_id, { add_separate: true })));
+  if (PRE_COMMIT.has(i.state)) acts.push(btn("cancel", "Cancel", () => on.cancel(b, i.item_id)));
+  return <span className={q.actions}>{acts}</span>;
+}
+
+function BatchTable({
+  b,
+  title,
+  held,
+  declined,
+  on,
+  onCancel,
+  onClose,
+}: {
+  b: IntakeBatch;
+  title: string;
+  held: (k: string) => boolean;
+  declined: Set<string>;
+  on: Handlers;
+  onCancel: () => void;
+  onClose: () => void;
+}) {
+  const live = !CLOSED_BATCH.has(b.state);
+  const open = live && b.items.some((i) => PRE_COMMIT.has(i.state));
+  const hid = `intake-${b.batch_id}`;
+  return (
+    <div className={q.queue} data-testid="intake-queue" data-batch-state={b.state}>
+      <div className={q.head}>
+        <h3 className={q.title} id={hid}>
+          {title}
+        </h3>
+        <p className={q.note}>{batchStatus(b)}</p>
+        <span className={q.spacer} />
+        <button type="button" className={q.act} onClick={open ? onCancel : onClose}>
+          {open ? "Cancel the rest" : "Close"}
+        </button>
+      </div>
+      <div className={q.wrap}>
+        <table className={q.table} aria-labelledby={hid}>
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Type</th>
+              <th scope="col">SHA-256</th>
+              <th scope="col">State</th>
+              <th scope="col">Reason</th>
+              <th scope="col">
+                <span className={q.sr}>Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {b.items.map((i) => {
+              const k = key(b.batch_id, i.item_id);
+              return (
+                <tr key={i.item_id} data-item={i.item_id} data-state={i.state}>
+                  <th scope="row">{i.client_name}</th>
+                  <td>{typeOf(i)}</td>
+                  <td className={q.digest} title={i.sha256 ?? undefined}>
+                    {i.sha256 ? i.sha256.slice(0, 12) : "—"}
+                  </td>
+                  <td className={i.state === "failed" ? q.failed : undefined}>{stateOf(i)}</td>
+                  <td className={q.muted}>{reasonOf(i)}</td>
+                  <td>{live && <ItemActions b={b.batch_id} i={i} held={held(k)} declined={declined.has(k)} on={on} />}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+type Mapping = { batchId: string; itemId: string; file: File; structure: FileStructure };
+
+/** The server's batches for the case, polled while any item is moving; `onAdded` runs when a
+ *  new exhibit was committed. */
+function useBatches(caseId: string, onAdded: () => Promise<void>, sending: number) {
+  const seen = useRef<number | null>(null);
+  const [batches, setBatches] = useState<IntakeBatch[]>([]);
+  const [error, setError] = useState("");
+
+  const upsert = useCallback((b: IntakeBatch) => {
+    setBatches((xs) => (xs.some((x) => x.batch_id === b.batch_id) ? xs.map((x) => (x.batch_id === b.batch_id ? b : x)) : [...xs, b]));
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const { batches: bs } = await intakeApi.list(caseId);
+      setBatches(bs);
+      const n = added(bs);
+      if (seen.current !== null && n > seen.current) await onAdded();
+      seen.current = n;
+    } catch (err) {
+      setError(errorText(err, "The intake queue could not be read. Is the Ryuzaki service running?"));
+    }
+  }, [caseId, onAdded]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const active = sending > 0 || batches.some((b) => b.items.some((i) => WORKING.has(i.state)));
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => void load(), 700);
+    return () => clearInterval(t);
+  }, [active, load]);
+
+  return { batches, upsert, load, error, setError };
+}
+
+/** A records file this tab still holds opens its field mapping (one at a time). */
+function useAutoMapping(batches: IntakeBatch[], files: Map<string, File>, declined: Set<string>, onError: (m: string) => void) {
+  const [mapping, setMapping] = useState<Mapping | null>(null);
+  const listing = useRef<string | null>(null);
+  useEffect(() => {
+    if (mapping) return;
+    for (const b of batches)
+      for (const i of b.items) {
+        const k = key(b.batch_id, i.item_id);
+        const f = files.get(k);
+        if (i.state !== "needs_mapping" || !f || declined.has(k)) continue;
+        if (listing.current === k) return;
+        listing.current = k;
+        api
+          .fileStructure(f)
+          .then((structure) => setMapping({ batchId: b.batch_id, itemId: i.item_id, file: f, structure }))
+          .catch((err: unknown) => onError(errorText(err, "The file's fields could not be listed.")))
+          .finally(() => {
+            listing.current = null;
+          });
+        return;
+      }
+  }, [batches, declined, files, mapping, onError]);
+  return { mapping, setMapping };
+}
+
+/** The queue's state and actions; `view` is the queue itself (nothing when it is empty). */
+export function useIntakeQueue(caseId: string, onAdded: () => Promise<void>) {
+  const files = useRef(new Map<string, File>());
+  const opened = useRef(new Set<string>());
+  const [sending, setSending] = useState(0);
+  const [closed, setClosed] = useState<Set<string>>(() => new Set());
+  const [declined, setDeclined] = useState<Set<string>>(() => new Set());
+  const { batches, upsert, load, error, setError } = useBatches(caseId, onAdded, sending);
+  const { mapping, setMapping } = useAutoMapping(batches, files.current, declined, setError);
+
+  const send = useCallback(
+    async (batchId: string, itemId: string) => {
+      const f = files.current.get(key(batchId, itemId));
+      if (!f) return;
+      setSending((n) => n + 1);
+      try {
+        upsert(await intakeApi.upload(caseId, batchId, itemId, f));
+      } catch (err) {
+        setError(errorText(err, "A file could not be sent."));
+      } finally {
+        setSending((n) => n - 1);
+      }
+    },
+    [caseId, setError, upsert],
+  );
+
+  const add = async (chosen: File[]) => {
+    if (!chosen.length) return;
+    setError("");
+    setSending((n) => n + 1);
+    try {
+      const b = await intakeApi.open(caseId, chosen);
+      opened.current.add(b.batch_id);
+      b.items.forEach((it, k) => {
+        const f = chosen[k];
+        if (f) files.current.set(key(b.batch_id, it.item_id), f);
+      });
+      upsert(b);
+      for (const it of b.items) if (it.state === "pending_upload") await send(b.batch_id, it.item_id);
+    } catch (err) {
+      setError(errorText(err, "The files could not be added. Is the Ryuzaki service running?"));
+    } finally {
+      setSending((n) => n - 1);
+    }
+    await load();
+  };
+
+  const act = async (run: () => Promise<IntakeBatch>) => {
+    setError("");
+    try {
+      upsert(await run());
+    } catch (err) {
+      setError(errorText(err, "That did not work. Is the Ryuzaki service running?"));
+    }
+    await load();
+  };
+
+  const on: Handlers = {
+    choose: (b, i, f) => {
+      if (!f) return;
+      files.current.set(key(b, i), f);
+      void send(b, i).then(load);
+    },
+    retry: (b, i, body = {}) => void act(() => intakeApi.retry(caseId, b, i, body)),
+    cancel: (b, i) => void act(() => intakeApi.cancelItem(caseId, b, i)),
+    map: (b, i) =>
+      setDeclined((s) => {
+        const n = new Set(s);
+        n.delete(key(b, i));
+        return n;
+      }),
+  };
+
+  const approve = (m: FieldMapping, source: MappingSource) => {
+    if (!mapping) return;
+    setMapping(null);
+    on.retry(mapping.batchId, mapping.itemId, { mapping: m, mapping_source: source });
+  };
+  const decline = () => {
+    if (!mapping) return;
+    setDeclined((s) => new Set(s).add(key(mapping.batchId, mapping.itemId)));
+    setMapping(null);
+  };
+
+  const shown = batches.filter(
+    (b) =>
+      !closed.has(b.batch_id) &&
+      (["open", "processing", "complete_with_errors"].includes(b.state) || opened.current.has(b.batch_id)) &&
+      !(b.state === "complete" && b.items.every((i) => i.state === "committed")),
+  );
+
+  const view = (
+    <>
+      {error && (
+        <p className={e.warn} role="alert">
+          {error}
+        </p>
+      )}
+      {mapping && (
+        <div className={e.mapping}>
+          <p className={e.hint}>
+            <b>{mapping.file.name}</b> is a records file: choose its fields before it is added.{" "}
+            <button type="button" className={e.clear} onClick={decline}>
+              Cancel
+            </button>
+          </p>
+          <FieldMappingPanel structure={mapping.structure} upload={mapping.file} onApprove={approve} />
+        </div>
+      )}
+      {shown.map((b, n) => (
+        <BatchTable
+          key={b.batch_id}
+          b={b}
+          title={shown.length > 1 ? `Intake batch ${n + 1}` : "Intake queue"}
+          held={(k) => files.current.has(k)}
+          declined={declined}
+          on={on}
+          onCancel={() => {
+            opened.current.add(b.batch_id);
+            void act(() => intakeApi.cancel(caseId, b.batch_id));
+          }}
+          onClose={() => setClosed((s) => new Set(s).add(b.batch_id))}
+        />
+      ))}
+    </>
+  );
+  return { add, busy: sending > 0, view };
+}
