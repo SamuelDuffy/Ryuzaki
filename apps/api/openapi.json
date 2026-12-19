@@ -6486,99 +6486,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Compare two independent parsers on one SMS-backup XML exhibit (experimental)",
-        "operationId": "parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          },
-          {
-            "name": "file_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^E[1-9][0-9]{0,3}$",
-              "title": "File Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ParserCompareRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CaseParserCompareResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/intake/batches": {
       "post": {
         "tags": [
@@ -7158,6 +7065,99 @@
           },
           "409": {
             "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Compare two independent parsers on one SMS-backup XML exhibit (experimental)",
+        "operationId": "parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserCompareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseParserCompareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
             "content": {
               "application/json": {
                 "schema": {
@@ -8845,6 +8845,165 @@
               "application/json": {
                 "schema": {
                   "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/failures/corpus": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Corpus Info",
+        "operationId": "corpus_info_v1_research_failures_corpus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureCorpusInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/failures/search": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Search",
+        "operationId": "search_v1_research_failures_search_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Method"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Condition"
+            }
+          },
+          {
+            "name": "independence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 6
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Independence"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/failures/records/{record_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Get Record",
+        "description": "One record with its source and passages: where a search result resolves to.",
+        "operationId": "get_record_v1_research_failures_records__record_id__get",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FailureSearchResult"
                 }
               }
             }
@@ -15339,6 +15498,25 @@
         ],
         "title": "ComponentScore"
       },
+      "Condition": {
+        "properties": {
+          "factor": {
+            "type": "string",
+            "title": "Factor"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "factor",
+          "value"
+        ],
+        "title": "Condition"
+      },
       "ConditionEligibility": {
         "properties": {
           "condition": {
@@ -15989,6 +16167,36 @@
           "n_candidate"
         ],
         "title": "CrossPair"
+      },
+      "DatasetProvenance": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "n_authors": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Authors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "provenance"
+        ],
+        "title": "DatasetProvenance"
       },
       "DecisionRates": {
         "properties": {
@@ -18622,6 +18830,200 @@
         ],
         "title": "ExportTimelineIn"
       },
+      "FailureCorpusInfo": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "corpus_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus Id"
+          },
+          "corpus_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus Version"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic",
+            "default": false
+          },
+          "n_records": {
+            "type": "integer",
+            "title": "N Records",
+            "default": 0
+          },
+          "n_rejected": {
+            "type": "integer",
+            "title": "N Rejected",
+            "default": 0
+          },
+          "conditions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Conditions",
+            "default": {}
+          },
+          "independence_labels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Independence Labels",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "FailureCorpusInfo"
+      },
+      "FailureSearchResponse": {
+        "properties": {
+          "corpus_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus Id"
+          },
+          "corpus_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpus Version"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "title": "Synthetic"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "searched": {
+            "type": "integer",
+            "title": "Searched"
+          },
+          "excluded_condition_mismatch": {
+            "type": "integer",
+            "title": "Excluded Condition Mismatch"
+          },
+          "excluded_condition_unstated": {
+            "type": "integer",
+            "title": "Excluded Condition Unstated"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/FailureSearchResult"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "corpus_id",
+          "corpus_version",
+          "synthetic",
+          "status",
+          "searched",
+          "excluded_condition_mismatch",
+          "excluded_condition_unstated",
+          "results"
+        ],
+        "title": "FailureSearchResponse"
+      },
+      "FailureSearchResult": {
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/MethodFailure"
+          },
+          "source_title": {
+            "type": "string",
+            "title": "Source Title"
+          },
+          "source_citation": {
+            "type": "string",
+            "title": "Source Citation"
+          },
+          "rights_stored_form": {
+            "type": "string",
+            "enum": [
+              "metadata_only",
+              "excerpt",
+              "full_text"
+            ],
+            "title": "Rights Stored Form"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record",
+          "source_title",
+          "source_citation",
+          "rights_stored_form"
+        ],
+        "title": "FailureSearchResult"
+      },
       "FeatureRow": {
         "properties": {
           "name": {
@@ -20220,6 +20622,66 @@
         ],
         "title": "ImporterCapability",
         "description": "What one importer reads that relationship edges need. A field the importer does not read\ndisables the edge types that depend on it (reported, never guessed)."
+      },
+      "Independence": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "enum": [
+              "original_study",
+              "independent_replication",
+              "reused_data",
+              "same_investigators",
+              "reused_data_and_investigators",
+              "unknown"
+            ],
+            "title": "Label"
+          },
+          "original_study_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Study Id"
+          },
+          "shares_data": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares Data"
+          },
+          "shares_investigators": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shares Investigators"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "label",
+          "basis"
+        ],
+        "title": "Independence"
       },
       "IndexSourceStatus": {
         "properties": {
@@ -21965,6 +22427,73 @@
         "title": "MessageRef",
         "description": "One parsed message of one exact source revision. `row_index` is `RawMessage.index` (the\nimporter's message ordinal), not a byte offset: stable for the same bytes and parse\nrevision. A ref resolves only in its own case and only against that exact revision."
       },
+      "MethodFailure": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "failure",
+              "null_result"
+            ],
+            "title": "Kind"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetProvenance"
+          },
+          "independence": {
+            "$ref": "#/components/schemas/Independence"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/Passage"
+            },
+            "type": "array",
+            "title": "Passages"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_id",
+          "kind",
+          "method",
+          "claim",
+          "outcome",
+          "conditions",
+          "dataset",
+          "independence",
+          "source_id",
+          "passages"
+        ],
+        "title": "MethodFailure"
+      },
       "ModelProfileOut": {
         "properties": {
           "model_profile": {
@@ -22619,6 +23148,30 @@
           "stopped_early"
         ],
         "title": "ParserSummary"
+      },
+      "Passage": {
+        "properties": {
+          "passage_id": {
+            "type": "string",
+            "title": "Passage Id"
+          },
+          "locator": {
+            "type": "string",
+            "title": "Locator"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "passage_id",
+          "locator",
+          "text"
+        ],
+        "title": "Passage"
       },
       "PhrasedLine": {
         "properties": {

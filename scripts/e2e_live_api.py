@@ -85,6 +85,10 @@ def main() -> int:
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
         )
+        # ER05: the synthetic method-failure corpus (research/failures page).
+        app.state.failure_corpus_dir = (
+            ROOT / "tests" / "fixtures" / "synthetic_only" / "failure_corpus"
+        )
         uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 

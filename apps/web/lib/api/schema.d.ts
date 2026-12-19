@@ -910,23 +910,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Compare two independent parsers on one SMS-backup XML exhibit (experimental) */
-        post: operations["parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/cases/{case_id}/intake/batches": {
         parameters: {
             query?: never;
@@ -1024,6 +1007,23 @@ export interface paths {
         put?: never;
         /** Cancel the rest of a batch (committed exhibits stay; delete them as usual) */
         post: operations["cancel_intake_batch_v1_cases__case_id__intake_batches__batch_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare two independent parsers on one SMS-backup XML exhibit (experimental) */
+        post: operations["parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1442,6 +1442,60 @@ export interface paths {
          * @description One allowlisted JSON file of an analysis, unchanged. 404 for anything else.
          */
         get: operations["get_analysis_file_v1_research_analyses__analysis_id___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/corpus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Corpus Info */
+        get: operations["corpus_info_v1_research_failures_corpus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search */
+        get: operations["search_v1_research_failures_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/failures/records/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Record
+         * @description One record with its source and passages: where a search result resolves to.
+         */
+        get: operations["get_record_v1_research_failures_records__record_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3664,6 +3718,13 @@ export interface components {
             /** N Messages */
             n_messages?: number | null;
         };
+        /** Condition */
+        Condition: {
+            /** Factor */
+            factor: string;
+            /** Value */
+            value: string;
+        };
         /**
          * ConditionEligibility
          * @description Whether one condition of this case is inside what validation covered (schema 1.5).
@@ -3886,6 +3947,15 @@ export interface components {
             n_candidate: number;
             /** Pair Ref */
             pair_ref?: string | null;
+        };
+        /** DatasetProvenance */
+        DatasetProvenance: {
+            /** Name */
+            name: string;
+            /** Provenance */
+            provenance: string;
+            /** N Authors */
+            n_authors?: number | null;
         };
         /**
          * DecisionRates
@@ -4891,6 +4961,81 @@ export interface components {
             /** Result Id */
             result_id?: string | null;
         };
+        /** FailureCorpusInfo */
+        FailureCorpusInfo: {
+            /** Status */
+            status: string;
+            /** Reason */
+            reason?: string | null;
+            /** Corpus Id */
+            corpus_id?: string | null;
+            /** Corpus Version */
+            corpus_version?: string | null;
+            /**
+             * Synthetic
+             * @default false
+             */
+            synthetic: boolean;
+            /**
+             * N Records
+             * @default 0
+             */
+            n_records: number;
+            /**
+             * N Rejected
+             * @default 0
+             */
+            n_rejected: number;
+            /**
+             * Conditions
+             * @default {}
+             */
+            conditions: {
+                [key: string]: string[];
+            };
+            /**
+             * Independence Labels
+             * @default []
+             */
+            independence_labels: string[];
+        };
+        /** FailureSearchResponse */
+        FailureSearchResponse: {
+            /** Corpus Id */
+            corpus_id: string | null;
+            /** Corpus Version */
+            corpus_version: string | null;
+            /** Synthetic */
+            synthetic: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            /** Searched */
+            searched: number;
+            /** Excluded Condition Mismatch */
+            excluded_condition_mismatch: number;
+            /** Excluded Condition Unstated */
+            excluded_condition_unstated: number;
+            /** Results */
+            results: components["schemas"]["FailureSearchResult"][];
+        };
+        /** FailureSearchResult */
+        FailureSearchResult: {
+            record: components["schemas"]["MethodFailure"];
+            /** Source Title */
+            source_title: string;
+            /** Source Citation */
+            source_citation: string;
+            /**
+             * Rights Stored Form
+             * @enum {string}
+             */
+            rights_stored_form: "metadata_only" | "excerpt" | "full_text";
+        };
         /**
          * FeatureRow
          * @description One registry feature over the eligible messages.
@@ -5435,6 +5580,22 @@ export interface components {
             conversation_kind: boolean;
             /** Conversation Kind Field */
             conversation_kind_field?: string | null;
+        };
+        /** Independence */
+        Independence: {
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "original_study" | "independent_replication" | "reused_data" | "same_investigators" | "reused_data_and_investigators" | "unknown";
+            /** Original Study Id */
+            original_study_id?: string | null;
+            /** Shares Data */
+            shares_data?: boolean | null;
+            /** Shares Investigators */
+            shares_investigators?: boolean | null;
+            /** Basis */
+            basis: string;
         };
         /**
          * IndexSourceStatus
@@ -6046,6 +6207,30 @@ export interface components {
             /** Row Index */
             row_index: number;
         };
+        /** MethodFailure */
+        MethodFailure: {
+            /** Record Id */
+            record_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "failure" | "null_result";
+            /** Method */
+            method: string;
+            /** Claim */
+            claim: string;
+            /** Outcome */
+            outcome: string;
+            /** Conditions */
+            conditions: components["schemas"]["Condition"][];
+            dataset: components["schemas"]["DatasetProvenance"];
+            independence: components["schemas"]["Independence"];
+            /** Source Id */
+            source_id: string;
+            /** Passages */
+            passages: components["schemas"]["Passage"][];
+        };
         /** ModelProfileOut */
         ModelProfileOut: {
             /** Model Profile */
@@ -6300,6 +6485,15 @@ export interface components {
             unread_attachment_rows: number;
             /** Stopped Early */
             stopped_early: boolean;
+        };
+        /** Passage */
+        Passage: {
+            /** Passage Id */
+            passage_id: string;
+            /** Locator */
+            locator: string;
+            /** Text */
+            text: string;
         };
         /** PhrasedLine */
         PhrasedLine: {
@@ -12440,69 +12634,6 @@ export interface operations {
             };
         };
     };
-    parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-                file_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ParserCompareRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaseParserCompareResponse"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     list_intake_batches_v1_cases__case_id__intake_batches_get: {
         parameters: {
             query?: never;
@@ -12893,6 +13024,69 @@ export interface operations {
             };
             /** @description conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParserCompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseParserCompareResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -14159,6 +14353,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": Record<string, never>;
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    corpus_info_v1_research_failures_corpus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureCorpusInfo"];
+                };
+            };
+        };
+    };
+    search_v1_research_failures_search_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                method?: string;
+                condition?: string[] | null;
+                independence?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureSearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_record_v1_research_failures_records__record_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FailureSearchResult"];
                 };
             };
             /** @description not_found */
