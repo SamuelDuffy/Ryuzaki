@@ -1,0 +1,145 @@
+{
+  "synthetic_only": true,
+  "note": "The examiner's declarations: how each log is read, the reset, the anchors (matched rows with a declared uncertainty) and the events to place. Not truth.",
+  "logs": {
+    "E7": {
+      "filename": "E7-cctv-events.csv",
+      "declaration": {
+        "device_kind": "video_event_log",
+        "time_column": "dvr_time",
+        "record_id_column": "entry",
+        "label_column": "event",
+        "time_format": "iso_local",
+        "resolution_s": 0.1,
+        "rounding": "nearest"
+      }
+    },
+    "E8": {
+      "filename": "E8-alarm-audio-log.csv",
+      "declaration": {
+        "device_kind": "audio_event_log",
+        "time_column": "elapsed_s",
+        "record_id_column": "seq",
+        "label_column": "label",
+        "time_format": "seconds",
+        "resolution_s": 0.01,
+        "rounding": "nearest"
+      }
+    },
+    "E9": {
+      "filename": "E9-door-access.csv",
+      "declaration": {
+        "device_kind": "access_control_log",
+        "time_column": "Timestamp",
+        "record_id_column": "Record ID",
+        "label_column": "Event",
+        "time_format": "dmy_local",
+        "resolution_s": 1.0,
+        "rounding": "floor"
+      }
+    }
+  },
+  "reference_file_id": "E9",
+  "resets": [
+    {
+      "file_id": "E7",
+      "first_source_row": 11
+    }
+  ],
+  "anchor_uncertainty_s": 0.25,
+  "anchors": [
+    {
+      "anchor_id": "A1",
+      "role": "fit",
+      "records": [
+        {
+          "file_id": "E9",
+          "source_row": 3,
+          "native_time": "14/03/2026 21:02:43"
+        },
+        {
+          "file_id": "E7",
+          "source_row": 3,
+          "native_time": "2026-03-14 21:01:03.0"
+        },
+        {
+          "file_id": "E8",
+          "source_row": 3,
+          "native_time": "612.97"
+        }
+      ]
+    },
+    {
+      "anchor_id": "A2",
+      "role": "fit",
+      "records": [
+        {
+          "file_id": "E9",
+          "source_row": 9,
+          "native_time": "14/03/2026 21:06:03"
+        },
+        {
+          "file_id": "E7",
+          "source_row": 9,
+          "native_time": "2026-03-14 21:04:22.6"
+        },
+        {
+          "file_id": "E8",
+          "source_row": 8,
+          "native_time": "812.53"
+        }
+      ]
+    },
+    {
+      "anchor_id": "H1",
+      "role": "held_out",
+      "records": [
+        {
+          "file_id": "E9",
+          "source_row": 5,
+          "native_time": "14/03/2026 21:04:08"
+        },
+        {
+          "file_id": "E7",
+          "source_row": 6,
+          "native_time": "2026-03-14 21:02:27.8"
+        },
+        {
+          "file_id": "E8",
+          "source_row": 5,
+          "native_time": "697.72"
+        }
+      ]
+    }
+  ],
+  "ambiguous_match": {
+    "anchor_id": "A1",
+    "extra_record": {
+      "file_id": "E7",
+      "source_row": 4,
+      "native_time": "2026-03-14 21:01:03.3"
+    }
+  },
+  "targets": [
+    {
+      "file_id": "E7",
+      "source_row": 8,
+      "native_time": "2026-03-14 21:03:22.4"
+    },
+    {
+      "file_id": "E8",
+      "source_row": 7,
+      "native_time": "752.65"
+    },
+    {
+      "file_id": "E9",
+      "source_row": 7,
+      "native_time": "14/03/2026 21:05:09"
+    },
+    {
+      "file_id": "E7",
+      "source_row": 13,
+      "native_time": "2000-01-01 00:01:28.4"
+    }
+  ]
+}

@@ -1,4 +1,7 @@
 import type {
+  CaseClocksResponse,
+  ClockReconcileRequest,
+  DeviceRecordsPage,
   AccountMessages,
   AccountSample,
   AlternativesPhrasingRequest,
@@ -457,6 +460,18 @@ export const api = {
       tz: q.tz,
       include_assumed: q.includeAssumed,
     });
+  },
+
+  /** BT01 (experimental): the case's device-log records with their source locators. */
+  deviceRecords(caseId: string, snapshotId?: string): Promise<DeviceRecordsPage> {
+    const p = new URLSearchParams({ limit: "500" });
+    if (snapshotId) p.set("snapshot_id", snapshotId);
+    return request("GET", `/v1/cases/${encodeURIComponent(caseId)}/device-records?${p}`);
+  },
+
+  /** BT01 (experimental): place records on one reference clock from declared anchors. */
+  reconcileClocks(caseId: string, body: ClockReconcileRequest): Promise<CaseClocksResponse> {
+    return request("POST", `/v1/cases/${encodeURIComponent(caseId)}/clocks/reconcile`, body);
   },
 
   turnLatency(caseId: string, q: ModuleQuery): Promise<CaseTurnLatencyResponse> {

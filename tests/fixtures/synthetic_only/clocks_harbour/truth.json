@@ -1,0 +1,165 @@
+{
+  "synthetic_only": true,
+  "note": "Staged truth. Only tests read this file; the examiner-facing import never does.",
+  "seed": 20260314,
+  "true_zero": "2026-03-14T21:00:00",
+  "clocks": {
+    "E7": {
+      "offset_s": -37.6,
+      "drift_ppm": 0,
+      "reset_at_truth_s": 362.4,
+      "after_reset_origin": "2000-01-01T00:00:00"
+    },
+    "E8": {
+      "counter_start_truth_s": -512.35,
+      "drift_ppm": 0
+    },
+    "E9": {
+      "offset_s": 63.0,
+      "drift_ppm": 0,
+      "quantization": "floor_1s"
+    }
+  },
+  "events": {
+    "A1": {
+      "truth_s": 100.62,
+      "reference_native_s": 826837363.62,
+      "records": {
+        "E7": {
+          "source_row": 3,
+          "native_time": "2026-03-14 21:01:03.0"
+        },
+        "E8": {
+          "source_row": 3,
+          "native_time": "612.97"
+        },
+        "E9": {
+          "source_row": 3,
+          "native_time": "14/03/2026 21:02:43"
+        }
+      }
+    },
+    "A1-echo": {
+      "truth_s": 100.92,
+      "reference_native_s": 826837363.92,
+      "records": {
+        "E7": {
+          "source_row": 4,
+          "native_time": "2026-03-14 21:01:03.3"
+        }
+      }
+    },
+    "H1": {
+      "truth_s": 185.37,
+      "reference_native_s": 826837448.37,
+      "records": {
+        "E7": {
+          "source_row": 6,
+          "native_time": "2026-03-14 21:02:27.8"
+        },
+        "E8": {
+          "source_row": 5,
+          "native_time": "697.72"
+        },
+        "E9": {
+          "source_row": 5,
+          "native_time": "14/03/2026 21:04:08"
+        }
+      }
+    },
+    "T-cctv": {
+      "truth_s": 240.0,
+      "reference_native_s": 826837503.0,
+      "records": {
+        "E7": {
+          "source_row": 8,
+          "native_time": "2026-03-14 21:03:22.4"
+        }
+      }
+    },
+    "T-alarm": {
+      "truth_s": 240.3,
+      "reference_native_s": 826837503.3,
+      "records": {
+        "E8": {
+          "source_row": 7,
+          "native_time": "752.65"
+        }
+      }
+    },
+    "T-door": {
+      "truth_s": 246.0,
+      "reference_native_s": 826837509.0,
+      "records": {
+        "E9": {
+          "source_row": 7,
+          "native_time": "14/03/2026 21:05:09"
+        }
+      }
+    },
+    "A2": {
+      "truth_s": 300.18,
+      "reference_native_s": 826837563.18,
+      "records": {
+        "E7": {
+          "source_row": 9,
+          "native_time": "2026-03-14 21:04:22.6"
+        },
+        "E8": {
+          "source_row": 8,
+          "native_time": "812.53"
+        },
+        "E9": {
+          "source_row": 9,
+          "native_time": "14/03/2026 21:06:03"
+        }
+      }
+    },
+    "RESET": {
+      "truth_s": 362.4,
+      "reference_native_s": 826837625.4,
+      "records": {
+        "E7": {
+          "source_row": 11,
+          "native_time": "2000-01-01 00:00:00.0"
+        }
+      }
+    },
+    "A3": {
+      "truth_s": 421.55,
+      "reference_native_s": 826837684.55,
+      "records": {
+        "E7": {
+          "source_row": 12,
+          "native_time": "2000-01-01 00:00:59.2"
+        },
+        "E8": {
+          "source_row": 10,
+          "native_time": "933.90"
+        }
+      }
+    },
+    "T-cctv-after-reset": {
+      "truth_s": 450.8,
+      "reference_native_s": 826837713.8,
+      "records": {
+        "E7": {
+          "source_row": 13,
+          "native_time": "2000-01-01 00:01:28.4"
+        }
+      }
+    }
+  },
+  "missing_anchor": {
+    "event": "A3",
+    "absent_from": "E9"
+  },
+  "expected": {
+    "T-cctv vs T-alarm": "ambiguous",
+    "T-cctv vs T-door": "before",
+    "T-alarm vs T-door": "before",
+    "T-cctv-after-reset": "insufficient_anchors",
+    "H1 held out": "consistent",
+    "A1 with the echo row": "ambiguous_anchors"
+  }
+}

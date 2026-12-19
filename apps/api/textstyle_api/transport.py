@@ -17,6 +17,17 @@ from textstyle_core.schemas import (
     SnapshotSource,
 )
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
+from textstyle_core.schemas.clocks import (
+    CLOCK_ANCHORS_MAX,
+    CLOCK_RESETS_MAX,
+    CLOCK_TARGETS_MAX,
+    ClockAnchorDeclaration,
+    ClockResetDeclaration,
+    ClocksResult,
+    DeviceLogDeclaration,
+    DeviceRecord,
+    DeviceRecordRef,
+)
 from textstyle_core.schemas.relationships import (
     CommunicationAccount,
     CommunicationAccountSummary,
@@ -1683,3 +1694,63 @@ class WritingFeatureRecordsPage(_Out):
     records: list[WritingFeatureRecord]
     n_records: int
     next_cursor: str | None = None
+
+
+# -- BT01 device logs and clock reconciliation (experimental) ---------------------------------
+
+DEVICE_RECORDS_PAGE_MAX = 500
+"""Most device records on one page."""
+
+
+class DeviceLogOut(_Out):
+    """A device-log exhibit as the case keeps it: identity, size and the examiner's reading."""
+
+    file_id: str
+    filename: str
+    added_at: datetime
+    sha256: str
+    n_bytes: int
+    declaration: DeviceLogDeclaration
+    n_records: int
+    n_time_unreadable: int
+    n_time_absent: int
+
+
+class DeviceLogSourceStatus(_Out):
+    file_id: str
+    status: Literal["available", "unavailable"]
+    reason: EvidenceSourceProblem | None = None
+    n_records: int | None = None
+
+
+class DeviceRecordsPage(_Out):
+    """Device records (locators, native readings and the declared label column) of the case's
+    device-log snapshot, in exhibit then source-row order."""
+
+    snapshot: CaseSnapshot
+    logs: list[DeviceLogOut]
+    sources: list[DeviceLogSourceStatus]
+    records: list[DeviceRecord]
+    n_records: int
+    offset: int
+    next_offset: int | None = None
+
+
+class ClockReconcileRequest(_In):
+    """Examiner declarations for one reconciliation. Nothing is matched automatically."""
+
+    snapshot_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+    reference_file_id: str = Field(pattern=r"^E[1-9][0-9]{0,3}$")
+    anchors: list[ClockAnchorDeclaration] = Field(max_length=CLOCK_ANCHORS_MAX)
+    resets: list[ClockResetDeclaration] = Field(default=[], max_length=CLOCK_RESETS_MAX)
+    targets: list[DeviceRecordRef] = Field(min_length=1, max_length=CLOCK_TARGETS_MAX)
+    model: Literal["offset"] = "offset"
+    """Offset-only. Drift is not offered in this slice."""
+
+
+class CaseClocksResponse(_Out):
+    """A `clock_reconciliation` result (experimental) over the case's device-log snapshot."""
+
+    snapshot: CaseSnapshot
+    sources: list[DeviceLogSourceStatus]
+    result: ClocksResult
