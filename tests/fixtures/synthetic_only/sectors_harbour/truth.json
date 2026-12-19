@@ -1,0 +1,202 @@
+{
+  "synthetic_only": true,
+  "note": "Staged expected verdicts for the declared reading. Only tests read this.",
+  "rows": {
+    "C01": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "plain match"
+    },
+    "C02": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "plain match"
+    },
+    "C03": {
+      "verdict": "disagrees",
+      "reasons": [
+        "period_ended"
+      ],
+      "why": "sector 2 replaced"
+    },
+    "C04": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "its replacement"
+    },
+    "C05": {
+      "verdict": "disagrees",
+      "reasons": [
+        "period_not_started"
+      ],
+      "why": "too early"
+    },
+    "C06": {
+      "verdict": "disagrees",
+      "reasons": [
+        "period_ended"
+      ],
+      "why": "old site number"
+    },
+    "C07": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "new site number"
+    },
+    "C08": {
+      "verdict": "disagrees",
+      "reasons": [
+        "period_not_started"
+      ],
+      "why": "number early"
+    },
+    "C09": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "before the change"
+    },
+    "C10": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "boundary_uncertain"
+      ],
+      "why": "straddles"
+    },
+    "C11": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "first minute"
+    },
+    "C12": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "overlapping_effective_dates"
+      ],
+      "why": "overlap"
+    },
+    "C13": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "conflicting_inventory_rows"
+      ],
+      "why": "reuse"
+    },
+    "C14": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "before the reuse"
+    },
+    "C15": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "unresolved_inventory_change"
+      ],
+      "why": "pending"
+    },
+    "C16": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "history_gap"
+      ],
+      "why": "gap in history"
+    },
+    "C17": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "after the gap"
+    },
+    "C18": {
+      "verdict": "abstained",
+      "reasons": [
+        "before_inventory_history"
+      ],
+      "why": "no history"
+    },
+    "C19": {
+      "verdict": "abstained",
+      "reasons": [
+        "site_not_in_inventory"
+      ],
+      "why": "not listed"
+    },
+    "C20": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "time_zone_ambiguous"
+      ],
+      "why": "repeated hour"
+    },
+    "C21": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "time_zone_ambiguous"
+      ],
+      "why": "repeated hour"
+    },
+    "C22": {
+      "verdict": "agrees",
+      "reasons": [
+        "valid_at_time"
+      ],
+      "why": "after the repeat"
+    },
+    "C23": {
+      "verdict": "abstained",
+      "reasons": [
+        "local_time_nonexistent"
+      ],
+      "why": "skipped hour"
+    },
+    "C24": {
+      "verdict": "abstained",
+      "reasons": [
+        "time_absent"
+      ],
+      "why": "no time"
+    },
+    "C25": {
+      "verdict": "abstained",
+      "reasons": [
+        "time_unreadable"
+      ],
+      "why": "unreadable time"
+    },
+    "C26": {
+      "verdict": "abstained",
+      "reasons": [
+        "identifier_missing"
+      ],
+      "why": "no sector"
+    },
+    "C27": {
+      "verdict": "ambiguous",
+      "reasons": [
+        "unresolved_inventory_change"
+      ],
+      "why": "no start"
+    },
+    "C28": {
+      "verdict": "disagrees",
+      "reasons": [
+        "period_not_started"
+      ],
+      "why": "BST is 23:30Z"
+    }
+  }
+}
