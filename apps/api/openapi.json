@@ -9396,6 +9396,160 @@
         }
       }
     },
+    "/v1/research/precedents/collection": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Collection",
+        "operationId": "collection_v1_research_precedents_collection_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecedentCollectionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/precedents/search": {
+      "post": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Search",
+        "operationId": "search_v1_research_precedents_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrecedentSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecedentSearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/research/precedents/decisions/{decision_id}": {
+      "get": {
+        "tags": [
+          "research"
+        ],
+        "summary": "Decision",
+        "operationId": "decision_v1_research_precedents_decisions__decision_id__get",
+        "parameters": [
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Decision Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrecedentDecisionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/research/failures/corpus": {
       "get": {
         "tags": [
@@ -23554,6 +23708,430 @@
         "type": "object",
         "title": "PooledRef",
         "description": "comparison_started: a pooled account's exhibit and link basis (never its name)."
+      },
+      "PrecedentCollectionResponse": {
+        "properties": {
+          "corpus_id": {
+            "type": "string",
+            "title": "Corpus Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "n_bundled": {
+            "type": "integer",
+            "title": "N Bundled"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "title": "N Excluded"
+          },
+          "jurisdictions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Jurisdictions"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/PrecedentDecisionMeta"
+            },
+            "type": "array",
+            "title": "Decisions"
+          },
+          "excluded": {
+            "items": {
+              "$ref": "#/components/schemas/PrecedentExcludedOut"
+            },
+            "type": "array",
+            "title": "Excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "corpus_id",
+          "description",
+          "notice",
+          "n_bundled",
+          "n_excluded",
+          "jurisdictions",
+          "decisions",
+          "excluded"
+        ],
+        "title": "PrecedentCollectionResponse"
+      },
+      "PrecedentDecisionHits": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "decided_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Decided On"
+          },
+          "hits": {
+            "items": {
+              "$ref": "#/components/schemas/PrecedentHit"
+            },
+            "type": "array",
+            "title": "Hits"
+          },
+          "n_hits": {
+            "type": "integer",
+            "title": "N Hits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "case_name",
+          "citation",
+          "court",
+          "jurisdiction",
+          "decided_on",
+          "hits",
+          "n_hits"
+        ],
+        "title": "PrecedentDecisionHits"
+      },
+      "PrecedentDecisionMeta": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "decided_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Decided On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "case_name",
+          "citation",
+          "court",
+          "jurisdiction",
+          "decided_on"
+        ],
+        "title": "PrecedentDecisionMeta"
+      },
+      "PrecedentDecisionResponse": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "case_name": {
+            "type": "string",
+            "title": "Case Name"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "decided_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Decided On"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PrecedentSourceOut"
+          },
+          "license": {
+            "$ref": "#/components/schemas/PrecedentLicenseOut"
+          },
+          "paragraphs": {
+            "items": {
+              "$ref": "#/components/schemas/PrecedentParagraphOut"
+            },
+            "type": "array",
+            "title": "Paragraphs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "case_name",
+          "citation",
+          "court",
+          "jurisdiction",
+          "decided_on",
+          "notice",
+          "source",
+          "license",
+          "paragraphs"
+        ],
+        "title": "PrecedentDecisionResponse"
+      },
+      "PrecedentExcludedOut": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "title": "Decision Id"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision_id",
+          "citation",
+          "reason"
+        ],
+        "title": "PrecedentExcludedOut"
+      },
+      "PrecedentHit": {
+        "properties": {
+          "paragraph": {
+            "type": "integer",
+            "title": "Paragraph"
+          },
+          "pinpoint": {
+            "type": "string",
+            "title": "Pinpoint"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paragraph",
+          "pinpoint",
+          "snippet"
+        ],
+        "title": "PrecedentHit"
+      },
+      "PrecedentLicenseOut": {
+        "properties": {
+          "license_id": {
+            "type": "string",
+            "title": "License Id"
+          },
+          "rights_status": {
+            "type": "string",
+            "title": "Rights Status"
+          },
+          "stored_form": {
+            "type": "string",
+            "title": "Stored Form"
+          },
+          "terms": {
+            "type": "string",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "license_id",
+          "rights_status",
+          "stored_form",
+          "terms"
+        ],
+        "title": "PrecedentLicenseOut"
+      },
+      "PrecedentParagraphOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "pinpoint": {
+            "type": "string",
+            "title": "Pinpoint"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "pinpoint",
+          "text"
+        ],
+        "title": "PrecedentParagraphOut"
+      },
+      "PrecedentSearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 400,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
+          },
+          "decided_from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided From"
+          },
+          "decided_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "PrecedentSearchRequest"
+      },
+      "PrecedentSearchResponse": {
+        "properties": {
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "n_decisions": {
+            "type": "integer",
+            "title": "N Decisions"
+          },
+          "n_paragraphs": {
+            "type": "integer",
+            "title": "N Paragraphs"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/PrecedentDecisionHits"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "notice",
+          "n_decisions",
+          "n_paragraphs",
+          "results"
+        ],
+        "title": "PrecedentSearchResponse"
+      },
+      "PrecedentSourceOut": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          },
+          "retrieved_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Retrieved On"
+          },
+          "local_pointer": {
+            "type": "string",
+            "title": "Local Pointer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "uri",
+          "retrieved_on",
+          "local_pointer"
+        ],
+        "title": "PrecedentSourceOut"
       },
       "ProfileRulesResponse": {
         "properties": {
