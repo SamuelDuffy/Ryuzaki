@@ -28,6 +28,12 @@ from typing import Any, cast
 
 from fastapi import Response
 from pydantic import Field
+from textstyle_core.artifact_times import (
+    ARTIFACT_TIME_REVISION,
+    PlacedTime,
+    image_time,
+    location_time,
+)
 from textstyle_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION
 from textstyle_core.ingest.location_records import LocationReading, read_location_csv
 from textstyle_core.schemas import UndatedPolicy
@@ -63,7 +69,9 @@ from .cases import CaseIdPath, CaseStore, Store, _audit_failed, _get, artifact_e
 from .errors import error_responses
 from .evidence_events import resolve_scope
 
-LOCATIONS_REVISION = "1"
+LOCATIONS_REVISION = "2"
+"""2: points are placed by `artifact_times` (one rule with the artifact table): a zoneless CSV
+time is assumed and dated, an image point takes its EXIF capture time, not its GPS stamp."""
 _LOCATION_READERS = ("location_csv", "image_png")
 
 
@@ -79,15 +87,10 @@ class CaseLocationsRequest(_Frozen):
     snapshot_id: str | None = Field(default=None, pattern=DIGEST_ID_PATTERN)
 
 
-def _admits(scope: EvidenceScope, utc: datetime | None) -> bool:
-    """A point's time against the scope's dates (exhibits and accounts are checked before)."""
-    if utc is None:
-        return scope.undated != "exclude"
-    if scope.undated == "only":
-        return False
-    if scope.start is not None and utc < scope.start:
-        return False
-    return scope.end is None or utc < scope.end
+def _admits(scope: EvidenceScope, p: LocationPoint) -> bool:
+    """A point's placed time against the scope's dates, exactly as the artifact table admits
+    its row (exhibits and accounts are checked before)."""
+    return scope.admits(p.ref.file_id, "", p.timestamp)
 
 
 def _point(
@@ -95,9 +98,13 @@ def _point(
     kind: Any,
     r: LocationReading,
     *,
+    placed: PlacedTime,
     native_id: str | None = None,
     source_line: int | None = None,
 ) -> LocationPoint:
+    ts = placed.timestamp
+    assert ts is not None  # a CSV or image time is always placed or unknown, never native only
+    explicit = ts.utc if ts.status == "explicit" else None
     return LocationPoint(
         ref=ref,
         artifact_id=ref.artifact_id(),
@@ -115,11 +122,20 @@ def _point(
         coordinate_source=r.source,
         source_basis="exif_gps_ifd" if kind == "image" else "source_column",
         datum=r.datum,
-        time_written=r.time_written,
-        time_status=r.time_status,
-        utc=r.utc,
-        conversions=r.conversions,
+        time_written=placed.written,
+        time_status=_TIME_STATUS[ts.status] if ts.status != "unknown" else _unknown(ts),
+        utc=explicit,
+        timestamp=ts,
+        conversions=tuple(c for c in r.conversions if c != "utc_from_gps_stamp")
+        + (("utc_from_offset",) if explicit and kind == "image" else ()),
     )
+
+
+_TIME_STATUS: dict[str, Any] = {"explicit": "explicit_offset", "assumed": "no_offset"}
+
+
+def _unknown(ts: Any) -> Any:
+    return "absent" if ts.reason == "absent" else "unreadable"
 
 
 def _flag_conflicts(points: list[LocationPoint]) -> list[LocationPoint]:
@@ -183,6 +199,10 @@ def _exhibit_points(
                     ref(loc),
                     "record",
                     rec.reading,
+                    placed=location_time(
+                        rec.reading.time_written or "",
+                        "absent" if rec.reading.time_status == "absent" else "read",
+                    ),
                     native_id=rec.native_record_id,
                     source_line=rec.source_line,
                 )
@@ -190,7 +210,9 @@ def _exhibit_points(
     else:
         gps = None if read.image is None else read.image.gps
         if gps is not None:
-            points.append(_point(ref(ImageLocator()), "image", gps))
+            meta = read.image
+            assert meta is not None
+            points.append(_point(ref(ImageLocator()), "image", gps, placed=image_time(meta.time)))
     return summary(len(points)), _flag_conflicts(points), data
 
 
@@ -249,7 +271,7 @@ def case_locations(
         kind = "record" if entry["reader"] == "location_csv" else "image"
         if scope.account_refs or (kinds and kind not in kinds):
             points = []
-        kept = [p for p in points if _admits(scope, p.utc)]
+        kept = [p for p in points if _admits(scope, p)]
         n_outside += len(points) - len(kept)
         exhibits.append(summary.model_copy(update={"n_points": len(kept)}))
         if kept and data is not None:
@@ -276,6 +298,7 @@ def case_locations(
                 {
                     "locations": LOCATIONS_REVISION,
                     "artifact_projection": ARTIFACT_PROJECTION_REVISION,
+                    "artifact_time": ARTIFACT_TIME_REVISION,
                     "kinds": sorted(kinds),
                 }
             )
@@ -296,7 +319,9 @@ def case_locations(
                 unit="points",
             ),
             CoverageCount(
-                name="points_no_utc", count=sum(p.utc is None for p in points), unit="points"
+                name="points_no_utc",
+                count=sum(p.timestamp.utc is None for p in points),
+                unit="points",
             ),
             CoverageCount(name="points_outside_dates", count=n_outside, unit="points"),
         ),

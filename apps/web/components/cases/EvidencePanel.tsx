@@ -9,9 +9,9 @@
 // next selection. The selection is the workspace's shared scope (exhibits, accounts, days in the
 // display zone, evidence types) plus one message ref (`m`) or one artifact (`x`), kept in the URL
 // hash by the Case View: never a label, value or any text.
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
-import { artifactParam, artifactsApi, type ArtifactFacets, type ArtifactRow, type ArtifactsPage, type FieldName } from "@/lib/api/artifacts";
+import { artifactParam, artifactsApi, type ArtifactFacets, type ArtifactRef, type ArtifactRow, type ArtifactsPage, type FieldName } from "@/lib/api/artifacts";
 import type { EvidenceEventsPage } from "@/lib/api/types";
 import { fmtDay, fmtTime, scopeBounds, zoneName, type ArtifactKindParam, type CaseTab } from "@/lib/caseScope";
 import { messageParam, parseRef, refParam, sameRef, type EvidenceSelection, type SelectedRef } from "@/lib/evidenceView";
@@ -31,7 +31,7 @@ import { MediaGallery } from "./MediaGallery";
 import { EXCLUDED, REPLY } from "./evidenceText";
 import { useCaseSearch } from "./useCaseSearch";
 import { useWorkspace } from "./workspace";
-import type { ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
+import type { ReviewBulkRequest, ReviewItemState, ReviewRangeScope, ReviewStateFilter } from "@/lib/api/review";
 import { ReviewDetail } from "./ReviewDetail";
 import { useReview } from "./ReviewToolbar";
 import rv from "./review.module.css";
@@ -52,7 +52,12 @@ const SOURCE_PROBLEM: Record<string, string> = {
 
 const NO_TIME: Record<string, string> = { unreadable: "time unreadable", absent: "no time" };
 /** How a record's or an image's time is known (RP11 placement). */
-const RECORD_TIME: Record<string, string> = { ...NO_TIME, native_only: "device time only", assumed: "device time read as UTC (assumed)" };
+const RECORD_TIME: Record<string, string> = {
+  ...NO_TIME,
+  native_only: "device time only",
+  explicit: "time with offset",
+  assumed: "no offset: read as UTC (assumed)",
+};
 const IMAGE_TIME: Record<string, string> = { unreadable: "EXIF time unreadable", explicit: "EXIF time with offset", assumed: "EXIF time read as UTC (assumed)" };
 const KIND_SHORT: Record<string, string> = {
   message: "Message",
@@ -143,10 +148,14 @@ function viewFailure(err: unknown): string {
   return errorText(err, "The message could not be opened.");
 }
 
+/** The review toolbar's ticked rows, as the export and the exhibit builder take them. */
+type Ticked = { count: number; picked: { items: ArtifactRef[] } | { range: NonNullable<ReviewBulkRequest["range"]> } | null };
+
 /** What can be exported from the panel: the message coverage result shown in the tiles (its exact
- *  scope and id, so a changed case reads unavailable rather than recomputed) and the selected
- *  message. */
-function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: ArtifactRow | null): ExportChoice[] {
+ *  scope and id, so a changed case reads unavailable rather than recomputed), and the rows ticked
+ *  in the table (listed or a Shift-range, resolved by the server) or, with none ticked, the item
+ *  open in the detail pane, as the exhibit builder does. With neither, that choice is disabled. */
+function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: ArtifactRow | null, ticked?: Ticked, snapshotId?: string): ExportChoice[] {
   const sc = coverage.scope;
   const out: ExportChoice[] = [
     {
@@ -160,13 +169,37 @@ function exportChoices(coverage: EvidenceEventsPage["coverage"], selected: Artif
       },
     },
   ];
+  if (!ticked) return out;
+  if (ticked.count > 0 && ticked.picked && snapshotId) {
+    const n = ticked.count;
+    out.push({
+      key: `ticked:${n}:${JSON.stringify(ticked.picked).length}`,
+      label: `Ticked rows (${n.toLocaleString("en-GB")}), metadata only`,
+      item: { kind: "selection", snapshot_id: snapshotId, ...ticked.picked },
+    });
+    return out;
+  }
   const ref = selected?.event?.ref;
-  if (ref)
+  if (ref) {
     out.push({
       key: `message:${ref.file_id}.${ref.parse_revision}.${ref.row_index}`,
-      label: `Selected message, ${ref.file_id} row ${ref.row_index}`,
+      label: `The open message, ${ref.file_id} row ${ref.row_index}`,
       item: { kind: "message", ref },
     });
+  } else if (selected && snapshotId) {
+    out.push({
+      key: `open:${selected.artifact_id}`,
+      label: `The open item, ${selected.ref.file_id} ${itemText(selected)}`,
+      item: { kind: "selection", snapshot_id: snapshotId, items: [selected.ref] },
+    });
+  } else {
+    out.push({
+      key: "ticked:none",
+      label: "Ticked rows",
+      item: null,
+      disabledReason: "Nothing ticked: tick rows in the table, or open an item, to export it.",
+    });
+  }
   return out;
 }
 
@@ -230,12 +263,21 @@ function columns(tz: string, mixed: boolean, undated: boolean): ArtifactColumn[]
       key: "notes",
       head: "Notes",
       className: mo.cNotes,
+      // Plain muted text, one note after another with a dot between (owner decision, full-site
+      // review: no grey chips). A screen reader hears each note apart: the dot is hidden from it
+      // and a semicolon, not shown, separates the notes instead.
       cell: (r) => (
-        <span className={e.flags}>
-          {rowFlags(r).map((f) => (
-            <span key={f} className={e.flag}>
-              {f}
-            </span>
+        <span className={e.notes}>
+          {rowFlags(r).map((f, i) => (
+            <Fragment key={f}>
+              {i > 0 && (
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <span className={mo.srOnly}>; </span>
+                </>
+              )}
+              <span>{f}</span>
+            </Fragment>
           ))}
         </span>
       ),
@@ -758,7 +800,7 @@ export function EvidencePanel() {
           <ExportSelected
             caseId={caseId}
             snapshotId={data.snapshot.snapshot_id}
-            choices={exportChoices(data.coverage, selected)}
+            choices={exportChoices(data.coverage, selected, { count: review.sel.count, picked: review.picked() }, data.snapshot.snapshot_id)}
             onDone={setNote}
           >
             <button type="button" className={`${e.action} ${xb.besideExport}`} aria-expanded={!!exhibit} aria-controls="exhibit-builder" onClick={() => buildExhibit()}>
@@ -772,7 +814,7 @@ export function EvidencePanel() {
                 caseId={caseId}
                 selection={exhibit}
                 results={exportChoices(data.coverage, null).flatMap((c): ExhibitResult[] =>
-                  c.item.kind === "coverage" || c.item.kind === "timeline" ? [{ label: c.label, item: c.item }] : [],
+                  c.item?.kind === "coverage" || c.item?.kind === "timeline" ? [{ label: c.label, item: c.item }] : [],
                 )}
                 onClose={() => setExhibit(null)}
                 onDone={(n) => {

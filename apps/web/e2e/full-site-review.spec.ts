@@ -246,7 +246,32 @@ test("every case tab at 1280, 1440 and 1920 px, with the layout fixes of this re
   await expect(page.getByText("Algorithmic candidate", { exact: true })).toBeVisible({ timeout: 30_000 });
   await tab(page, "Communications").click();
   await expect(page.getByRole("heading", { name: "Contacts" })).toBeVisible({ timeout: 30_000 });
-  await g(page, "communications", "Case · Communications", "loaded", "Communications with one contact row per exhibit-scoped account.");
+  // Accounts keyed by display name only are marked, in the sidebar and in Contacts (E2 is a
+  // Telegram export without user ids; E1's Discord accounts have native ids).
+  const acc = page.getByTestId("scope-bar").getByRole("group", { name: "Accounts" });
+  await expect(acc.locator("label", { has: page.getByRole("checkbox", { name: "harbour-desk in E2", exact: true }) })).toContainText("name only");
+  await expect(acc.locator("label", { has: page.getByRole("checkbox", { name: "harbour-desk in E1", exact: true }) })).not.toContainText("name only");
+  const contacts = page.getByTestId("contact");
+  await expect(contacts.filter({ hasText: "harbour-desk" }).and(page.locator('[data-file="E2"]'))).toContainText("Display name only");
+  await expect(contacts.filter({ hasText: "harbour-desk" }).and(page.locator('[data-file="E1"]'))).not.toContainText("Display name only");
+  await g(page, "communications", "Case · Communications", "loaded", "Communications with one contact row per exhibit-scoped account, display-name-only accounts marked.");
+
+  // One time rule for location points in every view: LP-01 (offset) is explicit, LP-04 (no
+  // offset) assumed, LP-07 (no time) undated, in the table, the detail pane and the Map.
+  await page.goto(`/case/${caseId}#evidence?f=E11`);
+  await page.reload();
+  const dated = page.getByRole("table", { name: "Evidence in time order" });
+  await expect(dated.locator('[data-artifact="E11:r0"]')).toContainText("time with offset", { timeout: 30_000 });
+  await expect(dated.locator('[data-artifact="E11:r3"]')).toContainText("no offset: read as UTC (assumed)");
+  await expect(dated.locator('[data-artifact="E11:r6"]')).toHaveCount(0);
+  await dated.locator('[data-artifact="E11:r3"]').click();
+  await expect(page.getByTestId("evidence-detail")).toContainText("read as UTC (assumed)");
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  const mapRows = page.getByRole("table", { name: "Location points" });
+  await expect(mapRows.locator('tr[data-point="E11:r0"]')).toContainText("13 Mar, 01:36:05", { timeout: 30_000 });
+  await expect(mapRows.locator('tr[data-point="E11:r3"]')).toContainText("12 Mar, 21:47:10 (assumed)");
+  await expect(mapRows.locator('tr[data-point="E11:r6"]')).toContainText("no UTC time");
+  await page.getByRole("button", { name: "Table", exact: true }).click();
   expect(errors).toEqual([]);
 });
 
@@ -276,15 +301,45 @@ test("flows: search, review states and bookmarks, export, exhibit package, redac
   await expect(page.getByTestId("review-status")).toContainText("3 of 3 bookmarked", { timeout: 30_000 });
   await g(page, "review-states", "Case · Evidence · review", "3 bookmarked", "Three messages marked reviewed and bookmarked from the review toolbar.");
 
-  // Export: coverage only, no message text in the file.
+  // Export selected exports the ticked rows (metadata only), from a panel in the page flow.
   const toggle = page.getByRole("button", { name: "Export selected" });
   await toggle.click();
   const exp = page.getByRole("group", { name: "Export" });
-  await exp.getByLabel("Coverage of this selection").check();
-  await g(page, "export", "Case · Evidence · export", "open", "The Export panel with coverage ticked; it opens over the list heading.");
+  const listHead = page.getByText("Evidence in time order", { exact: true });
+  const expBox = (await exp.boundingBox())!;
+  expect(expBox.y + expBox.height).toBeLessThanOrEqual((await listHead.boundingBox())!.y); // pushes the list down
+  await exp.getByLabel("Ticked rows (3), metadata only").check();
+  await g(page, "export", "Case · Evidence · export", "3 ticked", "The Export panel in the page flow, offering the three ticked rows as metadata.");
   const [dl] = await Promise.all([page.waitForEvent("download"), exp.getByRole("button", { name: "Download" }).click()]);
-  const doc = JSON.parse(readFileSync((await dl.path())!, "utf8"));
+  const raw = readFileSync((await dl.path())!, "utf8");
+  const doc = JSON.parse(raw);
   expect(doc.document.contains_message_text).toBe(false);
+  const ticked = doc.document.items[0];
+  expect(ticked.kind).toBe("selection");
+  expect(ticked.artifacts.map((a: { ref: { file_id: string } }) => a.ref.file_id)).toEqual(["E1", "E1", "E1"]);
+  for (const a of ticked.artifacts) expect(a.event?.account_label).toBeUndefined();
+  // A Shift-range is exported as the server resolves it.
+  await page.getByRole("group", { name: "Review selection" }).getByRole("button", { name: "Clear", exact: true }).click();
+  await expect(page.getByTestId("review-count")).toHaveText("Nothing selected");
+  await boxes.nth(0).click();
+  await boxes.nth(5).click({ modifiers: ["Shift"] });
+  await expect(page.getByTestId("review-count")).toHaveText("6 selected");
+  await toggle.click();
+  await exp.getByLabel("Ticked rows (6), metadata only").check();
+  const [dl2] = await Promise.all([page.waitForEvent("download"), exp.getByRole("button", { name: "Download" }).click()]);
+  const doc2 = JSON.parse(readFileSync((await dl2.path())!, "utf8"));
+  expect(doc2.document.items[0].selection.range).toBeTruthy();
+  expect(doc2.document.items[0].artifacts).toHaveLength(6);
+  // Nothing ticked and nothing open: the choice is disabled with its reason.
+  await page.goto(`/case/${caseId}#evidence?f=E1`);
+  await page.reload();
+  await expect(boxes.first()).toBeVisible({ timeout: 30_000 });
+  await toggle.click();
+  await expect(exp.getByLabel("Ticked rows", { exact: true })).toBeDisabled();
+  await expect(exp).toContainText("Nothing ticked: tick rows in the table, or open an item, to export it.");
+  await toggle.click();
+  // Re-tick the three bookmarked messages for the exhibit builder.
+  for (let i = 0; i < 3; i++) await boxes.nth(i).check();
 
   // Exhibit builder: an offline package of the three, checked offline.
   await bar.getByRole("button", { name: "Build exhibit" }).click();
@@ -295,6 +350,10 @@ test("flows: search, review states and bookmarks, export, exhibit package, redac
   await builder.getByRole("button", { name: "Create package" }).click();
   expect((await pkg).suggestedFilename()).toMatch(/^ryuzaki-exhibit-.*\.zip$/);
   await expect(page.getByRole("status").filter({ hasText: "Exhibit package created" })).toContainText("Offline check passed", { timeout: 60_000 });
+
+  // Notes are plain text, one after another (no chips); each stays a separate phrase.
+  const notes = page.locator("[data-scroll] tbody tr[data-ref]").first().locator("td").last();
+  await expect(notes.locator("[class*=flag]")).toHaveCount(0);
 
   // Redaction opens on an image, beside the untouched original.
   await page.goto(`/case/${caseId}#evidence?f=E7`);

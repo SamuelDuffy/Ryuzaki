@@ -37,6 +37,7 @@ from textstyle_core.artifact_times import (
     ARTIFACT_TIME_REVISION,
     PlacedTime,
     image_time,
+    location_time,
     record_time,
 )
 from textstyle_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION, PNG_SIGNATURE
@@ -247,12 +248,19 @@ def _artifact_rows(
 
     rows: list[ArtifactRow] = []
     if x.artifact_kind == "record":
-        # A location CSV (RP08) has no declaration: its time stays as written, not placed here.
+        # A location CSV (RP08) has no declaration: its ISO time is placed by the same reading
+        # the Map view uses (explicit with an offset, assumed without). A device log by its
+        # declared format.
         decl = entry.get("declaration")
         fmt = None if decl is None else DeviceLogDeclaration.model_validate(decl).time_format
+        located = entry.get("reader") == "location_csv"
         ids = Counter(r.native_record_id for r in read.records if r.native_record_id is not None)
         for r in read.records:
-            placed = record_time(r.native_time, r.time_status, fmt)
+            placed = (
+                location_time(r.native_time, r.time_status)
+                if located
+                else record_time(r.native_time, r.time_status, fmt)
+            )
             provided = set()
             if r.time_status == "read":
                 provided.add("time")

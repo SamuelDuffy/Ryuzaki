@@ -10,6 +10,9 @@ The rules follow the Phase 01 basis of a message time, by the evidence the artif
   (`zoneless_read_as_utc`), exactly as a zoneless message time is: a device-log time written as
   a local date and time (`iso_local`, `dmy_local`), and an EXIF time without an offset. It is
   counted only when the time policy includes assumed times.
+- **Location points (RP08).** A location CSV's ISO 8601 time follows the same rule: with `Z` or
+  an offset it is explicit; without, it is a zoneless wall time read as UTC (assumed). The Map
+  view places a point by this same reading, so no view shows a time another does not.
 - **Native only.** A device counter (`seconds`) has no calendar basis. It keeps its written
   value and is never placed (BT01 can place it on a reference clock, as an experimental
   interval).
@@ -30,12 +33,15 @@ from datetime import UTC, timedelta
 
 from .ingest.device_records import NATIVE_EPOCH, native_seconds
 from .ingest.image_metadata import TimeReading
+from .ingest.location_records import iso_wall_time
 from .schemas.clocks import NativeTimeFormat, NativeTimeStatus
 from .schemas.evidence import Timestamp
 
-ARTIFACT_TIME_REVISION = "2"
+ARTIFACT_TIME_REVISION = "3"
 """Bump when where an artifact is placed changes (formats read, bases, statuses). 2: an image
-with no `DateTimeOriginal` is placed by its `DateTime` (one reading with the gallery, RP07)."""
+with no `DateTimeOriginal` is placed by its `DateTime` (one reading with the gallery, RP07).
+3: a location CSV point is placed by its ISO time (explicit with an offset, assumed without),
+as the Map view places it; before, it stayed native only in the table and the Timeline."""
 
 _EPOCH_AS_UTC = NATIVE_EPOCH.replace(tzinfo=UTC)
 
@@ -72,6 +78,22 @@ def record_time(
     utc = _EPOCH_AS_UTC + timedelta(seconds=seconds)
     return PlacedTime(
         Timestamp(utc=utc, status="assumed", reason="zoneless_read_as_utc"), native_time
+    )
+
+
+def location_time(native_time: str, status: NativeTimeStatus) -> PlacedTime:
+    """A location CSV point's time (RP08) from its cell as written: explicit with `Z` or an
+    offset, assumed (read as UTC) without one, unknown when absent or unreadable."""
+    if status == "absent":
+        return PlacedTime(_unknown("absent"), native_time)
+    t_status, t = iso_wall_time(native_time)
+    if status == "unreadable" or t is None:
+        return PlacedTime(_unknown("unreadable" if native_time else "absent"), native_time)
+    if t_status == "explicit_offset":
+        return PlacedTime(Timestamp(utc=t, status="explicit"), native_time)
+    return PlacedTime(
+        Timestamp(utc=t.replace(tzinfo=UTC), status="assumed", reason="zoneless_read_as_utc"),
+        native_time,
     )
 
 

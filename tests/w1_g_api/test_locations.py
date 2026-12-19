@@ -220,24 +220,39 @@ def test_every_point_is_listed_with_its_precision(cc: TestClient, case_id: str) 
     assert _cov(body, "accuracy_not_stated") == sum(1 for w in POINTS if w["accuracy"] != "stated")
 
 
+# One rule for every view (full-site review): an offset is explicit, a zoneless ISO time is read
+# as UTC and assumed (LP-04, written "2026-03-12 21:47:10"), absent or unreadable is undated.
+ASSUMED = {"LP-04": "2026-03-12T21:47:10+00:00"}
+
+
+def _placed(w: dict[str, Any]) -> str | None:
+    utc: str | None = w["utc"]
+    return utc if utc is not None else ASSUMED.get(w["point_id"])
+
+
 def test_dates_and_scope_bound_the_points(cc: TestClient, case_id: str) -> None:
     body = _locations(cc, case_id, **EVENING)
     ids = [p["native_id"] for p in _points(body, "E11")]
     outside = [
         w["point_id"]
         for w in POINTS
-        if w["utc"] is not None and not ("2026-03-12T04:00" <= w["utc"][:16] < "2026-03-13T04:00")
+        if (t := _placed(w)) is not None and not ("2026-03-12T04:00" <= t[:16] < "2026-03-13T04:00")
     ]
     assert outside == ["LP-09"] and "LP-09" not in ids
     assert body["result"]["payload"]["n_outside_dates"] == 1
-    # Points with no UTC time follow the undated policy (kept by default, dropped by exclude).
-    no_utc = [w["point_id"] for w in POINTS if w["utc"] is None]
-    assert all(x in ids for x in no_utc)
+    # Points with no placed time follow the undated policy (kept by default, dropped by exclude).
+    undated = [w["point_id"] for w in POINTS if _placed(w) is None]
+    assert sorted(undated) == ["LP-07", "LP-10"]
+    assert all(x in ids for x in undated)
     dated = _locations(cc, case_id, **EVENING, undated="exclude")
-    assert not {p["native_id"] for p in _points(dated, "E11")} & set(no_utc)
+    assert not {p["native_id"] for p in _points(dated, "E11")} & set(undated)
     only = _locations(cc, case_id, undated="only")
-    assert sorted({p["native_id"] for p in _points(only, "E11")}) == sorted(no_utc)
-    assert _points(only, "E12") == []  # the photo's GPS time is UTC by its format
+    assert sorted({p["native_id"] for p in _points(only, "E11")}) == sorted(undated)
+    # The photo has no EXIF capture time: undated here as in the artifact table (its GPS stamp
+    # places nothing).
+    (photo,) = _points(only, "E12")
+    assert photo["timestamp"]["status"] == "unknown" and photo["utc"] is None
+    assert "utc_from_gps_stamp" not in photo["conversions"]
     # Exhibit, kind and account filters.
     assert {p["ref"]["file_id"] for p in _points(_locations(cc, case_id, file_ids=["E12"]))} == {
         "E12"
@@ -331,3 +346,38 @@ def test_audit_failure_returns_no_points(
     monkeypatch.setattr(CaseStore, "record", boom)
     r = cc.post(f"/v1/cases/{case_id}/locations", json={})
     assert r.status_code == 500 and "lat" not in r.text
+
+
+def test_one_time_rule_across_table_map_and_timeline(cc: TestClient, case_id: str) -> None:
+    """Every E11/E12 point is placed the same way by the artifact table (Evidence and the detail
+    pane read its rows), the Map and the mixed Timeline's records."""
+    rows = cc.get(f"/v1/cases/{case_id}/artifacts?file_id=E11&file_id=E12&limit=200").json()
+    by_id = {r["artifact_id"]: r for r in rows["rows"]}
+    pts = _points(_locations(cc, case_id))
+    assert {p["artifact_id"] for p in pts} == set(by_id)
+    for p in pts:
+        row = by_id[p["artifact_id"]]
+        assert p["timestamp"] == row["timestamp"], p["native_id"]
+    lp = {p["native_id"]: p for p in _points(_locations(cc, case_id), "E11")}
+    assert lp["LP-01"]["timestamp"]["status"] == "explicit"
+    assert lp["LP-04"]["timestamp"]["utc"].startswith("2026-03-12T21:47:10")
+    assert lp["LP-04"]["timestamp"]["reason"] == "zoneless_read_as_utc"
+    assert lp["LP-04"]["timestamp"]["status"] == "assumed"
+    assert lp["LP-04"]["utc"] is None  # no explicit instant of its own
+    assert lp["LP-07"]["timestamp"]["status"] == "unknown"
+    assert lp["LP-10"]["timestamp"]["status"] == "unknown"
+
+    # The Timeline counts an assumed point only under the explicit + assumed policy.
+    def counted(include_assumed: bool) -> int:
+        q = f"file_id=E11&tz=UTC&granularity=day&include_assumed={str(include_assumed).lower()}"
+        r = cc.get(f"/v1/cases/{case_id}/timeline/mixed?{q}")
+        assert r.status_code == 200, r.text
+        counts = r.json()["result"]["payload"]["status_counts"]
+        assert counts["n_native_only"] == 0  # no point is left "native only" any more
+        return int(counts["n_counted"])
+
+    e11 = _points(_locations(cc, case_id), "E11")  # LP-08 is two points
+    n_explicit = sum(1 for p in e11 if p["timestamp"]["status"] == "explicit")
+    n_points = sum(1 for w in POINTS if _placed(w) is not None)
+    assert counted(False) == n_explicit
+    assert counted(True) == n_points

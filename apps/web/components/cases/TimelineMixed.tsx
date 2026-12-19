@@ -73,9 +73,10 @@ export function timeBasis(r: ArtifactRow): string {
   const written = r.native_time ? `: ${r.native_time}` : "";
   switch (r.time_status) {
     case "explicit":
-      return r.kind === "image" ? `explicit (EXIF time with its offset${written})` : "explicit";
+      if (r.kind === "image") return `explicit (EXIF time with its offset${written})`;
+      return r.kind === "record" ? `explicit (time with its offset${written})` : "explicit";
     case "assumed":
-      if (r.kind === "record") return `assumed: device-local time read as UTC${written}`;
+      if (r.kind === "record") return `assumed: time without an offset, read as UTC${written}`;
       if (r.kind === "image") return `assumed: EXIF time without an offset, read as UTC${written}`;
       return "assumed: zoneless time read as UTC";
     case "native_only":

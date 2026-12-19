@@ -117,28 +117,91 @@ The change is web, test and docs only. No API, contract or schema changed.
 `origin/wave3` was merged mid-review twice: for its `expectKeys()` crash guard, and for the spec fix in item 16. The new sidebar names
 fetch fails quietly into the reader names, so a bad response cannot crash the page.
 
-## Proposed visual changes (not applied)
+## Owner decisions applied (second round)
 
-Each proposal is previewed by injecting the change into this branch's own build. None of these
-changes is in the diff. The screenshots are in `$REVIEW_GALLERY` and listed in its
-`manifest.json`.
+The owner adopted all three proposals and asked for two behaviour fixes. They are in this PR.
 
-1. **A marker for accounts keyed by display name only** (`display_name_only`, see
-   native-account-keys.md).
-   - Scope sidebar: a muted "name only" after the account and before its count, with the
-     reason on hover.
-   - Contacts table: one muted line under the contact, "Display name only: same-name accounts
-     cannot be told apart".
-   - There is no colour and no chip. The basis is already in
-     `CommunicationAccountsPage.identity_basis`.
-   - Screenshots: `proposal-1-name-only-sidebar-before.png` / `-after.png` and
-     `proposal-1-name-only-contacts-before.png` / `-after.png`.
-2. **Evidence notes as text, not chips.** A record row stacks two or three grey chips ("id 10",
-   "device time read as UTC (assumed)"). As muted text separated by dots, the rows are shorter
-   and there is no chip cloud. Screenshots: `proposal-2-notes-text-before.png` / `-after.png`.
-3. **Export panel in the page flow.** The panel floats over the list heading and the detail
-   pane, a leftover from the integration review. Opening it inline under its button pushes the
-   list down instead. Screenshots: `proposal-3-export-inline-before.png` / `-after.png`.
+1. **Marker for accounts keyed by display name only** (`display_name_only`, see
+   native-account-keys.md), as previewed.
+   - Scope sidebar: a muted "name only" after the account. The reason is on hover and in
+     screen-reader text.
+   - Contacts: one muted line, "Display name only: same-name accounts cannot be told apart".
+   - No colour and no chip.
+   - The basis comes from `CommunicationAccountsPage.identity_basis`. A response without it marks
+     nothing.
+   - Files: `useScopeAccounts.ts`, `workspace.ts` (`ScopeAccount.nameOnly`),
+     `ScopeSidebar.tsx`, `ContactsSection.tsx`, `modules.module.css`.
+   - Preview screenshots: `proposal-1-*`.
+2. **Evidence notes are plain muted text separated by dots, with no grey chips.**
+   - A screen reader still hears each note apart: the dot is `aria-hidden`, and a semicolon in
+     screen-reader-only text separates the notes.
+   - The review record follows on its own line.
+   - Files: `EvidencePanel.tsx` (Notes column) and `evidence.module.css`.
+   - Preview screenshots: `proposal-2-*`.
+3. **The Export panel opens in the page flow** under its buttons and pushes the list down.
+   - `ExportSelected.tsx` puts the buttons in a row and the panel below it (`.exportArea`).
+   - Preview screenshots: `proposal-3-*`.
+4. **"Export selected" exports the ticked rows.**
+   - **API.** A new `selection` export item (`ExportSelectionIn` in `transport.py`) takes the
+     review toolbar's selection: listed `ArtifactRef`s, or a Shift-range.
+     - The range is resolved on the server in the pinned snapshot's table order, with the
+       exhibit builder's resolver.
+     - The range types moved from `transport_review.py` to `transport.py`, which re-exports them
+       under the same names. Their schemas are unchanged.
+     - Each artifact is exported as metadata only (`ExportArtifact`): ref, kind and status. A
+       message also carries its event without display labels and the trail entries of any
+       viewing of its text. There is never text or a label.
+     - A stale range is `snapshot_changed`. Another case's ref is `ref_other_case`. More than
+       200 artifacts is `422 selection_too_large`.
+     - The export is still recorded (`case_exported`) before the response.
+     - A blinded review session refuses the `selection` kind, like every kind it does not
+       compute from the session view.
+   - **UI.** The choice reads "Ticked rows (N), metadata only".
+   - **With nothing ticked, I chose to export the item open in the detail pane.** This is the
+     existing documented behaviour, and the exhibit builder does the same. The choice reads
+     "The open message, E1 row 1" or "The open item, E7 image".
+   - With nothing ticked and nothing open, the choice is disabled with the reason "Nothing
+     ticked: tick rows in the table, or open an item, to export it." Coverage stays available.
+   - Tests:
+     - `tests/w1_g_api/test_export_selection.py` (3 tests): listed rows, a Shift-range,
+       stale/other-case/bad requests, no text, the trail entry.
+     - The walkthrough spec exports 3 ticked rows and a 6-row Shift-range, and checks the
+       disabled state.
+5. **One time rule for location points in every view.** The Evidence table, the detail pane,
+   the Timeline and the Map now agree:
+   - an ISO time with `Z` or an offset is explicit UTC;
+   - a zoneless time is read as UTC, labelled assumed, and counted only under the explicit +
+     assumed policy;
+   - an absent or unreadable time is undated.
+   - **Core.** `artifact_times.location_time` places a location CSV point. It uses the same
+     reading (`location_records.iso_wall_time`) as the Map.
+     - `ARTIFACT_TIME_REVISION` went from 2 to 3. Before, these points were native only in the
+       table and the Timeline.
+   - **Map.**
+     - Each point carries `timestamp`, the same placement as its artifact row
+       (`LocationPoint.timestamp`, payload `locations-v2`, `LOCATIONS_REVISION` 2), and the dates
+       admit it by that time.
+     - An image point now takes its EXIF capture time, as in every other view, not its GPS
+       stamp. E12 has no capture time, so it is undated everywhere.
+   - **UI.**
+     - The Map shows "12 Mar, 21:47:10 (assumed)".
+     - The table notes say "time with offset" or "no offset: read as UTC (assumed)".
+     - The detail pane explains both.
+     - The Timeline basis reads "explicit (time with its offset: …)" or "assumed: time without
+       an offset, read as UTC: …".
+   - Tests:
+     - `test_locations.py`: the dates test uses the rule, and the new
+       `test_one_time_rule_across_table_map_and_timeline` compares the table, the Map and the
+       Timeline counts under both policies.
+     - `case-locations.spec.ts` follows the rule.
+     - The walkthrough checks LP-01, LP-04 and LP-07 in the table, the detail pane and the Map.
+   - **Consequences.**
+     - Saved Map results recompute to new ids.
+     - Timeline results that include location exhibits change, because of the artifact time
+       revision.
+     - No message, account or snapshot ref changes.
+
+`apps/api/openapi.json` and `apps/web/lib/api/schema.d.ts` were regenerated.
 
 ## Remaining issues
 
@@ -146,25 +209,13 @@ changes is in the diff. The screenshots are in `$REVIEW_GALLERY` and listed in i
   now reads names from the artifact table's sources instead. The review-session plan still
   lists "E19 Video" … "E26 Video" with no file name. A `filename` field on the manifest
   (a contract change) would serve every list.
-- **"Export selected" ignores ticked rows.** It offers coverage and the one message open in the
-  detail pane, not the rows ticked in the review toolbar, and its name suggests otherwise. It
-  needs a product decision: rename it, or export the ticked rows.
-- **A location record disagrees between views.**
-  - The detail pane says "device time as written, not placed on the UTC clock".
-  - The Evidence table lists the record as undated.
-  - The Map view computes UTC from the stated offset ("13 Mar, 01:36:05 UTC").
-  - All three read the same file. This is API behaviour: the location reader computes UTC,
-    the artifact table does not.
 - **Video transcodes are not in Sources and derivatives.** The `transcode_of` declarations made
   at intake (E20 and E21 from E19, E26 from E23) do not appear as "derived from" links, so the
   Overview reports 26 distinct sources.
 - **The Sources and derivatives graph lists every exhibit** as a box, even with no relation: 26
-  boxes above a 26-row table. A candidate for owner review, together with proposal 2's
-  density goals.
+  boxes above a 26-row table. A candidate for owner review.
 - **The Map table's time column** is still the tallest cell at 1280 px, because the time as
   written breaks over several lines.
-- **The Evidence table at 1280 px** now fits, but Notes wrap to two or three lines. Proposal 2
-  or a narrower detail pane would help.
 - **Known items carried over:** Communications ignores the time policy. The Overview and the
   modules have different page widths (decision 5 in case-workspace-ui.md). The perf follow-ups
   in the integration notes still apply.

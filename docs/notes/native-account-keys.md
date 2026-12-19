@@ -131,9 +131,10 @@ and user12.
   collision on such a name are affected.
 - A real display name that is literally `X (id …1234)` is avoided when labelling, but such
   names are not otherwise reserved.
-- **UI**: speaker names show the suffix wherever a speaker is chosen. No visual marker for
-  `display_name_only` was added, because visual changes need the owner's OK. The API carries
-  the basis, so a one-line hint per exhibit can be added once approved.
+- **UI**: speaker names show the suffix wherever a speaker is chosen. The owner approved a
+  marker in the full-site review (docs/notes/full-site-review.md):
+  - the scope sidebar shows a muted "name only" after a `display_name_only` account;
+  - Contacts shows "Display name only: same-name accounts cannot be told apart".
 - Nothing needs Codex evaluation: no model, score or metric is involved.
 
 ## Tests

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from textstyle_core.schemas import (
     AnalysisResult,
     CaseSnapshot,
@@ -15,10 +15,11 @@ from textstyle_core.schemas import (
     MessageRef,
     ScoreSemantics,
     SnapshotSource,
+    UndatedPolicy,
 )
 from textstyle_core.schemas.account_identity import IdentityBasis
 from textstyle_core.schemas.activity import EventWindowsResult, HeatmapResult, TurnLatencyResult
-from textstyle_core.schemas.artifacts import ResolveStatus
+from textstyle_core.schemas.artifacts import ArtifactKind, ArtifactRef, FieldName, ResolveStatus
 from textstyle_core.schemas.clocks import (
     CLOCK_ANCHORS_MAX,
     CLOCK_RESETS_MAX,
@@ -30,6 +31,7 @@ from textstyle_core.schemas.clocks import (
     DeviceRecord,
     DeviceRecordRef,
 )
+from textstyle_core.schemas.evidence import DIGEST_ID_PATTERN as _DIGEST
 from textstyle_core.schemas.hypotheses import HypothesisMatrix
 from textstyle_core.schemas.relationships import (
     CommunicationAccount,
@@ -1635,6 +1637,68 @@ class ExportHypothesesIn(_In):
     """Exported only if the matrix is still at this revision (None: its current one)."""
 
 
+REVIEW_RANGE_MAX = 5000
+"""Most rows one server-resolved range may cover (RP05; also bounds an exported range)."""
+ReviewStateFilter = Literal["unreviewed", "reviewed", "needs_follow_up", "not_relevant"]
+
+
+class ReviewRangeScope(_In):
+    """The artifact table's query (the same filters as GET /artifacts), so the server orders the
+    rows exactly as the table does."""
+
+    file_ids: tuple[str, ...] = ()
+    account_refs: tuple[str, ...] = ()
+    start: datetime | None = None
+    end: datetime | None = None
+    undated: UndatedPolicy = "include"
+    kinds: tuple[ArtifactKind, ...] = ()
+    has: tuple[FieldName, ...] = ()
+    lacks: tuple[FieldName, ...] = ()
+    review_states: tuple[ReviewStateFilter, ...] = ()
+    bookmarked: bool = False
+    tag_id: str | None = Field(default=None, pattern=_DIGEST)
+    search_id: str | None = Field(default=None, pattern=_DIGEST)
+    """RP04: the table lists one search run's hits only."""
+
+
+class ReviewRangeIn(_In):
+    """A Shift-range, resolved on the server by position in the pinned snapshot and the
+    ArtifactScope order (rows not yet loaded by the caller are included)."""
+
+    anchor_id: str = Field(pattern=_DIGEST)
+    focus_id: str = Field(pattern=_DIGEST)
+    scope: ReviewRangeScope
+    snapshot_id: str = Field(pattern=_DIGEST)
+    expected_revs: dict[str, int] = Field(default_factory=dict, max_length=REVIEW_RANGE_MAX)
+    """Revisions the caller saw for the rows it had loaded (artifact_id -> rev). A listed row
+    whose revision moved on is a conflict; a row the caller never loaded is not checked."""
+
+
+EXPORT_SELECTION_MAX = 200
+"""Most artifacts one `selection` export item may hold (the exhibit builder's bound)."""
+
+
+class ExportSelectionIn(_In):
+    """The rows ticked in the Evidence table (the review toolbar's selection): listed refs, or a
+    Shift-range resolved on the server exactly as RP05 resolves it. Each artifact is exported as
+    metadata only (its ref, kind and status; a message's event without labels and the trail
+    entries of any viewing of its text). Never text, never labels."""
+
+    kind: Literal["selection"]
+    snapshot_id: str = Field(pattern=_DIGEST)
+    """The snapshot the selection was made on (a range is positions in it)."""
+    items: list[ArtifactRef] | None = Field(default=None, max_length=EXPORT_SELECTION_MAX)
+    range: ReviewRangeIn | None = None
+
+    @model_validator(mode="after")
+    def _one_selection(self) -> ExportSelectionIn:
+        if (self.items is None) == (self.range is None):
+            raise ValueError("give either items or range")
+        if self.items is not None and not self.items:
+            raise ValueError("items is empty")
+        return self
+
+
 class ExportDependenciesIn(_In):
     """ER09: the case's evidence dependency graph and its distinct-source counts."""
 
@@ -1647,7 +1711,8 @@ ExportItemIn = Annotated[
     | ExportTimelineIn
     | ExportMessageIn
     | ExportHypothesesIn
-    | ExportDependenciesIn,
+    | ExportDependenciesIn
+    | ExportSelectionIn,
     Field(discriminator="kind"),
 ]
 
@@ -1689,10 +1754,27 @@ class HypothesisSourceStatus(_Out):
     status: ResolveStatus
 
 
+class ExportArtifact(_Out):
+    """One artifact of a `selection` item: metadata only."""
+
+    index: int
+    """Position in the resolved selection (table order for a range)."""
+    artifact_id: str
+    ref: ArtifactRef
+    kind: ArtifactKind | None
+    """None when the artifact no longer resolves."""
+    status: Literal["available", "unavailable"]
+    reason: ExportItemReason | None = None
+    event: dict[str, Any] | None = None
+    """A message: its event metadata without display labels (as a `message` item)."""
+    views: list[ExportAuditRef] = Field(default_factory=list)
+    """A message: the trail entries recording that its text was shown to the examiner."""
+
+
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies"]
+    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies", "selection"]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
@@ -1717,6 +1799,8 @@ class ExportItem(_Out):
     """hypotheses: each distinct source ref once, with whether it still resolves."""
     saved: list[ExportAuditRef] = Field(default_factory=list)
     """hypotheses: the trail entries that saved this matrix (positions and hashes)."""
+    artifacts: list[ExportArtifact] | None = None
+    """selection: each ticked artifact once, in selection order (None when unavailable)."""
 
 
 class ExportMethod(_Out):

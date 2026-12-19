@@ -65,9 +65,11 @@ from .routes import Svc
 from .settings import API_VERSION
 from .timeline import _cached_load, timeline_response
 from .transport import (
+    EXPORT_SELECTION_MAX,
     CaseExportDocument,
     CaseExportRequest,
     CaseExportResponse,
+    ExportArtifact,
     ExportAuditRef,
     ExportCoverageIn,
     ExportDependenciesIn,
@@ -76,6 +78,7 @@ from .transport import (
     ExportItemReason,
     ExportMessageIn,
     ExportMethod,
+    ExportSelectionIn,
     ExportSource,
     ExportTimelineIn,
 )
@@ -98,6 +101,7 @@ _Item = (
     | ExportMessageIn
     | ExportHypothesesIn
     | ExportDependenciesIn
+    | ExportSelectionIn
 )
 _CLASS: dict[str, Any] = {
     "timeline": "derived_measurement",
@@ -150,6 +154,11 @@ def _check_scope(x: ExportCoverageIn | ExportTimelineIn) -> None:
 
 def _selection(x: _Item) -> dict[str, Any]:
     body = x.model_dump(mode="json", exclude={"kind"})
+    if isinstance(x, ExportSelectionIn):
+        # Ids, refs and the table query only; the caller's seen revisions are not a selection.
+        if body.get("range") is not None:
+            body["range"].pop("expected_revs", None)
+        return body
     if isinstance(x, ExportMessageIn | ExportHypothesesIn | ExportDependenciesIn):
         return body
     scope = body["scope"]
@@ -301,6 +310,89 @@ def _message_item(
     )
 
 
+# An exhibit-builder resolve reason, as an export reason.
+_ARTIFACT_REASON: dict[str, ExportItemReason] = {
+    "ref_other_case": "ref_other_case",
+    "source_deleted": "source_deleted",
+    "revision_incompatible": "revision_incompatible",
+    "source_unavailable": "source_unreadable",
+    "locator_unsupported": "ref_not_found",
+    "ref_not_found": "ref_not_found",
+}
+
+
+def _selection_item(
+    index: int,
+    x: ExportSelectionIn,
+    svc: Svc,
+    store: Store,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    trail: _Trail,
+) -> ExportItem:
+    """The rows ticked in the Evidence table, each as metadata. The exhibit builder resolves
+    the same selection: listed refs, or a Shift-range in the pinned snapshot's table order."""
+    # Imported here: the exhibit package embeds this module's export (a cycle at import time).
+    from .exhibit_package import _select
+    from .transport_exhibit import ExhibitSelectionIn
+
+    if x.range is not None and x.snapshot_id != snapshot.snapshot_id:
+        return _unavailable(index, x, "snapshot_changed")
+    try:
+        sel = _select(
+            svc,
+            store,
+            case,
+            ExhibitSelectionIn(snapshot_id=x.snapshot_id, items=x.items, range=x.range),
+        )
+    except ApiError as e:
+        if e.code == "selection_too_large":
+            raise ApiError(
+                422,
+                "selection_too_large",
+                f"An export selection holds at most {EXPORT_SELECTION_MAX} items.",
+            ) from None
+        raise
+    out: list[ExportArtifact] = []
+    for it in sel.items:
+        mref = it.ref.as_message_ref()
+        if mref is not None:
+            msg = ExportMessageIn(kind="message", ref=mref)
+            m = _message_item(index, msg, svc, store, case, trail)
+            out.append(
+                ExportArtifact(
+                    index=it.index,
+                    artifact_id=it.artifact_id,
+                    ref=it.ref,
+                    kind="message" if m.status == "available" else None,
+                    status=m.status,
+                    reason=m.reason,
+                    event=m.event,
+                    views=m.views,
+                )
+            )
+            continue
+        ex = it.read.exhibit if it.read is not None else None
+        out.append(
+            ExportArtifact(
+                index=it.index,
+                artifact_id=it.artifact_id,
+                ref=it.ref,
+                kind=ex.artifact_kind if ex else None,
+                status="available" if ex else "unavailable",
+                reason=None if ex else _ARTIFACT_REASON.get(it.reason or "", "ref_not_found"),
+            )
+        )
+    return ExportItem(
+        index=index,
+        kind="selection",
+        selection=_selection(x),
+        status="available",
+        observation_class="observed_fact",
+        artifacts=out,
+    )
+
+
 def _hypotheses_item(
     index: int,
     x: ExportHypothesesIn,
@@ -338,9 +430,12 @@ def _named_files(
     for x in body.items:
         if isinstance(x, ExportMessageIn):
             named.add(x.ref.file_id)
+        elif isinstance(x, ExportSelectionIn):
+            named.update(r.file_id for r in x.items or [])
         elif isinstance(x, ExportCoverageIn | ExportTimelineIn):
             named.update(x.scope.file_ids)
     for item in items:
+        named.update(a.ref.file_id for a in item.artifacts or [])
         if item.hypotheses is not None:
             named.update(r.file_id for r in item.hypotheses.sources())
     return sorted(named, key=exhibit_number)
@@ -361,6 +456,8 @@ def build_export(
             items.append(_message_item(i, x, svc, store, case, trail))
         elif isinstance(x, ExportHypothesesIn):
             items.append(_hypotheses_item(i, x, svc, store, case, trail))
+        elif isinstance(x, ExportSelectionIn):
+            items.append(_selection_item(i, x, svc, store, case, snapshot, trail))
         elif isinstance(x, ExportDependenciesIn):
             items.append(_dependencies_item(i, x, svc, store, case, snapshot, body.snapshot_id))
         else:

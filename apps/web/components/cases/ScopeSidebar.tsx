@@ -145,6 +145,9 @@ function useKindCounts(caseId: string, enabled: boolean): Map<string, number> | 
   return counts;
 }
 
+/** The marker's reason (owner decision, full-site review), on hover and for screen readers. */
+export const NAME_ONLY = "known by display name only: two people with this name in the export would be one account";
+
 /** Accounts beyond this many get a filter box. */
 const FILTER_FROM = 8;
 
@@ -401,6 +404,11 @@ export function ScopeSidebar({
                       aria-label={`${a.label} in ${a.fileId}`}
                     />
                     <span className={m.rowName}>{a.label}</span>
+                    {a.nameOnly && (
+                      <span className={m.nameOnly} title={NAME_ONLY}>
+                        name only<span className={m.srOnly}>: {NAME_ONLY}</span>
+                      </span>
+                    )}
                     <span className={m.rowNum}>{a.n}</span>
                   </label>
                 </li>

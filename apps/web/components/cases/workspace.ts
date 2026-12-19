@@ -9,7 +9,9 @@ import { ApiError, errorText, type ModuleQuery } from "@/lib/api/client";
 import type { CaseResponse, CaseSnapshot, EvidenceSourceStatus } from "@/lib/api/types";
 import { scopeBounds, type CaseLocation, type CaseParams, type CaseScope, type CaseTab } from "@/lib/caseScope";
 
-export type ScopeAccount = { ref: string; label: string; fileId: string; n: number };
+/** `nameOnly`: the export keys this account by display name only (`display_name_only`, see
+ *  docs/notes/native-account-keys.md): two people with the same name would be one account. */
+export type ScopeAccount = { ref: string; label: string; fileId: string; n: number; nameOnly: boolean };
 
 export type Workspace = {
   caseData: CaseResponse;

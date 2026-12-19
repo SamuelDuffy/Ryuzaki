@@ -37,6 +37,10 @@ const MIXED_E7 = (JSON.parse(readFileSync(join(MIXED, "expected.json"), "utf8"))
 const POINTS = EXP.exhibits.E11.points;
 const PLOTTED = POINTS.filter((p) => p.coordinate === "read");
 const N_POINTS = POINTS.length + 1; // + the E12 photo
+// One time rule with every view (full-site review): a zoneless time is read as UTC and assumed
+// (LP-04 is written "2026-03-12 21:47:10"); absent or unreadable is undated.
+const ASSUMED: Record<string, string> = { "LP-04": "2026-03-12T21:47:10" };
+const placed = (p: Point) => p.utc ?? ASSUMED[p.point_id] ?? null;
 const N_PLOTTED = PLOTTED.length + 1;
 const GALLERY = process.env.RP_GALLERY;
 const LOCAL = new Set([`127.0.0.1:${E2E_PORT}`, `127.0.0.1:${API_PORT}`]);
@@ -116,7 +120,8 @@ test("every point is listed with its precision; absent precision stays visible",
     await expect(row.getByTestId("accuracy")).toContainText(accuracyText(p));
     await expect(row).toContainText(`datum ${p.datum ?? "not stated"}`);
     if (p.conflict) await expect(row).toContainText("same id, other coordinates");
-    if (p.utc === null) await expect(row).toContainText("no UTC time");
+    if (placed(p) === null) await expect(row).toContainText("no UTC time");
+    else if (p.utc === null) await expect(row).toContainText("(assumed)");
   }
   const photo = table.locator('tr[data-point="E12:i"]');
   await expect(photo).toContainText("EXIF GPS");
@@ -220,13 +225,16 @@ test("dates and the case bound the points", async ({ page, request }) => {
   // points with no UTC time stay listed, marked as such.
   await page.goto(`/case/${caseId}#evidence?from=2026-03-12&to=2026-03-12&tz=America/New_York&vw=map`);
   const view = page.getByTestId("location-view");
-  const outside = POINTS.filter((p) => p.utc !== null && !(p.utc >= "2026-03-12T04:00" && p.utc < "2026-03-13T04:00"));
+  const outside = POINTS.filter((p) => {
+    const t = placed(p);
+    return t !== null && !(t >= "2026-03-12T04:00" && t < "2026-03-13T04:00");
+  });
   expect(outside.length).toBeGreaterThan(0);
   await expect(view.getByTestId("location-summary")).toContainText(`${outside.length} outside the dates`, { timeout: 30_000 });
   const table = view.getByRole("table", { name: "Location points" });
   await expect(table.locator("tbody tr")).toHaveCount(N_POINTS - outside.length);
   for (const p of outside) await expect(table.locator(`tr[data-point="E11:r${p.record_index}"]`)).toHaveCount(0);
-  for (const p of POINTS.filter((q) => q.utc === null)) await expect(table.locator(`tr[data-point="E11:r${p.record_index}"]`)).toContainText("no UTC time");
+  for (const p of POINTS.filter((q) => placed(q) === null)) await expect(table.locator(`tr[data-point="E11:r${p.record_index}"]`)).toContainText("no UTC time");
   await shot(page, "RP08-03-dates");
 
   // Another case's points never appear: a case with no location exhibit offers no Map view.

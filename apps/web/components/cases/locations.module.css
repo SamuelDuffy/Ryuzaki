@@ -36,5 +36,5 @@
    1280 px ("reco / rd 0", the tag "E1 / 1") while the coordinates stayed on one wide line. Words
    now break only when they cannot fit; the tag and item stay whole, the coordinates wrap at the
    comma, and only the long time as written may break inside. */
-.item { white-space: nowrap; }
+.item > span { white-space: nowrap; }
 .written { overflow-wrap: anywhere; }

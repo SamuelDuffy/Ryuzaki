@@ -39,7 +39,7 @@ test("case export: tick results, download canonical JSON without text, recorded 
   const download = box.getByRole("button", { name: "Download" });
   await expect(download).toBeDisabled(); // nothing is exported until it is ticked
   await box.getByLabel("Coverage of this selection").check();
-  await box.getByLabel("Selected message, E1 row 1").check();
+  await box.getByLabel("The open message, E1 row 1").check();
 
   const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
   const text = readFileSync((await file.path())!, "utf8");

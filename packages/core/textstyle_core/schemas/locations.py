@@ -20,10 +20,12 @@ from typing import Literal
 from pydantic import Field
 
 from .artifacts import ArtifactRef, ExhibitState, FieldStatus
-from .evidence import DIGEST_ID_PATTERN, AnalysisResult, CaseSnapshot, _Frozen
+from .evidence import DIGEST_ID_PATTERN, AnalysisResult, CaseSnapshot, Timestamp, _Frozen
 
 LOCATIONS_FEATURE = "case_locations"
-LOCATIONS_PAYLOAD_VERSION: Literal["locations-v1"] = "locations-v1"
+LOCATIONS_PAYLOAD_VERSION: Literal["locations-v2"] = "locations-v2"
+"""v2 (full-site review): every point carries `timestamp`, the placement its artifact-table row
+has; an image point's time is its EXIF capture time, as in every other view."""
 LOCATION_POINTS_MAX = 5_000
 LOCATION_TEXT_MAX = 64
 
@@ -64,8 +66,15 @@ class LocationPoint(_Frozen):
     datum: str | None = Field(default=None, max_length=LOCATION_TEXT_MAX)
     """The geodetic datum as stated; None = not stated (never assumed)."""
     time_written: str | None = Field(default=None, max_length=LOCATION_TEXT_MAX)
+    """The time the point is placed by, as written: a CSV point's `time` cell; an image's EXIF
+    capture time (never its GPS stamp, which no other view reads)."""
     time_status: LocationTimeStatus
     utc: datetime | None = None
+    """The explicit instant only (written with its offset). A zoneless time has none here."""
+    timestamp: Timestamp
+    """Where the point sits on the UTC clock, exactly as its artifact-table row (Evidence, the
+    detail pane, the Timeline): `explicit` with an offset, `assumed` (`zoneless_read_as_utc`)
+    without one, `unknown` (absent or unreadable). The scope's dates admit it by this time."""
     conversions: tuple[Conversion, ...] = ()
     conflict: bool = False
     """Another point of the same exhibit has the same native id and other coordinates."""
@@ -82,7 +91,7 @@ class LocationExhibit(_Frozen):
 
 
 class LocationsPayload(_Frozen):
-    payload_version: Literal["locations-v1"] = LOCATIONS_PAYLOAD_VERSION
+    payload_version: Literal["locations-v2"] = LOCATIONS_PAYLOAD_VERSION
     points: tuple[LocationPoint, ...]
     """Every point in scope, in exhibit then record order (plotted or not)."""
     exhibits: tuple[LocationExhibit, ...]

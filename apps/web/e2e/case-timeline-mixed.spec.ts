@@ -118,7 +118,7 @@ test("combined timeline: kinds placed by evidence, lanes, drilldowns, shared sel
   const rev = revOf("E8");
   await page.goto(`/case/${caseId}#timeline?tz=America/New_York&x=E8.${rev}.r${r}`);
   await expect(selected(page)).toHaveAttribute("data-placement", "assumed_not_counted", { timeout: 30_000 });
-  await expect(selected(page)).toContainText(`assumed: device-local time read as UTC: ${E8.timestamps[r]!.raw}`);
+  await expect(selected(page)).toContainText(`assumed: time without an offset, read as UTC: ${E8.timestamps[r]!.raw}`);
   await selected(page).getByRole("button", { name: "Count assumed times" }).click();
   await expect(page).toHaveURL(/tp=all/);
   await expect(selected(page)).toHaveAttribute("data-placement", "counted", { timeout: 30_000 });
