@@ -35,6 +35,7 @@ from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (r
 from .explain_messages import explain_messages_router
 from .failures import failures_router
 from .lambdag_view import grammar_router
+from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
 from .precedents import default_precedents_dir, precedents_router
 from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)
@@ -67,6 +68,9 @@ from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
+
+# isort: split
+from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
 
 log = logging.getLogger("textstyle_api.access")
 

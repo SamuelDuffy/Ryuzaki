@@ -4572,6 +4572,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/locations": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Location points in scope with their stated precision (recorded as viewed first)",
+        "operationId": "case_locations_v1_cases__case_id__locations_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseLocationsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseLocationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/artifacts/previews": {
       "post": {
         "tags": [
@@ -9126,6 +9219,182 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibit-packages/plan": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "The exhibit builder's items: resolved selection and review records (metadata only)",
+        "operationId": "plan_exhibit_v1_cases__case_id__exhibit_packages_plan_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitSelectionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/exhibit-packages": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Build an offline exhibit package of the selected items (verified, recorded)",
+        "operationId": "create_exhibit_package_v1_cases__case_id__exhibit_packages_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExhibitPackageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExhibitPackageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -12001,6 +12270,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -13373,7 +13643,8 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted"
+              "review_note_deleted",
+              "exhibit_package_created"
             ],
             "title": "Event"
           },
@@ -13595,6 +13866,7 @@
                   "evidence_message",
                   "artifact_image",
                   "artifact_record",
+                  "artifact_locations",
                   "search_context"
                 ]
               },
@@ -14053,6 +14325,53 @@
               }
             ],
             "title": "Note Id"
+          },
+          "n_originals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Originals"
+          },
+          "n_previews": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Previews"
+          },
+          "package_includes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Package Includes"
+          },
+          "contains_message_text": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contains Message Text"
           }
         },
         "additionalProperties": false,
@@ -14447,6 +14766,110 @@
           "cases"
         ],
         "title": "CaseListResponse"
+      },
+      "CaseLocationsRequest": {
+        "properties": {
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids"
+          },
+          "account_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Account Refs"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Kinds"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "undated": {
+            "type": "string",
+            "enum": [
+              "include",
+              "exclude",
+              "only"
+            ],
+            "title": "Undated",
+            "default": "include"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CaseLocationsRequest",
+        "description": "The scope to read points for (exhibits, kinds, UTC dates, undated policy, snapshot)."
+      },
+      "CaseLocationsResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LocationsResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseLocationsResponse"
       },
       "CaseManifest": {
         "properties": {
@@ -20240,6 +20663,373 @@
         "title": "ExhibitContextSupport",
         "description": "What the exhibit's context reader can state (never inferred from absence)."
       },
+      "ExhibitPackageRequest": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "include_originals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Originals"
+          },
+          "include_previews": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Include Previews"
+          },
+          "include": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "note_text",
+                "tag_labels",
+                "query_text"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "title": "Include"
+          },
+          "results": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ExportCoverageIn"
+                },
+                {
+                  "$ref": "#/components/schemas/ExportTimelineIn"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "coverage": "#/components/schemas/ExportCoverageIn",
+                  "timeline": "#/components/schemas/ExportTimelineIn"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitPackageRequest",
+        "description": "What goes into the package. Nothing beyond metadata is included unless named here."
+      },
+      "ExhibitPackageResponse": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "title": "Manifest Sha256"
+          },
+          "package_sha256": {
+            "type": "string",
+            "title": "Package Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "title": "N Bytes"
+          },
+          "n_items": {
+            "type": "integer",
+            "title": "N Items"
+          },
+          "contains_message_text": {
+            "type": "boolean",
+            "title": "Contains Message Text"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PackageCheck"
+            },
+            "type": "array",
+            "title": "Checks"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/ExportAuditRef"
+          },
+          "package_base64": {
+            "type": "string",
+            "title": "Package Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_name",
+          "manifest_sha256",
+          "package_sha256",
+          "n_bytes",
+          "n_items",
+          "contains_message_text",
+          "checks",
+          "audit",
+          "package_base64"
+        ],
+        "title": "ExhibitPackageResponse",
+        "description": "The package ZIP (base64) with its hashes, the offline check run on it before it was\nreturned, and the `exhibit_package_created` trail entry that recorded it."
+      },
+      "ExhibitPlan": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "selection_sha256": {
+            "type": "string",
+            "title": "Selection Sha256"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitPlanItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "n_available": {
+            "type": "integer",
+            "title": "N Available"
+          },
+          "n_unavailable": {
+            "type": "integer",
+            "title": "N Unavailable"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id",
+          "selection_sha256",
+          "items",
+          "n_available",
+          "n_unavailable"
+        ],
+        "title": "ExhibitPlan"
+      },
+      "ExhibitPlanItem": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "record",
+                  "image",
+                  "document",
+                  "video",
+                  "audio",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ref_other_case",
+                  "source_deleted",
+                  "revision_incompatible",
+                  "source_unavailable",
+                  "locator_unsupported",
+                  "ref_not_found"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "original_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Bytes"
+          },
+          "original_has_message_text": {
+            "type": "boolean",
+            "title": "Original Has Message Text",
+            "default": false
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "preview_possible": {
+            "type": "boolean",
+            "title": "Preview Possible",
+            "default": false
+          },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "reviewed",
+                  "needs_follow_up",
+                  "not_relevant"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
+          },
+          "bookmarked": {
+            "type": "boolean",
+            "title": "Bookmarked",
+            "default": false
+          },
+          "has_breadcrumb": {
+            "type": "boolean",
+            "title": "Has Breadcrumb",
+            "default": false
+          },
+          "n_notes": {
+            "type": "integer",
+            "title": "N Notes",
+            "default": 0
+          },
+          "n_tags": {
+            "type": "integer",
+            "title": "N Tags",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "index",
+          "artifact_id",
+          "ref",
+          "kind",
+          "status"
+        ],
+        "title": "ExhibitPlanItem"
+      },
+      "ExhibitSelectionIn": {
+        "properties": {
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "items": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ArtifactRef"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Items"
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewRangeIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot_id"
+        ],
+        "title": "ExhibitSelectionIn",
+        "description": "The artifacts of an exhibit: listed refs (as the Evidence table lists them) or a\nShift-range resolved on the server exactly as RP05 resolves it."
+      },
       "ExifCaptureTime": {
         "properties": {
           "tag": {
@@ -22707,6 +23497,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -22948,6 +23739,7 @@
                 "enum": [
                   "image_png",
                   "device_log_csv",
+                  "location_csv",
                   "unsupported"
                 ]
               },
@@ -23221,6 +24013,441 @@
         ],
         "title": "LocalCell",
         "description": "A weekday x local wall-hour cell in one IANA zone (Monday = 0). A repeated hour (DST\nfall-back) holds the records of both of its instances; a skipped hour holds none."
+      },
+      "LocationExhibit": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "reader": {
+            "type": "string",
+            "title": "Reader"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "readable",
+              "unsupported",
+              "source_missing",
+              "source_inaccessible",
+              "source_changed",
+              "source_unreadable"
+            ],
+            "title": "State"
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "provided",
+              "absent_in_source",
+              "unsupported_by_reader",
+              "unknown"
+            ],
+            "title": "Location"
+          },
+          "n_points": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Points"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "reader",
+          "state",
+          "location",
+          "n_points"
+        ],
+        "title": "LocationExhibit",
+        "description": "A scoped exhibit whose reader can read location, and what it gave."
+      },
+      "LocationPoint": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "record",
+              "image"
+            ],
+            "title": "Kind"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "source_line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line"
+          },
+          "coordinate_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "absent",
+              "incomplete",
+              "unreadable",
+              "out_of_range"
+            ],
+            "title": "Coordinate Status"
+          },
+          "lat": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 90.0,
+                "minimum": -90.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat"
+          },
+          "lon": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 180.0,
+                "minimum": -180.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon"
+          },
+          "lat_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lat Written"
+          },
+          "lon_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lon Written"
+          },
+          "accuracy_status": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "not_stated",
+              "unreadable"
+            ],
+            "title": "Accuracy Status"
+          },
+          "accuracy_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy M"
+          },
+          "accuracy_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accuracy Written"
+          },
+          "coordinate_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coordinate Source"
+          },
+          "source_basis": {
+            "type": "string",
+            "enum": [
+              "source_column",
+              "exif_gps_ifd"
+            ],
+            "title": "Source Basis"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "time_written": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Written"
+          },
+          "time_status": {
+            "type": "string",
+            "enum": [
+              "explicit_offset",
+              "utc_by_format",
+              "no_offset",
+              "absent",
+              "unreadable"
+            ],
+            "title": "Time Status"
+          },
+          "utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utc"
+          },
+          "conversions": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "decimal_from_dms",
+                "utc_from_offset",
+                "utc_from_gps_stamp"
+              ]
+            },
+            "type": "array",
+            "title": "Conversions",
+            "default": []
+          },
+          "conflict": {
+            "type": "boolean",
+            "title": "Conflict",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "kind",
+          "coordinate_status",
+          "accuracy_status",
+          "source_basis",
+          "time_status"
+        ],
+        "title": "LocationPoint"
+      },
+      "LocationsPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "locations-v1",
+            "title": "Payload Version",
+            "default": "locations-v1"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/LocationPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/LocationExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "n_outside_dates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Outside Dates"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "points",
+          "exhibits",
+          "n_outside_dates"
+        ],
+        "title": "LocationsPayload"
+      },
+      "LocationsResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/LocationsPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "LocationsResult",
+        "description": "`AnalysisResult` with the locations payload typed (same JSON and `result_id`)."
       },
       "LrBounds": {
         "properties": {
@@ -24717,6 +25944,30 @@
         ],
         "title": "OutcomeRates",
         "description": "How often each decision was given for one kind of validation pair."
+      },
+      "PackageCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "ok",
+          "detail"
+        ],
+        "title": "PackageCheck"
       },
       "PageLocator": {
         "properties": {

@@ -1,0 +1,254 @@
+// RP09: exhibit builder and offline review package, against the REAL API
+// (scripts/e2e_live_api.py). The case is the synthetic Harbour Dispatch demo (harbour_demo E1-E6)
+// plus harbour_mixed (E7 PNG with its OCR sidecar, E8 door log, E9 unsupported, E10 chat).
+// Planted terms and message text are read from the fixtures, never written here.
+// The package is checked with the offline verifier (`python -m textstyle_api.exhibit_verify`) and
+// its viewer is reopened from disk with the network off. With RP_GALLERY=<dir> it writes
+// screenshots.
+import { execFileSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { LIVE_API } from "./liveApi";
+import { FIX } from "./caseWorkspace";
+
+test.use({ viewport: { width: 1440, height: 900 } });
+test.describe.configure({ mode: "serial", timeout: 240_000 });
+
+type Exhibit = { filename: string; media_type: string; mapping?: Record<string, string> | null };
+type MixedExhibit = Exhibit & { reader: string; intended_type: string; declaration?: object };
+const ROOT = join(__dirname, "..", "..", "..");
+const DEMO = join(FIX, "harbour_demo");
+const MIXED = join(FIX, "harbour_mixed");
+const DEMO_EXP = JSON.parse(readFileSync(join(DEMO, "expected.json"), "utf8")) as { exhibits: Record<string, Exhibit> };
+const MIXED_EXP = JSON.parse(readFileSync(join(MIXED, "expected.json"), "utf8")) as { exhibits: Record<string, MixedExhibit> };
+const SX = JSON.parse(readFileSync(join(MIXED, "search_expected.json"), "utf8")) as {
+  queries: Record<string, { query: string; n_artifacts_hit: number }>;
+  derivative_text: { text: string };
+};
+const QUERY = SX.queries["S1-literal"]!.query;
+const N_HITS = SX.queries["S1-literal"]!.n_artifacts_hit;
+const E10_TEXT = (JSON.parse(readFileSync(join(MIXED, "E10-dispatch-notes.json"), "utf8")) as { messages: { content: string }[] }).messages.map(
+  (m) => m.content,
+);
+const NOTE = "Synthetic note: the door record matches the dispatch.";
+const GALLERY = process.env.RP_GALLERY;
+
+async function shot(page: Page, name: string) {
+  if (!GALLERY) return;
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: join(GALLERY, `${name}.png`), fullPage: false });
+}
+
+async function seed(request: APIRequestContext): Promise<string> {
+  const made = await request.post(`${LIVE_API}/v1/cases`, { data: { name: "Harbour exhibit (synthetic)" } });
+  expect(made.status()).toBe(201);
+  const caseId: string = (await made.json()).case_id;
+  const add = async (dir: string, fileId: string, ex: Exhibit & Partial<MixedExhibit>) => {
+    const multipart: Record<string, string | { name: string; mimeType: string; buffer: Buffer }> = {
+      file_id: fileId,
+      file: { name: ex.filename, mimeType: ex.media_type, buffer: readFileSync(join(dir, ex.filename)) },
+    };
+    if (ex.mapping) {
+      multipart.mapping = JSON.stringify(ex.mapping);
+      multipart.mapping_source = "examiner";
+    }
+    const message = !ex.intended_type || ex.intended_type === "message";
+    if (!message && ex.reader) multipart.reader = ex.reader;
+    if (ex.declaration) multipart.declaration = JSON.stringify(ex.declaration);
+    const r = await request.post(`${LIVE_API}/v1/cases/${caseId}/${message ? "files" : "exhibits"}`, { multipart });
+    expect(r.status()).toBe(201);
+  };
+  for (const [id, ex] of Object.entries(DEMO_EXP.exhibits)) await add(DEMO, id, ex);
+  for (const [id, ex] of Object.entries(MIXED_EXP.exhibits)) await add(MIXED, id, ex);
+  // The E7 OCR derivative, approved, so the image is a search hit too.
+  const e7 = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E7&limit=10`)).json()).rows[0];
+  const d = await request.post(`${LIVE_API}/v1/cases/${caseId}/artifacts/derivatives`, {
+    multipart: { ref: JSON.stringify(e7.ref), file: { name: "sidecar.json", mimeType: "application/json", buffer: readFileSync(join(MIXED, "E7-ocr.json")) } },
+  });
+  expect(d.status()).toBe(201);
+  expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/artifacts/derivatives/${(await d.json()).derivative_id}/approve`)).status()).toBe(200);
+  // A note on the E8 door record (examiner text: left out unless opted in).
+  const e8 = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows[3];
+  expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/review/notes`, { data: { anchor: { ref: e8.ref }, body: NOTE } })).ok()).toBe(true);
+  return caseId;
+}
+
+const verify = (args: string[]) => {
+  try {
+    return { code: 0, out: execFileSync("uv", ["run", "--frozen", "--offline", "python", "-m", "textstyle_api.exhibit_verify", ...args], { cwd: ROOT, encoding: "utf8" }) };
+  } catch (err) {
+    const e = err as { status: number; stdout: string };
+    return { code: e.status, out: e.stdout };
+  }
+};
+
+function filesUnder(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? filesUnder(join(dir, n)).map((x) => `${n}/${x}`) : [n]));
+}
+
+let caseId = "";
+let searchId = "";
+const work = mkdtempSync(join(tmpdir(), "rp09-"));
+let zip = "";
+let manifestSha = "";
+
+test.beforeAll(async ({ request }) => {
+  caseId = await seed(request);
+  searchId = (await (await request.post(`${LIVE_API}/v1/cases/${caseId}/search`, { data: { query: QUERY } })).json()).search_id as string;
+});
+
+test("build an exhibit from the selected search hits: bookmarks, toggles, exclusions, Create package", async ({ page, request }) => {
+  await page.goto(`/case/${caseId}#evidence?s=${searchId}`);
+  const boxes = page.getByRole("checkbox", { name: /^Select E\d+ / });
+  await expect(boxes).toHaveCount(N_HITS, { timeout: 30_000 });
+  for (const b of await boxes.all()) await b.check();
+  const bar = page.getByRole("group", { name: "Review selection" });
+  await expect(page.getByTestId("review-count")).toHaveText(`${N_HITS} selected`);
+  // Bookmarks made here keep the run's breadcrumb (RP05), then the selection becomes an exhibit.
+  await bar.getByRole("button", { name: "Bookmark", exact: true }).click();
+  await expect(page.getByTestId("review-status")).toContainText("bookmarked");
+  await bar.getByRole("button", { name: "Build exhibit" }).click();
+
+  const builder = page.getByTestId("exhibit-builder");
+  await expect(builder.getByRole("heading", { name: "Build exhibit" })).toBeFocused();
+  const rows = builder.getByRole("table", { name: "Exhibit items" }).locator("tbody tr");
+  await expect(rows).toHaveCount(N_HITS);
+  await expect(rows.filter({ hasText: "E8" })).toContainText("Search");
+  await expect(rows.filter({ hasText: "E8" })).toContainText("bookmarked");
+  // Nothing beyond metadata is ticked by default; the excluded preview says what is left out.
+  await expect(builder.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  const excluded = builder.getByRole("table", { name: "Excluded from this package" });
+  await expect(excluded).toContainText("Message text");
+  await expect(excluded).toContainText("Note text");
+  await expect(excluded).toContainText("Search query text");
+  await expect(excluded.locator("tr", { hasText: "Original bytes" })).toContainText(String(N_HITS));
+  // Tick the image original and its preview; a message original warns that it holds text.
+  await builder.getByRole("checkbox", { name: /Include the original of item \d+ \(E7\)/ }).check();
+  await builder.getByRole("checkbox", { name: /Include the preview of item \d+ \(E7\)/ }).check();
+  await expect(excluded.locator("tr", { hasText: "Original bytes" })).toContainText(String(N_HITS - 1));
+  const e10 = builder.getByRole("checkbox", { name: /Include the original of item \d+ \(E10\)/ }).first();
+  await e10.check();
+  await expect(builder.getByRole("note")).toContainText("hold message text");
+  await e10.uncheck();
+  await expect(builder.getByRole("note")).toHaveCount(0);
+  await builder.getByRole("checkbox", { name: "Coverage of this selection" }).check();
+  await shot(page, "RP09-builder");
+  // The page never scrolls sideways at 1280 px.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  const download = page.waitForEvent("download");
+  await builder.getByRole("button", { name: "Create package" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(new RegExp(`^ryuzaki-exhibit-${caseId.slice(0, 8)}-[0-9a-f]{12}\\.zip$`));
+  zip = join(work, file.suggestedFilename());
+  await file.saveAs(zip);
+  await expect(page.getByRole("status").filter({ hasText: "Exhibit package created" })).toContainText(/Offline check passed \(\d+ of \d+\)\. No message text\./);
+  await expect(builder).toHaveCount(0);
+
+  // Recorded in the case history with the manifest hash (no text).
+  const hist = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/history`)).json()).events as Record<string, unknown>[];
+  const ev = hist.filter((e) => e.event === "exhibit_package_created").at(-1)!;
+  expect(ev).toMatchObject({ n_items: N_HITS, n_originals: 1, n_previews: 1, contains_message_text: false, package_includes: [] });
+  manifestSha = ev.export_sha256 as string;
+  expect(file.suggestedFilename()).toContain(manifestSha.slice(0, 12));
+  const raw = JSON.stringify(hist);
+  expect(raw).not.toContain(QUERY);
+  expect(raw).not.toContain(NOTE);
+});
+
+test("the package verifies offline, reopens with the network off, and a tampered file fails", async ({ browser }) => {
+  expect(zip).not.toBe("");
+  const dir = join(work, "open");
+  const ok = verify([zip, "--expect-manifest-sha256", manifestSha, "--extract", dir]);
+  expect(ok.code, ok.out).toBe(0);
+  expect(JSON.parse(ok.out).ok).toBe(true);
+
+  // No message text, note text or query text anywhere in the package (only E7 bytes were ticked).
+  const files = filesUnder(dir);
+  expect(files).toEqual(expect.arrayContaining(["manifest.json", "viewer.html", "SHA256SUMS"]));
+  expect(files.some((f) => f.startsWith("originals/E7-"))).toBe(true);
+  expect(files.some((f) => f.startsWith("derivatives/E7-preview-"))).toBe(true);
+  const blob = files.map((f) => readFileSync(join(dir, f)).toString("utf8")).join("\n");
+  for (const t of [...E10_TEXT, NOTE, QUERY, ...SX.derivative_text.text.split(" ")]) expect(blob).not.toContain(t);
+  const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as {
+    items: { ref: { file_id: string }; review: { breadcrumb: { search_id: string; rank: number | null; query: string | null } | null } }[];
+  };
+
+  // Reopen the viewer from disk with the network off: identical content, no request leaves.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.setOffline(true);
+  const requests: string[] = [];
+  ctx.on("request", (r) => requests.push(r.url()));
+  const v = await ctx.newPage();
+  await v.goto(`file://${join(dir, "viewer.html")}`);
+  await expect(v.getByRole("heading", { name: "Exhibit package", level: 1 })).toBeVisible();
+  await expect(v.getByTestId("manifest-sha256")).toHaveText(manifestSha);
+  await expect(v.getByRole("table", { name: "Exhibit items" }).locator("tbody tr")).toHaveCount(N_HITS);
+  await expect(v.getByText("This package holds no message text.")).toBeVisible();
+  const imgs = v.locator("figure img");
+  await expect(imgs).toHaveCount(2);
+  for (const img of await imgs.all()) expect(await img.evaluate((x) => (x as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(v.locator("figcaption", { hasText: "preview (not the original)" })).toHaveCount(1);
+  await expect(v.locator("figcaption", { hasText: "Original exhibit bytes" })).toHaveCount(1);
+  await expect(v.locator("script")).toHaveCount(0);
+  expect(v.url().startsWith("file://")).toBe(true);
+  expect(requests.filter((u) => !u.startsWith("file://") && !u.startsWith("data:"))).toEqual([]);
+  expect(await v.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (GALLERY) {
+    await v.screenshot({ path: join(GALLERY, "RP09-offline-viewer.png") });
+    await v.locator("figure").first().scrollIntoViewIfNeeded();
+    await v.screenshot({ path: join(GALLERY, "RP09-offline-viewer-image.png") });
+  }
+  // Reopened again: the same bytes give the same page text.
+  const first = await v.locator("main").innerText();
+  await v.reload();
+  expect(await v.locator("main").innerText()).toBe(first);
+  await ctx.close();
+
+  // A changed derivative fails verification and is named.
+  const bad = join(work, "tampered");
+  cpSync(dir, bad, { recursive: true });
+  const derivative = filesUnder(bad).find((f) => f.startsWith("derivatives/"))!;
+  const bytes = readFileSync(join(bad, derivative));
+  const mid = bytes.length >> 1;
+  bytes.writeUInt8(bytes.readUInt8(mid) ^ 1, mid);
+  writeFileSync(join(bad, derivative), bytes);
+  const fail = verify([bad, "--expect-manifest-sha256", manifestSha]);
+  expect(fail.code).toBe(1);
+  expect(fail.out).toContain(`changed: ${derivative}`);
+
+  // The breadcrumb (query left out) names the run that found each bookmarked hit.
+  const crumbs = manifest.items.map((it) => it.review.breadcrumb);
+  expect(crumbs.every((c) => c?.search_id === searchId && c.query === null && (c.rank ?? 0) >= 1)).toBe(true);
+});
+
+test("selections reproduce from breadcrumbs, and the Export area opens the builder for the current item", async ({ page, request }) => {
+  const dir = join(work, "open");
+  const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8")) as {
+    items: { artifact_id: string; review: { breadcrumb: { search_id: string; rank: number } } }[];
+  };
+  // The run named by the breadcrumb lists every item again, each at its recorded rank.
+  const run = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/search/runs/${manifest.items[0]!.review.breadcrumb.search_id}`)).json()) as {
+    status: string;
+    hits: { artifact_id: string }[];
+  };
+  expect(run.status).toBe("current");
+  const order = [...new Set(run.hits.map((h) => h.artifact_id))];
+  for (const it of manifest.items) expect(order[it.review.breadcrumb.rank - 1]).toBe(it.artifact_id);
+  await page.goto(`/case/${caseId}#evidence?s=${manifest.items[0]!.review.breadcrumb.search_id}`);
+  await expect(page.getByRole("checkbox", { name: /^Select E\d+ / })).toHaveCount(manifest.items.length, { timeout: 30_000 });
+
+  // The Export area: the current item (no selection) becomes a one-item exhibit.
+  await page.locator('[data-artifact="E8:r3"]').click();
+  await page.getByRole("button", { name: "Build exhibit" }).last().click();
+  const builder = page.getByTestId("exhibit-builder");
+  await expect(builder.getByRole("table", { name: "Exhibit items" }).locator("tbody tr")).toHaveCount(1);
+  await expect(builder.getByRole("table", { name: "Exhibit items" })).toContainText("Record 3");
+  await page.keyboard.press("Escape");
+  await expect(builder).toHaveCount(0);
+
+});
