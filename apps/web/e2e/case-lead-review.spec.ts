@@ -97,11 +97,8 @@ async function openOriginals(page: Page, lead: string) {
     await link.click();
     await expect(page.getByRole("tab", { name: "Evidence" })).toHaveAttribute("aria-selected", "true");
     const detail = page.getByTestId("evidence-detail");
-    const button = label.includes("message")
-      ? detail.getByRole("button", { name: "Open message" })
-      : label.includes("record")
-        ? detail.getByRole("button", { name: "Show record" })
-        : detail.getByRole("button", { name: "Show image" });
+    const kind = (["message", "record"] as const).find((k) => label.includes(k)) ?? "image";
+    const button = detail.getByRole("button", { name: VIEW_BUTTON[kind] });
     const viewed = page.waitForResponse((r) => /\/(message-view|artifacts\/view|artifacts\/content)$/.test(new URL(r.url()).pathname) && r.status() === 200);
     await button.click({ timeout: 30_000 });
     await viewed;
@@ -110,6 +107,8 @@ async function openOriginals(page: Page, lead: string) {
     await expect(pane().getByRole("table", { name: "Cited originals" }).locator("tbody tr").nth(i)).toHaveAttribute("data-opened", "true");
   }
 }
+
+const VIEW_BUTTON = { message: "Open message", record: "Show record", image: "Show image" } as const;
 
 let caseId = "";
 

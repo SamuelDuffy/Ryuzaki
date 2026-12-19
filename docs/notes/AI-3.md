@@ -113,8 +113,12 @@ here. The wire envelopes are API-only, in `apps/api/ryuzaki_api/transport_lead_r
 - **Promotion is a state of the review** (`promoted`, with time and round), not a copy into
   another store. There is no other "reviewed finding" store yet. ER04 hypotheses and RP05
   bookmarks are examiner records with their own semantics.
-- **The queue takes a `LeadDraft` body.** AI-1's draft store is not merged yet. When it lands,
-  the queue can read drafts from it by job id instead, and the route can stay as the intake.
+- **The queue takes a `LeadDraft` body.** Only AI-1's contract commit (`c57e0ec`) is merged
+  here. Its job runner and draft store (`investigations.json`,
+  `GET .../investigations/{job_id}/leads`) are on `ai1-investigation-job` and not merged into
+  this branch, so the two PRs stay separate. The integration is a "Send to review" action
+  that posts each lead from that route to `POST .../lead-reviews`. That can be done in either
+  PR once both land. The contract did not change after `c57e0ec`.
 
 ## Known limits
 

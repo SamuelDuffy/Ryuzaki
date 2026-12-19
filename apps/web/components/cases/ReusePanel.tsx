@@ -55,6 +55,17 @@ function keep(key: string, data: CaseReuseResponse) {
   kept.set(key, { data, at: Date.now() });
   for (const old of kept.keys()) if (kept.size > KEEP) kept.delete(old);
 }
+/** Searches still on their way, by load key and snapshot: coming back (Back, or the tab) to a
+ *  search that has not answered yet waits for it instead of sending the same search again. */
+const running = new Map<string, Promise<CaseReuseResponse>>();
+function once(id: string, search: () => Promise<CaseReuseResponse>): Promise<CaseReuseResponse> {
+  let p = running.get(id);
+  if (!p) {
+    p = search().finally(() => running.delete(id));
+    running.set(id, p);
+  }
+  return p;
+}
 
 function firstText(f: ReuseFirstObserved, tz: string): string {
   const rest = [f.n_assumed ? `${f.n_assumed} assumed` : "", f.n_undated ? `${f.n_undated} undated` : ""].filter(Boolean).join(", ");
@@ -197,13 +208,16 @@ export function ReusePanel() {
   const [again, setAgain] = useState<{ key: string; n: number } | null>(null);
   useEffect(() => setAgain((a) => (a && a.key === key ? a : null)), [key]);
   const live = key !== null && (!memo || again?.key === key);
+  const loadKey = live ? `${key}#${again?.key === key ? again.n : 0}` : null;
   const [state, retry] = useLoad<CaseReuseResponse>(
-    live ? `${key}#${again?.key === key ? again.n : 0}` : null,
+    loadKey,
     () =>
-      api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates, anchor: anchor ?? undefined }).then((d) => {
-        if (key) keep(key, d);
-        return d;
-      }),
+      once(`${loadKey}@${w.pin.current ?? ""}`, () =>
+        api.reuse(caseData.case_id, { ...moduleQuery(scope, w.pin), matchClasses: classes, templates, anchor: anchor ?? undefined }).then((d) => {
+          if (key) keep(key, d);
+          return d;
+        }),
+      ),
     "The reuse search could not be run.",
   );
   const failed = state.kind !== "idle" && state.kind !== "loading" && state.kind !== "ready";
