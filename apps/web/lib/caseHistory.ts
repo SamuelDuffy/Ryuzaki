@@ -214,6 +214,7 @@ export function describeEvent(e: CaseEvent): string {
       const n = e.n_shown ?? 0;
       if (e.kind === "account_messages") return `Viewed ${plural(n, "message")} of one account${where}`;
       if (e.kind === "chat_messages") return `Viewed ${plural(n, "message")} of the whole chat${where}`;
+      if (e.kind === "artifact_locations") return `Viewed ${plural(n, "location point")} on the map${where}`;
       if (e.kind === "evidence_message")
         return `Opened one message from the evidence list${where}${e.row_index != null ? `, row ${e.row_index}` : ""}`;
       if (e.kind === "artifact_image") return e.derivative_kind === "preview" ? `Viewed the preview of an image${where}` : `Viewed an image${where}`;
