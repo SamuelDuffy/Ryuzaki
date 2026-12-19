@@ -503,8 +503,16 @@ export const api = {
 
   /** Phase 03 (algorithmic candidate): verified exact, normalized and near-copy reuse in the
    *  scope, as refs and spans only (snippets come through the audited message view). */
-  reuse(caseId: string, q: ModuleQuery & { matchClasses?: string[]; templates?: string }): Promise<CaseReuseResponse> {
-    return get(caseId, "reuse", q, { match_class: q.matchClasses, templates: q.templates });
+  reuse(
+    caseId: string,
+    q: ModuleQuery & { matchClasses?: string[]; templates?: string; anchor?: { fileId: string; rowIndex: number } },
+  ): Promise<CaseReuseResponse> {
+    return get(caseId, "reuse", q, {
+      match_class: q.matchClasses,
+      templates: q.templates,
+      anchor_file_id: q.anchor?.fileId,
+      anchor_row_index: q.anchor?.rowIndex,
+    });
   },
 
   /** Phase 09 (descriptive only): the scope's writing-feature rows and stability halves. */

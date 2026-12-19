@@ -232,6 +232,59 @@ def test_reuse_ground_truth_is_in_the_exhibits() -> None:
     assert min(shared) >= 3  # each passage appears in at least three exhibits
 
 
+def _pair_key(p: dict[str, Any]) -> str:
+    """A pair's identity across runs: both refs and spans, class and edits (group ids are
+    per-run)."""
+    keep = {
+        k: p[k] for k in ("pair_id", "match_class", "extent", "n_token_edits", "longest_exact_run")
+    }
+    sides = [{k: p[s][k] for k in ("ref", "span")} for s in ("left", "right")]
+    return json.dumps([keep, sides], sort_keys=True)
+
+
+def _ref_key(ref: dict[str, Any]) -> tuple[str, int]:
+    return ref["file_id"], ref["row_index"]
+
+
+def test_reuse_finds_each_planted_passage_from_one_occurrence(cc: TestClient, case_id: str) -> None:
+    """ "Find matches for this message": anchored on any one occurrence of a planted passage,
+    the search reaches every other occurrence, and its pairs are a subset of the full search
+    over the same scope and snapshot. The scope is the passage's accounts, so the full list is
+    not truncated and the subset check is exact."""
+    gen = _load("make_harbour_demo")
+    url = f"/v1/cases/{case_id}/reuse"
+    events = _events(cc, case_id)
+    labels = {_ref_key(e["ref"]): e["account_label"] for e in events}
+    for pid, places in EXP["reuse"]["passages"].items():
+        scope = {"account_ref": sorted({_account(events, f, a) for f, a, _ in places})}
+        full = _get(cc, url, **scope)
+        snapshot_id = full["snapshot"]["snapshot_id"]
+        assert full["result"]["status"] == "ready" and not full["result"]["payload"]["truncated"]
+        full_pairs = full["result"]["payload"]["pairs"]
+        full_keys = {_pair_key(p) for p in full_pairs}
+        refs = {_ref_key(p[s]["ref"]): p[s]["ref"] for p in full_pairs for s in ("left", "right")}
+        # The test reads matched texts through the audited view only to locate the passage.
+        view = f"/v1/cases/{case_id}/evidence/message-view"
+        texts = {k: cc.post(view, json={"ref": r}).json()["text"] for k, r in refs.items()}
+        variants = [gen.PASSAGES[pid], *([gen.EDITED[pid]] if pid in gen.EDITED else [])]
+        occs = sorted(k for k, t in texts.items() if any(v in t for v in variants))
+        assert sorted((k[0], labels[k]) for k in occs) == sorted((f, a) for f, a, _ in places)
+        for anchor in occs:
+            q = {**scope, "anchor_file_id": anchor[0], "anchor_row_index": anchor[1]}
+            body = _get(cc, url, **q, snapshot_id=snapshot_id)
+            payload = body["result"]["payload"]
+            assert body["snapshot"]["snapshot_id"] == snapshot_id
+            assert body["result"]["observation_class"] == "algorithmic_candidate"
+            assert body["result"]["config_sha256"] == full["result"]["config_sha256"]
+            assert _ref_key(payload["filters"]["anchor"]) == anchor
+            pairs = payload["pairs"]
+            assert pairs and not payload["truncated"]
+            assert all(anchor in {_ref_key(p[s]["ref"]) for s in ("left", "right")} for p in pairs)
+            assert {_pair_key(p) for p in pairs} <= full_keys, (pid, anchor)
+            partners = {_ref_key(p[s]["ref"]) for p in pairs for s in ("left", "right")}
+            assert set(occs) <= partners, (pid, anchor)
+
+
 def _local_counts(fixture_events: list[datetime], fmt: Callable[[datetime], Any]) -> Counter[Any]:
     from zoneinfo import ZoneInfo
 

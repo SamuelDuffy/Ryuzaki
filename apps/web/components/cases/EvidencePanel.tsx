@@ -530,6 +530,11 @@ export function EvidencePanel() {
                 event={selected}
                 opened={opened && sel.message && opened.key === keyOf(sel.message) ? opened : null}
                 onOpen={() => sel.message && void open(sel.message)}
+                onFindMatches={
+                  sel.message
+                    ? () => sel.message && go({ tab: "reuse", merge: { rr: "1", ra: `${sel.message.fileId}.${sel.message.rowIndex}`, rp: undefined } }, true)
+                    : undefined
+                }
               />
             </div>
           ) : (
