@@ -1,0 +1,194 @@
+{
+ "db": "harbour-chat.db",
+ "deleted_row_3_cell_offset": 402,
+ "events": {
+  "1": {
+   "cell_offset": 487,
+   "file_offset": 3047,
+   "page": 6
+  },
+  "2": {
+   "cell_offset": 453,
+   "file_offset": 3013,
+   "page": 6
+  },
+  "3": {
+   "cell_offset": 445,
+   "file_offset": 3517,
+   "local_bytes": 60,
+   "overflow_pages": [
+    8
+   ],
+   "page": 7,
+   "payload_bytes": 568
+  }
+ },
+ "events_interior_cell_offset": 507,
+ "freeblocks": [
+  {
+   "file_offset": 914,
+   "offset": 402,
+   "page": 2,
+   "size": 48
+  }
+ ],
+ "freelist": {
+  "count": 2,
+  "pages": [
+   3,
+   4
+  ],
+  "trunk": 3
+ },
+ "messages": {
+  "1": {
+   "cell_offset": 481,
+   "file_offset": 993
+  },
+  "2": {
+   "cell_offset": 450,
+   "file_offset": 962
+  },
+  "4": {
+   "cell_offset": 370,
+   "file_offset": 882
+  }
+ },
+ "messages_content_start": 370,
+ "page_count": 8,
+ "page_size": 512,
+ "row_states": {
+  "1": "unchanged",
+  "2": "changed_in_wal",
+  "4": "absent_after_commit",
+  "5": "added_in_wal"
+ },
+ "rows_current": {
+  "events": [
+   1,
+   2,
+   3
+  ],
+  "messages": [
+   1,
+   2,
+   5
+  ]
+ },
+ "rows_main": {
+  "events": [
+   1,
+   2,
+   3
+  ],
+  "messages": [
+   1,
+   2,
+   4
+  ]
+ },
+ "schema_cells": {
+  "1": {
+   "cell_offset": 408,
+   "file_offset": 408
+  },
+  "2": {
+   "cell_offset": 339,
+   "file_offset": 339
+  }
+ },
+ "sha256": {
+  "harbour-chat.db": "c642a212a56513094645e44083bd65e7c2d6d89e0182cdc1ca808037da0425df",
+  "harbour-chat.db-wal": "9a2c1cc3cd7aa6f95bbd19ee992a0634f8c7063fa018ff0d2469b6174e2648f3"
+ },
+ "tables": {
+  "events": {
+   "pages": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "root": 5
+  },
+  "messages": {
+   "pages": [
+    2
+   ],
+   "root": 2
+  }
+ },
+ "text_encoding": "utf-8",
+ "wal": {
+  "committed": [
+   1,
+   2
+  ],
+  "frames": [
+   {
+    "cells": {
+     "1": 481,
+     "2": 450,
+     "4": 418,
+     "5": 368
+    },
+    "commit_size": 8,
+    "frame": 1,
+    "frame_offset": 32,
+    "page": 2,
+    "page_offset": 56,
+    "salt1": 1511506142,
+    "salt2": 195948557
+   },
+   {
+    "cells": {
+     "1": 481,
+     "2": 431,
+     "5": 381
+    },
+    "commit_size": 8,
+    "frame": 2,
+    "frame_offset": 568,
+    "page": 2,
+    "page_offset": 592,
+    "salt1": 1511506142,
+    "salt2": 195948557
+   },
+   {
+    "cells": {
+     "1": 487,
+     "2": 452
+    },
+    "commit_size": 0,
+    "frame": 3,
+    "frame_offset": 1104,
+    "page": 6,
+    "page_offset": 1128,
+    "salt1": 1511506142,
+    "salt2": 195948557
+   },
+   {
+    "cells": {
+     "1": 481
+    },
+    "commit_size": 8,
+    "frame": 4,
+    "frame_offset": 1640,
+    "page": 2,
+    "page_offset": 1664,
+    "salt1": 16909060,
+    "salt2": 84281096
+   }
+  ],
+  "invalid": [
+   4
+  ],
+  "magic": "0x377f0682",
+  "salt1": 1511506142,
+  "salt2": 195948557,
+  "uncommitted": [
+   3
+  ]
+ },
+ "wal_file": "harbour-chat.db-wal"
+}
