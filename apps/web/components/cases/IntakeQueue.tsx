@@ -48,7 +48,7 @@ const STATE: Record<string, string> = {
   cancelled: "cancelled",
 };
 const DETECTED: Record<string, string> = { png: "PNG", jpeg: "JPEG", pdf: "PDF", text: "Text", binary: "Binary" };
-const READER: Record<string, string> = { image_png: "Image (PNG)", device_log_csv: "Device log", mapped: "Records", email: "Email" };
+const READER: Record<string, string> = { image_png: "Image (PNG)", device_log_csv: "Device log", mp4_timing: "Video (MP4)", mapped: "Records", email: "Email" };
 const UNREAD_AFTER = new Set(["unreadable", "invalid_json", "not_utf8", "type_mismatch_refused"]);
 const CLOSED_BATCH = new Set(["cancelled", "abandoned"]);
 

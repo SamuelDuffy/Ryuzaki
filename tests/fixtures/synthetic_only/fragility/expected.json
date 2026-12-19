@@ -1,0 +1,623 @@
+{
+  "synthetic_only": true,
+  "unit": "mm",
+  "true_length": 600.0,
+  "images": {
+    "E1": {
+      "filename": "E1-frontal.png",
+      "width": 800,
+      "height": 600,
+      "sha256": "4408a90b7432c377430c91a297ecbb487ea59177b500750ff30dd3b7a6ea841f",
+      "camera": {
+        "focal_px": 700.0,
+        "centre": [
+          400.0,
+          300.0,
+          800.0
+        ]
+      }
+    },
+    "E2": {
+      "filename": "E2-oblique.png",
+      "width": 800,
+      "height": 600,
+      "sha256": "30e77880296cdcc95d66c4e0867cbde212b96efa92f39cd33f6675ed05d42bb4",
+      "camera": {
+        "focal_px": 700.0,
+        "centre": [
+          400.0,
+          -450.0,
+          600.0
+        ]
+      }
+    },
+    "E3": {
+      "filename": "E3-side.png",
+      "width": 800,
+      "height": 600,
+      "sha256": "75f14075061b229959ed23cd67cace266b650041d7ce843a3625b44dcdc51464",
+      "camera": {
+        "focal_px": 700.0,
+        "centre": [
+          1250.0,
+          300.0,
+          650.0
+        ]
+      }
+    }
+  },
+  "plans": {
+    "driven_by_one_view": {
+      "measurement_id": "m1",
+      "views": {
+        "E1": {
+          "unit": "mm",
+          "placement_sigma_px": 0.5,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 50,
+                "y": 562
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 750,
+                "y": 562
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 750,
+                "y": 38
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 50,
+                "y": 38
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 400,
+                "y": 562
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 400,
+                "y": 38
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 138,
+                "y": 388
+              },
+              "end": {
+                "x": 670,
+                "y": 388
+              },
+              "membership": "on_plane"
+            }
+          ]
+        },
+        "E2": {
+          "unit": "mm",
+          "placement_sigma_px": 2.0,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 14,
+                "y": 481
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 786,
+                "y": 481
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 634,
+                "y": 190
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 166,
+                "y": 190
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 400,
+                "y": 481
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 400,
+                "y": 190
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 162,
+                "y": 350
+              },
+              "end": {
+                "x": 638,
+                "y": 350
+              },
+              "membership": "on_plane"
+            }
+          ]
+        },
+        "E3": {
+          "unit": "mm",
+          "placement_sigma_px": 2.0,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 249,
+                "y": 177
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 121,
+                "y": 526
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 679,
+                "y": 526
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 551,
+                "y": 177
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 204,
+                "y": 300
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 596,
+                "y": 300
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 346,
+                "y": 203
+              },
+              "end": {
+                "x": 316,
+                "y": 453
+              },
+              "membership": "on_plane"
+            }
+          ]
+        }
+      },
+      "tolerance": {
+        "absolute": 5.0,
+        "unit": "mm"
+      },
+      "perturbations": [
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E1"
+        },
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E2"
+        },
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E3"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E1",
+          "point_id": "c5"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E2",
+          "point_id": "c5"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E3",
+          "point_id": "c5"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 1.0
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E1"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E2"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E3"
+        }
+      ]
+    },
+    "stable": {
+      "measurement_id": "m1",
+      "views": {
+        "E1": {
+          "unit": "mm",
+          "placement_sigma_px": 1.0,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 50,
+                "y": 562
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 750,
+                "y": 562
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 750,
+                "y": 38
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 50,
+                "y": 38
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 400,
+                "y": 562
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 400,
+                "y": 38
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 138,
+                "y": 388
+              },
+              "end": {
+                "x": 662,
+                "y": 388
+              },
+              "membership": "on_plane"
+            }
+          ]
+        },
+        "E2": {
+          "unit": "mm",
+          "placement_sigma_px": 1.0,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 14,
+                "y": 481
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 786,
+                "y": 481
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 634,
+                "y": 190
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 166,
+                "y": 190
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 400,
+                "y": 481
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 400,
+                "y": 190
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 162,
+                "y": 350
+              },
+              "end": {
+                "x": 638,
+                "y": 350
+              },
+              "membership": "on_plane"
+            }
+          ]
+        },
+        "E3": {
+          "unit": "mm",
+          "placement_sigma_px": 1.0,
+          "control_sigma": 0.5,
+          "controls": [
+            {
+              "point_id": "c1",
+              "at": {
+                "x": 249,
+                "y": 177
+              },
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c2",
+              "at": {
+                "x": 121,
+                "y": 526
+              },
+              "x": 800.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c3",
+              "at": {
+                "x": 679,
+                "y": 526
+              },
+              "x": 800.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c4",
+              "at": {
+                "x": 551,
+                "y": 177
+              },
+              "x": 0.0,
+              "y": 600.0
+            },
+            {
+              "point_id": "c5",
+              "at": {
+                "x": 204,
+                "y": 300
+              },
+              "x": 400.0,
+              "y": 0.0
+            },
+            {
+              "point_id": "c6",
+              "at": {
+                "x": 596,
+                "y": 300
+              },
+              "x": 400.0,
+              "y": 600.0
+            }
+          ],
+          "measurements": [
+            {
+              "measurement_id": "m1",
+              "start": {
+                "x": 346,
+                "y": 203
+              },
+              "end": {
+                "x": 316,
+                "y": 453
+              },
+              "membership": "on_plane"
+            }
+          ]
+        }
+      },
+      "tolerance": {
+        "absolute": 5.0,
+        "unit": "mm"
+      },
+      "perturbations": [
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E1"
+        },
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E2"
+        },
+        {
+          "kind": "exclude_exhibit",
+          "file_id": "E3"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E1",
+          "point_id": "c5"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E2",
+          "point_id": "c5"
+        },
+        {
+          "kind": "exclude_control",
+          "file_id": "E3",
+          "point_id": "c5"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 1.0
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E1"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E2"
+        },
+        {
+          "kind": "placement_sigma",
+          "value_px": 4.0,
+          "file_id": "E3"
+        }
+      ]
+    }
+  }
+}

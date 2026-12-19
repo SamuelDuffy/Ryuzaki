@@ -186,7 +186,9 @@ test("a note on an E7 region and a bookmark", async ({ page, request }) => {
   await hit.click({ timeout: 30_000 });
   await page.getByTestId("review-detail").getByRole("button", { name: "Bookmark", exact: true }).click();
   await expect(page.getByTestId("bookmark-breadcrumb")).toContainText(/Found by search, result \d+/);
-  const hitRow = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows[3];
+  // Find E8 record 3 by its locator: RP11 sorts dated records by time, so list position differs.
+  const e8rows = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows as { artifact_id: string; ref: { locator: { record_index?: number } } }[];
+  const hitRow = e8rows.find((r) => r.ref.locator.record_index === 3)!;
   const crumb = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/review/items/${hitRow.artifact_id}`)).json()).breadcrumb;
   expect(crumb).toMatchObject({ search_id: sid, artifact_id: hitRow.artifact_id });
   expect(crumb.rank).toBeGreaterThanOrEqual(1);

@@ -37,6 +37,7 @@ from .failures import failures_router
 from .lambdag_view import grammar_router
 from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
+from .objections import list_objections as _list_objections  # noqa: F401  (on cases_router)
 from .precedents import default_precedents_dir, precedents_router
 from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)
 from .removed_sample import removed_sample_router
@@ -53,6 +54,7 @@ from .settings import Clock, Settings, default_code_version, utc_now
 from .specs import create_spec as _create_spec  # noqa: F401  (registers on cases_router)
 from .style_change import case_style_change as _case_style_change  # noqa: F401  (on cases_router)
 from .timeline import case_timeline as _case_timeline  # noqa: F401  (on cases_router)
+from .timeline_mixed import case_mixed_timeline as _case_mixed_timeline  # noqa: F401
 from .writing_features import case_writing_features as _case_writing_features  # noqa: F401  (on cases_router)
 
 # isort: split
@@ -63,18 +65,25 @@ from .case_export import export_case as _export_case  # noqa: F401
 from .communications import case_communications as _comms  # noqa: F401  (on cases_router)
 
 # isort: split
+from .acquisitions import list_acquisitions as _acquisitions  # noqa: F401  (on cases_router)
 from .clocks import reconcile_clocks as _clocks  # noqa: F401  (on cases_router)
 from .device_logs import add_device_log as _device_logs  # noqa: F401  (on cases_router)
+from .fragility import create_fragility_run as _fragility  # noqa: F401  (ER03, on cases_router)
 from .hypotheses import list_hypotheses as _hypotheses  # noqa: F401  (on cases_router)
 from .intake import IntakeRunner, intake_body_limits  # RP02 intake queue (on cases_router)
 from .parser_compare import parser_compare as _parser_compare  # noqa: F401  (on cases_router)
 from .plane_measure import measure_plane_route as _plane_measure  # noqa: F401  (on cases_router)
 from .redaction import create_redaction as _redaction  # noqa: F401  (RP10 redaction)
+from .review_sessions import start_review_session as _review  # noqa: F401  (on cases_router)
 from .search import search_case as _search_case  # noqa: F401  (search + derivatives: RP04)
 from .sectors import check_sector_records as _sectors  # noqa: F401  (on cases_router)
 
 # isort: split
 from .exhibit_package import plan_exhibit as _plan_exhibit  # noqa: F401  (RP09, last)
+
+# isort: split
+from .dependencies import case_dependencies as _dependencies  # noqa: F401  (on cases_router)
+from .video_timing import video_timing as _video_timing  # noqa: F401  (BT02, on cases_router)
 
 log = logging.getLogger("textstyle_api.access")
 

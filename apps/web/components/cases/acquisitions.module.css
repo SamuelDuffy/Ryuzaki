@@ -1,0 +1,9 @@
+/* ER06: declared acquisition inputs and their ranking, in the Overview tab after Hypotheses. */
+.num { width: 6.5rem; font: inherit; text-align: right; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 6px; }
+.settings { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+.settings input { width: 9rem; }
+.value { font-size: 14px; font-weight: 400; color: var(--ink); padding: 4px 0; }
+.assume { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+.assume summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.assume p, .assume ul { margin: 6px 0; max-width: 72rem; }
+.assume ul { padding-left: 1.2rem; }

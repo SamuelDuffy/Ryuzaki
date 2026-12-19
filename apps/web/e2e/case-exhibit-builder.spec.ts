@@ -10,7 +10,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { LIVE_API } from "./liveApi";
+import { LIVE_API, LIVE_API_DIR } from "./liveApi";
 import { FIX } from "./caseWorkspace";
 
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -70,7 +70,8 @@ async function seed(request: APIRequestContext): Promise<string> {
   expect(d.status()).toBe(201);
   expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/artifacts/derivatives/${(await d.json()).derivative_id}/approve`)).status()).toBe(200);
   // A note on the E8 door record (examiner text: left out unless opted in).
-  const e8 = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows[3];
+  // E8 record 3 by its locator: RP11 sorts dated records by time, so list position differs.
+  const e8 = ((await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows as { ref: { locator: { record_index?: number } } }[]).find((r) => r.ref.locator.record_index === 3)!;
   expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/review/notes`, { data: { anchor: { ref: e8.ref }, body: NOTE } })).ok()).toBe(true);
   return caseId;
 }
@@ -251,4 +252,104 @@ test("selections reproduce from breadcrumbs, and the Export area opens the build
   await page.keyboard.press("Escape");
   await expect(builder).toHaveCount(0);
 
+});
+
+// RP09 with RP10: approved redacted copies are an include option beside Original and Preview.
+test("redacted copies: offered when approved, checks re-run at build (a failure blocks), labelled, secret-free, verified, viewer shows them", async ({ page, request, browser }) => {
+  const api = `${LIVE_API}/v1/cases/${caseId}`;
+  const E7_OCR = JSON.parse(readFileSync(join(MIXED, "E7-ocr.json"), "utf8")) as { words: { polygon: { x: number; y: number }[] }[] };
+  const rowOf = async (fileId: string, pick: (r: { kind: string; ref: { locator: Record<string, number> } }) => boolean) =>
+    (await (await request.get(`${api}/artifacts?file_id=${fileId}&limit=200`)).json()).rows.find(pick) as { artifact_id: string; ref: object };
+  const view = async (ref: object) => (await (await request.post(`${api}/artifacts/view`, { data: { ref } })).json()).message as { text: string; view_sha256: string };
+  const make = async (body: object) => {
+    const r = await request.post(`${api}/redactions`, { data: body });
+    expect(r.status(), await r.text()).toBe(201);
+    const red = await r.json();
+    expect(red.report.passed).toBe(true);
+    const id = red.derivative.derivative_id as string;
+    expect((await request.post(`${api}/artifacts/derivatives/${id}/approve`)).status()).toBe(200);
+    return id;
+  };
+  // The secret in each hit of the search: "Skerrin" in two E10 messages, the E8 note field, the E7 word.
+  const m5 = await rowOf("E10", (r) => r.kind === "message" && r.ref.locator.row_index === 5);
+  const m1 = await rowOf("E10", (r) => r.kind === "message" && r.ref.locator.row_index === 1);
+  const rec = await rowOf("E8", (r) => r.kind === "record" && r.ref.locator.record_index === 3);
+  const img = await rowOf("E7", () => true);
+  const span = async (ref: object, start: number, end: number) => {
+    const v = await view(ref);
+    expect(v.text.slice(start, end).toLowerCase()).toBe(QUERY.toLowerCase());
+    return { view_sha256: v.view_sha256, start, end };
+  };
+  await make({ ref: m5.ref, spans: [await span(m5.ref, 12, 19)] });
+  const text1 = await make({ ref: m1.ref, spans: [await span(m1.ref, 38, 45)] });
+  await make({ ref: rec.ref, fields: ["note"] });
+  await make({ ref: img.ref, regions: [{ points: E7_OCR.words[0]!.polygon }] });
+  // text1 is weakened after approval, so its checks fail again when the package is built.
+  const meta = join(LIVE_API_DIR, "cases", caseId, "derivatives", `${text1}.redaction.json`);
+  const raw = JSON.parse(readFileSync(meta, "utf8")) as { instructions: { spans: unknown[] } };
+  raw.instructions.spans = [];
+  writeFileSync(meta, JSON.stringify(raw));
+
+  await page.goto(`/case/${caseId}#evidence?s=${searchId}`);
+  const boxes = page.getByRole("checkbox", { name: /^Select E\d+ / });
+  await expect(boxes).toHaveCount(N_HITS, { timeout: 30_000 });
+  for (const b of await boxes.all()) await b.check();
+  await page.getByRole("group", { name: "Review selection" }).getByRole("button", { name: "Build exhibit" }).click();
+  const builder = page.getByTestId("exhibit-builder");
+  const table = builder.getByRole("table", { name: "Exhibit items" });
+  await expect(table.getByRole("columnheader", { name: "Redacted copy" })).toBeVisible();
+  const offered = builder.getByTestId("include-redacted");
+  await expect(offered).toHaveCount(4);
+  await expect(builder.getByText("redacted copy — not the original")).toHaveCount(4);
+  await expect(builder.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  for (const b of await offered.all()) await b.check();
+  await expect(builder.getByRole("note").filter({ hasText: "4 redacted copies" })).toContainText("a failed check stops the build");
+  await shot(page, "RP10-builder-redacted");
+
+  // The checks run again at build: the weakened copy blocks the package, with its reason.
+  await builder.getByRole("button", { name: "Create package" }).click();
+  await expect(builder.getByRole("alert")).toContainText(`${text1.slice(0, 12)} was not included`);
+  await expect(builder.getByRole("alert")).toContainText("leakage checks failed");
+  const built = (await (await request.get(`${api}/history`)).json()).events.filter((e: { event: string }) => e.event === "exhibit_package_created");
+  expect(built.length).toBe(1); // only the first package; the blocked build recorded nothing
+
+  // Untick it: the other three copies go in, in place of their originals.
+  await builder.getByRole("checkbox", { name: /Include the redacted copy of item \d+ \(E10, message\)/ }).first().uncheck();
+  await expect(builder.getByRole("checkbox", { checked: true })).toHaveCount(3);
+  const download = page.waitForEvent("download");
+  await builder.getByRole("button", { name: "Create package" }).click();
+  const file = await download;
+  const redactedZip = join(work, `redacted-${file.suggestedFilename()}`);
+  await file.saveAs(redactedZip);
+  await expect(page.getByRole("status").filter({ hasText: "Exhibit package created" })).toContainText("Offline check passed");
+  const ev = ((await (await request.get(`${api}/history`)).json()).events as Record<string, unknown>[]).filter((e) => e.event === "exhibit_package_created").at(-1)!;
+  expect(ev).toMatchObject({ n_redacted: 3, n_originals: 0, contains_message_text: false });
+
+  // Verified offline with the recorded hash; the planted secret is in no file.
+  const dir = join(work, "redacted-open");
+  const ok = verify([redactedZip, "--expect-manifest-sha256", ev.export_sha256 as string, "--extract", dir]);
+  expect(ok.code, ok.out).toBe(0);
+  const checks = (JSON.parse(ok.out) as { checks: { name: string; ok: boolean }[] }).checks;
+  expect(checks.find((c) => c.name === "redacted")?.ok).toBe(true);
+  const files = filesUnder(dir);
+  expect(files.filter((f) => f.startsWith("originals/"))).toEqual([]);
+  expect(files.filter((f) => f.startsWith("derivatives/") && f.includes("-redacted-"))).toHaveLength(6);
+  for (const f of files) {
+    const bytes = readFileSync(join(dir, f)).toString("latin1").toLowerCase();
+    expect(bytes, f).not.toContain(QUERY.toLowerCase());
+  }
+  // The offline viewer shows the copies, labelled, and never the original.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.setOffline(true);
+  const v = await ctx.newPage();
+  await v.goto(`file://${join(dir, "viewer.html")}`);
+  await expect(v.getByRole("heading", { name: "Redacted copy — not the original" })).toHaveCount(3);
+  await expect(v.locator("pre", { hasText: "[REDACTED]" })).toHaveCount(2);
+  await expect(v.locator("figure img")).toHaveCount(1);
+  await expect(v.getByText("Made from")).toHaveCount(3);
+  await expect(v.locator("figcaption", { hasText: "Original exhibit bytes" })).toHaveCount(0);
+  await expect(v.locator("script")).toHaveCount(0);
+  expect(await v.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  if (GALLERY) await v.screenshot({ path: join(GALLERY, "RP10-viewer-redacted.png") });
+  await ctx.close();
 });

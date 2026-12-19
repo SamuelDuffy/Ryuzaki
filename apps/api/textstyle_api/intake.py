@@ -49,6 +49,7 @@ from starlette.datastructures import Headers
 from starlette.requests import ClientDisconnect
 from textstyle_core.ingest import artifact_readers
 from textstyle_core.ingest.artifact_readers import ArtifactReadError
+from textstyle_core.ingest.mp4_timing import is_mp4_video as _is_mp4_video
 
 from .audit import sha256_hex
 from .cases import (
@@ -533,6 +534,8 @@ class IntakeRunner:
         reader = item.get("reader")
         if reader is None and detected == "png":
             reader = "image_png"
+        if reader is None and detected == "binary" and _is_mp4_video(data):
+            reader = "mp4_timing"  # BT02: an MP4 container with a video track
         if reader is None and detected == "text" and _suffix(item["client_name"]) in _SUFFIXES:
             return self._read_message(item, data)
         if reader is None or reader == "unsupported":

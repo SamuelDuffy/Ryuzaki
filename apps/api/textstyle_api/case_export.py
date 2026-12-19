@@ -11,7 +11,8 @@ and revision: ER04) and returns one document with:
   the sealed `AnalysisResult` (recomputed from the case's bytes, as the evidence routes do) or
   the message's metadata, with the audit entries of any viewing of its text, or the hypothesis
   matrix as saved (every entry and source ref, each ref's current status, and the audit
-  entries that saved it).
+  entries that saved it). An ER09 `dependencies` item is the case's dependency graph with its
+  distinct-source counts and the basis of every relation.
 
 The document is a fixed function of the case state and the selection: no export time, no
 examiner, and canonical JSON (the audit trail's form: sorted keys, compact, UTF-8), so the
@@ -47,6 +48,7 @@ from textstyle_core.timeline import TIMELINE_REVISION
 
 from .audit import canonical, sha256_hex
 from .cases import CaseIdPath, Store, _audit_failed, _get, cases_router
+from .dependencies import build_dependencies
 from .errors import ApiError, error_responses
 from .evidence_events import (
     _Loaded,
@@ -68,6 +70,7 @@ from .transport import (
     CaseExportResponse,
     ExportAuditRef,
     ExportCoverageIn,
+    ExportDependenciesIn,
     ExportHypothesesIn,
     ExportItem,
     ExportItemReason,
@@ -89,8 +92,18 @@ LIMITS = (
 )
 
 _MATRIX_EVENTS = ("hypotheses_saved", "hypotheses_deleted")
-_Item = ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn
-_CLASS: dict[str, Any] = {"timeline": "derived_measurement", "hypotheses": "examiner_assertion"}
+_Item = (
+    ExportCoverageIn
+    | ExportTimelineIn
+    | ExportMessageIn
+    | ExportHypothesesIn
+    | ExportDependenciesIn
+)
+_CLASS: dict[str, Any] = {
+    "timeline": "derived_measurement",
+    "dependencies": "derived_measurement",
+    "hypotheses": "examiner_assertion",
+}
 
 
 class _Trail:
@@ -137,7 +150,7 @@ def _check_scope(x: ExportCoverageIn | ExportTimelineIn) -> None:
 
 def _selection(x: _Item) -> dict[str, Any]:
     body = x.model_dump(mode="json", exclude={"kind"})
-    if isinstance(x, ExportMessageIn | ExportHypothesesIn):
+    if isinstance(x, ExportMessageIn | ExportHypothesesIn | ExportDependenciesIn):
         return body
     scope = body["scope"]
     for k in ("start", "end"):
@@ -162,6 +175,30 @@ def _unavailable(
         reason=reason,
         observation_class=_CLASS.get(x.kind, "observed_fact"),
         **extra,
+    )
+
+
+def _dependencies_item(
+    index: int,
+    x: ExportDependenciesIn,
+    svc: Svc,
+    store: Store,
+    case: dict[str, Any],
+    snapshot: CaseSnapshot,
+    selected_snapshot: str | None,
+) -> ExportItem:
+    if selected_snapshot is not None and selected_snapshot != snapshot.snapshot_id:
+        return _unavailable(index, x, "snapshot_changed")
+    result = build_dependencies(svc, store, case, snapshot)
+    if x.result_id is not None and x.result_id != result.result_id:
+        return _unavailable(index, x, "result_changed")
+    return ExportItem(
+        index=index,
+        kind="dependencies",
+        selection=_selection(x),
+        status="available",
+        observation_class="derived_measurement",
+        result=AnalysisResult.model_validate(result.model_dump(mode="json")),
     )
 
 
@@ -324,6 +361,8 @@ def build_export(
             items.append(_message_item(i, x, svc, store, case, trail))
         elif isinstance(x, ExportHypothesesIn):
             items.append(_hypotheses_item(i, x, svc, store, case, trail))
+        elif isinstance(x, ExportDependenciesIn):
+            items.append(_dependencies_item(i, x, svc, store, case, snapshot, body.snapshot_id))
         else:
             items.append(_scoped_item(i, x, svc, store, case, snapshot, body.snapshot_id, trail))
     in_snapshot = {s.file_id: s for s in snapshot.sources}

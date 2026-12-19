@@ -692,9 +692,22 @@ CaseEventName = Literal[
     "review_bulk_applied",
     "review_note_saved",
     "review_note_deleted",
+    # ER07 sequential disclosure.
+    "review_session_started",
+    "review_stage_released",
+    "review_decision_recorded",
+    "review_session_ended",
     "hypotheses_saved",
     "hypotheses_deleted",
     "exhibit_package_created",
+    # ER09: examiner-declared derived-from links.
+    "dependency_declared",
+    "dependency_withdrawn",
+    "acquisitions_saved",
+    "acquisitions_deleted",
+    "objections_reviewed",
+    "objection_decided",
+    "fragility_run_saved",
 ]
 
 
@@ -818,6 +831,23 @@ class CaseEvent(_Out):
     counts."""
     note_id: str | None = None
     """review_note_saved / review_note_deleted (RP05)."""
+    review_session_id: str | None = None
+    """review_* (ER07): the review session."""
+    stage_index: int | None = None
+    """review_stage_released / review_decision_recorded (ER07): the stage (0 = the first)."""
+    n_stages: int | None = None
+    declaration_sha256: str | None = None
+    """review_session_started (ER07): the declared stage plan's count and SHA-256."""
+    released_file_ids: list[str] | None = None
+    released_context: list[str] | None = None
+    """review_stage_released (ER07): what the stage released (exhibit labels and context item
+    names, never their content)."""
+    access_sha256: str | None = None
+    statement_length: int | None = None
+    """review_decision_recorded (ER07): SHA-256 of the access record (what could be read at
+    decision time) and the decision's length (its SHA-256 stays in the trail)."""
+    end_reason: Literal["completed", "ended_early"] | None = None
+    """review_session_ended (ER07)."""
     matrix_id: str | None = None
     matrix_revision: int | None = None
     n_hypotheses: int | None = None
@@ -829,12 +859,29 @@ class CaseEvent(_Out):
     distinct source counts (its SHA-256 stays in the trail; never its text)."""
     n_originals: int | None = None
     n_previews: int | None = None
+    n_redacted: int | None = None
     package_includes: list[str] | None = None
     contains_message_text: bool | None = None
     """exhibit_package_created (RP09): how many original exhibits and previews the package
-    holds, which examiner text the examiner opted in to (note_text, tag_labels, query_text),
-    and whether an included original holds message text. `export_sha256` is the manifest's
-    SHA-256 and `n_items` its item count."""
+    holds, how many redacted copies (RP10) it holds, which examiner text the examiner opted in
+    to (note_text, tag_labels, query_text), and whether an included original holds message
+    text. `export_sha256` is the manifest's SHA-256 and `n_items` its item count."""
+    plan_revision: int | None = None
+    n_candidates: int | None = None
+    n_authorized: int | None = None
+    """acquisitions_saved / acquisitions_deleted (ER06): the matrix, the plan's revision and its
+    hypothesis, candidate and authorized-candidate counts (its SHA-256 stays in the trail)."""
+    objection_id: str | None = None
+    objection_rule: str | None = None
+    objection_state: str | None = None
+    objection_revision: int | None = None
+    """objection_decided (ER02): the objection, its rule, the examiner's decision and the
+    revision it made (the reason's SHA-256 stays in the trail; never its text)."""
+    n_objections: int | None = None
+    n_new: int | None = None
+    n_not_current: int | None = None
+    """objections_reviewed (ER02): objections the review proposed, how many are new, and how
+    many earlier ones it no longer proposes."""
 
 
 class CaseHistoryResponse(_Out):
@@ -1588,8 +1635,19 @@ class ExportHypothesesIn(_In):
     """Exported only if the matrix is still at this revision (None: its current one)."""
 
 
+class ExportDependenciesIn(_In):
+    """ER09: the case's evidence dependency graph and its distinct-source counts."""
+
+    kind: Literal["dependencies"]
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
 ExportItemIn = Annotated[
-    ExportCoverageIn | ExportTimelineIn | ExportMessageIn | ExportHypothesesIn,
+    ExportCoverageIn
+    | ExportTimelineIn
+    | ExportMessageIn
+    | ExportHypothesesIn
+    | ExportDependenciesIn,
     Field(discriminator="kind"),
 ]
 
@@ -1634,7 +1692,7 @@ class HypothesisSourceStatus(_Out):
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message", "hypotheses"]
+    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies"]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
@@ -1643,7 +1701,7 @@ class ExportItem(_Out):
     """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
     assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
-    """coverage / timeline: the sealed result (None when unavailable)."""
+    """coverage / timeline / dependencies: the sealed result (None when unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
     """coverage / timeline: the scoped exhibits' readability when it was computed."""
     event: dict[str, Any] | None = None

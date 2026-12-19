@@ -1132,8 +1132,30 @@ def _record_in_case(
             "decision": report.decision,
             "log10_likelihood_ratio": report.log10_likelihood_ratio,
             **({"spec_id": ev.spec_id} if ev.spec_id is not None else {}),
+            "review": _review_facts(report, ev, known_file_id, questioned_file_id),
         },
     )
+
+
+def _review_facts(
+    report: ComparisonReport, ev: Evidence, known_file_id: str, questioned_file_id: str
+) -> dict[str, Any]:
+    """ER02: what the objection review reads of a comparison (codes and hashes only): the
+    exhibits' bytes it ran on, its abstention reason and each condition that was not
+    validated, with what that condition withholds."""
+    shas = {known_file_id: ev.file_a.sha256, questioned_file_id: ev.file_b.sha256}
+    shas |= {p.file_id: p.sha256 for p in ev.file_a.pooled_with if p.file_id}
+    conds = report.eligibility.conditions if report.eligibility else []
+    return {
+        "exhibit_sha256": shas,
+        "abstention_reason": report.abstention_reason,
+        "conditions": [
+            {"condition": c.condition, "state": c.state, "reason": c.reason,
+             "withholds": list(c.withholds)}
+            for c in conds
+            if c.state != "validated"
+        ],
+    }  # fmt: skip
 
 
 _NOT_FOUND = error_responses(400, 404)

@@ -4,10 +4,11 @@
 // active policy (a zero-height bar is zero observed records, drawn as a baseline tick). Drag
 // across bars (the brush) or Shift+Arrow to select a run of buckets; click or Enter selects one;
 // Escape clears. The selection narrows the records table and can become the shared date range.
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { TimelineBucket } from "@/lib/api/types";
 import { fmtDay, fmtShort, zoneName } from "@/lib/caseScope";
 import m from "./modules.module.css";
+import t from "./timelineMixed.module.css";
 
 export type Span = { i0: number; i1: number };
 
@@ -25,12 +26,18 @@ export function Histogram({
   tz,
   selected,
   onSelect,
+  marked = -1,
+  children,
 }: {
   buckets: TimelineBucket[];
   granularity: string;
   tz: string;
   selected: Span | null;
   onSelect: (span: Span | null) => void;
+  /** RP11: the bucket holding the item selected in another view (a marker under its bar). */
+  marked?: number;
+  /** RP11: strips drawn under the axis in the same columns (type lanes, intervals). */
+  children?: ReactNode;
 }) {
   const [focus, setFocus] = useState(0);
   const [drag, setDrag] = useState<{ a: number; b: number; moved: boolean } | null>(null);
@@ -131,10 +138,11 @@ export function Histogram({
                 aria-pressed={inSel(i)}
                 aria-label={`${bucketText(b, granularity, tz)}: ${b.count} record${b.count === 1 ? "" : "s"}${
                   b.n_assumed ? `, ${b.n_assumed} with assumed time${assumedCounted ? " counted" : " not counted"}` : ""
-                }${b.clipped ? ", bucket cut by the range" : ""}`}
+                }${b.clipped ? ", bucket cut by the range" : ""}${i === marked ? ", holds the selected item" : ""}`}
                 title={`${bucketText(b, granularity, tz)} · ${b.count}${b.clipped ? " · cut by the range" : ""}`}
                 data-bucket={i}
                 data-count={b.count}
+                data-marked={i === marked || undefined}
                 onKeyDown={(ev) => key(ev, i)}
                 onFocus={() => setFocus(i)}
                 // Pointer selection is handled by the plot (the brush).
@@ -144,6 +152,7 @@ export function Histogram({
                   {assumedCounted > 0 && <span className={m.barAssumed} style={{ height: `${(assumedCounted / b.count) * 100}%` }} />}
                 </span>
                 {b.count === 0 && <span className={m.barZero} />}
+                {i === marked && <span className={t.mark} />}
               </button>
             );
           })}
@@ -158,6 +167,7 @@ export function Histogram({
             ) : null;
           })}
         </div>
+        {children}
       </div>
     </div>
   );

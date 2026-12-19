@@ -215,6 +215,7 @@ def test_parse_revision_changes_with_reader_version_and_declaration() -> None:
     png = ar.READERS["image_png"]
     r1 = ar.parse_revision(png, None)
     assert r1 == ar.parse_revision(png, None)
-    assert r1 != ar.parse_revision(ar.Reader("image_png", "2", "image", ("whole",), False), None)
+    older = ar.Reader("image_png", "1", "image", ("whole", "image"), False)
+    assert png.version != "1" and r1 != ar.parse_revision(older, None)
     log = ar.READERS["device_log_csv"]
     assert ar.parse_revision(log, "1" * 64) != ar.parse_revision(log, "2" * 64)

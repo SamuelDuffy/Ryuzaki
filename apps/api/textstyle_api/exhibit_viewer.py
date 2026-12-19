@@ -12,6 +12,7 @@ the manifest, so the same manifest always gives the same bytes.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 from html import escape
 from typing import Any
@@ -196,9 +197,50 @@ def _derivatives(ds: list[dict[str, Any]], payload: dict[str, bytes]) -> str:
         f"</tr></thead><tbody>{''.join(rows)}</tbody></table>"
     )
     for d in ds:
-        if d["included"] and d.get("path"):
+        if not (d["included"] and d.get("path")):
+            continue
+        if d["kind"] == "redacted":
+            out.append(_redacted(d, payload))
+        else:
             out.append(_img(d["path"], payload, "image/png", d["label"]))
     return "".join(out)
+
+
+def _redacted(d: dict[str, Any], payload: dict[str, bytes]) -> str:
+    """An approved redacted copy (RP10), shown in place of the original: text and record copies
+    as escaped text, an image copy inlined. Labelled, with what it was made from."""
+    r = d["redaction"]
+    head = (
+        f'<h3 class="warn">{_e(r["label"])}</h3><dl>'
+        f"<dt>Made from</dt><dd>exhibit {_e(r['original_file_id'])}, SHA-256 "
+        f"<code>{_e(r['original_file_sha256'])}</code> (the original, not shown here)</dd>"
+        f'<dt>Copy SHA-256</dt><dd class="mono">{_e(d["derivative_sha256"])}</dd>'
+        f"<dt>Leakage checks</dt><dd>{'all passed' if r['passed'] else 'failed'} "
+        f"({_e(r['n_checks'])} checks, revision {_e(r['check_revision'])}), report "
+        f"<code>{_e(r['report_sha256'])}</code></dd>"
+        f'<dt>Instructions and report</dt><dd><a href="{_e(r["sidecar_path"])}">'
+        f"{_e(r['sidecar_path'])}</a></dd>"
+        + (
+            f"<dt>Approval</dt><dd>trail position {_e(r['approval_audit']['seq'])}, "
+            f"<code>{_e(r['approval_audit']['entry_sha256'])}</code></dd>"
+            if r.get("approval_audit")
+            else ""
+        )
+        + "</dl>"
+    )
+    if r["target"] == "image":
+        return head + _img(d["path"], payload, "image/png", d["label"])
+    data = payload.get(d["path"], b"")
+    if len(data) > _INLINE_MAX:
+        return head + f'<p><a href="{_e(d["path"])}">{_e(d["path"])}</a></p>'
+    text = data.decode("utf-8", errors="replace")
+    if r["target"] == "record":
+        with contextlib.suppress(ValueError):
+            text = _pretty(json.loads(text))
+    return (
+        head + f'<figure><pre aria-label="{_e(d["label"])}">{_e(text)}</pre>'
+        f"<figcaption>{_e(d['label'])} · <code>{_e(d['path'])}</code></figcaption></figure>"
+    )
 
 
 def _item(it: dict[str, Any], payload: dict[str, bytes]) -> str:
@@ -298,6 +340,8 @@ def render(manifest: dict[str, Any], manifest_sha256: str, payload: dict[str, by
         included.append(f"original bytes of {pol['n_originals']} item(s)")
     if pol["n_previews"]:
         included.append(f"preview derivatives of {pol['n_previews']} item(s)")
+    if pol.get("n_redacted"):
+        included.append(f"redacted copies of {pol['n_redacted']} item(s)")
     shown = ", ".join(i.replace("_", " ") for i in included)
     excl = "".join(
         f"<tr><td>{_e(x['what'].replace('_', ' '))}</td><td>{_e(x['n_items'])}</td>"
@@ -314,6 +358,11 @@ def render(manifest: dict[str, Any], manifest_sha256: str, payload: dict[str, by
         "bytes. They are linked below, not shown on this page.</p>"
         if pol["contains_message_text"]
         else "<p>This package holds no message text.</p>"
+    ) + (
+        '<p class="warn">Redacted copies are shown in place of the originals, labelled '
+        "&quot;Redacted copy — not the original&quot;. Any text in them is the redacted text.</p>"
+        if pol.get("n_redacted")
+        else ""
     )
     csp = (
         "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; "

@@ -12,6 +12,9 @@ on its own). It checks that:
 3. `manifest.json` is canonical JSON (sorted keys, compact, UTF-8), so its hash is stable;
 4. the manifest's `files` (originals and derivatives) match the files and `SHA256SUMS`;
 5. the embedded case export hashes to the manifest's `export_sha256`;
+   and, when the package holds redacted copies, that each is labelled, matches its hash, has its
+   instructions, passed leakage report and approval, and that no original is present unless
+   its item opted in;
 6. with `--expect-manifest-sha256`, the manifest is the one recorded in the case history
    (`exhibit_package_created`). Without it, a package rewritten consistently (files, manifest
    and `SHA256SUMS` together) can't be told from the original: the hash is not a signature.
@@ -202,6 +205,73 @@ def _check_export(manifest: dict[str, Any]) -> _Check:
     return ok, "embedded export matches" if ok else "embedded export changed"
 
 
+REDACTED_LABEL = "Redacted copy — not the original"
+
+
+def _redacted_problems(files: dict[str, bytes], it: dict[str, Any], d: dict[str, Any]) -> list[str]:
+    where = f"redacted copy {str(d.get('derivative_id'))[:12]}"
+    r = d.get("redaction")
+    if not isinstance(r, dict):
+        return [f"{where}: no redaction record"]
+    bad: list[str] = []
+    if r.get("label") != REDACTED_LABEL or REDACTED_LABEL not in str(d.get("label")):
+        bad.append(f"{where}: not labelled as a redacted copy")
+    data = files.get(str(d.get("path")))
+    if data is None or _sha(data) != d.get("derivative_sha256"):
+        bad.append(f"{where}: bytes do not match")
+    orig_sha = (it.get("original") or {}).get("file_sha256")
+    if r.get("original_file_sha256") != orig_sha or d.get("derivative_sha256") == orig_sha:
+        bad.append(f"{where}: original hash")
+    if r.get("passed") is not True or not r.get("approval_audit"):
+        bad.append(f"{where}: not a passed, approved copy")
+    raw = files.get(str(r.get("sidecar_path")))
+    try:
+        side = json.loads(raw.decode("utf-8")) if raw is not None else None
+    except (UnicodeDecodeError, ValueError):
+        side = None
+    if raw is None or not isinstance(side, dict) or _canonical(side).encode("utf-8") != raw:
+        return [*bad, f"{where}: instructions and report missing or not canonical"]
+    report, original = side.get("leakage_report"), side.get("original")
+    if (
+        not isinstance(report, dict)
+        or report.get("report_sha256") != r.get("report_sha256")
+        or report.get("passed") is not True
+        or report.get("derivative_sha256") != d.get("derivative_sha256")
+    ):
+        bad.append(f"{where}: leakage report")
+    if not isinstance(original, dict) or original.get("file_sha256") != orig_sha:
+        bad.append(f"{where}: sidecar original hash")
+    if side.get("instructions") is None or side.get("approval_audit") != r.get("approval_audit"):
+        bad.append(f"{where}: instructions or approval")
+    return bad
+
+
+def _check_redacted(files: dict[str, bytes], manifest: dict[str, Any]) -> _Check | None:
+    """Redacted copies (RP10): each is labelled, matches its hash, carries its instructions,
+    passed report and approval, and no original is in the package unless an item opted in."""
+    items = [it for it in manifest.get("items") or [] if isinstance(it, dict)]
+    copies = [
+        (it, d)
+        for it in items
+        for d in it.get("derivatives") or []
+        if isinstance(d, dict) and d.get("kind") == "redacted"
+    ]
+    if not copies:
+        return None
+    bad = [m for it, d in copies for m in _redacted_problems(files, it, d)]
+    opted = {
+        (it.get("original") or {}).get("file_id")
+        for it in items
+        if (it.get("original") or {}).get("status") == "included"
+    }
+    stray = sorted(
+        n for n in files if n.startswith("originals/") and n[10:].split("-", 1)[0] not in opted
+    )
+    if stray:
+        bad.append("original not opted in: " + ", ".join(stray))
+    return not bad, "; ".join(bad) or f"{len(copies)} redacted copies match their reports"
+
+
 def verify_files(
     files: dict[str, bytes], problems: list[str], expect: str | None
 ) -> dict[str, Any]:
@@ -221,6 +291,9 @@ def verify_files(
     if manifest is not None:
         check("payload", _check_payload(files, manifest))
         check("export", _check_export(manifest))
+        redacted = _check_redacted(files, manifest)
+        if redacted is not None:
+            check("redacted", redacted)
     manifest_sha = _sha(raw) if raw is not None else None
     if expect is not None:
         ok = manifest_sha == expect.lower()

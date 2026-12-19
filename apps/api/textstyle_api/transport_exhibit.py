@@ -99,18 +99,31 @@ class ExhibitPackageRequest(ExhibitSelectionIn):
     """Image artifact ids whose preview derivative (RP07) goes into the package."""
     include: list[ExhibitInclude] = Field(default_factory=list, max_length=3)
     """Examiner text to include: note bodies, tag labels, search query text."""
+    include_redacted: list[str] = Field(default_factory=list, max_length=EXHIBIT_ITEMS_MAX)
+    """Derivative ids of approved redacted copies (RP10) to include, in place of the original:
+    each is checked again at build and a failed check blocks the build (409)."""
     results: list[ExportResultIn] = Field(default_factory=list, max_length=EXHIBIT_RESULTS_MAX)
     """Analysis results (coverage, timeline) exported through the Phase 01 case export."""
 
     @model_validator(mode="after")
     def _ids(self) -> ExhibitPackageRequest:
-        for x in (*self.include_originals, *self.include_previews):
+        for x in (*self.include_originals, *self.include_previews, *self.include_redacted):
             if len(x) != 32 or any(c not in "0123456789abcdef" for c in x):
                 raise ValueError("artifact ids are 32 hex characters")
         return self
 
 
 # -- the builder's plan (what the panel lists before "Create package") -------------------------
+
+
+class PlanRedactedCopy(_Out):
+    """An approved redacted copy of the item (RP10) that the package can include."""
+
+    derivative_id: str
+    target: Literal["message", "record", "image"]
+    media_type: str
+    n_bytes: int
+    approved_seq: int | None = None
 
 
 class ExhibitPlanItem(_Out):
@@ -133,6 +146,8 @@ class ExhibitPlanItem(_Out):
     has_breadcrumb: bool = False
     n_notes: int = 0
     n_tags: int = 0
+    redacted_copies: list[PlanRedactedCopy] = Field(default_factory=list)
+    """Approved, still-kept redacted copies of this artifact (their checks run again at build)."""
 
 
 class ExhibitPlan(_Out):
@@ -162,6 +177,7 @@ class PackagePolicy(_Out):
     included: list[ExhibitInclude]
     n_originals: int
     n_previews: int
+    n_redacted: int = 0
     excluded: list[PackageExclusion]
 
 
@@ -191,12 +207,34 @@ class PackageOriginal(_Out):
     label: Literal["original"] = "original"
 
 
+class PackageRedaction(_Out):
+    """A redacted copy (RP10) included in place of the original: what it was made from, the
+    leakage report it passed at build, and where the full instructions and report are
+    (`sidecar_path`). The copy's bytes are `PackageDerivative.path`."""
+
+    label: str
+    """Fixed: "Redacted copy — not the original"."""
+    target: Literal["message", "record", "image"]
+    original_file_id: str
+    original_file_sha256: str
+    n_instructions: int
+    report_sha256: str
+    check_revision: str
+    n_checks: int
+    passed: bool
+    sidecar_path: str
+    sidecar_sha256: str
+    approved_seq: int | None = None
+    approval_audit: ExportAuditRef | None = None
+    """The `derivative_approved` trail entry."""
+
+
 class PackageDerivative(_Out):
     """A derivative of the item, never the original: an RP07 preview (bytes only with the
     preview opt-in) or an RP04 OCR text derivative (metadata only: its text is not copied)."""
 
     derivative_id: str
-    kind: Literal["preview", "text_ocr"]
+    kind: Literal["preview", "text_ocr", "redacted"]
     derivative_sha256: str
     status: Literal["ready", "pending", "approved", "revoked"]
     included: bool
@@ -206,6 +244,7 @@ class PackageDerivative(_Out):
     engine: str | None = None
     engine_version: str | None = None
     audit: list[ExportAuditRef] = Field(default_factory=list)
+    redaction: PackageRedaction | None = None
 
 
 class PackageBreadcrumb(_Out):

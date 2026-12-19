@@ -29,11 +29,7 @@ from typing import Any, cast
 from fastapi import Response
 from pydantic import Field
 from textstyle_core.ingest.artifact_readers import ARTIFACT_PROJECTION_REVISION
-from textstyle_core.ingest.location_records import (
-    LocationReading,
-    png_exif_gps,
-    read_location_csv,
-)
+from textstyle_core.ingest.location_records import LocationReading, read_location_csv
 from textstyle_core.schemas import UndatedPolicy
 from textstyle_core.schemas.artifacts import (
     ArtifactKind,
@@ -157,7 +153,8 @@ def _exhibit_points(
         )
 
     csv_file = entry["reader"] == "location_csv"
-    if x.state != "readable" or (status != "provided" and not csv_file):
+    # An image with a GPS IFD is listed whether or not it reads (`unknown`: present, unreadable).
+    if x.state != "readable" or (status == "absent_in_source" and not csv_file):
         return summary(0), [], None
     data = store.file_bytes(case_id, src.file_id)
     if data is None or sha256_hex(data) != src.file_sha256:
@@ -191,7 +188,7 @@ def _exhibit_points(
                 )
             )
     else:
-        gps = png_exif_gps(data)
+        gps = None if read.image is None else read.image.gps
         if gps is not None:
             points.append(_point(ref(ImageLocator()), "image", gps))
     return summary(len(points)), _flag_conflicts(points), data

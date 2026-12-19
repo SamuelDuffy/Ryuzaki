@@ -24,10 +24,15 @@ import v from "./caseView.module.css";
 import m from "./modules.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
+import { DependenciesPanel } from "./DependenciesPanel";
 import { EvidencePanel } from "./EvidencePanel";
+import { AcquisitionsPanel } from "./AcquisitionsPanel";
 import { HypothesesPanel } from "./HypothesesPanel";
+import { ObjectionsPanel } from "./ObjectionsPanel";
+import { FragilityPanel } from "./FragilityPanel";
 import { ReusePanel } from "./ReusePanel";
 import { ReviewFacets } from "./ReviewFacets";
+import { ReviewSessionBar, ReviewSessionPlan, useReviewSessions } from "./ReviewSession";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { CaseSearchBar } from "./CaseSearchBar";
 import { SearchFacets } from "./SearchFacets";
@@ -483,7 +488,8 @@ export function CaseView({ caseId }: { caseId: string }) {
     let live = true;
     artifactsApi
       .manifest(caseId)
-      .then((x) => live && setManifest(x))
+      // A body without a snapshot is not a manifest (an older or failing API): treat as none.
+      .then((x) => live && setManifest((x as Partial<CaseManifest> | null)?.snapshot ? x : null))
       .catch(() => live && setManifest(null));
     return () => {
       live = false;
@@ -491,6 +497,14 @@ export function CaseView({ caseId }: { caseId: string }) {
   }, [caseId, epoch, nFiles]);
 
   const adder = useAddExhibit(caseId, refresh);
+  // ER07: a review session limits the whole case to released material (enforced by the API).
+  const review = useReviewSessions(caseId, epoch);
+  const [planning, setPlanning] = useState(false);
+  const onReview = useCallback(async () => {
+    setPlanning(false);
+    go({ scope: { fileIds: [], accountRefs: [], coverage: [] }, params: {} });
+    await refresh();
+  }, [go, refresh]);
   const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
   const records = useMemo(() => recordsByFile(accounts), [accounts]);
   const [sideOpen, setSideOpen] = useState(true);
@@ -608,6 +622,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               <h1>{k.name}</h1>
               <p className={c.sub}>
                 {k.description || "No description."}{" "}
+                {!review.active && (
                 <button
                   type="button"
                   className={v.edit}
@@ -621,16 +636,28 @@ export function CaseView({ caseId }: { caseId: string }) {
                 >
                   Edit
                 </button>
+                )}
               </p>
             </div>
           )}
-          <Link
-            href={`/?case=${caseId}`}
-            className={`${c.primary} ${v.openBtn}`}
-          >
-            Compare in this case
-          </Link>
+          {!review.active && review.loaded && (
+            <div className={v.headActions}>
+              <button type="button" className={c.ghost} aria-expanded={planning} onClick={() => setPlanning((x) => !x)}>
+                Review session
+              </button>
+              <Link
+                href={`/?case=${caseId}`}
+                className={`${c.primary} ${v.openBtn}`}
+              >
+                Compare in this case
+              </Link>
+            </div>
+          )}
         </div>
+        {review.active && <ReviewSessionBar caseId={caseId} session={review.active} onChange={onReview} />}
+        {!review.active && planning && (
+          <ReviewSessionPlan caseId={caseId} manifest={manifest} sessions={review.sessions} onStarted={onReview} onCancel={() => setPlanning(false)} />
+        )}
 
         <ol className={v.steps} aria-label="Work done on this case">
           {steps.map(([name, n]) => (
@@ -668,7 +695,7 @@ export function CaseView({ caseId }: { caseId: string }) {
         {tab !== "overview" && workspace && (
           <WorkspaceContext.Provider value={workspace}>
             <div className={sideOpen ? m.layout : `${m.layout} ${m.layoutClosed}`}>
-              <ScopeSidebar add={adder.control} sections={
+              <ScopeSidebar add={review.active ? undefined : adder.control} sections={
                   <>
                     <SearchFacets />
                     <ReviewFacets />
@@ -680,11 +707,12 @@ export function CaseView({ caseId }: { caseId: string }) {
                 {note}
               </p>
               {tab === "evidence" && <EvidencePanel />}
-              {tab !== "evidence" && excludesMessages(loc.scope) ? (
+              {/* The Timeline reads every evidence type (RP11); the other modules read messages. */}
+              {tab === "timeline" && <TimelinePanel />}
+              {tab !== "evidence" && tab !== "timeline" && excludesMessages(loc.scope) ? (
                 <MessagesExcluded onClear={() => go({ scope: { kinds: [] } })} />
               ) : (
                 <>
-                  {tab === "timeline" && <TimelinePanel />}
                   {tab === "communications" && <CommunicationsPanel />}
                   {tab === "reuse" && <ReusePanel />}
                   {tab === "writing" && <WritingFeaturesPanel />}
@@ -705,6 +733,9 @@ export function CaseView({ caseId }: { caseId: string }) {
         </section>
 
         <HypothesesPanel caseId={caseId} />
+        <AcquisitionsPanel caseId={caseId} />
+        <ObjectionsPanel caseId={caseId} loc={loc} go={go} />
+        <FragilityPanel caseId={caseId} messageFiles={k.files.map((x) => x.file_id)} go={go} />
 
         <div className={v.cols}>
           <section className={v.panel} aria-labelledby="q-h">
@@ -797,6 +828,7 @@ export function CaseView({ caseId }: { caseId: string }) {
             )}
           </ul>
         </section>
+        <DependenciesPanel caseId={caseId} reloadKey={`${epoch}:${k.files.length}:${manifest?.snapshot.snapshot_id ?? ""}`} go={go} />
         </div>
         )}
         <p className={v.panelNote}>

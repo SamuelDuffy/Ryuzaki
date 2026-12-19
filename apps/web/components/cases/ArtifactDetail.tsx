@@ -21,6 +21,7 @@ import { ParserCompare } from "./ParserCompare";
 import { RecordView } from "./RecordView";
 import { SectorCheck } from "./SectorCheck";
 import { ThreadSection } from "./ThreadSection";
+import { VideoTiming } from "./VideoTiming";
 import { rowKey } from "./ArtifactTable";
 
 export type Pivot = "source" | "timeline" | "communications";
@@ -31,11 +32,12 @@ function Pivots({ row, onPivot }: { row: ArtifactRow | null; onPivot: (p: Pivot)
       <button type="button" className={a.pivot} onClick={() => onPivot("source")}>
         Show in source
       </button>
+      {/* RP11: the Timeline places every evidence type, so any row opens there. */}
+      <button type="button" className={a.pivot} onClick={() => onPivot("timeline")}>
+        In Timeline
+      </button>
       {(!row || row.kind === "message") && (
         <>
-          <button type="button" className={a.pivot} onClick={() => onPivot("timeline")}>
-            In Timeline
-          </button>
           <button type="button" className={a.pivot} onClick={() => onPivot("communications")}>
             In Communications
           </button>
@@ -158,9 +160,10 @@ export function ArtifactDetail({
           <dt>SHA-256</dt>
           <dd className={a.mono}>{row.file_sha256}</dd>
           <dt>Reading</dt>
-          <dd>No reader supports this file: only its hash and size are kept.</dd>
+          <dd>{row.kind === "video" ? "Container timing tables only; no frame is decoded." : "No reader supports this file: only its hash and size are kept."}</dd>
         </dl>
       )}
+      {row.kind === "video" && <VideoTiming key={rowKey(row)} caseId={caseId} row={row} />}
       {row.kind === "unsupported" && /\.xml$/i.test(src?.filename ?? "") && (
         <ParserCompare key={rowKey(row)} caseId={caseId} fileId={row.ref.file_id} />
       )}

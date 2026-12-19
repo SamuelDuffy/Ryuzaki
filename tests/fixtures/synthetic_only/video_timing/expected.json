@@ -1,0 +1,484 @@
+{
+  "correspondence": {
+    "E2": {
+      "disagreements": [
+        "time_base_differs"
+      ],
+      "dropped_original": [],
+      "duplicated_original": [],
+      "matches": [
+        [
+          0,
+          0,
+          "exact",
+          true
+        ],
+        [
+          1,
+          1,
+          "exact",
+          true
+        ],
+        [
+          2,
+          2,
+          "exact",
+          true
+        ],
+        [
+          3,
+          3,
+          "exact",
+          true
+        ],
+        [
+          4,
+          4,
+          "exact",
+          true
+        ],
+        [
+          5,
+          5,
+          "exact",
+          true
+        ],
+        [
+          6,
+          6,
+          "exact",
+          true
+        ],
+        [
+          7,
+          7,
+          "exact",
+          true
+        ],
+        [
+          8,
+          8,
+          "exact",
+          true
+        ],
+        [
+          9,
+          9,
+          "exact",
+          true
+        ],
+        [
+          10,
+          10,
+          "exact",
+          true
+        ],
+        [
+          11,
+          11,
+          "exact",
+          true
+        ]
+      ],
+      "original": "E1",
+      "reasons": [],
+      "status": "available"
+    },
+    "E3": {
+      "disagreements": [
+        "time_base_differs",
+        "frame_count_differs",
+        "presented_duration_differs",
+        "time_offset_within_frame",
+        "duplicated_original",
+        "dropped_original",
+        "unmatched_transcode",
+        "coded_bytes_differ"
+      ],
+      "dropped_original": [
+        1,
+        4,
+        7,
+        11
+      ],
+      "duplicated_original": [
+        9
+      ],
+      "matches": [
+        [
+          0,
+          0,
+          "exact",
+          false
+        ],
+        [
+          1,
+          2,
+          "exact",
+          false
+        ],
+        [
+          2,
+          3,
+          "within_frame",
+          false
+        ],
+        [
+          3,
+          5,
+          "exact",
+          false
+        ],
+        [
+          4,
+          6,
+          "within_frame",
+          false
+        ],
+        [
+          5,
+          8,
+          "exact",
+          false
+        ],
+        [
+          6,
+          9,
+          "within_frame",
+          false
+        ],
+        [
+          7,
+          9,
+          "within_frame",
+          false
+        ],
+        [
+          8,
+          10,
+          "exact",
+          false
+        ],
+        [
+          9,
+          null,
+          "unmatched",
+          null
+        ]
+      ],
+      "original": "E1",
+      "reasons": [],
+      "status": "available"
+    },
+    "E8": {
+      "original": "E5",
+      "reasons": [
+        "original_timing_unavailable"
+      ],
+      "status": "withheld"
+    }
+  },
+  "drilldown": {
+    "locator_key": "v1.33000",
+    "original": "E1",
+    "pts": 33000,
+    "stream_index": 1,
+    "time_base_den": 90000,
+    "time_base_num": 1,
+    "transcode": "E3",
+    "transcode_display_index": 6,
+    "transcode_pts": 6000
+  },
+  "exhibits": [
+    {
+      "declaration": null,
+      "file_id": "E1",
+      "filename": "original-vfr.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": {
+        "transcode_of": "E1"
+      },
+      "file_id": "E2",
+      "filename": "remux.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": {
+        "transcode_of": "E1"
+      },
+      "file_id": "E3",
+      "filename": "transcode-15fps.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E4",
+      "filename": "duplicate-pts.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E5",
+      "filename": "absent-timestamps.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E6",
+      "filename": "missing-ctts.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": null,
+      "file_id": "E7",
+      "filename": "broken-edit.mp4",
+      "reader": "mp4_timing"
+    },
+    {
+      "declaration": {
+        "transcode_of": "E5"
+      },
+      "file_id": "E8",
+      "filename": "transcode-of-absent.mp4",
+      "reader": "mp4_timing"
+    }
+  ],
+  "note": "Synthetic BT02 oracle. Hand-derived; see scripts/make_video_timing.py.",
+  "streams": {
+    "E1": [
+      {
+        "handler": "soun",
+        "reasons": [
+          "not_video_track"
+        ],
+        "status": "unavailable",
+        "stream_index": 0
+      },
+      {
+        "decode_index_in_display_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "end_pts": 54000,
+        "gaps": [
+          {
+            "after_display_index": 9,
+            "end_pts": 48000,
+            "kind": "long_interval",
+            "start_pts": 33000
+          }
+        ],
+        "handler": "vide",
+        "pts_in_display_order": [
+          0,
+          3000,
+          6000,
+          9000,
+          15000,
+          18000,
+          21000,
+          25500,
+          30000,
+          33000,
+          48000,
+          51000
+        ],
+        "reasons": [],
+        "reordered": false,
+        "status": "available",
+        "stream_index": 1,
+        "sync_decode_indexes": [
+          0,
+          6
+        ],
+        "time_base": [
+          1,
+          90000
+        ],
+        "variable_frame_rate": true
+      }
+    ],
+    "E2": [
+      {
+        "decode_index_in_display_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "end_pts": 108000,
+        "gaps": [
+          {
+            "after_display_index": 9,
+            "end_pts": 96000,
+            "kind": "long_interval",
+            "start_pts": 66000
+          }
+        ],
+        "handler": "vide",
+        "pts_in_display_order": [
+          0,
+          6000,
+          12000,
+          18000,
+          30000,
+          36000,
+          42000,
+          51000,
+          60000,
+          66000,
+          96000,
+          102000
+        ],
+        "reasons": [],
+        "reordered": false,
+        "status": "available",
+        "stream_index": 0,
+        "sync_decode_indexes": [
+          0,
+          6
+        ],
+        "time_base": [
+          1,
+          180000
+        ],
+        "variable_frame_rate": true
+      }
+    ],
+    "E3": [
+      {
+        "decode_index_in_display_order": [
+          0,
+          2,
+          3,
+          1,
+          5,
+          6,
+          4,
+          8,
+          9,
+          7
+        ],
+        "end_pts": 10000,
+        "gaps": [],
+        "handler": "vide",
+        "pts_in_display_order": [
+          0,
+          1000,
+          2000,
+          3000,
+          4000,
+          5000,
+          6000,
+          7000,
+          8000,
+          9000
+        ],
+        "reasons": [],
+        "reordered": true,
+        "status": "available",
+        "stream_index": 0,
+        "sync_decode_indexes": [
+          0
+        ],
+        "time_base": [
+          1,
+          15000
+        ],
+        "variable_frame_rate": false
+      }
+    ],
+    "E4": [
+      {
+        "gaps": null,
+        "handler": "vide",
+        "reasons": [
+          "duplicate_pts"
+        ],
+        "status": "ambiguous",
+        "stream_index": 0
+      }
+    ],
+    "E5": [
+      {
+        "gaps": null,
+        "handler": "vide",
+        "reasons": [
+          "stts_missing"
+        ],
+        "status": "unavailable",
+        "stream_index": 0
+      }
+    ],
+    "E6": [
+      {
+        "gaps": null,
+        "handler": "vide",
+        "reasons": [
+          "ctts_missing"
+        ],
+        "status": "ambiguous",
+        "stream_index": 0
+      }
+    ],
+    "E7": [
+      {
+        "gaps": null,
+        "handler": "vide",
+        "reasons": [
+          "edit_rate_unsupported"
+        ],
+        "status": "unavailable",
+        "stream_index": 0
+      }
+    ],
+    "E8": [
+      {
+        "decode_index_in_display_order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "end_pts": 4004,
+        "gaps": [],
+        "handler": "vide",
+        "pts_in_display_order": [
+          0,
+          1001,
+          2002,
+          3003
+        ],
+        "reasons": [],
+        "reordered": false,
+        "status": "available",
+        "stream_index": 0,
+        "time_base": [
+          1,
+          30000
+        ],
+        "variable_frame_rate": false
+      }
+    ]
+  }
+}

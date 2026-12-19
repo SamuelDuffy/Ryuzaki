@@ -187,6 +187,15 @@ export function describeEvent(e: CaseEvent): string {
       return `You saved hypotheses (save ${e.matrix_revision ?? 1}: ${(e.n_hypotheses ?? 0).toLocaleString("en-GB")} ${e.n_hypotheses === 1 ? "hypothesis" : "hypotheses"}, ${plural(e.n_observations ?? 0, "observation")}, ${plural(e.n_tests ?? 0, "test")}, ${plural(e.n_sources ?? 0, "source")})`;
     case "hypotheses_deleted":
       return "You deleted a set of hypotheses";
+    case "acquisitions_saved":
+      return `You declared acquisition inputs (save ${e.plan_revision ?? 1}: ${plural(e.n_candidates ?? 0, "candidate")}, ${(e.n_authorized ?? 0).toLocaleString("en-GB")} authorized)`;
+    case "acquisitions_deleted":
+      return "You deleted a set of acquisition inputs";
+    // ER02: counts, rule and decision only; reasons and edits stay with the case.
+    case "objections_reviewed":
+      return `You ran the objection review (${plural(e.n_objections ?? 0, "objection")} proposed, ${(e.n_new ?? 0).toLocaleString("en-GB")} new)`;
+    case "objection_decided":
+      return `You ${e.objection_state ?? "decided"} an objection (${(e.objection_rule ?? "rule").replace(/_/g, " ")})`;
     // RP05: review operations and notes (ids and counts; never a tag or note text).
     case "review_bulk_applied":
       return reviewOpText(e);
@@ -194,6 +203,13 @@ export function describeEvent(e: CaseEvent): string {
       return e.note_revision && e.note_revision > 1 ? "Edited a review note" : "Added a review note";
     case "review_note_deleted":
       return "Deleted a review note";
+    // ER09: the derived exhibit is named; the source and basis code stay in the trail.
+    case "dependency_declared":
+      return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
+    case "dependency_withdrawn":
+      return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
+    case "fragility_run_saved":
+      return "Fragility run saved";
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {
@@ -270,10 +286,19 @@ export function describeEvent(e: CaseEvent): string {
       if (e.derivative_kind === "redacted")
         return `Exported an approved redacted copy${e.file_id ? ` of an item in ${e.file_id}` : ""}${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+    // ER07 review sessions: stage numbers shown from 1.
+    case "review_session_started":
+      return `Review session started with ${plural(e.n_stages ?? 0, "stage")} declared${e.declaration_sha256 ? ` (plan ${e.declaration_sha256.slice(0, 12)})` : ""}`;
+    case "review_stage_released":
+      return `Review stage ${(e.stage_index ?? 0) + 1} released: exhibits ${e.released_file_ids?.length ? e.released_file_ids.join(", ") : "none"}${e.released_context?.length ? `, ${plural(e.released_context.length, "context item")}` : ""}`;
+    case "review_decision_recorded":
+      return `Decision recorded on review stage ${(e.stage_index ?? 0) + 1} (${plural(e.statement_length ?? 0, "character")}${e.access_sha256 ? `, access record ${e.access_sha256.slice(0, 12)}` : ""})`;
+    case "review_session_ended":
+      return e.end_reason === "completed" ? "Review session completed" : `Review session ended early at stage ${(e.stage_index ?? 0) + 1}`;
     case "exhibit_package_created":
       return `Exhibit package of ${plural(e.n_items ?? 0, "item")}${e.n_originals ? `, ${plural(e.n_originals, "original")}` : ""}${
         e.n_previews ? `, ${plural(e.n_previews, "preview")}` : ""
-      }, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
+      }${e.n_redacted ? `, ${e.n_redacted} redacted ${e.n_redacted === 1 ? "copy" : "copies"}` : ""}, ${e.contains_message_text ? "holds message text in its originals" : "no message text"}${e.export_sha256 ? ` (manifest ${e.export_sha256.slice(0, 12)})` : ""}`;
     default:
       return "Recorded event";
   }
