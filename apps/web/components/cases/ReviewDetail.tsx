@@ -5,7 +5,7 @@
 // pixels, drawn on a plan of the pixel grid, never on the pixels: those stay behind "Show
 // image"), or to a span of a message's viewed text. Every edit carries the revision it was read
 // at; a change made meanwhile in another tab is refused and the current record is shown.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, errorText } from "@/lib/api/client";
 import type { ArtifactRow, Polygon } from "@/lib/api/artifacts";
 import {
@@ -100,14 +100,21 @@ export function ReviewDetail({
       .catch((err: unknown) => setStatus(errorText(err, "The review of this item could not be read.")));
   }, [caseId, aid]);
   useEffect(load, [load]);
-  // Kept in step with the toolbar's bulk actions on this item.
+  const detailRef = useRef(detail);
+  detailRef.current = detail;
+  // Kept in step with the toolbar's bulk actions on this item. A bookmark made from the toolbar
+  // also records the search breadcrumb, which only the item read carries: read it again then
+  // (full-site review: the breadcrumb was missing until the item was reopened).
   useEffect(
     () =>
       onReview((items) => {
         const it = items.find((x) => x.artifact_id === aid);
-        if (it) setDetail((d) => (d && it.rev >= d.item.rev ? { ...d, item: it } : d));
+        if (!it) return;
+        const was = detailRef.current?.item;
+        if (was && it.rev >= was.rev && it.bookmarked !== was.bookmarked) load();
+        setDetail((d) => (d && it.rev >= d.item.rev ? { ...d, item: it } : d));
       }),
-    [aid],
+    [aid, load],
   );
 
   const item = detail?.item;
