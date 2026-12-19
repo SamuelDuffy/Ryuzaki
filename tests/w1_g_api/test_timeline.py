@@ -21,14 +21,15 @@ import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
 from textstyle_api.settings import Settings
-from textstyle_core.schemas import AnalysisResult, EvidenceEvent
+from textstyle_core.schemas import AnalysisResult, EvidenceEvent, Timestamp
 from textstyle_core.schemas.timeline import (
     TIMELINE_BUCKETS_MAX,
     TimelineGranularity,
     TimelineResult,
     TimelineSelection,
 )
-from textstyle_core.timeline import TooManyBuckets, aggregate, bins, select, zone
+from textstyle_core.timeline import TooManyBuckets, aggregate, bins, select, select_by, zone
+from textstyle_core.timeline_mixed import TimedRecord, aggregate_mixed
 
 from .conftest import FakeClock
 from .test_evidence_foundation import EXP, HARBOUR, TEXTS, _case, _view
@@ -429,6 +430,117 @@ def test_counts_and_selections_match_brute_force() -> None:
             assert len(select(events, p.undated_selection)) == (
                 p.status_counts.n_undated_missing + p.status_counts.n_undated_invalid
             )
+
+
+_MIXED_KINDS = ("message", "record", "image", "unsupported")
+_MIXED_STATUSES = (
+    "explicit",
+    "explicit",
+    "assumed",
+    "assumed",
+    "absent",
+    "unreadable",
+    "native_only",
+    "not_read",
+)
+
+
+def _mixed_record(rng: random.Random, start: datetime, end: datetime) -> tuple[TimedRecord, int]:
+    status: Any = rng.choice(_MIXED_STATUSES)
+    kind: Any = rng.choice(_MIXED_KINDS)
+    ordinal = rng.randrange(10**6)
+    if status in ("native_only", "not_read"):
+        return TimedRecord(kind=kind, timestamp=None, status=status), ordinal
+    if status in ("absent", "unreadable"):
+        ts = Timestamp(utc=None, status="unknown", reason=status)
+    else:
+        utc = start + (end - start) * rng.uniform(-0.2, 1.2)
+        reason = "zoneless_read_as_utc" if status == "assumed" else None
+        ts = Timestamp(utc=utc, status=status, reason=reason)
+    return TimedRecord(kind=kind, timestamp=ts, status=status), ordinal
+
+
+def test_mixed_kind_counts_lanes_and_selections_match_brute_force() -> None:
+    """RP11: records of every evidence type (explicit, assumed, unknown, native-only and
+    not-read times) in random zones and granularities. Every bucket, every lane cell and the
+    undated list equal an independent scan, and each drilldown lists exactly those records."""
+    rng = random.Random(1103)
+    for trial, name in enumerate(_TRICKY + _zones(rng)[len(_TRICKY) : len(_TRICKY) + 10]):
+        g = _GRANULARITIES[trial % 4]
+        tz = zone(name)
+        start = datetime(2012, 1, 1, tzinfo=UTC) + timedelta(
+            seconds=rng.randrange(14 * 365 * 86400)
+        )
+        end = start + _SPAN[g] * rng.random() + timedelta(seconds=1)
+        records = [_mixed_record(rng, start, end) for _ in range(300)]
+        timed = [r for r, _ in records]
+        for include_assumed in (False, True):
+            for bounds in ((start, end), (None, None)):
+                p = aggregate_mixed(
+                    timed,
+                    kinds=(),
+                    timezone=name,
+                    granularity=g,
+                    include_assumed=include_assumed,
+                    start=bounds[0],
+                    end=bounds[1],
+                )
+                buckets = p.timeline.buckets
+                statuses = ("explicit", "assumed") if include_assumed else ("explicit",)
+
+                def admitted(
+                    r: TimedRecord, lo: datetime, hi: datetime, statuses: tuple[str, ...] = statuses
+                ) -> bool:
+                    t = r.timestamp
+                    return (
+                        t is not None
+                        and t.status in statuses
+                        and t.utc is not None
+                        and lo <= t.utc < hi
+                    )
+
+                for i, b in enumerate(buckets):
+                    want = [r for r in timed if admitted(r, b.start_utc, b.end_utc)]
+                    assert b.count == len(want), (name, g, i)
+                    by_kind = Counter(r.kind for r in want)
+                    assert {lane.kind: lane.counts[i] for lane in p.lanes} == {
+                        k: by_kind[k] for k in {lane.kind for lane in p.lanes}
+                    }
+                    sel = TimelineSelection(
+                        kind="dated",
+                        start_utc=b.start_utc,
+                        end_utc=b.end_utc,
+                        include_assumed=include_assumed,
+                    )
+                    assert select_by(timed, sel, lambda r: r.timestamp) == want
+                    assert _oracle_key(b.start_utc, tz, g) == _oracle_key(
+                        b.end_utc - timedelta(microseconds=1), tz, g
+                    )
+                undated = [r for r in timed if r.timestamp is None or r.timestamp.utc is None]
+                assert p.status_counts.n_undated == len(undated)
+                assert select_by(timed, p.timeline.undated_selection, lambda r: r.timestamp) == (
+                    undated
+                )
+                assert p.status_counts.n_native_only == sum(
+                    r.status == "native_only" for r in timed
+                )
+                assert p.status_counts.n_not_read == sum(r.status == "not_read" for r in timed)
+                assert sum(lane.status_counts.n_records for lane in p.lanes) == len(timed)
+                # The buckets are exactly the Phase 02 timeline of the placed records.
+                only_timed = aggregate(
+                    [
+                        _event(i, r.timestamp.utc, r.timestamp.status, r.timestamp.reason)
+                        for i, (r, _) in enumerate(records)
+                        if r.timestamp is not None
+                    ],
+                    timezone=name,
+                    granularity=g,
+                    include_assumed=include_assumed,
+                    start=bounds[0],
+                    end=bounds[1],
+                )
+                assert only_timed.buckets == buckets
+                assert only_timed.status_counts == p.timeline.status_counts
 
 
 def test_bucket_limit_and_clipping() -> None:

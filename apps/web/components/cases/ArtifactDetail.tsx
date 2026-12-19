@@ -27,11 +27,12 @@ function Pivots({ row, onPivot }: { row: ArtifactRow | null; onPivot: (p: Pivot)
       <button type="button" className={a.pivot} onClick={() => onPivot("source")}>
         Show in source
       </button>
+      {/* RP11: the Timeline places every evidence type, so any row opens there. */}
+      <button type="button" className={a.pivot} onClick={() => onPivot("timeline")}>
+        In Timeline
+      </button>
       {(!row || row.kind === "message") && (
         <>
-          <button type="button" className={a.pivot} onClick={() => onPivot("timeline")}>
-            In Timeline
-          </button>
           <button type="button" className={a.pivot} onClick={() => onPivot("communications")}>
             In Communications
           </button>
