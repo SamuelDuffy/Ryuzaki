@@ -26,7 +26,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
-from textstyle_api.review_blinding import SESSION_READS
+from textstyle_api.review_blinding import SESSION_GETS, SESSION_READS
 from textstyle_api.settings import Settings
 
 from .conftest import FakeClock
@@ -103,6 +103,9 @@ class Prior:
         )
         assert view.status_code == 200, view.text
         self.e3_text: str = view.json()["text"]
+        run = cc.post(f"/v1/cases/{case_id}/search", json={"query": "harbour"})
+        assert run.status_code == 200, run.text
+        self.search_id: str = run.json()["search_id"]
         assert len(self.e3_text) >= 8
 
 
@@ -362,6 +365,35 @@ def _probes(
             ],
             [],
         ),
+        # Routes that read their own storage (RP02 intake, RP04 search and derivatives): the
+        # session view does not reach it, so they are refused whole while a session is active.
+        **{
+            (m, f"/v1/cases/{{case_id}}{p}"): (
+                [(m, c + re.sub(r"\{[a-z_]+\}", "a" * 32, p), body)],
+                [],
+            )
+            for m, p, body in (
+                ("POST", "/intake/batches", {"json": {}}),
+                ("GET", "/intake/batches", snap),
+                ("GET", "/intake/batches/{batch_id}", snap),
+                ("PUT", "/intake/batches/{batch_id}/items/{item_id}/content", {"content": b"x"}),
+                ("POST", "/intake/batches/{batch_id}/items/{item_id}/retry", snap),
+                ("POST", "/intake/batches/{batch_id}/items/{item_id}/cancel", snap),
+                ("POST", "/intake/batches/{batch_id}/cancel", snap),
+                ("POST", "/artifacts/derivatives", {"json": {}}),
+                ("GET", "/artifacts/derivatives", snap),
+                ("POST", "/artifacts/derivatives/{derivative_id}/approve", snap),
+                ("POST", "/artifacts/derivatives/{derivative_id}/revoke", snap),
+                ("POST", "/search", {"json": {"query": "harbour"}}),
+                ("GET", "/search/runs/{search_id}", snap),
+                ("GET", "/search/runs/{search_id}/breadcrumb", snap),
+                ("POST", "/search/runs/{search_id}/rerun", snap),
+                ("POST", "/search/context", {"json": {}}),
+                ("POST", "/search/saved", {"json": {}}),
+                ("GET", "/search/saved", snap),
+                ("GET", "/search/saved/{saved_id}", snap),
+            )
+        },
         # The session's own routes: answered (they show released material only).
         ("POST", "/v1/cases/{case_id}/review-sessions"): (
             [("POST", f"{c}/review-sessions", {"json": {"stages": STAGES}})],
@@ -408,7 +440,8 @@ def test_withheld_material_is_refused_by_every_route(
     for route, (refused, answered) in _probes(prior, snapshot_id).items():
         for method, url, kw in refused:
             r = cc.request(method, url.replace(CID, case_id), **kw)
-            read = route[0] == "GET" or route[1] in SESSION_READS or "review-sessions" in route[1]
+            safe = SESSION_GETS if route[0] == "GET" else SESSION_READS
+            read = route[1] in safe or "review-sessions" in route[1]
             want = (403, "not_released") if read else (409, "review_session_active")
             assert (r.status_code, r.json()["code"]) == want, (route, url, r.text[:200])
             assert not _leaks(r.text, secrets, withheld), (route, url)
@@ -434,6 +467,11 @@ def test_withheld_material_is_refused_by_every_route(
     assert rows and {r["ref"]["file_id"] for r in rows} == {"E1", "E2"}
     events = cc.get(f"/v1/cases/{case_id}/evidence/events?limit=200").json()["events"]
     assert events and {e["ref"]["file_id"] for e in events} == {"E1", "E2"}
+    # A search run made before the session (RP04) cannot be read through the session.
+    assert prior.search_id
+    for url in (f"/artifacts?search_id={prior.search_id}", f"/search/runs/{prior.search_id}"):
+        r = cc.get(f"/v1/cases/{case_id}{url}")
+        assert (r.status_code, r.json()["code"]) == (409, "review_session_active"), url
     export = cc.post(f"/v1/cases/{case_id}/exports", json={"items": [{"kind": "coverage"}]}).json()[
         "document"
     ]

@@ -50,7 +50,8 @@ test("case evidence: add the Harbour Dispatch exhibits, list, drill down (audite
   await mapping.getByLabel("Conversation (optional)").selectOption(MAPPING.conversation_id!);
   await mapping.getByRole("button", { name: "Preview" }).click();
   await mapping.getByRole("button", { name: "Use this mapping" }).click();
-  await expect(mapping).toHaveCount(0);
+  // The add now goes through the intake queue (upload, probe, commit): allow CI's slower runs.
+  await expect(mapping).toHaveCount(0, { timeout: 30_000 });
 
   // Dated rows in expected order, then the undated ones in their own group.
   await expect(rows(page)).toHaveCount(EXPECTED.order.length, { timeout: 30_000 });

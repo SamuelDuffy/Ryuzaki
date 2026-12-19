@@ -17,11 +17,13 @@ Enforcement is server-side and sits at two points, so a route cannot forget it:
      `file_ids`, `*_file_id` or `*_file_ids` key of a JSON body), with 403 `not_released`.
      A label that does not exist gets the same answer, so the refusal says nothing about
      which withheld exhibits exist;
-   - any write (POST, PUT, PATCH, DELETE) that is not a read-only route in `SESSION_READS` or
-     a review-session route, with 409 `review_session_active`. Writes are refused because a
-     write route re-reads the full case before saving and may answer with it.
+   - any route that is not listed as session-safe (`SESSION_GETS`, the read-only POSTs in
+     `SESSION_READS`, and the review-session routes), with 409 `review_session_active`. Writes
+     are refused because a write route re-reads the full case before saving and may answer
+     with it; reads of a route's own storage (search runs, intake, derivatives) are refused
+     because the session view does not reach them.
 
-A new route is therefore refused (writes) or filtered (reads through the store) by default.
+A new route is therefore refused while a session is active until it is classified.
 `tests/w1_g_api/test_review_sessions.py` lists every case route and fails when one is not
 classified.
 
@@ -60,6 +62,36 @@ SESSION_READS = frozenset(
     }
 )
 """POST routes that read the case (through the session view) and do not change it."""
+
+SESSION_GETS = frozenset(
+    {
+        "/v1/cases/{case_id}",
+        "/v1/cases/{case_id}/files",
+        "/v1/cases/{case_id}/files/{file_id}/content",
+        "/v1/cases/{case_id}/history",
+        "/v1/cases/{case_id}/evidence/events",
+        "/v1/cases/{case_id}/timeline",
+        "/v1/cases/{case_id}/timeline/records",
+        "/v1/cases/{case_id}/timeline/heatmap",
+        "/v1/cases/{case_id}/timeline/event",
+        "/v1/cases/{case_id}/timeline/latency",
+        "/v1/cases/{case_id}/manifest",
+        "/v1/cases/{case_id}/artifacts",
+        "/v1/cases/{case_id}/specs/{spec_id}",
+        "/v1/cases/{case_id}/reuse",
+        "/v1/cases/{case_id}/style-change",
+        "/v1/cases/{case_id}/writing-features",
+        "/v1/cases/{case_id}/writing-features/records",
+        "/v1/cases/{case_id}/communications",
+        "/v1/cases/{case_id}/communications/edges",
+        "/v1/cases/{case_id}/communications/edges/{edge_id}/records",
+        "/v1/cases/{case_id}/communications/accounts",
+        "/v1/cases/{case_id}/device-records",
+    }
+)
+"""GET routes that read the case only through the store, so the session view filters them.
+Any other route (a write, or a read of its own storage: search runs and saved queries, the
+intake queue, derivatives) is refused while a session is active until it is shown to filter."""
 
 _FILE_KEY = re.compile(r"^(?:.*_)?file_ids?$")
 _BODY_SCAN_MAX = 2 * 1024 * 1024
@@ -240,11 +272,13 @@ async def review_session_guard(request: Request) -> None:
         return
     route = getattr(request.scope.get("route"), "path", "")
     own = route == REVIEW_SESSION_ROUTES or route.startswith(REVIEW_SESSION_ROUTES + "/")
-    if request.method not in ("GET", "HEAD") and not own and route not in SESSION_READS:
+    allowed = SESSION_GETS if request.method in ("GET", "HEAD") else SESSION_READS
+    # A stored search run (RP04) was made outside the session view: its hits are refused too.
+    if (not own and route not in allowed) or "search_id" in request.query_params:
         raise ApiError(
             409,
             "review_session_active",
-            "A review session is active on this case: it can be read, not changed, until the "
+            "A review session is active on this case: this action is not available until the "
             "session ends.",
         )
     named: set[str] = set()
