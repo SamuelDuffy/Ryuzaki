@@ -1270,24 +1270,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/fragility": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The case's stored fragility runs (descriptive) */
-        get: operations["list_fragility_runs_v1_cases__case_id__fragility_get"];
-        put?: never;
-        /** Run and store a fragility report under a frozen perturbation plan (descriptive) */
-        post: operations["create_fragility_run_v1_cases__case_id__fragility_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/cases/{case_id}/intake/batches": {
         parameters: {
             query?: never;
@@ -1408,7 +1390,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/cases/{case_id}/measure/plane": {
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
         parameters: {
             query?: never;
             header?: never;
@@ -1417,8 +1399,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Measure lengths on one calibrated scene plane of an image (experimental) */
-        post: operations["measure_plane_route_v1_cases__case_id__measure_plane_post"];
+        /** Timing map of one MP4 video exhibit, and its declared transcode link (experimental) */
+        post: operations["video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1905,38 +1887,6 @@ export interface components {
              * @default Wording only: the alternatives come from fixed checks. The assistant can't add, drop or change one.
              */
             note: string;
-        };
-        /**
-         * AnalysisOutcome
-         * @description One evaluation of the analysis: the baseline or one perturbation.
-         */
-        AnalysisOutcome: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "computed" | "abstained";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: ("no_view_measured" | "view_abstained" | "view_excluded" | "no_dated_record" | "source_unavailable" | "too_many_buckets" | "invalid_timezone")[];
-            /** Value */
-            value?: number | null;
-            /** Standard Uncertainty */
-            standard_uncertainty?: number | null;
-            /** Unit */
-            unit: string;
-            /** Detail */
-            detail?: string | null;
-            /** Eligible */
-            eligible: components["schemas"]["CoverageCount"][];
-            /** Parts */
-            parts: components["schemas"]["OutcomePart"][];
-            /** Analysis Version */
-            analysis_version: string;
-            /** Config Sha256 */
-            config_sha256: string;
         };
         /**
          * AnalysisResult
@@ -2428,7 +2378,7 @@ export interface components {
              * Reader
              * @description How to read the file. Omitted = from its magic bytes (PNG), else `unsupported`. A device log needs `device_log_csv` and a declaration.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration as JSON (time and record id columns, time format, resolution, rounding). Kept with the exhibit.
@@ -2889,7 +2839,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "fragility_run_saved";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3203,14 +3153,6 @@ export interface components {
             snapshot: components["schemas"]["CaseSnapshot"];
             result: components["schemas"]["ParserCompareResult"];
         };
-        /**
-         * CasePlaneMeasureResponse
-         * @description A `plane_measurement` result (experimental) on one image of the case snapshot.
-         */
-        CasePlaneMeasureResponse: {
-            snapshot: components["schemas"]["CaseSnapshot"];
-            result: components["schemas"]["PlaneMeasureResult"];
-        };
         /** CaseResponse */
         CaseResponse: {
             /** Case Id */
@@ -3441,6 +3383,11 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** CaseVideoTimingResponse */
+        CaseVideoTimingResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            result: components["schemas"]["VideoTimingResult"];
+        };
         /**
          * CaseWritingFeaturesResponse
          * @description Descriptive writing-feature profile for one scope of the case's current snapshot
@@ -3464,45 +3411,6 @@ export interface components {
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["WritingFeaturesResult"];
             sensitivity: components["schemas"]["WritingSensitivity"];
-        };
-        /**
-         * CheckLengthDeclaration
-         * @description An independently known length on the plane, withheld from the fit. `known_tolerance` is
-         *     the half-width of its own measurement uncertainty, in the declared unit.
-         */
-        CheckLengthDeclaration: {
-            start: components["schemas"]["Point"];
-            end: components["schemas"]["Point"];
-            /** Check Id */
-            check_id: string;
-            /** Known Length */
-            known_length: number;
-            /** Known Tolerance */
-            known_tolerance: number;
-        };
-        /**
-         * CheckLengthResult
-         * @description A held-out check: the length measured from the fit against the known length. `agrees`
-         *     when the known length +/- its tolerance overlaps the 95% interval.
-         */
-        CheckLengthResult: {
-            /** Check Id */
-            check_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "agrees" | "disagrees" | "abstained";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
-            /** Known Length */
-            known_length: number;
-            /** Known Tolerance */
-            known_tolerance: number;
-            estimate?: components["schemas"]["LengthEstimate"] | null;
         };
         /**
          * ClockAnchorDeclaration
@@ -4403,6 +4311,79 @@ export interface components {
             namespace: string;
         };
         /**
+         * Correspondence
+         * @description Frame correspondence by presentation time between a transcode and the original it is
+         *     declared to come from. No alignment is fitted: both timelines are read as written.
+         */
+        Correspondence: {
+            /**
+             * Link
+             * @default examiner_declared
+             * @constant
+             */
+            link: "examiner_declared";
+            /** Original File Id */
+            original_file_id: string;
+            /** Original File Sha256 */
+            original_file_sha256?: string | null;
+            /** Original Parse Revision */
+            original_parse_revision?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "withheld";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("link_target_missing" | "link_target_not_video" | "link_target_unreadable" | "link_to_self" | "original_timing_unavailable" | "original_timing_ambiguous" | "transcode_timing_unavailable" | "transcode_timing_ambiguous" | "multiple_video_streams" | "no_video_stream")[];
+            /** Original Stream Index */
+            original_stream_index?: number | null;
+            /** Transcode Stream Index */
+            transcode_stream_index?: number | null;
+            /** Original Time Base */
+            original_time_base?: string | null;
+            /** Transcode Time Base */
+            transcode_time_base?: string | null;
+            /** N Original Frames */
+            n_original_frames?: number | null;
+            /** N Transcode Frames */
+            n_transcode_frames?: number | null;
+            /** N Exact */
+            n_exact?: number | null;
+            /** N Within Frame */
+            n_within_frame?: number | null;
+            /** N Unmatched Transcode */
+            n_unmatched_transcode?: number | null;
+            /** N Dropped Original */
+            n_dropped_original?: number | null;
+            /** N Duplicated Original */
+            n_duplicated_original?: number | null;
+            /** N Same Coded Bytes */
+            n_same_coded_bytes?: number | null;
+            /**
+             * Disagreements
+             * @default []
+             */
+            disagreements: components["schemas"]["Disagreement"][];
+            /**
+             * Matches
+             * @default []
+             */
+            matches: components["schemas"]["FrameMatch"][];
+            /**
+             * Matches Truncated
+             * @default false
+             */
+            matches_truncated: boolean;
+            /**
+             * Dropped Original Display Indexes
+             * @default []
+             */
+            dropped_original_display_indexes: number[];
+        };
+        /**
          * CoverageCount
          * @description One count with its unit and, where it is a share, its denominator.
          */
@@ -4819,6 +4800,20 @@ export interface components {
             /** N Conflicting Conversations */
             n_conflicting_conversations: number;
         };
+        /** Disagreement */
+        Disagreement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "time_base_differs" | "frame_count_differs" | "start_differs" | "presented_duration_differs" | "time_offset_within_frame" | "duplicated_original" | "dropped_original" | "unmatched_transcode" | "coded_bytes_differ";
+            /** Count */
+            count?: number | null;
+            /** Original */
+            original?: string | null;
+            /** Transcode */
+            transcode?: string | null;
+        };
         /**
          * DiscoveryBreadcrumb
          * @description How an item was found, enough to run the search again: the exact query (kept in case
@@ -4852,6 +4847,15 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DurationCount */
+        DurationCount: {
+            /** Duration */
+            duration: number;
+            /** Seconds */
+            seconds: string;
+            /** Count */
+            count: number;
         };
         /** EdgeSupport */
         EdgeSupport: {
@@ -4891,6 +4895,21 @@ export interface components {
             reason?: ("importer_has_no_reply_ids" | "importer_has_no_conversation_kind" | "importer_has_no_recipient_field" | "recipients_not_stated" | "conversation_kind_unknown" | "not_a_direct_conversation" | "not_a_group_conversation" | "source_unavailable") | null;
             /** N Edges */
             n_edges: number;
+        };
+        /**
+         * EditEntry
+         * @description One edit-list entry as written. `segment_duration` is in the movie timescale,
+         *     `media_time` in the track's (-1 = an empty edit).
+         */
+        EditEntry: {
+            /** Segment Duration */
+            segment_duration: number;
+            /** Media Time */
+            media_time: number;
+            /** Rate Integer */
+            rate_integer: number;
+            /** Rate Fraction */
+            rate_fraction: number;
         };
         /**
          * Eligibility
@@ -5387,35 +5406,6 @@ export interface components {
              * @enum {string}
              */
             questioned_side: "single_account" | "pooled_union_dedup";
-        };
-        /**
-         * ExcludeControl
-         * @description `plane_measurement` only: re-run without one control point of one view.
-         */
-        ExcludeControl: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "exclude_control";
-            /** File Id */
-            file_id: string;
-            /** Point Id */
-            point_id: string;
-        };
-        /**
-         * ExcludeExhibit
-         * @description Re-run without one exhibit (a view for `plane_measurement`, a source for
-         *     `timeline_counts`).
-         */
-        ExcludeExhibit: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "exclude_exhibit";
-            /** File Id */
-            file_id: string;
         };
         /** ExclusionCount */
         ExclusionCount: {
@@ -5916,123 +5906,36 @@ export interface components {
             n_time_unknown: number;
         };
         /**
-         * FragilityDriver
-         * @description What drove a change: the excluded exhibit (and control point), or for a parameter
-         *     change the exhibit whose part moved most. `same_source_as` names other exhibits of the
-         *     case with byte-identical content (one source counted twice); `source_relation` says how
-         *     that was established.
+         * FrameMatch
+         * @description One transcode frame and the original frame shown at its presentation time.
          */
-        FragilityDriver: {
-            /** File Id */
-            file_id: string;
-            /** Point Id */
-            point_id?: string | null;
+        FrameMatch: {
+            /** Transcode Display Index */
+            transcode_display_index: number;
+            /** Transcode Pts */
+            transcode_pts: number;
+            /** Transcode Seconds */
+            transcode_seconds: string;
+            /** Original Display Index */
+            original_display_index?: number | null;
+            /** Original Pts */
+            original_pts?: number | null;
+            /** Original Seconds */
+            original_seconds?: string | null;
+            /** Offset Seconds */
+            offset_seconds?: string | null;
             /**
-             * Basis
+             * Kind
              * @enum {string}
              */
-            basis: "excluded_input" | "largest_part_change";
+            kind: "exact" | "within_frame" | "unmatched";
             /**
-             * Same Source As
-             * @default []
+             * Shares Original
+             * @default false
              */
-            same_source_as: string[];
-            /**
-             * Source Relation
-             * @default identical_bytes
-             * @constant
-             */
-            source_relation: "identical_bytes";
-        };
-        /**
-         * FragilityPlan
-         * @description Everything a fragility run computes, declared before the baseline is seen.
-         */
-        FragilityPlan: {
-            /**
-             * Schema Version
-             * @default fragility-v1
-             * @constant
-             */
-            schema_version: "fragility-v1";
-            /** Case Id */
-            case_id: string;
-            /** Input */
-            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
-            tolerance: components["schemas"]["Tolerance"];
-            /** Perturbations */
-            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
-        };
-        /**
-         * FragilityRun
-         * @description One stored fragility run. Descriptive `derived_measurement`s; never a conclusion.
-         */
-        FragilityRun: {
-            /**
-             * Schema Version
-             * @default fragility-v1
-             * @constant
-             */
-            schema_version: "fragility-v1";
-            /** Run Id */
-            run_id: string;
-            /** Case Id */
-            case_id: string;
-            /** Snapshot Id */
-            snapshot_id: string;
-            /** Plan Id */
-            plan_id: string;
-            plan: components["schemas"]["FragilityPlan"];
-            /** Adapter Revision */
-            adapter_revision: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Observation Class
-             * @default derived_measurement
-             * @constant
-             */
-            observation_class: "derived_measurement";
-            /**
-             * Status
-             * @default descriptive
-             * @constant
-             */
-            status: "descriptive";
-            /** Experimental */
-            experimental: boolean;
-            baseline: components["schemas"]["AnalysisOutcome"];
-            /** Perturbations */
-            perturbations: components["schemas"]["PerturbationOutcome"][];
-            /** N Beyond Tolerance */
-            n_beyond_tolerance: number;
-            /** N Status Changed */
-            n_status_changed: number;
-        };
-        /** FragilityRunOut */
-        FragilityRunOut: {
-            run: components["schemas"]["FragilityRun"];
-            /** Current */
-            current: boolean;
-        };
-        /** FragilityRunRequest */
-        FragilityRunRequest: {
-            /** Snapshot Id */
-            snapshot_id?: string | null;
-            /** Input */
-            input: components["schemas"]["PlaneFragilityInput"] | components["schemas"]["TimelineFragilityInput"];
-            tolerance: components["schemas"]["Tolerance"];
-            /** Perturbations */
-            perturbations: (components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"])[];
-        };
-        /** FragilityRunsResponse */
-        FragilityRunsResponse: {
-            snapshot: components["schemas"]["CaseSnapshot"];
-            /** Runs */
-            runs: components["schemas"]["FragilityRunOut"][];
+            shares_original: boolean;
+            /** Same Coded Bytes */
+            same_coded_bytes?: boolean | null;
         };
         /**
          * GenreCheck
@@ -6465,7 +6368,7 @@ export interface components {
              * Reader Hint
              * @description Read the file with this reader (`device_log_csv` waits for a declaration; `unsupported` keeps it unread). Magic bytes that disagree refuse it.
              */
-            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader_hint?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * File Id
              * @description Requested exhibit label. Omitted = the next free label at commit.
@@ -6547,7 +6450,7 @@ export interface components {
              * Reader
              * @description `unsupported` = keep the file unread as an exhibit; `device_log_csv` with a declaration = a device log.
              */
-            reader?: ("image_png" | "device_log_csv" | "location_csv" | "unsupported") | null;
+            reader?: ("image_png" | "device_log_csv" | "location_csv" | "mp4_timing" | "unsupported") | null;
             /**
              * Declaration
              * @description device_log_csv: the examiner's declaration.
@@ -6633,39 +6536,6 @@ export interface components {
             opening_account_ref: string;
             /** Seconds */
             seconds: number;
-        };
-        /**
-         * LengthEstimate
-         * @description The length, the standard uncertainty of its random sources, and the 95% interval
-         *     (length +/- 1.96 x standard uncertainty + distortion bound).
-         */
-        LengthEstimate: {
-            /** Length */
-            length: number;
-            /** Standard Uncertainty */
-            standard_uncertainty: number;
-            /** Interval Low */
-            interval_low: number;
-            /** Interval High */
-            interval_high: number;
-            /** Coverage */
-            coverage: number;
-            budget: components["schemas"]["UncertaintyBudget"];
-        };
-        /**
-         * LensDistortionDeclaration
-         * @description A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at
-         *     the image corner, growing with the cube of the distance from the image centre. Treated as
-         *     a systematic bound added to each interval (the image is not undistorted).
-         */
-        LensDistortionDeclaration: {
-            /** Max Displacement Px */
-            max_displacement_px: number;
-            /**
-             * Basis
-             * @enum {string}
-             */
-            basis: "calibration_report" | "lens_profile" | "examiner_estimate";
         };
         /**
          * LocalCell
@@ -7115,18 +6985,6 @@ export interface components {
             /** Rejected Because */
             rejected_because?: string[];
         };
-        /** MeasurementDeclaration */
-        MeasurementDeclaration: {
-            start: components["schemas"]["Point"];
-            end: components["schemas"]["Point"];
-            /** Measurement Id */
-            measurement_id: string;
-            /**
-             * Membership
-             * @enum {string}
-             */
-            membership: "on_plane" | "unknown" | "off_plane";
-        };
         /**
          * MediaPreview
          * @description One image's preview status. `ready`: a derivative exists and can be fetched through the
@@ -7334,42 +7192,6 @@ export interface components {
             different_author: components["schemas"]["DecisionRates"] | null;
         };
         /**
-         * OutcomePart
-         * @description One exhibit's share of the quantity: for `plane_measurement` the view's weighted length
-         *     (weight share times its length, so the parts sum to the combined length), for
-         *     `timeline_counts` the exhibit's records in the counted range or peak bucket.
-         */
-        OutcomePart: {
-            /** File Id */
-            file_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "included" | "abstained" | "excluded";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: string[];
-            /** Value */
-            value?: number | null;
-            /** Standard Uncertainty */
-            standard_uncertainty?: number | null;
-            /** Weight Share */
-            weight_share?: number | null;
-            /**
-             * Contribution
-             * @default 0
-             */
-            contribution: number;
-            /**
-             * Eligible
-             * @default []
-             */
-            eligible: components["schemas"]["CoverageCount"][];
-        };
-        /**
          * OutcomeRates
          * @description How often each decision was given for one kind of validation pair.
          */
@@ -7563,20 +7385,6 @@ export interface components {
             /** Text */
             text: string;
         };
-        /** PerturbationOutcome */
-        PerturbationOutcome: {
-            /** Perturbation */
-            perturbation: components["schemas"]["ExcludeExhibit"] | components["schemas"]["ExcludeControl"] | components["schemas"]["SetPlacementSigma"] | components["schemas"]["SetTimezone"] | components["schemas"]["SetIncludeAssumed"];
-            outcome: components["schemas"]["AnalysisOutcome"];
-            /** Change */
-            change?: number | null;
-            /**
-             * Verdict
-             * @enum {string}
-             */
-            verdict: "within_tolerance" | "beyond_tolerance" | "status_changed" | "not_comparable";
-            driver?: components["schemas"]["FragilityDriver"] | null;
-        };
         /** PhrasedLine */
         PhrasedLine: {
             /** Id */
@@ -7681,226 +7489,6 @@ export interface components {
              * @default Warnings only: they never block the comparison, change a choice or a score.
              */
             note: string;
-        };
-        /**
-         * PlaneControlPoint
-         * @description A control point: where it is in the image and its known plane coordinates.
-         */
-        PlaneControlPoint: {
-            /** Point Id */
-            point_id: string;
-            at: components["schemas"]["Point"];
-            /** X */
-            x: number;
-            /** Y */
-            y: number;
-        };
-        /** PlaneFit */
-        PlaneFit: {
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "fitted" | "abstained";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: ("too_few_controls" | "degenerate_controls" | "controls_inconsistent" | "duplicate_control")[];
-            /** N Controls */
-            n_controls: number;
-            /** Degrees Of Freedom */
-            degrees_of_freedom: number;
-            /** Rms Residual Px */
-            rms_residual_px?: number | null;
-            /** Consistency P Value */
-            consistency_p_value?: number | null;
-        };
-        /**
-         * PlaneFragilityInput
-         * @description The same length (`measurement_id`, declared in every view) measured on several views
-         *     and combined by inverse-variance weighting of the views that measured it.
-         */
-        PlaneFragilityInput: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            analysis: "plane_measurement";
-            /** Measurement Id */
-            measurement_id: string;
-            /** Views */
-            views: components["schemas"]["PlaneView"][];
-        };
-        /**
-         * PlaneLength
-         * @description One measurement's result.
-         */
-        PlaneLength: {
-            /** Measurement Id */
-            measurement_id: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "measured" | "abstained";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: ("no_plane_fit" | "off_plane_declared" | "membership_unknown" | "outside_control_region" | "beyond_horizon" | "unstable_fit" | "uncertainty_too_large" | "check_length_disagreement")[];
-            estimate?: components["schemas"]["LengthEstimate"] | null;
-        };
-        /**
-         * PlaneMeasureDeclaration
-         * @description Everything the examiner declares for one plane measurement.
-         */
-        PlaneMeasureDeclaration: {
-            /**
-             * Unit
-             * @enum {string}
-             */
-            unit: "mm" | "cm" | "m" | "in" | "ft";
-            /** Placement Sigma Px */
-            placement_sigma_px: number;
-            /** Control Sigma */
-            control_sigma: number;
-            distortion?: components["schemas"]["LensDistortionDeclaration"] | null;
-            /** Controls */
-            controls: components["schemas"]["PlaneControlPoint"][];
-            /**
-             * Measurements
-             * @default []
-             */
-            measurements: components["schemas"]["MeasurementDeclaration"][];
-            /**
-             * Checks
-             * @default []
-             */
-            checks: components["schemas"]["CheckLengthDeclaration"][];
-        };
-        /**
-         * PlaneMeasureMethod
-         * @description The predeclared settings every result was computed with.
-         */
-        PlaneMeasureMethod: {
-            /**
-             * Model
-             * @default planar_homography_dlt
-             * @constant
-             */
-            model: "planar_homography_dlt";
-            /** Coverage */
-            coverage: number;
-            /** Simulation Samples */
-            simulation_samples: number;
-            /** Simulation Seed */
-            simulation_seed: number;
-            /** Consistency Alpha */
-            consistency_alpha: number;
-            /** Max Relative Half Width */
-            max_relative_half_width: number;
-            /** Min Triangle Fraction */
-            min_triangle_fraction: number;
-            /** Hull Tolerance Px */
-            hull_tolerance_px: number;
-            /** Max Unstable Fraction */
-            max_unstable_fraction: number;
-        };
-        /** PlaneMeasurePayload */
-        PlaneMeasurePayload: {
-            /**
-             * Version
-             * @default plane-measure-v1
-             * @constant
-             */
-            version: "plane-measure-v1";
-            /**
-             * Status
-             * @default experimental
-             * @constant
-             */
-            status: "experimental";
-            image: components["schemas"]["ArtifactRef"];
-            /**
-             * Unit
-             * @enum {string}
-             */
-            unit: "mm" | "cm" | "m" | "in" | "ft";
-            /** Distortion Declared */
-            distortion_declared: boolean;
-            method: components["schemas"]["PlaneMeasureMethod"];
-            fit: components["schemas"]["PlaneFit"];
-            /** Measurements */
-            measurements: components["schemas"]["PlaneLength"][];
-            /** Checks */
-            checks: components["schemas"]["CheckLengthResult"][];
-        };
-        /** PlaneMeasureRequest */
-        PlaneMeasureRequest: {
-            /** Snapshot Id */
-            snapshot_id?: string | null;
-            image: components["schemas"]["ArtifactRef"];
-            declaration: components["schemas"]["PlaneMeasureDeclaration"];
-        };
-        /**
-         * PlaneMeasureResult
-         * @description `AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`).
-         */
-        PlaneMeasureResult: {
-            /**
-             * Schema Version
-             * @default analysis-result-v1
-             * @constant
-             */
-            schema_version: "analysis-result-v1";
-            /** Result Id */
-            result_id: string;
-            /** Feature */
-            feature: string;
-            /** Feature Revision */
-            feature_revision: string;
-            /** Case Id */
-            case_id: string;
-            /** Snapshot Id */
-            snapshot_id: string;
-            scope: components["schemas"]["EvidenceScope"];
-            /** Config Sha256 */
-            config_sha256: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "ready" | "partial" | "insufficient" | "unavailable";
-            /**
-             * Reasons
-             * @default []
-             */
-            reasons: string[];
-            /**
-             * Observation Class
-             * @enum {string}
-             */
-            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
-            /**
-             * Coverage
-             * @default []
-             */
-            coverage: components["schemas"]["CoverageCount"][];
-            /**
-             * Evidence Refs
-             * @default []
-             */
-            evidence_refs: components["schemas"]["MessageRef"][];
-            payload: components["schemas"]["PlaneMeasurePayload"];
-        };
-        /**
-         * PlaneView
-         * @description One image of the scene plane with the examiner's BT04 declaration for it.
-         */
-        PlaneView: {
-            image: components["schemas"]["ArtifactRef"];
-            declaration: components["schemas"]["PlaneMeasureDeclaration"];
         };
         /**
          * Point
@@ -9658,48 +9246,6 @@ export interface components {
             exclusions: components["schemas"]["SensitivityExclusion"][];
         };
         /**
-         * SetIncludeAssumed
-         * @description `timeline_counts` only: re-run counting (or not counting) assumed times.
-         */
-        SetIncludeAssumed: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "include_assumed";
-            /** Value */
-            value: boolean;
-        };
-        /**
-         * SetPlacementSigma
-         * @description `plane_measurement` only: re-run with this placement uncertainty (px) in one view
-         *     (`file_id`) or, without one, in every view.
-         */
-        SetPlacementSigma: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "placement_sigma";
-            /** Value Px */
-            value_px: number;
-            /** File Id */
-            file_id?: string | null;
-        };
-        /**
-         * SetTimezone
-         * @description `timeline_counts` only: re-run with another IANA display zone.
-         */
-        SetTimezone: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "timezone";
-            /** Timezone */
-            timezone: string;
-        };
-        /**
          * SizeBandRules
          * @description A separately calibrated size band (e.g. W5: IRC with >= 100 known messages).
          */
@@ -9917,6 +9463,75 @@ export interface components {
              * @default []
              */
             rows: components["schemas"]["StabilityRow"][];
+        };
+        /** StreamTiming */
+        StreamTiming: {
+            /** Stream Index */
+            stream_index: number;
+            /** Track Id */
+            track_id?: number | null;
+            /** Handler */
+            handler: string;
+            /** Codec */
+            codec?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Timescale */
+            timescale?: number | null;
+            /** Time Base Num */
+            time_base_num?: number | null;
+            /** Time Base Den */
+            time_base_den?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "ambiguous" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: ("not_video_track" | "timescale_zero" | "stts_missing" | "no_samples" | "sample_count_mismatch" | "ctts_count_mismatch" | "unsupported_box_version" | "edit_rate_unsupported" | "too_many_samples" | "track_tables_malformed" | "fragmented_unsupported" | "ctts_missing" | "ctts_v0_offset_sign" | "duplicate_pts" | "edit_list_repeats_media" | "edit_duration_zero" | "edit_not_representable" | "no_frame_presented")[];
+            /** N Samples */
+            n_samples: number;
+            /** N Presented */
+            n_presented?: number | null;
+            /** N Sync */
+            n_sync?: number | null;
+            /** Reordered */
+            reordered?: boolean | null;
+            /** Variable Frame Rate */
+            variable_frame_rate?: boolean | null;
+            /**
+             * Edit List
+             * @default []
+             */
+            edit_list: components["schemas"]["EditEntry"][];
+            /** First Pts */
+            first_pts?: number | null;
+            /** End Pts */
+            end_pts?: number | null;
+            /** Presented Seconds */
+            presented_seconds?: string | null;
+            /**
+             * Frame Durations
+             * @default []
+             */
+            frame_durations: components["schemas"]["DurationCount"][];
+            /** Gaps */
+            gaps?: components["schemas"]["TimingGap"][] | null;
+            /**
+             * Frames
+             * @default []
+             */
+            frames: components["schemas"]["TimingFrame"][];
+            /**
+             * Frames Truncated
+             * @default false
+             */
+            frames_truncated: boolean;
         };
         /**
          * StyleChangeBoundary
@@ -10626,53 +10241,6 @@ export interface components {
             n_assumed: number;
         };
         /**
-         * TimelineFragilityInput
-         * @description A timeline scope and policy, as `GET /timeline` takes them.
-         */
-        TimelineFragilityInput: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            analysis: "timeline_counts";
-            /**
-             * Quantity
-             * @default peak_bucket_count
-             * @enum {string}
-             */
-            quantity: "counted_records" | "peak_bucket_count";
-            /**
-             * File Ids
-             * @default []
-             */
-            file_ids: string[];
-            /**
-             * Account Refs
-             * @default []
-             */
-            account_refs: string[];
-            /** Start */
-            start?: string | null;
-            /** End */
-            end?: string | null;
-            /**
-             * Timezone
-             * @default UTC
-             */
-            timezone: string;
-            /**
-             * Granularity
-             * @default day
-             * @enum {string}
-             */
-            granularity: "hour" | "day" | "week" | "month";
-            /**
-             * Include Assumed
-             * @default false
-             */
-            include_assumed: boolean;
-        };
-        /**
          * TimelinePayload
          * @description The timeline feature's payload inside `AnalysisResult`.
          */
@@ -10869,14 +10437,53 @@ export interface components {
             reason?: ("zoneless_read_as_utc" | "basis_not_recorded" | "absent" | "unreadable") | null;
         };
         /**
-         * Tolerance
-         * @description The largest change of the quantity the examiner declares immaterial, in its unit.
+         * TimingFrame
+         * @description One coded sample. `display_index` is its position in presentation order (None when no
+         *     edit presents it); `decode_index` its position in the file. Times are in the stream's time
+         *     base; `pts` is None when the map is unavailable or the frame is not presented.
          */
-        Tolerance: {
-            /** Absolute */
-            absolute: number;
-            /** Unit */
-            unit: string;
+        TimingFrame: {
+            /** Decode Index */
+            decode_index: number;
+            /** Display Index */
+            display_index?: number | null;
+            /** Dts */
+            dts?: number | null;
+            /** Pts */
+            pts?: number | null;
+            /** Seconds */
+            seconds?: string | null;
+            /** Seconds Text */
+            seconds_text?: string | null;
+            /** Duration */
+            duration?: number | null;
+            /**
+             * Clipped
+             * @default false
+             */
+            clipped: boolean;
+            /** Sync */
+            sync: boolean;
+            /** Size */
+            size?: number | null;
+            /** Sample Digest */
+            sample_digest?: string | null;
+        };
+        /** TimingGap */
+        TimingGap: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "empty_edit" | "long_interval";
+            /** After Display Index */
+            after_display_index?: number | null;
+            /** Start Pts */
+            start_pts: number;
+            /** End Pts */
+            end_pts: number;
+            /** Seconds */
+            seconds: string;
         };
         /** TurnLatencyPayload */
         TurnLatencyPayload: {
@@ -10993,21 +10600,6 @@ export interface components {
             payload: components["schemas"]["TurnLatencyPayload"];
         };
         /**
-         * UncertaintyBudget
-         * @description Standard uncertainty of a length from each random source alone (same unit), by
-         *     simulation, and the systematic distortion bound added linearly to the interval.
-         */
-        UncertaintyBudget: {
-            /** Placement */
-            placement: number;
-            /** Resolution */
-            resolution: number;
-            /** Control Coordinates */
-            control_coordinates: number;
-            /** Distortion Bound */
-            distortion_bound?: number | null;
-        };
-        /**
          * UnsupportedField
          * @description A source field present in this exhibit that no context reader interprets.
          */
@@ -11093,6 +10685,104 @@ export interface components {
             /** Time Base Den */
             time_base_den: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** VideoTimingPayload */
+        VideoTimingPayload: {
+            /**
+             * Version
+             * @default video-timing-v1
+             * @constant
+             */
+            version: "video-timing-v1";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Notice
+             * @default Experimental. Times are read from the container's tables (sample durations, composition offsets, edit list); no frame is decoded. A presentation time says when the file asks for a frame to be shown, not when it was captured. Interval findings are withheld when a stream's timing map is unavailable or ambiguous.
+             */
+            notice: string;
+            /** Reader */
+            reader: string;
+            /** Reader Version */
+            reader_version: string;
+            /** File Sha256 */
+            file_sha256: string;
+            /** N Bytes */
+            n_bytes: number;
+            /** Major Brand */
+            major_brand?: string | null;
+            /** Movie Timescale */
+            movie_timescale?: number | null;
+            /** Streams */
+            streams: components["schemas"]["StreamTiming"][];
+            /** Transcode Of */
+            transcode_of?: string | null;
+            /**
+             * Linked Transcodes
+             * @default []
+             */
+            linked_transcodes: string[];
+            correspondence?: components["schemas"]["Correspondence"] | null;
+        };
+        /** VideoTimingRequest */
+        VideoTimingRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * VideoTimingResult
+         * @description `AnalysisResult` with the video-timing payload typed (same JSON and `result_id`).
+         */
+        VideoTimingResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["VideoTimingPayload"];
         };
         /**
          * WholeLocator
@@ -16152,99 +15842,6 @@ export interface operations {
             };
         };
     };
-    list_fragility_runs_v1_cases__case_id__fragility_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FragilityRunsResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    create_fragility_run_v1_cases__case_id__fragility_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                case_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FragilityRunRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FragilityRunOut"];
-                };
-            };
-            /** @description malformed_request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unusable_content */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     list_intake_batches_v1_cases__case_id__intake_batches_get: {
         parameters: {
             query?: never;
@@ -16707,18 +16304,19 @@ export interface operations {
             };
         };
     };
-    measure_plane_route_v1_cases__case_id__measure_plane_post: {
+    video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 case_id: string;
+                file_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PlaneMeasureRequest"];
+                "application/json": components["schemas"]["VideoTimingRequest"];
             };
         };
         responses: {
@@ -16728,7 +16326,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CasePlaneMeasureResponse"];
+                    "application/json": components["schemas"]["CaseVideoTimingResponse"];
                 };
             };
             /** @description malformed_request */

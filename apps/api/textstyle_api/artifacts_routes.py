@@ -300,6 +300,8 @@ def _artifact_rows(case: dict[str, Any], read: ExhibitRead) -> tuple[ArtifactRow
         locator = ImageLocator() if image else WholeLocator()
         placed = _image_time(store, case["case_id"], src) if image else PlacedTime(None, None)
         provided = {"dimensions"} if x.dimensions is not None else set()
+        if x.artifact_kind == "video":
+            provided.add("streams")
         if any(c.name == "location" and c.status == "provided" for c in caps):
             provided.add("location")
         if placed.timestamp is not None and placed.timestamp.utc is not None:

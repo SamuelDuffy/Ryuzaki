@@ -12,6 +12,10 @@ declaration give another revision, so refs to the old one stop resolving.
   columns hold the native time and record id, how the time is written). Each record keeps its
   ordinal, the line where it starts and its native time and id exactly as written; nothing is
   converted to UTC. The reading is BT01's `read_device_log` (`ingest.device_records`).
+- `mp4_timing` (BT02, experimental): an MP4 container's boxes, read-only (`ingest.mp4_timing`);
+  no frame is decoded. A ref names the exhibit or one frame of a video stream by its PTS in that
+  stream's time base, and only frames of an `available` timing map resolve. An optional
+  declaration names the exhibit it is a transcode of (examiner-declared link).
 - `location_csv` (RP08): a location-point CSV with a fixed header (`ingest.location_records`).
   Each record is a point with its coordinates, accuracy, source, datum and time as written.
   Location points are records with the `location` field, not a locator kind.
@@ -42,15 +46,17 @@ from ..schemas.artifacts import (
 )
 from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
+from ..schemas.video_timing import VideoLinkDeclaration
 from .device_records import DeviceLogError, read_device_log
 from .location_records import LocationReadError, png_exif_gps, read_location_csv
+from .mp4_timing import MP4_TIMING_VERSION, Mp4Error, is_mp4_video, read_timing
 
 ARTIFACT_PROJECTION_REVISION = "1"
 """Bump when what a reader derives from the same bytes changes (ordinals, locators)."""
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_MAX_SIDE = 1 << 31
 
-ReaderName = Literal["image_png", "device_log_csv", "location_csv", "unsupported"]
+ReaderName = Literal["image_png", "device_log_csv", "location_csv", "mp4_timing", "unsupported"]
 
 
 class ArtifactReadError(ValueError):
@@ -84,6 +90,8 @@ class ArtifactRead:
     fields: tuple[FieldCapability, ...]
     dimensions: ImageDimensions | None = None
     records: tuple[RecordEntry, ...] = ()
+    frames: frozenset[tuple[int, int, int, int]] = frozenset()
+    """mp4_timing: (stream_index, pts, time_base_num, time_base_den) a frame locator can name."""
 
 
 @dataclass(frozen=True)
@@ -106,12 +114,16 @@ class Reader:
 READERS: dict[ReaderName, Reader] = {
     "image_png": Reader("image_png", "1", "image", ("whole", "image"), False),
     "device_log_csv": Reader("device_log_csv", "1", "record", ("whole", "record"), True),
+    "mp4_timing": Reader(
+        "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
+    ),
     "location_csv": Reader("location_csv", "1", "record", ("whole", "record"), False),
     "unsupported": Reader("unsupported", "1", "unsupported", ("whole",), False),
 }
 MEDIA_TYPES: dict[ReaderName, str | None] = {
     "image_png": "image/png",
     "device_log_csv": "text/csv",
+    "mp4_timing": "video/mp4",
     "location_csv": "text/csv",
     "unsupported": None,
 }
@@ -149,6 +161,8 @@ def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
         return field_table(dimensions="provided", location="unknown")
     if reader.name == "device_log_csv":
         return field_table(time="unknown", native_id="unknown")
+    if reader.name == "mp4_timing":
+        return field_table(streams="provided")
     if reader.name == "location_csv":
         return field_table(time="unknown", native_id="unknown", location="unknown")
     return field_table()
@@ -168,11 +182,22 @@ def parse_revision(reader: Reader, declaration_sha256: str | None) -> str:
 def detect_reader(data: bytes) -> Reader:
     """The reader a file gets with no reader named: magic bytes only (never the filename).
     A device log needs a declaration, so it is never detected."""
-    return READERS["image_png" if data.startswith(PNG_SIGNATURE) else "unsupported"]
+    if data.startswith(PNG_SIGNATURE):
+        return READERS["image_png"]
+    return READERS["mp4_timing" if is_mp4_video(data) else "unsupported"]
 
 
 def check_declaration(reader: Reader, declaration: Any) -> dict[str, Any] | None:
     """The declaration as kept (canonical model dump), or ArtifactReadError."""
+    if reader.name == "mp4_timing":
+        if declaration is None:
+            return None
+        try:
+            return VideoLinkDeclaration.model_validate(declaration).model_dump(mode="json")
+        except ValidationError:
+            raise ArtifactReadError(
+                "invalid_declaration", "The declaration is not a valid video link declaration."
+            ) from None
     if not reader.needs_declaration:
         if declaration is not None:
             raise ArtifactReadError(
@@ -205,6 +230,14 @@ def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> Art
         decl = DeviceLogDeclaration.model_validate(declaration)
         records = read_device_records(data, decl)
         return ArtifactRead(len(records), _record_fields(records, decl), records=records)
+    if reader.name == "mp4_timing":
+        try:
+            timing = read_timing(data)
+        except Mp4Error as e:
+            raise ArtifactReadError(e.code, e.message) from None
+        if not timing.video():
+            raise ArtifactReadError("unusable_content", "The MP4 file has no video track.")
+        return ArtifactRead(1, _static_fields(reader), frames=timing.locatable_frames())
     return ArtifactRead(1, _static_fields(reader))
 
 

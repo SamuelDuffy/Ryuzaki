@@ -8536,130 +8536,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/fragility": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Run and store a fragility report under a frozen perturbation plan (descriptive)",
-        "operationId": "create_fragility_run_v1_cases__case_id__fragility_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FragilityRunRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FragilityRunOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's stored fragility runs (descriptive)",
-        "operationId": "list_fragility_runs_v1_cases__case_id__fragility_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FragilityRunsResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/intake/batches": {
       "post": {
         "tags": [
@@ -9343,13 +9219,13 @@
         }
       }
     },
-    "/v1/cases/{case_id}/measure/plane": {
+    "/v1/cases/{case_id}/exhibits/{file_id}/video-timing": {
       "post": {
         "tags": [
           "cases"
         ],
-        "summary": "Measure lengths on one calibrated scene plane of an image (experimental)",
-        "operationId": "measure_plane_route_v1_cases__case_id__measure_plane_post",
+        "summary": "Timing map of one MP4 video exhibit, and its declared transcode link (experimental)",
+        "operationId": "video_timing_v1_cases__case_id__exhibits__file_id__video_timing_post",
         "parameters": [
           {
             "name": "case_id",
@@ -9360,6 +9236,16 @@
               "pattern": "^[0-9a-f]{32}$",
               "title": "Case Id"
             }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
           }
         ],
         "requestBody": {
@@ -9367,7 +9253,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PlaneMeasureRequest"
+                "$ref": "#/components/schemas/VideoTimingRequest"
               }
             }
           }
@@ -9378,7 +9264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CasePlaneMeasureResponse"
+                  "$ref": "#/components/schemas/CaseVideoTimingResponse"
                 }
               }
             }
@@ -10863,113 +10749,6 @@
         ],
         "title": "AlternativesPhrasingResponse"
       },
-      "AnalysisOutcome": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "computed",
-              "abstained"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "no_view_measured",
-                "view_abstained",
-                "view_excluded",
-                "no_dated_record",
-                "source_unavailable",
-                "too_many_buckets",
-                "invalid_timezone"
-              ]
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Value"
-          },
-          "standard_uncertainty": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Standard Uncertainty"
-          },
-          "unit": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
-            "title": "Unit"
-          },
-          "detail": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 60
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Detail"
-          },
-          "eligible": {
-            "items": {
-              "$ref": "#/components/schemas/CoverageCount"
-            },
-            "type": "array",
-            "title": "Eligible"
-          },
-          "parts": {
-            "items": {
-              "$ref": "#/components/schemas/OutcomePart"
-            },
-            "type": "array",
-            "title": "Parts"
-          },
-          "analysis_version": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Analysis Version"
-          },
-          "config_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Config Sha256"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "status",
-          "unit",
-          "eligible",
-          "parts",
-          "analysis_version",
-          "config_sha256"
-        ],
-        "title": "AnalysisOutcome",
-        "description": "One evaluation of the analysis: the baseline or one perturbation."
-      },
       "AnalysisResult": {
         "properties": {
           "schema_version": {
@@ -12409,6 +12188,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -13781,8 +13561,7 @@
               "derivative_revoked",
               "review_bulk_applied",
               "review_note_saved",
-              "review_note_deleted",
-              "fragility_run_saved"
+              "review_note_deleted"
             ],
             "title": "Event"
           },
@@ -15014,24 +14793,6 @@
         "title": "CaseParserCompareResponse",
         "description": "The comparison of one exhibit, bound to the case snapshot it was read in."
       },
-      "CasePlaneMeasureResponse": {
-        "properties": {
-          "snapshot": {
-            "$ref": "#/components/schemas/CaseSnapshot"
-          },
-          "result": {
-            "$ref": "#/components/schemas/PlaneMeasureResult"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot",
-          "result"
-        ],
-        "title": "CasePlaneMeasureResponse",
-        "description": "A `plane_measurement` result (experimental) on one image of the case snapshot."
-      },
       "CaseResponse": {
         "properties": {
           "case_id": {
@@ -15588,6 +15349,23 @@
         "title": "CaseValidation",
         "description": "Performance of THIS method, with THESE thresholds, on validation data matching the case's\nconditions (register and message counts). Every number traces to `validated_run`."
       },
+      "CaseVideoTimingResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/VideoTimingResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseVideoTimingResponse"
+      },
       "CaseWritingFeaturesResponse": {
         "properties": {
           "snapshot": {
@@ -15643,110 +15421,6 @@
         ],
         "title": "CaseWritingFeaturesSensitivityResponse",
         "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
-      },
-      "CheckLengthDeclaration": {
-        "properties": {
-          "start": {
-            "$ref": "#/components/schemas/Point"
-          },
-          "end": {
-            "$ref": "#/components/schemas/Point"
-          },
-          "check_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Check Id"
-          },
-          "known_length": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Known Length"
-          },
-          "known_tolerance": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "minimum": 0.0,
-            "title": "Known Tolerance"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "start",
-          "end",
-          "check_id",
-          "known_length",
-          "known_tolerance"
-        ],
-        "title": "CheckLengthDeclaration",
-        "description": "An independently known length on the plane, withheld from the fit. `known_tolerance` is\nthe half-width of its own measurement uncertainty, in the declared unit."
-      },
-      "CheckLengthResult": {
-        "properties": {
-          "check_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Check Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "agrees",
-              "disagrees",
-              "abstained"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "no_plane_fit",
-                "off_plane_declared",
-                "membership_unknown",
-                "outside_control_region",
-                "beyond_horizon",
-                "unstable_fit",
-                "uncertainty_too_large",
-                "check_length_disagreement"
-              ]
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "known_length": {
-            "type": "number",
-            "exclusiveMinimum": 0.0,
-            "title": "Known Length"
-          },
-          "known_tolerance": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Known Tolerance"
-          },
-          "estimate": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LengthEstimate"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "check_id",
-          "status",
-          "known_length",
-          "known_tolerance"
-        ],
-        "title": "CheckLengthResult",
-        "description": "A held-out check: the length measured from the fit against the known length. `agrees`\nwhen the known length +/- its tolerance overlaps the 95% interval."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -18145,6 +17819,246 @@
         "title": "ConversationRef",
         "description": "A case-local opaque conversation reference (same namespace rule as AccountRef)."
       },
+      "Correspondence": {
+        "properties": {
+          "link": {
+            "type": "string",
+            "const": "examiner_declared",
+            "title": "Link",
+            "default": "examiner_declared"
+          },
+          "original_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Original File Id"
+          },
+          "original_file_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original File Sha256"
+          },
+          "original_parse_revision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Parse Revision"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "withheld"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "link_target_missing",
+                "link_target_not_video",
+                "link_target_unreadable",
+                "link_to_self",
+                "original_timing_unavailable",
+                "original_timing_ambiguous",
+                "transcode_timing_unavailable",
+                "transcode_timing_ambiguous",
+                "multiple_video_streams",
+                "no_video_stream"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "original_stream_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Stream Index"
+          },
+          "transcode_stream_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Stream Index"
+          },
+          "original_time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Time Base"
+          },
+          "transcode_time_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Time Base"
+          },
+          "n_original_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Original Frames"
+          },
+          "n_transcode_frames": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Transcode Frames"
+          },
+          "n_exact": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Exact"
+          },
+          "n_within_frame": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Within Frame"
+          },
+          "n_unmatched_transcode": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Unmatched Transcode"
+          },
+          "n_dropped_original": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Dropped Original"
+          },
+          "n_duplicated_original": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Duplicated Original"
+          },
+          "n_same_coded_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Same Coded Bytes"
+          },
+          "disagreements": {
+            "items": {
+              "$ref": "#/components/schemas/Disagreement"
+            },
+            "type": "array",
+            "title": "Disagreements",
+            "default": []
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/FrameMatch"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Matches",
+            "default": []
+          },
+          "matches_truncated": {
+            "type": "boolean",
+            "title": "Matches Truncated",
+            "default": false
+          },
+          "dropped_original_display_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Dropped Original Display Indexes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original_file_id",
+          "status"
+        ],
+        "title": "Correspondence",
+        "description": "Frame correspondence by presentation time between a transcode and the original it is\ndeclared to come from. No alignment is fitted: both timelines are read as written."
+      },
       "CoverageCount": {
         "properties": {
           "name": {
@@ -19239,6 +19153,67 @@
         "title": "DirectCounts",
         "description": "The focus account's messages in conversations its export marks as direct."
       },
+      "Disagreement": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "time_base_differs",
+              "frame_count_differs",
+              "start_differs",
+              "presented_duration_differs",
+              "time_offset_within_frame",
+              "duplicated_original",
+              "dropped_original",
+              "unmatched_transcode",
+              "coded_bytes_differ"
+            ],
+            "title": "Kind"
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original"
+          },
+          "transcode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Disagreement"
+      },
       "DiscoveryBreadcrumb": {
         "properties": {
           "search_id": {
@@ -19318,6 +19293,33 @@
         ],
         "title": "DiscoveryBreadcrumb",
         "description": "How an item was found, enough to run the search again: the exact query (kept in case\nstorage only), scope, facet filters, sort, snapshot and index revision, and the item's rank\nin the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."
+      },
+      "DurationCount": {
+        "properties": {
+          "duration": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration"
+          },
+          "seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Seconds"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "duration",
+          "seconds",
+          "count"
+        ],
+        "title": "DurationCount"
       },
       "EdgeSupport": {
         "properties": {
@@ -19430,6 +19432,37 @@
         ],
         "title": "EdgeTypeStatus",
         "description": "Whether the focus account's exhibit can produce an edge type, and how many edges of it\nthe view holds. An unavailable type has no edges: its empty table is not an observation\nof no communication."
+      },
+      "EditEntry": {
+        "properties": {
+          "segment_duration": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment Duration"
+          },
+          "media_time": {
+            "type": "integer",
+            "title": "Media Time"
+          },
+          "rate_integer": {
+            "type": "integer",
+            "title": "Rate Integer"
+          },
+          "rate_fraction": {
+            "type": "integer",
+            "title": "Rate Fraction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "segment_duration",
+          "media_time",
+          "rate_integer",
+          "rate_fraction"
+        ],
+        "title": "EditEntry",
+        "description": "One edit-list entry as written. `segment_duration` is in the movie timescale,\n`media_time` in the track's (-1 = an empty edit)."
       },
       "Eligibility": {
         "properties": {
@@ -20794,56 +20827,6 @@
         ],
         "title": "EvidenceSources",
         "description": "What the checks were run on: each side's account first, then its pooled accounts."
-      },
-      "ExcludeControl": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "exclude_control",
-            "title": "Kind",
-            "default": "exclude_control"
-          },
-          "file_id": {
-            "type": "string",
-            "pattern": "^E[1-9][0-9]{0,3}$",
-            "title": "File Id"
-          },
-          "point_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Point Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "file_id",
-          "point_id"
-        ],
-        "title": "ExcludeControl",
-        "description": "`plane_measurement` only: re-run without one control point of one view."
-      },
-      "ExcludeExhibit": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "exclude_exhibit",
-            "title": "Kind",
-            "default": "exclude_exhibit"
-          },
-          "file_id": {
-            "type": "string",
-            "pattern": "^E[1-9][0-9]{0,3}$",
-            "title": "File Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "file_id"
-        ],
-        "title": "ExcludeExhibit",
-        "description": "Re-run without one exhibit (a view for `plane_measurement`, a source for\n`timeline_counts`)."
       },
       "ExclusionCount": {
         "properties": {
@@ -22226,354 +22209,104 @@
         ],
         "title": "FocusCounts"
       },
-      "FragilityDriver": {
+      "FrameMatch": {
         "properties": {
-          "file_id": {
-            "type": "string",
-            "pattern": "^E[1-9][0-9]{0,3}$",
-            "title": "File Id"
+          "transcode_display_index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Transcode Display Index"
           },
-          "point_id": {
+          "transcode_pts": {
+            "type": "integer",
+            "title": "Transcode Pts"
+          },
+          "transcode_seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Transcode Seconds"
+          },
+          "original_display_index": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_.-]{1,40}$"
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Point Id"
+            "title": "Original Display Index"
           },
-          "basis": {
+          "original_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Pts"
+          },
+          "original_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Seconds"
+          },
+          "offset_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offset Seconds"
+          },
+          "kind": {
             "type": "string",
             "enum": [
-              "excluded_input",
-              "largest_part_change"
+              "exact",
+              "within_frame",
+              "unmatched"
             ],
-            "title": "Basis"
+            "title": "Kind"
           },
-          "same_source_as": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Same Source As",
-            "default": []
-          },
-          "source_relation": {
-            "type": "string",
-            "const": "identical_bytes",
-            "title": "Source Relation",
-            "default": "identical_bytes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "file_id",
-          "basis"
-        ],
-        "title": "FragilityDriver",
-        "description": "What drove a change: the excluded exhibit (and control point), or for a parameter\nchange the exhibit whose part moved most. `same_source_as` names other exhibits of the\ncase with byte-identical content (one source counted twice); `source_relation` says how\nthat was established."
-      },
-      "FragilityPlan": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "fragility-v1",
-            "title": "Schema Version",
-            "default": "fragility-v1"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "input": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/PlaneFragilityInput"
-              },
-              {
-                "$ref": "#/components/schemas/TimelineFragilityInput"
-              }
-            ],
-            "title": "Input",
-            "discriminator": {
-              "propertyName": "analysis",
-              "mapping": {
-                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
-                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
-              }
-            }
-          },
-          "tolerance": {
-            "$ref": "#/components/schemas/Tolerance"
-          },
-          "perturbations": {
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/ExcludeExhibit"
-                },
-                {
-                  "$ref": "#/components/schemas/ExcludeControl"
-                },
-                {
-                  "$ref": "#/components/schemas/SetPlacementSigma"
-                },
-                {
-                  "$ref": "#/components/schemas/SetTimezone"
-                },
-                {
-                  "$ref": "#/components/schemas/SetIncludeAssumed"
-                }
-              ],
-              "discriminator": {
-                "propertyName": "kind",
-                "mapping": {
-                  "exclude_control": "#/components/schemas/ExcludeControl",
-                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
-                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
-                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
-                  "timezone": "#/components/schemas/SetTimezone"
-                }
-              }
-            },
-            "type": "array",
-            "maxItems": 40,
-            "minItems": 1,
-            "title": "Perturbations"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "input",
-          "tolerance",
-          "perturbations"
-        ],
-        "title": "FragilityPlan",
-        "description": "Everything a fragility run computes, declared before the baseline is seen."
-      },
-      "FragilityRun": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "fragility-v1",
-            "title": "Schema Version",
-            "default": "fragility-v1"
-          },
-          "run_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Run Id"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "snapshot_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Snapshot Id"
-          },
-          "plan_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Plan Id"
-          },
-          "plan": {
-            "$ref": "#/components/schemas/FragilityPlan"
-          },
-          "adapter_revision": {
-            "type": "string",
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Adapter Revision"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "observation_class": {
-            "type": "string",
-            "const": "derived_measurement",
-            "title": "Observation Class",
-            "default": "derived_measurement"
-          },
-          "status": {
-            "type": "string",
-            "const": "descriptive",
-            "title": "Status",
-            "default": "descriptive"
-          },
-          "experimental": {
+          "shares_original": {
             "type": "boolean",
-            "title": "Experimental"
+            "title": "Shares Original",
+            "default": false
           },
-          "baseline": {
-            "$ref": "#/components/schemas/AnalysisOutcome"
-          },
-          "perturbations": {
-            "items": {
-              "$ref": "#/components/schemas/PerturbationOutcome"
-            },
-            "type": "array",
-            "title": "Perturbations"
-          },
-          "n_beyond_tolerance": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Beyond Tolerance"
-          },
-          "n_status_changed": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Status Changed"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "run_id",
-          "case_id",
-          "snapshot_id",
-          "plan_id",
-          "plan",
-          "adapter_revision",
-          "created_at",
-          "experimental",
-          "baseline",
-          "perturbations",
-          "n_beyond_tolerance",
-          "n_status_changed"
-        ],
-        "title": "FragilityRun",
-        "description": "One stored fragility run. Descriptive `derived_measurement`s; never a conclusion."
-      },
-      "FragilityRunOut": {
-        "properties": {
-          "run": {
-            "$ref": "#/components/schemas/FragilityRun"
-          },
-          "current": {
-            "type": "boolean",
-            "title": "Current"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "run",
-          "current"
-        ],
-        "title": "FragilityRunOut"
-      },
-      "FragilityRunRequest": {
-        "properties": {
-          "snapshot_id": {
+          "same_coded_bytes": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[0-9a-f]{32}$"
+                "type": "boolean"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Snapshot Id"
-          },
-          "input": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/PlaneFragilityInput"
-              },
-              {
-                "$ref": "#/components/schemas/TimelineFragilityInput"
-              }
-            ],
-            "title": "Input",
-            "discriminator": {
-              "propertyName": "analysis",
-              "mapping": {
-                "plane_measurement": "#/components/schemas/PlaneFragilityInput",
-                "timeline_counts": "#/components/schemas/TimelineFragilityInput"
-              }
-            }
-          },
-          "tolerance": {
-            "$ref": "#/components/schemas/Tolerance"
-          },
-          "perturbations": {
-            "items": {
-              "oneOf": [
-                {
-                  "$ref": "#/components/schemas/ExcludeExhibit"
-                },
-                {
-                  "$ref": "#/components/schemas/ExcludeControl"
-                },
-                {
-                  "$ref": "#/components/schemas/SetPlacementSigma"
-                },
-                {
-                  "$ref": "#/components/schemas/SetTimezone"
-                },
-                {
-                  "$ref": "#/components/schemas/SetIncludeAssumed"
-                }
-              ],
-              "discriminator": {
-                "propertyName": "kind",
-                "mapping": {
-                  "exclude_control": "#/components/schemas/ExcludeControl",
-                  "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
-                  "include_assumed": "#/components/schemas/SetIncludeAssumed",
-                  "placement_sigma": "#/components/schemas/SetPlacementSigma",
-                  "timezone": "#/components/schemas/SetTimezone"
-                }
-              }
-            },
-            "type": "array",
-            "maxItems": 40,
-            "minItems": 1,
-            "title": "Perturbations"
+            "title": "Same Coded Bytes"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "input",
-          "tolerance",
-          "perturbations"
+          "transcode_display_index",
+          "transcode_pts",
+          "transcode_seconds",
+          "kind"
         ],
-        "title": "FragilityRunRequest"
-      },
-      "FragilityRunsResponse": {
-        "properties": {
-          "snapshot": {
-            "$ref": "#/components/schemas/CaseSnapshot"
-          },
-          "runs": {
-            "items": {
-              "$ref": "#/components/schemas/FragilityRunOut"
-            },
-            "type": "array",
-            "title": "Runs"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot",
-          "runs"
-        ],
-        "title": "FragilityRunsResponse"
+        "title": "FrameMatch",
+        "description": "One transcode frame and the original frame shown at its presentation time."
       },
       "GenreCheck": {
         "properties": {
@@ -23743,6 +23476,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -23985,6 +23719,7 @@
                   "image_png",
                   "device_log_csv",
                   "location_csv",
+                  "mp4_timing",
                   "unsupported"
                 ]
               },
@@ -24227,76 +23962,6 @@
         ],
         "title": "LatencyTransition",
         "description": "The last record of one speaker's run and the first record of the next speaker's run."
-      },
-      "LengthEstimate": {
-        "properties": {
-          "length": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Length"
-          },
-          "standard_uncertainty": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Standard Uncertainty"
-          },
-          "interval_low": {
-            "type": "number",
-            "title": "Interval Low"
-          },
-          "interval_high": {
-            "type": "number",
-            "title": "Interval High"
-          },
-          "coverage": {
-            "type": "number",
-            "exclusiveMaximum": 1.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Coverage"
-          },
-          "budget": {
-            "$ref": "#/components/schemas/UncertaintyBudget"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "length",
-          "standard_uncertainty",
-          "interval_low",
-          "interval_high",
-          "coverage",
-          "budget"
-        ],
-        "title": "LengthEstimate",
-        "description": "The length, the standard uncertainty of its random sources, and the 95% interval\n(length +/- 1.96 x standard uncertainty + distortion bound)."
-      },
-      "LensDistortionDeclaration": {
-        "properties": {
-          "max_displacement_px": {
-            "type": "number",
-            "maximum": 200.0,
-            "minimum": 0.0,
-            "title": "Max Displacement Px"
-          },
-          "basis": {
-            "type": "string",
-            "enum": [
-              "calibration_report",
-              "lens_profile",
-              "examiner_estimate"
-            ],
-            "title": "Basis"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "max_displacement_px",
-          "basis"
-        ],
-        "title": "LensDistortionDeclaration",
-        "description": "A bound on uncorrected radial lens distortion: at most `max_displacement_px` pixels at\nthe image corner, growing with the cube of the distance from the image centre. Treated as\na systematic bound added to each interval (the image is not undistorted)."
       },
       "LocalCell": {
         "properties": {
@@ -25611,39 +25276,6 @@
         "title": "MappingProposalShown",
         "description": "The suggestion the examiner was shown before approving a field mapping (recorded even\nwhen the approved mapping differs from it). Field paths and check codes only."
       },
-      "MeasurementDeclaration": {
-        "properties": {
-          "start": {
-            "$ref": "#/components/schemas/Point"
-          },
-          "end": {
-            "$ref": "#/components/schemas/Point"
-          },
-          "measurement_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Measurement Id"
-          },
-          "membership": {
-            "type": "string",
-            "enum": [
-              "on_plane",
-              "unknown",
-              "off_plane"
-            ],
-            "title": "Membership"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "start",
-          "end",
-          "measurement_id",
-          "membership"
-        ],
-        "title": "MeasurementDeclaration"
-      },
       "MediaPreview": {
         "properties": {
           "ref": {
@@ -26255,89 +25887,6 @@
         ],
         "title": "NotValidatedCell"
       },
-      "OutcomePart": {
-        "properties": {
-          "file_id": {
-            "type": "string",
-            "pattern": "^E[1-9][0-9]{0,3}$",
-            "title": "File Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "included",
-              "abstained",
-              "excluded"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "value": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Value"
-          },
-          "standard_uncertainty": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Standard Uncertainty"
-          },
-          "weight_share": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 1.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Weight Share"
-          },
-          "contribution": {
-            "type": "number",
-            "title": "Contribution",
-            "default": 0.0
-          },
-          "eligible": {
-            "items": {
-              "$ref": "#/components/schemas/CoverageCount"
-            },
-            "type": "array",
-            "title": "Eligible",
-            "default": []
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "file_id",
-          "status"
-        ],
-        "title": "OutcomePart",
-        "description": "One exhibit's share of the quantity: for `plane_measurement` the view's weighted length\n(weight share times its length, so the parts sum to the combined length), for\n`timeline_counts` the exhibit's records in the counted range or peak bucket."
-      },
       "OutcomeRates": {
         "properties": {
           "n_authors": {
@@ -26819,82 +26368,6 @@
         ],
         "title": "Passage"
       },
-      "PerturbationOutcome": {
-        "properties": {
-          "perturbation": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ExcludeExhibit"
-              },
-              {
-                "$ref": "#/components/schemas/ExcludeControl"
-              },
-              {
-                "$ref": "#/components/schemas/SetPlacementSigma"
-              },
-              {
-                "$ref": "#/components/schemas/SetTimezone"
-              },
-              {
-                "$ref": "#/components/schemas/SetIncludeAssumed"
-              }
-            ],
-            "title": "Perturbation",
-            "discriminator": {
-              "propertyName": "kind",
-              "mapping": {
-                "exclude_control": "#/components/schemas/ExcludeControl",
-                "exclude_exhibit": "#/components/schemas/ExcludeExhibit",
-                "include_assumed": "#/components/schemas/SetIncludeAssumed",
-                "placement_sigma": "#/components/schemas/SetPlacementSigma",
-                "timezone": "#/components/schemas/SetTimezone"
-              }
-            }
-          },
-          "outcome": {
-            "$ref": "#/components/schemas/AnalysisOutcome"
-          },
-          "change": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Change"
-          },
-          "verdict": {
-            "type": "string",
-            "enum": [
-              "within_tolerance",
-              "beyond_tolerance",
-              "status_changed",
-              "not_comparable"
-            ],
-            "title": "Verdict"
-          },
-          "driver": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FragilityDriver"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "perturbation",
-          "outcome",
-          "verdict"
-        ],
-        "title": "PerturbationOutcome"
-      },
       "PhrasedLine": {
         "properties": {
           "id": {
@@ -27132,544 +26605,6 @@
           "phrasing"
         ],
         "title": "PlanReviewResponse"
-      },
-      "PlaneControlPoint": {
-        "properties": {
-          "point_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Point Id"
-          },
-          "at": {
-            "$ref": "#/components/schemas/Point"
-          },
-          "x": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "minimum": -1000000.0,
-            "title": "X"
-          },
-          "y": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "minimum": -1000000.0,
-            "title": "Y"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "point_id",
-          "at",
-          "x",
-          "y"
-        ],
-        "title": "PlaneControlPoint",
-        "description": "A control point: where it is in the image and its known plane coordinates."
-      },
-      "PlaneFit": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "fitted",
-              "abstained"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "too_few_controls",
-                "degenerate_controls",
-                "controls_inconsistent",
-                "duplicate_control"
-              ]
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "n_controls": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "N Controls"
-          },
-          "degrees_of_freedom": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Degrees Of Freedom"
-          },
-          "rms_residual_px": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Rms Residual Px"
-          },
-          "consistency_p_value": {
-            "anyOf": [
-              {
-                "type": "number",
-                "maximum": 1.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Consistency P Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "status",
-          "n_controls",
-          "degrees_of_freedom"
-        ],
-        "title": "PlaneFit"
-      },
-      "PlaneFragilityInput": {
-        "properties": {
-          "analysis": {
-            "type": "string",
-            "const": "plane_measurement",
-            "title": "Analysis",
-            "default": "plane_measurement"
-          },
-          "measurement_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Measurement Id"
-          },
-          "views": {
-            "items": {
-              "$ref": "#/components/schemas/PlaneView"
-            },
-            "type": "array",
-            "maxItems": 8,
-            "minItems": 1,
-            "title": "Views"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "measurement_id",
-          "views"
-        ],
-        "title": "PlaneFragilityInput",
-        "description": "The same length (`measurement_id`, declared in every view) measured on several views\nand combined by inverse-variance weighting of the views that measured it."
-      },
-      "PlaneLength": {
-        "properties": {
-          "measurement_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{1,40}$",
-            "title": "Measurement Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "measured",
-              "abstained"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string",
-              "enum": [
-                "no_plane_fit",
-                "off_plane_declared",
-                "membership_unknown",
-                "outside_control_region",
-                "beyond_horizon",
-                "unstable_fit",
-                "uncertainty_too_large",
-                "check_length_disagreement"
-              ]
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "estimate": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LengthEstimate"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "measurement_id",
-          "status"
-        ],
-        "title": "PlaneLength",
-        "description": "One measurement's result."
-      },
-      "PlaneMeasureDeclaration": {
-        "properties": {
-          "unit": {
-            "type": "string",
-            "enum": [
-              "mm",
-              "cm",
-              "m",
-              "in",
-              "ft"
-            ],
-            "title": "Unit"
-          },
-          "placement_sigma_px": {
-            "type": "number",
-            "maximum": 50.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Placement Sigma Px"
-          },
-          "control_sigma": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "minimum": 0.0,
-            "title": "Control Sigma"
-          },
-          "distortion": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/LensDistortionDeclaration"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "controls": {
-            "items": {
-              "$ref": "#/components/schemas/PlaneControlPoint"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Controls"
-          },
-          "measurements": {
-            "items": {
-              "$ref": "#/components/schemas/MeasurementDeclaration"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Measurements",
-            "default": []
-          },
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/CheckLengthDeclaration"
-            },
-            "type": "array",
-            "maxItems": 20,
-            "title": "Checks",
-            "default": []
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "unit",
-          "placement_sigma_px",
-          "control_sigma",
-          "controls"
-        ],
-        "title": "PlaneMeasureDeclaration",
-        "description": "Everything the examiner declares for one plane measurement."
-      },
-      "PlaneMeasureMethod": {
-        "properties": {
-          "model": {
-            "type": "string",
-            "const": "planar_homography_dlt",
-            "title": "Model",
-            "default": "planar_homography_dlt"
-          },
-          "coverage": {
-            "type": "number",
-            "title": "Coverage"
-          },
-          "simulation_samples": {
-            "type": "integer",
-            "title": "Simulation Samples"
-          },
-          "simulation_seed": {
-            "type": "integer",
-            "title": "Simulation Seed"
-          },
-          "consistency_alpha": {
-            "type": "number",
-            "title": "Consistency Alpha"
-          },
-          "max_relative_half_width": {
-            "type": "number",
-            "title": "Max Relative Half Width"
-          },
-          "min_triangle_fraction": {
-            "type": "number",
-            "title": "Min Triangle Fraction"
-          },
-          "hull_tolerance_px": {
-            "type": "number",
-            "title": "Hull Tolerance Px"
-          },
-          "max_unstable_fraction": {
-            "type": "number",
-            "title": "Max Unstable Fraction"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "coverage",
-          "simulation_samples",
-          "simulation_seed",
-          "consistency_alpha",
-          "max_relative_half_width",
-          "min_triangle_fraction",
-          "hull_tolerance_px",
-          "max_unstable_fraction"
-        ],
-        "title": "PlaneMeasureMethod",
-        "description": "The predeclared settings every result was computed with."
-      },
-      "PlaneMeasurePayload": {
-        "properties": {
-          "version": {
-            "type": "string",
-            "const": "plane-measure-v1",
-            "title": "Version",
-            "default": "plane-measure-v1"
-          },
-          "status": {
-            "type": "string",
-            "const": "experimental",
-            "title": "Status",
-            "default": "experimental"
-          },
-          "image": {
-            "$ref": "#/components/schemas/ArtifactRef"
-          },
-          "unit": {
-            "type": "string",
-            "enum": [
-              "mm",
-              "cm",
-              "m",
-              "in",
-              "ft"
-            ],
-            "title": "Unit"
-          },
-          "distortion_declared": {
-            "type": "boolean",
-            "title": "Distortion Declared"
-          },
-          "method": {
-            "$ref": "#/components/schemas/PlaneMeasureMethod"
-          },
-          "fit": {
-            "$ref": "#/components/schemas/PlaneFit"
-          },
-          "measurements": {
-            "items": {
-              "$ref": "#/components/schemas/PlaneLength"
-            },
-            "type": "array",
-            "title": "Measurements"
-          },
-          "checks": {
-            "items": {
-              "$ref": "#/components/schemas/CheckLengthResult"
-            },
-            "type": "array",
-            "title": "Checks"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "image",
-          "unit",
-          "distortion_declared",
-          "method",
-          "fit",
-          "measurements",
-          "checks"
-        ],
-        "title": "PlaneMeasurePayload"
-      },
-      "PlaneMeasureRequest": {
-        "properties": {
-          "snapshot_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{32}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Snapshot Id"
-          },
-          "image": {
-            "$ref": "#/components/schemas/ArtifactRef"
-          },
-          "declaration": {
-            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "image",
-          "declaration"
-        ],
-        "title": "PlaneMeasureRequest"
-      },
-      "PlaneMeasureResult": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "analysis-result-v1",
-            "title": "Schema Version",
-            "default": "analysis-result-v1"
-          },
-          "result_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Result Id"
-          },
-          "feature": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Feature"
-          },
-          "feature_revision": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Feature Revision"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "snapshot_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Snapshot Id"
-          },
-          "scope": {
-            "$ref": "#/components/schemas/EvidenceScope"
-          },
-          "config_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "Config Sha256"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "partial",
-              "insufficient",
-              "unavailable"
-            ],
-            "title": "Status"
-          },
-          "reasons": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Reasons",
-            "default": []
-          },
-          "observation_class": {
-            "type": "string",
-            "enum": [
-              "observed_fact",
-              "derived_measurement",
-              "algorithmic_candidate",
-              "examiner_assertion"
-            ],
-            "title": "Observation Class"
-          },
-          "coverage": {
-            "items": {
-              "$ref": "#/components/schemas/CoverageCount"
-            },
-            "type": "array",
-            "title": "Coverage",
-            "default": []
-          },
-          "evidence_refs": {
-            "items": {
-              "$ref": "#/components/schemas/MessageRef"
-            },
-            "type": "array",
-            "title": "Evidence Refs",
-            "default": []
-          },
-          "payload": {
-            "$ref": "#/components/schemas/PlaneMeasurePayload"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "result_id",
-          "feature",
-          "feature_revision",
-          "case_id",
-          "snapshot_id",
-          "scope",
-          "config_sha256",
-          "status",
-          "observation_class",
-          "payload"
-        ],
-        "title": "PlaneMeasureResult",
-        "description": "`AnalysisResult` with the plane-measurement payload typed (same JSON and `result_id`)."
-      },
-      "PlaneView": {
-        "properties": {
-          "image": {
-            "$ref": "#/components/schemas/ArtifactRef"
-          },
-          "declaration": {
-            "$ref": "#/components/schemas/PlaneMeasureDeclaration"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "image",
-          "declaration"
-        ],
-        "title": "PlaneView",
-        "description": "One image of the scene plane with the examiner's BT04 declaration for it."
       },
       "Point": {
         "properties": {
@@ -32503,85 +31438,6 @@
         "title": "SensitivitySlice",
         "description": "Exclusion and denominators for one slice: the whole scope, or one account."
       },
-      "SetIncludeAssumed": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "include_assumed",
-            "title": "Kind",
-            "default": "include_assumed"
-          },
-          "value": {
-            "type": "boolean",
-            "title": "Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value"
-        ],
-        "title": "SetIncludeAssumed",
-        "description": "`timeline_counts` only: re-run counting (or not counting) assumed times."
-      },
-      "SetPlacementSigma": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "placement_sigma",
-            "title": "Kind",
-            "default": "placement_sigma"
-          },
-          "value_px": {
-            "type": "number",
-            "maximum": 50.0,
-            "exclusiveMinimum": 0.0,
-            "title": "Value Px"
-          },
-          "file_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^E[1-9][0-9]{0,3}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "value_px"
-        ],
-        "title": "SetPlacementSigma",
-        "description": "`plane_measurement` only: re-run with this placement uncertainty (px) in one view\n(`file_id`) or, without one, in every view."
-      },
-      "SetTimezone": {
-        "properties": {
-          "kind": {
-            "type": "string",
-            "const": "timezone",
-            "title": "Kind",
-            "default": "timezone"
-          },
-          "timezone": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Timezone"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "timezone"
-        ],
-        "title": "SetTimezone",
-        "description": "`timeline_counts` only: re-run with another IANA display zone."
-      },
       "SizeBandRules": {
         "properties": {
           "min_known": {
@@ -33196,6 +32052,273 @@
           "second_half"
         ],
         "title": "StabilitySection"
+      },
+      "StreamTiming": {
+        "properties": {
+          "stream_index": {
+            "type": "integer",
+            "maximum": 99.0,
+            "minimum": 0.0,
+            "title": "Stream Index"
+          },
+          "track_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Id"
+          },
+          "handler": {
+            "type": "string",
+            "maxLength": 8,
+            "title": "Handler"
+          },
+          "codec": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Codec"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "timescale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timescale"
+          },
+          "time_base_num": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base Num"
+          },
+          "time_base_den": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Base Den"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "ambiguous",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "not_video_track",
+                "timescale_zero",
+                "stts_missing",
+                "no_samples",
+                "sample_count_mismatch",
+                "ctts_count_mismatch",
+                "unsupported_box_version",
+                "edit_rate_unsupported",
+                "too_many_samples",
+                "track_tables_malformed",
+                "fragmented_unsupported",
+                "ctts_missing",
+                "ctts_v0_offset_sign",
+                "duplicate_pts",
+                "edit_list_repeats_media",
+                "edit_duration_zero",
+                "edit_not_representable",
+                "no_frame_presented"
+              ]
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "n_samples": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Samples"
+          },
+          "n_presented": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Presented"
+          },
+          "n_sync": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Sync"
+          },
+          "reordered": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reordered"
+          },
+          "variable_frame_rate": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variable Frame Rate"
+          },
+          "edit_list": {
+            "items": {
+              "$ref": "#/components/schemas/EditEntry"
+            },
+            "type": "array",
+            "title": "Edit List",
+            "default": []
+          },
+          "first_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Pts"
+          },
+          "end_pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Pts"
+          },
+          "presented_seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presented Seconds"
+          },
+          "frame_durations": {
+            "items": {
+              "$ref": "#/components/schemas/DurationCount"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Frame Durations",
+            "default": []
+          },
+          "gaps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TimingGap"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gaps"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/TimingFrame"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Frames",
+            "default": []
+          },
+          "frames_truncated": {
+            "type": "boolean",
+            "title": "Frames Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stream_index",
+          "handler",
+          "status",
+          "n_samples"
+        ],
+        "title": "StreamTiming"
       },
       "StyleChangeBoundary": {
         "properties": {
@@ -34854,95 +33977,6 @@
         "title": "TimelineBucket",
         "description": "One local calendar bucket as a half-open UTC instant range."
       },
-      "TimelineFragilityInput": {
-        "properties": {
-          "analysis": {
-            "type": "string",
-            "const": "timeline_counts",
-            "title": "Analysis",
-            "default": "timeline_counts"
-          },
-          "quantity": {
-            "type": "string",
-            "enum": [
-              "counted_records",
-              "peak_bucket_count"
-            ],
-            "title": "Quantity",
-            "default": "peak_bucket_count"
-          },
-          "file_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "File Ids",
-            "default": []
-          },
-          "account_refs": {
-            "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            },
-            "type": "array",
-            "maxItems": 100,
-            "title": "Account Refs",
-            "default": []
-          },
-          "start": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start"
-          },
-          "end": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End"
-          },
-          "timezone": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Timezone",
-            "default": "UTC"
-          },
-          "granularity": {
-            "type": "string",
-            "enum": [
-              "hour",
-              "day",
-              "week",
-              "month"
-            ],
-            "title": "Granularity",
-            "default": "day"
-          },
-          "include_assumed": {
-            "type": "boolean",
-            "title": "Include Assumed",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "TimelineFragilityInput",
-        "description": "A timeline scope and policy, as `GET /timeline` takes them."
-      },
       "TimelinePayload": {
         "properties": {
           "payload_version": {
@@ -35415,29 +34449,170 @@
         "title": "Timestamp",
         "description": "A source time in UTC with how it is known. Offset-based (or epoch) time is explicit.\nThe viewer's timezone only changes formatting."
       },
-      "Tolerance": {
+      "TimingFrame": {
         "properties": {
-          "absolute": {
-            "type": "number",
-            "maximum": 1000000000.0,
+          "decode_index": {
+            "type": "integer",
             "minimum": 0.0,
-            "title": "Absolute"
+            "title": "Decode Index"
           },
-          "unit": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
-            "title": "Unit"
+          "display_index": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Index"
+          },
+          "dts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dts"
+          },
+          "pts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pts"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "seconds_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Text"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "clipped": {
+            "type": "boolean",
+            "title": "Clipped",
+            "default": false
+          },
+          "sync": {
+            "type": "boolean",
+            "title": "Sync"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "sample_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Digest"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "absolute",
-          "unit"
+          "decode_index",
+          "sync"
         ],
-        "title": "Tolerance",
-        "description": "The largest change of the quantity the examiner declares immaterial, in its unit."
+        "title": "TimingFrame",
+        "description": "One coded sample. `display_index` is its position in presentation order (None when no\nedit presents it); `decode_index` its position in the file. Times are in the stream's time\nbase; `pts` is None when the map is unavailable or the frame is not presented."
+      },
+      "TimingGap": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "empty_edit",
+              "long_interval"
+            ],
+            "title": "Kind"
+          },
+          "after_display_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Display Index"
+          },
+          "start_pts": {
+            "type": "integer",
+            "title": "Start Pts"
+          },
+          "end_pts": {
+            "type": "integer",
+            "title": "End Pts"
+          },
+          "seconds": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Seconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "start_pts",
+          "end_pts",
+          "seconds"
+        ],
+        "title": "TimingGap"
       },
       "TurnLatencyPayload": {
         "properties": {
@@ -35662,46 +34837,6 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
-      },
-      "UncertaintyBudget": {
-        "properties": {
-          "placement": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Placement"
-          },
-          "resolution": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Resolution"
-          },
-          "control_coordinates": {
-            "type": "number",
-            "minimum": 0.0,
-            "title": "Control Coordinates"
-          },
-          "distortion_bound": {
-            "anyOf": [
-              {
-                "type": "number",
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Distortion Bound"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "placement",
-          "resolution",
-          "control_coordinates"
-        ],
-        "title": "UncertaintyBudget",
-        "description": "Standard uncertainty of a length from each random source alone (same unit), by\nsimulation, and the systematic distortion bound added linearly to the interval."
       },
       "UnsupportedField": {
         "properties": {
@@ -35968,6 +35103,245 @@
         ],
         "title": "VideoFrameLocator",
         "description": "One frame by its presentation timestamp in its stream's time base."
+      },
+      "VideoTimingPayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "video-timing-v1",
+            "title": "Version",
+            "default": "video-timing-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Experimental. Times are read from the container's tables (sample durations, composition offsets, edit list); no frame is decoded. A presentation time says when the file asks for a frame to be shown, not when it was captured. Interval findings are withheld when a stream's timing map is unavailable or ambiguous."
+          },
+          "reader": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Reader"
+          },
+          "reader_version": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Reader Version"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "major_brand": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 8
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major Brand"
+          },
+          "movie_timescale": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movie Timescale"
+          },
+          "streams": {
+            "items": {
+              "$ref": "#/components/schemas/StreamTiming"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Streams"
+          },
+          "transcode_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^E[1-9][0-9]{0,3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcode Of"
+          },
+          "linked_transcodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Linked Transcodes",
+            "default": []
+          },
+          "correspondence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Correspondence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reader",
+          "reader_version",
+          "file_sha256",
+          "n_bytes",
+          "streams"
+        ],
+        "title": "VideoTimingPayload"
+      },
+      "VideoTimingRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "VideoTimingRequest"
+      },
+      "VideoTimingResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/VideoTimingPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "VideoTimingResult",
+        "description": "`AnalysisResult` with the video-timing payload typed (same JSON and `result_id`)."
       },
       "WholeLocator": {
         "properties": {
