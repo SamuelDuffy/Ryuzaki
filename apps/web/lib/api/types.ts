@@ -156,6 +156,12 @@ export type ReuseFirstObserved = Schemas["ReuseFirstObserved"];
 export type CaseWritingFeaturesResponse = Schemas["CaseWritingFeaturesResponse"];
 export type FeatureRow = Schemas["FeatureRow"];
 export type WritingFeatureRecordsPage = Schemas["WritingFeatureRecordsPage"];
+/** BT01 (experimental): device-log records and clock reconciliation. */
+export type DeviceRecordsPage = Schemas["DeviceRecordsPage"];
+export type DeviceRecord = Schemas["DeviceRecord"];
+export type DeviceRecordRef = Schemas["DeviceRecordRef"];
+export type ClockReconcileRequest = Schemas["ClockReconcileRequest"];
+export type CaseClocksResponse = Schemas["CaseClocksResponse"];
 /** The files and accounts of one pair: what POST /v1/evidence-checks reads. */
 export type PairInput = Pick<ComparisonInput, "file_a" | "file_b" | "speaker_a" | "speaker_b" | "pool_a" | "pool_b">;
 export type CaseComparison = Schemas["CaseComparison"];

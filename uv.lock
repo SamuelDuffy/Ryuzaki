@@ -1743,6 +1743,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pydantic" },
     { name = "scikit-learn" },
+    { name = "scipy" },
 ]
 
 [package.optional-dependencies]
@@ -1760,6 +1761,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.7,<3" },
     { name = "safetensors", marker = "extra == 'models'", specifier = ">=0.4" },
     { name = "scikit-learn", specifier = ">=1.5" },
+    { name = "scipy", specifier = ">=1.13" },
     { name = "torch", marker = "extra == 'models'", specifier = ">=2.3" },
     { name = "transformers", marker = "extra == 'models'", specifier = ">=4.44" },
 ]

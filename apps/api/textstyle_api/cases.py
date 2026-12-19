@@ -290,7 +290,7 @@ class CaseStore:
         where it came from and the suggestion that was shown before it was approved."""
         with self._lock:
             self._fresh(case)
-            if any(f["file_id"] == file_id for f in case["files"]):
+            if file_id in exhibit_ids(case):
                 raise FileExistsError(file_id)
             path = self._file_path(case["case_id"], file_id)
             path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -340,6 +340,55 @@ class CaseStore:
             log.info("case file added case=%s file=%s", SafeStr(case["case_id"]), SafeStr(file_id))
             return entry
 
+    def add_device_log(
+        self,
+        case: dict[str, Any],
+        file_id: str,
+        filename: str,
+        data: bytes,
+        meta: dict[str, Any],
+    ) -> dict[str, Any]:
+        """A device-log exhibit (BT01): kept beside the message exhibits under the same label
+        space, read only by the device-record routes. `meta` holds the SHA-256, size and the
+        examiner's declaration (column names and reading rules, never cell values); the audit
+        records the same."""
+        with self._lock:
+            self._fresh(case)
+            if file_id in exhibit_ids(case):
+                raise FileExistsError(file_id)
+            path = self._file_path(case["case_id"], file_id)
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            _write_atomic(path, data)
+            entry: dict[str, Any] = {
+                "file_id": file_id,
+                "filename": filename,
+                "added_at": _iso(self._clock()),
+                **meta,
+            }
+            case.setdefault("device_logs", []).append(entry)
+            case["updated_at"] = entry["added_at"]
+            self._write(case)
+            try:
+                self._audit.append(
+                    "case_device_log_added",
+                    case_id=case["case_id"],
+                    file_id=file_id,
+                    file_sha256=meta["sha256"],
+                    file_bytes=len(data),
+                    declaration=meta["declaration"],
+                )
+            except OSError:
+                case["device_logs"].pop()
+                self._write(case)
+                path.unlink(missing_ok=True)
+                raise
+            log.info(
+                "case device log added case=%s file=%s",
+                SafeStr(case["case_id"]),
+                SafeStr(file_id),
+            )
+            return entry
+
     def file_bytes(self, case_id: str, file_id: str) -> bytes | None:
         with self._lock:
             try:
@@ -358,7 +407,10 @@ class CaseStore:
     def delete_file(self, case: dict[str, Any], file_id: str) -> bool:
         with self._lock:
             self._fresh(case)
-            if not any(f["file_id"] == file_id for f in case["files"]):
+            logs = case.get("device_logs", [])
+            if any(f["file_id"] == file_id for f in logs):
+                case["device_logs"] = [f for f in logs if f["file_id"] != file_id]
+            elif not any(f["file_id"] == file_id for f in case["files"]):
                 return False
             case["files"] = [f for f in case["files"] if f["file_id"] != file_id]
             for side in _SIDES:
@@ -685,6 +737,13 @@ async def _case_out(svc: Svc, store: CaseStore, case: dict[str, Any]) -> CaseRes
     )
 
 
+def exhibit_ids(case: dict[str, Any]) -> set[str]:
+    """Every exhibit label in the case: message exhibits and device logs share one space."""
+    return {f["file_id"] for f in case["files"]} | {
+        f["file_id"] for f in case.get("device_logs", [])
+    }
+
+
 def _get(store: CaseStore, case_id: str) -> dict[str, Any]:
     case = store.get(case_id)
     if case is None:
@@ -911,7 +970,7 @@ async def add_case_file(
 ) -> CaseFileOut:
     shown = _proposal_form(mapping_proposal)
     case = _get(store, case_id)
-    taken = {f["file_id"] for f in case["files"]}
+    taken = exhibit_ids(case)
     if len(taken) >= svc.settings.max_case_files:
         raise ApiError(
             409, "case_full", f"A case holds at most {svc.settings.max_case_files} files."
