@@ -9,8 +9,9 @@
 `generate` builds every (family, seed) variant from the frozen config, imports it through an
 in-process Ryuzaki API (temporary store) to pin the snapshot, and writes the agent tree and the
 held-out evaluator tree separately. `baseline` runs the deterministic rules baseline on each
-agent tree. `score` grades run records (`*.json`, one `RunRecord` each: LeadDraft JSON plus
-costs) and writes artifacts/runs/<run_id>/:
+agent tree. `score` grades run records (`*.json`, one each: a `RunRecord`, or AI-1
+`LeadDraft`s plus a blind grader's annotations and the job's spend, see `adapter.py`) and
+writes artifacts/runs/<run_id>/:
 
     config.yaml, config.sha256    the predeclared gate config, copied unchanged
     inputs.json                   SHA-256 of every run record, answer key and snapshot read
@@ -37,8 +38,8 @@ from pathlib import Path
 from typing import Any
 
 from ryuzaki_eval.artifacts.io import write_checksums, write_json
+from ryuzaki_eval.investigator.adapter import load_run_record
 from ryuzaki_eval.investigator.baseline import run_baseline
-from ryuzaki_eval.investigator.drafts import RunRecord
 from ryuzaki_eval.investigator.families import (
     FamilySpec,
     answer_key,
@@ -133,7 +134,7 @@ def cmd_score(
     scores: list[RunScore] = []
     strata: dict[str, list[str]] = {}
     for path in sorted(runs.glob("*.json")):
-        rec = RunRecord.model_validate_json(path.read_bytes())
+        rec = load_run_record(path.read_bytes())
         entry = index.get(rec.variant_id)
         if entry is None:
             print(f"error: {path.name} names an unknown variant", file=sys.stderr)

@@ -16,7 +16,7 @@ and blind-trial-evaluation.md. Everything is synthetic; no UI (evaluation lane o
 | `scorer.py` | Three independent grades per citation/draft: (1) citation resolution, (2) support for the exact observed field/value, (3) inference validity using only citations that pass 1 and 2, counted by underlying source. Additive run counts. |
 | `report.py` | Ratios of summed counts by agent kind x access mode x family, pooled by split; case-family grouped percentile bootstrap; paired typed_api - screen differences (same family resample); gate decision `pass` / `fail` / `insufficient`. |
 | `baseline.py` | Deterministic rules baseline (metadata only): finds the copy exhibit by aligned rows at a constant time offset, cites the time disagreement as contrary evidence, abstains on every role and identity question. |
-| `adapter.py` | Maps AI-1's `LeadDraft` (merged from `ai1-investigation-job`) plus a blind grader's annotation onto the scorer's Protocols. |
+| `adapter.py` | Maps AI-1's `LeadDraft` (schema commit c57e0ec of `ai1-investigation-job`, merged here) plus a blind grader's annotation onto the scorer's Protocols. `score` accepts either record shape (`LeadDraftRunRecord` carries `lead_drafts`, `annotations` and AI-1's `InvestigationSpend`). |
 
 `scripts/eval_investigator.py generate | baseline | score` writes
 `artifacts/runs/<run_id>/{config.yaml, config.sha256, inputs.json, draft_grades.jsonl,

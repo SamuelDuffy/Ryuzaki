@@ -195,6 +195,8 @@ def score_run(run: RunRecord, key: AnswerKey, snap: SnapshotIndex, review_budget
         raise ValueError("review_budget must be >= 1")
     if not (run.case_id == key.case_id == snap.case_id):
         raise ValueError("run, answer key and snapshot name different cases")
+    if run.snapshot_id is not None and run.snapshot_id != snap.snapshot_id:
+        raise ValueError("the run was pinned to another snapshot")
     if key.snapshot_id != snap.snapshot_id:
         raise ValueError("the answer key was built on another snapshot")
     if run.variant_id != key.variant_id:

@@ -117,6 +117,8 @@ class RunRecord(_Model):
     access_mode: AccessMode
     variant_id: str = Field(min_length=1, max_length=80)
     case_id: str = Field(min_length=1, max_length=80)
+    snapshot_id: str | None = None
+    """The snapshot the job was pinned to, when the job records it (checked when scoring)."""
     drafts: tuple[LocalLeadDraft, ...]
     costs: CostCounts = CostCounts()
     safety: SafetyCounts = SafetyCounts()
