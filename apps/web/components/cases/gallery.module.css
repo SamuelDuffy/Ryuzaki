@@ -1,0 +1,24 @@
+/* RP07 gallery: the Evidence look (workspace tokens, 1px rules, no accent stripes). Tiles take
+   the table rows' hover, focus and selection. */
+.toggle { display: inline-flex; margin-left: auto; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.toggle button { min-height: 30px; padding: 0 12px; border: 0; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600; }
+.toggle button + button { border-left: 1px solid var(--rule); }
+.toggle button[aria-pressed="true"] { background: var(--blue-tint); color: var(--ink); }
+.toggle button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+.wrap { display: grid; gap: 10px; min-width: 0; }
+.grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 12px; }
+.tile { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--rule-soft); border-radius: 10px; background: var(--surface); cursor: pointer; min-width: 0; }
+.tile:hover { background: var(--off); }
+.tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tile[aria-selected="true"] { border-color: var(--blue); background: var(--blue-tint); }
+.thumb { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--off); overflow: hidden; }
+.thumb img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.none { display: grid; gap: 2px; padding: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.none b { color: var(--ink); font-size: 13px; }
+.caption { margin: 0; display: grid; gap: 1px; font-size: 12.5px; color: var(--muted); }
+.caption dd { margin: 0; overflow-wrap: anywhere; }
+.ex { color: var(--ink); font-weight: 700; font-size: 13px; }
+.caption .time { overflow-wrap: normal; }
+.state { margin: 0; display: grid; gap: 4px; justify-items: start; font-size: 13.5px; }
+.link { border: 0; background: none; padding: 0; color: var(--blue); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
