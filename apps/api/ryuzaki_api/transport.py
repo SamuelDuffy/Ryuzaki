@@ -720,6 +720,9 @@ CaseEventName = Literal[
     # Optional 11: entity mentions.
     "entity_mention_reviewed",
     "entity_saved",
+    # Phase 08: reconstruction decisions (ids and codes only).
+    "reconstruction_decided",
+    "reconstruction_withdrawn",
     "case_clock_declaration_saved",
     "investigation_job_created",
     "investigation_job_run",
@@ -1769,12 +1772,22 @@ class ExportDependenciesIn(_In):
     result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
 
 
+class ExportReconstructionIn(_In):
+    """Phase 08: the conversation reconstruction of the given exhibits (all when empty): its
+    records, occurrence refs, checks and chronology constraints."""
+
+    kind: Literal["reconstruction"]
+    file_ids: list[str] = Field(default_factory=list, max_length=100)
+    result_id: str | None = Field(default=None, pattern=r"^[0-9a-f]{32}$")
+
+
 ExportItemIn = Annotated[
     ExportCoverageIn
     | ExportTimelineIn
     | ExportMessageIn
     | ExportHypothesesIn
     | ExportDependenciesIn
+    | ExportReconstructionIn
     | ExportSelectionIn,
     Field(discriminator="kind"),
 ]
@@ -1837,7 +1850,15 @@ class ExportArtifact(_Out):
 class ExportItem(_Out):
     index: int
     """Position in the request's selection."""
-    kind: Literal["coverage", "timeline", "message", "hypotheses", "dependencies", "selection"]
+    kind: Literal[
+        "coverage",
+        "timeline",
+        "message",
+        "hypotheses",
+        "dependencies",
+        "reconstruction",
+        "selection",
+    ]
     selection: dict[str, Any]
     """The selection as requested (ids, refs, UTC bounds and settings only)."""
     status: Literal["available", "unavailable"]
@@ -1846,7 +1867,8 @@ class ExportItem(_Out):
     """coverage and message: source facts; timeline: a measurement; hypotheses: the examiner's
     assertions (ER04). No calibrated authorship results are exported here."""
     result: AnalysisResult | None = None
-    """coverage / timeline / dependencies: the sealed result (None when unavailable)."""
+    """coverage / timeline / dependencies / reconstruction: the sealed result (None when
+    unavailable)."""
     sources: list[EvidenceSourceStatus] | None = None
     """coverage / timeline: the scoped exhibits' readability when it was computed."""
     event: dict[str, Any] | None = None

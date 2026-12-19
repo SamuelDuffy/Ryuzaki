@@ -3414,401 +3414,6 @@
         }
       }
     },
-    "/v1/cases/{case_id}/entities/mentions": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "One message's mentions and their review (spans and ids only, never values)",
-        "operationId": "message_mentions_v1_cases__case_id__entities_mentions_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MessageMentionsRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageMentions"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/entities/mentions/review": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Confirm, retype, adjust, dismiss, link, unlink or undo a mention, or mark a new one",
-        "operationId": "review_mention_v1_cases__case_id__entities_mentions_review_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MentionReviewRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MentionOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/entities": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Make an entity: the examiner's label and kind (links are made per mention)",
-        "operationId": "create_entity_v1_cases__case_id__entities_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EntityCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntityOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "The case's mentions, entities and string groups (ids and spans, never values)",
-        "operationId": "entities_overview_v1_cases__case_id__entities_get",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EntitiesOverview"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/cases/{case_id}/entities/export": {
-      "post": {
-        "tags": [
-          "cases"
-        ],
-        "summary": "Export mentions with refs and method provenance; values only when selected",
-        "operationId": "export_entities_v1_cases__case_id__entities_export_post",
-        "parameters": [
-          {
-            "name": "case_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$",
-              "title": "Case Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EntitiesExportRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Export Entities V1 Cases  Case Id  Entities Export Post"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "malformed_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "not_found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "unusable_content",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "internal_error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/cases/{case_id}/artifacts": {
       "get": {
         "tags": [
@@ -4144,25 +3749,6 @@
               "title": "Search Id"
             },
             "description": "Only the hits of this search run (RP04)."
-          },
-          {
-            "name": "mention",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^(email|handle|name|other|e\\.[0-9a-f]{32}|g\\.[0-9a-f]{32})$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Optional 11: rows with a mention of this type, linked to this entity (e.<id>) or of this string group (g.<id>).",
-              "title": "Mention"
-            },
-            "description": "Optional 11: rows with a mention of this type, linked to this entity (e.<id>) or of this string group (g.<id>)."
           }
         ],
         "responses": {
@@ -9171,6 +8757,276 @@
               "type": "string",
               "pattern": "^[0-9a-f]{32}$",
               "title": "Declaration Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/reconstruction": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Overlapping exports of one conversation as a partial chronology (no content)",
+        "operationId": "case_reconstruction_v1_cases__case_id__reconstruction_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to reconcile (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to reconcile (repeat); omit for all."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseReconstructionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/reconstruction/decisions": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Join or separate message occurrences in the reconstruction (examiner assertion)",
+        "operationId": "decide_reconstruction_v1_cases__case_id__reconstruction_decisions_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconstructionDecisionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconstructionDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/reconstruction/decisions/{decision_id}": {
+      "delete": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Withdraw a reconstruction decision (kept in the audit trail)",
+        "operationId": "withdraw_reconstruction_decision_v1_cases__case_id__reconstruction_decisions__decision_id__delete",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "decision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Decision Id"
             }
           }
         ],
@@ -18337,8 +18193,8 @@
               "objections_reviewed",
               "objection_decided",
               "fragility_run_saved",
-              "entity_mention_reviewed",
-              "entity_saved",
+              "reconstruction_decided",
+              "reconstruction_withdrawn",
               "case_clock_declaration_saved"
             ],
             "title": "Event"
@@ -19385,40 +19241,6 @@
               }
             ],
             "title": "N Not Current"
-          },
-          "mention_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mention Id"
-          },
-          "entity_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entity Id"
-          },
-          "export_kind": {
-            "anyOf": [
-              {
-                "type": "string",
-                "const": "entities"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Export Kind"
           }
         },
         "additionalProperties": false,
@@ -19558,6 +19380,9 @@
                   "$ref": "#/components/schemas/ExportDependenciesIn"
                 },
                 {
+                  "$ref": "#/components/schemas/ExportReconstructionIn"
+                },
+                {
                   "$ref": "#/components/schemas/ExportSelectionIn"
                 }
               ],
@@ -19568,6 +19393,7 @@
                   "dependencies": "#/components/schemas/ExportDependenciesIn",
                   "hypotheses": "#/components/schemas/ExportHypothesesIn",
                   "message": "#/components/schemas/ExportMessageIn",
+                  "reconstruction": "#/components/schemas/ExportReconstructionIn",
                   "selection": "#/components/schemas/ExportSelectionIn",
                   "timeline": "#/components/schemas/ExportTimelineIn"
                 }
@@ -19991,6 +19817,23 @@
         ],
         "title": "CasePlaneMeasureResponse",
         "description": "A `plane_measurement` result (experimental) on one image of the case snapshot."
+      },
+      "CaseReconstructionResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ReconstructionResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseReconstructionResponse"
       },
       "CaseResponse": {
         "properties": {
@@ -25991,221 +25834,6 @@
         "title": "Eligibility",
         "description": "Validation eligibility of this case, condition by condition (schema 1.5, T03)."
       },
-      "EntitiesExportRequest": {
-        "properties": {
-          "include_values": {
-            "type": "boolean",
-            "title": "Include Values",
-            "default": false
-          },
-          "mention_ids": {
-            "items": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{32}$"
-            },
-            "type": "array",
-            "maxItems": 5000,
-            "title": "Mention Ids"
-          },
-          "include_labels": {
-            "type": "boolean",
-            "title": "Include Labels",
-            "default": false
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "EntitiesExportRequest",
-        "description": "By default the export holds refs, spans, types, provenance and review history only.\nValues are copied only for the listed mentions and only with `include_values` (an explicit\nauthorized selection); entity labels only with `include_labels`."
-      },
-      "EntitiesOverview": {
-        "properties": {
-          "snapshot_id": {
-            "type": "string",
-            "title": "Snapshot Id"
-          },
-          "extractor": {
-            "type": "string",
-            "title": "Extractor"
-          },
-          "extractor_version": {
-            "type": "string",
-            "title": "Extractor Version"
-          },
-          "types": {
-            "items": {
-              "$ref": "#/components/schemas/TypeCount"
-            },
-            "type": "array",
-            "title": "Types"
-          },
-          "entities": {
-            "items": {
-              "$ref": "#/components/schemas/EntityOut"
-            },
-            "type": "array",
-            "title": "Entities"
-          },
-          "groups": {
-            "items": {
-              "$ref": "#/components/schemas/MentionGroup"
-            },
-            "type": "array",
-            "title": "Groups"
-          },
-          "mentions": {
-            "items": {
-              "$ref": "#/components/schemas/MentionOut"
-            },
-            "type": "array",
-            "title": "Mentions"
-          },
-          "truncated": {
-            "type": "boolean",
-            "title": "Truncated"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "snapshot_id",
-          "extractor",
-          "extractor_version",
-          "types",
-          "entities",
-          "groups",
-          "mentions",
-          "truncated"
-        ],
-        "title": "EntitiesOverview",
-        "description": "The whole case: mention counts by type (dismissed excluded), the examiner's entities with\nevery supporting mention, groups that need attention (a string in several namespaces,\nlinked to several entities, or partly linked), and every mention as metadata."
-      },
-      "EntityCreate": {
-        "properties": {
-          "label": {
-            "type": "string",
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Label"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "person",
-              "account",
-              "organisation",
-              "other"
-            ],
-            "title": "Kind"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "label",
-          "kind"
-        ],
-        "title": "EntityCreate"
-      },
-      "EntityLinkOut": {
-        "properties": {
-          "mention_id": {
-            "type": "string",
-            "title": "Mention Id"
-          },
-          "ref": {
-            "$ref": "#/components/schemas/MessageRef"
-          },
-          "artifact_id": {
-            "type": "string",
-            "title": "Artifact Id"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "handle",
-              "name",
-              "other"
-            ],
-            "title": "Type"
-          },
-          "assertion": {
-            "type": "string",
-            "const": "refers_to",
-            "title": "Assertion"
-          },
-          "op_id": {
-            "type": "string",
-            "title": "Op Id"
-          },
-          "span_status": {
-            "type": "string",
-            "enum": [
-              "resolved",
-              "unresolved"
-            ],
-            "title": "Span Status"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "mention_id",
-          "ref",
-          "artifact_id",
-          "type",
-          "assertion",
-          "op_id",
-          "span_status"
-        ],
-        "title": "EntityLinkOut",
-        "description": "One supporting mention of an entity: the examiner's link and where the mention is."
-      },
-      "EntityOut": {
-        "properties": {
-          "entity_id": {
-            "type": "string",
-            "title": "Entity Id"
-          },
-          "label": {
-            "type": "string",
-            "title": "Label"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "person",
-              "account",
-              "organisation",
-              "other"
-            ],
-            "title": "Kind"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "links": {
-            "items": {
-              "$ref": "#/components/schemas/EntityLinkOut"
-            },
-            "type": "array",
-            "title": "Links"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "entity_id",
-          "label",
-          "kind",
-          "created_at",
-          "links"
-        ],
-        "title": "EntityOut"
-      },
       "ErrorDetail": {
         "properties": {
           "loc": {
@@ -28417,6 +28045,7 @@
               "message",
               "hypotheses",
               "dependencies",
+              "reconstruction",
               "selection"
             ],
             "title": "Kind"
@@ -28644,6 +28273,42 @@
         ],
         "title": "ExportMethod",
         "description": "What produced the export's content (all fixed per build)."
+      },
+      "ExportReconstructionIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "reconstruction",
+            "title": "Kind"
+          },
+          "file_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "File Ids"
+          },
+          "result_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "ExportReconstructionIn",
+        "description": "Phase 08: the conversation reconstruction of the given exhibits (all when empty): its\nrecords, occurrence refs, checks and chronology constraints."
       },
       "ExportScopeIn": {
         "properties": {
@@ -33771,450 +33436,6 @@
         "title": "MediaPreview",
         "description": "One image's preview status. `ready`: a derivative exists and can be fetched through the\naudited preview content route by `ref` + `derivative`. `unavailable`: `reason` says why\n(nothing is guessed). The pixel mapping is explicit: preview pixel (x, y) covers original\npixel (x * source_width / width, y * source_height / height)."
       },
-      "Mention": {
-        "properties": {
-          "mention_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Mention Id"
-          },
-          "ref": {
-            "$ref": "#/components/schemas/MessageRef"
-          },
-          "span": {
-            "$ref": "#/components/schemas/MentionSpan"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "handle",
-              "name",
-              "other"
-            ],
-            "title": "Type"
-          },
-          "provenance": {
-            "$ref": "#/components/schemas/MentionProvenance"
-          },
-          "in_quote": {
-            "type": "boolean",
-            "title": "In Quote"
-          },
-          "namespace": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Namespace"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "mention_id",
-          "ref",
-          "span",
-          "type",
-          "provenance",
-          "in_quote",
-          "namespace"
-        ],
-        "title": "Mention",
-        "description": "One mention as found or marked: the message, the span, the type and its provenance.\n`in_quote`: the span is on a quoted line (`>`), so it may be someone else's words.\n`namespace`: where the string is meaningful (`exhibit:E1` for a handle, `email` for an\naddress, `exhibit:E1` for an examiner's span)."
-      },
-      "MentionGroup": {
-        "properties": {
-          "group_id": {
-            "type": "string",
-            "title": "Group Id"
-          },
-          "n_mentions": {
-            "type": "integer",
-            "title": "N Mentions"
-          },
-          "n_namespaces": {
-            "type": "integer",
-            "title": "N Namespaces"
-          },
-          "entity_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Entity Ids"
-          },
-          "n_unlinked": {
-            "type": "integer",
-            "title": "N Unlinked"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "group_id",
-          "n_mentions",
-          "n_namespaces",
-          "entity_ids",
-          "n_unlinked"
-        ],
-        "title": "MentionGroup",
-        "description": "Every mention with the same normalized string (and type) in the case. The same string\nis not the same referent: groups are shown, never merged."
-      },
-      "MentionOp": {
-        "properties": {
-          "op_id": {
-            "type": "string",
-            "title": "Op Id"
-          },
-          "action": {
-            "type": "string",
-            "enum": [
-              "add",
-              "confirm",
-              "retype",
-              "adjust",
-              "dismiss",
-              "link",
-              "unlink",
-              "undo"
-            ],
-            "title": "Action"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "At"
-          },
-          "type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "email",
-                  "handle",
-                  "name",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Type"
-          },
-          "span": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MentionSpan"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "entity_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entity Id"
-          },
-          "undoes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Undoes"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "op_id",
-          "action",
-          "at"
-        ],
-        "title": "MentionOp",
-        "description": "One examiner operation on a mention, in order. `undoes` names the operation an undo\nreversed."
-      },
-      "MentionOut": {
-        "properties": {
-          "mention": {
-            "$ref": "#/components/schemas/Mention"
-          },
-          "artifact_id": {
-            "type": "string",
-            "title": "Artifact Id"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "candidate",
-              "confirmed",
-              "dismissed"
-            ],
-            "title": "Status"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "handle",
-              "name",
-              "other"
-            ],
-            "title": "Type"
-          },
-          "span": {
-            "$ref": "#/components/schemas/MentionSpan"
-          },
-          "span_status": {
-            "type": "string",
-            "enum": [
-              "resolved",
-              "unresolved"
-            ],
-            "title": "Span Status"
-          },
-          "entity_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entity Id"
-          },
-          "rev": {
-            "type": "integer",
-            "title": "Rev"
-          },
-          "history": {
-            "items": {
-              "$ref": "#/components/schemas/MentionOp"
-            },
-            "type": "array",
-            "title": "History"
-          },
-          "group": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MentionGroup"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "mention",
-          "artifact_id",
-          "status",
-          "type",
-          "span",
-          "span_status",
-          "entity_id",
-          "rev",
-          "history",
-          "group"
-        ],
-        "title": "MentionOut",
-        "description": "A mention with the examiner's current review of it. `mention` is the extractor's (or\nthe examiner's first) record, never changed; `status`, `type`, `span` and `entity_id`\nare the result of the operations in `history`."
-      },
-      "MentionProvenance": {
-        "properties": {
-          "source": {
-            "type": "string",
-            "enum": [
-              "extractor",
-              "examiner"
-            ],
-            "title": "Source"
-          },
-          "extractor": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 60
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Extractor"
-          },
-          "extractor_version": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 20
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Extractor Version"
-          },
-          "selection_scope": {
-            "type": "string",
-            "const": "message",
-            "title": "Selection Scope",
-            "default": "message"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "source"
-        ],
-        "title": "MentionProvenance",
-        "description": "Where a mention came from: the extractor (name and version) or the examiner."
-      },
-      "MentionReviewRequest": {
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "add",
-              "confirm",
-              "retype",
-              "adjust",
-              "dismiss",
-              "link",
-              "unlink",
-              "undo"
-            ],
-            "title": "Action"
-          },
-          "ref": {
-            "$ref": "#/components/schemas/MessageRef"
-          },
-          "mention_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{32}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mention Id"
-          },
-          "expected_rev": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Expected Rev",
-            "default": 0
-          },
-          "type": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "email",
-                  "handle",
-                  "name",
-                  "other"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Type"
-          },
-          "span": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SpanIn"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "entity_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[0-9a-f]{32}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Entity Id"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "action",
-          "ref"
-        ],
-        "title": "MentionReviewRequest",
-        "description": "One examiner operation. `add` marks a new mention (`ref`, `span`, `type`); every other\naction names `mention_id` and the `expected_rev` it was read at."
-      },
-      "MentionSpan": {
-        "properties": {
-          "view": {
-            "type": "string",
-            "const": "parsed",
-            "title": "View",
-            "default": "parsed"
-          },
-          "view_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "View Sha256"
-          },
-          "start": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Start"
-          },
-          "end": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "End"
-          },
-          "start_utf16": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Start Utf16"
-          },
-          "end_utf16": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "End Utf16"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "view_sha256",
-          "start",
-          "end",
-          "start_utf16",
-          "end_utf16"
-        ],
-        "title": "MentionSpan",
-        "description": "A half-open span of one message view, in code points and in UTF-16 code units."
-      },
       "MessageContribution": {
         "properties": {
           "index": {
@@ -34389,51 +33610,6 @@
         ],
         "title": "MessageLocator",
         "description": "One parsed message: `row_index` is `MessageRef.row_index` (the importer's ordinal)."
-      },
-      "MessageMentions": {
-        "properties": {
-          "ref": {
-            "$ref": "#/components/schemas/MessageRef"
-          },
-          "view_sha256": {
-            "type": "string",
-            "title": "View Sha256"
-          },
-          "mentions": {
-            "items": {
-              "$ref": "#/components/schemas/MentionOut"
-            },
-            "type": "array",
-            "title": "Mentions"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "ref",
-          "view_sha256",
-          "mentions"
-        ],
-        "title": "MessageMentions"
-      },
-      "MessageMentionsRequest": {
-        "properties": {
-          "ref": {
-            "$ref": "#/components/schemas/MessageRef"
-          },
-          "view_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "View Sha256"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "ref",
-          "view_sha256"
-        ],
-        "title": "MessageMentionsRequest"
       },
       "MessageRef": {
         "properties": {
@@ -35741,6 +34917,88 @@
           "role"
         ],
         "title": "Observation"
+      },
+      "Occurrence": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/MessageRef"
+          },
+          "native_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Message Id"
+          },
+          "account_ref": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Account Ref"
+          },
+          "timestamp": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "account_ref",
+          "timestamp"
+        ],
+        "title": "Occurrence",
+        "description": "One observed message of one exhibit (metadata only)."
+      },
+      "OrderConflict": {
+        "properties": {
+          "record_a": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Record A"
+          },
+          "record_b": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Record B"
+          },
+          "a_first_in": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "A First In"
+          },
+          "b_first_in": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "B First In"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_a",
+          "record_b",
+          "a_first_in",
+          "b_first_in"
+        ],
+        "title": "OrderConflict",
+        "description": "Two records whose relative order differs between two exhibits' rows."
       },
       "OutcomeLikelihood": {
         "properties": {
@@ -37428,6 +36686,63 @@
         "title": "PooledRef",
         "description": "comparison_started: a pooled account's exhibit and link basis (never its name)."
       },
+      "PossibleDuplicate": {
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Group Id"
+          },
+          "record_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Record Ids"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "minItems": 2,
+            "title": "Refs"
+          },
+          "reason": {
+            "type": "string",
+            "const": "same_content_no_shared_id",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unresolved",
+              "examiner_distinct"
+            ],
+            "title": "Status"
+          },
+          "decision_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Decision Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_id",
+          "record_ids",
+          "refs",
+          "reason",
+          "status"
+        ],
+        "title": "PossibleDuplicate",
+        "description": "Records in different exhibits with equal content and account label but no shared proven\nid. Never joined: the examiner decides."
+      },
       "PrecedentCollectionResponse": {
         "properties": {
           "corpus_id": {
@@ -38184,6 +37499,594 @@
         "title": "RecipientCounts",
         "description": "The focus account's own messages (under the scope) in an exhibit whose importer reads\nrecipient headers. Absent from the payload when the focus exhibit cannot state recipients."
       },
+      "ReconstructedRecord": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Record Id"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "single",
+              "combined",
+              "conflict",
+              "examiner_combined",
+              "examiner_split"
+            ],
+            "title": "Kind"
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 340
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Namespace"
+          },
+          "native_message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Message Id"
+          },
+          "occurrences": {
+            "items": {
+              "$ref": "#/components/schemas/Occurrence"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Occurrences"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCheck"
+            },
+            "type": "array",
+            "title": "Checks",
+            "default": []
+          },
+          "exhibits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Exhibits"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Sources"
+          },
+          "time": {
+            "$ref": "#/components/schemas/RecordTime"
+          },
+          "order_after_previous": {
+            "type": "string",
+            "enum": [
+              "determined",
+              "overlaps",
+              "first"
+            ],
+            "title": "Order After Previous"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Decision Ids",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_id",
+          "position",
+          "kind",
+          "observation_class",
+          "occurrences",
+          "exhibits",
+          "sources",
+          "time",
+          "order_after_previous"
+        ],
+        "title": "ReconstructedRecord"
+      },
+      "ReconstructionCounts": {
+        "properties": {
+          "n_observations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Observations"
+          },
+          "n_records": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Records"
+          },
+          "n_single": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Single"
+          },
+          "n_combined": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Combined"
+          },
+          "n_conflict": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Conflict"
+          },
+          "n_examiner": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Examiner"
+          },
+          "n_possible_duplicates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Possible Duplicates"
+          },
+          "n_order_conflicts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Order Conflicts"
+          },
+          "n_time_unknown": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Unknown"
+          },
+          "n_time_bounded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Time Bounded"
+          },
+          "n_replies": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Replies"
+          },
+          "n_replies_across": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Replies Across"
+          },
+          "n_replies_missing": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Replies Missing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_observations",
+          "n_records",
+          "n_single",
+          "n_combined",
+          "n_conflict",
+          "n_examiner",
+          "n_possible_duplicates",
+          "n_order_conflicts",
+          "n_time_unknown",
+          "n_time_bounded",
+          "n_replies",
+          "n_replies_across",
+          "n_replies_missing"
+        ],
+        "title": "ReconstructionCounts",
+        "description": "Original observations beside the reconstructed sequence (never added together)."
+      },
+      "ReconstructionDecision": {
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Decision Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "same_record",
+              "distinct_records"
+            ],
+            "title": "Kind"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Refs"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "acquisition_record",
+              "case_documents",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          },
+          "declared_seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Declared Seq"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "title": "State"
+          },
+          "stale_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "source_deleted",
+                  "revision_incompatible"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision_id",
+          "kind",
+          "refs",
+          "basis",
+          "declared_seq",
+          "state"
+        ],
+        "title": "ReconstructionDecision",
+        "description": "An examiner's decision on occurrences, as stored and audited."
+      },
+      "ReconstructionDecisionRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "same_record",
+              "distinct_records"
+            ],
+            "title": "Kind"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 2,
+            "title": "Refs"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "acquisition_record",
+              "case_documents",
+              "examiner_knowledge",
+              "other"
+            ],
+            "title": "Basis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "refs",
+          "basis"
+        ],
+        "title": "ReconstructionDecisionRequest"
+      },
+      "ReconstructionExhibit": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "importer": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Importer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "grounded",
+              "no_conversation_id",
+              "format_not_supported",
+              "unavailable"
+            ],
+            "title": "State"
+          },
+          "namespace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 340
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Namespace"
+          },
+          "n_messages": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Messages"
+          },
+          "n_native_ids": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Native Ids"
+          },
+          "source_order": {
+            "type": "string",
+            "enum": [
+              "chronological",
+              "not_chronological",
+              "undetermined"
+            ],
+            "title": "Source Order"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "importer",
+          "state",
+          "n_messages",
+          "n_native_ids",
+          "source_order"
+        ],
+        "title": "ReconstructionExhibit",
+        "description": "One scoped exhibit and how far its records can be reconciled."
+      },
+      "ReconstructionPayload": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "reconstruction-v1",
+            "title": "Payload Version",
+            "default": "reconstruction-v1"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/ReconstructionExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ReconstructedRecord"
+            },
+            "type": "array",
+            "maxItems": 5000,
+            "title": "Records"
+          },
+          "possible_duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/PossibleDuplicate"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Possible Duplicates",
+            "default": []
+          },
+          "order_conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/OrderConflict"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Order Conflicts",
+            "default": []
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ReconstructionDecision"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Decisions",
+            "default": []
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ReconstructionCounts"
+          },
+          "limits": {
+            "type": "string",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exhibits",
+          "records",
+          "counts",
+          "limits"
+        ],
+        "title": "ReconstructionPayload"
+      },
+      "ReconstructionResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReconstructionPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class"
+        ],
+        "title": "ReconstructionResult",
+        "description": "`conversation_reconstruction`, `derived_measurement`."
+      },
       "RecordCell": {
         "properties": {
           "column": {
@@ -38207,6 +38110,39 @@
           "value"
         ],
         "title": "RecordCell"
+      },
+      "RecordCheck": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "native_id",
+              "payload",
+              "time",
+              "account",
+              "reply_target",
+              "one_per_exhibit"
+            ],
+            "title": "Name"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "agree",
+              "differ",
+              "not_comparable"
+            ],
+            "title": "Result"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "result"
+        ],
+        "title": "RecordCheck",
+        "description": "One comparison across a record's occurrences."
       },
       "RecordLocator": {
         "properties": {
@@ -38267,6 +38203,163 @@
         ],
         "title": "RecordLocator",
         "description": "One record of a record-reading exhibit (a device log). `record_index` (the reader's\n0-based ordinal) is the identity; the other fields are what the source says about the\nrecord and must match it when the ref resolves."
+      },
+      "RecordReply": {
+        "properties": {
+          "native_target_id": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Native Target Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved_same_exhibit",
+              "resolved_across_exhibits",
+              "ambiguous",
+              "target_missing"
+            ],
+            "title": "Status"
+          },
+          "target_record_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Record Id"
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "cited": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Cited"
+          },
+          "target_conflicting": {
+            "type": "boolean",
+            "title": "Target Conflicting",
+            "default": false
+          },
+          "after_target": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Target"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "native_target_id",
+          "status",
+          "observation_class",
+          "cited"
+        ],
+        "title": "RecordReply",
+        "description": "A reply the record's occurrences state, resolved by native id in the namespace."
+      },
+      "RecordTime": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "assumed",
+              "conflicting",
+              "bounded",
+              "unknown"
+            ],
+            "title": "Status"
+          },
+          "earliest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "source_order",
+              "none"
+            ],
+            "title": "Basis"
+          },
+          "cited": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Cited",
+            "default": []
+          },
+          "withheld": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_chronological_source",
+                  "no_dated_neighbour",
+                  "bounds_disagree",
+                  "source_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withheld"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "basis"
+        ],
+        "title": "RecordTime",
+        "description": "When a record happened, and how that is known. `earliest`/`latest` are the observed\ntimes (equal for a point; apart for `conflicting`), or the inferred bounds (`bounded`:\nafter `earliest`, before `latest`; either may be open). `cited` are the occurrences a bound\nrests on."
       },
       "RedactedCell": {
         "properties": {
@@ -41265,18 +41358,6 @@
               }
             ],
             "title": "Search Id"
-          },
-          "mention": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^(email|handle|name|other|e\\.[0-9a-f]{32}|g\\.[0-9a-f]{32})$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mention"
           }
         },
         "additionalProperties": false,
@@ -43795,34 +43876,6 @@
         "type": "object",
         "title": "SourceLink",
         "description": "Where the row sits in the original: its ordinal among the root's children (both parsers\nuse this coordinate), and the byte offset and line of its start tag when the streaming\nparser, which can know them, did."
-      },
-      "SpanIn": {
-        "properties": {
-          "view_sha256": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "title": "View Sha256"
-          },
-          "start_utf16": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Start Utf16"
-          },
-          "end_utf16": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "End Utf16"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "view_sha256",
-          "start_utf16",
-          "end_utf16"
-        ],
-        "title": "SpanIn",
-        "description": "A span of the caller's audited view, in UTF-16 code units (the browser's offsets)."
       },
       "SpeakerSummary": {
         "properties": {
@@ -47249,36 +47302,6 @@
           "payload"
         ],
         "title": "TurnLatencyResult"
-      },
-      "TypeCount": {
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "email",
-              "handle",
-              "name",
-              "other"
-            ],
-            "title": "Type"
-          },
-          "n_mentions": {
-            "type": "integer",
-            "title": "N Mentions"
-          },
-          "n_messages": {
-            "type": "integer",
-            "title": "N Messages"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "type",
-          "n_mentions",
-          "n_messages"
-        ],
-        "title": "TypeCount"
       },
       "Uncertainty": {
         "properties": {

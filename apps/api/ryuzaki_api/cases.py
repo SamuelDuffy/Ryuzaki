@@ -160,6 +160,9 @@ _CASE_EVENTS = frozenset(
         # Optional 11: entity mentions (ids, codes and hashes only; never a value or label).
         "entity_mention_reviewed",
         "entity_saved",
+        # Phase 08: reconstruction decisions (ids and codes only).
+        "reconstruction_decided",
+        "reconstruction_withdrawn",
         # BT01: a saved version of a device's clock declaration (device, version, hash).
         "case_clock_declaration_saved",
         # AI-1: investigation jobs (ids, counts, versions and hashes only).

@@ -228,6 +228,10 @@ export function describeEvent(e: CaseEvent): string {
       return `You declared ${e.file_id ?? "an exhibit"} derived from another exhibit`;
     case "dependency_withdrawn":
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
+    case "reconstruction_decided":
+      return "You made a conversation reconstruction decision";
+    case "reconstruction_withdrawn":
+      return "You withdrew a conversation reconstruction decision";
     case "fragility_run_saved":
       return "Fragility run saved";
     // AI-3: lead verification (ids, rounds and counts; the draft and rationale stay with the case).

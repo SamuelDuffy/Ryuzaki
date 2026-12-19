@@ -505,6 +505,11 @@ def _probes(
                 ("GET", "/entities", snap),
                 ("POST", "/entities", {"json": {}}),
                 ("POST", "/entities/export", {"json": {}}),
+                # Phase 08 conversation reconstruction (analyses the whole case; decisions are
+                # examiner records in their own storage).
+                ("GET", "/reconstruction", snap),
+                ("POST", "/reconstruction/decisions", {"json": {}}),
+                ("DELETE", "/reconstruction/decisions/{decision_id}", snap),
             )
         },
         # RP06 context views, RP08 locations, BT07 parser comparison: read through the store.

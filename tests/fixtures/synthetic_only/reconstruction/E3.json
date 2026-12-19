@@ -1,0 +1,56 @@
+{
+ "channel": {
+  "id": "881016",
+  "type": "GuildTextChat"
+ },
+ "guild": {
+  "id": "660001",
+  "name": "synthetic guild"
+ },
+ "messages": [
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "unrelated note 0 (1015)",
+   "id": "10160113",
+   "timestamp": "2028-12-10T12:31:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-2",
+    "isBot": false,
+    "name": "acct-1015-2"
+   },
+   "content": "unrelated note 1 (1015)",
+   "id": "10160115",
+   "timestamp": "2028-12-10T13:04:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-1",
+    "isBot": false,
+    "name": "acct-1015-1"
+   },
+   "content": "unrelated note 2 (1015)",
+   "id": "10160109",
+   "timestamp": "2028-12-10T11:42:00+00:00",
+   "type": "Default"
+  },
+  {
+   "author": {
+    "id": "user-acct-1015-0",
+    "isBot": false,
+    "name": "acct-1015-0"
+   },
+   "content": "log the tender at east (1015.3)",
+   "id": "910160103",
+   "timestamp": "2028-12-10T09:38:00+00:00",
+   "type": "Default"
+  }
+ ]
+}
