@@ -317,7 +317,7 @@ def test_prepared_sides_match_single_comparison_preparation(
     parsed: dict[str, ParseResult] = {}
     read = cross._read_case_file
 
-    def keep(svc: Any, store: Any, case: Any, file_id: str) -> tuple[ParseResult, Any]:
+    def keep(svc: Any, store: Any, case: Any, file_id: str) -> tuple[ParseResult, Any, Any]:
         got = read(svc, store, case, file_id)
         parsed[file_id] = got[0]
         return got
