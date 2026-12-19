@@ -55,6 +55,7 @@ const PARAMS: [string, RegExp][] = [
   ["wl", /^[a-z]{2,3}$/],
   ["wf", /^[a-z0-9_]{1,60}$/],
   ["wa", /^(not_applicable|all)$/],
+  ["ws", /^1$/],
   // Style change: account, scan start, reference end, scan end (UTC), selected window.
   ["sa", DIGEST],
   ["ss", UTC_INSTANT],

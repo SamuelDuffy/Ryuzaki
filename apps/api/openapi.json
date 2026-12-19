@@ -4128,6 +4128,25 @@
             "description": "Declared language (ISO 639 code). Language-bound features need it; nothing is detected."
           },
           {
+            "name": "sensitivity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "exclude_verified_reuse",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional, separately versioned sensitivity view: also return the profile recomputed without complete messages that carry verified reused passages. The baseline is unchanged by it.",
+              "title": "Sensitivity"
+            },
+            "description": "Optional, separately versioned sensitivity view: also return the profile recomputed without complete messages that carry verified reused passages. The baseline is unchanged by it."
+          },
+          {
             "name": "snapshot_id",
             "in": "query",
             "required": false,
@@ -4151,7 +4170,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseWritingFeaturesResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CaseWritingFeaturesSensitivityResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CaseWritingFeaturesResponse"
+                    }
+                  ],
+                  "title": "Response Case Writing Features V1 Cases  Case Id  Writing Features Get"
                 }
               }
             }
@@ -9670,6 +9697,36 @@
         ],
         "title": "CaseWritingFeaturesResponse",
         "description": "Descriptive writing-feature profile for one scope of the case's current snapshot\n(Phase 09). `result` is a `writing_features` AnalysisResult; it states that it is\ndescriptive only and has no reference cohort. No message text is returned."
+      },
+      "CaseWritingFeaturesSensitivityResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/WritingFeaturesResult"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/WritingSensitivity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result",
+          "sensitivity"
+        ],
+        "title": "CaseWritingFeaturesSensitivityResponse",
+        "description": "The baseline response plus the reuse-sensitivity view (only when `sensitivity` is\nrequested). The baseline fields are exactly those of a request without it."
       },
       "ClockAnchorDeclaration": {
         "properties": {
@@ -19780,6 +19837,175 @@
         "title": "ScreeningOrigin",
         "description": "The exploratory Cross-compare screen a pair was picked from. Testing one account against\nmany raises the chance that some stranger looks alike: the screen is a lead list, and this\norigin stays with every spec derived from it."
       },
+      "SensitivityExclusion": {
+        "properties": {
+          "reuse_class": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "normalized",
+              "near_copy",
+              "template"
+            ],
+            "title": "Reuse Class"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reuse_class",
+          "count"
+        ],
+        "title": "SensitivityExclusion"
+      },
+      "SensitivityPolicy": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "const": "exclude_verified_reuse",
+            "title": "Mode",
+            "default": "exclude_verified_reuse"
+          },
+          "version": {
+            "type": "string",
+            "const": "reuse-sensitivity-v1",
+            "title": "Version",
+            "default": "reuse-sensitivity-v1"
+          },
+          "unit": {
+            "type": "string",
+            "const": "complete_message",
+            "title": "Unit",
+            "default": "complete_message"
+          },
+          "classes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "exact",
+                "normalized",
+                "near_copy"
+              ]
+            },
+            "type": "array",
+            "title": "Classes",
+            "default": [
+              "exact",
+              "normalized",
+              "near_copy"
+            ]
+          },
+          "templates": {
+            "type": "string",
+            "const": "excluded",
+            "title": "Templates",
+            "default": "excluded"
+          },
+          "precedence": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "exact",
+                "normalized",
+                "near_copy",
+                "template"
+              ]
+            },
+            "type": "array",
+            "title": "Precedence",
+            "default": [
+              "exact",
+              "normalized",
+              "near_copy",
+              "template"
+            ]
+          },
+          "reuse_revision": {
+            "type": "string",
+            "maxLength": 10,
+            "minLength": 1,
+            "title": "Reuse Revision"
+          },
+          "near_copy_enabled": {
+            "type": "boolean",
+            "title": "Near Copy Enabled"
+          },
+          "reuse_partial": {
+            "type": "boolean",
+            "title": "Reuse Partial"
+          },
+          "reuse_partial_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reuse Partial Reasons",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reuse_revision",
+          "near_copy_enabled",
+          "reuse_partial"
+        ],
+        "title": "SensitivityPolicy",
+        "description": "The declared exclusion policy. A message is excluded whole when it carries at least one\nverified reused passage, whatever the passage's length or share of the message."
+      },
+      "SensitivitySlice": {
+        "properties": {
+          "account_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Ref"
+          },
+          "n_baseline_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Baseline Eligible"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Excluded"
+          },
+          "n_retained": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Retained"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityExclusion"
+            },
+            "type": "array",
+            "title": "Exclusions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_baseline_eligible",
+          "n_excluded",
+          "n_retained"
+        ],
+        "title": "SensitivitySlice",
+        "description": "Exclusion and denominators for one slice: the whole scope, or one account."
+      },
       "SizeBandRules": {
         "properties": {
           "min_known": {
@@ -22829,6 +23055,55 @@
         ],
         "title": "WritingPolicy",
         "description": "What was measured: the message policy, the time policy and the declared language."
+      },
+      "WritingSensitivity": {
+        "properties": {
+          "payload_version": {
+            "type": "string",
+            "const": "writing-features-sensitivity-v1",
+            "title": "Payload Version",
+            "default": "writing-features-sensitivity-v1"
+          },
+          "scope_of_claim": {
+            "type": "string",
+            "const": "descriptive_only",
+            "title": "Scope Of Claim",
+            "default": "descriptive_only"
+          },
+          "statement": {
+            "type": "string",
+            "title": "Statement",
+            "default": "Sensitivity view: the same descriptive profile recomputed without complete messages that carry verified reused passages. It shows how much recurring text drives each rate. It is not a correction and not a comparison reference."
+          },
+          "policy": {
+            "$ref": "#/components/schemas/SensitivityPolicy"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "slices": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivitySlice"
+            },
+            "type": "array",
+            "title": "Slices"
+          },
+          "profile": {
+            "$ref": "#/components/schemas/WritingFeaturesPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "policy",
+          "config_sha256",
+          "slices",
+          "profile"
+        ],
+        "title": "WritingSensitivity",
+        "description": "The sensitivity profile beside the baseline. `profile` has the baseline's shape (rows,\nvolume, stability) over the retained messages; its volume lists the exclusions as\n`verified_reuse`."
       },
       "WritingVolume": {
         "properties": {

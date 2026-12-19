@@ -28,7 +28,7 @@ import { ReusePanel } from "./ReusePanel";
 import { ScopeSidebar } from "./ScopeSidebar";
 import { StyleChangePanel } from "./StyleChangePanel";
 import { TimelinePanel } from "./TimelinePanel";
-import { useScopeAccounts } from "./useScopeAccounts";
+import { recordsByFile, useScopeAccounts } from "./useScopeAccounts";
 import { WritingFeaturesPanel } from "./WritingFeaturesPanel";
 import { WorkspaceContext, type Workspace } from "./workspace";
 
@@ -459,6 +459,7 @@ export function CaseView({ caseId }: { caseId: string }) {
 
   const adder = useAddExhibit(caseId, refresh);
   const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
+  const records = useMemo(() => recordsByFile(accounts), [accounts]);
   const [sideOpen, setSideOpen] = useState(true);
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -618,7 +619,7 @@ export function CaseView({ caseId }: { caseId: string }) {
               role="tab"
               id={`tab-${t}`}
               aria-selected={tab === t}
-              aria-controls={`tabpanel-${t}`}
+              aria-controls={tab === t ? `tabpanel-${t}` : undefined}
               tabIndex={tab === t ? 0 : -1}
               className={v.tab}
               onClick={() => go({ tab: t }, true)}
@@ -735,7 +736,7 @@ export function CaseView({ caseId }: { caseId: string }) {
                 <span className={v.ex}>{f.file_id}</span>
                 <b>{f.filename}</b>
                 <span className={v.panelNote}>
-                  {f.preview.speakers.length} accounts · {f.preview.n_messages}{" "}
+                  {f.preview.speakers.length} accounts · {records?.get(f.file_id) ?? f.preview.n_messages}{" "}
                   messages
                 </span>
               </li>

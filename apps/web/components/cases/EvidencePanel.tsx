@@ -422,6 +422,33 @@ export function EvidencePanel() {
 
   const selected = sel.message ? (all.find((x) => sameRef(sel.message, x.ref)) ?? null) : null;
 
+  // A message picked in another module (or restored from the URL) may lie past the first page:
+  // read on, page by page, until its row is listed, then bring the row into the table's view.
+  const paging = useRef(false);
+  const want = sel.message ? keyOf(sel.message) : "";
+  useEffect(() => {
+    if (!data || !want || selected || !data.next || paging.current) return;
+    if (!data.snapshot.sources.some((x) => sel.message && x.file_id === sel.message.fileId)) return;
+    paging.current = true;
+    void pages.more().finally(() => {
+      paging.current = false;
+    });
+    // `pages.more` reads the current state; the data and the wanted row decide a new page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, want, selected]);
+  const shown = useRef("");
+  useEffect(() => {
+    if (!selected || shown.current === want) return;
+    shown.current = want;
+    const el = rowRefs.current.get(refKey(selected.ref));
+    const box = el?.closest<HTMLElement>("[data-scroll]");
+    if (!el || !box) return;
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const hidden = r.top < Math.max(b.top + 32, 0) || r.bottom > Math.min(b.bottom, window.innerHeight);
+    if (hidden) el.scrollIntoView({ block: "center" });
+  }, [selected, want]);
+
   return (
     <section className={`${v.panel} ${e.panel}`} aria-labelledby="ev-h">
       {/* The tab names the panel; the heading is kept for screen readers. */}
@@ -477,7 +504,7 @@ export function EvidencePanel() {
                   </span>
                 </div>
                 {data.dated.length > 0 ? (
-                  <div className={mo.evScroll}>
+                  <div className={mo.evScroll} data-scroll>
                     <table className={mo.evTable} aria-labelledby="ev-dated">
                       <EvHead tz={sel.tz} />
                       {groups.map((g) => (
@@ -511,7 +538,7 @@ export function EvidencePanel() {
                         still apply.
                       </span>
                     </div>
-                    <div className={mo.evScroll}>
+                    <div className={mo.evScroll} data-scroll>
                       <table className={mo.evTable} aria-labelledby="ev-undated">
                         <EvHead tz={sel.tz} undated />
                         <tbody aria-label="Undated messages">{data.undated.map((ev, j) => row(ev, data.dated.length + j))}</tbody>

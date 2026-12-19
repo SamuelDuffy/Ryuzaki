@@ -154,6 +154,8 @@ export type ReuseGroup = Schemas["ReuseGroup"];
 export type ReuseOccurrence = Schemas["ReuseOccurrence"];
 export type ReuseFirstObserved = Schemas["ReuseFirstObserved"];
 export type CaseWritingFeaturesResponse = Schemas["CaseWritingFeaturesResponse"];
+export type CaseWritingFeaturesSensitivityResponse = Schemas["CaseWritingFeaturesSensitivityResponse"];
+export type WritingSensitivity = Schemas["WritingSensitivity"];
 export type FeatureRow = Schemas["FeatureRow"];
 export type WritingFeatureRecordsPage = Schemas["WritingFeatureRecordsPage"];
 /** BT01 (experimental): device-log records and clock reconciliation. */

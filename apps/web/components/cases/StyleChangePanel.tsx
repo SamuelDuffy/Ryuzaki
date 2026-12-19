@@ -112,7 +112,7 @@ export function StyleChangePanel() {
       <form className={m.form} onSubmit={run} aria-label="Scan selection">
         <label className={m.field}>
           <span>Account</span>
-          <select value={form.account} onChange={(x) => setForm({ ...form, account: x.target.value })}>
+          <select aria-label="Account" value={form.account} onChange={(x) => setForm({ ...form, account: x.target.value })}>
             <option value="">choose</option>
             {(accounts?.list ?? []).map((a) => (
               <option key={a.ref} value={a.ref}>

@@ -15,8 +15,8 @@ uv run python scripts/seed_demo_case.py            # --api http://127.0.0.1:8000
 
 Browse the API at `http://127.0.0.1:8000/docs`, or call it with `curl`. The web app
 (`cd apps/web && NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 npm run dev`) opens a case at
-`/case/<case_id>`; the pages for the newer modules below depend on which UI branches have
-landed. The same data and ground truth drive `tests/w1_g_api/test_harbour_demo.py`.
+`/case/<case_id>`, with one tab per module below. The same data and ground truth drive
+`tests/w1_g_api/test_harbour_demo.py` (API) and `apps/web/e2e/case-integration.spec.ts` (web).
 
 ## What is in the case
 
@@ -30,8 +30,8 @@ landed. The same data and ground truth drive `tests/w1_g_api/test_harbour_demo.p
 | E6 | Discord JSON, group channel | 194 `dispatch-lead` messages with a planted style shift (windows 0-14 vs 15-23), America/New_York offsets over the DST change |
 
 Three invented passages (P1-P3) are posted exactly or lightly edited in three or four
-exhibits by different accounts, for the text-reuse module that lands separately;
-`expected.json` lists where.
+exhibits by different accounts; `expected.json` lists where, and the Reuse module finds every
+place (step 7).
 
 ## Walkthrough (API paths are under `/v1/cases/{id}`)
 
@@ -53,10 +53,14 @@ exhibits by different accounts, for the text-reuse module that lands separately;
    `/edges/{edge_id}/records` for the evidence. E1 `harbour-desk` has reply and co-posting
    edges to the three other accounts; E2 `pilot-line` has direct edges; E4 and E5 report why
    nothing is inferred.
-7. **Style change** `GET /style-change?account_ref=<dispatch-lead>&start=...&reference_end=...&end=...`
+7. **Reuse** `GET /reuse` (algorithmic candidate): verified exact and near-copy pairs with
+   UTF-16 spans and no text. P1 is E1 row 119, E3 row 4 and E5 row 6; the edited copies of P2 and
+   P3 pair with their originals as near copies. Filter `account_ref` to a passage's accounts to
+   stay under the 500-pair list cap (the demo's stock phrases repeat often).
+8. **Style change** `GET /style-change?account_ref=<dispatch-lead>&start=...&reference_end=...&end=...`
    (values in `expected.json`, `stream`): a scan of 24 windows localizes a region around the
    planted boundary.
-8. **Export** `POST /exports` with `coverage`, `timeline` and `message` items: canonical JSON
+9. **Export** `POST /exports` with `coverage`, `timeline` and `message` items: canonical JSON
    without message text, recorded in `GET /history`.
 
 ## Experimental, and what not to conclude

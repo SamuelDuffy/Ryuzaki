@@ -5,7 +5,7 @@
 // evidence drawer for the selected edge. Edge types an exhibit cannot produce are reported as
 // unavailable with the reason, never guessed. Observations only: no association, relationship
 // or identity conclusion. Records open in the Evidence tab (the audited message view).
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, errorText } from "@/lib/api/client";
 import type { CaseCommunicationsResponse, CommunicationEdge, CommunicationEdgeRecordsPage, CommunicationEdgesPage } from "@/lib/api/types";
 import { fmtDateTime, fmtDay, scopeBounds, zoneName } from "@/lib/caseScope";
@@ -49,7 +49,7 @@ function FocusSelect({ focus, onFocus }: { focus: string | null; onFocus: (ref: 
   return (
     <label className={m.inline}>
       <span className={m.muted}>Focus account</span>
-      <select value={focus ?? ""} onChange={(x) => x.target.value && onFocus(x.target.value)}>
+      <select aria-label="Focus account" value={focus ?? ""} onChange={(x) => x.target.value && onFocus(x.target.value)}>
         <option value="">choose</option>
         {files.map((f) => (
           <optgroup key={f.file_id} label={`${f.file_id} ${f.filename}`}>
@@ -67,8 +67,28 @@ function FocusSelect({ focus, onFocus }: { focus: string | null; onFocus: (ref: 
   );
 }
 
-function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdge; focus: string; snapshot: string; onClose: () => void }) {
+function EdgeDrawer({
+  edge,
+  focus,
+  snapshot,
+  reveal,
+  onClose,
+}: {
+  edge: CommunicationEdge;
+  focus: string;
+  snapshot: string;
+  reveal: boolean;
+  onClose: () => void;
+}) {
   const w = useWorkspace();
+  const box = useRef<HTMLElement>(null);
+  // Opened from the table below: bring the drawer into view (the table keeps the focus).
+  useEffect(() => {
+    const el = box.current;
+    if (!reveal || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight - 120) el.scrollIntoView({ block: "start" });
+  }, [reveal]);
   const { caseData, loc, go } = w;
   const tz = loc.scope.tz;
   const [info, setInfo] = useState<CommunicationEdgeRecordsPage | null>(null);
@@ -93,7 +113,7 @@ function EdgeDrawer({ edge, focus, snapshot, onClose }: { edge: CommunicationEdg
   );
   const x = info?.edge ?? edge;
   return (
-    <section className={`${m.card} ${m.drawer}`} aria-labelledby="edge-h" data-testid="edge-drawer">
+    <section ref={box} className={`${m.card} ${m.drawer}`} aria-labelledby="edge-h" data-testid="edge-drawer">
       <ModuleHead id="edge-h" title="Edge evidence">
         <button type="button" className={m.link} onClick={onClose}>
           Close
@@ -222,7 +242,7 @@ function EdgeTable({
         </label>
         <label className={m.inline}>
           <span className={m.muted}>Sort</span>
-          <select value={sort} onChange={(x) => go({ merge: { sort: x.target.value === "evidence" ? undefined : x.target.value } })}>
+          <select aria-label="Sort" value={sort} onChange={(x) => go({ merge: { sort: x.target.value === "evidence" ? undefined : x.target.value } })}>
             <option value="evidence">Evidence type</option>
             <option value="count">Count</option>
             <option value="recent">Most recent</option>
@@ -266,8 +286,15 @@ function EdgeTable({
                       {x.count} <span className={m.small}>{unit(x)}</span>
                     </td>
                     <td className={m.num}>{x.n_records}</td>
-                    <td className={m.nowrap}>
-                      {x.first_utc ? `${fmtDateTime(x.first_utc, tz)} – ${fmtDateTime(x.last_utc ?? x.first_utc, tz)}` : "–"}
+                    <td>
+                      {x.first_utc ? (
+                        <>
+                          <span className={m.nowrap}>{fmtDateTime(x.first_utc, tz)}</span> –{" "}
+                          <span className={m.nowrap}>{fmtDateTime(x.last_utc ?? x.first_utc, tz)}</span>
+                        </>
+                      ) : (
+                        "–"
+                      )}
                     </td>
                     <td className={m.small}>
                       {[x.n_time_assumed ? `${x.n_time_assumed} assumed` : "", x.n_time_unknown ? `${x.n_time_unknown} no time` : ""].filter(Boolean).join(" · ") || "–"}
@@ -277,6 +304,7 @@ function EdgeTable({
                         type="button"
                         className={m.link}
                         aria-pressed={x.edge_id === selected}
+                        data-edge-button={x.edge_id}
                         aria-label={`Evidence for ${TYPE[x.edge_type]} ${DIR[x.direction]} with ${x.neighbor.label}`}
                         onClick={() => onSelect(x)}
                       >
@@ -349,8 +377,10 @@ export function CommunicationsPanel() {
     if (!ordered.length) return;
     go({ merge: { et: ordered.join() === "direct,reply" ? undefined : ordered.join(), edge: undefined } });
   };
-  const choose = (x: CommunicationEdge) => {
+  const [reveal, setReveal] = useState(false);
+  const choose = (x: CommunicationEdge, fromTable = false) => {
     setPicked(x);
+    setReveal(fromTable);
     go({ merge: { edge: x.edge_id === selected ? undefined : x.edge_id } });
   };
 
@@ -461,9 +491,21 @@ export function CommunicationsPanel() {
           )}
         </section>
         {focus && data && edge && (
-          <EdgeDrawer key={edge.edge_id} edge={edge} focus={focus} snapshot={data.snapshot.snapshot_id} onClose={() => go({ merge: { edge: undefined } })} />
+          <EdgeDrawer
+            key={edge.edge_id}
+            edge={edge}
+            focus={focus}
+            snapshot={data.snapshot.snapshot_id}
+            reveal={reveal}
+            onClose={() => {
+              // Focus goes back to the edge's Evidence button, not to the page.
+              const id = edge.edge_id;
+              go({ merge: { edge: undefined } });
+              requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-edge-button="${id}"]`)?.focus());
+            }}
+          />
         )}
-        {focus && data && <EdgeTable focus={focus} snapshot={data.snapshot.snapshot_id} edgeTypes={edgeTypes} selected={selected} onSelect={choose} />}
+        {focus && data && <EdgeTable focus={focus} snapshot={data.snapshot.snapshot_id} edgeTypes={edgeTypes} selected={selected} onSelect={(x) => choose(x, true)} />}
       </div>
     </div>
   );
