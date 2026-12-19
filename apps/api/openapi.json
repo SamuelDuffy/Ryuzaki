@@ -6467,6 +6467,99 @@
         }
       }
     },
+    "/v1/cases/{case_id}/exhibits/{file_id}/parser-compare": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Compare two independent parsers on one SMS-backup XML exhibit (experimental)",
+        "operationId": "parser_compare_v1_cases__case_id__exhibits__file_id__parser_compare_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E[1-9][0-9]{0,3}$",
+              "title": "File Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParserCompareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseParserCompareResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/account-sample": {
       "post": {
         "tags": [
@@ -11170,6 +11263,24 @@
         ],
         "title": "CaseManifest",
         "description": "Every exhibit of one case, message or not, in one snapshot."
+      },
+      "CaseParserCompareResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ParserCompareResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "result"
+        ],
+        "title": "CaseParserCompareResponse",
+        "description": "The comparison of one exhibit, bound to the case snapshot it was read in."
       },
       "CaseResponse": {
         "properties": {
@@ -16938,6 +17049,63 @@
         "title": "FieldMapping",
         "description": "Which field of a CSV / JSON / JSON Lines record holds what (F7b, core `import_mapped`).\nField paths only: never a value from the file."
       },
+      "FieldView": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "absent",
+              "unreadable",
+              "unplaced"
+            ],
+            "title": "Status"
+          },
+          "shown": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown"
+          },
+          "digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Digest"
+          },
+          "length": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "FieldView",
+        "description": "One parser's reading of one field of one row. Free text and identifiers are shown as a\ndigest and a length only; numbers (time in epoch ms, direction code, read flag) as written."
+      },
       "FileFacts": {
         "properties": {
           "format": {
@@ -17080,6 +17248,118 @@
           "sample_rows"
         ],
         "title": "FileStructureResponse"
+      },
+      "Finding": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "only_in_one_parser",
+              "field_disagreement",
+              "conversion",
+              "unreadable_row",
+              "field_unreadable",
+              "unplaced_time",
+              "unparsed_remainder",
+              "unknown_field",
+              "unknown_element",
+              "unread_attachment",
+              "duplicate_id",
+              "source_normalization",
+              "count_mismatch",
+              "unterminated_document"
+            ],
+            "title": "Kind"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parser": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stream",
+                  "dom"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "both"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parser"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "stream": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dom": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FieldView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ordinals": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Ordinals",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "Finding"
       },
       "FocusCounts": {
         "properties": {
@@ -18129,6 +18409,61 @@
         ],
         "title": "JobStatusResponse",
         "description": "Outline 12.3."
+      },
+      "KindCount": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "only_in_one_parser",
+              "field_disagreement",
+              "conversion",
+              "unreadable_row",
+              "field_unreadable",
+              "unplaced_time",
+              "unparsed_remainder",
+              "unknown_field",
+              "unknown_element",
+              "unread_attachment",
+              "duplicate_id",
+              "source_normalization",
+              "count_mismatch",
+              "unterminated_document"
+            ],
+            "title": "Kind"
+          },
+          "parser": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stream",
+                  "dom"
+                ]
+              },
+              {
+                "type": "string",
+                "const": "both"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parser"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "count"
+        ],
+        "title": "KindCount"
       },
       "LatencySkip": {
         "properties": {
@@ -19636,6 +19971,307 @@
           "warnings"
         ],
         "title": "ParsePreviewResponse"
+      },
+      "ParserComparePayload": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "const": "parser-compare-v1",
+            "title": "Version",
+            "default": "parser-compare-v1"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "format": {
+            "type": "string",
+            "const": "sms_backup_xml",
+            "title": "Format",
+            "default": "sms_backup_xml"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Experimental. Agreement between the two parsers does not show the export is complete or faithful: both read the same bytes with the same XML library, so a loss they share is invisible to a comparison between them. Only the listed findings are known."
+          },
+          "shared_library": {
+            "type": "string",
+            "title": "Shared Library",
+            "default": "libexpat (through the Python standard library, in both parsers)"
+          },
+          "file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "File Sha256"
+          },
+          "n_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Bytes"
+          },
+          "declared_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declared Count"
+          },
+          "parsers": {
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/ParserSummary"
+              },
+              {
+                "$ref": "#/components/schemas/ParserSummary"
+              }
+            ],
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Parsers"
+          },
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/KindCount"
+            },
+            "type": "array",
+            "title": "Counts"
+          },
+          "n_findings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Findings"
+          },
+          "findings_truncated": {
+            "type": "boolean",
+            "title": "Findings Truncated"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array",
+            "maxItems": 400,
+            "title": "Findings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_sha256",
+          "n_bytes",
+          "parsers",
+          "counts",
+          "n_findings",
+          "findings_truncated",
+          "findings"
+        ],
+        "title": "ParserComparePayload"
+      },
+      "ParserCompareRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ParserCompareRequest"
+      },
+      "ParserCompareResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ParserComparePayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ParserCompareResult",
+        "description": "`AnalysisResult` with the parser-comparison payload typed (same JSON and `result_id`)."
+      },
+      "ParserSummary": {
+        "properties": {
+          "parser": {
+            "type": "string",
+            "enum": [
+              "stream",
+              "dom"
+            ],
+            "title": "Parser"
+          },
+          "approach": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Approach"
+          },
+          "records_read": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Records Read"
+          },
+          "unreadable_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unreadable Rows"
+          },
+          "not_read_but_other_did": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Not Read But Other Did"
+          },
+          "rows_with_conversions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rows With Conversions"
+          },
+          "unplaced_times": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unplaced Times"
+          },
+          "unknown_field_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unknown Field Rows"
+          },
+          "unread_attachment_rows": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Unread Attachment Rows"
+          },
+          "stopped_early": {
+            "type": "boolean",
+            "title": "Stopped Early"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "parser",
+          "approach",
+          "records_read",
+          "unreadable_rows",
+          "not_read_but_other_did",
+          "rows_with_conversions",
+          "unplaced_times",
+          "unknown_field_rows",
+          "unread_attachment_rows",
+          "stopped_early"
+        ],
+        "title": "ParserSummary"
       },
       "PhrasedLine": {
         "properties": {
@@ -22692,6 +23328,50 @@
         ],
         "title": "SourceCapability",
         "description": "One scoped exhibit: its importer's capability and what the exhibit can produce."
+      },
+      "SourceLink": {
+        "properties": {
+          "ordinal": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ordinal"
+          },
+          "byte_offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Offset"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SourceLink",
+        "description": "Where the row sits in the original: its ordinal among the root's children (both parsers\nuse this coordinate), and the byte offset and line of its start tag when the streaming\nparser, which can know them, did."
       },
       "SpeakerSummary": {
         "properties": {

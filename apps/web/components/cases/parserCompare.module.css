@@ -1,0 +1,4 @@
+/* BT07: the Parser comparison section of an exhibit detail. Same look as the other detail blocks. */
+.section { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--rule-soft); min-width: 0; }
+.title { margin: 0; font-size: 14px; font-weight: 600; }
+.sub { margin: 0; font-size: 13px; font-weight: 600; }
