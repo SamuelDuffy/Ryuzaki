@@ -206,6 +206,15 @@ export function describeEvent(e: CaseEvent): string {
       return `Comparison specified (${e.questioned_file_id ?? "?"} against ${e.known_file_id ?? "?"}${e.spec_id ? `, spec ${e.spec_id.slice(0, 8)}` : ""})${e.screening_id ? ", from an exploratory Cross-compare screen" : ""}`;
     case "case_exported":
       return `Exported ${plural(e.n_items ?? 0, "selected result")}, no message text${e.export_sha256 ? ` (document ${e.export_sha256.slice(0, 12)})` : ""}`;
+    // ER07 review sessions: stage numbers shown from 1.
+    case "review_session_started":
+      return `Review session started with ${plural(e.n_stages ?? 0, "stage")} declared${e.declaration_sha256 ? ` (plan ${e.declaration_sha256.slice(0, 12)})` : ""}`;
+    case "review_stage_released":
+      return `Review stage ${(e.stage_index ?? 0) + 1} released: exhibits ${e.released_file_ids?.length ? e.released_file_ids.join(", ") : "none"}${e.released_context?.length ? `, ${plural(e.released_context.length, "context item")}` : ""}`;
+    case "review_decision_recorded":
+      return `Decision recorded on review stage ${(e.stage_index ?? 0) + 1} (${plural(e.statement_length ?? 0, "character")}${e.access_sha256 ? `, access record ${e.access_sha256.slice(0, 12)}` : ""})`;
+    case "review_session_ended":
+      return e.end_reason === "completed" ? "Review session completed" : `Review session ended early at stage ${(e.stage_index ?? 0) + 1}`;
     default:
       return "Recorded event";
   }
