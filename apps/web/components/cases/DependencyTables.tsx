@@ -29,8 +29,15 @@ type Common = {
 };
 const rowActive = (active: string | null, ids: string[]) => (active && ids.includes(active) ? "true" : undefined);
 
-function relationText(r: DependencyRelation, link: (id: string) => ReactNode): ReactNode {
-  const what = r.kind === "duplicate_of" ? "identical bytes to " : `${r.derived_kind ? DERIVED[r.derived_kind] : "derived"} of `;
+/** A declared link that is not one of the route's declarations was declared when the exhibit
+ *  was added: a video's `transcode_of` (it is withdrawn only by replacing that exhibit). */
+const atIntake = (r: DependencyRelation, p: DependencyPayload) =>
+  r.basis.kind === "examiner_declared" && !p.declarations.some((x) => x.declaration_id === r.basis.declaration_id);
+
+function relationText(r: DependencyRelation, link: (id: string) => ReactNode, intake: boolean): ReactNode {
+  const named = r.derived_kind ? DERIVED[r.derived_kind] : "derived";
+  const derived = intake ? "transcode" : named;
+  const what = r.kind === "duplicate_of" ? "identical bytes to " : `${derived} of `;
   return (
     <>
       {what}
@@ -78,7 +85,7 @@ export function NodeTable({ p, link, active, onActive, onWithdraw }: Common & { 
                   {rels.length ? (
                     <span className={d.stack}>
                       {rels.map((r) => (
-                        <span key={r.relation_id}>{relationText(r, link)}</span>
+                        <span key={r.relation_id}>{relationText(r, link, atIntake(r, p))}</span>
                       ))}
                     </span>
                   ) : (
@@ -91,8 +98,8 @@ export function NodeTable({ p, link, active, onActive, onWithdraw }: Common & { 
                       const id = r.basis.declaration_id;
                       return (
                         <span key={r.relation_id}>
-                          {basisText(r)}
-                          {r.basis.kind === "examiner_declared" && id && (
+                          {atIntake(r, p) ? "Declared by you when the video was added" : basisText(r)}
+                          {r.basis.kind === "examiner_declared" && id && !atIntake(r, p) && (
                             <>
                               {" "}
                               <button type="button" className={m.link} onClick={() => onWithdraw(id)}>

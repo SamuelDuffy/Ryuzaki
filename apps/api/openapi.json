@@ -3180,7 +3180,7 @@
         "tags": [
           "cases"
         ],
-        "summary": "Every exhibit of the case (message or not) in one snapshot (metadata only)",
+        "summary": "Every exhibit of the case (message or not) in one snapshot, with its file name",
         "operationId": "case_manifest_v1_cases__case_id__manifest_get",
         "parameters": [
           {
@@ -3200,7 +3200,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CaseManifest"
+                  "$ref": "#/components/schemas/NamedCaseManifest"
                 }
               }
             }
@@ -10436,6 +10436,18 @@
             "description": "Exclusive UTC end (needs an offset)."
           },
           {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
             "name": "edge_type",
             "in": "query",
             "required": false,
@@ -10646,6 +10658,18 @@
               "title": "End"
             },
             "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
           },
           {
             "name": "edge_type",
@@ -10905,6 +10929,18 @@
             "description": "Exclusive UTC end (needs an offset)."
           },
           {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -11076,6 +11112,18 @@
               "title": "End"
             },
             "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "include_assumed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Also count times read as UTC from a zoneless source (labelled as such).",
+              "default": false,
+              "title": "Include Assumed"
+            },
+            "description": "Also count times read as UTC from a zoneless source (labelled as such)."
           },
           {
             "name": "q",
@@ -11705,6 +11753,335 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CaseClocksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/clocks/fit": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Fit device clocks to one reference clock, offset or linear drift (experimental)",
+        "operationId": "fit_clocks_v1_cases__case_id__clocks_fit_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockFitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseClockFitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/clock-declarations": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Save the next version of a device's clock declaration (experimental)",
+        "operationId": "save_clock_declaration_v1_cases__case_id__clock_declarations_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockDeclarationSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockDeclarationSaved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Every saved version of the case's clock declarations (experimental)",
+        "operationId": "list_clock_declarations_v1_cases__case_id__clock_declarations_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockDeclarationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/clocks/declared": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "Saved clock declarations fitted under an explicit policy (experimental)",
+        "operationId": "declared_clocks_v1_cases__case_id__clocks_declared_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "policy",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "latest_saved",
+              "type": "string",
+              "description": "`latest_saved`: the latest version of each device's declaration.",
+              "title": "Policy"
+            },
+            "description": "`latest_saved`: the latest version of each device's declaration."
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Snapshot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CaseDeclaredClocksResponse"
                 }
               }
             }
@@ -18154,6 +18531,32 @@
         "type": "object",
         "title": "CaseChoices"
       },
+      "CaseClockFitResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ClockFitResult"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "sources",
+          "result"
+        ],
+        "title": "CaseClockFitResponse",
+        "description": "A `clock_reconciliation` revision-2 result (`clocks-v2`, experimental) over the case's\ndevice logs."
+      },
       "CaseClocksResponse": {
         "properties": {
           "snapshot": {
@@ -18194,6 +18597,9 @@
           },
           "result": {
             "$ref": "#/components/schemas/CommunicationsResult"
+          },
+          "time_policy": {
+            "$ref": "#/components/schemas/TimelineTimePolicy"
           }
         },
         "additionalProperties": false,
@@ -18201,7 +18607,8 @@
         "required": [
           "snapshot",
           "sources",
-          "result"
+          "result",
+          "time_policy"
         ],
         "title": "CaseCommunicationsResponse",
         "description": "The one-hop communications view of one focus account (Phase 05). `result` is a\n`communication_edges` AnalysisResult: counts, edge availability and the capped graph; the\ncomplete edge table and each edge's records are separate paged routes in the same\nsnapshot. Metadata only, never message text."
@@ -18337,6 +18744,42 @@
         ],
         "title": "CaseCreateRequest"
       },
+      "CaseDeclaredClocksResponse": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "policy": {
+            "type": "string",
+            "const": "latest_saved",
+            "title": "Policy"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DeclaredClockItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "policy",
+          "sources",
+          "items"
+        ],
+        "title": "CaseDeclaredClocksResponse",
+        "description": "Saved declarations applied under `policy`, one fit per device, over the current\nsnapshot. Counts elsewhere never change: these are experimental intervals only."
+      },
       "CaseDependenciesResponse": {
         "properties": {
           "snapshot": {
@@ -18422,7 +18865,8 @@
               "lab_run_retried",
               "lab_run_cancelled",
               "retention_declared",
-              "retention_enforced"
+              "retention_enforced",
+              "case_clock_declaration_saved"
             ],
             "title": "Event"
           },
@@ -18498,6 +18942,17 @@
               }
             ],
             "title": "Note Revision"
+          },
+          "declaration_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration Version"
           },
           "note_length": {
             "anyOf": [
@@ -20166,40 +20621,6 @@
         ],
         "title": "CaseLocationsResponse"
       },
-      "CaseManifest": {
-        "properties": {
-          "schema_version": {
-            "type": "string",
-            "const": "manifest-v1",
-            "title": "Schema Version",
-            "default": "manifest-v1"
-          },
-          "case_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{32}$",
-            "title": "Case Id"
-          },
-          "snapshot": {
-            "$ref": "#/components/schemas/CaseSnapshot"
-          },
-          "exhibits": {
-            "items": {
-              "$ref": "#/components/schemas/ManifestExhibit"
-            },
-            "type": "array",
-            "title": "Exhibits"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "case_id",
-          "snapshot",
-          "exhibits"
-        ],
-        "title": "CaseManifest",
-        "description": "Every exhibit of one case, message or not, in one snapshot."
-      },
       "CaseMixedTimelineResponse": {
         "properties": {
           "snapshot": {
@@ -21062,6 +21483,457 @@
         ],
         "title": "ClockAnchorDeclaration",
         "description": "One shared event the examiner matched by hand: its records (exactly one on the reference\nclock, the others on the clocks it constrains) and how far apart, in seconds, the matched\nrecords' true times may be. `held_out` anchors are never fitted; they are placed from the\nfitted anchors and checked against their reference record."
+      },
+      "ClockDeclarationBody": {
+        "properties": {
+          "reference_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Reference File Id"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "offset",
+              "drift"
+            ],
+            "title": "Model",
+            "default": "offset"
+          },
+          "drift_ppm_max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drift Ppm Max"
+          },
+          "minimum_span_s": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Minimum Span S",
+            "default": 30.0
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/ClockAnchorDeclaration"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Anchors"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ClockResetDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Resets",
+            "default": []
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecordRef"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Targets"
+          },
+          "device_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Device File Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_file_id",
+          "anchors",
+          "targets",
+          "device_file_id"
+        ],
+        "title": "ClockDeclarationBody",
+        "description": "The clock declaration of one device log (`device_file_id`, not the reference): every\ntarget and reset is on that log, and every anchor has a record on it."
+      },
+      "ClockDeclarationList": {
+        "properties": {
+          "declarations": {
+            "items": {
+              "$ref": "#/components/schemas/SavedClockDeclaration"
+            },
+            "type": "array",
+            "title": "Declarations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declarations"
+        ],
+        "title": "ClockDeclarationList",
+        "description": "Every saved version, by device (exhibit order) then newest version first."
+      },
+      "ClockDeclarationSaveRequest": {
+        "properties": {
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          },
+          "declaration": {
+            "$ref": "#/components/schemas/ClockDeclarationBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration"
+        ],
+        "title": "ClockDeclarationSaveRequest",
+        "description": "Save the next version of one device's clock declaration. Every ref must resolve in the\ncase as it is now (`snapshot_id` pins it)."
+      },
+      "ClockDeclarationSaved": {
+        "properties": {
+          "declaration": {
+            "$ref": "#/components/schemas/SavedClockDeclaration"
+          },
+          "created": {
+            "type": "boolean",
+            "title": "Created"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration",
+          "created"
+        ],
+        "title": "ClockDeclarationSaved",
+        "description": "`created` is false when the body equals the device's latest version, which is returned\nunchanged (no new version)."
+      },
+      "ClockFitPayload": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "clocks-v2",
+            "title": "Schema Version",
+            "default": "clocks-v2"
+          },
+          "status": {
+            "type": "string",
+            "const": "experimental",
+            "title": "Status",
+            "default": "experimental"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "offset",
+              "drift"
+            ],
+            "title": "Model"
+          },
+          "drift_ppm_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drift Ppm Max"
+          },
+          "minimum_span_s": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "title": "Minimum Span S"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ClockReference"
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/ClockAnchorDeclaration"
+            },
+            "type": "array",
+            "title": "Anchors"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ClockResetDeclaration"
+            },
+            "type": "array",
+            "title": "Resets"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/ClockSegment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "drift": {
+            "items": {
+              "$ref": "#/components/schemas/DriftEstimate"
+            },
+            "type": "array",
+            "title": "Drift"
+          },
+          "placements": {
+            "items": {
+              "$ref": "#/components/schemas/ClockPlacement"
+            },
+            "type": "array",
+            "title": "Placements"
+          },
+          "held_out_checks": {
+            "items": {
+              "$ref": "#/components/schemas/HeldOutCheck"
+            },
+            "type": "array",
+            "title": "Held Out Checks"
+          },
+          "order": {
+            "items": {
+              "$ref": "#/components/schemas/ClockOrder"
+            },
+            "type": "array",
+            "title": "Order"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model",
+          "minimum_span_s",
+          "reference",
+          "anchors",
+          "resets",
+          "segments",
+          "drift",
+          "placements",
+          "held_out_checks",
+          "order",
+          "limits"
+        ],
+        "title": "ClockFitPayload",
+        "description": "A clock fit under a declared model. Fields shared with `clocks-v1` mean the same; under\n`drift`, a segment's `offset_s` is the offset at its earliest fit anchor."
+      },
+      "ClockFitRequest": {
+        "properties": {
+          "reference_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Reference File Id"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "offset",
+              "drift"
+            ],
+            "title": "Model",
+            "default": "offset"
+          },
+          "drift_ppm_max": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drift Ppm Max"
+          },
+          "minimum_span_s": {
+            "type": "number",
+            "maximum": 10000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Minimum Span S",
+            "default": 30.0
+          },
+          "anchors": {
+            "items": {
+              "$ref": "#/components/schemas/ClockAnchorDeclaration"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Anchors"
+          },
+          "resets": {
+            "items": {
+              "$ref": "#/components/schemas/ClockResetDeclaration"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Resets",
+            "default": []
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/DeviceRecordRef"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Targets"
+          },
+          "snapshot_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reference_file_id",
+          "anchors",
+          "targets"
+        ],
+        "title": "ClockFitRequest",
+        "description": "Examiner declarations for one fit, pinned to a snapshot. Nothing is matched\nautomatically."
+      },
+      "ClockFitResult": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "analysis-result-v1",
+            "title": "Schema Version",
+            "default": "analysis-result-v1"
+          },
+          "result_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Result Id"
+          },
+          "feature": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Feature"
+          },
+          "feature_revision": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Feature Revision"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Snapshot Id"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "config_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Config Sha256"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "partial",
+              "insufficient",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons",
+            "default": []
+          },
+          "observation_class": {
+            "type": "string",
+            "enum": [
+              "observed_fact",
+              "derived_measurement",
+              "algorithmic_candidate",
+              "examiner_assertion"
+            ],
+            "title": "Observation Class"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/CoverageCount"
+            },
+            "type": "array",
+            "title": "Coverage",
+            "default": []
+          },
+          "evidence_refs": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            },
+            "type": "array",
+            "title": "Evidence Refs",
+            "default": []
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ClockFitPayload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result_id",
+          "feature",
+          "feature_revision",
+          "case_id",
+          "snapshot_id",
+          "scope",
+          "config_sha256",
+          "status",
+          "observation_class",
+          "payload"
+        ],
+        "title": "ClockFitResult",
+        "description": "`AnalysisResult` with the `clocks-v2` payload typed (same JSON and `result_id`)."
       },
       "ClockInterval": {
         "properties": {
@@ -24181,6 +25053,50 @@
         "title": "DecisionRates",
         "description": "Decision rates for one kind of validation pair in a mismatch cell (R7)."
       },
+      "DeclaredClockItem": {
+        "properties": {
+          "declaration": {
+            "$ref": "#/components/schemas/SavedClockDeclaration"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClockFitResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "declaration",
+          "status"
+        ],
+        "title": "DeclaredClockItem",
+        "description": "One device's declaration under the policy: `applied` with its fit, or `unavailable`\nwith a fixed reason code (the logs it names changed, were removed or cannot be read)."
+      },
       "DependencyDeclaration": {
         "properties": {
           "declaration_id": {
@@ -25460,6 +26376,108 @@
         ],
         "title": "DiscoveryBreadcrumb",
         "description": "How an item was found, enough to run the search again: the exact query (kept in case\nstorage only), scope, facet filters, sort, snapshot and index revision, and the item's rank\nin the results (None for the run itself). RP05 attaches it to bookmarks, RP09 exports it."
+      },
+      "DriftEstimate": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "segment": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Segment"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "estimated",
+              "inconclusive"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_few_anchors",
+                  "anchor_span_too_short",
+                  "inconsistent_anchors",
+                  "ambiguous_anchors",
+                  "rate_unconstrained",
+                  "solver_unavailable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "anchor_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anchor Ids",
+            "default": []
+          },
+          "anchor_span_s": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Span S"
+          },
+          "rate_ppm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Ppm"
+          },
+          "rate_ppm_range": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Ppm Range"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "segment",
+          "status"
+        ],
+        "title": "DriftEstimate",
+        "description": "The rate of one clock segment against the reference clock, in ppm (positive = the\ndevice clock runs slow, so reference time advances faster than native time).\n\n`rate_ppm` is the least-squares slope through the fit anchors' midpoints; `rate_ppm_range`\nis the closed range of slopes over every affine map consistent with every fit anchor and\nits declared uncertainty. Both are withheld (`inconclusive`) with a `reason` otherwise."
       },
       "DurationCount": {
         "properties": {
@@ -27260,6 +28278,50 @@
         ],
         "title": "ExhibitContextSupport",
         "description": "What the exhibit's context reader can state (never inferred from absence)."
+      },
+      "ExhibitFile": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Filename"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename"
+        ],
+        "title": "ExhibitFile"
+      },
+      "ExhibitFiles": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "exhibit-files-v1",
+            "title": "Schema Version",
+            "default": "exhibit-files-v1"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/ExhibitFile"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "ExhibitFiles"
       },
       "ExhibitPackageRequest": {
         "properties": {
@@ -34792,6 +35854,50 @@
         ],
         "title": "ModelsResponse"
       },
+      "NamedCaseManifest": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "manifest-v1",
+            "title": "Schema Version",
+            "default": "manifest-v1"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Case Id"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestExhibit"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "exhibit_files": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExhibitFiles"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "case_id",
+          "snapshot",
+          "exhibits"
+        ],
+        "title": "NamedCaseManifest",
+        "description": "`manifest-v1` plus `exhibit_files` (additive, versioned on its own)."
+      },
       "NoDataCell": {
         "properties": {
           "axis": {
@@ -42142,6 +43248,44 @@
           "truncated"
         ],
         "title": "SampleMessage"
+      },
+      "SavedClockDeclaration": {
+        "properties": {
+          "device_file_id": {
+            "type": "string",
+            "pattern": "^E[1-9][0-9]{0,3}$",
+            "title": "Device File Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version"
+          },
+          "declaration_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Declaration Sha256"
+          },
+          "saved_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Saved At"
+          },
+          "body": {
+            "$ref": "#/components/schemas/ClockDeclarationBody"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "device_file_id",
+          "version",
+          "declaration_sha256",
+          "saved_at",
+          "body"
+        ],
+        "title": "SavedClockDeclaration",
+        "description": "One saved version of a device's clock declaration. `declaration_sha256` is the SHA-256\nof the canonical JSON of `body`; versions count from 1 per device and are never edited."
       },
       "SavedQuery": {
         "properties": {

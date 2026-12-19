@@ -14,6 +14,8 @@
 .table input,
 .table select { font: inherit; font-size: 14px; padding: 5px 8px; border: 1px solid var(--control); border-radius: 7px; background: var(--surface); color: var(--ink); }
 .table input { width: 100%; box-sizing: border-box; }
+.exhibit { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.file { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 16rem; }
 .add { justify-self: start; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .link { border: 0; background: none; padding: 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }

@@ -1,0 +1,101 @@
+{
+  "synthetic_only": true,
+  "t0": "2026-03-20T18:00:00",
+  "device": {
+    "offset_s": -42.3,
+    "rate": -0.00015
+  },
+  "rate_ppm": 150.02250337547986,
+  "records": [
+    {
+      "file_id": "E1",
+      "source_row": 2,
+      "event": "F1",
+      "t": 120.0
+    },
+    {
+      "file_id": "E1",
+      "source_row": 3,
+      "event": "A1",
+      "t": 300.4
+    },
+    {
+      "file_id": "E2",
+      "source_row": 2,
+      "event": "A1",
+      "t": 300.4
+    },
+    {
+      "file_id": "E1",
+      "source_row": 4,
+      "event": "A1b",
+      "t": 320.7
+    },
+    {
+      "file_id": "E2",
+      "source_row": 3,
+      "event": "A1b",
+      "t": 320.7
+    },
+    {
+      "file_id": "E2",
+      "source_row": 4,
+      "event": "F2",
+      "t": 2400.0
+    },
+    {
+      "file_id": "E1",
+      "source_row": 5,
+      "event": "A2",
+      "t": 10800.6
+    },
+    {
+      "file_id": "E2",
+      "source_row": 5,
+      "event": "A2",
+      "t": 10800.6
+    },
+    {
+      "file_id": "E1",
+      "source_row": 6,
+      "event": "H1",
+      "t": 15000.2
+    },
+    {
+      "file_id": "E2",
+      "source_row": 6,
+      "event": "H1",
+      "t": 15000.2
+    },
+    {
+      "file_id": "E2",
+      "source_row": 7,
+      "event": "T1",
+      "t": 18000.0
+    },
+    {
+      "file_id": "E2",
+      "source_row": 8,
+      "event": "T2",
+      "t": 18004.0
+    },
+    {
+      "file_id": "E1",
+      "source_row": 7,
+      "event": "F3",
+      "t": 19500.0
+    },
+    {
+      "file_id": "E1",
+      "source_row": 8,
+      "event": "A3",
+      "t": 21000.3
+    },
+    {
+      "file_id": "E2",
+      "source_row": 9,
+      "event": "A3",
+      "t": 21000.3
+    }
+  ]
+}

@@ -543,7 +543,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Every exhibit of the case (message or not) in one snapshot (metadata only) */
+        /** Every exhibit of the case (message or not) in one snapshot, with its file name */
         get: operations["case_manifest_v1_cases__case_id__manifest_get"];
         put?: never;
         post?: never;
@@ -1713,6 +1713,58 @@ export interface paths {
         put?: never;
         /** Place device records on one reference clock from declared anchors (experimental) */
         post: operations["reconcile_clocks_v1_cases__case_id__clocks_reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/clocks/fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fit device clocks to one reference clock, offset or linear drift (experimental) */
+        post: operations["fit_clocks_v1_cases__case_id__clocks_fit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/clock-declarations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every saved version of the case's clock declarations (experimental) */
+        get: operations["list_clock_declarations_v1_cases__case_id__clock_declarations_get"];
+        put?: never;
+        /** Save the next version of a device's clock declaration (experimental) */
+        post: operations["save_clock_declaration_v1_cases__case_id__clock_declarations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/clocks/declared": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved clock declarations fitted under an explicit policy (experimental) */
+        get: operations["declared_clocks_v1_cases__case_id__clocks_declared_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3692,6 +3744,17 @@ export interface components {
             questioned?: components["schemas"]["CaseChoice"] | null;
         };
         /**
+         * CaseClockFitResponse
+         * @description A `clock_reconciliation` revision-2 result (`clocks-v2`, experimental) over the case's
+         *     device logs.
+         */
+        CaseClockFitResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            result: components["schemas"]["ClockFitResult"];
+        };
+        /**
          * CaseClocksResponse
          * @description A `clock_reconciliation` result (experimental) over the case's device-log snapshot.
          */
@@ -3713,6 +3776,7 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["EvidenceSourceStatus"][];
             result: components["schemas"]["CommunicationsResult"];
+            time_policy: components["schemas"]["TimelineTimePolicy"];
         };
         /**
          * CaseComparison
@@ -3759,6 +3823,23 @@ export interface components {
             /** Retention Days */
             retention_days?: number | null;
         };
+        /**
+         * CaseDeclaredClocksResponse
+         * @description Saved declarations applied under `policy`, one fit per device, over the current
+         *     snapshot. Counts elsewhere never change: these are experimental intervals only.
+         */
+        CaseDeclaredClocksResponse: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /**
+             * Policy
+             * @constant
+             */
+            policy: "latest_saved";
+            /** Sources */
+            sources: components["schemas"]["DeviceLogSourceStatus"][];
+            /** Items */
+            items: components["schemas"]["DeclaredClockItem"][];
+        };
         /** CaseDependenciesResponse */
         CaseDependenciesResponse: {
             snapshot: components["schemas"]["CaseSnapshot"];
@@ -3777,7 +3858,7 @@ export interface components {
              * Event
              * @enum {string}
              */
-            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced";
+            event: "case_created" | "case_file_added" | "case_updated" | "note_saved" | "case_file_deleted" | "plan_proposed" | "plan_approved" | "plan_reviewed" | "comparison_started" | "content_viewed" | "accounts_linked" | "accounts_unlinked" | "file_tagged" | "file_untagged" | "report_exported" | "comparison_deleted" | "comparison_specified" | "case_exported" | "case_device_log_added" | "intake_batch_opened" | "intake_item_stored" | "intake_item_failed" | "intake_item_duplicate" | "intake_batch_cancelled" | "intake_batch_abandoned" | "search_run" | "search_saved" | "derivative_added" | "derivative_approved" | "derivative_revoked" | "review_bulk_applied" | "review_note_saved" | "review_note_deleted" | "review_session_started" | "review_stage_released" | "review_decision_recorded" | "review_session_ended" | "hypotheses_saved" | "hypotheses_deleted" | "exhibit_package_created" | "dependency_declared" | "dependency_withdrawn" | "acquisitions_saved" | "acquisitions_deleted" | "objections_reviewed" | "objection_decided" | "fragility_run_saved" | "lab_request_submitted" | "lab_request_updated" | "lab_request_transitioned" | "lab_run_started" | "lab_run_retried" | "lab_run_cancelled" | "retention_declared" | "retention_enforced" | "case_clock_declaration_saved";
             /** Entry Sha256 */
             entry_sha256: string;
             /** File Id */
@@ -3792,6 +3873,8 @@ export interface components {
             changed?: string[] | null;
             /** Note Revision */
             note_revision?: number | null;
+            /** Declaration Version */
+            declaration_version?: number | null;
             /** Note Length */
             note_length?: number | null;
             /** Retention Days */
@@ -4165,23 +4248,6 @@ export interface components {
             result: components["schemas"]["LocationsResult"];
         };
         /**
-         * CaseManifest
-         * @description Every exhibit of one case, message or not, in one snapshot.
-         */
-        CaseManifest: {
-            /**
-             * Schema Version
-             * @default manifest-v1
-             * @constant
-             */
-            schema_version: "manifest-v1";
-            /** Case Id */
-            case_id: string;
-            snapshot: components["schemas"]["CaseSnapshot"];
-            /** Exhibits */
-            exhibits: components["schemas"]["ManifestExhibit"][];
-        };
-        /**
          * CaseMixedTimelineResponse
          * @description Combined timeline counts for one scope of the case's current snapshot. `sources` lists
          *     every scoped exhibit of every type; an unreadable one makes `result.status` `partial`.
@@ -4536,6 +4602,196 @@ export interface components {
              * @enum {string}
              */
             role: "fit" | "held_out";
+        };
+        /**
+         * ClockDeclarationBody
+         * @description The clock declaration of one device log (`device_file_id`, not the reference): every
+         *     target and reset is on that log, and every anchor has a record on it.
+         */
+        ClockDeclarationBody: {
+            /** Reference File Id */
+            reference_file_id: string;
+            /**
+             * Model
+             * @default offset
+             * @enum {string}
+             */
+            model: "offset" | "drift";
+            /** Drift Ppm Max */
+            drift_ppm_max?: number | null;
+            /**
+             * Minimum Span S
+             * @default 30
+             */
+            minimum_span_s: number;
+            /** Anchors */
+            anchors: components["schemas"]["ClockAnchorDeclaration"][];
+            /**
+             * Resets
+             * @default []
+             */
+            resets: components["schemas"]["ClockResetDeclaration"][];
+            /** Targets */
+            targets: components["schemas"]["DeviceRecordRef"][];
+            /** Device File Id */
+            device_file_id: string;
+        };
+        /**
+         * ClockDeclarationList
+         * @description Every saved version, by device (exhibit order) then newest version first.
+         */
+        ClockDeclarationList: {
+            /** Declarations */
+            declarations: components["schemas"]["SavedClockDeclaration"][];
+        };
+        /**
+         * ClockDeclarationSaveRequest
+         * @description Save the next version of one device's clock declaration. Every ref must resolve in the
+         *     case as it is now (`snapshot_id` pins it).
+         */
+        ClockDeclarationSaveRequest: {
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+            declaration: components["schemas"]["ClockDeclarationBody"];
+        };
+        /**
+         * ClockDeclarationSaved
+         * @description `created` is false when the body equals the device's latest version, which is returned
+         *     unchanged (no new version).
+         */
+        ClockDeclarationSaved: {
+            declaration: components["schemas"]["SavedClockDeclaration"];
+            /** Created */
+            created: boolean;
+        };
+        /**
+         * ClockFitPayload
+         * @description A clock fit under a declared model. Fields shared with `clocks-v1` mean the same; under
+         *     `drift`, a segment's `offset_s` is the offset at its earliest fit anchor.
+         */
+        ClockFitPayload: {
+            /**
+             * Schema Version
+             * @default clocks-v2
+             * @constant
+             */
+            schema_version: "clocks-v2";
+            /**
+             * Status
+             * @default experimental
+             * @constant
+             */
+            status: "experimental";
+            /**
+             * Model
+             * @enum {string}
+             */
+            model: "offset" | "drift";
+            /** Drift Ppm Max */
+            drift_ppm_max?: number | null;
+            /** Minimum Span S */
+            minimum_span_s: number;
+            reference: components["schemas"]["ClockReference"];
+            /** Anchors */
+            anchors: components["schemas"]["ClockAnchorDeclaration"][];
+            /** Resets */
+            resets: components["schemas"]["ClockResetDeclaration"][];
+            /** Segments */
+            segments: components["schemas"]["ClockSegment"][];
+            /** Drift */
+            drift: components["schemas"]["DriftEstimate"][];
+            /** Placements */
+            placements: components["schemas"]["ClockPlacement"][];
+            /** Held Out Checks */
+            held_out_checks: components["schemas"]["HeldOutCheck"][];
+            /** Order */
+            order: components["schemas"]["ClockOrder"][];
+            /** Limits */
+            limits: string[];
+        };
+        /**
+         * ClockFitRequest
+         * @description Examiner declarations for one fit, pinned to a snapshot. Nothing is matched
+         *     automatically.
+         */
+        ClockFitRequest: {
+            /** Reference File Id */
+            reference_file_id: string;
+            /**
+             * Model
+             * @default offset
+             * @enum {string}
+             */
+            model: "offset" | "drift";
+            /** Drift Ppm Max */
+            drift_ppm_max?: number | null;
+            /**
+             * Minimum Span S
+             * @default 30
+             */
+            minimum_span_s: number;
+            /** Anchors */
+            anchors: components["schemas"]["ClockAnchorDeclaration"][];
+            /**
+             * Resets
+             * @default []
+             */
+            resets: components["schemas"]["ClockResetDeclaration"][];
+            /** Targets */
+            targets: components["schemas"]["DeviceRecordRef"][];
+            /** Snapshot Id */
+            snapshot_id?: string | null;
+        };
+        /**
+         * ClockFitResult
+         * @description `AnalysisResult` with the `clocks-v2` payload typed (same JSON and `result_id`).
+         */
+        ClockFitResult: {
+            /**
+             * Schema Version
+             * @default analysis-result-v1
+             * @constant
+             */
+            schema_version: "analysis-result-v1";
+            /** Result Id */
+            result_id: string;
+            /** Feature */
+            feature: string;
+            /** Feature Revision */
+            feature_revision: string;
+            /** Case Id */
+            case_id: string;
+            /** Snapshot Id */
+            snapshot_id: string;
+            scope: components["schemas"]["EvidenceScope"];
+            /** Config Sha256 */
+            config_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "partial" | "insufficient" | "unavailable";
+            /**
+             * Reasons
+             * @default []
+             */
+            reasons: string[];
+            /**
+             * Observation Class
+             * @enum {string}
+             */
+            observation_class: "observed_fact" | "derived_measurement" | "algorithmic_candidate" | "examiner_assertion";
+            /**
+             * Coverage
+             * @default []
+             */
+            coverage: components["schemas"]["CoverageCount"][];
+            /**
+             * Evidence Refs
+             * @default []
+             */
+            evidence_refs: components["schemas"]["MessageRef"][];
+            payload: components["schemas"]["ClockFitPayload"];
         };
         /**
          * ClockInterval
@@ -5674,6 +5930,22 @@ export interface components {
             inconsistent: components["schemas"]["ValidatedRate"];
         };
         /**
+         * DeclaredClockItem
+         * @description One device's declaration under the policy: `applied` with its fit, or `unavailable`
+         *     with a fixed reason code (the logs it names changed, were removed or cannot be read).
+         */
+        DeclaredClockItem: {
+            declaration: components["schemas"]["SavedClockDeclaration"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "unavailable";
+            /** Reason */
+            reason?: string | null;
+            result?: components["schemas"]["ClockFitResult"] | null;
+        };
+        /**
          * DependencyDeclaration
          * @description An examiner's "derived from" link between two whole exhibits, bound to their exact
          *     revisions. `stale` when either exhibit was deleted or changed since; it is then kept for
@@ -6170,6 +6442,42 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * DriftEstimate
+         * @description The rate of one clock segment against the reference clock, in ppm (positive = the
+         *     device clock runs slow, so reference time advances faster than native time).
+         *
+         *     `rate_ppm` is the least-squares slope through the fit anchors' midpoints; `rate_ppm_range`
+         *     is the closed range of slopes over every affine map consistent with every fit anchor and
+         *     its declared uncertainty. Both are withheld (`inconclusive`) with a `reason` otherwise.
+         */
+        DriftEstimate: {
+            /** File Id */
+            file_id: string;
+            /** Segment */
+            segment: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "estimated" | "inconclusive";
+            /** Reason */
+            reason?: ("too_few_anchors" | "anchor_span_too_short" | "inconsistent_anchors" | "ambiguous_anchors" | "rate_unconstrained" | "solver_unavailable") | null;
+            /**
+             * Anchor Ids
+             * @default []
+             */
+            anchor_ids: string[];
+            /** Anchor Span S */
+            anchor_span_s?: number | null;
+            /** Rate Ppm */
+            rate_ppm?: number | null;
+            /** Rate Ppm Range */
+            rate_ppm_range?: [
+                number,
+                number
+            ] | null;
         };
         /** DurationCount */
         DurationCount: {
@@ -6850,6 +7158,24 @@ export interface components {
              * @enum {string}
              */
             recipients: "available" | "unsupported_by_reader";
+        };
+        /** ExhibitFile */
+        ExhibitFile: {
+            /** File Id */
+            file_id: string;
+            /** Filename */
+            filename: string;
+        };
+        /** ExhibitFiles */
+        ExhibitFiles: {
+            /**
+             * Schema Version
+             * @default exhibit-files-v1
+             * @constant
+             */
+            schema_version: "exhibit-files-v1";
+            /** Files */
+            files: components["schemas"]["ExhibitFile"][];
         };
         /**
          * ExhibitPackageRequest
@@ -9565,6 +9891,24 @@ export interface components {
             models: components["schemas"]["ModelProfileOut"][];
         };
         /**
+         * NamedCaseManifest
+         * @description `manifest-v1` plus `exhibit_files` (additive, versioned on its own).
+         */
+        NamedCaseManifest: {
+            /**
+             * Schema Version
+             * @default manifest-v1
+             * @constant
+             */
+            schema_version: "manifest-v1";
+            /** Case Id */
+            case_id: string;
+            snapshot: components["schemas"]["CaseSnapshot"];
+            /** Exhibits */
+            exhibits: components["schemas"]["ManifestExhibit"][];
+            exhibit_files?: components["schemas"]["ExhibitFiles"] | null;
+        };
+        /**
          * NoDataCell
          * @description No validation pairs exist for this condition.
          */
@@ -12257,6 +12601,25 @@ export interface components {
             text: string;
             /** Truncated */
             truncated: boolean;
+        };
+        /**
+         * SavedClockDeclaration
+         * @description One saved version of a device's clock declaration. `declaration_sha256` is the SHA-256
+         *     of the canonical JSON of `body`; versions count from 1 per device and are never edited.
+         */
+        SavedClockDeclaration: {
+            /** Device File Id */
+            device_file_id: string;
+            /** Version */
+            version: number;
+            /** Declaration Sha256 */
+            declaration_sha256: string;
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+            body: components["schemas"]["ClockDeclarationBody"];
         };
         /** SavedQuery */
         SavedQuery: {
@@ -16742,7 +17105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CaseManifest"];
+                    "application/json": components["schemas"]["NamedCaseManifest"];
                 };
             };
             /** @description malformed_request */
@@ -21037,6 +21400,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
                 edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 graph_limit?: number;
@@ -21110,6 +21475,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Edge types to include (repeat); omit for direct and reply (recipient and co_post are opt-in). */
                 edge_type?: ("direct" | "recipient" | "reply" | "co_post")[] | null;
                 sort?: "evidence" | "count" | "recent";
@@ -21186,6 +21553,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 limit?: number;
                 cursor?: string | null;
             };
@@ -21256,6 +21625,8 @@ export interface operations {
                 start?: string | null;
                 /** @description Exclusive UTC end (needs an offset). */
                 end?: string | null;
+                /** @description Also count times read as UTC from a zoneless source (labelled as such). */
+                include_assumed?: boolean;
                 /** @description Case-insensitive label substring. */
                 q?: string | null;
                 limit?: number;
@@ -21662,6 +22033,241 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CaseClocksResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    fit_clocks_v1_cases__case_id__clocks_fit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockFitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseClockFitResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_clock_declarations_v1_cases__case_id__clock_declarations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockDeclarationList"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_clock_declaration_v1_cases__case_id__clock_declarations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockDeclarationSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockDeclarationSaved"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    declared_clocks_v1_cases__case_id__clocks_declared_get: {
+        parameters: {
+            query: {
+                /** @description `latest_saved`: the latest version of each device's declaration. */
+                policy: "latest_saved";
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDeclaredClocksResponse"];
                 };
             };
             /** @description malformed_request */

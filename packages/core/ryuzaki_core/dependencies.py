@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
 
-DEPENDENCY_REVISION = "dependencies-1"
-"""Bump when relation building or source counting changes."""
+DEPENDENCY_REVISION = "dependencies-2"
+"""Bump when relation building or source counting changes. 2: a video exhibit's intake
+`transcode_of` declaration is a declared derived-from link."""
 
 
 def _components(nodes: Sequence[str], up: Mapping[str, Sequence[str]]) -> list[list[str]]:
