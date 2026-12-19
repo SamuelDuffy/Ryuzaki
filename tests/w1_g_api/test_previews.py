@@ -178,9 +178,11 @@ def test_exif_capture_time_is_metadata_with_its_offset(cc: TestClient, case_id: 
     assert t["tag"] == "DateTimeOriginal" and t["basis"] == "exif_device_clock"
     assert t["offset_status"] == "recorded" and t["offset"] == want["raw"].split(" ")[-1]
     assert t["utc"].replace("Z", "+00:00") == want["utc"]
-    # The table row keeps the image off the UTC clock (RP03): EXIF is shown, never trusted.
+    # The table row is placed from the same reading (RP11, one image-metadata reader): explicit,
+    # because the offset is written, at the same UTC instant.
     row = cc.get(f"/v1/cases/{case_id}/artifacts?file_id=E7").json()["rows"][0]
-    assert row["timestamp"] is None and row["time_status"] == "not_read"
+    assert row["time_status"] == "explicit" and row["timestamp"]["utc"] == t["utc"]
+    assert row["native_time"] == want["raw"]
 
 
 def test_one_bad_item_never_hides_the_others(cc: TestClient, case_id: str) -> None:

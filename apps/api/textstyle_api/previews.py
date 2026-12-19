@@ -28,12 +28,12 @@ from pathlib import Path
 from typing import Any, cast, get_args
 
 from fastapi import Response
+from textstyle_core.ingest.image_metadata import ImageMetadata
 from textstyle_core.ingest.image_preview import (
     PNG_SIGNATURE,
     PREVIEW_MAX_SIDE,
     PREVIEW_REVISION,
     PreviewError,
-    exif_capture_time,
     make_preview,
 )
 from textstyle_core.schemas.artifacts import ArtifactRef, DerivativeRef
@@ -158,16 +158,18 @@ def _derivative(did: str, meta: dict[str, Any]) -> DerivativeRef:
     )
 
 
-def _capture_time(data: bytes) -> ExifCaptureTime | None:
-    t = exif_capture_time(data)
+def _capture_time(meta: ImageMetadata | None) -> ExifCaptureTime | None:
+    """The `image_png` reader's capture time (the reading the row's time is placed from); None
+    when the image has none or it does not read."""
+    t = None if meta is None else meta.time.time
     if t is None:
         return None
     return ExifCaptureTime(
         tag=t.tag,
-        local=t.local,
+        local=t.wall.isoformat(),
         offset=t.offset,
         offset_status="recorded" if t.offset else "absent",
-        utc=t.utc,
+        utc=None if t.utc is None else t.utc.isoformat().replace("+00:00", "Z"),
     )
 
 
@@ -190,7 +192,7 @@ def _status(
             cast(PreviewUnavailableReason, e.code) if e.code in _REASONS else "source_unavailable"
         )
     dims = read.exhibit.dimensions
-    capture = _capture_time(data)
+    capture = _capture_time(read.image)
     kept = _kept(store, base, data)
     if kept.derivative is None:
         return unavailable(

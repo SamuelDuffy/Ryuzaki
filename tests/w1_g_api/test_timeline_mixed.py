@@ -23,6 +23,7 @@ import pytest
 from fastapi.testclient import TestClient
 from textstyle_api.settings import Settings
 from textstyle_core.artifact_times import image_time, record_time
+from textstyle_core.ingest.image_metadata import read_image_metadata
 from textstyle_core.schemas import Timestamp
 
 from .test_artifacts_routes import E7, E8, MIXED, N_RECORDS, ROOT, SEED
@@ -369,7 +370,7 @@ def test_image_time_by_evidence_kind() -> None:
     png = MAKE._png
 
     def at(exif: bytes | None) -> tuple[Any, Any, Any]:
-        t = image_time(png("probe", exif, []))
+        t = image_time(read_image_metadata(png("probe", exif, [])).time)
         ts = t.timestamp
         assert ts is not None
         return ts.status, ts.utc, ts.reason or t.written
@@ -396,7 +397,7 @@ def test_image_time_by_evidence_kind() -> None:
     good = png("probe", MAKE._exif("2026:03:12 21:40:12", "-04:00"), [])
     i = good.index(b"eXIf") + 6
     damaged = good[:i] + bytes([good[i] ^ 1]) + good[i + 1 :]
-    assert image_time(damaged).timestamp == Timestamp(
+    assert image_time(read_image_metadata(damaged).time).timestamp == Timestamp(
         utc=None, status="unknown", reason="unreadable"
     )
 

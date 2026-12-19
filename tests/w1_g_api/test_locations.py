@@ -11,6 +11,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import logging
+import struct
+import zlib
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
@@ -21,7 +23,8 @@ from fastapi.testclient import TestClient
 from textstyle_api.audit import AuditLog
 from textstyle_api.settings import Settings
 from textstyle_core.ingest import artifact_readers as ar
-from textstyle_core.ingest.location_records import png_exif_gps, read_location_csv
+from textstyle_core.ingest.image_metadata import read_image_metadata
+from textstyle_core.ingest.location_records import LocationReading, read_location_csv
 
 from .conftest import FakeClock
 
@@ -135,6 +138,11 @@ def test_location_csv_reader_matches_the_written_truth() -> None:
             assert r.lat is None and r.lon is None
 
 
+def png_exif_gps(data: bytes) -> LocationReading | None:
+    """The GPS reading of the one image-metadata reader (`ingest.image_metadata`)."""
+    return read_image_metadata(data).gps
+
+
 def test_exif_gps_reader_matches_the_written_truth() -> None:
     want = E12["point"]
     r = png_exif_gps((LOC / E12["filename"]).read_bytes())
@@ -156,10 +164,15 @@ def test_exif_gps_reader_matches_the_written_truth() -> None:
 def test_damaged_gps_ifd_is_unreadable_not_guessed() -> None:
     raw = bytearray((LOC / E12["filename"]).read_bytes())
     i = raw.index(b"eXIf") + 4
-    # Point the GPS IFD past the end of the TIFF block (the CRC is not checked for eXIf).
+    # Point the GPS IFD past the end of the TIFF block, with a valid chunk CRC, so only the GPS
+    # IFD is damaged.
     raw[i + 18 : i + 22] = (10_000).to_bytes(4, "little")
-    r = png_exif_gps(bytes(raw))
+    (n,) = struct.unpack(">I", raw[i - 8 : i - 4])
+    raw[i + n : i + n + 4] = struct.pack(">I", zlib.crc32(bytes(raw[i - 4 : i + n])))
+    meta = read_image_metadata(bytes(raw))
+    r = meta.gps
     assert r is not None and r.coordinate_status == "unreadable" and r.lat is None
+    assert meta.time.status == "absent" and meta.location_field == "unknown"
 
 
 def test_location_csv_without_coordinates_is_refused(cc: TestClient) -> None:

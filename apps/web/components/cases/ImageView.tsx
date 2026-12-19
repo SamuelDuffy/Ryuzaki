@@ -13,6 +13,14 @@ import a from "./artifacts.module.css";
 import e from "./evidence.module.css";
 import { MeasureTool } from "./MeasureTool";
 
+// The row's time is the image reader's EXIF capture time (one reading with the preview facts).
+const IMAGE_TIME: Record<string, string> = {
+  explicit: "placed on the case clock by the offset the file records",
+  assumed: "no offset recorded: read as UTC (assumed), counted only with assumed times",
+  absent: "no capture time in the file",
+  unreadable: "capture time unreadable: not placed",
+};
+
 type Shown = { status: "idle" } | { status: "loading" } | { status: "shown"; url: string } | { status: "failed"; message: string };
 
 function failure(err: unknown): string {
@@ -76,8 +84,8 @@ export function ImageView({ caseId, row, openSignal }: { caseId: string; row: Ar
         <dd>{row.n_bytes?.toLocaleString("en-GB") ?? "–"}</dd>
         <dt>Time</dt>
         <dd>
-          not read
-          <span className={e.sub}>Not placed on the case clock. A capture time the file records is shown below, as metadata.</span>
+          {IMAGE_TIME[row.time_status] ?? "not read"}
+          <span className={e.sub}>From the image’s EXIF, the reading the capture time below shows.</span>
         </dd>
         <dt>SHA-256</dt>
         <dd className={a.mono}>{row.file_sha256}</dd>

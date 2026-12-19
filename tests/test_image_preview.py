@@ -1,4 +1,6 @@
-"""RP07: bounded, deterministic PNG previews and the EXIF capture time (stdlib only).
+"""RP07: bounded, deterministic PNG previews and the EXIF capture time (stdlib only). The time is
+read by the one image-metadata reader (`ingest.image_metadata`, its own suite in
+`tests/test_image_metadata.py`); these are RP07's cases of it.
 
 Images are built here in memory or read from the synthetic harbour_mixed fixture.
 """
@@ -12,13 +14,13 @@ import zlib
 from pathlib import Path
 
 import pytest
+from textstyle_core.ingest.image_metadata import CaptureTime, read_image_metadata
 from textstyle_core.ingest.image_preview import (
     DECODE_MAX_PIXELS,
     DECODE_MAX_SIDE,
     PNG_SIGNATURE,
     PREVIEW_MAX_SIDE,
     PreviewError,
-    exif_capture_time,
     make_preview,
     preview_size,
 )
@@ -26,6 +28,10 @@ from textstyle_core.ingest.image_preview import (
 ROOT = Path(__file__).resolve().parents[1]
 MIXED = ROOT / "tests" / "fixtures" / "synthetic_only" / "harbour_mixed"
 E7 = json.loads((MIXED / "expected.json").read_text(encoding="utf-8"))["exhibits"]["E7"]
+
+
+def exif_capture_time(data: bytes) -> CaptureTime | None:
+    return read_image_metadata(data).time.time
 
 
 def _chunk(kind: bytes, body: bytes) -> bytes:
@@ -92,8 +98,8 @@ def test_fixture_exif_time_keeps_its_offset() -> None:
     want = E7["timestamps"][0]
     assert t is not None and t.tag == "DateTimeOriginal"
     assert t.offset == want["raw"].split(" ")[-1]
-    assert t.utc is not None and t.utc.replace("Z", "+00:00") == want["utc"]
-    assert t.local == "2026-03-12T21:40:12"
+    assert t.utc is not None and t.utc.isoformat() == want["utc"]
+    assert t.wall.isoformat() == "2026-03-12T21:40:12"
 
 
 # -- decoding ----------------------------------------------------------------------------------
@@ -230,10 +236,11 @@ def _exif(datetime_original: bytes, offset: bytes | None) -> bytes:
 def test_exif_without_offset_is_never_utc() -> None:
     t = exif_capture_time(png(2, 2, extra=_chunk(b"eXIf", _exif(b"2026:03:12 21:40:12", None))))
     assert t is not None
-    assert (t.local, t.offset, t.utc) == ("2026-03-12T21:40:12", None, None)
+    assert (t.wall.isoformat(), t.offset, t.utc) == ("2026-03-12T21:40:12", None, None)
     with_offset = _exif(b"2026:03:12 21:40:12", b"+05:30")
     t = exif_capture_time(png(2, 2, extra=_chunk(b"eXIf", with_offset)))
-    assert t is not None and t.utc == "2026-03-12T16:10:12Z"
+    assert t is not None and t.utc is not None
+    assert t.utc.isoformat() == "2026-03-12T16:10:12+00:00"
 
 
 @pytest.mark.parametrize(

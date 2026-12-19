@@ -5,9 +5,11 @@ digest of reader, reader version, declaration digest and `ARTIFACT_PROJECTION_RE
 same recipe as `projection.parse_revision`: other bytes, another reader version or another
 declaration give another revision, so refs to the old one stop resolving.
 
-- `image_png`: the PNG signature and IHDR chunk (width, height, CRC), stdlib only. No pixel
-  is decoded. A ref names the image or a polygon on its original pixel grid. The `location`
-  field is the GPS IFD of an `eXIf` chunk, when there is one (RP08).
+- `image_png` (version 2): the PNG signature and IHDR chunk (width, height, CRC), stdlib only,
+  and the `eXIf` metadata through the one image-metadata reader (`ingest.image_metadata`):
+  the `time` field is the EXIF capture time, the `location` field the GPS IFD, each
+  `provided`, `absent_in_source` or (present but unreadable) `unknown`. No pixel is decoded.
+  A ref names the image or a polygon on its original pixel grid.
 - `device_log_csv`: a device-log CSV read with the examiner's declaration (which header
   columns hold the native time and record id, how the time is written). Each record keeps its
   ordinal, the line where it starts and its native time and id exactly as written; nothing is
@@ -48,12 +50,17 @@ from ..schemas.clocks import DeviceLogDeclaration, NativeTimeStatus
 from ..schemas.evidence import digest_id
 from ..schemas.video_timing import VideoLinkDeclaration
 from .device_records import DeviceLogError, read_device_log
-from .location_records import LocationReadError, png_exif_gps, read_location_csv
+from .image_metadata import (
+    IMAGE_METADATA_VERSION,
+    ImageMetadata,
+    read_image_metadata,
+)
+from .image_metadata import PNG_SIGNATURE as PNG_SIGNATURE
+from .location_records import LocationReadError, read_location_csv
 from .mp4_timing import MP4_TIMING_VERSION, Mp4Error, is_mp4_video, read_timing
 
 ARTIFACT_PROJECTION_REVISION = "1"
 """Bump when what a reader derives from the same bytes changes (ordinals, locators)."""
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PNG_MAX_SIDE = 1 << 31
 
 ReaderName = Literal["image_png", "device_log_csv", "location_csv", "mp4_timing", "unsupported"]
@@ -92,6 +99,8 @@ class ArtifactRead:
     records: tuple[RecordEntry, ...] = ()
     frames: frozenset[tuple[int, int, int, int]] = frozenset()
     """mp4_timing: (stream_index, pts, time_base_num, time_base_den) a frame locator can name."""
+    image: ImageMetadata | None = None
+    """An image's own metadata (time, location), as the field table states it."""
 
 
 @dataclass(frozen=True)
@@ -112,7 +121,7 @@ class Reader:
 
 
 READERS: dict[ReaderName, Reader] = {
-    "image_png": Reader("image_png", "1", "image", ("whole", "image"), False),
+    "image_png": Reader("image_png", IMAGE_METADATA_VERSION, "image", ("whole", "image"), False),
     "device_log_csv": Reader("device_log_csv", "1", "record", ("whole", "record"), True),
     "mp4_timing": Reader(
         "mp4_timing", MP4_TIMING_VERSION, "video", ("whole", "video_frame"), False
@@ -158,7 +167,7 @@ def unknown_fields(reader: Reader) -> tuple[FieldCapability, ...]:
 
 def _static_fields(reader: Reader) -> tuple[FieldCapability, ...]:
     if reader.name == "image_png":
-        return field_table(dimensions="provided", location="unknown")
+        return field_table(dimensions="provided", time="unknown", location="unknown")
     if reader.name == "device_log_csv":
         return field_table(time="unknown", native_id="unknown")
     if reader.name == "mp4_timing":
@@ -217,12 +226,11 @@ def check_declaration(reader: Reader, declaration: Any) -> dict[str, Any] | None
 def read(reader: Reader, data: bytes, declaration: dict[str, Any] | None) -> ArtifactRead:
     if reader.name == "image_png":
         dims = png_dimensions(data)
-        gps = png_exif_gps(data)
-        located = gps is not None and gps.coordinate_status == "read"
+        meta = read_image_metadata(data)
         fields = field_table(
-            dimensions="provided", location="provided" if located else "absent_in_source"
+            dimensions="provided", time=meta.time.field, location=meta.location_field
         )
-        return ArtifactRead(1, fields, dimensions=dims)
+        return ArtifactRead(1, fields, dimensions=dims, image=meta)
     if reader.name == "location_csv":
         records = read_location_records(data)
         return ArtifactRead(len(records), _location_fields(records), records=records)

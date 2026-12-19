@@ -15,29 +15,26 @@ Supported: non-interlaced PNG, every colour type, bit depths 1 to 16. Not suppor
 `PreviewError` code, never a guess): JPEG and every other format (no stdlib decoder), interlaced
 PNG, and transparency (tRNS is ignored; an alpha channel is composited on white).
 
-`exif_capture_time(data)` reads the capture time from a PNG `eXIf` chunk: DateTimeOriginal
-(or DateTime) with its OffsetTime tag when present. The time is device metadata as written; a
-UTC instant is derived only when the offset is recorded, never assumed.
+The capture time an image's EXIF records is read by the one image-metadata reader
+(`ingest.image_metadata`), not here.
 
 Nothing here logs or puts image content in an error: codes are fixed text.
 """
 
 from __future__ import annotations
 
-import re
 import struct
 import zlib
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
 from typing import Literal
 
-PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+from .image_metadata import PNG_SIGNATURE as PNG_SIGNATURE
+
 PREVIEW_REVISION = "1"
 """Bump when the same original would give other preview bytes (sampling, size, encoding)."""
 PREVIEW_MAX_SIDE = 256
 DECODE_MAX_SIDE = 8192
 DECODE_MAX_PIXELS = 2048 * 2048
-EXIF_MAX_BYTES = 64 * 1024
 _ZLIB_LEVEL = 9
 
 PreviewErrorCode = Literal[
@@ -71,18 +68,6 @@ class Preview:
 
 
 @dataclass(frozen=True)
-class ExifTime:
-    """A capture time as the device wrote it. `utc` only when `offset` was recorded."""
-
-    tag: Literal["DateTimeOriginal", "DateTime"]
-    local: str
-    """ISO wall time, no zone: "2026-03-12T21:40:12"."""
-    offset: str | None
-    """"-04:00" from the matching OffsetTime tag, or None when the file has none."""
-    utc: str | None
-
-
-@dataclass(frozen=True)
 class _Png:
     width: int
     height: int
@@ -91,32 +76,30 @@ class _Png:
     interlace: int
     idat: bytes
     palette: bytes
-    exif: bytes | None
 
 
-def _header(body: bytes, bounded: bool) -> tuple[int, int, int, int, int]:
-    """IHDR: width, height, bit depth, colour type, interlace. With `bounded`, the bomb bounds
+def _header(body: bytes) -> tuple[int, int, int, int, int]:
+    """IHDR: width, height, bit depth, colour type, interlace. The bomb bounds
     are checked here, before anything is inflated."""
     w, h, depth, colour, comp, filt, inter = struct.unpack(">IIBBBBB", body)
     if w == 0 or h == 0 or comp != 0 or filt != 0 or inter not in (0, 1):
         raise PreviewError("corrupt")
     if colour not in _DEPTHS or depth not in _DEPTHS[colour]:
         raise PreviewError("format_unsupported")
-    if bounded and (w > DECODE_MAX_SIDE or h > DECODE_MAX_SIDE):
+    if w > DECODE_MAX_SIDE or h > DECODE_MAX_SIDE:
         raise PreviewError("dimensions_exceeded")
-    if bounded and w * h > DECODE_MAX_PIXELS:
+    if w * h > DECODE_MAX_PIXELS:
         raise PreviewError("pixels_exceeded")
     return w, h, depth, colour, inter
 
 
-def _chunks(data: bytes, bounded: bool = True) -> _Png:
+def _chunks(data: bytes) -> _Png:
     if not data.startswith(PNG_SIGNATURE):
         raise PreviewError("format_unsupported")
     pos = len(PNG_SIGNATURE)
     header: tuple[int, int, int, int, int] | None = None
     idat: list[bytes] = []
     palette = b""
-    exif: bytes | None = None
     ended = False
     while pos + 12 <= len(data):
         (n,) = struct.unpack(">I", data[pos : pos + 4])
@@ -131,13 +114,11 @@ def _chunks(data: bytes, bounded: bool = True) -> _Png:
         if header is None:
             if kind != b"IHDR" or n != 13:
                 raise PreviewError("corrupt")
-            header = _header(body, bounded)
+            header = _header(body)
         elif kind == b"IDAT":
             idat.append(body)
         elif kind == b"PLTE":
             palette = body
-        elif kind == b"eXIf" and n <= EXIF_MAX_BYTES:
-            exif = body
         elif kind == b"IEND":
             ended = True
             break
@@ -145,7 +126,7 @@ def _chunks(data: bytes, bounded: bool = True) -> _Png:
     if header is None or not ended or not idat:
         raise PreviewError("corrupt")
     w, h, depth, colour, inter = header
-    return _Png(w, h, depth, colour, inter, b"".join(idat), palette, exif)
+    return _Png(w, h, depth, colour, inter, b"".join(idat), palette)
 
 
 def _inflate(idat: bytes, expected: int) -> bytes:
@@ -283,116 +264,3 @@ def make_preview(data: bytes) -> Preview:
             line.extend(_pixel(_sample(row, x, png, channels), png))
         out.append(bytes(line))
     return Preview(_encode(ow, oh, gray, out), ow, oh, png.width, png.height)
-
-
-# -- EXIF capture time --------------------------------------------------------------------------
-
-_TAG_EXIF_IFD = 0x8769
-_TAG_DATETIME = 0x0132
-_TAG_ORIGINAL = 0x9003
-_TAG_OFFSET = 0x9010
-_TAG_OFFSET_ORIGINAL = 0x9011
-_IFD_MAX_ENTRIES = 512
-_EXIF_TIME = re.compile(r"^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$")
-_EXIF_OFFSET = re.compile(r"^([+-])(\d{2}):(\d{2})$")
-
-
-def _ifd(tiff: bytes, at: int, order: str) -> dict[int, tuple[int, int, bytes]]:
-    """One IFD's entries: tag -> (type, count, value-or-offset field). Bounded and checked."""
-    if at < 8 or at + 2 > len(tiff):
-        return {}
-    (n,) = struct.unpack(order + "H", tiff[at : at + 2])
-    if n > _IFD_MAX_ENTRIES or at + 2 + 12 * n > len(tiff):
-        return {}
-    out: dict[int, tuple[int, int, bytes]] = {}
-    for i in range(n):
-        e = at + 2 + 12 * i
-        tag, typ, count = struct.unpack(order + "HHI", tiff[e : e + 8])
-        out[tag] = (typ, count, tiff[e + 8 : e + 12])
-    return out
-
-
-def _ascii(tiff: bytes, entry: tuple[int, int, bytes] | None, order: str) -> str | None:
-    if entry is None:
-        return None
-    typ, count, field = entry
-    if typ != 2 or count == 0 or count > 64:
-        return None
-    if count <= 4:
-        raw = field[:count]
-    else:
-        (off,) = struct.unpack(order + "I", field)
-        if off + count > len(tiff):
-            return None
-        raw = tiff[off : off + count]
-    try:
-        return raw.split(b"\x00", 1)[0].decode("ascii").strip()
-    except UnicodeDecodeError:
-        return None
-
-
-def _exif_from_tiff(tiff: bytes) -> ExifTime | None:
-    if tiff[:4] == b"II*\x00":
-        order = "<"
-    elif tiff[:4] == b"MM\x00*":
-        order = ">"
-    else:
-        return None
-    (first,) = struct.unpack(order + "I", tiff[4:8])
-    ifd0 = _ifd(tiff, first, order)
-    sub: dict[int, tuple[int, int, bytes]] = {}
-    if _TAG_EXIF_IFD in ifd0:
-        typ, _count, field = ifd0[_TAG_EXIF_IFD]
-        if typ in (4, 13):
-            (off,) = struct.unpack(order + "I", field)
-            sub = _ifd(tiff, off, order)
-    candidates: tuple[tuple[Literal["DateTimeOriginal", "DateTime"], str | None, str | None], ...]
-    candidates = (
-        (
-            "DateTimeOriginal",
-            _ascii(tiff, sub.get(_TAG_ORIGINAL), order),
-            _ascii(tiff, sub.get(_TAG_OFFSET_ORIGINAL), order),
-        ),
-        (
-            "DateTime",
-            _ascii(tiff, ifd0.get(_TAG_DATETIME), order),
-            _ascii(tiff, sub.get(_TAG_OFFSET), order),
-        ),
-    )
-    for tag, value, offset_text in candidates:
-        m = _EXIF_TIME.fullmatch(value or "")
-        if m is None:
-            continue
-        try:
-            y, mo, d, hh, mi, ss = (int(g) for g in m.groups())
-            wall = datetime(y, mo, d, hh, mi, ss)  # zoneless, as written
-        except ValueError:
-            continue
-        local = wall.isoformat()
-        om = _EXIF_OFFSET.fullmatch(offset_text or "")
-        if om is None:
-            return ExifTime(tag=tag, local=local, offset=None, utc=None)
-        sign = -1 if om.group(1) == "-" else 1
-        hours, minutes = int(om.group(2)), int(om.group(3))
-        if hours > 14 or minutes > 59:
-            return ExifTime(tag=tag, local=local, offset=None, utc=None)
-        tz = timezone(sign * timedelta(hours=hours, minutes=minutes))
-        utc = wall.replace(tzinfo=tz).astimezone(UTC)
-        return ExifTime(
-            tag=tag,
-            local=local,
-            offset=om.group(0),
-            utc=utc.isoformat().replace("+00:00", "Z"),
-        )
-    return None
-
-
-def exif_capture_time(data: bytes) -> ExifTime | None:
-    """The capture time in a PNG's eXIf chunk, or None (no chunk, no readable time). Only the
-    chunks are walked (nothing is inflated), so an image too large to preview still gives its
-    time; a file whose chunks can't be read gives None (the preview reports that error)."""
-    try:
-        png = _chunks(data, bounded=False)
-    except PreviewError:
-        return None
-    return _exif_from_tiff(png.exif) if png.exif else None
