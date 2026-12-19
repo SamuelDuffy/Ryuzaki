@@ -35,6 +35,7 @@ from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (r
 from .explain_messages import explain_messages_router
 from .failures import failures_router
 from .lambdag_view import grammar_router
+from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
 from .precedents import default_precedents_dir, precedents_router
 from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)
