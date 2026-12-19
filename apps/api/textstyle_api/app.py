@@ -34,6 +34,7 @@ from .evidence_routes import check_evidence as _check_evidence  # noqa: F401  (r
 from .explain_messages import explain_messages_router
 from .lambdag_view import grammar_router
 from .log_redaction import SafeStr, install_log_redaction
+from .precedents import default_precedents_dir, precedents_router
 from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
@@ -121,6 +122,7 @@ def create_app(
     mapper: Mapper | None = None,
     audit: AuditLog | None = None,
     artifacts_dir: Path | None = None,
+    precedents_dir: Path | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
@@ -151,6 +153,10 @@ def create_app(
     app.state.mapper = mapper if mapper is not None else mapper_from_env()
     # Read-only research artifacts (W3-E): committed run summaries under artifacts/.
     app.state.artifacts_dir = artifacts_dir or default_artifacts_dir()
+    # Local precedent corpus (ER01), optional: injected in tests, else TEXTSTYLE_PRECEDENTS_DIR.
+    app.state.precedents_dir = (
+        precedents_dir if precedents_dir is not None else default_precedents_dir()
+    )
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
@@ -162,6 +168,7 @@ def create_app(
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
     app.include_router(research_router)
+    app.include_router(precedents_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)
     # Added last = outermost: request id wraps everything, so every response carries it.

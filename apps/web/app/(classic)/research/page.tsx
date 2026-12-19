@@ -9,7 +9,8 @@ export default function WorkbenchPage() {
     <>
       <Workbench />
       <p className="hint">
-        <Link href="/research/errors">Error explorer</Link>: where the model went wrong on validation pairs.
+        <Link href="/research/errors">Error explorer</Link>: where the model went wrong on validation pairs.{" "}
+        <Link href="/research/precedents">Precedents</Link>: published decisions held locally, for research and citation.
       </p>
     </>
   );

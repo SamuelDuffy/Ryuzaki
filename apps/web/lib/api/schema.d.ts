@@ -1158,6 +1158,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/research/precedents/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Collection */
+        get: operations["collection_v1_research_precedents_collection_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/precedents/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search */
+        post: operations["search_v1_research_precedents_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/research/precedents/decisions/{decision_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Decision */
+        get: operations["decision_v1_research_precedents_decisions__decision_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/explain/messages": {
         parameters: {
             query?: never;
@@ -2931,6 +2982,25 @@ export interface components {
             /** Last Utc */
             last_utc: string | null;
         };
+        /** CollectionResponse */
+        CollectionResponse: {
+            /** Corpus Id */
+            corpus_id: string;
+            /** Description */
+            description: string;
+            /** Notice */
+            notice: string;
+            /** N Bundled */
+            n_bundled: number;
+            /** N Excluded */
+            n_excluded: number;
+            /** Jurisdictions */
+            jurisdictions: string[];
+            /** Decisions */
+            decisions: components["schemas"]["DecisionMeta"][];
+            /** Excluded */
+            excluded: components["schemas"]["ExcludedOut"][];
+        };
         /**
          * CommunicationAccount
          * @description An exhibit-scoped account with its display label (case data, never logged).
@@ -3556,6 +3626,46 @@ export interface components {
             /** Pair Ref */
             pair_ref?: string | null;
         };
+        /** DecisionHits */
+        DecisionHits: {
+            /** Decision Id */
+            decision_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Citation */
+            citation: string;
+            /** Court */
+            court: string;
+            /** Jurisdiction */
+            jurisdiction: string;
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Hits */
+            hits: components["schemas"]["Hit"][];
+            /** N Hits */
+            n_hits: number;
+        };
+        /** DecisionMeta */
+        DecisionMeta: {
+            /** Decision Id */
+            decision_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Citation */
+            citation: string;
+            /** Court */
+            court: string;
+            /** Jurisdiction */
+            jurisdiction: string;
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+        };
         /**
          * DecisionRates
          * @description Decision rates for one kind of validation pair in a mismatch cell (R7).
@@ -3568,6 +3678,30 @@ export interface components {
             supports: components["schemas"]["ValidatedRate"];
             inconclusive: components["schemas"]["ValidatedRate"];
             inconsistent: components["schemas"]["ValidatedRate"];
+        };
+        /** DecisionResponse */
+        DecisionResponse: {
+            /** Decision Id */
+            decision_id: string;
+            /** Case Name */
+            case_name: string;
+            /** Citation */
+            citation: string;
+            /** Court */
+            court: string;
+            /** Jurisdiction */
+            jurisdiction: string;
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Notice */
+            notice: string;
+            source: components["schemas"]["SourceOut"];
+            license: components["schemas"]["LicenseOut"];
+            /** Paragraphs */
+            paragraphs: components["schemas"]["ParagraphOut"][];
         };
         /**
          * DerivativeRef
@@ -4289,6 +4423,15 @@ export interface components {
              */
             questioned_side: "single_account" | "pooled_union_dedup";
         };
+        /** ExcludedOut */
+        ExcludedOut: {
+            /** Decision Id */
+            decision_id: string;
+            /** Citation */
+            citation: string;
+            /** Reason */
+            reason: string;
+        };
         /** ExclusionCount */
         ExclusionCount: {
             /** Reason */
@@ -4917,6 +5060,15 @@ export interface components {
             /** N Unscored */
             n_unscored: number;
         };
+        /** Hit */
+        Hit: {
+            /** Paragraph */
+            paragraph: number;
+            /** Pinpoint */
+            pinpoint: string;
+            /** Snippet */
+            snippet: string;
+        };
         /** ImageDimensions */
         ImageDimensions: {
             /** Width */
@@ -5011,6 +5163,15 @@ export interface components {
             opening_account_ref: string;
             /** Seconds */
             seconds: number;
+        };
+        /** LicenseOut */
+        LicenseOut: {
+            /** License Id */
+            license_id: string;
+            /** Redistribution */
+            redistribution: string;
+            /** Terms */
+            terms: string;
         };
         /**
          * LocalCell
@@ -5477,6 +5638,15 @@ export interface components {
             /** Page Index */
             page_index: number;
             region?: components["schemas"]["Polygon"] | null;
+        };
+        /** ParagraphOut */
+        ParagraphOut: {
+            /** Number */
+            number: number;
+            /** Pinpoint */
+            pinpoint: string;
+            /** Text */
+            text: string;
         };
         /** ParsePreviewResponse */
         ParsePreviewResponse: {
@@ -6518,6 +6688,28 @@ export interface components {
             /** N Pairs */
             n_pairs: number;
         };
+        /** SearchRequest */
+        SearchRequest: {
+            /** Query */
+            query: string;
+            /** Jurisdiction */
+            jurisdiction?: string | null;
+            /** Decided From */
+            decided_from?: string | null;
+            /** Decided To */
+            decided_to?: string | null;
+        };
+        /** SearchResponse */
+        SearchResponse: {
+            /** Notice */
+            notice: string;
+            /** N Decisions */
+            n_decisions: number;
+            /** N Paragraphs */
+            n_paragraphs: number;
+            /** Results */
+            results: components["schemas"]["DecisionHits"][];
+        };
         /** SensitivityExclusion */
         SensitivityExclusion: {
             /**
@@ -6657,6 +6849,22 @@ export interface components {
             conversation_kinds: ("direct" | "group")[];
             /** Support */
             support: components["schemas"]["EdgeSupport"][];
+        };
+        /** SourceOut */
+        SourceOut: {
+            /** Kind */
+            kind: string;
+            /** Description */
+            description: string;
+            /** Uri */
+            uri: string | null;
+            /**
+             * Retrieved On
+             * Format: date
+             */
+            retrieved_on: string;
+            /** Local Pointer */
+            local_pointer: string;
         };
         /** SpeakerSummary */
         SpeakerSummary: {
@@ -11936,6 +12144,135 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    collection_v1_research_precedents_collection_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_v1_research_precedents_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decision_v1_research_precedents_decisions__decision_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                decision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
