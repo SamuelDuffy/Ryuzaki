@@ -84,6 +84,8 @@ def main() -> int:
             settings=Settings(cases_dir=tmp / "cases", cors_origins=tuple(args.origin)),
             profiles=profiles,
             audit=AuditLog(utc_now, tmp / "audit.jsonl"),
+            # ER01: the invented decisions (one excluded) for the Precedents page.
+            precedents_dir=ROOT / "tests" / "fixtures" / "synthetic_only" / "precedents_fictional",
         )
         # ER05: the synthetic method-failure corpus (research/failures page).
         app.state.failure_corpus_dir = (

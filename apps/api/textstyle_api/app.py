@@ -27,6 +27,7 @@ from .audit import AuditLog
 from .body_limit import BodySizeLimitMiddleware
 from .case_manifest import case_manifest as _case_manifest  # noqa: F401  (on cases_router)
 from .cases import CaseStore, cases_router
+from .context_views import case_thread as _case_thread  # noqa: F401  (on cases_router)
 from .cross import cross_compare as _cross_compare  # noqa: F401  (registers on cases_router)
 from .errors import install_error_handlers
 from .evidence_events import evidence_events as _evidence_events  # noqa: F401  (on cases_router)
@@ -36,11 +37,14 @@ from .failures import failures_router
 from .lambdag_view import grammar_router
 from .locations import case_locations as _case_locations  # noqa: F401  (on cases_router)
 from .log_redaction import SafeStr, install_log_redaction
+from .precedents import default_precedents_dir, precedents_router
+from .previews import artifact_previews as _artifact_previews  # noqa: F401  (on cases_router)
 from .removed_sample import removed_sample_router
 from .replay import get_manifest as _get_manifest  # noqa: F401  (registers on router)
 from .request_id import RequestIdMiddleware, current_request_id
 from .research import default_artifacts_dir, research_router
 from .reuse import case_reuse as _case_reuse  # noqa: F401  (on cases_router)
+from .review import review_bulk as _review_bulk  # noqa: F401  (on cases_router)
 from .routes import Services, router
 from .scoring import ModelProfile, default_profiles
 from .sessions import SessionStore
@@ -125,6 +129,7 @@ def create_app(
     mapper: Mapper | None = None,
     audit: AuditLog | None = None,
     artifacts_dir: Path | None = None,
+    precedents_dir: Path | None = None,
 ) -> FastAPI:
     install_log_redaction()
     settings = settings or Settings()
@@ -158,6 +163,10 @@ def create_app(
     app.state.mapper = mapper if mapper is not None else mapper_from_env()
     # Read-only research artifacts (W3-E): committed run summaries under artifacts/.
     app.state.artifacts_dir = artifacts_dir or default_artifacts_dir()
+    # Local precedent corpus (ER01), optional: injected in tests, else TEXTSTYLE_PRECEDENTS_DIR.
+    app.state.precedents_dir = (
+        precedents_dir if precedents_dir is not None else default_precedents_dir()
+    )
     install_error_handlers(app)
     app.include_router(router)
     app.include_router(plan_router)
@@ -169,6 +178,7 @@ def create_app(
     app.include_router(removed_sample_router)
     app.include_router(mapping_router)
     app.include_router(research_router)
+    app.include_router(precedents_router)
     app.include_router(failures_router)
     app.include_router(explain_messages_router)
     app.include_router(grammar_router)

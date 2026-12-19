@@ -93,7 +93,7 @@ const PARAMS: [string, RegExp][] = [
   ["bm", /^1$/],
   ["tg", DIGEST],
   ["op", DIGEST],
-  // Evidence: the view of the list (absent = Table; RP08 map, RP07 gallery).
+  // Evidence: the view of the list (absent = Table; RP07 gallery, RP08 map).
   ["vw", /^(map|gallery)$/],
   // Evidence: one non-message artifact (exhibit.parse_revision.locator key: r12 record, i image,
   // w whole file, p3 page, v0.9000 video frame, a0.0-48000 audio range; RP03), then one message
