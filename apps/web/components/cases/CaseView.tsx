@@ -24,6 +24,7 @@ import v from "./caseView.module.css";
 import m from "./modules.module.css";
 import { useAddExhibit } from "./AddExhibit";
 import { CommunicationsPanel } from "./CommunicationsPanel";
+import { CorrelationPoolPanel } from "./CorrelationPoolPanel";
 import { DependenciesPanel } from "./DependenciesPanel";
 import { EvidencePanel } from "./EvidencePanel";
 import { AcquisitionsPanel } from "./AcquisitionsPanel";
@@ -861,6 +862,7 @@ export function CaseView({ caseId }: { caseId: string }) {
           )}
         </section>
         <DependenciesPanel caseId={caseId} reloadKey={`${epoch}:${k.files.length}:${manifest?.snapshot.snapshot_id ?? ""}`} go={go} />
+        <CorrelationPoolPanel caseId={caseId} />
         </div>
         )}
         <p className={v.panelNote}>

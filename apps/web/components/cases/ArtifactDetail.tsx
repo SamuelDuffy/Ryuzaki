@@ -20,6 +20,7 @@ import { LinkToHypothesis } from "./LinkToHypothesis";
 import { ParserCompare } from "./ParserCompare";
 import { RecordView } from "./RecordView";
 import { SectorCheck } from "./SectorCheck";
+import { SeenInOtherCases } from "./SeenInOtherCases";
 import { ThreadSection } from "./ThreadSection";
 import { VideoTiming } from "./VideoTiming";
 import { rowKey } from "./ArtifactTable";
@@ -125,6 +126,7 @@ export function ArtifactDetail({
             <ThreadSection caseId={caseId} message={message} tz={tz} />
             {review}
             {row && <LinkToHypothesis key={`link-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />}
+            {row && <SeenInOtherCases key={`xcase-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />}
           </>
         }
       />
@@ -171,6 +173,7 @@ export function ArtifactDetail({
       <Pivots row={row} onPivot={onPivot} />
       {review}
       <LinkToHypothesis key={`link-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />
+      <SeenInOtherCases key={`xcase-${rowKey(row)}`} caseId={caseId} artifactRef={row.ref} />
     </Frame>
   );
 }

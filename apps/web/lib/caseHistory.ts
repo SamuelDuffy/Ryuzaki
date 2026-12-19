@@ -7,6 +7,7 @@ import { BASIS_TEXT } from "./aliases";
 import { DECISION_DISPLAY } from "./semantics";
 
 const plural = (n: number, one: string) => `${n.toLocaleString("en-GB")} ${one}${n === 1 ? "" : "s"}`;
+const matches = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "match" : "matches"}`;
 
 const CHANGED: Record<string, string> = {
   name: "the case name",
@@ -210,6 +211,15 @@ export function describeEvent(e: CaseEvent): string {
       return `You withdrew a derived-from link for ${e.file_id ?? "an exhibit"}`;
     case "fragility_run_saved":
       return "Fragility run saved";
+    // XCASE: the pool's name and the identifiers stay out of the trail (hash and counts only).
+    case "correlation_pool_joined":
+      return "You added this case to a correlation pool";
+    case "correlation_pool_left":
+      return "You took this case out of its correlation pool";
+    case "correlation_queried":
+      return `Searched ${plural(e.n_cases ?? 0, "other case")} in the pool for ${e.file_id ?? "an exhibit"}'s identifiers: ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")}`;
+    case "correlation_searched":
+      return `Searched from case ${(e.peer_case_id ?? "").slice(0, 8) || "in the pool"} (correlation pool): ${matches(e.n_matches ?? 0)}, ${plural(e.n_collisions ?? 0, "collision")} here`;
     case "case_file_deleted":
       return `Removed ${e.file_id ?? "a file"} and its copy on this computer`;
     case "case_updated": {

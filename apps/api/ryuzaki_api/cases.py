@@ -150,6 +150,11 @@ _CASE_EVENTS = frozenset(
         "objection_decided",
         # ER03: a stored fragility run (ids and counts only).
         "fragility_run_saved",
+        # XCASE: correlation pool membership and cross-case queries (correlation.py).
+        "correlation_pool_joined",
+        "correlation_pool_left",
+        "correlation_queried",
+        "correlation_searched",
     }
 )
 _JOB_EVENTS = frozenset({"report_exported", "comparison_deleted"})

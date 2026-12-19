@@ -710,6 +710,11 @@ CaseEventName = Literal[
     "objections_reviewed",
     "objection_decided",
     "fragility_run_saved",
+    # XCASE: cross-case correlation pool membership and queries.
+    "correlation_pool_joined",
+    "correlation_pool_left",
+    "correlation_queried",
+    "correlation_searched",
 ]
 
 
@@ -884,6 +889,17 @@ class CaseEvent(_Out):
     n_not_current: int | None = None
     """objections_reviewed (ER02): objections the review proposed, how many are new, and how
     many earlier ones it no longer proposes."""
+    pool_sha256: str | None = None
+    """correlation_* (XCASE): SHA-256 of the correlation pool's name (the name stays with the
+    case)."""
+    query_id: str | None = None
+    peer_case_id: str | None = None
+    n_cases: int | None = None
+    n_matches: int | None = None
+    n_collisions: int | None = None
+    """correlation_queried (in the querying case: pool cases searched and hits found) and
+    correlation_searched (in each searched pool case: which case asked, and its hits there).
+    One query_id pairs them. Identifiers themselves are never in the trail."""
 
 
 class CaseHistoryResponse(_Out):
