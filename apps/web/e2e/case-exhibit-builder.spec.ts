@@ -70,7 +70,8 @@ async function seed(request: APIRequestContext): Promise<string> {
   expect(d.status()).toBe(201);
   expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/artifacts/derivatives/${(await d.json()).derivative_id}/approve`)).status()).toBe(200);
   // A note on the E8 door record (examiner text: left out unless opted in).
-  const e8 = (await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows[3];
+  // E8 record 3 by its locator: RP11 sorts dated records by time, so list position differs.
+  const e8 = ((await (await request.get(`${LIVE_API}/v1/cases/${caseId}/artifacts?file_id=E8&kind=record&limit=200`)).json()).rows as { ref: { locator: { record_index?: number } } }[]).find((r) => r.ref.locator.record_index === 3)!;
   expect((await request.post(`${LIVE_API}/v1/cases/${caseId}/review/notes`, { data: { anchor: { ref: e8.ref }, body: NOTE } })).ok()).toBe(true);
   return caseId;
 }
