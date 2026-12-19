@@ -36,7 +36,7 @@ const COORD: Record<LocationPoint["coordinate_status"], string> = {
 const TIME: Record<LocationPoint["time_status"], string> = {
   explicit_offset: "offset stated",
   utc_by_format: "GPS time, UTC by the EXIF standard",
-  no_offset: "no offset (read as UTC)",
+  no_offset: "no offset",
   absent: "no time in the source",
   unreadable: "time unreadable",
 };

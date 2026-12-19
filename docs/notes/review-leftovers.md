@@ -46,9 +46,10 @@ from `rename-to-ryuzaki` (PR #70) with `main` merged.
 5. **1280 px tidy (Map time cells, Evidence notes), between 1101 and 1360 px only.**
    - Map point table: the placed time stays on one line ("(assumed)" may go to the next), the
      time as written breaks after its date and before its offset (`<wbr>`), and the no-offset
-     status is short ("no offset (read as UTC)"); the full sentence is on hover. Cells have
+     status is short ("no offset"; the placed time already reads "(assumed)"); the full
+     sentence is on hover and in the detail pane. The other statuses are unchanged. Cells have
      6 px side padding, as in the Evidence table. Measured on the review case at 1280 px, row
-     heights went from 121-249 px to 85-143 px; the time cell is no longer the tallest cell.
+     heights went from 121-249 px to 85-143 px; no time cell is taller than the tallest other cell.
    - Evidence table: the item may go under its exhibit tag (each kept whole) and Notes keeps at
      least 7.5rem. Note rows went from 4 lines (87 px) to 3 (68 px). No sideways scroll.
 

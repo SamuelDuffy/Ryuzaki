@@ -114,7 +114,9 @@ test("two derivatives of one exhibit count once; duplicates collapse; unrelated 
   const graph = panel.getByTestId("dependency-graph");
   await row("E10").locator("td").first().hover();
   await expect(graph.locator('a[data-node="E10"]')).toHaveAttribute("data-active", "true");
-  await graph.locator('a[data-node="E9"]').hover();
+  // E9 has no relation: it is listed under the graph, not drawn (full-site review leftovers).
+  await expect(graph.locator('a[data-node="E9"]')).toHaveCount(0);
+  await panel.getByTestId("dependency-unrelated").locator('a[data-node="E9"]').hover();
   await expect(row("E9")).toHaveAttribute("data-active", "true");
   await expect(row("E7")).not.toHaveAttribute("data-active", "true");
   await expect(graph.locator('path[data-basis="examiner_declared"]')).toHaveCount(2);

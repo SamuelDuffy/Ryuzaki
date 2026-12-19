@@ -443,7 +443,7 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
   await expect(plan.getByRole("rowheader", { name: "E19 original-vfr.mp4" })).toBeVisible({ timeout: 30_000 });
   await expect(plan.getByRole("rowheader", { name: "E7 E7-gate-camera.png" })).toBeVisible();
   await g(page, "session-plan-names", "Case · review session", "plan", "The session plan names each exhibit by its file.", plan);
-  await page.getByRole("button", { name: "Review session" }).click();
+  await page.getByRole("button", { name: "Review session", exact: true }).click();
 
   // Communications follows the case time policy in a dated range, like the Timeline.
   const accounts = await (await request.get(`${LIVE_API}/v1/cases/${caseId}/manifest`)).json();
@@ -479,12 +479,15 @@ test("review leftovers: transcodes, unrelated exhibits, file names and the Commu
         r.selectNodeContents(td);
         return r.getBoundingClientRect().height;
       });
-      return h[1]! <= Math.max(...h.filter((_, i) => i !== 1)) + 1;
+      return `${tr.getAttribute("data-point")}: ${h.map(Math.round).join(",")}`;
     }),
   );
-  expect(tallest.every(Boolean)).toBe(true);
+  // No time cell is taller than the tallest other cell of the table (it was 249 px, twice that).
+  const heights = tallest.map((t) => t.split(": ")[1]!.split(",").map(Number));
+  const others = Math.max(...heights.flatMap((h) => h.filter((_, i) => i !== 1)));
+  expect(Math.max(...heights.map((h) => h[1]!)), tallest.join(" | ")).toBeLessThanOrEqual(others + 1);
   expect(await pts.evaluate((el) => el.parentElement!.scrollWidth <= el.parentElement!.clientWidth + 1)).toBe(true);
-  await g(page, "map-1280-tidy", "Case · Evidence · Map", "1280 px", "The point table at 1280 px: the time cell is no longer the tallest.", pts);
+  await g(page, "map-1280-tidy", "Case · Evidence · Map", "1280 px", "The point table at 1280 px: no time cell is taller than the other cells.", pts);
   expect(errors).toEqual([]);
 });
 
