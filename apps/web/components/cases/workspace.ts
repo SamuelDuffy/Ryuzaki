@@ -29,7 +29,14 @@ export type Workspace = {
   setNote: (note: string) => void;
   /** Every exhibit of the case, message or not (RP01 manifest); null while it loads. */
   manifest: CaseManifest | null;
+  /** The API's answer refusing the declared coverage (400/422), for the declarations it was
+   *  given (`coverage`: the declarations sent, joined), shown in the scope sidebar. */
+  coverageProblem: { coverage: string; message: string } | null;
+  setCoverageProblem: (p: { coverage: string; message: string } | null) => void;
 };
+
+/** API codes that refuse the declared coverage itself. */
+const COVERAGE_CODES = ["invalid_coverage", "coverage_outside_scope"];
 
 export const WorkspaceContext = createContext<Workspace | null>(null);
 
@@ -39,7 +46,13 @@ export function useWorkspace(): Workspace {
   return w;
 }
 
-/** The scope as the module routes take it (bounds in the display zone, policy, pinned snapshot). */
+/** The declarations sent with a request: those of the exhibits in scope (with no exhibit
+ *  filter, all of them; the API refuses one for an exhibit not in the case). */
+export const sentCoverage = (scope: CaseScope) =>
+  scope.fileIds.length ? scope.coverage.filter((c) => scope.fileIds.includes(c.split("/")[0] as string)) : scope.coverage;
+
+/** The scope as the module routes take it (bounds in the display zone, policy, pinned snapshot,
+ *  declared coverage; only the activity routes read the coverage). */
 export function moduleQuery(scope: CaseScope, pin: { current: string | null }): ModuleQuery {
   return {
     fileIds: scope.fileIds,
@@ -48,7 +61,16 @@ export function moduleQuery(scope: CaseScope, pin: { current: string | null }): 
     tz: scope.tz,
     includeAssumed: scope.assumed,
     snapshotId: pin.current ?? undefined,
+    coverage: sentCoverage(scope),
   };
+}
+
+/** The scope without its coverage declarations, for the load keys of modules that do not read
+ *  them (a new declaration must not re-run them). */
+export function scopeSansCoverage(scope: CaseScope): Omit<CaseScope, "coverage"> {
+  const { coverage, ...rest } = scope;
+  void coverage;
+  return rest;
 }
 
 export type Load<T> =
@@ -71,7 +93,13 @@ const snapshotOf = (x: unknown): string | null => {
  *  that arrives after the filters moved on is dropped. A `null` key means "nothing to load".
  *  Every answer pins its snapshot; a 409 shows the stale state, a 422 for a vanished exhibit or
  *  account clears that filter (with a note) and reads again. */
-export function useLoad<T>(key: string | null, fn: () => Promise<T>, fallback: string): [Load<T>, () => void] {
+export function useLoad<T>(
+  key: string | null,
+  fn: () => Promise<T>,
+  fallback: string,
+  opts: { coverage?: boolean } = {},
+): [Load<T>, () => void] {
+  const readsCoverage = !!opts.coverage;
   const w = useWorkspace();
   const [state, setState] = useState<Load<T>>({ kind: "idle" });
   const [again, setAgain] = useState(0);
@@ -88,6 +116,7 @@ export function useLoad<T>(key: string | null, fn: () => Promise<T>, fallback: s
       return;
     }
     const id = ++seq.current;
+    const sent = sentCoverage(wRef.current.loc.scope).join();
     setState((s) => ({ kind: "loading", prev: shown(s) }));
     fnRef
       .current()
@@ -95,12 +124,14 @@ export function useLoad<T>(key: string | null, fn: () => Promise<T>, fallback: s
         if (id !== seq.current) return;
         const snap = snapshotOf(data);
         if (snap) wRef.current.pin.current = snap;
+        if (readsCoverage && wRef.current.coverageProblem) wRef.current.setCoverageProblem(null);
         setState({ kind: "ready", data });
       })
       .catch((err: unknown) => {
         if (id !== seq.current) return;
         const ws = wRef.current;
         if (err instanceof ApiError) {
+          if (readsCoverage && err.code && COVERAGE_CODES.includes(err.code)) ws.setCoverageProblem({ coverage: sent, message: err.message });
           if (err.code === "snapshot_changed") return setState({ kind: "stale" });
           if (err.status === 404 && err.code !== "edge_not_found") return setState({ kind: "expired" });
           if (err.code === "source_unavailable") return setState({ kind: "unavailable", message: err.message });
@@ -115,7 +146,7 @@ export function useLoad<T>(key: string | null, fn: () => Promise<T>, fallback: s
         }
         setState({ kind: "error", message: errorText(err, fallback), code: err instanceof ApiError ? err.code : null });
       });
-  }, [key, again, w.epoch, fallback]);
+  }, [key, again, w.epoch, fallback, readsCoverage]);
 
   return [state, () => setAgain((n) => n + 1)];
 }

@@ -377,6 +377,20 @@ def test_event_windows_counts_and_rates_only_under_full_coverage(cc: TestClient)
     assert (s["before_covered_seconds"], s["after_covered_seconds"]) == (3600, 1800)
     assert s["before_per_covered_hour"] is None and s["rate_difference_per_covered_hour"] is None
 
+    # Two disjoint declarations in one request (the UI sends several): carried, no 500.
+    two = [
+        "E1/2025-06-01T10:00:00Z/2025-06-01T11:30:00Z",
+        "E1/2025-06-01T11:45:00Z/2025-06-01T14:00:00Z",
+    ]
+    for what in ("heatmap", "latency"):
+        got = _get(cc, case_id, what, coverage=two)["result"]["payload"]
+        assert len(got["declared_coverage"]) == 2
+    pair = _get(cc, case_id, "event", coverage=two, **q)["result"]["payload"]
+    assert len(pair["declared_coverage"]) == 2
+    s = pair["sources"][0]
+    assert s["rate_status"] == "incomplete_coverage"
+    assert (s["before_covered_seconds"], s["after_covered_seconds"]) == (2700, 3600)
+
     for w in p["windows"]:
         sel = w["selection"]
         recs = _records(
