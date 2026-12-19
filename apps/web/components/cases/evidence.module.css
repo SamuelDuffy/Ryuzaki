@@ -38,7 +38,7 @@
 .addChip { min-height: 32px; padding: 3px 12px; border: 1px dashed var(--control); border-radius: 999px; background: transparent; color: var(--muted) !important; font-size: 13.5px; }
 .addChip:hover:not(:disabled) { border-color: var(--ink); color: var(--ink) !important; }
 .hiddenInput { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
-.mapping { flex-basis: 100%; display: grid; gap: 10px; }
+.mapping { flex-basis: 100%; display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 22px; min-width: 0; }
 
 /* Export selected (Phase 01 step 5): a quiet action, then a small white panel of ticks. */
 .exportRow { position: relative; display: flex; justify-content: flex-end; margin-top: -6px; }
@@ -52,3 +52,9 @@
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tiles li:nth-child(3) { border-left: 0; }
 }
+
+/* See modules.module.css: restate the button type over the shell's `.root button { font: inherit }`. */
+.action.action { font-size: 14px; font-weight: 600; }
+.more.more { font-size: 13.5px; }
+.clear.clear { font-size: 13px; }
+.addChip.addChip { font-size: 13.5px; }

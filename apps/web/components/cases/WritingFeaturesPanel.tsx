@@ -120,10 +120,10 @@ function FeatureRecords({ row, snapshot }: { row: FeatureRow; snapshot: string }
                   <th scope="col">Row</th>
                   <th scope="col">Account</th>
                   <th scope="col" className={m.right}>
-                    {row.units}
+                    Numerator
                   </th>
                   <th scope="col" className={m.right}>
-                    {row.denominator_unit}
+                    Denominator ({row.denominator_unit})
                   </th>
                   <th scope="col">
                     <span className={m.srOnly}>Open</span>
@@ -215,7 +215,7 @@ export function WritingFeaturesPanel() {
           </span>
           <label className={m.inline}>
             <span className={m.muted}>Language</span>
-            <select value={language ?? ""} onChange={(x) => go({ merge: { wl: x.target.value || undefined } })}>
+            <select aria-label="Language" value={language ?? ""} onChange={(x) => go({ merge: { wl: x.target.value || undefined } })}>
               <option value="">not declared</option>
               <option value="en">English (declared)</option>
             </select>
@@ -290,8 +290,17 @@ export function WritingFeaturesPanel() {
                         </td>
                         <td className={m.num}>{f.status === "available" ? num(f.rate) : "unavailable"}</td>
                         <td className={m.small}>{f.status === "available" ? f.units : UNAVAILABLE[f.reason ?? ""] ?? f.reason}</td>
-                        <td className={m.num}>
-                          {f.status === "available" ? `${num(f.numerator, 1)} / ${num(f.denominator, 1)} ${f.denominator_unit}` : "–"}
+                        <td className={`${m.num} ${m.wrapNum}`}>
+                          {f.status === "available" ? (
+                            <>
+                              <span className={m.nowrap}>
+                                {num(f.numerator, 1)} / {num(f.denominator, 1)}
+                              </span>{" "}
+                              {f.denominator_unit}
+                            </>
+                          ) : (
+                            "–"
+                          )}
                         </td>
                         <td className={m.num}>
                           {f.n_applicable} of {f.n_eligible}
