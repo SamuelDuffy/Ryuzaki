@@ -16,7 +16,8 @@ import { ApiError, api } from "@/lib/api/client";
 import type { CaseComparison, CaseResponse } from "@/lib/api/types";
 import { SiteNav } from "@/components/site/SiteNav";
 import { strength } from "@/components/workspace/WorkspaceReport";
-import { EMPTY_SCOPE, caseHash, parseCaseHash, type CaseLocation, type CaseParams, type CaseTab } from "@/lib/caseScope";
+import { artifactsApi, type CaseManifest } from "@/lib/api/artifacts";
+import { EMPTY_SCOPE, caseHash, excludesMessages, parseCaseHash, type CaseLocation, type CaseParams, type CaseTab } from "@/lib/caseScope";
 import s from "@/components/workspace/workspace.module.css";
 import c from "./cases.module.css";
 import v from "./caseView.module.css";
@@ -383,6 +384,18 @@ function CaseMap({ k, comps }: { k: CaseResponse; comps: CaseComparison[] }) {
   );
 }
 
+/** A message-only module while the evidence-type filter leaves messages out: no counts. */
+function MessagesExcluded({ onClear }: { onClear: () => void }) {
+  return (
+    <section className={v.panel} data-state="messages-excluded">
+      <p className={m.muted}>This view reads messages; the type filter excludes them.</p>
+      <button type="button" className={m.link} onClick={onClear}>
+        Show every type
+      </button>
+    </section>
+  );
+}
+
 export function CaseView({ caseId }: { caseId: string }) {
   const [k, setK] = useState<CaseResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -418,7 +431,7 @@ export function CaseView({ caseId }: { caseId: string }) {
       (scope.from !== cur.scope.from || scope.to !== cur.scope.to || scope.tz !== cur.scope.tz || scope.assumed !== cur.scope.assumed);
     // A selection made inside the old scope (a message, an edge, a window, a bucket or cell) is
     // dropped when the scope moves, unless the same change names it again.
-    const drop = [...(scopeMoved ? ["m", "edge", "sw", "ra", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
+    const drop = [...(scopeMoved ? ["m", "x", "edge", "sw", "ra", "rp", "wf"] : []), ...(timeMoved ? ["b", "cell"] : [])];
     const params: CaseParams =
       to.params ?? { ...Object.fromEntries(Object.entries(cur.params).filter(([key]) => !drop.includes(key))), ...to.merge };
     const next: CaseLocation = { tab, scope, params };
@@ -457,6 +470,21 @@ export function CaseView({ caseId }: { caseId: string }) {
     setEpoch((n) => n + 1);
   }, [load]);
 
+  // The case manifest (every exhibit, message or not: RP01), read again whenever the case is.
+  const [manifest, setManifest] = useState<CaseManifest | null>(null);
+  const nFiles = k?.files.length ?? -1;
+  useEffect(() => {
+    if (nFiles < 0) return;
+    let live = true;
+    artifactsApi
+      .manifest(caseId)
+      .then((x) => live && setManifest(x))
+      .catch(() => live && setManifest(null));
+    return () => {
+      live = false;
+    };
+  }, [caseId, epoch, nFiles]);
+
   const adder = useAddExhibit(caseId, refresh);
   const accounts = useScopeAccounts(caseId, epoch, k?.files.length ?? 0);
   const records = useMemo(() => recordsByFile(accounts), [accounts]);
@@ -473,8 +501,8 @@ export function CaseView({ caseId }: { caseId: string }) {
   };
 
   const workspace = useMemo<Workspace | null>(
-    () => (k ? { caseData: k, loc, go, pin, epoch, refresh, accounts, setNote } : null),
-    [k, loc, go, epoch, refresh, accounts],
+    () => (k ? { caseData: k, loc, go, pin, epoch, refresh, accounts, setNote, manifest } : null),
+    [k, loc, go, epoch, refresh, accounts, manifest],
   );
   const tab = loc.tab;
 
@@ -640,11 +668,17 @@ export function CaseView({ caseId }: { caseId: string }) {
                 {note}
               </p>
               {tab === "evidence" && <EvidencePanel />}
-              {tab === "timeline" && <TimelinePanel />}
-              {tab === "communications" && <CommunicationsPanel />}
-              {tab === "reuse" && <ReusePanel />}
-              {tab === "writing" && <WritingFeaturesPanel />}
-              {tab === "style" && <StyleChangePanel />}
+              {tab !== "evidence" && excludesMessages(loc.scope) ? (
+                <MessagesExcluded onClear={() => go({ scope: { kinds: [] } })} />
+              ) : (
+                <>
+                  {tab === "timeline" && <TimelinePanel />}
+                  {tab === "communications" && <CommunicationsPanel />}
+                  {tab === "reuse" && <ReusePanel />}
+                  {tab === "writing" && <WritingFeaturesPanel />}
+                  {tab === "style" && <StyleChangePanel />}
+                </>
+              )}
               </div>
             </div>
           </WorkspaceContext.Provider>

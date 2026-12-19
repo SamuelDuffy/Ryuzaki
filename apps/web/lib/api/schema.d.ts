@@ -587,6 +587,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cases/{case_id}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A bounded page of every artifact of the case (metadata only, never content) */
+        get: operations["case_artifacts_v1_cases__case_id__artifacts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** An image's original bytes by its ref (recorded as viewed before they are returned) */
+        post: operations["artifact_content_v1_cases__case_id__artifacts_content_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cases/{case_id}/artifacts/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One record's cells or one message's text by its ref (recorded as viewed first) */
+        post: operations["artifact_view_v1_cases__case_id__artifacts_view_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cases/{case_id}/specs": {
         parameters: {
             query?: never;
@@ -1395,6 +1446,90 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ArtifactContentRequest */
+        ArtifactContentRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /** ArtifactExhibitCount */
+        ArtifactExhibitCount: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** N Rows */
+            n_rows: number;
+        };
+        /**
+         * ArtifactFacets
+         * @description Counts over the whole scope (never just the page). `kinds` is counted with the kind
+         *     filter removed, so every kind's count stays visible while some are ticked. For each field,
+         *     `provided + missing + unsupported = n_rows`.
+         */
+        ArtifactFacets: {
+            /** N Exhibits */
+            n_exhibits: number;
+            /** N Rows */
+            n_rows: number;
+            /** Kinds */
+            kinds: components["schemas"]["ArtifactKindCount"][];
+            /** Exhibits */
+            exhibits: components["schemas"]["ArtifactExhibitCount"][];
+            /** Time */
+            time: components["schemas"]["ArtifactTimeCount"][];
+            /** Provided */
+            provided: {
+                [key: string]: number;
+            };
+            /** Missing */
+            missing: {
+                [key: string]: number;
+            };
+            /** Unsupported */
+            unsupported: {
+                [key: string]: number;
+            };
+        };
+        /** ArtifactKindCount */
+        ArtifactKindCount: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** N Rows */
+            n_rows: number;
+        };
+        /**
+         * ArtifactRecordView
+         * @description One record's metadata and its cell values (content: shown only after the viewing was
+         *     recorded as `content_viewed`, kind `artifact_record`).
+         */
+        ArtifactRecordView: {
+            /** Record Index */
+            record_index: number;
+            /** Source Line */
+            source_line: number;
+            /** Native Record Id */
+            native_record_id?: string | null;
+            /** Native Time */
+            native_time: string;
+            /**
+             * Time Status
+             * @enum {string}
+             */
+            time_status: "read" | "unreadable" | "absent";
+            /** Label */
+            label?: string | null;
+            /** Cells */
+            cells: components["schemas"]["RecordCell"][];
+            /** N Cells */
+            n_cells: number;
+            /** View Sha256 */
+            view_sha256: string;
+        };
         /**
          * ArtifactRef
          * @description One artifact of one exact exhibit revision in one case.
@@ -1430,6 +1565,168 @@ export interface components {
             exhibit: components["schemas"]["ManifestExhibit"];
             /** Artifact Id */
             artifact_id: string;
+        };
+        /**
+         * ArtifactRow
+         * @description One row of the artifact table: metadata only (no message text, record cell or pixel).
+         *     For a message, `event` is exactly the `/evidence/events` object.
+         */
+        ArtifactRow: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            timestamp?: components["schemas"]["Timestamp"] | null;
+            /**
+             * Time Status
+             * @enum {string}
+             */
+            time_status: "explicit" | "assumed" | "native_only" | "absent" | "unreadable" | "not_read";
+            /** Native Time */
+            native_time?: string | null;
+            /** Source Line */
+            source_line?: number | null;
+            account?: components["schemas"]["AccountRef"] | null;
+            /** Account Label */
+            account_label?: string | null;
+            /** Native Id */
+            native_id?: string | null;
+            /**
+             * Native Id Status
+             * @enum {string}
+             */
+            native_id_status: "unique" | "duplicate" | "absent";
+            /**
+             * Missing
+             * @default []
+             */
+            missing: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+            /**
+             * Unsupported
+             * @default []
+             */
+            unsupported: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+            dimensions?: components["schemas"]["ImageDimensions"] | null;
+            /** Media Type */
+            media_type?: string | null;
+            /** N Bytes */
+            n_bytes?: number | null;
+            /** File Sha256 */
+            file_sha256: string;
+            event?: components["schemas"]["EvidenceEvent"] | null;
+        };
+        /**
+         * ArtifactScope
+         * @description The artifact table's scope: the Phase 01 `EvidenceScope` (unchanged, so message rows
+         *     keep their meaning) plus kinds and field filters. Normalized (sorted, de-duplicated), so
+         *     equal selections share a digest; empty means no filter.
+         */
+        ArtifactScope: {
+            base: components["schemas"]["EvidenceScope"];
+            /**
+             * Kinds
+             * @default []
+             */
+            kinds: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[];
+            /**
+             * Has
+             * @default []
+             */
+            has: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+            /**
+             * Lacks
+             * @default []
+             */
+            lacks: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[];
+        };
+        /**
+         * ArtifactSourceStatus
+         * @description One scoped exhibit: readable (`available`), read only as a whole file (`unsupported`),
+         *     or not readable now (`unavailable`, with the reason).
+         */
+        ArtifactSourceStatus: {
+            /** File Id */
+            file_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            /** Filename */
+            filename: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable" | "unsupported";
+            /** Reason */
+            reason?: ("readable" | "unsupported" | "source_missing" | "source_inaccessible" | "source_changed" | "source_unreadable") | null;
+            /** N Rows */
+            n_rows?: number | null;
+        };
+        /** ArtifactTimeCount */
+        ArtifactTimeCount: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "explicit" | "assumed" | "native_only" | "absent" | "unreadable" | "not_read";
+            /** N Rows */
+            n_rows: number;
+        };
+        /**
+         * ArtifactView
+         * @description The audited view of one artifact: a message (delegated to the Phase 01 message view) or
+         *     a record. Never cached, logged or kept.
+         */
+        ArtifactView: {
+            ref: components["schemas"]["ArtifactRef"];
+            /** Artifact Id */
+            artifact_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "message" | "record" | "image" | "document" | "video" | "audio" | "unsupported";
+            message?: components["schemas"]["EvidenceMessageView"] | null;
+            record?: components["schemas"]["ArtifactRecordView"] | null;
+        };
+        /** ArtifactViewRequest */
+        ArtifactViewRequest: {
+            ref: components["schemas"]["ArtifactRef"];
+        };
+        /**
+         * ArtifactsPage
+         * @description One bounded page of the artifact table. Rows sort undated last, then UTC time, then
+         *     exhibit number, then locator ordinal; `next_cursor` is bound to the snapshot, this exact
+         *     ArtifactScope and which exhibits were readable.
+         */
+        ArtifactsPage: {
+            snapshot: components["schemas"]["CaseSnapshot"];
+            scope: components["schemas"]["ArtifactScope"];
+            /** Sources */
+            sources: components["schemas"]["ArtifactSourceStatus"][];
+            /** Rows */
+            rows: components["schemas"]["ArtifactRow"][];
+            /** N In Scope */
+            n_in_scope: number;
+            /** Next Cursor */
+            next_cursor?: string | null;
+            facets: components["schemas"]["ArtifactFacets"];
+            coverage: components["schemas"]["AnalysisResult"];
+            message_coverage: components["schemas"]["AnalysisResult"];
+            /** Search */
+            search?: {
+                [key: string]: unknown;
+            } | null;
+            /** Review */
+            review?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * AudioRangeLocator
@@ -5718,6 +6015,18 @@ export interface components {
             /** N Self Addressed */
             n_self_addressed: number;
         };
+        /** RecordCell */
+        RecordCell: {
+            /** Column */
+            column: string;
+            /** Value */
+            value: string;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
         /**
          * RecordLocator
          * @description One record of a record-reading exhibit (a device log). `record_index` (the reader's
@@ -9927,6 +10236,228 @@ export interface operations {
             };
             /** @description payload_too_large */
             413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    case_artifacts_v1_cases__case_id__artifacts_get: {
+        parameters: {
+            query?: {
+                /** @description Exhibits to include (repeat); omit for all. */
+                file_id?: string[] | null;
+                /** @description Account refs to include (repeat); rows with no account drop out. */
+                account_ref?: string[] | null;
+                /** @description Inclusive UTC start (needs an offset). */
+                start?: string | null;
+                /** @description Exclusive UTC end (needs an offset). */
+                end?: string | null;
+                /** @description Rows with no UTC time: include, exclude, or only them. */
+                undated?: "include" | "exclude" | "only";
+                /** @description Artifact kinds to include (repeat). */
+                kind?: ("message" | "record" | "image" | "document" | "video" | "audio" | "unsupported")[] | null;
+                /** @description Only rows that provide these fields. */
+                has?: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[] | null;
+                /** @description Only rows that provide none of these. */
+                lacks?: ("time" | "account" | "conversation" | "native_id" | "reply" | "text" | "dimensions" | "location" | "pages" | "streams")[] | null;
+                limit?: number;
+                cursor?: string | null;
+                /** @description The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since. */
+                snapshot_id?: string | null;
+            };
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactsPage"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_content_v1_cases__case_id__artifacts_content_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactContentRequest"];
+            };
+        };
+        responses: {
+            /** @description The image bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": unknown;
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unusable_content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    artifact_view_v1_cases__case_id__artifacts_view_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtifactViewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtifactView"];
+                };
+            };
+            /** @description malformed_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

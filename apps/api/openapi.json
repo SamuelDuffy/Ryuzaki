@@ -3414,6 +3414,503 @@
         }
       }
     },
+    "/v1/cases/{case_id}/artifacts": {
+      "get": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "A bounded page of every artifact of the case (metadata only, never content)",
+        "operationId": "case_artifacts_v1_cases__case_id__artifacts_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exhibits to include (repeat); omit for all.",
+              "title": "File Id"
+            },
+            "description": "Exhibits to include (repeat); omit for all."
+          },
+          {
+            "name": "account_ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Account refs to include (repeat); rows with no account drop out.",
+              "title": "Account Ref"
+            },
+            "description": "Account refs to include (repeat); rows with no account drop out."
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive UTC start (needs an offset).",
+              "title": "Start"
+            },
+            "description": "Inclusive UTC start (needs an offset)."
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exclusive UTC end (needs an offset).",
+              "title": "End"
+            },
+            "description": "Exclusive UTC end (needs an offset)."
+          },
+          {
+            "name": "undated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "include",
+                "exclude",
+                "only"
+              ],
+              "type": "string",
+              "description": "Rows with no UTC time: include, exclude, or only them.",
+              "default": "include",
+              "title": "Undated"
+            },
+            "description": "Rows with no UTC time: include, exclude, or only them."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "message",
+                      "record",
+                      "image",
+                      "document",
+                      "video",
+                      "audio",
+                      "unsupported"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Artifact kinds to include (repeat).",
+              "title": "Kind"
+            },
+            "description": "Artifact kinds to include (repeat)."
+          },
+          {
+            "name": "has",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "time",
+                      "account",
+                      "conversation",
+                      "native_id",
+                      "reply",
+                      "text",
+                      "dimensions",
+                      "location",
+                      "pages",
+                      "streams"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only rows that provide these fields.",
+              "title": "Has"
+            },
+            "description": "Only rows that provide these fields."
+          },
+          {
+            "name": "lacks",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "time",
+                      "account",
+                      "conversation",
+                      "native_id",
+                      "reply",
+                      "text",
+                      "dimensions",
+                      "location",
+                      "pages",
+                      "streams"
+                    ],
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only rows that provide none of these.",
+              "title": "Lacks"
+            },
+            "description": "Only rows that provide none of these."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "snapshot_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since.",
+              "title": "Snapshot Id"
+            },
+            "description": "The snapshot the caller is reading; 409 snapshot_changed if the case's sources changed since."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/content": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "An image's original bytes by its ref (recorded as viewed before they are returned)",
+        "operationId": "artifact_content_v1_cases__case_id__artifacts_content_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactContentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The image bytes",
+            "content": {
+              "image/png": {},
+              "image/jpeg": {}
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cases/{case_id}/artifacts/view": {
+      "post": {
+        "tags": [
+          "cases"
+        ],
+        "summary": "One record's cells or one message's text by its ref (recorded as viewed first)",
+        "operationId": "artifact_view_v1_cases__case_id__artifacts_view_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArtifactViewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "malformed_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "unusable_content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal_error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/cases/{case_id}/specs": {
       "post": {
         "tags": [
@@ -7800,6 +8297,265 @@
         "title": "AnalysisResult",
         "description": "Versioned envelope every case analysis returns. The feature owns `payload`; the envelope\npins what it was computed on (snapshot, scope, config digest), whether it is usable\n(`status` with stable reason codes), how much evidence it covers, and which class of\nstatement it makes. `result_id` is the digest of everything else."
       },
+      "ArtifactContentRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "ArtifactContentRequest"
+      },
+      "ArtifactExhibitCount": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "kind",
+          "n_rows"
+        ],
+        "title": "ArtifactExhibitCount"
+      },
+      "ArtifactFacets": {
+        "properties": {
+          "n_exhibits": {
+            "type": "integer",
+            "title": "N Exhibits"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactKindCount"
+            },
+            "type": "array",
+            "title": "Kinds"
+          },
+          "exhibits": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactExhibitCount"
+            },
+            "type": "array",
+            "title": "Exhibits"
+          },
+          "time": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactTimeCount"
+            },
+            "type": "array",
+            "title": "Time"
+          },
+          "provided": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "object",
+            "title": "Provided"
+          },
+          "missing": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "object",
+            "title": "Missing"
+          },
+          "unsupported": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "object",
+            "title": "Unsupported"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "n_exhibits",
+          "n_rows",
+          "kinds",
+          "exhibits",
+          "time",
+          "provided",
+          "missing",
+          "unsupported"
+        ],
+        "title": "ArtifactFacets",
+        "description": "Counts over the whole scope (never just the page). `kinds` is counted with the kind\nfilter removed, so every kind's count stays visible while some are ticked. For each field,\n`provided + missing + unsupported = n_rows`."
+      },
+      "ArtifactKindCount": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "n_rows"
+        ],
+        "title": "ArtifactKindCount"
+      },
+      "ArtifactRecordView": {
+        "properties": {
+          "record_index": {
+            "type": "integer",
+            "title": "Record Index"
+          },
+          "source_line": {
+            "type": "integer",
+            "title": "Source Line"
+          },
+          "native_record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Record Id"
+          },
+          "native_time": {
+            "type": "string",
+            "title": "Native Time"
+          },
+          "time_status": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unreadable",
+              "absent"
+            ],
+            "title": "Time Status"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/RecordCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          },
+          "n_cells": {
+            "type": "integer",
+            "title": "N Cells"
+          },
+          "view_sha256": {
+            "type": "string",
+            "title": "View Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "record_index",
+          "source_line",
+          "native_time",
+          "time_status",
+          "cells",
+          "n_cells",
+          "view_sha256"
+        ],
+        "title": "ArtifactRecordView",
+        "description": "One record's metadata and its cell values (content: shown only after the viewing was\nrecorded as `content_viewed`, kind `artifact_record`)."
+      },
       "ArtifactRef": {
         "properties": {
           "case_id": {
@@ -7920,6 +8676,537 @@
         ],
         "title": "ArtifactResolveResponse",
         "description": "A ref that resolved in this case against the exhibit's current revision. Metadata only:\nno content is returned, so nothing is audited as viewed."
+      },
+      "ArtifactRow": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "time_status": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "assumed",
+              "native_only",
+              "absent",
+              "unreadable",
+              "not_read"
+            ],
+            "title": "Time Status"
+          },
+          "native_time": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Time"
+          },
+          "source_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Line"
+          },
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "account_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Label"
+          },
+          "native_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Native Id"
+          },
+          "native_id_status": {
+            "type": "string",
+            "enum": [
+              "unique",
+              "duplicate",
+              "absent"
+            ],
+            "title": "Native Id Status"
+          },
+          "missing": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": []
+          },
+          "unsupported": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "array",
+            "title": "Unsupported",
+            "default": []
+          },
+          "dimensions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageDimensions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "n_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Bytes"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "kind",
+          "time_status",
+          "native_id_status",
+          "file_sha256"
+        ],
+        "title": "ArtifactRow",
+        "description": "One row of the artifact table: metadata only (no message text, record cell or pixel).\nFor a message, `event` is exactly the `/evidence/events` object."
+      },
+      "ArtifactScope": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/EvidenceScope"
+          },
+          "kinds": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "message",
+                "record",
+                "image",
+                "document",
+                "video",
+                "audio",
+                "unsupported"
+              ]
+            },
+            "type": "array",
+            "title": "Kinds",
+            "default": []
+          },
+          "has": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "array",
+            "title": "Has",
+            "default": []
+          },
+          "lacks": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "time",
+                "account",
+                "conversation",
+                "native_id",
+                "reply",
+                "text",
+                "dimensions",
+                "location",
+                "pages",
+                "streams"
+              ]
+            },
+            "type": "array",
+            "title": "Lacks",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "base"
+        ],
+        "title": "ArtifactScope",
+        "description": "The artifact table's scope: the Phase 01 `EvidenceScope` (unchanged, so message rows\nkeep their meaning) plus kinds and field filters. Normalized (sorted, de-duplicated), so\nequal selections share a digest; empty means no filter."
+      },
+      "ArtifactSourceStatus": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "unavailable",
+              "unsupported"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "readable",
+                  "unsupported",
+                  "source_missing",
+                  "source_inaccessible",
+                  "source_changed",
+                  "source_unreadable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "n_rows": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id",
+          "kind",
+          "filename",
+          "status"
+        ],
+        "title": "ArtifactSourceStatus",
+        "description": "One scoped exhibit: readable (`available`), read only as a whole file (`unsupported`),\nor not readable now (`unavailable`, with the reason)."
+      },
+      "ArtifactTimeCount": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "explicit",
+              "assumed",
+              "native_only",
+              "absent",
+              "unreadable",
+              "not_read"
+            ],
+            "title": "Status"
+          },
+          "n_rows": {
+            "type": "integer",
+            "title": "N Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "n_rows"
+        ],
+        "title": "ArtifactTimeCount"
+      },
+      "ArtifactView": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          },
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "message",
+              "record",
+              "image",
+              "document",
+              "video",
+              "audio",
+              "unsupported"
+            ],
+            "title": "Kind"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceMessageView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArtifactRecordView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref",
+          "artifact_id",
+          "kind"
+        ],
+        "title": "ArtifactView",
+        "description": "The audited view of one artifact: a message (delegated to the Phase 01 message view) or\na record. Never cached, logged or kept."
+      },
+      "ArtifactViewRequest": {
+        "properties": {
+          "ref": {
+            "$ref": "#/components/schemas/ArtifactRef"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ref"
+        ],
+        "title": "ArtifactViewRequest"
+      },
+      "ArtifactsPage": {
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/CaseSnapshot"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ArtifactScope"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactSourceStatus"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "n_in_scope": {
+            "type": "integer",
+            "title": "N In Scope"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/ArtifactFacets"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/AnalysisResult"
+          },
+          "message_coverage": {
+            "$ref": "#/components/schemas/AnalysisResult"
+          },
+          "search": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "snapshot",
+          "scope",
+          "sources",
+          "rows",
+          "n_in_scope",
+          "facets",
+          "coverage",
+          "message_coverage"
+        ],
+        "title": "ArtifactsPage",
+        "description": "One bounded page of the artifact table. Rows sort undated last, then UTC time, then\nexhibit number, then locator ordinal; `next_cursor` is bound to the snapshot, this exact\nArtifactScope and which exhibits were readable."
       },
       "AudioRangeLocator": {
         "properties": {
@@ -20013,6 +21300,30 @@
         ],
         "title": "RecipientCounts",
         "description": "The focus account's own messages (under the scope) in an exhibit whose importer reads\nrecipient headers. Absent from the payload when the focus exhibit cannot state recipients."
+      },
+      "RecordCell": {
+        "properties": {
+          "column": {
+            "type": "string",
+            "title": "Column"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "column",
+          "value"
+        ],
+        "title": "RecordCell"
       },
       "RecordLocator": {
         "properties": {

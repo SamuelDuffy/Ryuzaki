@@ -2,6 +2,7 @@
 
 // The selected message: its metadata, then its text only after "Open message" (audited by the
 // API before it answers). The text is held by the panel's state for this selection only.
+import type { ReactNode } from "react";
 import type { CaseFileOut, EvidenceEvent, EvidenceMessageView } from "@/lib/api/types";
 import type { SelectedRef } from "@/lib/evidenceView";
 import v from "./caseView.module.css";
@@ -59,6 +60,7 @@ export function EvidenceDetail({
   event,
   opened,
   onOpen,
+  footer,
   onFindMatches,
 }: {
   files: CaseFileOut[];
@@ -67,6 +69,8 @@ export function EvidenceDetail({
   event: EvidenceEvent | null;
   opened: Opened | null;
   onOpen: () => void;
+  /** Below the message (RP03: the source pivot). */
+  footer?: ReactNode;
   /** "Find matches for this message": the Reuse search anchored on it (refs only). */
   onFindMatches?: () => void;
 }) {
@@ -116,6 +120,7 @@ export function EvidenceDetail({
           <span className={e.sub}>Reuse search for this message across the scope. Algorithmic candidate.</span>
         </div>
       )}
+      {footer}
     </aside>
   );
 }
