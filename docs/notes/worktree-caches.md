@@ -32,9 +32,7 @@ Reading: uv on macOS already clones from `~/.cache/uv` (5.3 GB), and even `copy`
 clonefile in this test (only about 10 MB real). So venvs are not the problem; the 832 MB
 `du` figure is mostly shared blocks. Caveats: the cost is the ~7 MB of non-cloned bytes
 (bytecode, scripts, metadata). Cloned files stay shared only while unmodified, and the
-shared blocks live as long as the uv cache or any venv that references them (`uv cache clean`
-or `rm -rf` of the cache does not make venvs bigger, it just un-shares nothing, but a venv
-made by `python -m venv` + pip, or copied with plain `cp -R`, costs the full size).
+shared blocks are retained as long as any file references them, so clearing the uv cache does not grow existing venvs. A venv made by `python -m venv` + pip, or copied with plain `cp -R`, costs the full size.
 The uv cache and the worktrees must be on the same APFS volume (they are).
 
 Recommendation: do NOT add `link-mode` to `pyproject.toml`. It is already the macOS default,
